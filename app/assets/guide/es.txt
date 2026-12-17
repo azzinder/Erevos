@@ -2369,7 +2369,7 @@ la configures.
 1. Toca **Elegir un archivo .conf** o **Escanear un código QR**: tu proveedor de VPN da una configuración WireGuard como un
    archivo pequeño o como un código QR (Proton VPN, Mullvad y otros; también tu propio servidor).
 2. O, en **Proxy**, escribe la dirección y el puerto de un proxy SOCKS5 o HTTPS, con su nombre y contraseña si los
-   pide, y toca **Probar y guardar**: un proxy que no responde no se deja encendido.
+   pide, y toca **Probar y guardar**: un proxy que no responde no se deja encendido. **Escanear un código QR** ahí lo rellena desde un enlace socks5://, https:// o ss://. En Android también puede ser un servidor **Shadowsocks** 2022, como el proxy de un servidor de Erevos: su dirección, puerto, cifrado y clave. Su camino va cifrado con la clave, y el reloj del teléfono debe ir bien con un margen de 30 segundos.
 3. Enciende el interruptor de arriba. Dice **Conectada** en cuanto la VPN responde.
 4. Toca **Comprobar ahora** para ver qué dirección ve el servidor de llamadas: solo lo dice una vez que ha preguntado. En un espacio donde Tor está activado no pregunta: allí el servidor no ve ninguna de las dos direcciones.
 

@@ -37,6 +37,9 @@ opt-level = 3
 [profile.release.package.blake2]
 opt-level = 3
 
+[profile.release.package.blake3]
+opt-level = 3
+
 [profile.release.package.chacha20]
 opt-level = 3
 

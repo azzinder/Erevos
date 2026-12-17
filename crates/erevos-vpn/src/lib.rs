@@ -31,6 +31,7 @@ pub mod conf;
 pub mod door;
 pub mod forward;
 pub mod stun;
+pub mod shadow;
 pub mod tunnel;
 pub mod upstream;
 

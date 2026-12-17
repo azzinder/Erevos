@@ -25,11 +25,16 @@ import { spaceOpenNow } from '../lock/keys';
 import { onTorWay, torOff, wayOutChanged, type CallRelay } from './relay';
 import { secureDelete, secureGet, secureSet } from './secure';
 import { SHELL, shellFetch } from './shell';
+import { ssKeyFine } from './proxy-link';
 import { isIp, readConf } from './vpn-conf';
 import { lentOnly, setVpnCalls, setVpnNow, vpnNow, vpnOn, vpnRan, type VpnState } from './vpn-now';
 
-/** soar: the DNS road (transports/inproc/soar.go), only in the Android app: a Soar server's zone and key. */
-export type VpnKind = 'wire' | 'socks5' | 'https' | 'soar';
+/**
+ * soar: the DNS road (transports/inproc/soar.go), only in the Android app: a Soar server's zone and key.
+ * ss: a Shadowsocks 2022 server (#247, crates/erevos-vpn/src/shadow.rs), only in the Android app:
+ * its method in `user`, its key (base64) in `pass`.
+ */
+export type VpnKind = 'wire' | 'socks5' | 'https' | 'soar' | 'ss';
 
 /** A proxy kept for while WireGuard does not answer. */
 export type VpnSpare = { kind: 'socks5' | 'https'; host: string; port: number; user: string; pass: string };
@@ -93,7 +98,7 @@ export function checkedSpare(value: unknown): VpnSpare | null {
 export function checkedVpn(value: unknown): VpnSetting {
   if (!value || typeof value !== 'object') return NO_VPN;
   const v = value as Record<string, unknown>;
-  const kind: VpnKind = v.kind === 'socks5' || v.kind === 'https' || v.kind === 'soar' ? v.kind : 'wire';
+  const kind: VpnKind = v.kind === 'socks5' || v.kind === 'https' || v.kind === 'soar' || v.kind === 'ss' ? v.kind : 'wire';
   const port = typeof v.port === 'number' && Number.isInteger(v.port) && v.port > 0 && v.port < 65536 ? v.port : 0;
   const next: VpnSetting = {
     on: v.on === true,
@@ -120,6 +125,7 @@ export function checkedVpn(value: unknown): VpnSetting {
 export function usable(setting: VpnSetting): boolean {
   if (setting.kind === 'wire') return typeof readConf(setting.conf) === 'object';
   if (setting.kind === 'soar') return zoneFine(setting.zone) && roadKeyFine(setting.key);
+  if (setting.kind === 'ss') return hostFine(setting.host) && setting.port > 0 && ssKeyFine(setting.user, setting.pass);
   return hostFine(setting.host) && setting.port > 0;
 }
 
@@ -169,6 +175,7 @@ async function keep(setting: VpnSetting): Promise<void> {
 /** What the core and the desktop app are told to run. */
 export function wireOf(setting: VpnSetting): Record<string, unknown> {
   if (setting.kind === 'soar') return { kind: 'soar', zone: setting.zone, key: setting.key, never: setting.never, home: setting.home };
+  if (setting.kind === 'ss') return { kind: 'ss', host: setting.host, port: setting.port, method: setting.user, key: setting.pass, never: setting.never, home: setting.home };
   return setting.kind === 'wire'
     ? { kind: 'wire', conf: setting.conf, never: setting.never, home: setting.home, ...(setting.spare ? { spare: setting.spare } : {}) }
     : { kind: setting.kind, host: setting.host, port: setting.port, user: setting.user, pass: setting.pass, never: setting.never, home: setting.home };
@@ -504,7 +511,7 @@ export async function vpnSocks(name: string): Promise<VpnDoor | null> {
   }
   if (SHELL === 'electron') {
     if (!running.on) return (await vpnLive().catch(() => NOT_LIVE)).on ? doorOf('socks5', '127.0.0.1', SHUT_PORT, '', '', true) : null;
-    if (running.kind === 'wire') return doorOf('socks5', '127.0.0.1', SHUT_PORT, '', '', true);
+    if (running.kind === 'wire' || running.kind === 'ss') return doorOf('socks5', '127.0.0.1', SHUT_PORT, '', '', true);
     return doorOf(running.kind === 'socks5' ? 'socks5' : 'https', running.host, running.port, running.user, running.pass, false);
   }
   return null;

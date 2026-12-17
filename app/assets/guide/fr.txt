@@ -2489,7 +2489,7 @@ chemin. Il est désactivé tant que tu ne le règles pas.
 1. Touche **Choisir un fichier .conf** ou **Scanner un code QR** : ton fournisseur de VPN donne une configuration
    WireGuard sous forme de petit fichier ou de code QR (Proton VPN, Mullvad et d’autres ; ton propre serveur aussi).
 2. Ou, sous **Proxy**, saisis l’adresse et le port d’un proxy SOCKS5 ou HTTPS, avec son nom et son mot de passe
-   s’il les demande, et touche **Tester et enregistrer** : un proxy qui ne répond pas n’est pas laissé activé.
+   s’il les demande, et touche **Tester et enregistrer** : un proxy qui ne répond pas n’est pas laissé activé. **Scanner un code QR** y remplit tout depuis un lien socks5://, https:// ou ss://. Sur Android, ce peut aussi être un serveur **Shadowsocks** 2022, comme le proxy d’un serveur Erevos : son adresse, son port, son chiffrement et sa clé. Son chemin est chiffré avec la clé, et l’horloge du téléphone doit être juste à 30 secondes près.
 3. Active l’interrupteur en haut. Il indique **Connecté** dès que le VPN répond.
 4. Touche **Vérifier maintenant** pour voir quelle adresse voit le serveur d’appel : il ne le dit qu’après l’avoir demandé. Dans un espace où Tor est activé, il ne demande pas : là, le serveur ne voit aucune des deux adresses.
 

@@ -777,11 +777,21 @@ pub mod vpn {
         of.get("port").and_then(Value::as_u64).and_then(|port| u16::try_from(port).ok()).filter(|port| *port != 0).ok_or_else(|| "bad-port".to_string())
     }
 
-    /// `{"kind": "socks5" | "https", "host", "port", "user", "pass"}`.
+    /// `{"kind": "socks5" | "https", "host", "port", "user", "pass"}`, or a Shadowsocks 2022
+    /// server: `{"kind": "ss", "host", "port", "method", "key"}` (the key in base64).
     fn proxy(of: &Value) -> Result<erevos_vpn::Proxy> {
         let kind = match word(of, "kind") {
             "socks5" => erevos_vpn::Kind::Socks5,
             "https" => erevos_vpn::Kind::Https,
+            "ss" => {
+                let method = erevos_vpn::shadow::Method::of(word(of, "method")).ok_or_else(|| "bad-method".to_string())?;
+                erevos_vpn::shadow::key_of(method, word(of, "key")).ok_or_else(|| "bad-key".to_string())?;
+                let host = word(of, "host").trim();
+                if host.is_empty() || host.len() > 253 {
+                    return Err("bad-host".to_string());
+                }
+                return Ok(erevos_vpn::Proxy { kind: erevos_vpn::Kind::Shadowsocks, host: host.to_string(), port: port(of)?, user: word(of, "method").to_string(), pass: word(of, "key").to_string() });
+            }
             _ => return Err("bad-kind".to_string()),
         };
         let host = word(of, "host").trim();
@@ -792,7 +802,7 @@ pub mod vpn {
     }
 
     /// Starts the VPN, in place of the one running. `settings`: `{"kind": "wire", "conf": the
-    /// file's text}` or `{"kind": "socks5" | "https", "host", "port", "user", "pass"}`, with
+    /// file's text}` or a proxy as `proxy` takes it (SOCKS5, HTTPS or Shadowsocks), with
     /// `"never"` (never without the VPN), `"home"` (home devices outside it) and, with a file,
     /// `"spare"` (a proxy, as the second form, for while WireGuard's server does not answer). Answers the
     /// door: `{"port", "token"}`. A file that cannot be read fails with its word (`no-peer`, ...).
@@ -800,7 +810,7 @@ pub mod vpn {
         let settings = asked(settings)?;
         let way = match word(&settings, "kind") {
             "wire" => erevos_vpn::Way::Wire(erevos_vpn::parse_conf(word(&settings, "conf")).map_err(|e| e.word().to_string())?),
-            "socks5" | "https" => erevos_vpn::Way::Proxy(proxy(&settings)?),
+            "socks5" | "https" | "ss" => erevos_vpn::Way::Proxy(proxy(&settings)?),
             _ => return Err("bad-kind".to_string()),
         };
         // Beside WireGuard, a proxy for while its server does not answer.

@@ -2261,7 +2261,7 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
 1. Dodirnite **Izaberi .conf datoteku** ili **Skeniraj QR kod**: vaš pružatelj VPN-a daje WireGuard konfiguraciju
    kao malu datoteku ili kao QR kod (Proton VPN, Mullvad i drugi; i vaš vlastiti server).
 2. Ili, pod **Proxy**, upišite adresu i port SOCKS5 ili HTTPS proxyja, s imenom i lozinkom ako ih traži, i
-   dodirnite **Isprobaj i sačuvaj**: proxy koji ne odgovara ne ostaje uključen.
+   dodirnite **Isprobaj i sačuvaj**: proxy koji ne odgovara ne ostaje uključen. **Skeniraj QR kod** tamo to popunjava iz linka socks5://, https:// ili ss://. Na Androidu to može biti i **Shadowsocks** 2022 server, kao proxy Erevos servera: njegova adresa, port, enkripcija i ključ. Put do njega je šifrovan ključem, a sat telefona mora biti tačan unutar 30 sekundi.
 3. Uključite prekidač na vrhu. Piše **Povezano** čim VPN odgovori.
 4. Dodirnite **Provjeri sada** da vidite koju adresu vidi server za pozive: to kaže tek kad je pitao. U prostoru gdje je Tor uključen ne pita: tamo server ne vidi nijednu od dvije adrese.
 

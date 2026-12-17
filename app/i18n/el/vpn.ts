@@ -134,4 +134,17 @@ export const vpnText: Record<string, string> = {
     "Το τούνελ προς τον πάροχό σου δεν είναι μετακβαντικό: όποιος το καταγράφει τώρα θα μπορούσε να το ανοίξει με κβαντικό υπολογιστή που θα φτιαχτεί αργότερα, ως ό,τι στέλνει το Erevos μέσα, που είναι κρυπτογραφημένο χωριστά, μετακβαντικά στις συνομιλίες και στις μικρές ομάδες.",
   "Nothing went out: the app’s VPN is not connected, and «Never without the VPN» is on. Try again once the VPN connects, or turn that off in Settings, Server and networks, VPN.":
     "Δεν βγήκε τίποτα: το VPN της εφαρμογής δεν έχει συνδεθεί και το «Ποτέ χωρίς VPN» είναι ανοιχτό. Δοκίμασε ξανά μόλις συνδεθεί το VPN, ή κλείσε το «Ποτέ χωρίς VPN» στις «Ρυθμίσεις», «Server και δίκτυα», «VPN».",
+  "This code holds no proxy: a socks5://, https:// or ss:// link, or a WireGuard file.": "Αυτός ο κωδικός δεν έχει proxy: σύνδεσμο socks5://, https:// ή ss://, ή αρχείο WireGuard.",
+  "This is a plain HTTP proxy: what goes to it would cross the network readable. Erevos takes HTTPS, SOCKS5 and Shadowsocks.": "Αυτός είναι απλός HTTP proxy: ό,τι πηγαίνει σε αυτόν θα περνούσε το δίκτυο αναγνώσιμο. Το Erevos παίρνει HTTPS, SOCKS5 και Shadowsocks.",
+  "The link in this code is not written as a proxy link should be.": "Ο σύνδεσμος σε αυτόν τον κωδικό δεν είναι γραμμένος όπως πρέπει ένας σύνδεσμος proxy.",
+  "This Shadowsocks server uses an older cipher. Erevos takes the 2022 ones (2022-blake3-…).": "Αυτός ο server Shadowsocks χρησιμοποιεί παλιότερη κρυπτογράφηση. Το Erevos παίρνει αυτές του 2022 (2022-blake3-…).",
+  "A Shadowsocks server works only in the Android app.": "Ένας server Shadowsocks δουλεύει μόνο στην εφαρμογή Android.",
+  "Filled in from the code. Check it, then Test and save.": "Συμπληρώθηκε από τον κωδικό. Έλεγξέ το και πάτησε «Δοκίμασε και αποθήκευσε».",
+  "Cipher": "Κρυπτογράφηση",
+  "Key": "Κλειδί",
+  "Shadowsocks key": "Κλειδί Shadowsocks",
+  "The key is not one of this cipher: the server gives it in base64.": "Το κλειδί δεν ταιριάζει σε αυτή την κρυπτογράφηση: ο server το δίνει σε base64.",
+  "A Shadowsocks server sees which servers Erevos reaches, never what is said: that stays encrypted. The way to it is encrypted too, with the key, and the clock of this phone must be right within 30 seconds.": "Ένας server Shadowsocks βλέπει σε ποιους servers πηγαίνει το Erevos, ποτέ τι λέγεται: αυτό μένει κρυπτογραφημένο. Και ο δρόμος προς αυτόν είναι κρυπτογραφημένος, με το κλειδί, και το ρολόι αυτού του τηλεφώνου πρέπει να είναι σωστό μέσα σε 30 δευτερόλεπτα.",
+  "The Shadowsocks server did not answer, or the key or cipher is not its own, or this phone’s clock is off. Nothing was changed: the VPN you had is on again.": "Ο server Shadowsocks δεν απάντησε, ή το κλειδί ή η κρυπτογράφηση δεν είναι τα δικά του, ή το ρολόι αυτού του τηλεφώνου δεν είναι σωστό. Δεν άλλαξε τίποτα: το VPN που είχες είναι πάλι ανοιχτό.",
+  "The Shadowsocks server did not answer, or the key or cipher is not its own, or this phone’s clock is off. Nothing was changed: the VPN is off.": "Ο server Shadowsocks δεν απάντησε, ή το κλειδί ή η κρυπτογράφηση δεν είναι τα δικά του, ή το ρολόι αυτού του τηλεφώνου δεν είναι σωστό. Δεν άλλαξε τίποτα: το VPN είναι κλειστό.",
 };

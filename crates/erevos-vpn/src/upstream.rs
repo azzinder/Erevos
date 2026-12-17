@@ -3,8 +3,9 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 //! The other way out, for networks that cut UDP and providers that hand out a proxy instead of a
-//! `.conf`: a SOCKS5 proxy, or an HTTPS one (CONNECT inside TLS). The proxy is given the name of
-//! where to go, never an address looked up on the phone, so no name is asked outside it.
+//! `.conf`: a SOCKS5 proxy, an HTTPS one (CONNECT inside TLS) or a Shadowsocks 2022 server
+//! (src/shadow.rs). The proxy is given the name of where to go, never an address looked up on the
+//! phone, so no name is asked outside it.
 
 use std::io;
 use std::sync::Arc;
@@ -23,6 +24,8 @@ pub enum Kind {
     Socks5,
     /// CONNECT inside TLS.
     Https,
+    /// A Shadowsocks 2022 server (src/shadow.rs): the method in `user`, the key in `pass`.
+    Shadowsocks,
     /// CONNECT in the clear: for the crate's own tests, never offered in the app, because the
     /// name and password would cross the network readable.
     Http,
@@ -72,6 +75,7 @@ pub async fn through(via: &Proxy, host: &str, port: u16) -> Result<Line, Fail> {
     let asked = async {
         match via.kind {
             Kind::Socks5 => socks5(tcp, via, host, port).await,
+            Kind::Shadowsocks => crate::shadow::through(tcp, via, host, port).await,
             Kind::Http => connect(tcp, via, host, port).await,
             Kind::Https => {
                 let mut roots = RootCertStore::empty();

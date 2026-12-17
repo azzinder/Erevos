@@ -18,6 +18,9 @@ and 0.1.15 never came out.
   themselves better: a contact's or group's that your server could not be given is given as Erevos shows again
   (one it keeps refusing at most every ten minutes), a network that failed is asked again at once, and the web app
   asks your server again as soon as it is online.
+- **VPN from a QR code, and Shadowsocks** (Settings, VPN): **Scan a QR code** under Proxy fills in a
+  socks5://, https:// or ss:// link. On Android the app's VPN can now go through a Shadowsocks 2022
+  server (the 2022-blake3 ciphers), as the proxy of an Erevos server is.
 - **On a TV** (Collection, Android): a photo, a video or a song plays on a TV of the same Wi-Fi that
   plays from the network (DLNA), with no Google. The TV gets the file decrypted, over the Wi-Fi, and the screen
   says so first; only that TV is answered, and it stops at Stop, when you close it and when Erevos locks.

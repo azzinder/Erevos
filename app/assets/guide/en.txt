@@ -2197,7 +2197,7 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
 1. Tap **Choose a .conf file** or **Scan a QR code**: your VPN provider gives a WireGuard configuration as a
    small file or as a QR code (Proton VPN, Mullvad and others; your own server too).
 2. Or, under **Proxy**, type the address and port of a SOCKS5 or HTTPS proxy, with its name and password if it
-   asks for them, and tap **Test and save**: a proxy that does not answer is not left on.
+   asks for them, and tap **Test and save**: a proxy that does not answer is not left on. **Scan a QR code** there fills it in from a socks5://, https:// or ss:// link. On Android it can also be a **Shadowsocks** 2022 server, as the proxy of an Erevos server is: its address, port, cipher and key. Its way is encrypted with the key, and the phone's clock must be right within 30 seconds.
 3. Turn the switch at the top on. It says **Connected** once the VPN answers.
 4. Tap **Check now** to see which address the call server sees: it says so only once it has asked. In a space where Tor is on it does not ask: the server sees neither address there.
 

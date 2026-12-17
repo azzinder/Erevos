@@ -14,6 +14,7 @@ import { readQrPhoto } from '../lib/read-qr';
 import { callRelay, onTorWay, torOff } from '../lib/relay';
 import { OUR_ROAD } from '../lib/road-auto';
 import { bytesSaid, hostFine, keepVpn, loadVpn, NO_VPN, roadAutoOn, roadHeldBy, roadKeyFine, seenAddress, setRoadAuto, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnChoice, vpnLive, zoneFine, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
+import { LINK_REFUSALS, readProxyLink, SS_METHODS, ssKeyFine } from '../lib/proxy-link';
 import { CONF_ERRORS, confName, readConf } from '../lib/vpn-conf';
 import { onVpnNow, vpnCallsCan, vpnNow, type VpnState } from '../lib/vpn-now';
 import { loadCurrentSpaceData } from '../lock/space-data';
@@ -80,7 +81,7 @@ export default function VpnScreen() {
   useEffect(() => {
     void roadAutoOn().then(setRoadAutoShown, () => setRoadAutoShown(true));
   }, []);
-  const [kind, setKind] = useState<'socks5' | 'https'>('socks5');
+  const [kind, setKind] = useState<'socks5' | 'https' | 'ss'>('socks5');
   const [host, setHost] = useState('');
   const [port, setPort] = useState('');
   const [user, setUser] = useState('');
@@ -174,6 +175,8 @@ export default function VpnScreen() {
     if (word in CONF_ERRORS) return t(CONF_ERRORS[word as keyof typeof CONF_ERRORS]);
     if (word === 'socks5-auth') return t('On a computer a SOCKS5 proxy with a name and password cannot be used. Choose HTTPS, or a SOCKS5 proxy that asks for none.');
     if (word === 'no-wireguard') return t('The desktop app has no WireGuard yet: use a proxy here.');
+    if (word === 'bad-key') return t('The key is not one of this cipher: the server gives it in base64.');
+    if (word === 'bad-method') return t('This Shadowsocks server uses an older cipher. Erevos takes the 2022 ones (2022-blake3-…).');
     if (word.startsWith('soar ')) {
       if (word === 'soar zone') return t('That is not a zone: it is a name such as t.example.org.');
       if (word === 'soar key') return t('That is not a Soar server key: it is 44 letters, as the server gives it.');
@@ -311,18 +314,47 @@ export default function VpnScreen() {
     }
   }
 
+  // A QR code (#247): a WireGuard file, or a proxy's link (socks5://, https://, ss://), which fills
+  // the proxy's fields; nothing is saved or reached before Test and save.
   async function scan() {
     setNote('');
     try {
       const text = await readQrPhoto('camera');
-      if (text !== null) await takeConf(text, '');
+      if (text === null) return;
+      if (/^\s*\[Interface\]/i.test(text)) {
+        setTab('wire');
+        await takeConf(text, '');
+        return;
+      }
+      const got = readProxyLink(text);
+      if (typeof got === 'string') {
+        setNote(t(LINK_REFUSALS[got]));
+        return;
+      }
+      if (got.kind === 'ss' && can !== 'full') {
+        setNote(t('A Shadowsocks server works only in the Android app.'));
+        return;
+      }
+      setTab('proxy');
+      setKind(got.kind);
+      setHost(got.host);
+      setPort(String(got.port));
+      setUser(got.kind === 'ss' ? got.method : got.user);
+      setPass(got.kind === 'ss' ? got.password : got.pass);
+      setNote(t('Filled in from the code. Check it, then Test and save.'));
     } catch (error) {
       setNote(said(error));
     }
   }
 
   const portNumber = /^\d{1,5}$/.test(port.trim()) ? Number(port.trim()) : 0;
-  const proxyFine = hostFine(host.trim()) && portNumber > 0 && portNumber < 65536;
+  const proxyFine = hostFine(host.trim()) && portNumber > 0 && portNumber < 65536 && (kind !== 'ss' || ssKeyFine(user, pass));
+  // Shadowsocks: the method chosen, the 2022 one with AES-256 unless another is.
+  const chooseKind = (next: 'socks5' | 'https' | 'ss') => {
+    if (next === 'ss' && !(SS_METHODS as readonly string[]).includes(user)) setUser('2022-blake3-aes-256-gcm');
+    if (next !== 'ss' && (SS_METHODS as readonly string[]).includes(user)) setUser('');
+    setKind(next);
+  };
 
   /** The proxy typed, saved and turned on, then asked for; when it does not answer, what was there before is put back, running if it ran. */
   async function tryProxy() {
@@ -347,9 +379,13 @@ export default function VpnScreen() {
         // A test that failed takes nothing away: the VPN there was runs again, as it was.
         await keep(was);
         setNote(
-          was.on
-            ? t('The proxy did not answer, or refused the name and password. Nothing was changed: the VPN you had is on again.')
-            : t('The proxy did not answer, or refused the name and password. Nothing was changed: the VPN is off.'),
+          next.kind === 'ss'
+            ? was.on
+              ? t('The Shadowsocks server did not answer, or the key or cipher is not its own, or this phone’s clock is off. Nothing was changed: the VPN you had is on again.')
+              : t('The Shadowsocks server did not answer, or the key or cipher is not its own, or this phone’s clock is off. Nothing was changed: the VPN is off.')
+            : was.on
+              ? t('The proxy did not answer, or refused the name and password. Nothing was changed: the VPN you had is on again.')
+              : t('The proxy did not answer, or refused the name and password. Nothing was changed: the VPN is off.'),
         );
       } else if (typeof answered === 'string') {
         setNote(t('The proxy works, and the VPN is on: the call server sees {address}.', { address: answered }));
@@ -792,26 +828,50 @@ export default function VpnScreen() {
       {(tab === 'wire' || tab === 'road') && can === 'full' ? null : (
         <Card>
           <Row wrap>
-            <Chip label="SOCKS5" selected={kind === 'socks5'} onPress={() => setKind('socks5')} />
-            <Chip label="HTTPS" selected={kind === 'https'} onPress={() => setKind('https')} />
+            <Chip label="SOCKS5" selected={kind === 'socks5'} onPress={() => chooseKind('socks5')} />
+            <Chip label="HTTPS" selected={kind === 'https'} onPress={() => chooseKind('https')} />
+            {can === 'full' ? <Chip label="Shadowsocks" selected={kind === 'ss'} onPress={() => chooseKind('ss')} /> : null}
+          </Row>
+          <Row wrap>
+            <Button title={t('Scan a QR code')} kind="secondary" compact disabled={busy} onPress={() => void scan()} />
           </Row>
           <Field label={t('Address')}>
             <Input value={host} onChangeText={setHost} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="proxy.example.org" accessibilityLabel={t('Proxy address')} />
           </Field>
           <Field label={t('Port')}>
-            <Input value={port} onChangeText={setPort} keyboardType="number-pad" placeholder={kind === 'socks5' ? '1080' : '443'} accessibilityLabel={t('Proxy port')} />
+            <Input value={port} onChangeText={setPort} keyboardType="number-pad" placeholder={kind === 'socks5' ? '1080' : kind === 'ss' ? '8388' : '443'} accessibilityLabel={t('Proxy port')} />
           </Field>
-          <Field label={t('Name (if it asks for one)')}>
-            <Input value={user} onChangeText={setUser} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Proxy name')} />
-          </Field>
-          <Field label={t('Password (if it asks for one)')}>
-            <Input value={pass} onChangeText={setPass} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Proxy password')} />
-          </Field>
+          {kind === 'ss' ? (
+            <>
+              <Field label={t('Cipher')}>
+                <Row wrap>
+                  {SS_METHODS.map((method) => (
+                    <Chip key={method} label={method.replace('2022-blake3-', '')} selected={user === method} onPress={() => setUser(method)} />
+                  ))}
+                </Row>
+              </Field>
+              <Field label={t('Key')}>
+                <Input value={pass} onChangeText={setPass} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Shadowsocks key')} />
+              </Field>
+              {pass && !ssKeyFine(user, pass) ? <Text variant="caption" tone="muted">{t('The key is not one of this cipher: the server gives it in base64.')}</Text> : null}
+            </>
+          ) : (
+            <>
+              <Field label={t('Name (if it asks for one)')}>
+                <Input value={user} onChangeText={setUser} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Proxy name')} />
+              </Field>
+              <Field label={t('Password (if it asks for one)')}>
+                <Input value={pass} onChangeText={setPass} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Proxy password')} />
+              </Field>
+            </>
+          )}
           <Row wrap>
             <Button title={busy ? t('Checking…') : t('Test and save')} kind="secondary" compact disabled={busy || !proxyFine} onPress={() => void tryProxy()} />
           </Row>
           <Text variant="caption" tone="muted">
-            {kind === 'socks5'
+            {kind === 'ss'
+              ? t('A Shadowsocks server sees which servers Erevos reaches, never what is said: that stays encrypted. The way to it is encrypted too, with the key, and the clock of this phone must be right within 30 seconds.')
+              : kind === 'socks5'
               ? t('A SOCKS5 proxy sees which servers Erevos reaches, never what is said: that stays encrypted. The way to the proxy itself is not encrypted by SOCKS5.')
               : t('An HTTPS proxy sees which servers Erevos reaches, never what is said: that stays encrypted. The way to the proxy is encrypted too.')}
           </Text>

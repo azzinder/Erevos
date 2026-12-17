@@ -134,4 +134,17 @@ export const vpnText: Record<string, string> = {
     "El túnel hacia tu proveedor no es poscuántico: quien lo grabe ahora podría abrirlo con un ordenador cuántico construido más adelante, hasta lo que Erevos envía dentro, que va cifrado por su cuenta, de forma poscuántica en chats y grupos pequeños.",
   "Nothing went out: the app’s VPN is not connected, and «Never without the VPN» is on. Try again once the VPN connects, or turn that off in Settings, Server and networks, VPN.":
     "No ha salido nada: la VPN de la app no está conectada y «Nunca sin la VPN» está activado. Vuelve a intentarlo cuando la VPN se conecte, o desactívalo en «Ajustes», «Servidor y redes», «VPN».",
+  "This code holds no proxy: a socks5://, https:// or ss:// link, or a WireGuard file.": "Este código no contiene ningún proxy: ni un enlace socks5://, https:// o ss://, ni un archivo de WireGuard.",
+  "This is a plain HTTP proxy: what goes to it would cross the network readable. Erevos takes HTTPS, SOCKS5 and Shadowsocks.": "Es un proxy HTTP simple: lo que vaya a él cruzaría la red legible. Erevos acepta HTTPS, SOCKS5 y Shadowsocks.",
+  "The link in this code is not written as a proxy link should be.": "El enlace de este código no está escrito como debe estarlo un enlace de proxy.",
+  "This Shadowsocks server uses an older cipher. Erevos takes the 2022 ones (2022-blake3-…).": "Este servidor Shadowsocks usa un cifrado antiguo. Erevos acepta los de 2022 (2022-blake3-…).",
+  "A Shadowsocks server works only in the Android app.": "Un servidor Shadowsocks solo funciona en la app de Android.",
+  "Filled in from the code. Check it, then Test and save.": "Rellenado desde el código. Revísalo y luego Probar y guardar.",
+  "Cipher": "Cifrado",
+  "Key": "Clave",
+  "Shadowsocks key": "Clave de Shadowsocks",
+  "The key is not one of this cipher: the server gives it in base64.": "La clave no es de este cifrado: el servidor la da en base64.",
+  "A Shadowsocks server sees which servers Erevos reaches, never what is said: that stays encrypted. The way to it is encrypted too, with the key, and the clock of this phone must be right within 30 seconds.": "Un servidor Shadowsocks ve a qué servidores llega Erevos, nunca lo que se dice: eso sigue cifrado. El camino hasta él también va cifrado, con la clave, y el reloj de este teléfono debe ir bien con un margen de 30 segundos.",
+  "The Shadowsocks server did not answer, or the key or cipher is not its own, or this phone’s clock is off. Nothing was changed: the VPN you had is on again.": "El servidor Shadowsocks no respondió, o la clave o el cifrado no son los suyos, o el reloj de este teléfono no va bien. No se cambió nada: la VPN que tenías vuelve a estar activa.",
+  "The Shadowsocks server did not answer, or the key or cipher is not its own, or this phone’s clock is off. Nothing was changed: the VPN is off.": "El servidor Shadowsocks no respondió, o la clave o el cifrado no son los suyos, o el reloj de este teléfono no va bien. No se cambió nada: la VPN está desactivada.",
 };

@@ -2514,7 +2514,7 @@ ist aus, solange du es nicht einrichtest.
 1. Tippe auf **.conf-Datei wählen** oder **QR-Code scannen**: Dein VPN-Anbieter gibt dir eine
    WireGuard-Konfiguration als kleine Datei oder als QR-Code (Proton VPN, Mullvad und andere; auch dein eigener Server).
 2. Oder gib unter **Proxy** Adresse und Port eines SOCKS5- oder HTTPS-Proxys ein, mit Name und Passwort, falls er
-   sie verlangt, und tippe auf **Testen und speichern**: Ein Proxy, der nicht antwortet, bleibt nicht an.
+   sie verlangt, und tippe auf **Testen und speichern**: Ein Proxy, der nicht antwortet, bleibt nicht an. **QR-Code scannen** dort füllt es aus einem socks5://-, https://- oder ss://-Link aus. Auf Android kann es auch ein **Shadowsocks**-2022-Server sein, wie der Proxy eines Erevos-Servers: seine Adresse, sein Port, seine Verschlüsselung und sein Schlüssel. Sein Weg ist mit dem Schlüssel verschlüsselt, und die Uhr des Telefons muss auf 30 Sekunden genau stimmen.
 3. Schalte den Schalter oben ein. Er zeigt **Verbunden**, sobald das VPN antwortet.
 4. Tippe auf **Jetzt prüfen**, um zu sehen, welche Adresse der Anruf-Server sieht: Das steht dort erst, wenn gefragt wurde. In einem Bereich, in dem Tor an ist, fragt es nicht: Dort sieht der Server keine der beiden Adressen.
 

@@ -134,4 +134,17 @@ export const vpnText: Record<string, string> = {
     "Tunel do tvog provajdera nije postkvantni: ko ga sada snima mogao bi da ga otvori kvantnim računarom napravljenim kasnije, do onoga što Erevos šalje unutra, što je posebno šifrovano, postkvantno u četovima i malim grupama.",
   "Nothing went out: the app’s VPN is not connected, and «Never without the VPN» is on. Try again once the VPN connects, or turn that off in Settings, Server and networks, VPN.":
     "Ništa nije izašlo: VPN aplikacije nije povezan, a „Nikad bez VPN-a“ je uključeno. Pokušajte ponovo kad se VPN poveže, ili isključite to u „Postavkama“, „Server i mreže“, „VPN“.",
+  "This code holds no proxy: a socks5://, https:// or ss:// link, or a WireGuard file.": "Ovaj kod ne sadrži proxy: ni link socks5://, https:// ili ss://, ni WireGuard datoteku.",
+  "This is a plain HTTP proxy: what goes to it would cross the network readable. Erevos takes HTTPS, SOCKS5 and Shadowsocks.": "Ovo je običan HTTP proxy: ono što ide do njega prelazilo bi mrežu čitljivo. Erevos prima HTTPS, SOCKS5 i Shadowsocks.",
+  "The link in this code is not written as a proxy link should be.": "Link u ovom kodu nije napisan kako proxy link treba da bude.",
+  "This Shadowsocks server uses an older cipher. Erevos takes the 2022 ones (2022-blake3-…).": "Ovaj Shadowsocks server koristi stariju enkripciju. Erevos prima one iz 2022 (2022-blake3-…).",
+  "A Shadowsocks server works only in the Android app.": "Shadowsocks server radi samo u Android aplikaciji.",
+  "Filled in from the code. Check it, then Test and save.": "Popunjeno iz koda. Provjerite, pa Isprobaj i sačuvaj.",
+  "Cipher": "Enkripcija",
+  "Key": "Ključ",
+  "Shadowsocks key": "Shadowsocks ključ",
+  "The key is not one of this cipher: the server gives it in base64.": "Ključ nije ključ ove enkripcije: server ga daje u base64.",
+  "A Shadowsocks server sees which servers Erevos reaches, never what is said: that stays encrypted. The way to it is encrypted too, with the key, and the clock of this phone must be right within 30 seconds.": "Shadowsocks server vidi do kojih servera Erevos stiže, nikad šta se govori: to ostaje šifrovano. I put do njega je šifrovan, ključem, a sat ovog telefona mora biti tačan unutar 30 sekundi.",
+  "The Shadowsocks server did not answer, or the key or cipher is not its own, or this phone’s clock is off. Nothing was changed: the VPN you had is on again.": "Shadowsocks server nije odgovorio, ili ključ ili enkripcija nisu njegovi, ili sat ovog telefona nije tačan. Ništa nije promijenjeno: VPN koji ste imali ponovo je uključen.",
+  "The Shadowsocks server did not answer, or the key or cipher is not its own, or this phone’s clock is off. Nothing was changed: the VPN is off.": "Shadowsocks server nije odgovorio, ili ključ ili enkripcija nisu njegovi, ili sat ovog telefona nije tačan. Ništa nije promijenjeno: VPN je isključen.",
 };
