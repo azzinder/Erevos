@@ -323,12 +323,13 @@ backup)
     ;;
 version)
     # The program's checksum, and "pq" when it speaks post-quantum (it names
-    # the erevos-channel-pq subprotocol). Going back from one that does to one
+    # the erevos-channel-pq subprotocol, or its channel salt, which stays in the
+    # program where a compiler folds the name away). Going back from one that does to one
     # that does not makes the phones that connected post-quantum refuse it.
     short() {
         [ -f "$1" ] || { echo "-"; return; }
         h=$(sha256sum "$1" | cut -c1-12)
-        if grep -aqF erevos-channel-pq "$1"; then echo "$h pq"; else echo "$h"; fi
+        if grep -aqF -e erevos-channel-pq -e "erevos relay channel pq v1" "$1"; then echo "$h pq"; else echo "$h"; fi
     }
     case ${1:-} in
     '')

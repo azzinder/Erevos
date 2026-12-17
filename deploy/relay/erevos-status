@@ -436,12 +436,13 @@ phones_part() {
 }
 
 # Post-quantum: whether the relay's program speaks it (it names the
-# erevos-channel-pq subprotocol) and whether its ML-KEM seed, relay.key.pq,
+# erevos-channel-pq subprotocol, or the salt "erevos relay channel pq v1",
+# since a compiler may fold the name into code) and whether its ML-KEM seed, relay.key.pq,
 # is there. Never the seed itself.
 pq_part() {
     prog=null
     if [ -r "$relay_bin" ]; then
-        if grep -aqF erevos-channel-pq "$relay_bin"; then prog=true; else prog=false; fi
+        if grep -aqF -e erevos-channel-pq -e "erevos relay channel pq v1" "$relay_bin"; then prog=true; else prog=false; fi
     fi
     key=false; [ -s "$state_dir/relay.key.pq" ] && key=true
     printf '{"program":%s,"key":%s}' "$prog" "$key"

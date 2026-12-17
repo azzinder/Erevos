@@ -410,6 +410,10 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **The LPHL Panel sees a post-quantum server built anywhere**: it looked for the subprotocol's name in the
+  relay's program, which a compiler may fold into code (as on Arch); it now also looks for the channel's salt, so
+  such a server is no longer shown as not post-quantum (`deploy/relay/erevos-status`, `deploy/relay/erevos-panel`).
+
 - **The LPHL Panel runs the server's proxy too**: where a server has one, the Panel shows whether it runs and
   how many users it has, adds a user (whose link and QR code it shows this once), removes one and restarts it;
   it can also show the state of other units a server names (`deploy/relay/erevos-panel`, `deploy/relay/erevos-status`).
