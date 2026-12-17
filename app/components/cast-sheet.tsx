@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { castLinkTo, castPlay, castStop, castTo, findTvs, type Tv } from '../lib/collection-cast';
 import type { Castable } from '../lib/collection-play';
 import { t } from '../lib/i18n';
-import type { CollectionItem } from '../lock/collection-data';
+import { itemsWhole, type CollectionItem } from '../lock/collection-data';
 import { useColors } from '../theme/context';
 import { Button, Sheet, Text } from './ui';
 
@@ -58,6 +58,11 @@ export function CastSheet({ what, onClose, whenHere, onPlays }: { what: Castable
     setNote('');
     try {
       if (what.kind === 'file' && whenHere && !(await whenHere(what.item))) return;
+      // From a player screen, with no way to fetch it here: the TV would stop where the file ends.
+      if (what.kind === 'file' && !whenHere && (await itemsWhole([what.item]).catch(() => [])).length === 0) {
+        setNote(t('This file is not all on this phone yet. Open it in the Collection first, then try again.'));
+        return;
+      }
       const why = what.kind === 'file' ? await castTo(what.item, tv) : await castLinkTo(what.url, what.mime, tv);
       if (why) setNote(why);
       else {
@@ -94,7 +99,7 @@ export function CastSheet({ what, onClose, whenHere, onPlays }: { what: Castable
     <Sheet visible={what !== null} onClose={close} title={t('On a TV')}>
       <Text tone="muted">
         {what?.kind === 'link'
-          ? t('The TV fetches this station or channel itself, straight from the internet: the station sees the IP address of this Wi-Fi. Erevos tells it only the link.')
+          ? t('The TV fetches this station or channel itself, straight from the internet: the station sees the IP address of this Wi-Fi. Erevos tells it only the link, which anyone on this Wi-Fi can read, with any user name or password in it.')
           : t('The TV gets this file decrypted, over this Wi-Fi: whoever uses the TV, or can see this network, may see it. Erevos gives it only to the TV you choose, and only until you stop.')}
       </Text>
       <Text tone="muted">{t('It goes straight over the Wi-Fi, not through Tor or the VPN of Erevos. It stops when Erevos locks, and Android may stop it while Erevos is in the background.')}</Text>

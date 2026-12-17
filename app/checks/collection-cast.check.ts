@@ -84,6 +84,10 @@ test('a station, channel or the list playing goes to a TV only straight, never t
   assert.equal(play.match(/\n\s+listItems = \[\];\n\s+liveLink = null;\n/g)?.length, 2);
   const sheet = read('components/cast-sheet.tsx');
   assert.match(sheet, /t\('The TV fetches this station or channel itself, straight from the internet/);
+  // The link goes to the TV in the clear: the sheet says so, with any account in it.
+  assert.match(sheet, /Erevos tells it only the link, which anyone on this Wi-Fi can read, with any user name or password in it\./);
+  // From a player screen a file is given only when it is all here.
+  assert.match(sheet, /if \(what\.kind === 'file' && !whenHere && \(await itemsWhole\(\[what\.item\]\)\.catch\(\(\) => \[\]\)\)\.length === 0\) \{/);
   for (const screen of ['components/collection-now-playing.tsx', 'components/collection-player.tsx']) {
     const source = read(screen);
     assert.match(source, /canCast\(\) \? castableAt\(state\.index\) : null;/, screen);
