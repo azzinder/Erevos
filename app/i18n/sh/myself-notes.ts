@@ -77,4 +77,8 @@ export const myselfNotes: Record<string, string> = {
   "Keep this one": "Zadrži ovu",
   "Too many changes to join: the other version is the note just before this one. Delete the one you do not need.": "Previše promjena da se spoje: druga verzija je bilješka tačno prije ove. Obrišite onu koja vam ne treba.",
   "Kept for 30 days, 20 at most for each note. The latest 5 go with the note to your other devices, encrypted; a device with an older Erevos keeps only its own.": "Čuvaju se 30 dana, najviše 20 po bilješci. Najnovijih 5 ide s bilješkom na tvoje druge uređaje, šifrirano; uređaj sa starijom verzijom aplikacije čuva samo svoje.",
+  "Scanned code": "Skenirani kod",
+  "Scan again": "Skeniraj ponovo",
+  "Add as a contact": "Dodaj kao kontakt",
+  "What was read goes only where you send it: into Chat with myself, or to one of your Erevos contacts, encrypted. Never to another app or a web address.": "Ono što je pročitano ide samo tamo gdje ga pošaljete: u „Razgovor sa sobom“ ili jednom od vaših Erevos kontakata, šifrirano. Nikad drugoj aplikaciji ili na web adresu.",
 };

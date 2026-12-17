@@ -21,6 +21,7 @@ export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
   "{what} to the Erevos phones nearby, end-to-end encrypted, as the server could not be reached. If {name}'s is not one of them, they hand it to {name}'s server once they reach the internet, and so does this phone.",
   "{what} to the Erevos phones nearby, end-to-end encrypted, as the server could not be reached. It comes only if {name}'s is one of them.",
   "That is not an Erevos contact link.",
+  "What was read goes only where you send it: into Chat with myself, or to one of your Erevos contacts, encrypted. Never to another app or a web address.",
   "Screenshots and screen recordings of this chat are blocked on both phones, on Android. Either of you can turn it on or off. Erevos on an iPhone, on a computer, in a browser or on Sailfish cannot block them, and nothing stops a photo of the screen taken with another camera.",
   "While a space is open, Erevos phones and computers on the same Wi-Fi or hotspot find each other and talk directly, even with no internet. Anyone on that Wi-Fi can tell an Erevos app is there, not whose.",
   "Besides Bluetooth, Erevos phones near each other find each other and talk over Wi-Fi Aware, faster and farther, with no internet. Anyone near can tell an Erevos phone is there, not whose.",

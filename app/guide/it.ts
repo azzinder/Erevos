@@ -912,7 +912,7 @@ solo tu la leggi.
    oppure tocca **Scansiona il suo codice QR** e fotografa il codice QR sul suo schermo, o **Da una foto del suo
    codice QR** per uno screenshot o una sua foto che ti ha mandato. Erevos lo legge e lo aggiunge subito. Su un
    computer, su Sailfish OS e nella web app **Scansiona il suo codice QR** chiede una foto; su iPhone offre anche la
-   fotocamera. Su Android apre lo scanner di {=Erevos}: tieni il codice dentro la cornice e viene letto appena si vede, senza scattare foto né aprire la fotocamera di un’altra app; il pulsante della luce aiuta al buio. Lo stesso scanner si apre ovunque {=Erevos} ti chieda di scansionare o fotografare un codice QR con la fotocamera. Anche le chat nascoste hanno questa pagina.
+   fotocamera. Su Android apre lo scanner di Erevos: tieni il codice dentro la cornice e viene letto appena si vede, senza scattare foto né aprire la fotocamera di un’altra app; il pulsante della luce aiuta al buio. Lo stesso scanner si apre ovunque Erevos ti chieda di scansionare o fotografare un codice QR con la fotocamera. Puoi anche mettere **Scansiona QR** tra le impostazioni rapide del telefono: apre subito lo scanner, e ciò che legge va solo dove lo mandi, in Chat con me stesso o a uno dei tuoi contatti {=Erevos}, mai a un’altra app; lo apre anche un link erevos://scan. Anche le chat nascoste hanno questa pagina.
 7. **Il mio link**, sotto le tre, è il codice QR e il link di contatto di questo telefono. Fai scansionare il codice
    all’altro telefono con la fotocamera, poi apri il link in {=Erevos}. La schermata **Aggiungi un contatto** mostra cosa
    contiene: tocca **Aggiungi alla chat** solo se l’hai scansionato tu stesso. **Aggiungi e collega a uno dei miei

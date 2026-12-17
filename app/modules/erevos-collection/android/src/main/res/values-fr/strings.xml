@@ -8,4 +8,5 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 <resources>
   <string name="erevos_camera_launcher">Appareil photo</string>
+  <string name="erevos_scan_tile">Scanner un QR</string>
 </resources>

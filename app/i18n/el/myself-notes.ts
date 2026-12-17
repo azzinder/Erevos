@@ -77,4 +77,8 @@ export const myselfNotes: Record<string, string> = {
   "Keep this one": "Κράτα αυτή",
   "Too many changes to join: the other version is the note just before this one. Delete the one you do not need.": "Πολλές αλλαγές για να ενωθούν: η άλλη εκδοχή είναι η σημείωση ακριβώς πριν από αυτή. Σβήσε όποια δεν χρειάζεσαι.",
   "Kept for 30 days, 20 at most for each note. The latest 5 go with the note to your other devices, encrypted; a device with an older Erevos keeps only its own.": "Κρατιούνται 30 ημέρες, ως 20 για κάθε σημείωση. Οι 5 πιο πρόσφατες πάνε μαζί με τη σημείωση στις άλλες συσκευές σου, κρυπτογραφημένες· μια συσκευή με παλιότερο Erevos κρατά μόνο τις δικές της.",
+  "Scanned code": "Κωδικός που σκαναρίστηκε",
+  "Scan again": "Σάρωση ξανά",
+  "Add as a contact": "Προσθήκη ως επαφή",
+  "What was read goes only where you send it: into Chat with myself, or to one of your Erevos contacts, encrypted. Never to another app or a web address.": "Ό,τι διαβάστηκε πηγαίνει μόνο εκεί που το στέλνεις: στη «Συνομιλία με τον εαυτό μου» ή σε μία από τις επαφές σου στο Erevos, κρυπτογραφημένα. Ποτέ σε άλλη εφαρμογή ή σε διεύθυνση web.",
 };

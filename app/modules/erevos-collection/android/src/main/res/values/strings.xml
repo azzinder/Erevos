@@ -9,4 +9,6 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 <!-- The name of the Camera icon in the launcher and of the Camera shortcut on Erevos's icon (CameraOpenActivity.kt). -->
 <resources>
   <string name="erevos_camera_launcher">Camera</string>
+  <!-- The Quick Settings tile that opens Erevos's scanner (ScanTileService.kt, #238). -->
+  <string name="erevos_scan_tile">Scan QR</string>
 </resources>

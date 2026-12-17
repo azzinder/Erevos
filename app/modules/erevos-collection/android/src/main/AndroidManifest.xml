@@ -143,6 +143,18 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
         <data android:mimeType="video/*" />
       </intent-filter>
     </activity>
+    <!-- «Scan QR» among the Quick Settings tiles (ScanTileService.kt, #238): it opens Erevos's own
+         scanner. Only Android's Quick Settings may bind it. In every edition. -->
+    <service
+      android:name="expo.modules.erevoscollection.ScanTileService"
+      android:exported="true"
+      android:icon="@drawable/erevos_scan_tile"
+      android:label="@string/erevos_scan_tile"
+      android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+    </service>
     <!-- A file of the Collection opened with another app (CollectionProvider.kt): streamed from
          its encrypted chunks, by a link that only the app it was handed to may read. -->
     <provider

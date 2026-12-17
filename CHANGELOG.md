@@ -12,6 +12,11 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Scan QR in Quick Settings** (Android): put **Scan QR** among the phone's Quick Settings tiles, and it opens
+  Erevos's scanner at once; a link erevos://scan opens it too. What it reads shows on its own page, and goes
+  only where you send it: into Chat with myself, or to one of your Erevos contacts, encrypted, never to another
+  app or a web address. Of Erevos's own links in a code, only a contact's page and an invite open, which ask
+  first; a web address asks before it opens.
 - **Erevos's own QR scanner** (Android): wherever Erevos asks you to scan a QR code with the camera (a contact,
   a paper message, a backup's pieces, the VPN, an update, a Matrix check), its own scanner opens and reads the
   code as soon as it sees it. No photo is taken or kept anywhere, and no other app's camera opens. It reads

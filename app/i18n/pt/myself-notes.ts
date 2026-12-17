@@ -77,4 +77,8 @@ export const myselfNotes: Record<string, string> = {
   "Keep this one": "Ficar com esta",
   "Too many changes to join: the other version is the note just before this one. Delete the one you do not need.": "Mudanças demais para juntar: a outra versão é a nota logo antes desta. Apague a que não precisar.",
   "Kept for 30 days, 20 at most for each note. The latest 5 go with the note to your other devices, encrypted; a device with an older Erevos keeps only its own.": "Guardadas por 30 dias, no máximo 20 por nota. As 5 mais recentes vão com a nota para seus outros dispositivos, criptografadas; um dispositivo com um Erevos mais antigo guarda só as dele.",
+  "Scanned code": "Código lido",
+  "Scan again": "Ler de novo",
+  "Add as a contact": "Adicionar como contato",
+  "What was read goes only where you send it: into Chat with myself, or to one of your Erevos contacts, encrypted. Never to another app or a web address.": "O que foi lido vai só para onde você mandar: para “Conversa comigo” ou para um dos seus contatos do Erevos, criptografado. Nunca para outro app ou endereço web.",
 };
