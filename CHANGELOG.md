@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **The + panel in order and in colour** (#249): its tiles come in groups, photos and the camera first, then files,
+  the Collection, paper and drawings, then a place, a poll, a contact, a nudge and a reminder; each has its own colour,
+  as the tiles on the turned bar do, and a long name shows whole on two lines.
 - **One chat per person** (home): chats you joined to one person, of Erevos, Matrix, XMPP or Nostr, are one
   row on home, the one that moved last, with the sign of its network; pin, archive, mute and mark it, and each
   of their chats goes with it. Opened, every message of theirs shows in one place with its network, and their

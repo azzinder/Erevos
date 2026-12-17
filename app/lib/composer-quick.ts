@@ -99,7 +99,53 @@ export const TILE_COLORS: Readonly<Record<string, string>> = {
   sms: '#64748b',
   quiet: '#6d28d9',
   sketch: '#c026d3',
+  // The panel's own tiles (#249, his 12-17: «όλα χρωματιστά όπως τα πάνω»): each its own colour too,
+  // near its kind's (the photos' blues, the camera's orange) so they read as one family.
+  'hidden-photo': '#3949ab',
+  'once-photo': '#0369a1',
+  'once-camera': '#c2410c',
+  'once-voice': '#4338ca',
+  paper: '#8b5a2b',
+  nudge: '#b91c1c',
+  card: '#a16207',
 };
+
+/**
+ * The order the «+» panel shows its tiles in (#249, his 12-17 «σε μια πιο λογική σειρά»): first what
+ * is photographed or recorded, then what is a file or drawn, then the rest one sends (a place, a poll,
+ * a contact, a nudge, a reminder). A tile not named here goes last, in the order it came.
+ */
+export const PANEL_ORDER: readonly string[] = [
+  'photo',
+  'camera',
+  'video',
+  'hidden-photo',
+  'once-photo',
+  'once-camera',
+  'once-voice',
+  'file',
+  'collection',
+  'paper',
+  'sketch',
+  'sticker',
+  'place',
+  'poll',
+  'card',
+  'nudge',
+  'reminder',
+];
+
+/** The panel's tiles in PANEL_ORDER; the rest after, as they came. */
+export function panelOrder<T extends { key: string }>(tiles: readonly T[]): T[] {
+  const at = (key: string) => {
+    const i = PANEL_ORDER.indexOf(key);
+    return i < 0 ? PANEL_ORDER.length : i;
+  };
+  return tiles
+    .map((tile, i) => ({ tile, i }))
+    .sort((a, b) => at(a.tile.key) - at(b.tile.key) || a.i - b.i)
+    .map(({ tile }) => tile);
+}
 
 /** A tile's colour by its key, else by its sign, else the accent. */
 export function tileColor(key: string, icon: string, accent: string): string {

@@ -7,7 +7,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ComponentT
 import { ActivityIndicator, Animated, BackHandler, Easing, Keyboard, LayoutAnimation, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type AccessibilityActionEvent, type GestureResponderEvent, type NativeSyntheticEvent, type TextInputKeyPressEvent, type TextStyle, type HostInstance, type TextInputInstance } from 'react-native';
 
 import { MicGlow } from './mic-glow';
-import { FLIP_AWAY_MS, FLIP_BACK_MS, GLIDE_MS, quickOrder, tileColor, TILE_COLUMNS, quickTiles } from '../lib/composer-quick';
+import { FLIP_AWAY_MS, FLIP_BACK_MS, GLIDE_MS, panelOrder, quickOrder, tileColor, TILE_COLUMNS, quickTiles } from '../lib/composer-quick';
 import { withDictated } from '../lib/dictate';
 import { press, tap } from '../lib/haptics';
 import { t } from '../lib/i18n';
@@ -1461,7 +1461,8 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
   // a page opened from a button (a sticker, a reminder) always shows.
   const onBar = page ? null : (quickBar?.onBar ?? null);
   const hidden = !page && !!quickBar?.hide;
-  const shownTiles = onBar ? tiles.filter((tile) => !onBar.includes(tile.key)) : tiles;
+  // In groups (#249): photos and the camera, then files and drawings, then the rest.
+  const shownTiles = panelOrder(onBar ? tiles.filter((tile) => !onBar.includes(tile.key)) : tiles);
   const shownWays = onBar ? ways.filter((way) => !onBar.includes(way.key)) : ways;
   // #145 Θ3: a panel of glass (what lies behind blurred where the engine can, its edge lit), the
   // tiles' faces lit in the accent's gloss with a soft glow, rising one after another as it opens
@@ -1470,7 +1471,12 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
   const lift = useGlassLift();
   const moving = useMotion();
   const lit = !shape.lines;
-  const face = lit ? { backgroundColor: colors.primary, ...glossOf(colors.primary, colors.onPrimary), boxShadow: `0px 6px 18px ${withAlpha(colors.primary, 0.35)}, inset 0px 1px 0px ${withAlpha('#FFFFFF', 0.35)}` } : { backgroundColor: tint(colors, 0.22) };
+  // Each tile in its own colour (#249), as the bar's are: lit with its gloss and a glow of it, or, in
+  // a style of lines, a wash of it with the sign in it.
+  const faceOf = (ground: string) =>
+    lit
+      ? { backgroundColor: ground, ...glossOf(ground, '#FFFFFF'), boxShadow: `0px 6px 18px ${withAlpha(ground, 0.35)}, inset 0px 1px 0px ${withAlpha('#FFFFFF', 0.35)}` }
+      : { backgroundColor: withAlpha(ground, 0.2), borderWidth: 1, borderColor: withAlpha(ground, 0.55) };
   const rows: ComposerTile[][] = [];
   for (let i = 0; i < shownTiles.length; i += 3) rows.push(shownTiles.slice(i, i + 3));
   const square = Math.min(16, radius.lg);
@@ -1521,6 +1527,7 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
                 <View key={r} style={{ flexDirection: 'row' }}>
                   {row.map((tile, c) => {
                     const Icon = ICONS[tile.icon];
+                    const ground = tileColor(tile.key, tile.icon, colors.primary);
                     return (
                       <View key={tile.key} style={{ flex: 1 }}>
                       <Rise index={r * 3 + c} on={moving}>
@@ -1530,10 +1537,11 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
                         accessibilityLabel={tile.title}
                         style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 6, paddingVertical: space.sm, borderRadius: square, backgroundColor: pressed ? colors.surfacePressed : 'transparent' })}
                       >
-                        <View style={[{ width: 52, height: 52, borderRadius: lit ? 18 : square, alignItems: 'center', justifyContent: 'center' }, face]}>
-                          <Icon color={lit ? colors.onPrimary : colors.accentText} size={26} />
+                        <View style={[{ width: 52, height: 52, borderRadius: lit ? 18 : square, alignItems: 'center', justifyContent: 'center' }, faceOf(ground)]}>
+                          <Icon color={lit ? '#FFFFFF' : colors.text} size={26} />
                         </View>
-                        <Text variant="caption" numberOfLines={1} style={{ fontSize: 13, color: colors.text }}>
+                        {/* Two lines, centred, so «Φωτογραφία μίας προβολής» is read whole. */}
+                        <Text variant="caption" numberOfLines={2} style={{ fontSize: 13, lineHeight: 16, minHeight: 32, color: colors.text, textAlign: 'center', maxWidth: '96%' }}>
                           {tile.title}
                         </Text>
                       </Pressable>

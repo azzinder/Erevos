@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { QUICK_COUNT, QUICK_ROW, quickTiles, quickOrder, tileColor, TILE_COLORS, TILE_COLUMNS } from '../lib/composer-quick';
+import { panelOrder, QUICK_COUNT, QUICK_ROW, quickTiles, quickOrder, tileColor, TILE_COLORS, TILE_COLUMNS } from '../lib/composer-quick';
 import { contrast } from '../theme/colors';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -112,4 +112,20 @@ test('the chat makes room for the tiles smoothly, not in one jump (#175)', async
   // As the bar comes round, and as «More» opens or closes.
   assert.match(composer, /glide\(\);\n\s+showFace\(panelOpen\);/);
   assert.match(composer, /glide\(\);\n\s+setMore\(\(was\) => !was\);/);
+});
+
+test('the + panel shows its tiles in groups, each in its own colour (#249)', () => {
+  const keys = ['photo', 'camera', 'hidden-photo', 'once-photo', 'once-voice', 'once-camera', 'file', 'collection', 'sticker', 'sketch', 'nudge', 'place', 'poll', 'card', 'reminder', 'paper', 'odd'];
+  assert.deepEqual(
+    panelOrder(keys.map((key) => ({ key }))).map((tile) => tile.key),
+    ['photo', 'camera', 'hidden-photo', 'once-photo', 'once-camera', 'once-voice', 'file', 'collection', 'paper', 'sketch', 'sticker', 'place', 'poll', 'card', 'nudge', 'reminder', 'odd'],
+  );
+  // Every tile the chat's panel has gets a colour of its own, none the accent's.
+  const panel = ['hidden-photo', 'once-photo', 'once-camera', 'once-voice', 'paper', 'nudge', 'card', 'file', 'collection', 'sketch', 'poll'];
+  for (const key of panel) assert.ok(TILE_COLORS[key], key);
+  assert.equal(new Set(panel.map((key) => TILE_COLORS[key])).size, panel.length);
+  const composer = read('../components/composer.tsx');
+  assert.match(composer, /const shownTiles = panelOrder\(/);
+  assert.match(composer, /const ground = tileColor\(tile\.key, tile\.icon, colors\.primary\);\n\s+return \(\n\s+<View key=\{tile\.key\} style=\{\{ flex: 1 \}\}>/);
+  assert.match(composer, /faceOf\(ground\)/);
 });
