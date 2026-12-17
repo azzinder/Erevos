@@ -3465,9 +3465,10 @@ password, once you type it.
   sign of its network on the picture; pin, archive, mute and mark it, and each of their chats goes with it. Tap it,
   and every message of theirs, of every network, shows in one place, each with its network above it, and their chats
   are read. **Goes by** names the network what you write goes by: the one of their last message, and a tap on it
-  changes it. **Send** sends the text there, as that chat does; files, voice messages and answers you send in each
-  chat itself, which a tap on a message opens. If it cannot go from here, its own chat opens with your words. A chat
-  locked with its own PIN stays its own row and out of the one view, and the chats of a hidden place are never joined.
+  changes it. **Send** sends the text there, as that chat does; files, voice messages, answers and a message that
+  disappears on its own you send in each chat itself, which a tap on a message opens. If it does not go, your words
+  stay here. A chat locked with its own PIN stays its own row and out of the one view, and the chats of a hidden place
+  are never joined.
 - **New contact** and **Edit:** first and last name, company and job title, as many numbers, emails and addresses
   as you need, each with its kind (**Mobile**, **Home**, **Work**, **Other**), a birthday (day/month/year, or
   day/month) and a note. A new contact is kept **On this phone only**, or in an account the phone syncs contacts

@@ -11,5 +11,6 @@ export const personChatText: Record<string, string> = {
   'Opens its own chat': 'Ανοίγει τη δική του συνομιλία',
   'A call': 'Μια κλήση',
   'Goes by': 'Πηγαίνει μέσω',
-  'It could not go from here: its own chat opens with your words.': 'Δεν μπόρεσε να φύγει από εδώ: ανοίγει η δική του συνομιλία με τα λόγια σου.',
+  'It did not go. It may wait in its own chat to be sent again: your words stay here.': 'Δεν έφυγε. Ίσως περιμένει στη δική του συνομιλία να σταλεί ξανά: τα λόγια σου μένουν εδώ.',
+  'A Matrix room of theirs is your favourite: it keeps them at the top until you take it off in that room.': 'Ένα δωμάτιο Matrix του είναι αγαπημένο σου: τον κρατά στην κορυφή μέχρι να το βγάλεις σε εκείνο το δωμάτιο.',
 };

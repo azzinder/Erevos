@@ -118,6 +118,11 @@ test('home makes one row of a person, which opens the one view; its networks are
   const screen = read('../app/person-chat.tsx');
   assert.match(screen, /addOwnPersonWays\(\);/);
   assert.match(screen, /await through\.send\(way, words\);/);
+  // A failed text keeps its words here, never handed to its chat too, where it may wait to go again.
+  assert.doesNotMatch(screen, /catch \{[^}]*through\.open\(way, words\)/);
+  assert.match(screen, /void spaceChats\(\)\.then\(/);
+  // A person row's pin is all or none.
+  assert.match(read('../components/chat-actions.tsx'), /for \(const one of changed\) await pinChat\(place!, one, pinned\);/);
   assert.match(screen, /viewKeys\(given, personOf\(\[given\], links\)\)/);
   for (const network of ['erevos', 'matrix', 'xmpp', 'nostr']) assert.match(ways, new RegExp(`addPersonWay\\('${network}'[\\s\\S]*?locked: [\\s\\S]*?send: `));
 });

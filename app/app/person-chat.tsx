@@ -14,6 +14,7 @@ import { networkOf, personOf } from '../lib/person-links';
 import { defaultWay, personTimeline, personWay, viewKeys, type PersonMessage } from '../lib/person-thread';
 import { addOwnPersonWays } from '../lib/person-ways';
 import { loadPlace, onSealedChange, spacePlace } from '../lib/sealed-contacts';
+import { spaceChats } from '../lib/space-chats';
 import { useScreenParams } from '../lib/pane-route';
 import { isOwner, type OtherLink } from '../lock/contacts-data';
 import { radius, space } from '../theme/colors';
@@ -79,6 +80,17 @@ export default function PersonChat() {
     const stops = networks.map((network) => personWay(network)?.onChange?.(() => setAgain((n) => n + 1)));
     return () => stops.forEach((stop) => stop?.());
   }, [keys]);
+  // Opened before the space's Erevos chats were read, they show as soon as they are.
+  useEffect(() => {
+    let live = true;
+    void spaceChats().then(
+      () => live && setAgain((n) => n + 1),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
   useFocusEffect(
     useCallback(() => {
       setLooked((n) => n + 1);
@@ -92,9 +104,9 @@ export default function PersonChat() {
   const next = () => setChosen(keys[(keys.indexOf(way) + 1) % keys.length] ?? null);
   const [sending, setSending] = useState(false);
   const [note, setNote] = useState('');
-  // A text goes straight from here, as its own chat sends one; where it cannot (that network sends
-  // no text from here, or it failed, as an XMPP chat with no OMEMO on their side does), its own chat
-  // opens with the words in its field, so nothing typed is lost.
+  // A text goes straight from here, as its own chat sends one. A network that sends no text from
+  // here opens its own chat with the words in its field; one that failed (an XMPP chat with no
+  // OMEMO on their side) keeps them here and says so, as below.
   const send = async () => {
     const words = draft.trim();
     const through = personWay(networkOf(way));
@@ -111,9 +123,10 @@ export default function PersonChat() {
       setDraft('');
       setAgain((n) => n + 1);
     } catch {
-      setDraft('');
-      setNote(t('It could not go from here: its own chat opens with your words.'));
-      through.open(way, words);
+      // Not opened with the words: a network's failed message may wait in its chat to go again,
+      // and the same words sent there too would go twice. They stay here, and a tap on a message
+      // of that network opens its chat.
+      setNote(t('It did not go. It may wait in its own chat to be sent again: your words stay here.'));
     } finally {
       setSending(false);
     }

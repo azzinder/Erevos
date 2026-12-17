@@ -11,5 +11,6 @@ export const personChatText: Record<string, string> = {
   'Opens its own chat': 'Otvara svoj razgovor',
   'A call': 'Poziv',
   'Goes by': 'Ide preko',
-  'It could not go from here: its own chat opens with your words.': 'Nije moglo otići odavde: otvara se njegov razgovor s vašim riječima.',
+  'It did not go. It may wait in its own chat to be sent again: your words stay here.': 'Nije otišlo. Možda čeka u svom razgovoru da se ponovo pošalje: vaše riječi ostaju ovdje.',
+  'A Matrix room of theirs is your favourite: it keeps them at the top until you take it off in that room.': 'Jedna njena Matrix soba vam je omiljena: drži je na vrhu dok je ne uklonite u toj sobi.',
 };

@@ -244,10 +244,24 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
       onAccount(where, () => matrixTag(matrixRoom, pinned ? null : 'favourite')).catch(notDone);
       return;
     }
+    // One person's row pins each of their chats, or none: past the most pins, those pinned now are
+    // unpinned again, and it says so.
+    const changed: string[] = [];
     ids
-      .reduce<Promise<boolean>>((all, one) => all.then(async (fine) => (await pinChat(place!, one, !pinned)) && fine), Promise.resolve(true))
-      .then((done) => {
-        if (!done) throw new Error(t('At most {n} conversations stay pinned. Unpin one first.', { n: MAX_CHAT_PINS }));
+      .reduce<Promise<boolean>>(
+        (all, one) =>
+          all.then(async (fine) => {
+            if (!fine) return false;
+            if (!(await pinChat(place!, one, !pinned))) return false;
+            changed.push(one);
+            return true;
+          }),
+        Promise.resolve(true),
+      )
+      .then(async (done) => {
+        if (done) return;
+        for (const one of changed) await pinChat(place!, one, pinned);
+        throw new Error(t('At most {n} conversations stay pinned. Unpin one first.', { n: MAX_CHAT_PINS }));
       })
       .catch(notDone);
   }
@@ -273,7 +287,16 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
   }
 
   const rows: { label: string; run: () => void; note?: string; danger?: boolean }[] = [
-    { label: pinned ? t('Unpin') : t('Pin to the top'), run: pin, ...(matrixRoom ? { note: t('As your favourite on Matrix: your other Matrix apps show it so too.') } : {}) },
+    {
+      label: pinned ? t('Unpin') : t('Pin to the top'),
+      run: pin,
+      ...(matrixRoom
+        ? { note: t('As your favourite on Matrix: your other Matrix apps show it so too.') }
+        : row.person?.rows.some((part) => part.network === 'matrix' && part.pinned)
+          ? // One person's row (#245) with a Matrix room of theirs our favourite: at the top for that, here or not.
+            { note: t('A Matrix room of theirs is your favourite: it keeps them at the top until you take it off in that room.') }
+          : {}),
+    },
     { label: archived ? t('Unarchive') : t('Archive'), run: archive },
   ];
   // The same person's chats on other networks (#141, app/person.tsx), in Erevos+, which has them: any chat but a group's or an SMS conversation's.
