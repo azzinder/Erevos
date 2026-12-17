@@ -12,6 +12,7 @@ import { openLink } from '../components/linked-text';
 import { Button, Card, Input, Page, Text } from '../components/ui';
 import { hasCore } from '../lib/core';
 import { forwardTo } from '../lib/forward';
+import { wordsToSend } from '../lib/link-clean';
 import { t } from '../lib/i18n';
 import { shownName } from '../lib/inbox';
 import { writeNote } from '../lib/myself';
@@ -89,7 +90,7 @@ export default function Scan() {
     if (!text || busy || !myself) return;
     setBusy(true);
     try {
-      await writeNote({ text: text.slice(0, MAX_NOTE_TEXT) }, myself);
+      await writeNote({ text: wordsToSend(text).slice(0, MAX_NOTE_TEXT) }, myself);
       router.replace('/myself');
     } catch (error) {
       setNote(error instanceof Error ? error.message : String(error));

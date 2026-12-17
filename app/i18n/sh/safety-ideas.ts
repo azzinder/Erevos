@@ -117,4 +117,9 @@ export const safetyIdeasText: Record<string, string> = {
   "One code": "Jedan kod",
   "In {count} codes": "U {count} koda",
   "{have} of {count} codes read. Read the others too: from one photo of them, or one after the other.": "Pročitano {have} od {count} koda. Pročitaj i ostale: s jedne njihove fotografije, ili jedan za drugim.",
+  "Tracking in links": "Praćenje u linkovima",
+  "Take what only tracks out of links before they open or go": "Uklanja iz linkova ono što samo prati, prije nego što se otvore ili pošalju",
+  "On: before a link opens, and before a message with a link goes, what only tracks where it was clicked or shared (utm_…, fbclid, gclid and the like) is taken out of it. The page is the same.": "Uključeno: prije nego što se link otvori, i prije nego što ode poruka s linkom, iz njega se uklanja ono što samo bilježi gdje je kliknut ili podijeljen (utm_…, fbclid, gclid i slično). Stranica je ista.",
+  "Off: links open and go as they are written, with whatever tracking they carry.": "Isključeno: linkovi se otvaraju i šalju kako su napisani, sa praćenjem koje nose.",
+  "For the whole phone. Nothing else of a link changes.": "Za cijeli telefon. Ništa drugo u linku se ne mijenja.",
 };

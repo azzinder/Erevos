@@ -4103,6 +4103,14 @@ der Uhr es nicht verkürzen kann.
 > Ein vergessenes Passwort lässt sich nicht wiederherstellen: Es ist nichts gespeichert, was die Daten ohne es öffnen
 > könnte. Nur ein Fingerabdruck oder Gesicht, solange eingeschaltet, öffnet den ersten Bereich noch (siehe unten).
 
+### Tracking in Links
+
+Unter **Einstellungen** → **Datenschutz und Sicherheit** → **Tracking in Links** verlieren Links, bevor sie sich
+öffnen und bevor eine Nachricht mit ihnen gesendet wird, was nur festhält, wo sie angeklickt oder geteilt wurden:
+utm_…, fbclid, gclid und Ähnliches, und einiges, das nur auf manchen Seiten verfolgt (etwa das si von YouTube). Die
+Seite ist ohne sie dieselbe, und sonst ändert sich nichts an einem Link. Es ist an, solange du es nicht ausschaltest,
+für das ganze Telefon; aus, öffnen und gehen Links so, wie sie geschrieben sind.
+
 ### Bildschirmfotos
 
 Unter **Einstellungen** → **Datenschutz und Sicherheit** → **Bildschirmfotos** (Android) wählst du, wann Erevos aus

@@ -4068,6 +4068,14 @@ où changer l’horloge ne peut pas la raccourcir.
 > Il n’y a aucun moyen de récupérer un mot de passe oublié : rien n’est stocké qui pourrait ouvrir les données sans lui.
 > Seule une empreinte digitale ou le visage, tant que c’est activé, ouvre encore le premier espace (voir ci-dessous).
 
+### Pistage dans les liens
+
+Dans **Réglages** → **Confidentialité et sécurité** → **Pistage dans les liens**, les liens perdent, avant de s’ouvrir
+et avant qu’un message qui les contient parte, ce qui ne fait que noter où ils ont été cliqués ou partagés : utm_…,
+fbclid, gclid et autres, et quelques-uns qui ne pistent que sur certains sites (le si de YouTube, par exemple). La
+page est la même sans eux, et rien d’autre ne change dans un lien. C’est activé tant que tu ne le désactives pas, pour
+tout le téléphone ; désactivé, les liens s’ouvrent et partent tels qu’ils sont écrits.
+
 ### Captures d’écran
 
 Dans **Réglages** → **Confidentialité et sécurité** → **Captures d’écran** (Android), tu choisis quand Erevos reste

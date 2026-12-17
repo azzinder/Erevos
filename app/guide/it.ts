@@ -3892,6 +3892,14 @@ può accorciarla.
 > Non c’è modo di recuperare una password dimenticata: non è conservato niente che possa aprire i dati senza di essa.
 > Solo un’impronta o un volto, finché è attivo, apre ancora il primo spazio (vedi più sotto).
 
+### Tracciamento nei link
+
+In **Impostazioni** → **Privacy e sicurezza** → **Tracciamento nei link** i link perdono, prima di aprirsi e prima che
+parta un messaggio che li contiene, ciò che registra solo dove sono stati toccati o condivisi: utm_…, fbclid, gclid e
+simili, e alcuni che tracciano solo su certi siti (il si di YouTube, per esempio). La pagina è la stessa senza di
+essi, e nient’altro di un link cambia. È attivo finché non lo disattivi, per tutto il telefono; disattivo, i link si
+aprono e partono come sono scritti.
+
 ### Screenshot
 
 In **Impostazioni** → **Privacy e sicurezza** → **Screenshot** (Android) scegli quando Erevos resta fuori da

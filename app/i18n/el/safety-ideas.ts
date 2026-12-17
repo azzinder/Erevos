@@ -117,4 +117,9 @@ export const safetyIdeasText: Record<string, string> = {
   "One code": "Ένας κωδικός",
   "In {count} codes": "Σε {count} κωδικούς",
   "{have} of {count} codes read. Read the others too: from one photo of them, or one after the other.": "Διαβάστηκαν {have} από {count} κωδικούς. Διάβασε και τους άλλους: από μία φωτογραφία τους, ή τον έναν μετά τον άλλον.",
+  "Tracking in links": "Παρακολούθηση στους συνδέσμους",
+  "Take what only tracks out of links before they open or go": "Βγάζει από τους συνδέσμους ό,τι μόνο παρακολουθεί, πριν ανοίξουν ή σταλούν",
+  "On: before a link opens, and before a message with a link goes, what only tracks where it was clicked or shared (utm_…, fbclid, gclid and the like) is taken out of it. The page is the same.": "Ανοιχτό: πριν ανοίξει ένας σύνδεσμος, και πριν σταλεί μήνυμα με σύνδεσμο, βγαίνει από αυτόν ό,τι μόνο καταγράφει πού πατήθηκε ή μοιράστηκε (utm_…, fbclid, gclid και τα παρόμοια). Η σελίδα είναι η ίδια.",
+  "Off: links open and go as they are written, with whatever tracking they carry.": "Κλειστό: οι σύνδεσμοι ανοίγουν και στέλνονται όπως είναι γραμμένοι, με όση παρακολούθηση κουβαλούν.",
+  "For the whole phone. Nothing else of a link changes.": "Για όλο το κινητό. Τίποτε άλλο σε έναν σύνδεσμο δεν αλλάζει.",
 };

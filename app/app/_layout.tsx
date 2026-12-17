@@ -138,6 +138,7 @@ import { immichOpened, stopImmich } from '../lib/collection-immich';
 import { galleryOpened } from '../lib/camera-copies';
 import { collectionServerOpened, stopCollectionServers } from '../lib/collection-webdav';
 import { sweepPendingChunks } from '../lib/pending-chunks';
+import { loadCleansLinks } from '../lib/link-clean';
 import { loadRelockAfter, RELOCK_DEFAULT, relockAfter } from '../lib/relock-after';
 import { PhoneView } from './phone';
 
@@ -158,6 +159,7 @@ callAudio?.noCookies?.();
 // Lock again after the app has been in the background this long: as chosen in Settings → Privacy and security
 // (lib/relock-after.ts), 30 seconds until then. Read as it is each time.
 void loadRelockAfter();
+void loadCleansLinks();
 // The time as it counts now: «At once» waits as 30 seconds did while Erevos itself opened the
 // phone's photos, camera or files (lib/picking.ts), or left for them, so attaching never asks the password.
 // Whether Erevos went to the background while it picked: a pick may end (its promise settled, as

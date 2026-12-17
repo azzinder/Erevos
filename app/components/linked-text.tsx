@@ -8,6 +8,7 @@ import { Linking, Platform, Text as NativeText, type StyleProp, type TextStyle }
 import { ask } from '../lib/alert';
 import { t } from '../lib/i18n';
 import { IP_GUIDE, ipWarningText } from '../lib/ip-warning';
+import { linkToOpen } from '../lib/link-clean';
 import { splitLinks } from '../lib/links';
 import { hasStyle, styleText, type Look, type StyledPart } from '../lib/text-style';
 
@@ -16,8 +17,10 @@ import { openGuideLink } from './guide';
 /**
  * Asks before opening a web address from a message, showing it whole and that the site sees this
  * phone's internet address (lib/ip-warning.ts), with the guide's section on it; then opens it in the browser.
+ * Without its tracking (lib/link-clean.ts) while that is on: shown and opened so.
  */
-export function openLink(url: string): void {
+export function openLink(link: string): void {
+  const url = linkToOpen(link);
   const { message } = ipWarningText({ network: '', act: 'link', of: '' });
   ask(t('Open this link?'), `${url}\n\n${message}`, [
     { text: t('Cancel'), style: 'cancel' },

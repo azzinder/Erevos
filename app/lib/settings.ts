@@ -174,6 +174,8 @@ export const SETTINGS: SettingsGroup[] = [
       { id: 'lock-web', title: mark('Lock and second password'), detail: mark('Password and second password'), href: '/security?part=lock', when: (place) => !phone(place) },
       { id: 'hidden', title: mark('Hidden chats'), detail: mark('Chats that open only with their own PIN'), href: '/security?part=hidden', when: uses('erevos') },
       { id: 'last-seen', title: mark('Last seen'), detail: mark('Who sees when you last had Erevos open: off in a new space, until you turn it on'), href: '/security?part=lastseen', when: uses('erevos') },
+      // Tracking left out of links before they open or go (lib/link-clean.ts, #236).
+      { id: 'links', title: mark('Tracking in links'), detail: mark('Take what only tracks out of links before they open or go'), href: '/security?part=links' },
       { id: 'forget-me', title: mark('Delete me from everywhere'), detail: mark('Delete what the servers keep for this space, and stop it'), href: '/forget-me', when: uses('erevos', 'nostr', 'matrix', 'xmpp') },
       // Live location (lib/live-place.ts): with whom this phone shares where it is, each with Stop.
       { id: 'live', title: mark('Who sees where I am'), detail: mark('Your live location: with whom, until when, and Stop all'), href: '/live', when: phoneUses('erevos') },

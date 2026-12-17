@@ -125,6 +125,7 @@ import { whatGoes } from '../lib/ways';
 import { useWays } from '../lib/ways-read';
 import { acts, checkedChoices, choose as chooseOption, contentOf, editableWords, joinedText, placeWords, pollWords, pollOpen, previewAfterEdit, stillEditable, threadRoots, threadSizes, threadWriters, withoutPreview, type Carried, type Content, type Place, type Poll } from '../lib/chat-parts';
 import { cardWords } from '../lib/card-share';
+import { wordsToSend } from '../lib/link-clean';
 import { firstLink, fitPreview, previewWay } from '../lib/link-preview';
 import { CAN_PREVIEW, makePreview } from '../lib/make-preview';
 import { CAN_PLACE } from '../lib/place';
@@ -3310,7 +3311,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // shows as edited, which goes as a reaction does, once their phone or the relay was handed it, or
   // not at all; while it still waits to go (lib/waiting.ts), as it is, as it goes with them.
   async function sendEdit(message: Message) {
-    const text = draft.text().trim();
+    const text = wordsToSend(draft.text().trim());
     if (!text) {
       setNote(t('Type the new words, or delete the message instead.'));
       return;
@@ -3529,7 +3530,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // stopwatch on, or a message being answered, it says so first, and once it went both are off, as
   // after any message sent.
   async function sendAsSms() {
-    const text = draft.text().trim();
+    const text = wordsToSend(draft.text().trim());
     const to = chatSms.number;
     if (!text || !to) return;
     const said = [
@@ -4228,7 +4229,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       await sendEdit(editing);
       return;
     }
-    const text = content ? content.text : draft.text().trim();
+    // Typed words go without the tracking in their links (lib/link-clean.ts) while that is on.
+    const text = content ? content.text : wordsToSend(draft.text().trim());
     if (!text || !to?.startsWith(CONTACT_PREFIX) || previewing.current) return;
     if (!(await devicesBeforeSend(to))) return;
     if (!(await ipBeforeSend(to))) return;
@@ -4322,7 +4324,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Keeps the message typed to go at `at`, or, with nothing typed, the next photo, file or voice
   // message (laterFor).
   async function sendLater(at: number) {
-    const text = draft.text().trim();
+    const text = wordsToSend(draft.text().trim());
     setChoosingLater(false);
     setAttaching(false);
     if (!selected?.startsWith(CONTACT_PREFIX) || !canPick(at)) return;
@@ -4369,7 +4371,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Keeps the words typed as a safety message (lib/safety.ts): they go `hours` from now, unless
   // Erevos is opened before, which puts them off as many hours again.
   async function sendSafety(hours: number) {
-    const text = draft.text().trim();
+    const text = wordsToSend(draft.text().trim());
     setChoosingSafety(false);
     setAttaching(false);
     if (!selected?.startsWith(CONTACT_PREFIX)) return;

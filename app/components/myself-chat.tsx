@@ -43,6 +43,7 @@ import { DayMark, InThread } from './chat-thread-lines';
 import { MessageList, type MessageListHandle } from './message-list';
 import { oursCame } from '../lib/message-list';
 import { justSent, networkKey, networkRows, type NetworkRow } from '../lib/network-rows';
+import { wordsToSend } from '../lib/link-clean';
 import { useListRise } from './rise';
 import { useThreadView } from './thread-row';
 import { Attachment, FileViewer, openRefWith, shownOf, useShownPhotos } from './attachment';
@@ -290,7 +291,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   };
 
   async function send() {
-    const text = draft.text().trim();
+    const text = wordsToSend(draft.text().trim());
     if (!text) return;
     // Emptied at once, so a second press keeps nothing twice; not kept, the words go back.
     draft.set('');

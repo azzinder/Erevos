@@ -78,6 +78,7 @@ import { ContactPicker, groupableContacts } from './contact-picker';
 import { useDirectNow } from './mode-picker';
 import { ChatMedia } from './chat-media';
 import { groupMedia } from '../lib/chat-media';
+import { wordsToSend } from '../lib/link-clean';
 import { IpStop } from '../lib/ip-warning';
 import { throughTor } from '../lib/relay';
 import { IpQuiet, quietLineShows } from './ip-warning';
@@ -431,7 +432,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   }, [id, groupsAt, load, readContacts]);
 
   async function send() {
-    const text = draft.text().trim();
+    const text = wordsToSend(draft.text().trim());
     if (!text) return;
     draft.set('');
     setNote('');

@@ -3854,6 +3854,14 @@ de qualquer espaço abrir, e a espera é medida onde mexer no relógio não pode
 > Não há como recuperar uma senha esquecida: nada é guardado que possa abrir os dados sem ela. Só uma impressão
 > digital ou rosto, enquanto estiver ativada, ainda abre o primeiro espaço (veja abaixo).
 
+### Rastreamento nos links
+
+Em **Ajustes** → **Privacidade e segurança** → **Rastreamento nos links** os links perdem, antes de abrir e antes de
+uma mensagem com eles ser enviada, o que só registra onde foram tocados ou compartilhados: utm_…, fbclid, gclid e
+parecidos, e alguns que rastreiam só em certos sites (o si do YouTube, por exemplo). A página é a mesma sem eles, e
+nada mais de um link muda. Fica ligado a menos que você desligue, para o telefone inteiro; desligado, os links abrem e
+são enviados como foram escritos.
+
 ### Capturas de tela
 
 Em **Ajustes** → **Privacidade e segurança** → **Capturas de tela** (Android) você escolhe quando o Erevos fica fora

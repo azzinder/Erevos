@@ -3584,6 +3584,13 @@ the wait is measured where moving the clock cannot shorten it.
 > There is no way to recover a forgotten password: nothing is stored that could open the data without it. Only a
 > fingerprint or face, while it is on, still opens the first space (see below).
 
+### Tracking in links
+
+Under **Settings** → **Privacy and security** → **Tracking in links** links lose, before they open and before a
+message with them goes, what only tracks where they were clicked or shared: utm_…, fbclid, gclid and the like, and a
+few that track only on some sites (YouTube's si, for one). The page is the same without them, and nothing else of a
+link changes. It is on unless you turn it off, for the whole phone; off, links open and go as they are written.
+
 ### Screenshots
 
 Under **Settings** → **Privacy and security** → **Screenshots** (Android) you choose when Erevos keeps out of

@@ -23,6 +23,7 @@ import { mark, t } from '../lib/i18n';
 import { myNameAt, setMyNameAt } from '../lib/my-name';
 import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacyMode, lockKeeps, saveScreenPrivacyMode, type ScreenPrivacy } from '../lib/screen-privacy';
 import { PUSH_AVAILABLE } from '../lib/web-push';
+import { cleansLinks, loadCleansLinks, saveCleansLinks } from '../lib/link-clean';
 import { loadRelockAfter, RELOCK_CHOICES, relockAfter, saveRelockAfter, type RelockAfter } from '../lib/relock-after';
 import { setLastSeen, setTellOpen } from '../lib/space-chats';
 import { spaceGroupsAt } from '../lib/space-groups';
@@ -66,6 +67,7 @@ const PARTS = {
   hidden: mark('Hidden chats'),
   screen: mark('Screenshots'),
   lastseen: mark('Last seen'),
+  links: mark('Tracking in links'),
   background: mark('In the background'),
   web: mark('This web app'),
   push: mark('Notifications while closed'),
@@ -98,6 +100,8 @@ export default function Security() {
   // Whether the space's contacts see when it was last open, and it sees theirs (lib/last-seen.ts).
   const [lastSeen, setLastSeenShown] = useState<boolean | null>(null);
   const [tellOpen, setTellOpenShown] = useState(true);
+  // Whether tracking is left out of links before they open or go (lib/link-clean.ts, #236), for the whole phone.
+  const [cleans, setCleans] = useState(cleansLinks());
   // The name this space goes by (lib/my-name.ts): null until read.
   const [myName, setMyName] = useState<string | null>(null);
 
@@ -112,6 +116,7 @@ export default function Security() {
     setBiometric(biometricSealer.available() ? await biometricOn(biometricSealer) : null);
     setRelock(await loadRelockAfter());
     setScreenPrivate(await loadScreenPrivacyMode());
+    setCleans(await loadCleansLinks());
     const data = await loadCurrentSpaceData().catch(() => null);
     setLastSeenShown(data?.lastSeen ?? null);
     setTellOpenShown(data?.tellOpen ?? true);
@@ -366,6 +371,32 @@ export default function Security() {
               {screenPrivate === 'off' ? '' : t('While it is on, hidden chats stay out of them too.')}{' '}
               {t('A chat set to keep screenshots out, and a photo seen once, stay out of them whatever this says.')}
             </Text>
+          </Card>
+        </>
+      ) : null}
+
+      {shows('links') ? (
+        <>
+          {part ? null : <SectionTitle title={t('Tracking in links')} />}
+          <Card>
+            <Text variant="caption" tone="muted" style={hint}>
+              {cleans
+                ? t('On: before a link opens, and before a message with a link goes, what only tracks where it was clicked or shared (utm_…, fbclid, gclid and the like) is taken out of it. The page is the same.')
+                : t('Off: links open and go as they are written, with whatever tracking they carry.')}{' '}
+              {t('For the whole phone. Nothing else of a link changes.')}
+            </Text>
+            <Row wrap>
+              <Button
+                title={cleans ? t('Turn off') : t('Turn on')}
+                kind="secondary"
+                compact
+                onPress={() =>
+                  void saveCleansLinks(!cleans)
+                    .then(() => setCleans(!cleans))
+                    .catch((error) => setNote(String(error?.message ?? error)))
+                }
+              />
+            </Row>
           </Card>
         </>
       ) : null}

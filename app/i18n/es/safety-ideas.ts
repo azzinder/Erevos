@@ -117,4 +117,9 @@ export const safetyIdeasText: Record<string, string> = {
   "One code": "Un código",
   "In {count} codes": "En {count} códigos",
   "{have} of {count} codes read. Read the others too: from one photo of them, or one after the other.": "{have} de {count} códigos leídos. Lee también los demás: con una foto de ellos, o uno tras otro.",
+  "Tracking in links": "Rastreo en los enlaces",
+  "Take what only tracks out of links before they open or go": "Quita de los enlaces lo que solo rastrea, antes de que se abran o se envíen",
+  "On: before a link opens, and before a message with a link goes, what only tracks where it was clicked or shared (utm_…, fbclid, gclid and the like) is taken out of it. The page is the same.": "Activado: antes de abrir un enlace, y antes de enviar un mensaje con un enlace, se le quita lo que solo registra dónde se pulsó o compartió (utm_…, fbclid, gclid y similares). La página es la misma.",
+  "Off: links open and go as they are written, with whatever tracking they carry.": "Desactivado: los enlaces se abren y se envían tal como están escritos, con el rastreo que lleven.",
+  "For the whole phone. Nothing else of a link changes.": "Para todo el teléfono. Nada más de un enlace cambia.",
 };

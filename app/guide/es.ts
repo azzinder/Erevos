@@ -3878,6 +3878,14 @@ contraseña va antes de que se abra ningún espacio, y la espera se mide donde m
 > No hay forma de recuperar una contraseña olvidada: no se guarda nada que pudiera abrir los datos sin ella. Solo una
 > huella o la cara, mientras esté activada, sigue abriendo el primer espacio (ver más abajo).
 
+### Rastreo en los enlaces
+
+En **Ajustes** → **Privacidad y seguridad** → **Rastreo en los enlaces** los enlaces pierden, antes de abrirse y antes
+de enviarse un mensaje con ellos, lo que solo registra dónde se pulsaron o compartieron: utm_…, fbclid, gclid y
+similares, y algunos que rastrean solo en ciertos sitios (el si de YouTube, por ejemplo). La página es la misma sin
+ellos, y nada más de un enlace cambia. Está activado salvo que lo desactives, para todo el teléfono; desactivado, los
+enlaces se abren y se envían tal como están escritos.
+
 ### Capturas de pantalla
 
 En **Ajustes** → **Privacidad y seguridad** → **Capturas de pantalla** (Android) eliges cuándo Erevos queda fuera de
