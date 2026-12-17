@@ -91,19 +91,22 @@ test('a QR code shown to be read keeps the screen on and bright on Android, the 
   assert.match(code, /import \{ collectionPassLight \} from '\.\.\/modules\/erevos-collection';/);
   assert.match(code, /const Light = fixed \? null : collectionPassLight\(\);/);
   assert.match(code, /if \(!Light\) return code;/);
-  assert.match(code, /<Light pointerEvents="none" importantForAccessibility="no-hide-descendants" style=\{styles\.light\} \/>/);
+  assert.match(code, /\{lit \? <Light pointerEvents="none" importantForAccessibility="no-hide-descendants" style=\{styles\.light\} \/> : null\}/);
+  // Three minutes at most, so a phone left on a page with a code still sleeps and locks.
+  assert.match(code, /export const LIGHT_MOST = 3 \* 60_000;/);
+  assert.match(code, /const done = setTimeout\(\(\) => setLit\(false\), LIGHT_MOST\);\n\s+return \(\) => clearTimeout\(done\);/);
   // Said in the guide, in every language, where My link is.
   const said: [string, RegExp][] = [
-    ['de', /so hell wie möglich, solange ein QR-Code von Erevos/],
-    ['es', /con todo el brillo posible, para que la otra cámara/],
-    ['fr', /aussi lumineux que possible, pour que l’autre appareil photo/],
-    ['it', /luminoso al massimo, così l’altra fotocamera/],
-    ['pt', /com o brilho máximo, para que a outra câmera/],
-    ['sh', /svijetli najjače što može, da ga druga kamera/],
+    ['de', /so hell wie möglich, bis zu 3 Minuten lang, solange ein QR-Code von Erevos/],
+    ['es', /con todo el brillo posible, hasta 3 minutos, para que la otra cámara/],
+    ['fr', /aussi lumineux que possible, jusqu’à 3 minutes, pour que l’autre appareil photo/],
+    ['it', /luminoso al massimo, fino a 3 minuti, così l’altra fotocamera/],
+    ['pt', /com o brilho máximo, por até 3 minutos, para que a outra câmera/],
+    ['sh', /svijetli najjače što može, najviše 3 minute, da ga druga kamera/],
   ];
   for (const [lang, words] of said) assert.match(read('guide', `${lang}.ts`), words, lang);
-  assert.match(read('guide', 'en.ts'), /On Android, while one of Erevos's QR codes shows to be scanned, here or anywhere else in Erevos, the screen stays on and as bright as it goes/);
-  assert.match(read('guide', 'el.ts'), /η οθόνη μένει αναμμένη και όσο πιο φωτεινή γίνεται/);
+  assert.match(read('guide', 'en.ts'), /On Android, while one of Erevos's QR codes shows to be scanned, here or anywhere else in Erevos, the screen stays on and as bright as it goes for up to 3 minutes/);
+  assert.match(read('guide', 'el.ts'), /η οθόνη μένει αναμμένη και όσο πιο φωτεινή γίνεται, έως 3 λεπτά/);
 });
 
 test('Add a contact asks how to connect over two doors, the first lit, with a small line for a code given, and the rest as small buttons', () => {

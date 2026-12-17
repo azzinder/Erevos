@@ -22,8 +22,8 @@ and 0.1.15 never came out.
   Wi-Fi**, and Android's own screen asks before it adds it; a place (geo:) shows on Erevos's own map; a calendar
   event offers **Add to reminders**, as a calendar file does.
 - **Bright QR codes:** on Android, while Erevos shows a QR code to be scanned (your link, an invite, a
-  message on paper, a device to link…), the screen stays on and as bright as it goes, so the other camera reads it
-  at once; once the code closes, the screen is as the phone sets it again.
+  message on paper, a device to link…), the screen stays on and as bright as it goes for up to 3 minutes, so the other
+  camera reads it at once; once the code closes, the screen is as the phone sets it again.
 - **Tracking in links** (Settings → Privacy and security): before a link opens, and before a message with a
   link goes, what only tracks where it was clicked or shared (utm_…, fbclid, gclid and the like) is taken out of it.
   The page is the same. On unless you turn it off.

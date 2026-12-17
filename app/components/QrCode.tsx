@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Image, PixelRatio, StyleSheet, View } from 'react-native';
 import { collectionPassLight } from '../modules/erevos-collection';
 import { toBase64 } from '../lib/crypto';
@@ -19,7 +19,11 @@ import { t } from '../lib/i18n';
 //
 // A code shown to be read (not `fixed`) keeps the screen on and as bright as it goes on Android
 // while it shows, as a pass's barcode does (PassLight.kt, #237), so the other camera reads it at
-// once even in sunlight; once it is gone, the screen is as the phone sets it again.
+// once even in sunlight; once it is gone, the screen is as the phone sets it again. For
+// LIGHT_MOST at most (the owner's choice): a phone left on a page with a code would otherwise never
+// sleep, and so never lock. A new code lights it again.
+export const LIGHT_MOST = 3 * 60_000;
+
 export function QrCode({ text, size = 260, fixed = false }: { text: string | Uint8Array; size?: number; fixed?: boolean }) {
   const ratio = PixelRatio.get();
   const shown = useMemo(() => {
@@ -27,6 +31,13 @@ export function QrCode({ text, size = 260, fixed = false }: { text: string | Uin
     return { uri: `data:image/png;base64,${toBase64(png)}`, side: fixed ? size : pixels / ratio };
   }, [text, size, ratio, fixed]);
   const Light = fixed ? null : collectionPassLight();
+  const [lit, setLit] = useState(true);
+  useEffect(() => {
+    if (!Light) return;
+    setLit(true);
+    const done = setTimeout(() => setLit(false), LIGHT_MOST);
+    return () => clearTimeout(done);
+  }, [Light, text]);
   const code = (
     <Image
       source={{ uri: shown.uri }}
@@ -39,7 +50,7 @@ export function QrCode({ text, size = 260, fixed = false }: { text: string | Uin
   if (!Light) return code;
   return (
     <View style={styles.lit}>
-      <Light pointerEvents="none" importantForAccessibility="no-hide-descendants" style={styles.light} />
+      {lit ? <Light pointerEvents="none" importantForAccessibility="no-hide-descendants" style={styles.light} /> : null}
       {code}
     </View>
   );
