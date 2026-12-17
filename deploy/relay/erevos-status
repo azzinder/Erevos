@@ -266,7 +266,25 @@ refresh_later() {
     l=$cache/refreshing
     if [ -d "$l" ] && [ $((now - $(stat -c %Y "$l"))) -gt 300 ]; then rmdir "$l" 2>/dev/null || true; fi
     mkdir "$l" 2>/dev/null || return 0
-    setsid "$0" --refresh </dev/null >/dev/null 2>&1 &
+    spawn_refresh
+}
+# The renewal must outlive the call that asked for it. A caller that ends
+# by killing all it started (an ssh session or a service with
+# KillMode=control-group, a timeout on the whole group) would take a plain
+# background child with it, and the cache would stay old for good. As root
+# it therefore runs as its own short systemd unit, with the same settings;
+# only without systemd-run, or not as root, it is a detached child.
+spawn_refresh() {
+    self=$(readlink -f "$0" 2>/dev/null) || self=$0
+    if [ "$(id -u)" = 0 ] && command -v systemd-run >/dev/null 2>&1; then
+        set --
+        for v in $(env | sed -n 's/^\(EREVOS_STATUS_[A-Z_]*\)=.*/\1/p'); do
+            eval "set -- \"\$@\" \"--setenv=$v=\${$v}\""
+        done
+        systemd-run --quiet --no-block --collect --unit="erevos-status-refresh-$now-$$" \
+            -p RuntimeMaxSec=900 "$@" "$self" --refresh </dev/null >/dev/null 2>&1 && return 0
+    fi
+    setsid "$self" --refresh </dev/null >/dev/null 2>&1 &
 }
 
 

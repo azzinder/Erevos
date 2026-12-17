@@ -410,6 +410,10 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **The LPHL Panel's slower checks keep renewing**: the certificate, backup and update checks are renewed in the
+  background after an answer; a caller that ends by killing all it started could take that renewal with it, so
+  they stayed old for good. As root the renewal now runs as its own short systemd unit (`deploy/relay/erevos-status`).
+
 - **The LPHL Panel sees a post-quantum server built anywhere**: it looked for the subprotocol's name in the
   relay's program, which a compiler may fold into code (as on Arch); it now also looks for the channel's salt, so
   such a server is no longer shown as not post-quantum (`deploy/relay/erevos-status`, `deploy/relay/erevos-panel`).
