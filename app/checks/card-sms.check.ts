@@ -31,5 +31,20 @@ test('the home list, a card and the one view all count them; joining by hand for
   assert.match(read('../app/person-chat.tsx'), /loadPlace\(place\)\.then\(personLinksOf\)/);
   const sealed = read('../lib/sealed-contacts.ts');
   assert.match(sealed, /apart: data\.apart\.filter\(/);
-  assert.match(sealed, /apart: \[\.\.\.data\.apart, \.\.\.kept\(data, keys, key\)\]/);
+  // Parted as shown: a card's own SMS conversation leaves by being kept apart (FABLE! f2).
+  assert.match(sealed, /const left = parted\(\[\.\.\.data\.others, \.\.\.own\], keys, key\);/);
+  assert.match(read('../components/other-networks.tsx'), /partPerson\(spacePlace\(\), keys, key, others \?\? \[\]\)/);
+});
+
+test('a number on two cards joins neither; that very number, with its country code where both have one (FABLE! f1)', () => {
+  const a = { key: 'sealed:aaaaaaaa', numbers: ['+30 210 123 4567'] };
+  const b = { key: 'sealed:bbbbbbbb', numbers: ['2101234567'] };
+  assert.deepEqual(cardSmsLinks([a, b], ['+302101234567'], []), []);
+  const [joined] = [cardSmsLinks([a], ['+302101234567'], [])];
+  assert.deepEqual(joined, [{ owner: 'sealed:aaaaaaaa', row: 'sms:+302101234567' }]);
+  // Another country's number with the same last ten digits is not hers.
+  assert.deepEqual(cardSmsLinks([{ key: 'sealed:cccccccc', numbers: ['+1 698 123 4567'] }], ['+306981234567'], []), []);
+  assert.deepEqual(cardSmsLinks([{ key: 'sealed:cccccccc', numbers: ['0030 698 123 4567'] }], ['+306981234567'], []), [{ owner: 'sealed:cccccccc', row: 'sms:+306981234567' }]);
+  // Two cards already one person still do not share it by themselves: joined by hand, it is.
+  assert.deepEqual(cardSmsLinks([a, b], ['6981234567'], []), []);
 });

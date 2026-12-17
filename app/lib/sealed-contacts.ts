@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { joined, parted, personOf } from './person-links';
+import { joined, parted } from './person-links';
 import { deletePhoto, savePhoto, type PhotoRef } from '../lock/avatar-photos';
-import { loadContactsData, MAX_LINKS, MAX_SEALED, saveContactsData, type ContactsData, type SealedContact } from '../lock/contacts-data';
+import { loadContactsData, MAX_LINKS, MAX_SEALED, saveContactsData, type ContactsData, type OtherLink, type SealedContact } from '../lock/contacts-data';
 import { currentSpace } from '../lock/keys';
 import { hiddenHolder, type Holder } from '../lock/sealed-file';
 import { cleanFields, cleanNumber, fieldsName, type Entry, type Fields } from './contacts';
@@ -168,28 +168,20 @@ export async function joinPerson(place: Place, keys: readonly string[], other: s
 }
 
 /** Parts the chat `key` from the person of `keys` (lib/person-links.ts parted). */
-export async function partPerson(place: Place, keys: readonly string[], key: string): Promise<void> {
-  await changePlace(place, (data) => ({ ...data, others: parted(data.others, keys, key).slice(-MAX_LINKS), apart: [...data.apart, ...kept(data, keys, key)].slice(-MAX_LINKS) }));
-}
-
-/**
- * What parting `key` from the person of `keys` keeps apart (#248): a card of theirs and an SMS
- * conversation, one on each side, which a number of the card's would make one again
- * (lib/card-sms.ts).
- */
-function kept(data: ContactsData, keys: readonly string[], key: string): { owner: string; row: string }[] {
-  const card = (k: string) => /^(sealed|phone):/.test(k);
-  const sms = (k: string) => k.startsWith('sms:');
-  const side = [...personOf(keys, data.others)];
-  const out: { owner: string; row: string }[] = [];
-  for (const k of side) {
-    if (k === key) continue;
-    if ((card(k) && sms(key)) || (sms(k) && card(key))) {
-      const pair = card(k) ? { owner: k, row: key } : { owner: key, row: k };
-      if (!data.apart.some((a) => a.owner === pair.owner && a.row === pair.row)) out.push(pair);
-    }
-  }
-  return out;
+export async function partPerson(place: Place, keys: readonly string[], key: string, shown: readonly OtherLink[] = []): Promise<void> {
+  await changePlace(place, (data) => {
+    // As the screen shows them (FABLE! f2): the joins, and a card's own SMS conversations
+    // (lib/card-sms.ts), which parting keeps apart instead of taking away.
+    const isPair = (l: OtherLink) => (/^(sealed|phone):/.test(l.owner) && l.row.startsWith('sms:')) || (/^(sealed|phone):/.test(l.row) && l.owner.startsWith('sms:'));
+    const has = (list: readonly OtherLink[], l: OtherLink) => list.some((o) => o.owner === l.owner && o.row === l.row);
+    const own = shown.filter((l) => isPair(l) && !has(data.others, l));
+    const left = parted([...data.others, ...own], keys, key);
+    return {
+      ...data,
+      others: data.others.filter((l) => has(left, l)).slice(-MAX_LINKS),
+      apart: [...data.apart, ...own.filter((l) => !has(left, l) && !has(data.apart, l))].slice(-MAX_LINKS),
+    };
+  });
 }
 
 /** Makes a sealed contact the Erevos contact `identity`, or no Erevos contact with ''. */

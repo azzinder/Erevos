@@ -3555,7 +3555,7 @@ upišete.
   Razgovor već spojen s nekim drugim pokazuje, pre izbora, šta dolazi s njim; **Nije** vraća obe osobe kakve su bile.
   Bez druge uključene mreže, uključi jednu u **Moduli**.
   SMS razgovor s jednim od brojeva same kartice kontakta, baš tim, njen je razgovor: sam se spaja s karticom, kao što
-  su SMS poruke Erevos kontakta u njegovom razgovoru, a **Nije** ga drži odvojeno.
+  su SMS poruke Erevos kontakta u njegovom razgovoru, a **Nije** ga drži odvojeno. Broj koji je na više kartica ne spaja se sam ni s jednom.
 - [+] **Jedan razgovor po osobi:** razgovori spojeni s jednom osobom vide se na početku kao jedan red, onaj koji se
   posljednji pomaknuo, sa znakom svoje mreže na slici; prikačivanje, arhiviranje, utišavanje i označavanje važe za
   svaki njen razgovor. Dodirni ga, i svaka njena poruka, iz svake mreže, vidi se na jednom mjestu, svaka sa svojom

@@ -95,7 +95,7 @@ test("joining a chat already in another person, then undoing it, gives back both
   // The chooser says what comes along, and the page has something to say with nothing to join.
   const view = read('../components/other-networks.tsx');
   assert.match(view, /t\('Comes with: \{names\}'/);
-  assert.match(view, /partPerson\(spacePlace\(\), keys, key\)/);
+  assert.match(view, /partPerson\(spacePlace\(\), keys, key, others \?\? \[\]\)/);
   assert.match(view, /return alone;/);
   assert.match(read('../app/person.tsx'), /alone=\{/);
 });

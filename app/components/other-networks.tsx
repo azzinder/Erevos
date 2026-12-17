@@ -139,7 +139,8 @@ export function OtherNetworksCard({ keys, alone = null }: { keys: string[]; alon
     read();
   };
   const part = async (key: string) => {
-    await partPerson(spacePlace(), keys, key).catch(() => undefined);
+    // As shown here: a card's own SMS conversation, parted, is kept apart (#248).
+    await partPerson(spacePlace(), keys, key, others ?? []).catch(() => undefined);
     read();
   };
 
