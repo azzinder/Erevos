@@ -58,3 +58,60 @@ test('the tile opens erevos://scan, bound only by Quick Settings, in every editi
   assert.doesNotMatch(read('plugins/with-edition-modules.js'), /ScanTileService/, 'Erevos Lite keeps it');
   assert.equal(linkHref('erevos://scan'), '/scan');
 });
+
+test('a Wi-Fi code gives its name, password and kind, its escapes kept as the character (#239)', () => {
+  assert.deepEqual(scanWhat('WIFI:T:WPA;S:Home net;P:pa\\;ss\\:w\\\\d;;'), { kind: 'wifi', wifi: { ssid: 'Home net', password: 'pa;ss:w\\d', kind: 'WPA', hidden: false } });
+  assert.deepEqual(scanWhat('WIFI:S:Cafe;T:SAE;P:12345678;H:true;;'), { kind: 'wifi', wifi: { ssid: 'Cafe', password: '12345678', kind: 'SAE', hidden: true } });
+  assert.deepEqual(scanWhat('WIFI:S:Open;T:nopass;P:;;'), { kind: 'wifi', wifi: { ssid: 'Open', password: '', kind: 'nopass', hidden: false } });
+  assert.deepEqual(scanWhat('wifi:T:WEP;S:Old;P:abcde;;'), { kind: 'wifi', wifi: { ssid: 'Old', password: 'abcde', kind: 'WEP', hidden: false } });
+  assert.deepEqual(scanWhat('WIFI:T:WPA;P:nameless;;'), { kind: 'text' }, 'no name, no Wi-Fi');
+  // Handed only to Android's own screen, which asks; nothing kept, no permission.
+  const kotlin = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/ErevosScanModule.kt');
+  assert.match(kotlin, /Intent\(Settings\.ACTION_WIFI_ADD_NETWORKS\)/);
+  assert.match(kotlin, /Build\.VERSION\.SDK_INT < Build\.VERSION_CODES\.R\) return@AsyncFunction "old"/);
+  assert.doesNotMatch(read('modules/erevos-collection/android/src/main/AndroidManifest.xml'), /WIFI_STATE/);
+  const page = read('app/scan.tsx');
+  assert.match(page, /\{canJoinWifi\(\) \? <Button title=\{t\('Join this Wi-Fi'\)\} onPress=\{\(\) => void join\(\)\} \/> : null\}/);
+});
+
+test('a geo: code shows on Erevos’s own map (#240)', () => {
+  assert.deepEqual(scanWhat('geo:37.9715,23.7257'), { kind: 'place', lat: 37.9715, lon: 23.7257, label: '' });
+  assert.deepEqual(scanWhat('geo:37.9715,23.7257,70;u=35'), { kind: 'place', lat: 37.9715, lon: 23.7257, label: '' });
+  assert.deepEqual(scanWhat('geo:0,0?q=40.6401,22.9444(White%20Tower)'), { kind: 'place', lat: 40.6401, lon: 22.9444, label: 'White Tower' });
+  assert.deepEqual(scanWhat('geo:0,0?q=Syntagma'), { kind: 'text' }, 'a name alone is no place on the map');
+  assert.deepEqual(scanWhat('geo:95,10'), { kind: 'text' });
+  assert.match(read('app/scan.tsx'), /<OfflineMap points=\{\[\{ lat: what\.lat, lon: what\.lon/);
+});
+
+test('a calendar event code becomes reminders, as a calendar file does (#241)', () => {
+  const code = 'BEGIN:VEVENT\nSUMMARY:Concert\nLOCATION:Odeon\nDTSTART:20991231T200000Z\nEND:VEVENT';
+  const what = scanWhat(code);
+  assert.equal(what.kind, 'events');
+  if (what.kind === 'events') {
+    assert.equal(what.events.length, 1);
+    assert.equal(what.events[0].title, 'Concert');
+    assert.equal(what.events[0].place, 'Odeon');
+    assert.equal(what.events[0].start, Date.UTC(2099, 11, 31, 20));
+  }
+  assert.deepEqual(scanWhat('BEGIN:VEVENT\nSUMMARY:No time\nEND:VEVENT'), { kind: 'text' });
+  const page = read('app/scan.tsx');
+  assert.match(page, /<IcsSheet events=\{events\} at=\{myself\} onClose=\{\(\) => setEvents\(null\)\} say=\{setNote\} \/>/);
+});
+
+test('the guide says what a Wi-Fi, a place and an event code do, in every language', () => {
+  const said: [string, string][] = [
+    ['en', '**Join this Wi-Fi**'],
+    ['el', '**Σύνδεση σε αυτό το Wi-Fi**'],
+    ['de', '**Mit diesem WLAN verbinden**'],
+    ['es', '**Conectarse a esta red Wi-Fi**'],
+    ['fr', '**Rejoindre ce Wi-Fi**'],
+    ['it', '**Connettiti a questa rete Wi-Fi**'],
+    ['pt', '**Conectar a esta rede Wi-Fi**'],
+    ['sh', '**Povežite se na ovu Wi-Fi mrežu**'],
+  ];
+  for (const [lang, words] of said) {
+    const guide = read(`guide/${lang}.ts`);
+    assert.ok(guide.includes(words), lang);
+    assert.ok(guide.includes('(geo:)'), lang);
+  }
+});

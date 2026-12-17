@@ -81,4 +81,11 @@ export const myselfNotes: Record<string, string> = {
   "Scan again": "Erneut scannen",
   "Add as a contact": "Als Kontakt hinzufügen",
   "What was read goes only where you send it: into Chat with myself, or to one of your Erevos contacts, encrypted. Never to another app or a web address.": "Was gelesen wurde, geht nur dorthin, wohin du es schickst: in „Chat mit mir selbst“ oder an einen deiner Erevos-Kontakte, verschlüsselt. Nie an eine andere App oder eine Webadresse.",
+  "Android asks whether to add this Wi-Fi.": "Android fragt, ob dieses WLAN hinzugefügt werden soll.",
+  "Erevos adds a Wi-Fi from its code from Android 11. Here, add it in the phone's Wi-Fi settings with the password above.": "Erevos fügt ein WLAN ab Android 11 aus seinem Code hinzu. Hier füge es in den WLAN-Einstellungen des Telefons mit dem Passwort oben hinzu.",
+  "Android does not add a WEP Wi-Fi this way. Add it in the phone's Wi-Fi settings with the password above.": "Android fügt ein WEP-WLAN nicht auf diese Weise hinzu. Füge es in den WLAN-Einstellungen des Telefons mit dem Passwort oben hinzu.",
+  "Android does not take this Wi-Fi's name or password. Add it in the phone's Wi-Fi settings.": "Android nimmt den Namen oder das Passwort dieses WLANs nicht an. Füge es in den WLAN-Einstellungen des Telefons hinzu.",
+  "Wi-Fi network: {name}": "WLAN: {name}",
+  "Password: {password}": "Passwort: {password}",
+  "Join this Wi-Fi": "Mit diesem WLAN verbinden",
 };

@@ -81,4 +81,11 @@ export const myselfNotes: Record<string, string> = {
   "Scan again": "Σάρωση ξανά",
   "Add as a contact": "Προσθήκη ως επαφή",
   "What was read goes only where you send it: into Chat with myself, or to one of your Erevos contacts, encrypted. Never to another app or a web address.": "Ό,τι διαβάστηκε πηγαίνει μόνο εκεί που το στέλνεις: στη «Συνομιλία με τον εαυτό μου» ή σε μία από τις επαφές σου στο Erevos, κρυπτογραφημένα. Ποτέ σε άλλη εφαρμογή ή σε διεύθυνση web.",
+  "Android asks whether to add this Wi-Fi.": "Το Android ρωτά αν θα προστεθεί αυτό το Wi-Fi.",
+  "Erevos adds a Wi-Fi from its code from Android 11. Here, add it in the phone's Wi-Fi settings with the password above.": "Το Erevos προσθέτει Wi-Fi από τον κωδικό του από το Android 11 και μετά. Εδώ, πρόσθεσέ το στις ρυθμίσεις Wi-Fi του τηλεφώνου με τον κωδικό πρόσβασης παραπάνω.",
+  "Android does not add a WEP Wi-Fi this way. Add it in the phone's Wi-Fi settings with the password above.": "Το Android δεν προσθέτει έτσι Wi-Fi με WEP. Πρόσθεσέ το στις ρυθμίσεις Wi-Fi του τηλεφώνου με τον κωδικό πρόσβασης παραπάνω.",
+  "Android does not take this Wi-Fi's name or password. Add it in the phone's Wi-Fi settings.": "Το Android δεν δέχεται το όνομα ή τον κωδικό πρόσβασης αυτού του Wi-Fi. Πρόσθεσέ το στις ρυθμίσεις Wi-Fi του τηλεφώνου.",
+  "Wi-Fi network: {name}": "Δίκτυο Wi-Fi: {name}",
+  "Password: {password}": "Κωδικός πρόσβασης: {password}",
+  "Join this Wi-Fi": "Σύνδεση σε αυτό το Wi-Fi",
 };

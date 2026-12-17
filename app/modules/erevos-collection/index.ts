@@ -312,6 +312,21 @@ export type ScanProps = ViewProps & {
 
 let scanViewType: ComponentType<ScanProps> | null | undefined;
 
+/** What became of a Wi-Fi handed to Android (ErevosScanModule.kt joinWifi, #239). */
+export type JoinWifi = 'asked' | 'old' | 'wep' | 'bad' | 'none';
+
+/** Hands a Wi-Fi read from a code to Android's «Add networks» screen; null where there is none (the web, a computer, builds before it). */
+export async function joinWifi(ssid: string, password: string, kind: string, hidden: boolean): Promise<JoinWifi | null> {
+  const scan = requireOptionalNativeModule<{ joinWifi?: (ssid: string, password: string, kind: string, hidden: boolean) => Promise<JoinWifi> }>('ErevosScan');
+  if (!scan?.joinWifi) return null;
+  return scan.joinWifi(ssid, password, kind, hidden);
+}
+
+/** Whether Android's «Add networks» screen can be asked from here. */
+export function canJoinWifi(): boolean {
+  return typeof requireOptionalNativeModule<{ joinWifi?: unknown }>('ErevosScan')?.joinWifi === 'function';
+}
+
 /** Erevos's own QR scanner (ScanView.kt, #233); null on the web, a computer, and builds before it. */
 export function scanView(): ComponentType<ScanProps> | null {
   if (scanViewType !== undefined) return scanViewType;
