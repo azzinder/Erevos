@@ -24,8 +24,9 @@ export async function pushKey(relay: Relay): Promise<Uint8Array> {
 }
 
 /** Trouble on the way to the relays: `once` asks for one queue that fail as a network does, then
- *  work; `pushes` asks for many at once that fail; `asks` counts the asks for one queue. */
-export const trouble = { once: 0, pushes: false, asks: 0 };
+ *  work; `pushes` asks for many at once that fail; `asks` counts the asks for one queue, `batches`
+ *  the asks for many. */
+export const trouble = { once: 0, pushes: false, asks: 0, batches: 0 };
 
 export async function setPush(relay: Relay, recipientId: Uint8Array, endpoint: string, _keys?: PushKeys): Promise<boolean> {
   trouble.asks++;
@@ -44,6 +45,7 @@ export async function setPush(relay: Relay, recipientId: Uint8Array, endpoint: s
 }
 
 export async function setPushes(relay: Relay, recipientIds: Uint8Array[], endpoint: string, keys?: PushKeys): Promise<(Error | null)[]> {
+  trouble.batches++;
   if (trouble.pushes && recipientIds.length > 0) throw new Error('Network request failed');
   for (const id of recipientIds) await setPush(relay, id, endpoint, keys);
   return recipientIds.map(() => null);

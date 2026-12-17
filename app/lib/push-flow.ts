@@ -94,6 +94,8 @@ export function pushFlow(device: PushDevice) {
   let line: Promise<unknown> = Promise.resolve();
   let leftTimer: ReturnType<typeof setTimeout> | undefined;
   const asked = new Map<string, number>();
+  // When a queue that pushes was last found not given the address, by relay and address (healPush).
+  const missed = new Map<string, number>();
 
   function inLine<T>(run: () => Promise<T>): Promise<T> {
     const next = line.then(run, run);
@@ -273,7 +275,8 @@ export function pushFlow(device: PushDevice) {
 
   /** Gives the relay the push address again (keepPush), if notifications are on, when the device's
    *  is not the one the space's own queue was given in this run (a device may change it, or drop
-   *  it), when a queue that pushes was not given it (the relay could not be reached for it), or when
+   *  it), when a queue that pushes was not given it (the relay could not be reached for it; every
+   *  ASK_EVERY at most while it stays so), or when
    *  the device says it changed (`changed`). Else, every ASK_EVERY at most once the relay answered, it gives
    *  it for the own queue alone: a relay whose push service said the address is gone, which only
    *  the relay hears of, then says so (lib/relay.ts isPushExpired), and the device makes a new one
@@ -297,9 +300,14 @@ export function pushFlow(device: PushDevice) {
       if (!done.has(queue.recipientHex)) return true;
       // A contact's or a group's queue the relay could not be given it for when the rest took it
       // (register leaves it for the next time): keepPush gives it now, the others not again.
-      const all = await pushed(own, queue).catch(() => null);
-      if (all?.some((r) => !done.has(r))) return true;
+      // Every ASK_EVERY at most: a queue the relay keeps refusing is not asked for at every showing.
       const asking = `${relayHome(own.url)}\n${sub.endpoint}`;
+      if (opened() !== space) return false;
+      const all = await pushed(own, queue).catch(() => null);
+      if (all?.some((r) => !done.has(r)) && Date.now() - (missed.get(asking) ?? 0) >= ASK_EVERY) {
+        missed.set(asking, Date.now());
+        return true;
+      }
       if (Date.now() - (asked.get(asking) ?? 0) < ASK_EVERY) return false;
       // Counted only once the relay answered: a network that failed is asked again the next time.
       const gone = await setPush(own, fromHex(queue.recipientHex), sub.endpoint, sub.keys).then(

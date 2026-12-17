@@ -12,7 +12,8 @@ import expo.modules.kotlin.views.ExpoView
 import java.util.WeakHashMap
 
 /**
- * Put by a pass's barcode (components/collection-pass.tsx): while it shows, the screen stays on and
+ * Put by a pass's barcode (components/collection-pass.tsx), and by every QR code Erevos shows to be
+ * read (components/QrCode.tsx, #237): while it shows, the screen stays on and
  * is as bright as it goes, so a scanner at a gate or a door reads the barcode; once it is gone (the
  * pass closed, another file shown), the screen dims and goes off again as the phone sets.
  *

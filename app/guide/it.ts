@@ -928,7 +928,7 @@ solo tu la leggi.
    suo** e **Da una foto del suo codice QR**, sotto, leggono da qui il codice dell’altro telefono. Lo stesso vale per
    contatto: finché è mostrato il codice di contatto piccolo e l’NFC è attivo su Android, l’altro telefono lo prende
    se appoggi il suo retro al retro del tuo. Funziona solo con Erevos in primo piano, non in background, e mai con il
-   codice QR grande.
+   codice QR grande. Su Android, finché un codice QR di Erevos si vede per essere scansionato, qui o in qualsiasi altro punto di Erevos, lo schermo resta acceso e luminoso al massimo, così l’altra fotocamera lo legge subito; quando il codice si chiude, lo schermo torna come lo imposta il telefono.
 
 **Tocca i telefoni**, su Android con NFC, viene per primo in **Aggiungi un contatto** quando questo telefono può farlo. Toccalo su entrambi i telefoni e tienili schiena contro schiena, sbloccati, per 2-3 secondi: con un tocco ciascuno dà all’altro il suo link di contatto, e ciascuno aggiunge l’altro già **Verificato**, come con le immagini di **È accanto a me**. Risponde solo un telefono con quella pagina aperta, solo mentre Erevos è in primo piano con lo schermo sbloccato, e per 10 minuti al massimo. Con l’NFC spento, **Accendi l’NFC** apre le impostazioni di Android. **Oppure scansiona un codice QR**, sotto, è per un iPhone, un computer, o quando l’NFC non prende. Dopo i 10 minuti, **Tocca di nuovo** lo fa ripartire. Un tocco prova solo che un telefono era a pochi centimetri dal tuo, quindi tocca solo il telefono che vedi nella sua mano. I dettagli della chat dicono allora **Verificato col tocco** sotto **Codice di sicurezza**. Se li separi troppo presto, il telefono che ha preso il suo ma non ha potuto dare il tuo lo dice: toccali di nuovo.
 

@@ -279,6 +279,28 @@ test("a group's queue the relay could not be given the address for is given it a
   assert.ok(!JSON.stringify(found).includes(address));
 });
 
+test('a queue the relay keeps refusing is asked for again at once, then not again for ten minutes', { skip: !coreReady }, async () => {
+  const twelve = await space(0, 'wss://relay-twelve.example');
+  const group: Queue = { recipientHex: 'ef'.repeat(24), senderHex: 'cd'.repeat(24) };
+  await spaceQueues(twelve.number, twelve.key).update((data) => ({ ...data, group: { queue: group, url: twelve.own.url, token: '' } }));
+  twelve.open();
+  trouble.pushes = true;
+  try {
+    assert.equal(await turnOnPush(), null);
+    const before = trouble.batches;
+    // Shown again: the group's is asked for again, and refused again.
+    await healPush();
+    assert.equal(trouble.batches, before + 1);
+    // Shown again soon after: not asked for again yet.
+    await healPush();
+    await healPush();
+    assert.equal(trouble.batches, before + 1);
+    assert.equal(twelve.relay.queues.has(group.recipientHex), false);
+  } finally {
+    trouble.pushes = false;
+  }
+});
+
 test('a relay out of reach when asked about the address is asked again the next time, not ten minutes later', { skip: !coreReady }, async () => {
   const eleven = await space(3, 'wss://relay-eleven.example');
   eleven.open();

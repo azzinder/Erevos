@@ -86,6 +86,26 @@ test('Near me has its QR code as a small tile that shows large when tapped, and 
   assert.match(cards, /if \(!shown\) setLarge\(false\);/);
 });
 
+test('a QR code shown to be read keeps the screen on and bright on Android, the small tile does not (#237)', () => {
+  const code = read('components', 'QrCode.tsx');
+  assert.match(code, /import \{ collectionPassLight \} from '\.\.\/modules\/erevos-collection';/);
+  assert.match(code, /const Light = fixed \? null : collectionPassLight\(\);/);
+  assert.match(code, /if \(!Light\) return code;/);
+  assert.match(code, /<Light pointerEvents="none" importantForAccessibility="no-hide-descendants" style=\{styles\.light\} \/>/);
+  // Said in the guide, in every language, where My link is.
+  const said: [string, RegExp][] = [
+    ['de', /so hell wie möglich, solange ein QR-Code von Erevos/],
+    ['es', /con todo el brillo posible, para que la otra cámara/],
+    ['fr', /aussi lumineux que possible, pour que l’autre appareil photo/],
+    ['it', /luminoso al massimo, così l’altra fotocamera/],
+    ['pt', /com o brilho máximo, para que a outra câmera/],
+    ['sh', /svijetli najjače što može, da ga druga kamera/],
+  ];
+  for (const [lang, words] of said) assert.match(read('guide', `${lang}.ts`), words, lang);
+  assert.match(read('guide', 'en.ts'), /On Android, while one of Erevos's QR codes shows to be scanned, here or anywhere else in Erevos, the screen stays on and as bright as it goes/);
+  assert.match(read('guide', 'el.ts'), /η οθόνη μένει αναμμένη και όσο πιο φωτεινή γίνεται/);
+});
+
 test('Add a contact asks how to connect over two doors, the first lit, with a small line for a code given, and the rest as small buttons', () => {
   const doors = read('components', 'new-chat-doors.tsx');
   // The question is a heading of the page, not its title.

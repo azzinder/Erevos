@@ -15,8 +15,12 @@ and 0.1.15 never came out.
 - **Check notifications** (web app and iPhone, Settings → Notifications → Notifications while closed): gives
   your server the push address again for the space, its contacts and its groups, and says whether this device allows
   notifications, has a push address, and how many your server took, never the address. Notifications also mend
-  themselves better: a contact's or group's that your server could not be given is given as Erevos shows again, a
-  network that failed is asked again at once, and the web app asks your server again as soon as it is online.
+  themselves better: a contact's or group's that your server could not be given is given as Erevos shows again
+  (one it keeps refusing at most every ten minutes), a network that failed is asked again at once, and the web app
+  asks your server again as soon as it is online.
+- **Bright QR codes:** on Android, while Erevos shows a QR code to be scanned (your link, an invite, a
+  message on paper, a device to link…), the screen stays on and as bright as it goes, so the other camera reads it
+  at once; once the code closes, the screen is as the phone sets it again.
 - **Tracking in links** (Settings → Privacy and security): before a link opens, and before a message with a
   link goes, what only tracks where it was clicked or shared (utm_…, fbclid, gclid and the like) is taken out of it.
   The page is the same. On unless you turn it off.
