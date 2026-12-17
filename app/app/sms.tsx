@@ -49,6 +49,7 @@ import { toBase64Url } from '../lib/e2e';
 import { forwardedTo, forwardTo, type Forwarded } from '../lib/forward';
 import { Held } from '../lib/held';
 import { locale, plural, t } from '../lib/i18n';
+import { wordsToSend } from '../lib/link-clean';
 import { laterLabel } from '../lib/later';
 import { oneTimeCode } from '../lib/one-time-code';
 import { spaceLinkSender } from '../lib/queue-move';
@@ -677,7 +678,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
 
   // Sends what is typed, and the part with it.
   async function send() {
-    const text = draft.trim();
+    const text = wordsToSend(draft.trim());
     if ((!text && !part) || sending) return;
     setSending(true);
     try {
@@ -743,7 +744,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   // it cannot ask then.
   async function sendLater(at: number) {
     list.current?.toNewest(true);
-    const text = draft.trim();
+    const text = wordsToSend(draft.trim());
     const sms = link.current;
     setLaterMenu(false);
     if (!text || !sms || group || part || at <= Date.now()) return;

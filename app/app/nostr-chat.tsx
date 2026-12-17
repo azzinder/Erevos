@@ -49,6 +49,7 @@ import { pinOf, shotsBlocked } from '../lib/chat-protect';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { voiceNamed } from '../lib/group-media';
 import { t } from '../lib/i18n';
+import { wordsToSend } from '../lib/link-clean';
 import { mimeOfName } from '../lib/matrix-media';
 import { withMention, type Nameable } from '../lib/mentions';
 import { cardFile, namesShown, placeOnly, placeWords, withNpubs } from '../lib/message-carry';
@@ -342,7 +343,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   // What is typed goes as a new message, or as an answer to the one chosen; in a group, those
   // named with @ go as nostr:npub1… (NIP-27).
   function send() {
-    const text = draft.trim();
+    const text = wordsToSend(draft.trim());
     if (!text || !key) return;
     setDraft('');
     kept.sent();
@@ -354,7 +355,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   // Holds what is typed to go at `at` from this phone (lib/chat-writing.ts), as an answer to the one chosen.
   async function sendLater(at: number) {
     setChoosingLater(false);
-    const text = draft.trim();
+    const text = wordsToSend(draft.trim());
     if (!text || !key) return;
     if (await keepForLater(nostrDmWriting(where), { chat: key, text, at, ...(answered ? { replyTo: answered.id } : {}) }, setNote)) {
       setDraft('');

@@ -64,6 +64,7 @@ import { currentGroupCall } from '../lib/group-call';
 import { voiceNamed } from '../lib/group-media';
 import { groupCallGoingOn, joinGroupCall, onGroupCallChange, startGroupCall } from '../lib/group-calls';
 import { t } from '../lib/i18n';
+import { wordsToSend } from '../lib/link-clean';
 import { mimeOfName } from '../lib/matrix-media';
 import type { Nameable } from '../lib/mentions';
 import { cardFile, withNick } from '../lib/message-carry';
@@ -513,7 +514,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   // What is typed goes as a new message, as an answer to the one chosen, or as the new words of the
   // one being changed.
   function submit() {
-    const text = draft.trim();
+    const text = wordsToSend(draft.trim());
     if (!text || !jid) return;
     if (changed) {
       setNote('');
@@ -530,7 +531,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   // Holds what is typed to go at `at` from this phone (lib/chat-writing.ts), as an answer to the one chosen.
   async function sendLater(at: number) {
     setChoosingLater(false);
-    const text = draft.trim();
+    const text = wordsToSend(draft.trim());
     if (!text || !jid) return;
     if (await keepForLater(xmppWriting(where), { chat: jid, text, at, ...(answered ? { replyTo: answered.id } : {}) }, setNote)) {
       setDraft('');
