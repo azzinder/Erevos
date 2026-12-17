@@ -36,10 +36,7 @@
 use std::collections::VecDeque;
 
 use hkdf::Hkdf;
-use ml_kem::{
-    Ciphertext, Decapsulate, DecapsulationKey, Encapsulate, EncapsulationKey, Generate, KeyExport, MlKem768, Seed,
-    TryKeyInit,
-};
+use crate::mlkem::{self, DecapsulationKey};
 use sha2::Sha256;
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
@@ -272,18 +269,15 @@ impl Spqr {
             (Step::AwaitingKey { got }, KEY_PIECE) => {
                 got.put(index, data, PQ_PUBLIC_LEN)?;
                 let Some(whole) = got.whole() else { return Ok(()) };
-                let ek = EncapsulationKey::<MlKem768>::new_from_slice(&whole).map_err(|_| Error::Malformed)?;
-                let (ct, ss) = ek.encapsulate();
-                let key = self.derive(next, ss.as_slice());
-                self.step = Step::SendingCiphertext { ciphertext: ct.as_slice().to_vec(), at: 0, key };
+                let (ct, ss) = mlkem::encapsulate(&whole)?;
+                let key = self.derive(next, &ss[..]);
+                self.step = Step::SendingCiphertext { ciphertext: ct, at: 0, key };
             }
             (Step::SendingKey { seed, got, .. }, CIPHERTEXT_PIECE) => {
                 got.put(index, data, PQ_CIPHERTEXT_LEN)?;
                 let Some(whole) = got.whole() else { return Ok(()) };
-                let dk = DecapsulationKey::<MlKem768>::from_seed(Seed::try_from(&seed[..]).map_err(|_| Error::Malformed)?);
-                let ct = Ciphertext::<MlKem768>::try_from(whole.as_slice()).map_err(|_| Error::Malformed)?;
-                let ss = dk.decapsulate(&ct);
-                let key = self.derive(next, ss.as_slice());
+                let ss = DecapsulationKey::from_seed(seed).decapsulate(&whole)?;
+                let key = self.derive(next, &ss[..]);
                 self.begin(next, key);
                 self.step = Step::AwaitingKey { got: Pieces::new(PQ_PUBLIC_LEN) };
             }
@@ -396,8 +390,7 @@ impl Spqr {
         let step = match r.u8()? {
             1 => {
                 let seed = Zeroizing::new(r.array::<64>()?);
-                let dk = DecapsulationKey::<MlKem768>::from_seed(Seed::try_from(&seed[..]).map_err(|_| Error::Malformed)?);
-                let key = dk.encapsulation_key().to_bytes().as_slice().to_vec();
+                let key = DecapsulationKey::from_seed(&seed).public();
                 let at = r.u8()? as usize;
                 if at >= pieces_of(PQ_PUBLIC_LEN) {
                     return Err(Error::Malformed);
@@ -421,9 +414,9 @@ impl Spqr {
 }
 
 fn sending_key() -> Step {
-    let dk = DecapsulationKey::<MlKem768>::generate();
-    let seed = Zeroizing::new(dk.to_bytes().into());
-    let key = dk.encapsulation_key().to_bytes().as_slice().to_vec();
+    let dk = DecapsulationKey::generate();
+    let seed = dk.seed();
+    let key = dk.public();
     Step::SendingKey { seed, key, at: 0, got: Pieces::new(PQ_CIPHERTEXT_LEN) }
 }
 

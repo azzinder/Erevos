@@ -413,6 +413,10 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Post-quantum keys from formally verified code**: ML-KEM-768 and ML-DSA-65 now come from Cryspen's libcrux,
+  whose ML-KEM is formally verified, instead of RustCrypto's ml-kem and ml-dsa. Keys, ciphertexts and signatures are
+  the same bytes as before, so contacts, sessions, servers and backups go on as they were; the tests hold the two
+  side by side.
 - **Groups survive an OpenMLS update**: OpenMLS, whose post-quantum ciphersuite is still a draft, is pinned to
   one version, and before it moves to another the tests open groups the version before saved, a classic one and a
   post-quantum one: they must read what was sent before and go on talking (`crates/erevos-group/src/kept.rs`).

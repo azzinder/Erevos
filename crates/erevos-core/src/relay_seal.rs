@@ -34,7 +34,7 @@
 use chacha20poly1305::aead::{Aead, KeyInit, Payload};
 use chacha20poly1305::ChaCha20Poly1305;
 use hkdf::Hkdf;
-use ml_kem::{Ciphertext, Decapsulate, DecapsulationKey, Encapsulate, EncapsulationKey, Generate, KeyExport, MlKem768, Seed, TryKeyInit};
+use crate::mlkem::{self, DecapsulationKey};
 use rand_core::OsRng;
 use sha2::{Digest, Sha256};
 use x25519_dalek::{EphemeralSecret, PublicKey, StaticSecret};
@@ -70,7 +70,7 @@ pub struct RelayKey {
     secret: StaticSecret,
     // None for a key from `from_secret_bytes` alone: a phone opening what was
     // sealed to its own key (groups, SMS) never needs one.
-    pq: Option<DecapsulationKey<MlKem768>>,
+    pq: Option<DecapsulationKey>,
 }
 
 impl RelayKey {
@@ -86,21 +86,17 @@ impl RelayKey {
 
     /// This key with a new ML-KEM key from fresh randomness.
     pub fn with_new_pq(self) -> Self {
-        RelayKey { secret: self.secret, pq: Some(DecapsulationKey::<MlKem768>::generate()) }
+        RelayKey { secret: self.secret, pq: Some(DecapsulationKey::generate()) }
     }
 
     /// This key with the ML-KEM key that `pq_seed` gave.
     pub fn with_pq_seed(self, seed: &[u8; PQ_SEED_LEN]) -> Self {
-        let seed = Seed::try_from(&seed[..]).expect("64 bytes");
-        RelayKey { secret: self.secret, pq: Some(DecapsulationKey::<MlKem768>::from_seed(seed)) }
+        RelayKey { secret: self.secret, pq: Some(DecapsulationKey::from_seed(seed)) }
     }
 
     /// The seed of the ML-KEM key, to keep (`with_pq_seed`), if it has one.
     pub fn pq_seed(&self) -> Option<Zeroizing<[u8; PQ_SEED_LEN]>> {
-        let pq = self.pq.as_ref()?;
-        let mut out = Zeroizing::new([0u8; PQ_SEED_LEN]);
-        out.copy_from_slice(pq.to_bytes().as_slice());
-        Some(out)
+        Some(self.pq.as_ref()?.seed())
     }
 
     pub fn to_secret_bytes(&self) -> [u8; 32] {
@@ -115,7 +111,7 @@ impl RelayKey {
     /// The relay's ML-KEM-768 encapsulation key (`PQ_KEY_LEN` bytes), if it
     /// has one.
     pub fn pq_public(&self) -> Option<Vec<u8>> {
-        Some(self.pq.as_ref()?.encapsulation_key().to_bytes().as_slice().to_vec())
+        Some(self.pq.as_ref()?.public())
     }
 
     /// The answer to a phone that asks for the ML-KEM key with the fresh
@@ -147,12 +143,10 @@ impl RelayKey {
                 let ephemeral: [u8; 32] = sealed[1..33].try_into().map_err(|_| Error::Malformed)?;
                 let pq = self.pq.as_ref().ok_or(Error::Malformed)?;
                 let ciphertext = &sealed[33..33 + PQ_CIPHERTEXT_LEN];
-                let parsed = Ciphertext::<MlKem768>::try_from(ciphertext).map_err(|_| Error::Malformed)?;
+                let pq_shared = pq.decapsulate(ciphertext)?;
                 let shared = self.secret.diffie_hellman(&PublicKey::from(ephemeral));
-                let mut pq_shared = pq.decapsulate(&parsed);
-                let key = pq.encapsulation_key().to_bytes();
-                let made = cipher_pq(shared.as_bytes(), pq_shared.as_slice(), &ephemeral, &self.public(), key.as_slice(), ciphertext);
-                pq_shared.as_mut_slice().zeroize();
+                let key = pq.public();
+                let made = cipher_pq(shared.as_bytes(), &pq_shared[..], &ephemeral, &self.public(), &key, ciphertext);
                 (33 + PQ_CIPHERTEXT_LEN, made?)
             }
             _ => return Err(Error::Malformed),
@@ -187,7 +181,7 @@ pub fn checked_pq_key(relay: &[u8; 32], asker: &[u8; 32], answer: &[u8]) -> Resu
     if proof.iter().zip(given).fold(0u8, |acc, (a, b)| acc | (a ^ b)) != 0 {
         return Err(Error::NotTheRelay);
     }
-    EncapsulationKey::<MlKem768>::new_from_slice(key).map_err(|_| Error::Malformed)?;
+    mlkem::check_key(key)?;
     Ok(key.to_vec())
 }
 
@@ -204,17 +198,15 @@ fn pq_proof(shared: &[u8; 32], asker: &[u8; 32], relay: &[u8; 32], key: &[u8]) -
 /// Seals a send to the relay whose public keys are `relay` (X25519) and
 /// `relay_pq` (ML-KEM-768, as `checked_pq_key` gave it): version 2.
 pub fn seal_pq(relay: &[u8; 32], relay_pq: &[u8], sender_id: &[u8; SENDER_ID_LEN], message: &[u8]) -> Result<Vec<u8>, Error> {
-    let encapsulation = EncapsulationKey::<MlKem768>::new_from_slice(relay_pq).map_err(|_| Error::Malformed)?;
+    mlkem::check_key(relay_pq)?;
     let secret = EphemeralSecret::random_from_rng(OsRng);
     let ephemeral = PublicKey::from(&secret).to_bytes();
     let shared = secret.diffie_hellman(&PublicKey::from(*relay));
     if !shared.was_contributory() {
         return Err(Error::Malformed);
     }
-    let (ciphertext, mut pq_shared) = encapsulation.encapsulate();
-    let made = cipher_pq(shared.as_bytes(), pq_shared.as_slice(), &ephemeral, relay, relay_pq, ciphertext.as_slice());
-    pq_shared.as_mut_slice().zeroize();
-    let cipher = made?;
+    let (ciphertext, pq_shared) = mlkem::encapsulate(relay_pq)?;
+    let cipher = cipher_pq(shared.as_bytes(), &pq_shared[..], &ephemeral, relay, relay_pq, &ciphertext)?;
     let mut head = Vec::with_capacity(OVERHEAD_PQ + message.len());
     head.push(VERSION_PQ);
     head.extend_from_slice(&ephemeral);

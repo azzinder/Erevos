@@ -12,15 +12,16 @@
 //! computer one day still cannot open it, once the server takes it.
 //!
 //! rustls has it only with the aws-lc-rs provider, a C library; here its
-//! ML-KEM half is RustCrypto's `ml-kem`, beside ring's X25519, so nothing
-//! changes in how the crates build, for Android too.
+//! ML-KEM half is Cryspen's libcrux (formally verified, pure Rust), beside
+//! ring's X25519, so nothing changes in how the crates build, for Android too.
 //!
 //! Not audited.
 
 use std::fmt;
 use std::sync::Arc;
 
-use ml_kem::{Ciphertext, Decapsulate, DecapsulationKey, Encapsulate, EncapsulationKey, Generate, KeyExport, MlKem768, TryKeyInit};
+use libcrux_ml_kem::mlkem768::{self, MlKem768Ciphertext, MlKem768KeyPair, MlKem768PublicKey};
+use rand_core::{OsRng, RngCore};
 use rustls::crypto::ring::{default_provider, kx_group};
 use rustls::crypto::{ActiveKeyExchange, CompletedKeyExchange, CryptoProvider, SharedSecret, SupportedKxGroup};
 use rustls::{ClientConfig, Error, NamedGroup, PeerMisbehaved, ProtocolVersion, RootCertStore};
@@ -71,8 +72,12 @@ impl fmt::Debug for Hybrid {
 impl SupportedKxGroup for Hybrid {
     fn start(&self) -> Result<Box<dyn ActiveKeyExchange>, Error> {
         let classical = kx_group::X25519.start()?;
-        let decapsulation = DecapsulationKey::<MlKem768>::generate();
-        let mut share = decapsulation.encapsulation_key().to_bytes().as_slice().to_vec();
+        let mut seed = [0u8; 64];
+        OsRng.fill_bytes(&mut seed);
+        // libcrux wipes the seed it is given, and its private key when dropped.
+        let decapsulation = mlkem768::generate_key_pair(seed);
+        seed.zeroize();
+        let mut share = decapsulation.pk().to_vec();
         share.extend_from_slice(classical.pub_key());
         Ok(Box::new(Active { classical, decapsulation, share }))
     }
@@ -83,13 +88,18 @@ impl SupportedKxGroup for Hybrid {
             return Err(INVALID_KEY_SHARE);
         }
         let (key, classical_share) = client_share.split_at(KEY_LEN);
-        let encapsulation = EncapsulationKey::<MlKem768>::new_from_slice(key).map_err(|_| INVALID_KEY_SHARE)?;
+        let encapsulation = MlKem768PublicKey::try_from(key).map_err(|_| INVALID_KEY_SHARE)?;
+        if !mlkem768::validate_public_key(&encapsulation) {
+            return Err(INVALID_KEY_SHARE);
+        }
         let classical = kx_group::X25519.start_and_complete(classical_share)?;
-        let (ciphertext, mut shared) = encapsulation.encapsulate();
-        let mut pub_key = ciphertext.as_slice().to_vec();
+        let mut randomness = [0u8; 32];
+        OsRng.fill_bytes(&mut randomness);
+        let (ciphertext, mut shared) = mlkem768::encapsulate(&encapsulation, randomness);
+        let mut pub_key = ciphertext.as_ref().to_vec();
         pub_key.extend_from_slice(&classical.pub_key);
-        let mut secret = shared.as_slice().to_vec();
-        shared.as_mut_slice().zeroize();
+        let mut secret = shared.to_vec();
+        shared.zeroize();
         secret.extend_from_slice(classical.secret.secret_bytes());
         Ok(CompletedKeyExchange { group: NamedGroup::X25519MLKEM768, pub_key, secret: SharedSecret::from(secret) })
     }
@@ -105,7 +115,7 @@ impl SupportedKxGroup for Hybrid {
 
 struct Active {
     classical: Box<dyn ActiveKeyExchange>,
-    decapsulation: DecapsulationKey<MlKem768>,
+    decapsulation: MlKem768KeyPair,
     share: Vec<u8>,
 }
 
@@ -115,11 +125,11 @@ impl ActiveKeyExchange for Active {
             return Err(INVALID_KEY_SHARE);
         }
         let (ciphertext, classical_share) = server_share.split_at(CIPHERTEXT_LEN);
-        let ciphertext = Ciphertext::<MlKem768>::try_from(ciphertext).map_err(|_| INVALID_KEY_SHARE)?;
+        let ciphertext = MlKem768Ciphertext::try_from(ciphertext).map_err(|_| INVALID_KEY_SHARE)?;
         let classical = self.classical.complete(classical_share)?;
-        let mut shared = self.decapsulation.decapsulate(&ciphertext);
-        let mut secret = shared.as_slice().to_vec();
-        shared.as_mut_slice().zeroize();
+        let mut shared = mlkem768::decapsulate(self.decapsulation.private_key(), &ciphertext);
+        let mut secret = shared.to_vec();
+        shared.zeroize();
         secret.extend_from_slice(classical.secret_bytes());
         Ok(SharedSecret::from(secret))
     }

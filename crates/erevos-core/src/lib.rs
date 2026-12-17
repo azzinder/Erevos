@@ -13,6 +13,7 @@ pub mod cpace;
 pub mod voice_shift;
 pub mod frame;
 pub mod keep;
+pub mod mlkem;
 pub mod mesh;
 pub mod padding;
 pub mod pqsign;

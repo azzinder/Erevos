@@ -20,10 +20,7 @@ use std::collections::HashMap;
 
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use hkdf::Hkdf;
-use ml_kem::{
-    Ciphertext, Decapsulate, DecapsulationKey, Encapsulate, EncapsulationKey, Generate, KeyExport, MlKem768,
-    TryKeyInit,
-};
+use crate::mlkem::{self, DecapsulationKey};
 use rand_core::OsRng;
 use sha2::Sha256;
 use x25519_dalek::{PublicKey, StaticSecret};
@@ -50,7 +47,7 @@ pub struct Identity {
 /// Private half of the prekeys a user advertises.
 pub struct Prekeys {
     pub signed: StaticSecret,
-    pub pq: DecapsulationKey<MlKem768>,
+    pub pq: DecapsulationKey,
     pub(crate) one_time: HashMap<u32, StaticSecret>,
 }
 
@@ -98,7 +95,7 @@ impl Prekeys {
     /// a single bundle without one.
     pub fn generate(identity: &Identity, one_time_count: u32) -> (Self, Vec<PrekeyBundle>) {
         let signed = StaticSecret::random_from_rng(OsRng);
-        let pq = DecapsulationKey::<MlKem768>::generate();
+        let pq = DecapsulationKey::generate();
 
         let mut one_time = HashMap::new();
         let mut slots: Vec<Option<OneTimePrekey>> = Vec::new();
@@ -128,7 +125,7 @@ impl Prekeys {
     fn signed_bundle(&self, identity: &Identity, one_time: Option<OneTimePrekey>) -> PrekeyBundle {
         let identity_dh = PublicKey::from(&identity.dh);
         let signed_pub = PublicKey::from(&self.signed);
-        let pq_pub = self.pq.encapsulation_key().to_bytes().as_slice().to_vec();
+        let pq_pub = self.pq.public();
         let signature = identity
             .signing
             .sign(&transcript(&identity_dh, &signed_pub, &pq_pub, one_time.as_ref()))
@@ -153,27 +150,27 @@ impl Prekeys {
 /// send with the first ciphertext.
 pub fn initiate(me: &Identity, bundle: &PrekeyBundle) -> Result<(Session, InitialMessage), Error> {
     bundle.verify()?;
-    let pq_ek = EncapsulationKey::<MlKem768>::new_from_slice(&bundle.pq_prekey).map_err(|_| Error::Malformed)?;
+    mlkem::check_key(&bundle.pq_prekey)?;
 
     let ephemeral = StaticSecret::random_from_rng(OsRng);
     let dh1 = me.dh.diffie_hellman(&bundle.signed_prekey);
     let dh2 = ephemeral.diffie_hellman(&bundle.identity_dh);
     let dh3 = ephemeral.diffie_hellman(&bundle.signed_prekey);
     let dh4 = bundle.one_time.as_ref().map(|o| ephemeral.diffie_hellman(&o.public));
-    let (ct, pq_ss) = pq_ek.encapsulate();
+    let (ct, pq_ss) = mlkem::encapsulate(&bundle.pq_prekey)?;
 
     let mut parts: Vec<&[u8]> = vec![dh1.as_bytes(), dh2.as_bytes(), dh3.as_bytes()];
     if let Some(d) = &dh4 {
         parts.push(d.as_bytes());
     }
-    parts.push(pq_ss.as_slice());
+    parts.push(&pq_ss[..]);
     let secret = kdf(&parts);
 
     let session = Session::initiator(secret, bundle.signed_prekey);
     let message = InitialMessage {
         identity_dh: PublicKey::from(&me.dh),
         ephemeral: PublicKey::from(&ephemeral),
-        pq_ciphertext: ct.as_slice().to_vec(),
+        pq_ciphertext: ct,
         one_time_id: bundle.one_time.as_ref().map(|o| o.id),
     };
     Ok((session, message))
@@ -182,8 +179,7 @@ pub fn initiate(me: &Identity, bundle: &PrekeyBundle) -> Result<(Session, Initia
 /// Finishes a session as the receiver. Consumes the one-time prekey the
 /// message names, so the same message cannot start a second session.
 pub fn respond(me: &Identity, keys: &mut Prekeys, message: &InitialMessage) -> Result<Session, Error> {
-    let ct = Ciphertext::<MlKem768>::try_from(message.pq_ciphertext.as_slice()).map_err(|_| Error::Malformed)?;
-    let pq_ss = keys.pq.decapsulate(&ct);
+    let pq_ss = keys.pq.decapsulate(&message.pq_ciphertext)?;
 
     let dh1 = keys.signed.diffie_hellman(&message.identity_dh);
     let dh2 = me.dh.diffie_hellman(&message.ephemeral);
@@ -200,7 +196,7 @@ pub fn respond(me: &Identity, keys: &mut Prekeys, message: &InitialMessage) -> R
     if let Some(d) = &dh4 {
         parts.push(d.as_bytes());
     }
-    parts.push(pq_ss.as_slice());
+    parts.push(&pq_ss[..]);
     let secret = kdf(&parts);
 
     Ok(Session::responder(secret, keys.signed.clone()))

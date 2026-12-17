@@ -663,7 +663,7 @@ Electron, which the computer app runs on, and the packages it needs (`desktop/pa
 
 ### Rust crates
 
-The core of the app, the relay and the Tor connection are written in Rust. Every crate in `Cargo.lock` but Erevos's own. 737 crates.
+The core of the app, the relay and the Tor connection are written in Rust. Every crate in `Cargo.lock` but Erevos's own. 750 crates.
 
 | Crate | Version | Licence |
 | --- | --- | --- |
@@ -707,6 +707,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [bcrypt-pbkdf](https://github.com/RustCrypto/password-hashes) | 0.11.0 | MIT OR Apache-2.0 |
 | [bincode](https://github.com/bincode-org/bincode) | 2.0.1 | MIT |
 | [bindgen](https://github.com/rust-lang/rust-bindgen) | 0.72.1 | BSD-3-Clause |
+| [bindgen](https://github.com/rust-lang/rust-bindgen) | 0.73.2 | BSD-3-Clause |
 | [bit-set](https://github.com/contain-rs/bit-set) | 0.8.0 | Apache-2.0 OR MIT |
 | [bit-vec](https://github.com/contain-rs/bit-vec) | 0.8.0 | Apache-2.0 OR MIT |
 | [bitflags](https://github.com/bitflags/bitflags) | 1.3.2 | MIT OR Apache-2.0 |
@@ -766,6 +767,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [cpufeatures](https://github.com/RustCrypto/utils) | 0.2.17 | MIT OR Apache-2.0 |
 | [cpufeatures](https://github.com/RustCrypto/utils) | 0.3.1 | MIT OR Apache-2.0 |
 | [crabgrind](https://github.com/2dav/crabgrind) | 0.2.6 | MIT |
+| [crabgrind](https://github.com/2dav/crabgrind) | 0.4.0 | MIT |
 | [crc32fast](https://github.com/srijs/rust-crc32fast) | 1.5.5 | MIT OR Apache-2.0 |
 | [crossbeam-deque](https://github.com/crossbeam-rs/crossbeam) | 0.8.8 | MIT OR Apache-2.0 |
 | [crossbeam-epoch](https://github.com/crossbeam-rs/crossbeam) | 0.9.21 | MIT OR Apache-2.0 |
@@ -909,8 +911,11 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [hashbrown](https://github.com/rust-lang/hashbrown) | 0.17.1 | MIT OR Apache-2.0 |
 | [hashlink](https://github.com/djc/hashlink) | 0.12.2 | MIT OR Apache-2.0 |
 | [hax-lib](https://github.com/hacspec/hax) | 0.3.7 | Apache-2.0 |
+| [hax-lib](https://github.com/cryspen/hax) | 0.4.2 | Apache-2.0 |
 | [hax-lib-macros](https://github.com/hacspec/hax) | 0.3.7 | Apache-2.0 |
+| [hax-lib-macros](https://github.com/cryspen/hax) | 0.4.2 | Apache-2.0 |
 | [hax-lib-macros-types](https://github.com/hacspec/hax) | 0.3.7 | Apache-2.0 |
+| [hax-lib-macros-types](https://github.com/cryspen/hax) | 0.4.2 | Apache-2.0 |
 | [heapless](https://github.com/rust-embedded/heapless) | 0.9.4 | MIT OR Apache-2.0 |
 | [heck](https://github.com/withoutboats/heck) | 0.5.0 | MIT OR Apache-2.0 |
 | [hermit-abi](https://github.com/hermit-os/hermit-rs) | 0.5.3 | MIT OR Apache-2.0 |
@@ -990,16 +995,24 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [libcrux-hkdf](https://github.com/cryspen/libcrux) | 0.0.8 | Apache-2.0 |
 | [libcrux-hmac](https://github.com/cryspen/libcrux) | 0.0.8 | Apache-2.0 |
 | [libcrux-intrinsics](https://github.com/cryspen/libcrux) | 0.0.8 | Apache-2.0 |
+| [libcrux-intrinsics](https://github.com/celabshq/libcrux) | 0.0.11 | Apache-2.0 |
 | [libcrux-kem](https://github.com/cryspen/libcrux) | 0.0.9 | Apache-2.0 |
 | [libcrux-macros](https://github.com/cryspen/libcrux) | 0.0.3 | Apache-2.0 |
+| [libcrux-macros](https://github.com/celabshq/libcrux) | 0.0.5 | Apache-2.0 |
+| [libcrux-ml-dsa](https://github.com/celabshq/libcrux) | 0.0.13 | Apache-2.0 |
 | [libcrux-ml-kem](https://github.com/cryspen/libcrux) | 0.0.10 | Apache-2.0 |
+| [libcrux-ml-kem](https://github.com/celabshq/libcrux) | 0.0.13 | Apache-2.0 |
 | [libcrux-p256](https://github.com/cryspen/libcrux) | 0.0.8 | Apache-2.0 |
 | [libcrux-platform](https://github.com/cryspen/libcrux) | 0.0.3 | Apache-2.0 |
+| [libcrux-platform](https://github.com/celabshq/libcrux) | 0.0.5 | Apache-2.0 |
 | [libcrux-poly1305](https://github.com/cryspen/libcrux) | 0.0.6 | Apache-2.0 |
 | [libcrux-secrets](https://github.com/cryspen/libcrux) | 0.0.6 | Apache-2.0 |
+| [libcrux-secrets](https://github.com/celabshq/libcrux) | 0.0.9 | Apache-2.0 |
 | [libcrux-sha2](https://github.com/cryspen/libcrux) | 0.0.8 | Apache-2.0 |
 | [libcrux-sha3](https://github.com/cryspen/libcrux) | 0.0.10 | Apache-2.0 |
+| [libcrux-sha3](https://github.com/celabshq/libcrux) | 0.0.13 | Apache-2.0 |
 | [libcrux-traits](https://github.com/cryspen/libcrux) | 0.0.8 | Apache-2.0 |
+| [libcrux-traits](https://github.com/celabshq/libcrux) | 0.0.11 | Apache-2.0 |
 | [libloading](https://github.com/nagisa/rust_libloading) | 0.8.9 | ISC |
 | [liblzma](https://github.com/portable-network-archive/liblzma-rs) | 0.4.9 | MIT OR Apache-2.0 |
 | [liblzma-sys](https://github.com/portable-network-archive/liblzma-rs) | 0.4.9 | MIT OR Apache-2.0 |

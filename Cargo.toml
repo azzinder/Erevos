@@ -127,6 +127,9 @@ opt-level = 3
 [profile.release.package.libcrux-kem]
 opt-level = 3
 
+[profile.release.package.libcrux-ml-dsa]
+opt-level = 3
+
 [profile.release.package.libcrux-ml-kem]
 opt-level = 3
 

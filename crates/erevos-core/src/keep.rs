@@ -13,7 +13,7 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 
 use ed25519_dalek::SigningKey;
-use ml_kem::{DecapsulationKey, KeyExport, MlKem768, Seed};
+use crate::mlkem::DecapsulationKey;
 use x25519_dalek::{PublicKey, StaticSecret};
 use zeroize::Zeroizing;
 
@@ -50,7 +50,7 @@ impl Prekeys {
         let mut out = Zeroizing::new(Vec::with_capacity(1 + 32 + 64 + 4 + self.one_time.len() * 36));
         out.push(VERSION);
         out.extend_from_slice(&Zeroizing::new(self.signed.to_bytes())[..]);
-        let seed: Zeroizing<[u8; 64]> = Zeroizing::new(self.pq.to_bytes().into());
+        let seed = self.pq.seed();
         out.extend_from_slice(&seed[..]);
         let mut ids: Vec<u32> = self.one_time.keys().copied().collect();
         ids.sort_unstable();
@@ -65,7 +65,7 @@ impl Prekeys {
     pub fn from_secret_bytes(buf: &[u8]) -> Result<Self, Error> {
         let mut r = Reader::new(buf)?;
         let signed = StaticSecret::from(*Zeroizing::new(r.array::<32>()?));
-        let pq = DecapsulationKey::<MlKem768>::from_seed(Seed::try_from(r.take(64)?).map_err(|_| Error::Malformed)?);
+        let pq = DecapsulationKey::from_seed_slice(r.take(64)?)?;
         let count = r.u32()?;
         let mut one_time = HashMap::new();
         let mut last = None;

@@ -22,14 +22,16 @@
 //! without a new backup format. The seed cannot be found from the public
 //! key even with a quantum computer: that gives only the scalar, which is a
 //! SHA-512 of the seed. Signatures are ML-DSA's deterministic variant, with
-//! the context `erevos`.
+//! the context `erevos`. ML-DSA is Cryspen's libcrux, formally verified; it
+//! gives the same keys and signatures, byte for byte, as RustCrypto's ml-dsa
+//! it replaced (the checks below hold them side by side).
 //!
 //! Not audited.
 
 use crate::pqxdh::{signed_statement, Identity};
 use crate::Error;
 use hkdf::Hkdf;
-use ml_dsa::{EncodedSignature, EncodedVerifyingKey, Keypair, MlDsa65, Signature, SigningKey, VerifyingKey};
+use libcrux_ml_dsa::ml_dsa_65::{self, MLDSA65KeyPair, MLDSA65Signature, MLDSA65VerificationKey};
 use sha2::Sha256;
 use zeroize::Zeroizing;
 
@@ -43,18 +45,28 @@ const SEED_INFO: &[u8] = b"erevos ml-dsa-65 seed v1";
 const CONTEXT: &[u8] = b"erevos";
 const KEY_CONTEXT: &[u8] = b"pq key";
 
-fn signing_key(identity: &Identity) -> SigningKey<MlDsa65> {
+/// The identity's ML-DSA key pair; its signing key is wiped when dropped.
+struct PqKey(MLDSA65KeyPair);
+
+impl Drop for PqKey {
+    fn drop(&mut self) {
+        use zeroize::Zeroize;
+        self.0.signing_key.as_mut_slice().zeroize();
+    }
+}
+
+fn signing_key(identity: &Identity) -> PqKey {
     let seed = Zeroizing::new(identity.signing.to_bytes());
     let mut xi = Zeroizing::new([0u8; 32]);
     Hkdf::<Sha256>::new(None, seed.as_ref())
         .expand(SEED_INFO, xi.as_mut())
         .expect("32 bytes is a valid hkdf length");
-    SigningKey::from_seed(&(*xi).into())
+    PqKey(ml_dsa_65::generate_key_pair(*xi))
 }
 
 /// The identity's ML-DSA verifying key.
 pub fn verify_key(identity: &Identity) -> Vec<u8> {
-    signing_key(identity).verifying_key().encode().to_vec()
+    signing_key(identity).0.verification_key.as_slice().to_vec()
 }
 
 /// Signs `message` under `context` ([`signed_statement`]) with the identity's
@@ -63,9 +75,10 @@ pub fn sign(identity: &Identity, context: &[u8], message: &[u8]) -> Result<Vec<u
     sign_bytes(&signing_key(identity), &signed_statement(context, message)?)
 }
 
-fn sign_bytes(key: &SigningKey<MlDsa65>, bytes: &[u8]) -> Result<Vec<u8>, Error> {
-    let signature = key.expanded_key().sign_deterministic(bytes, CONTEXT).map_err(|_| Error::Malformed)?;
-    Ok(signature.encode().to_vec())
+// Deterministic: the randomness is all zeros (FIPS 204, 3.4).
+fn sign_bytes(key: &PqKey, bytes: &[u8]) -> Result<Vec<u8>, Error> {
+    let signature = ml_dsa_65::sign(&key.0.signing_key, bytes, CONTEXT, [0u8; 32]).map_err(|_| Error::Malformed)?;
+    Ok(signature.as_slice().to_vec())
 }
 
 /// Checks an ML-DSA signature by `key` (a verifying key, [`PQ_VERIFY_LEN`]
@@ -75,15 +88,9 @@ pub fn verify(key: &[u8], context: &[u8], message: &[u8], signature: &[u8]) -> R
 }
 
 fn verify_bytes(key: &[u8], bytes: &[u8], signature: &[u8]) -> Result<(), Error> {
-    let key = EncodedVerifyingKey::<MlDsa65>::try_from(key).map_err(|_| Error::Malformed)?;
-    let key = VerifyingKey::<MlDsa65>::decode(&key);
-    let signature = EncodedSignature::<MlDsa65>::try_from(signature).map_err(|_| Error::Malformed)?;
-    let signature = Signature::<MlDsa65>::decode(&signature).ok_or(Error::Malformed)?;
-    if key.verify_with_context(bytes, CONTEXT, &signature) {
-        Ok(())
-    } else {
-        Err(Error::BadSignature)
-    }
+    let key = MLDSA65VerificationKey::new(key.try_into().map_err(|_| Error::Malformed)?);
+    let signature = MLDSA65Signature::new(signature.try_into().map_err(|_| Error::Malformed)?);
+    ml_dsa_65::verify(&key, bytes, CONTEXT, &signature).map_err(|_| Error::BadSignature)
 }
 
 /// What a key statement signs: the key and the account's X25519 identity.
@@ -101,7 +108,7 @@ fn key_message(key: &[u8], identity_dh: &[u8; 32]) -> Result<Vec<u8>, Error> {
 /// secret, so no one gives someone else's key as their own.
 pub fn key_statement(identity: &Identity) -> Result<Vec<u8>, Error> {
     let pq = signing_key(identity);
-    let key = pq.verifying_key().encode().to_vec();
+    let key = pq.0.verification_key.as_slice().to_vec();
     let dh = x25519_dalek::PublicKey::from(&identity.dh).to_bytes();
     let signature = sign_bytes(&pq, &key_message(&key, &dh)?)?;
     let mut out = Vec::with_capacity(KEY_STATEMENT_LEN);
@@ -126,6 +133,32 @@ pub fn key_of(identity_dh: &[u8; 32], statement: &[u8]) -> Result<Vec<u8>, Error
 mod tests {
     use super::*;
     use crate::conversation::Account;
+
+    // RustCrypto's ml-dsa, which Erevos used before, beside libcrux: the
+    // same seed gives the same verifying key and the same deterministic
+    // signatures, and each takes the other's.
+    #[test]
+    fn the_same_bytes_as_rustcryptos_ml_dsa() {
+        use ml_dsa::{EncodedSignature, EncodedVerifyingKey, Keypair, MlDsa65, Signature, SigningKey, VerifyingKey};
+        for _ in 0..10 {
+            let identity = &Identity::generate();
+            let seed = Zeroizing::new(identity.signing.to_bytes());
+            let mut xi = [0u8; 32];
+            Hkdf::<Sha256>::new(None, seed.as_ref()).expand(SEED_INFO, &mut xi).unwrap();
+            let theirs = SigningKey::<MlDsa65>::from_seed(&xi.into());
+            assert_eq!(theirs.verifying_key().encode().to_vec(), verify_key(identity), "the verifying key");
+            let statement = signed_statement(b"devices", b"the list").unwrap();
+            let their_signature = theirs.expanded_key().sign_deterministic(&statement, CONTEXT).unwrap().encode().to_vec();
+            let ours = sign(identity, b"devices", b"the list").unwrap();
+            assert_eq!(ours, their_signature, "the signature");
+            // Each checks the other's: here a statement signed before still holds.
+            verify(&verify_key(identity), b"devices", b"the list", &their_signature).unwrap();
+            let key = VerifyingKey::<MlDsa65>::decode(&EncodedVerifyingKey::<MlDsa65>::try_from(&verify_key(identity)[..]).unwrap());
+            let signature = Signature::<MlDsa65>::decode(&EncodedSignature::<MlDsa65>::try_from(&ours[..]).unwrap()).unwrap();
+            assert!(key.verify_with_context(&statement, CONTEXT, &signature));
+            assert_eq!(key_statement(identity).unwrap().len(), KEY_STATEMENT_LEN);
+        }
+    }
 
     #[test]
     fn the_key_comes_from_the_seed_and_signs() {

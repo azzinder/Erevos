@@ -37,7 +37,7 @@
 use chacha20poly1305::aead::{Aead, KeyInit};
 use chacha20poly1305::ChaCha20Poly1305;
 use hkdf::Hkdf;
-use ml_kem::{Ciphertext, Decapsulate, DecapsulationKey, Encapsulate, EncapsulationKey, Generate, KeyExport, MlKem768, TryKeyInit};
+use crate::mlkem::{self, DecapsulationKey};
 use rand_core::OsRng;
 use sha2::{Digest, Sha256};
 use x25519_dalek::{PublicKey, StaticSecret};
@@ -169,16 +169,12 @@ impl Opening {
         derived.check(&answer[32..ANSWER_LEN])?;
         derived.to_phone.zeroize();
         let mut chain = derived.to_relay;
-        let encapsulation = EncapsulationKey::<MlKem768>::new_from_slice(key);
-        let Ok(encapsulation) = encapsulation else {
+        let Ok((ciphertext, shared)) = mlkem::encapsulate(key) else {
             chain.zeroize();
             return Err(Error::Malformed);
         };
-        let (ciphertext, mut shared) = encapsulation.encapsulate();
-        let ciphertext = ciphertext.as_slice().to_vec();
-        let keys = pq_keys(&chain, shared.as_slice(), &key_hash, &ciphertext);
+        let keys = pq_keys(&chain, &shared[..], &key_hash, &ciphertext);
         chain.zeroize();
-        shared.as_mut_slice().zeroize();
         let (to_relay, to_phone) = keys?;
         Ok((to_relay, to_phone, ciphertext))
     }
@@ -226,7 +222,7 @@ pub fn accept(key: &RelayKey, hello: &[u8]) -> Result<([u8; ANSWER_LEN], Channel
 /// The relay's side of a post-quantum channel, from its answer until the
 /// phone's first message, which carries the ciphertext.
 pub struct Pending {
-    decapsulation: DecapsulationKey<MlKem768>,
+    decapsulation: DecapsulationKey,
     key_hash: [u8; 32],
     chain: [u8; 32],
 }
@@ -253,14 +249,14 @@ pub fn accept_pq(key: &RelayKey, hello: &[u8]) -> Result<(Vec<u8>, Pending), Err
     if !with_relay.was_contributory() || !with_fresh.was_contributory() {
         return Err(Error::Malformed);
     }
-    let decapsulation = DecapsulationKey::<MlKem768>::generate();
-    let encapsulation = decapsulation.encapsulation_key().to_bytes();
-    let key_hash: [u8; 32] = Sha256::digest(encapsulation.as_slice()).into();
+    let decapsulation = DecapsulationKey::generate();
+    let encapsulation = decapsulation.public();
+    let key_hash: [u8; 32] = Sha256::digest(&encapsulation).into();
     let mut derived = derive(PQ_SALT, with_relay.as_bytes(), with_fresh.as_bytes(), &phone, &fresh_public, &key.public(), &key_hash)?;
     let mut answer = Vec::with_capacity(ANSWER_PQ_LEN);
     answer.extend_from_slice(&fresh_public);
     answer.extend_from_slice(&derived.proof);
-    answer.extend_from_slice(encapsulation.as_slice());
+    answer.extend_from_slice(&encapsulation);
     derived.proof.zeroize();
     derived.to_phone.zeroize();
     let pending = Pending { decapsulation, key_hash, chain: derived.to_relay };
@@ -278,10 +274,8 @@ impl Pending {
             return Err(Error::Malformed);
         }
         let (ciphertext, sealed) = first.split_at(PQ_CIPHERTEXT_LEN);
-        let parsed = Ciphertext::<MlKem768>::try_from(ciphertext).map_err(|_| Error::Malformed)?;
-        let mut shared = self.decapsulation.decapsulate(&parsed);
-        let keys = pq_keys(&self.chain, shared.as_slice(), &self.key_hash, ciphertext);
-        shared.as_mut_slice().zeroize();
+        let shared = self.decapsulation.decapsulate(ciphertext)?;
+        let keys = pq_keys(&self.chain, &shared[..], &self.key_hash, ciphertext);
         let (mut to_relay, mut to_phone) = keys?;
         let mut channel = Channel { send: Way::new(&mut to_phone), receive: Way::new(&mut to_relay) };
         let plain = channel.open(sealed)?;

@@ -13,6 +13,8 @@ license.workspace = true
 # The ring provider, as every Erevos crate that speaks TLS already has, with the
 # ML-KEM half from RustCrypto: no C library to build for Android (aws-lc-rs).
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
-ml-kem = { version = "0.3", features = ["getrandom"] }
+# ML-KEM-768 from Cryspen's libcrux, formally verified, as in erevos-core.
+libcrux-ml-kem = { version = "=0.0.13", default-features = false, features = ["mlkem768"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
 zeroize = "1"
 
