@@ -19,9 +19,11 @@ js = ["openmls/js"]
 # own feature of that name would bring its SQLite storage into the resolve, whose SQLite clashes
 # with Tor's. The ciphersuites its leaves say they can do are always given here, so openmls needs
 # none of its own. Their crates (x-wing, ml-kem) came in with openmls_rust_crypto already.
-openmls = "0.9.1"
-openmls_basic_credential = "0.6.0"
-openmls_memory_storage = "0.6.0"
-openmls_rust_crypto = { version = "0.6.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
-openmls_traits = { version = "0.6.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
+# Pinned: the draft ciphersuites may change between versions, and every group's state is kept as
+# bytes. Before moving to another version, src/kept.rs opens the groups the one before kept.
+openmls = "=0.9.2"
+openmls_basic_credential = "=0.6.0"
+openmls_memory_storage = "=0.6.0"
+openmls_rust_crypto = { version = "=0.6.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
+openmls_traits = { version = "=0.6.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
 thiserror = "2"

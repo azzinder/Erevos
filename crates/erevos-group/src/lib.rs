@@ -1070,6 +1070,9 @@ pub const MOST_MEMBERS: usize = 100;
 pub const MOST_PQ_MEMBERS: usize = 15;
 
 #[cfg(test)]
+mod kept;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
