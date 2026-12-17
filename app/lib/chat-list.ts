@@ -45,9 +45,10 @@ export function arrangeChats(rows: readonly InboxRow[], data: ChatListData): Arr
     if (row.person) {
       // One person's chats as one row (#245): archived while each of them is and none came back;
       // pinned, or marked not read, if any of them is.
-      const parts = row.person.rows;
+      // An SMS conversation among them keeps its own order (lib/sms-folders.ts): only the others count here.
+      const parts = row.person.rows.filter((part) => !part.sms);
       const kept = parts.map((part) => marks.get(part.identity));
-      if (kept.every((mark, i) => mark && !cameBack(parts[i], mark))) {
+      if (parts.length > 0 && kept.every((mark, i) => mark && !cameBack(parts[i], mark))) {
         archived.push(row);
         continue;
       }

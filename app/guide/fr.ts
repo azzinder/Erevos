@@ -3909,7 +3909,7 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   étoile, dans les contacts d’Android, si bien que l’app de téléphone le liste aussi parmi les favoris.
 - [+] **Sur d’autres réseaux :** sur un contact, ou sur toute discussion maintenue appuyée sur l’accueil, sous **La
   même personne ailleurs**, **Joindre une de ses discussions** montre vos autres discussions, celles d’Erevos et
-  celles sur XMPP, Nostr, Matrix, Telegram, Signal, Session et Messenger ; touchez **C’est bien elle** sur la sienne,
+  celles sur SMS, XMPP, Nostr, Matrix, Telegram, Signal, Session et Messenger ; touchez **C’est bien elle** sur la sienne,
   et elle apparaît sous **Sur d’autres réseaux**, avec **Message** pour y écrire. Toute discussion se joint à toute
   autre, et jointe à l’une des discussions d’une personne, elle l’est à toutes. Vous seul les joignez : Erevos ne le
   fait jamais parce qu’un nom, une photo ou un numéro se ressemblent. Chaque discussion garde son réseau et ses
@@ -3926,6 +3926,9 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   message qui disparaît tout seul s’envoient dans chaque discussion, qu’une touche sur un message ouvre. Si ce n’est
   pas parti, vos mots restent ici. Une discussion verrouillée par son propre PIN reste sa propre ligne et hors de la
   vue unique, et les discussions d’un lieu caché ne sont jamais jointes.
+  Elle ressemble à toute discussion, avec ses bulles et ses jours, et s’ouvre sur le message le plus récent. Une
+  conversation SMS avec un seul numéro se joint aussi, donc ses discussions se joignent dans toute combinaison ; un
+  texte qui passe par SMS ouvre sa discussion SMS avec vos mots, pour l’y envoyer.
 - **Nouveau contact** et **Modifier** : prénom et nom, entreprise et poste, autant de numéros, d’e-mails et d’adresses
   qu’il te faut, chacun avec son type (**Mobile**, **Domicile**, **Travail**, **Autre**), un anniversaire
   (jour/mois/année, ou jour/mois) et une note. Un nouveau contact est gardé **Seulement sur ce téléphone**, ou dans un

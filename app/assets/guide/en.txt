@@ -3449,7 +3449,7 @@ password, once you type it.
   tap an email or an address to open it. **Add to favourites** at the top gives it a star, in Android's contacts,
   so the phone app lists it among the favourites too.
 - [+] **On other networks:** on a contact, or on any chat held down on home under **Same person elsewhere**, **Join a
-  chat of theirs** lists your other chats, Erevos's and those on XMPP, Nostr, Matrix, Telegram, Signal, Session and
+  chat of theirs** lists your other chats, Erevos's and those on SMS, XMPP, Nostr, Matrix, Telegram, Signal, Session and
   Messenger; tap **This is them** on theirs, and it shows under **On other networks**, with **Message** to write there.
   Any chat joins any other, and joined to one of a person's chats, it is joined to all of them. Only you join them:
   Erevos never does it because a name, a photo or a number looks the same. Each chat keeps its own network and its
@@ -3464,6 +3464,9 @@ password, once you type it.
   disappears on its own you send in each chat itself, which a tap on a message opens. If it does not go, your words
   stay here. A chat locked with its own PIN stays its own row and out of the one view, and the chats of a hidden place
   are never joined.
+  It looks like any chat, with its bubbles and days, and opens at the newest message. An SMS conversation with one
+  number joins too, so any of their chats join in any combination; a text that goes by SMS opens their SMS chat with
+  your words, to send there.
 - **New contact** and **Edit:** first and last name, company and job title, as many numbers, emails and addresses
   as you need, each with its kind (**Mobile**, **Home**, **Work**, **Other**), a birthday (day/month/year, or
   day/month) and a note. A new contact is kept **On this phone only**, or in an account the phone syncs contacts

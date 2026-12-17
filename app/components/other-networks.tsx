@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { View } from 'react-native';
 
 import { cardHref, erevosPeople, phoneCards, sealedCards, type Card as ContactCard } from '../lib/contact-book';
-import { matrixInboxRows, nostrInboxRows, shownName, xmppInboxRows, type InboxRow } from '../lib/inbox';
+import { buildInbox, matrixInboxRows, nostrInboxRows, shownName, xmppInboxRows, type InboxRow } from '../lib/inbox';
 import { t } from '../lib/i18n';
 import { matrixNow, onMatrixChange } from '../lib/matrix-store';
 import { useModules } from '../lib/modules';
@@ -15,7 +15,10 @@ import { nostrDmNow, onNostrDmChange } from '../lib/nostr-dm-store';
 import { addedPersonChats, type PersonChat } from '../lib/person-chats';
 import { accountOf, chatKey, joinedTo, networkOf, personOf } from '../lib/person-links';
 import { joinPerson, loadPlace, partPerson, spacePlace } from '../lib/sealed-contacts';
+import { smsRows } from '../lib/sms-rows';
 import { onXmppChange, xmppNow } from '../lib/xmpp-store';
+import { smsReady, smsStatus } from '../modules/erevos-sms';
+import { currentSpace } from '../lock/keys';
 import type { OtherLink } from '../lock/contacts-data';
 import { rowHref, RowFace } from './chat-row';
 import { Button, Card, Row, Text, TextButton } from './ui';
@@ -25,7 +28,7 @@ import { Button, Card, Row, Text, TextButton } from './ui';
 // choosing it here, and parted as easily. Each opens on its own network, with its own keys. The
 // space's only, as the networks are.
 
-const NETWORK: Record<string, string> = { erevos: 'Erevos', xmpp: 'XMPP', nostr: 'Nostr', matrix: 'Matrix' };
+const NETWORK: Record<string, string> = { erevos: 'Erevos', xmpp: 'XMPP', nostr: 'Nostr', matrix: 'Matrix', sms: 'SMS' };
 
 /** A row for an Erevos contact, to show and open it as the home list does. */
 function erevosRow(identity: string, name: string): InboxRow {
@@ -43,6 +46,7 @@ export function OtherNetworksCard({ keys, alone = null }: { keys: string[]; alon
   const [others, setOthers] = useState<OtherLink[] | null>(null);
   const [people, setPeople] = useState<PersonChat[]>([]);
   const [cards, setCards] = useState<ContactCard[]>([]);
+  const [sms, setSms] = useState<InboxRow[]>([]);
   const [choosing, setChoosing] = useState(false);
   const [, setTick] = useState(0);
   const said = keys.join(' ');
@@ -60,6 +64,25 @@ export function OtherNetworksCard({ keys, alone = null }: { keys: string[]; alon
       active = false;
     };
   }, []);
+  // The phone's SMS conversations with one number (#248), once Erevos is its SMS app: those locked with a PIN of their own are not offered.
+  const smsOn = modules.has('sms');
+  useEffect(() => {
+    if (!smsOn || !smsReady() || !smsStatus()?.isDefault) return;
+    let open: ReturnType<typeof currentSpace>;
+    try {
+      open = currentSpace();
+    } catch {
+      return;
+    }
+    let active = true;
+    void smsRows(open.space, open.key).then(
+      (list) => active && setSms(buildInbox([], [], [], Date.now(), list.threads).filter((row) => !row.locked && !!chatKey(row))),
+      () => undefined,
+    );
+    return () => {
+      active = false;
+    };
+  }, [smsOn]);
   // The contact cards a chat is joined to, by name, only when there are such: those kept in Erevos, and the phone's once Erevos may read them.
   const cardsWanted = !!others?.some((o) => /^(sealed|phone):/.test(o.owner) || /^(sealed|phone):/.test(o.row));
   useEffect(() => {
@@ -74,10 +97,10 @@ export function OtherNetworksCard({ keys, alone = null }: { keys: string[]; alon
   const xmpp = modules.has('xmpp') ? xmppNow().state : null;
   const nostr = modules.has('nostr') ? nostrDmNow().state : null;
   const matrix = modules.has('matrix') ? matrixNow().state : null;
-  const rows: InboxRow[] = [...(xmpp ? xmppInboxRows(xmpp) : []), ...(nostr ? nostrInboxRows(nostr) : []), ...(matrix ? matrixInboxRows(matrix) : [])];
+  const rows: InboxRow[] = [...(xmpp ? xmppInboxRows(xmpp) : []), ...(nostr ? nostrInboxRows(nostr) : []), ...(matrix ? matrixInboxRows(matrix) : []), ...(smsOn ? sms : [])];
   const added = addedPersonChats();
   const chats = new Map<string, PersonChat>();
-  for (const chat of [...people, ...rows.map((row) => ({ key: chatKey(row), row, network: NETWORK[row.network ?? ''] ?? '' })), ...added])
+  for (const chat of [...people, ...rows.map((row) => ({ key: chatKey(row), row, network: row.sms ? 'SMS' : NETWORK[row.network ?? ''] ?? '' })), ...added])
     if (chat.key && !chats.has(chat.key)) chats.set(chat.key, chat);
   // Only with another network on: Erevos's chats alone are one network, with nothing to join across.
   if (others === null) return null;

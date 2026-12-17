@@ -1365,7 +1365,7 @@ function Home() {
   function markEach(item: InboxRow, on: boolean) {
     if (!listPlace) return;
     const place = listPlace;
-    for (const part of partsOf(item)) void markUnread(place, part.identity, on, on ? item.at : undefined).catch(() => undefined);
+    for (const part of partsOf(item)) if (!part.sms) void markUnread(place, part.identity, on, on ? item.at : undefined).catch(() => undefined);
   }
 
   function swipeRead(item: InboxRow) {
@@ -1681,7 +1681,7 @@ function Home() {
               // read as it happens (rowActs), so the list's other changes leave the rows as they are.
               <HomeChatRow
                 row={item}
-                kind={item.sms ? 'sms' : item.invited || item.locked || !listPlace ? 'plain' : 'swipe'}
+                kind={item.sms && !item.person ? 'sms' : item.invited || item.locked || !listPlace ? 'plain' : 'swipe'}
                 now={now}
                 online={allOnline.has(item.identity)}
                 archived={archiveOn}

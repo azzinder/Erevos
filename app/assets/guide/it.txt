@@ -3735,7 +3735,7 @@ blocco di Erevos: con una password, appena l’hai inserita.
   Erevos}; tocca un’email o un indirizzo per aprirlo. **Aggiungi ai preferiti** in alto gli dà una stella, nei contatti
   di Android, così anche l’app Telefono lo elenca tra i preferiti.
 - [+] **Su altre reti:** su un contatto, o su qualsiasi chat tenuta premuta nella home, in **La stessa persona
-  altrove**, **Unisci una sua chat** mostra le tue altre chat, quelle di Erevos e quelle su XMPP, Nostr, Matrix,
+  altrove**, **Unisci una sua chat** mostra le tue altre chat, quelle di Erevos e quelle su SMS, XMPP, Nostr, Matrix,
   Telegram, Signal, Session e Messenger; tocca **È questa persona** sulla sua, e compare in **Su altre reti**, con
   **Messaggio** per scrivere lì. Qualsiasi chat si unisce a qualsiasi altra, e unita a una delle chat di una persona,
   è unita a tutte. Solo tu le unisci: Erevos non lo fa mai perché un nome, una foto o un numero sembrano uguali. Ogni
@@ -3751,6 +3751,9 @@ blocco di Erevos: con una password, appena l’hai inserita.
   un messaggio che sparisce da solo li invii in ogni chat, che si apre con un tocco su un messaggio. Se non parte, le
   tue parole restano qui. Una chat bloccata con un PIN proprio resta una riga a sé e fuori dalla vista unica, e le
   chat di un posto nascosto non vengono mai unite.
+  Sembra una chat qualsiasi, con le sue nuvolette e i suoi giorni, e si apre sul messaggio più recente. Si unisce
+  anche una conversazione SMS con un solo numero, così le sue chat si uniscono in qualsiasi combinazione; un testo che
+  passa da SMS apre la sua chat SMS con le tue parole, per inviarlo lì.
 - **Nuovo contatto** e **Modifica:** nome e cognome, azienda e qualifica, tutti i numeri, le email e gli indirizzi che
   ti servono, ognuno con il suo tipo (**Cellulare**, **Casa**, **Lavoro**, **Altro**), un compleanno (giorno/mese/anno,
   o giorno/mese) e una nota. Un nuovo contatto viene salvato **Solo su questo telefono**, o in un account con cui il

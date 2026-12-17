@@ -164,8 +164,9 @@ export function archiveRow(place: ChatListPlace, row: InboxRow, data: ChatListDa
     .catch(notDone);
 }
 
-/** The chats a row of the list stands for, by identity: one person's every chat (#245), or its own. */
-const idsOf = (row: InboxRow): string[] => (row.person ? row.person.rows.map((part) => part.identity) : [row.identity]);
+/** The chats a row of the list stands for, by identity: one person's every chat (#245) but an SMS
+ *  conversation, whose own order is the SMS's (lib/sms-folders.ts), or its own. */
+const idsOf = (row: InboxRow): string[] => (row.person ? row.person.rows.filter((part) => !part.sms).map((part) => part.identity) : [row.identity]);
 
 /** The same from a row swiped, which has not read the list's order: it reads it first. */
 export function archiveSwiped(place: ChatListPlace, row: InboxRow): void {
@@ -299,7 +300,7 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
     },
     { label: archived ? t('Unarchive') : t('Archive'), run: archive },
   ];
-  // The same person's chats on other networks (#141, app/person.tsx), in Erevos+, which has them: any chat but a group's or an SMS conversation's.
+  // The same person's chats on other networks (#141, app/person.tsx), in Erevos+, which has them: any chat but a group's or a group's MMS (#248: an SMS conversation's too).
   const key = chatKey(row);
   if (key && onSamePerson && EDITION === 'plus' && place.pocket === undefined && !row.locked) {
     const open = onSamePerson;

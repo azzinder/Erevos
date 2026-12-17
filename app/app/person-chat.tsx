@@ -3,13 +3,21 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { KeyboardAvoidingView } from '../components/keyboard';
-import { Button, Chip, Row, Text } from '../components/ui';
+import { ChatScreen } from '../components/chat-look';
+import { clock, DayMark, makeStyles as lineStyles } from '../components/chat-thread-lines';
+import { Composer } from '../components/composer';
+import { KeyboardPaddedView } from '../components/keyboard';
+import { NetworkListScreen, THREAD_FOOT, useNetworkList } from '../components/network-list';
+import { useListRise } from '../components/rise';
+import { Chip, Row, Text } from '../components/ui';
+import { newDayAt } from '../lib/day-mark';
+import { messageTo } from '../lib/greet-name';
 import { t } from '../lib/i18n';
+import type { NetworkRow } from '../lib/network-rows';
 import { networkOf, personOf } from '../lib/person-links';
 import { defaultWay, personTimeline, personWay, viewKeys, type PersonMessage } from '../lib/person-thread';
 import { addOwnPersonWays } from '../lib/person-ways';
@@ -17,11 +25,13 @@ import { loadPlace, onSealedChange, spacePlace } from '../lib/sealed-contacts';
 import { spaceChats } from '../lib/space-chats';
 import { useScreenParams } from '../lib/pane-route';
 import { isOwner, type OtherLink } from '../lock/contacts-data';
-import { radius, space } from '../theme/colors';
-import { useColors } from '../theme/context';
+import { bubbleStyles } from '../theme/bubbles';
+import { space } from '../theme/colors';
+import { useTheme } from '../theme/context';
 
 // One chat per person (#245, lib/person-thread.ts): every chat joined to one person (#141), of
-// any network, as one view, each message with its network's mark, newest at the bottom. What is
+// any network, as one view drawn as an Erevos chat is (#248: its bubbles, days and message bar),
+// each message with its network's mark, opened at the newest. What is
 // written goes by the network of their last message, or the one chosen by a tap on its chip, and
 // goes from here as a text of that chat does (his card: straight, text only); files, voice and
 // answers stay in each chat's own screen. A message tapped opens its own chat. Opened from home,
@@ -31,9 +41,24 @@ import { useColors } from '../theme/context';
 /** The most messages the view draws: the latest. */
 const SHOWN = 300;
 
-export default function PersonChat() {
+/** The one view, in the space's look, as a chat of a network is (components/chat-look.tsx). */
+export default function PersonChatScreen() {
+  return (
+    <ChatScreen chat={null} header>
+      <PersonChat />
+    </ChatScreen>
+  );
+}
+
+const idOf = (m: PersonMessage) => `${m.key}|${m.id}`;
+const isMine = (m: PersonMessage) => m.mine;
+const atOf = (m: PersonMessage) => m.at;
+
+function PersonChat() {
   addOwnPersonWays();
-  const colors = useColors();
+  const { colors, look } = useTheme();
+  const styles = useMemo(() => lineStyles(colors), [colors]);
+  const b = useMemo(() => bubbleStyles(look.bubbles, colors, look.textSize, look.chatView), [look.bubbles, colors, look.textSize, look.chatView]);
   const insets = useSafeAreaInsets();
   const params = useScreenParams<{ key?: string; name?: string }>();
   const given = typeof params.key === 'string' && isOwner(params.key) ? params.key : '';
@@ -100,7 +125,6 @@ export default function PersonChat() {
   const [chosen, setChosen] = useState<string | null>(null);
   const way = chosen && keys.includes(chosen) ? chosen : defaultWay(timeline, keys);
   const [draft, setDraft] = useState('');
-  const scroll = useRef<ScrollViewInstance>(null);
   const next = () => setChosen(keys[(keys.indexOf(way) + 1) % keys.length] ?? null);
   const [sending, setSending] = useState(false);
   const [note, setNote] = useState('');
@@ -132,6 +156,36 @@ export default function PersonChat() {
     }
   };
   const wayName = (key: string) => personWay(networkOf(key))?.name ?? networkOf(key);
+  // The thread is the one message list of every chat (components/network-list.tsx): it opens at
+  // its last message (#248), with the arrows to its start and its end.
+  const opening = `person:${given}`;
+  const parts = useNetworkList({ opening, messages: timeline, idOf, mine: isMine, atOf, unread: 0 });
+  const rise = useListRise(opening, timeline.length > 0);
+  // What only each chat's own screen sends (a voice message, a file) says so, and where.
+  const elsewhere = () => setNote(t('Voice messages, files and answers go in each chat: tap a message of theirs to open its chat.'));
+  const drawRow = (row: NetworkRow<PersonMessage>, i: number) => {
+    const m = row.message;
+    const ink = m.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
+    const nextOne = timeline[i + 1];
+    const tail = !nextOne || nextOne.mine !== m.mine || newDayAt(m.at, nextOne.at);
+    const words = m.text || (m.files?.[0]?.voice ? t('Voice message') : m.files?.length ? m.files[0].name || t('A file') : m.call ? t('A call') : '');
+    return (
+      <View>
+        {newDayAt(timeline[i - 1]?.at, m.at) ? <DayMark at={m.at} /> : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={t('Opens its own chat')}
+          onPress={() => personWay(m.via)?.open(m.key)}
+          style={[styles.bubble, m.mine ? b.mine : b.theirs, tail && (m.mine ? [b.mineTail, styles.mineTail] : [b.theirsTail, styles.theirsTail])]}
+        >
+          <Text style={ink} selectable>
+            {words}
+          </Text>
+          <Text style={[ink, styles.time, m.mine ? b.mineTime : b.theirsTime]}>{`${wayName(m.key)}  ·  ${clock(m.at)}`}</Text>
+        </Pressable>
+      </View>
+    );
+  };
   if (!given || (links && keys.length === 0)) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.ground, padding: space.xl }}>
@@ -140,54 +194,54 @@ export default function PersonChat() {
     );
   }
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.ground }}>
-      <View style={{ paddingHorizontal: space.lg, paddingTop: space.md, gap: space.xs }}>
-        <Text variant="title" numberOfLines={1}>{name || t('One chat')}</Text>
-        <Text tone="muted">{t('Every chat of this person, of every network, in one place.')}</Text>
-      </View>
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ padding: space.lg, gap: space.sm }} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}>
-        {timeline.length === 0 ? <Text tone="muted">{t('No messages yet.')}</Text> : null}
-        {timeline.map((m) => (
-          <Pressable
-            key={`${m.key}|${m.id}`}
-            accessibilityRole="button"
-            accessibilityHint={t('Opens its own chat')}
-            onPress={() => personWay(m.via)?.open(m.key)}
-            style={{
-              alignSelf: m.mine ? 'flex-end' : 'flex-start',
-              maxWidth: '85%',
-              backgroundColor: m.mine ? (colors.bubbleMine ?? colors.primarySoft) : (colors.bubbleTheirs ?? colors.surface),
-              borderRadius: radius.lg,
-              paddingHorizontal: space.md,
-              paddingVertical: space.sm,
-              gap: 2,
-            }}
-          >
-            <Text variant="caption" tone="muted">
-              {`${wayName(m.key)} · ${new Date(m.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`}
-            </Text>
-            <Text selectable>{m.text || (m.files?.[0]?.voice ? t('Voice message') : m.files?.length ? m.files[0].name || t('A file') : m.call ? t('A call') : '')}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-      <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: insets.bottom + space.sm, gap: space.sm, borderTopWidth: 1, borderTopColor: colors.border }}>
-        {note ? <Text tone="muted">{note}</Text> : null}
-        <Row wrap>
-          <Text tone="muted">{t('Goes by')}</Text>
-          {keys.length > 1 ? <Chip label={wayName(way)} selected onPress={next} /> : <Text>{wayName(way)}</Text>}
-        </Row>
-        <Row>
-          <TextInput
-            value={draft}
-            onChangeText={setDraft}
-            placeholder={t('Message')}
-            placeholderTextColor={colors.textFaint}
-            multiline
-            style={{ flex: 1, color: colors.text, backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: space.sm, maxHeight: 120 }}
-          />
-          <Button title={t('Send')} compact loading={sending} disabled={!draft.trim() || sending} onPress={() => void send()} />
-        </Row>
-      </View>
-    </KeyboardAvoidingView>
+    <KeyboardPaddedView bottom={insets.bottom} style={{ flex: 1 }}>
+      <NetworkListScreen
+        opening={opening}
+        top={
+          <Text variant="title" numberOfLines={1}>
+            {name || t('One chat')}
+          </Text>
+        }
+        ground={colors.ground}
+        parts={parts}
+        renderRow={drawRow}
+        rise={rise}
+        footRoom={THREAD_FOOT}
+        head={
+          <Text variant="caption" tone="muted">
+            {t('Every chat of this person, of every network, in one place.')}
+          </Text>
+        }
+        foot={
+          <>
+            {note ? (
+              <Text variant="caption" tone="muted">
+                {note}
+              </Text>
+            ) : null}
+            {keys.length > 1 ? (
+              <Row wrap>
+                <Text variant="caption" tone="muted">
+                  {t('Goes by')}
+                </Text>
+                <Chip label={wayName(way)} selected onPress={next} />
+              </Row>
+            ) : null}
+            <Composer
+              value={draft}
+              onChangeText={setDraft}
+              placeholder={name ? messageTo(name) : t('Message')}
+              to={name}
+              maxLength={4000}
+              enterSends
+              onSend={() => void send()}
+              voice={{ recording: false, start: elsewhere, stop: () => undefined }}
+              panelOpen={false}
+              onPanel={(open) => open && elsewhere()}
+            />
+          </>
+        }
+      />
+    </KeyboardPaddedView>
   );
 }

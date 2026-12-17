@@ -27,6 +27,9 @@ test("a card's names, its Erevos contact's first; a chat's own name", () => {
   assert.equal(chatKey({ identity: 'telegram:123' }), 'telegram:123');
   assert.equal(chatKey({ identity: 'group:x' }), '');
   assert.equal(chatKey({ identity: E, sms: '+30' }), '');
+  // An SMS conversation with one number joins (#248); a group's MMS does not.
+  assert.equal(chatKey({ identity: 'sms:+3069', sms: '+3069' }), 'sms:+3069');
+  assert.equal(chatKey({ identity: 'sms:+3069,+3070', sms: '+3069,+3070' }), '');
   assert.equal(chatKey({ identity: 'matrix:!r:s', invited: true }), '');
   assert.equal(networkOf('signal:+30'), 'signal');
   assert.equal(networkOf('sealed:a1b2c3d4'), '');

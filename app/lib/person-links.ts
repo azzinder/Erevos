@@ -27,10 +27,14 @@ export const cardOwner = (card: CardKeys): string => cardOwners(card)[0] ?? '';
 
 /**
  * A chat's name for its joins, from the home list's row: an Erevos contact's `erevos:` and its key;
- * a network's chat as it is named there; '' for a group, an SMS conversation or one only invited to.
+ * a network's chat as it is named there; an SMS conversation's `sms:` and its number; '' for a
+ * group, a group's MMS conversation or one only invited to.
  */
 export function chatKey(row: { identity: string; sms?: string; invited?: boolean }): string {
-  if (row.sms || row.invited || row.identity.startsWith('group:')) return '';
+  if (row.invited || row.identity.startsWith('group:')) return '';
+  // An SMS conversation with one number (#248) is joined as `sms:` and its number, as its row is
+  // named; a group's (numbers comma-separated) is not.
+  if (row.sms) return row.identity.startsWith('sms:') && !/[,;]/.test(row.sms) ? `sms:${row.sms}` : '';
   if (/^[0-9a-f]{64}$/.test(row.identity)) return `erevos:${row.identity}`;
   return /^[a-z][a-z0-9]{1,15}:\S/.test(row.identity) && !/^(sealed|phone|group|contact):/.test(row.identity) ? row.identity : '';
 }

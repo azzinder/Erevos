@@ -4,8 +4,8 @@
 
 import { router, type Href } from 'expo-router';
 
-import { lockedChat } from './chat-protect';
-import { matrixHistory, nostrHistory, xmppHistory } from './chat-history-adapters';
+import { lockedChat, smsOwnOf } from './chat-protect';
+import { matrixHistory, nostrHistory, SMS_DRAWN, smsHistory, xmppHistory } from './chat-history-adapters';
 import { forwardTo } from './forward';
 import { wordsToSend } from './link-clean';
 import { lookNow } from './look-now';
@@ -18,6 +18,10 @@ import { accountOf } from './person-links';
 import { addPersonWay, erevosHistory } from './person-thread';
 import { announceReceived, onReceived } from './receiver';
 import { spaceChatsNow } from './space-chats';
+import { SmsLink } from './sms-link';
+import { currentSpace } from '../lock/keys';
+import { onSmsEvent, smsMessages, smsReady } from '../modules/erevos-sms';
+import type { SmsOwn } from '../lock/sms-own';
 import { keepUnsent } from './waiting';
 import { shownIn as xmppShown } from './xmpp-rules';
 import { onXmppChange, xmppNow, xmppSend } from './xmpp-store';
@@ -34,6 +38,45 @@ const opened = (href: string, to: string, draft?: string) => {
 };
 
 const identityOf = (key: string) => key.slice('erevos:'.length);
+
+// The SMS conversations locked with a PIN of their own in the space (lib/chat-protect.ts), read
+// once and again as they change; until read, every one counts as locked and shows nothing.
+let smsOwn: { space: number; list: readonly SmsOwn[] } | null = null;
+let smsReading = false;
+const smsRead = new Set<() => void>();
+function readSmsOwn(): void {
+  if (smsReading) return;
+  let open;
+  try {
+    open = currentSpace();
+  } catch {
+    return;
+  }
+  smsReading = true;
+  const space = open.space;
+  void SmsLink.open(space, open.key)
+    .then((link) => {
+      smsOwn = { space, list: link.state.own ?? [] };
+      for (const again of [...smsRead]) again();
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      smsReading = false;
+    });
+}
+function smsLocked(key: string): boolean {
+  let space: number;
+  try {
+    space = currentSpace().space;
+  } catch {
+    return true;
+  }
+  if (!smsOwn || smsOwn.space !== space) {
+    readSmsOwn();
+    return true;
+  }
+  return lockedChat(smsOwnOf(smsOwn.list, accountOf(key)));
+}
 
 let added = false;
 
@@ -64,6 +107,26 @@ export function addOwnPersonWays(): void {
       lookNow();
     },
     open: (key, draft) => opened(`/chat?contact=${identityOf(key)}`, `contact:${identityOf(key)}`, draft),
+  });
+  // An SMS conversation (#248): its SMS and MMS as its screen reads them; a text is written in its
+  // own screen, which says it goes unencrypted and on which SIM, and may hold it a moment to undo.
+  addPersonWay('sms', {
+    name: 'SMS',
+    history: async (key) => (smsReady() ? smsHistory(await smsMessages(accountOf(key), SMS_DRAWN)) : []),
+    onChange: (again) => {
+      smsRead.add(again);
+      const came = onSmsEvent('onSms', () => {
+        readSmsOwn();
+        again();
+      });
+      return () => {
+        smsRead.delete(again);
+        came.remove();
+      };
+    },
+    locked: smsLocked,
+    on: () => moduleOn('sms') && smsReady(),
+    open: (key, draft) => opened(`/sms?to=${encodeURIComponent(accountOf(key))}`, accountOf(key), draft),
   });
   addPersonWay('matrix', {
     name: 'Matrix',
