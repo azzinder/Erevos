@@ -58,7 +58,8 @@ test('GF(256): the tables multiply as the field does, and divide back', () => {
 test('Shamir: every k of n shares give the secret back, for every split offered and more', () => {
   for (const [k, n] of [...SPLITS.map(({ k, n }) => [k, n]), [2, 2], [4, 7], [5, 8]]) {
     for (let round = 0; round < 3; round++) {
-      const secret = randomBytes(1 + Math.floor(Math.random() * 64));
+      // At least 16 bytes: a shorter secret could come back from k - 1 shares by chance (1 in 256 a byte).
+      const secret = randomBytes(16 + Math.floor(Math.random() * 49));
       const shares = split(secret, k, n, randomBytes);
       assert.equal(shares.length, n);
       assert.deepEqual(
