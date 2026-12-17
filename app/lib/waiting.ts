@@ -207,7 +207,7 @@ async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): 
     await dropHeld(e2e, place.sends, now);
   }
   // Safety messages no relay holds yet are put off too, as the owner looks (lib/safety.ts), and
-  // the dead man's switch's wipe of this phone (lib/dead-switch.ts).
+  // the person-in-danger switch's wipe of this phone (lib/dead-switch.ts).
   if (ownerLooks()) {
     await deadWipeLooked(now).catch(() => undefined);
     for (const message of history.waiting()) {

@@ -4285,10 +4285,10 @@ When you need help, Erevos can ask the contacts you chose beforehand, under **Se
 **Why:** in an emergency there is no time to open each chat and type. The contacts are chosen calmly beforehand, and
 one tap does the rest.
 
-## Dead man's switch {#dead-switch}
+## Person-in-danger switch {#dead-switch}
 
 Words of yours go by themselves to the contacts you choose if you do not open Erevos for a time you choose.
-**Settings** → **Privacy and security** → **Dead man's switch**.
+**Settings** → **Privacy and security** → **Person-in-danger switch**.
 
 1. **Who gets it:** tap the contacts, up to 10. Only this space's contacts show, never a hidden chat's.
 2. **What it says:** your words, or the usual ones that say you could not open Erevos; **With where I am now** adds

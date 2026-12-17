@@ -10,7 +10,7 @@ import { dropHeld, takeBack } from './waiting';
 
 const CONTACT_PREFIX = 'contact:';
 
-// The dead man's switch's safety messages as they are (lib/dead-switch.ts), and stopping them all.
+// The person-in-danger switch's safety messages as they are (lib/dead-switch.ts), and stopping them all.
 
 /** The safety messages waiting in the space's chats, to its own contacts: soonest first. */
 export function deadSwitchMessages({ history }: Pick<SpaceChats, 'history'>, now = Date.now()): Message[] {

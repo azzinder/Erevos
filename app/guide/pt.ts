@@ -4613,10 +4613,10 @@ botão de pânico.
 **Por quê:** numa emergência não há tempo para abrir cada conversa e escrever. Os contatos são escolhidos com calma
 antes, e um toque faz o resto.
 
-## Interruptor de homem morto {#dead-switch}
+## Interruptor de pessoa em perigo {#dead-switch}
 
 Palavras suas vão sozinhas para os contatos que você escolher se você não abrir o Erevos pelo tempo que escolher.
-**Configurações** → **Privacidade e segurança** → **Interruptor de homem morto**.
+**Configurações** → **Privacidade e segurança** → **Interruptor de pessoa em perigo**.
 
 1. **Quem recebe:** toque nos contatos, até 10. Só aparecem os contatos deste espaço, nunca os de uma conversa oculta.
 2. **O que diz:** as suas palavras, ou as de costume, que dizem que você não pôde abrir o Erevos; **Com onde estou

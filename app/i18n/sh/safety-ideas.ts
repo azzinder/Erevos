@@ -69,7 +69,7 @@ export const safetyIdeasText: Record<string, string> = {
   "I could not open Erevos for {hours} hours, so this went by itself. Please check on me.": "Nisam mogao otvoriti Erevos {hours} sati, pa je ovo otišlo samo. Molim vas, provjerite jesam li dobro.",
   "Where I was as I set this: {place}": "Gdje sam bio kad sam ovo postavio: {place}",
   "Words that go by themselves if you do not open Erevos": "Riječi koje idu same ako ne otvorite Erevos",
-  "Dead man's switch": "Prekidač mrtvaca",
+  "Person-in-danger switch": "Prekidač za osobu u opasnosti",
   "Their screen is being recorded now.": "Njihov ekran se sada snima.",
   "Your screen is being recorded: they are told.": "Tvoj ekran se snima: druga osoba to zna.",
   "Your screen is being recorded. Their Erevos is too old to be told.": "Tvoj ekran se snima. Njihov Erevos je prestar da bi saznao.",

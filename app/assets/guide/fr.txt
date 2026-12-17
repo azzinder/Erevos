@@ -4887,10 +4887,10 @@ d’accueil, juste sous le bouton de panique.
 **Pourquoi :** en urgence, il n’y a pas le temps d’ouvrir chaque discussion et d’écrire. Les contacts sont choisis au
 calme à l’avance, et un toucher fait le reste.
 
-## Dispositif de l’homme mort {#dead-switch}
+## Interrupteur de personne en danger {#dead-switch}
 
 Des mots à vous partent tout seuls vers les contacts choisis si vous n’ouvrez pas Erevos pendant le temps choisi.
-**Réglages** → **Confidentialité et sécurité** → **Dispositif de l’homme mort**.
+**Réglages** → **Confidentialité et sécurité** → **Interrupteur de personne en danger**.
 
 1. **Qui le reçoit :** touchez les contacts, jusqu’à 10. Seuls les contacts de cet espace apparaissent, jamais ceux
    d’une discussion cachée.

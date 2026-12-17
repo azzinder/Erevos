@@ -4663,10 +4663,10 @@ sotto il pulsante di panico.
 **Perché:** in un’emergenza non c’è tempo di aprire ogni chat e scrivere. I contatti si scelgono con calma prima, e un
 tocco fa il resto.
 
-## Interruttore dell’uomo morto {#dead-switch}
+## Interruttore di persona in pericolo {#dead-switch}
 
 Parole tue partono da sole verso i contatti che scegli se non apri Erevos per il tempo che scegli. **Impostazioni** →
-**Privacy e sicurezza** → **Interruttore dell’uomo morto**.
+**Privacy e sicurezza** → **Interruttore di persona in pericolo**.
 
 1. **Chi lo riceve:** tocca i contatti, fino a 10. Compaiono solo i contatti di questo spazio, mai quelli di una chat
    nascosta.

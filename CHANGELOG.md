@@ -62,7 +62,7 @@ and 0.1.15 never came out.
   with a contact or in a group, Erevos tells the other side, and the call shows it in red on both screens; yours also
   says whether they are told, as only an Erevos as new as this one is. Older Android, a computer, a browser or a camera
   pointed at the screen tell nothing: no notice does not mean nothing records. Not tried on a phone yet.
-- **Dead man's switch** (Settings → Privacy and security → **Dead man's switch**): your words, or the usual ones,
+- **Person-in-danger switch** (Settings → Privacy and security → **Person-in-danger switch**): your words, or the usual ones,
   go by themselves to up to 10 contacts you choose if you do not open Erevos for 6 or 12 hours, 1, 2 or 3 days or a
   week, with where the phone was as you set it if you want. Each gets a safety message in their chat, end-to-end
   encrypted and held by the server, which sends it at its time even with the phone off; each time you open Erevos past

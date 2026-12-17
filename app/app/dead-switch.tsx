@@ -18,7 +18,7 @@ import { SAFETY_HOURS } from '../lib/safety';
 import { spaceChatsNow } from '../lib/space-chats';
 import { useColors } from '../theme/context';
 
-// The dead man's switch (lib/dead-switch.ts): a safety message to several contacts at once, which
+// The person-in-danger switch (lib/dead-switch.ts): a safety message to several contacts at once, which
 // goes by itself unless the owner opens Erevos before its time; and, if the owner wants, this phone
 // wiping itself after a time unopened. Only the space's own contacts show here, never a hidden chat's.
 
@@ -117,7 +117,7 @@ export default function DeadSwitchScreen() {
 
   return (
     <Page>
-      <Text variant="title">{t("Dead man's switch")}</Text>
+      <Text variant="title">{t("Person-in-danger switch")}</Text>
       <Text tone="muted">
         {t('Your words go by themselves to the contacts you choose if you do not open Erevos for the hours you choose, end-to-end encrypted, from the server, even with this phone lost, broken or off. Each time you open Erevos, they are put off as many hours again.')}
       </Text>

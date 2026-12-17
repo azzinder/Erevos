@@ -4643,10 +4643,10 @@ del botón de pánico.
 **Por qué:** en una emergencia no hay tiempo para abrir cada chat y escribir. Los contactos se eligen con calma antes,
 y un toque hace el resto.
 
-## Interruptor de hombre muerto {#dead-switch}
+## Interruptor de persona en peligro {#dead-switch}
 
 Palabras tuyas van solas a los contactos que elijas si no abres Erevos durante el tiempo que elijas. **Ajustes** →
-**Privacidad y seguridad** → **Interruptor de hombre muerto**.
+**Privacidad y seguridad** → **Interruptor de persona en peligro**.
 
 1. **Quién lo recibe:** toca los contactos, hasta 10. Solo aparecen los contactos de este espacio, nunca los de un
    chat oculto.

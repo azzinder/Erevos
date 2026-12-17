@@ -4431,10 +4431,10 @@ paniku.
 **Zašto:** u hitnom slučaju nema vremena otvarati svaki razgovor i pisati. Kontakti se biraju mirno unaprijed, a jedan
 dodir radi ostalo.
 
-## Prekidač mrtvaca {#dead-switch}
+## Prekidač za osobu u opasnosti {#dead-switch}
 
 Vaše riječi same idu kontaktima koje odaberete ako ne otvorite Erevos koliko odaberete. **Postavke** → **Privatnost i
-sigurnost** → **Prekidač mrtvaca**.
+sigurnost** → **Prekidač za osobu u opasnosti**.
 
 1. **Ko ga dobija:** dodirnite kontakte, do 10. Vide se samo kontakti ovog prostora, nikad kontakti skrivenog
    razgovora.

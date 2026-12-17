@@ -9,7 +9,7 @@ import { t } from './i18n';
 import { isSafetyHours, onOwnerTouched, ownerLooks, safetyDue } from './safety';
 import { secureGet, secureSet } from './secure';
 
-// The dead man's switch (Settings → Privacy and security → Dead man's switch, app/dead-switch.tsx):
+// The person-in-danger switch (Settings → Privacy and security → Person-in-danger switch, app/dead-switch.tsx):
 // a safety message (lib/safety.ts) to several contacts at once. Each is an ordinary safety message
 // of its chat, sealed once and held by the server, which sends it by itself unless the owner opens
 // Erevos before its time: each time they do, it is put off as many hours again. It shows in each

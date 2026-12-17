@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-// The dead man's switch (lib/dead-switch.ts): a safety message kept waiting in each chat chosen,
+// The person-in-danger switch (lib/dead-switch.ts): a safety message kept waiting in each chat chosen,
 // with the place, stopped all at once; and this phone wiping itself when Erevos was not opened for
 // the hours set, put off as the owner looks, kept outside the spaces and out of backups.
 

@@ -387,7 +387,7 @@ export default function RootLayout() {
     // A link Erevos came back with opens after the password (lib/open-link.ts).
     lockingKeepsLink();
     setPhase({ kind: 'loading' });
-    // The dead man's switch's wipe, when Erevos was not opened for the hours set (lib/dead-switch.ts):
+    // The person-in-danger switch's wipe, when Erevos was not opened for the hours set (lib/dead-switch.ts):
     // before any password, so whoever has the phone then finds nothing.
     // Where it could not wipe, Erevos starts as ever, sooner than stay on this screen (FABLE! 2 σ2).
     if (await deadWipeDue().catch(() => false)) {
@@ -530,7 +530,7 @@ export default function RootLayout() {
         if (gating.current && gateRun.current === run) start().catch(fail);
       }, GATE_STUCK_MS);
       setSpaceGated(true);
-      // The password screen shows again, Erevos having stayed in the phone's memory: the dead man's
+      // The password screen shows again, Erevos having stayed in the phone's memory: the person-in-danger
       // switch's wipe is looked at here too, not only as Erevos starts (lib/dead-switch.ts).
       void deadWipeDue()
         .then((due) => (due ? wipeNow() : undefined))

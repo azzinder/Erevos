@@ -4912,10 +4912,10 @@ unter dem Panikknopf.
 **Warum:** im Notfall bleibt keine Zeit, jeden Chat zu öffnen und zu tippen. Die Kontakte werden in Ruhe vorher
 gewählt, und ein Tippen erledigt den Rest.
 
-## Totmannschalter {#dead-switch}
+## Schalter für Menschen in Gefahr {#dead-switch}
 
 Worte von dir gehen von selbst an die gewählten Kontakte, wenn du Erevos für eine gewählte Zeit nicht öffnest.
-**Einstellungen** → **Datenschutz und Sicherheit** → **Totmannschalter**.
+**Einstellungen** → **Datenschutz und Sicherheit** → **Schalter für Menschen in Gefahr**.
 
 1. **Wer es bekommt:** tippe auf die Kontakte, bis zu 10. Nur Kontakte dieses Bereichs erscheinen, nie die eines
    versteckten Chats.
