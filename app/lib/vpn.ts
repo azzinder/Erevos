@@ -19,7 +19,10 @@
 
 import { vpnCore } from './core';
 import { networkChanged, onNetworkChange } from './network-change';
-import { torOff, wayOutChanged, type CallRelay } from './relay';
+import { OUR_ROAD, ROAD_LOOK_MS, ROAD_REST_MS, roadStep } from './road-auto';
+import { reachAnew, reachNow } from './road-reach';
+import { spaceOpenNow } from '../lock/keys';
+import { onTorWay, torOff, wayOutChanged, type CallRelay } from './relay';
 import { secureDelete, secureGet, secureSet } from './secure';
 import { SHELL, shellFetch } from './shell';
 import { isIp, readConf } from './vpn-conf';
@@ -222,6 +225,12 @@ export async function vpnLive(): Promise<VpnLive> {
 
 // The setting running now, and since when; whether its server was ever heard.
 let running: VpnSetting = NO_VPN;
+// What the person set (NO_VPN for none), which runs again once the road that opened by itself closes.
+let chosen: VpnSetting = NO_VPN;
+// The DNS road opened by itself (lib/road-auto.ts), and since when; null while it is not open.
+let road: { since: number } | null = null;
+// Until when it stays closed, after it was no help.
+let restUntil = 0;
 let since = 0;
 let heard = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -250,7 +259,7 @@ function look(run: number): void {
       const was = vpnNow().state;
       if (live.up) heard = true;
       const state = stateOf(live);
-      setVpnNow({ state, never: running.never });
+      setVpnNow({ state, never: running.never, road: road !== null });
       // WireGuard answers again after the backup proxy carried things: what was opened meanwhile
       // still goes through the proxy, so those who hold a connection are told, and open it anew.
       if (onSpare && !live.spare && live.up) wayOutChanged();
@@ -267,7 +276,14 @@ function look(run: number): void {
  * wait at a server ask again. Throws what the core says when it cannot start (a file's word, as
  * lib/vpn-conf.ts CONF_ERRORS names them); with "Never without the VPN" everything stays held then.
  */
-export async function applyVpn(setting: VpnSetting): Promise<void> {
+export async function applyVpn(setting: VpnSetting, byRoad = false): Promise<void> {
+  // What the person runs, or turns off: the road that opened by itself is closed by it.
+  if (!byRoad) {
+    chosen = setting.on ? setting : NO_VPN;
+    road = null;
+    // A way the person set: what failed before was of another way, counted anew.
+    reachAnew();
+  }
   const run = ++watch;
   const core = vpnCore();
   const was = running.on;
@@ -285,7 +301,7 @@ export async function applyVpn(setting: VpnSetting): Promise<void> {
       throw new Error('no-vpn');
     }
   } catch (e) {
-    if (run === watch) setVpnNow(setting.on ? { state: 'down', never: setting.never } : { state: 'off', never: false });
+    if (run === watch) setVpnNow(setting.on ? { state: 'down', never: setting.never, road: road !== null } : { state: 'off', never: false });
     throw e;
   } finally {
     if (run === watch && (was || setting.on)) {
@@ -295,7 +311,7 @@ export async function applyVpn(setting: VpnSetting): Promise<void> {
     }
   }
   if (run !== watch) return;
-  setVpnNow(setting.on ? { state: 'starting', never: setting.never } : { state: 'off', never: false });
+  setVpnNow(setting.on ? { state: 'starting', never: setting.never, road: road !== null } : { state: 'off', never: false });
   look(run);
 }
 
@@ -303,7 +319,8 @@ export async function applyVpn(setting: VpnSetting): Promise<void> {
 export async function keepVpn(setting: VpnSetting): Promise<void> {
   const next = checkedVpn(setting);
   await keep(next);
-  if (running.on && next.on) running = next;
+  if (chosen.on && next.on) chosen = next;
+  if (running.on && next.on && road === null) running = next;
 }
 
 /** Keeps `setting` and runs it. */
@@ -342,6 +359,7 @@ export function startVpn(): Promise<void> {
       if (live.held || live.on) setVpnNow({ state: 'down', never: true });
       return;
     }
+    roadWatch();
     if (kept.on) {
       await applyVpn(kept).catch(() => undefined);
       return;
@@ -350,6 +368,93 @@ export function startVpn(): Promise<void> {
     const live = await vpnLive().catch(() => NOT_LIVE);
     if (live.held || live.on) await applyVpn(NO_VPN).catch(() => undefined);
   })());
+}
+
+const ROAD_KEY = 'erevos.road-auto';
+// The switch: on unless turned off (null until read).
+let roadOn: boolean | null = null;
+let roadTimer: ReturnType<typeof setInterval> | null = null;
+let roadBusy = false;
+
+/** Whether the DNS road may open by itself when nothing else gets out: on unless the person turned it off. */
+export async function roadAutoOn(): Promise<boolean> {
+  if (roadOn === null) roadOn = (await secureGet(ROAD_KEY).catch(() => null)) !== 'off';
+  return roadOn;
+}
+
+/** Turns the DNS road that opens by itself on or off; off closes it at once, if open. */
+export async function setRoadAuto(on: boolean): Promise<void> {
+  roadOn = on;
+  if (on) await secureDelete(ROAD_KEY);
+  else await secureSet(ROAD_KEY, 'off');
+  if (!on && road !== null) await roadClose(0);
+}
+
+/** Whether the road that opens by itself is open now. */
+export const roadOpen = (): boolean => road !== null;
+
+/** Why the road would not open by itself here, if anything stops it: the switch, Tor, Never without the VPN, a road of the person's own, or a build without it. */
+export function roadHeldBy(): 'switch' | 'tor' | 'never' | 'own' | 'build' | 'closed' | null {
+  if (!vpnCore()) return 'build';
+  if (roadOn === false) return 'switch';
+  // No space open: its Tor way is not known then (closed, it reads as off), and nothing of it is to reach.
+  if (!spaceOpenNow()) return 'closed';
+  if (!torOff()) return 'tor';
+  if (chosen.on && chosen.never) return 'never';
+  if (chosen.on && chosen.kind === 'soar') return 'own';
+  return null;
+}
+
+const ourRoad = (): VpnSetting => ({ ...NO_VPN, on: true, kind: 'soar', name: OUR_ROAD.zone, zone: OUR_ROAD.zone, key: OUR_ROAD.key, never: false, home: chosen.home });
+
+// Closes the road that opened by itself, and runs again what the person set; `rest` ms before it may open again.
+async function roadClose(rest: number): Promise<void> {
+  road = null;
+  restUntil = rest > 0 ? Date.now() + rest : 0;
+  reachAnew();
+  await applyVpn(chosen, true).catch(() => undefined);
+}
+
+/** Weighs once whether the road opens or closes by itself (every ROAD_LOOK_MS once the app started; checks call it). */
+export async function roadWeigh(): Promise<void> {
+  if (roadBusy) return;
+  roadBusy = true;
+  try {
+    await roadAutoOn();
+    const now = Date.now();
+    // The person's own VPN up, or starting: it is given its time first.
+    const vpnUp = road === null && chosen.on && (vpnNow().state === 'up' || vpnNow().state === 'starting');
+    const step = roadStep({ allowed: roadHeldBy() === null, vpnUp, since: road?.since ?? null, reach: reachNow(), restUntil, now });
+    if (step === 'start') {
+      road = { since: now };
+      try {
+        await applyVpn(ourRoad(), true);
+      } catch {
+        // This build or this network cannot run it: what the person set runs again, and it rests.
+        await roadClose(ROAD_REST_MS);
+      }
+    } else if (step === 'close' || step === 'aside') {
+      await roadClose(0);
+    } else if (step === 'rest') {
+      await roadClose(ROAD_REST_MS);
+    }
+  } finally {
+    roadBusy = false;
+  }
+}
+
+// A space that sends anything through Tor closes the road at once, not at the next weighing; what
+// failed before was of the way before.
+onTorWay(() => {
+  // What failed went another way (through Tor, or not): counted anew.
+  reachAnew();
+  if (road !== null && !torOff()) void roadClose(0);
+});
+
+// Weighs now and then whether the road opens or closes by itself: only where this build has it.
+function roadWatch(): void {
+  if (roadTimer || !vpnCore()) return;
+  roadTimer = setInterval(() => void roadWeigh().catch(() => undefined), ROAD_LOOK_MS);
 }
 
 /** Where what cannot use the app's own connections (an engine with its own sockets) is to connect while the VPN is on. */
@@ -477,6 +582,11 @@ export async function callRelayThroughVpn(relay: CallRelay | null): Promise<Call
 
 /** Try the server again now: asked by hand, or as the network changed. */
 export function vpnAgain(): void {
+  // With the road open by itself: the usual way is tried again at once, and the road opens again if it is still shut.
+  if (road !== null) {
+    void roadClose(0);
+    return;
+  }
   if (!running.on) return;
   // The DNS road: with the name servers of the network as it is now (the core's vpnAgain does nothing for a proxy).
   if (running.kind === 'soar' && vpnCore()) {
@@ -487,12 +597,22 @@ export function vpnAgain(): void {
   since = Date.now();
   if (vpnNow().state === 'down') {
     heard = false;
-    setVpnNow({ state: 'starting', never: running.never });
+    setVpnNow({ state: 'starting', never: running.never, road: road !== null });
   }
   look(++watch);
 }
 
 onNetworkChange((own) => {
+  // Another network: what failed was of the one before. The road opened by itself closes, and
+  // opens again only if nothing gets out here either.
+  if (!own) {
+    reachAnew();
+    restUntil = 0;
+    if (road !== null) {
+      void roadClose(0);
+      return;
+    }
+  }
   if (!running.on) return;
   // The DNS road goes through the name servers of the network the phone is on: on another network
   // it starts again with that one's, up or not (ErevosVpn.kt throughRoad, which leaves a road whose

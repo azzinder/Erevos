@@ -42,9 +42,11 @@ import {
   waitForAny,
   waitForMessage,
   warmCallRelay,
+  RelayUnreachableError,
   type Relay,
 } from './relay';
 import { needsBridge, readNearby } from './bridge';
+import { serverLooked } from './road-reach';
 import { answerInvites, expireTextInvites, linkInviter, refreshSmsLink, takeInviteAnswer } from './sms-relay';
 import { isGroupPacket } from './groups';
 import { cameAt } from './later';
@@ -785,6 +787,9 @@ async function lookOnce(state: State, stop: () => boolean): Promise<boolean> {
   }
   // Phones beside this one are told whether it reads for them: it does while it reaches its relay.
   nearby.setOnline(!failed, place.own.url);
+  // Whether the server was reached at all, an answer of any kind counting: the DNS road opens by
+  // itself only while it is not (lib/road-reach.ts, lib/road-auto.ts).
+  serverLooked(!(failed instanceof RelayUnreachableError));
   // What came to the own queue is in: a contact's word that theirs went unheard counts after this (lib/e2e.ts unheardBy).
   if (!failed) chats.e2e.looked();
   state.failures = failed ? state.failures + 1 : 0;

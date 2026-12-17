@@ -30,6 +30,8 @@ export function useVpnNow(): VpnNow {
 export function VpnBanner() {
   const { colors } = useTheme();
   const now = useVpnNow();
+  // The DNS road, opened by itself as nothing else got out (lib/road-auto.ts): said for as long as it is open.
+  if (now.road) return <RoadBanner up={now.state === 'up'} />;
   if (now.state !== 'down') return null;
   const tint = colors.warning;
   const title = now.never ? t('The VPN is down. Erevos waits.') : t('The VPN is down. Erevos goes straight.');
@@ -49,6 +51,30 @@ export function VpnBanner() {
       </Text>
       <Row wrap>
         <Button title={t('Connect again')} kind="secondary" compact onPress={() => vpnAgain()} />
+        <Button title={t('VPN settings')} kind="secondary" compact onPress={() => router.push('/vpn')} />
+      </Row>
+    </View>
+  );
+}
+
+// While the DNS road is open by itself: that it is, that it is slow, and the way to turn it off.
+// It goes by itself once the server or Nostr is reached the usual way again.
+function RoadBanner({ up }: { up: boolean }) {
+  const { colors } = useTheme();
+  const tint = colors.primary;
+  return (
+    <View
+      accessibilityLiveRegion="polite"
+      style={{ gap: space.xs, padding: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: withAlpha(tint, 0.5), backgroundColor: withAlpha(tint, 0.12) }}
+    >
+      <Text variant="caption" color={tint} style={fontStyle('600')}>
+        {up ? t('Through the DNS road') : t('Opening the DNS road…')}
+      </Text>
+      <Text variant="caption" tone="muted">
+        {t('Neither your server nor Nostr could be reached the usual way, so Erevos goes inside DNS questions. It is slow, for messages rather than files, and calls may not connect. It closes by itself once the usual way is open again.')}
+      </Text>
+      <Row wrap>
+        <Button title={t('Try the usual way')} kind="secondary" compact onPress={() => vpnAgain()} />
         <Button title={t('VPN settings')} kind="secondary" compact onPress={() => router.push('/vpn')} />
       </Row>
     </View>

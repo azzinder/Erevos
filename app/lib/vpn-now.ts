@@ -13,6 +13,8 @@ export type VpnNow = {
   state: VpnState;
   /** "Never without the VPN": while it is not up, nothing goes. */
   never: boolean;
+  /** What runs is the DNS road, opened by itself as nothing else got out (lib/road-auto.ts), not the person's own VPN. */
+  road?: boolean;
 };
 
 let now: VpnNow = { state: 'off', never: false };
@@ -65,7 +67,7 @@ export function lentOnly(urls: readonly string[]): boolean {
 }
 
 export function setVpnNow(next: VpnNow): void {
-  if (next.state === now.state && next.never === now.never) return;
+  if (next.state === now.state && next.never === now.never && !!next.road === !!now.road) return;
   now = next;
   listeners.forEach((listener) => listener());
 }

@@ -2376,8 +2376,11 @@ enquanto você não a definir.
   até esse servidor, que o abre de lá. Os servidores de nomes veem só que um nome da zona dele é consultado; o
   caminho é criptografado até o servidor, reconhecido pela chave dele, e o que o Erevos envia continua
   criptografado de ponta a ponta dentro dele. É lento, para mensagens e não arquivos, e as chamadas podem não
-  passar. Com **Nunca sem a VPN** ligado, nada sai direto enquanto o caminho não chega ao servidor dele. O Erevos
-  ainda não tem um servidor Soar próprio.
+  passar. Com **Nunca sem a VPN** ligado, nada sai direto enquanto o caminho não chega ao servidor dele. A zona e a
+  chave do servidor Soar do próprio Erevos já estão lá. **Caminho DNS quando nada sai**, ligado a menos que você o
+  desligue, abre esse caminho sozinho quando por dois minutos nem o seu servidor nem o Nostr são alcançados e a sua
+  VPN não está ativa; um aviso no início diz isso enquanto ele está aberto, e ele se fecha sozinho assim que o caminho
+  habitual se abre de novo. Nunca num espaço com o Tor ligado, nem com **Nunca sem a VPN** ligado.
 - **O que passa por ela:** mensagens, fotos e arquivos, mapas, backups para um servidor e atualizações. As
   notificações com o Erevos fechado, onde um app UnifiedPush as traz, são desse app: ele se conecta ao servidor
   dele por conta própria, fora desta VPN.

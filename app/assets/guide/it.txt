@@ -2395,8 +2395,11 @@ imposti.
   a quel server, che lo apre da lì. I name server vedono solo che si chiede un nome della sua zona; la strada è
   cifrata fino al server, riconosciuto dalla sua chiave, e ciò che Erevos invia resta cifrato end-to-end al suo
   interno. È lenta, per messaggi più che per file, e le chiamate potrebbero non passare. Con **Mai senza la VPN**
-  acceso, niente esce diretto finché la strada non raggiunge il suo server. Erevos non ha ancora un server Soar
-  suo.
+  acceso, niente esce diretto finché la strada non raggiunge il suo server. La zona e la chiave del server Soar di
+  Erevos stesso ci sono già. **Strada DNS quando non esce niente**, attiva a meno che tu non la disattivi, apre quella
+  strada da sola quando per due minuti né il tuo server né Nostr sono raggiungibili e la tua VPN non è attiva; un
+  avviso nella home lo dice finché è aperta, e si chiude da sola appena il modo consueto è di nuovo aperto. Mai in uno
+  spazio con Tor attivo, né con **Mai senza la VPN** acceso.
 - **Cosa ci passa:** messaggi, foto e file, mappe, backup su un server e aggiornamenti. Le notifiche a Erevos
   chiuso, dove le porta un’app UnifiedPush, sono affare di quell’app: si collega al suo server da sola, fuori da
   questa VPN.

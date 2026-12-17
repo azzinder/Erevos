@@ -77,7 +77,11 @@ and 0.1.15 never came out.
   WireGuard and a proxy: type the zone and key of a Soar server and what Erevos sends goes inside DNS questions and
   answers, through the network's name servers and public ones, to that server. Encrypted up to the server, and
   end-to-end inside as always; slow, for messages rather than files, and calls may not go through it. On a phone
-  only. There is no Soar server of Erevos's own yet, and it is not tried on a phone yet.
+  only. The zone and key of Erevos's own Soar server come ready, and **DNS road when nothing gets out** (on unless
+  turned off) opens that road by itself when neither your server nor Nostr can be reached for two minutes and your
+  own VPN is not up: a banner on home says so while it is open, with **Try the usual way**, and it closes by itself
+  once the usual way is open again. Never in a space where Tor is on, nor with **Never without the VPN**. Not tried
+  on a phone yet.
 - **Screen recorded during a call**: on Android 15 and later, while Erevos's screen is being recorded during a call,
   with a contact or in a group, Erevos tells the other side, and the call shows it in red on both screens; yours also
   says whether they are told, as only an Erevos as new as this one is. Older Android, a computer, a browser or a camera

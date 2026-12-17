@@ -2507,7 +2507,11 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   seulement qu’un nom de sa zone est demandé ; la route est chiffrée jusqu’au serveur, reconnu par sa clé, et ce
   qu’envoie Erevos reste chiffré de bout en bout à l’intérieur. Elle est lente, pour des messages plutôt que des
   fichiers, et les appels risquent de ne pas passer. Avec **Jamais sans le VPN** activé, rien ne passe directement
-  tant que la route n’atteint pas son serveur. Erevos n’a pas encore de serveur Soar à lui.
+  tant que la route n’atteint pas son serveur. La zone et la clé du serveur Soar d’Erevos lui-même sont déjà là.
+  **Route DNS quand rien ne sort**, activé sauf si tu le désactives, ouvre cette route de lui-même quand ni ton
+  serveur ni Nostr ne sont joignables pendant deux minutes et que ton propre VPN n’est pas actif ; un bandeau sur
+  l’accueil le dit tant qu’elle est ouverte, et elle se ferme d’elle-même dès que la voie habituelle est de nouveau
+  ouverte. Jamais dans un espace où Tor est activé, ni avec **Jamais sans le VPN** activé.
 - **Ce qui passe par lui :** les messages, les photos et fichiers, les cartes, les sauvegardes vers un serveur et
   les mises à jour. Les notifications quand Erevos est fermé, là où une application UnifiedPush les apporte, sont
   l’affaire de cette application : elle se connecte seule à son serveur, hors de ce VPN.

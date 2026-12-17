@@ -2537,7 +2537,11 @@ ist aus, solange du es nicht einrichtest.
   abgefragt wird; der Weg ist bis zum Server verschlüsselt, den sein Schlüssel ausweist, und was Erevos sendet,
   bleibt darin Ende-zu-Ende-verschlüsselt. Er ist langsam, für Nachrichten statt Dateien, und Anrufe gehen
   vielleicht nicht durch. Ist **Nie ohne VPN** an, geht nichts direkt, solange der Weg seinen Server nicht
-  erreicht. Einen eigenen Soar-Server von Erevos gibt es noch nicht.
+  erreicht. Zone und Schlüssel des eigenen Soar-Servers von Erevos sind schon eingetragen. **DNS-Weg, wenn nichts
+  hinauskommt**, an, solange du es nicht ausschaltest, öffnet diesen Weg von selbst, wenn zwei Minuten lang weder dein
+  Server noch Nostr erreichbar sind und dein eigenes VPN nicht läuft; ein Hinweis auf der Startseite sagt es, solange
+  er offen ist, und er schließt sich von selbst, sobald der übliche Weg wieder offen ist. Nie in einem Bereich, in dem
+  Tor an ist, und nie mit **Nie ohne VPN**.
 - **Was hindurchgeht:** Nachrichten, Fotos und Dateien, Karten, Backups auf einen Server und Updates.
   Benachrichtigungen, während Erevos geschlossen ist, sind dort, wo eine UnifiedPush-App sie bringt, Sache dieser
   App: Sie verbindet sich selbst mit ihrem Server, außerhalb dieses VPN.

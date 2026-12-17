@@ -4,6 +4,7 @@
 
 import { fromHex, randomBytes, toHex } from '../lib/crypto';
 import { forgetFoundPlace } from '../lib/place-last';
+import { reachAnew } from '../lib/road-reach';
 
 import { clearSlot, getSlot, setSlot, type SlotStore } from './slots';
 
@@ -55,6 +56,16 @@ export function currentSpace(): { space: number; key: Uint8Array } {
 
 export function setCurrentSpace(space: number | null, key?: Uint8Array): void {
   // Where the phone was found stays with the space it was found in (lib/place-last.ts).
-  if (current?.space !== (space === null || !key ? undefined : space)) forgetFoundPlace();
+  const next = space === null || !key ? undefined : space;
+  if (current?.space !== next) {
+    forgetFoundPlace();
+    // What its server did or did not reach was of that space, its Tor way too: not of the next (lib/road-reach.ts).
+    reachAnew();
+  }
   current = space === null || !key ? null : { space, key };
+}
+
+/** Whether a space is open now. */
+export function spaceOpenNow(): boolean {
+  return current !== null;
 }
