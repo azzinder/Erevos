@@ -4078,7 +4078,7 @@ pokretanju. Ručno napravljena rezervna kopija ga takođe završava.
    Zbirke koje su cijele na njenom WebDAV serveru, koje vraćanje uzima odande, ni Zbirka koju držite izvan rezervnih
    kopija}. Na Androidu i u aplikaciji za računar Erevos je zatim ponovo čita iz foldera, kao nakon svake automatske
    kopije (vidi **Provjera rezervnih kopija** niže), i kaže šta je našao. Kad završi, to kaže obavještenje.
-   U međuvremenu, na Androidu, tiho obavještenje također pokazuje dokle je stigla, s trakom, kao za svaku rezervnu kopiju koja traje duže od nekoliko sekundi, automatsku ili poslanu na server; nestaje kad kopija završi.
+   U međuvremenu, na Androidu, tiho obavještenje također pokazuje dokle je stigla, s trakom, kao za svaku rezervnu kopiju koja traje duže od nekoliko sekundi, automatsku ili poslanu na server; nestaje kad kopija završi. Pored postotka, u Rezervnim kopijama i u obavještenju, piše otprilike koliko još traje korak u toku. Automatska rezervna kopija, ili ona zatražena s **Napravi i provjeri sada**, pokazuje svoju traku i u Rezervnim kopijama, i kad napustite ekran i vratite se.
 2. **Automatske rezervne kopije:** izaberite **Svakih 6 sati**, **Svaki dan** ili **Svake sedmice**, zatim folder i
    lozinku. Erevos pravi kopiju dok je otvoren, čim je posljednja starija od toga: kad se otvori prostor, svakih 15
    minuta, i kad ode u pozadinu, prije nego što se zaključa; nikad bez otvorenog prostora. Svaka upisuje samo

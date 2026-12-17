@@ -167,7 +167,8 @@ import { canFindLeftovers } from "../lib/leftovers";
 import { LeftoversCard } from "../components/leftovers";
 import { device as phoneDevice } from "../modules/erevos-device";
 import { tellBackupMade, tellBackupSent } from "../lib/backup-notice";
-import { beginBackupMaking, clearBackupMadeNote, useBackupMaking, type BackupTold, type MadeNote, type Making } from "../lib/backup-making";
+import { secondsLeft, stepText, type EtaTrack } from "../lib/backup-eta";
+import { beginBackupMaking, clearBackupMadeNote, useAutoBackupShown, useBackupMaking, type BackupTold, type MadeNote, type Making } from "../lib/backup-making";
 
 // Backups of everything Erevos keeps on the phone or computer (lock/backup.ts): made by hand into a folder the
 // owner picks, made by themselves every 6 hours, day or week (lib/backup-folder.ts), and put back. Every
@@ -275,7 +276,10 @@ export default function Backups() {
   // back to it while one is made shows how far it is, and then how it ended.
   const { making, note: madeNote } = useBackupMaking();
   const [busyHere, setBusy] = useState(false);
-  const busy = busyHere || making !== null;
+  // An automatic backup going now, by itself or asked for with Back up and check now: kept outside
+  // the screen too, so coming back here while it goes shows how far it is.
+  const autoGoing = useAutoBackupShown();
+  const busy = busyHere || making !== null || autoGoing !== null;
   const [space, setSpace] = useState<SpaceRow[] | null>(null);
   const [measuring, setMeasuring] = useState(false);
   // A backup sent to the server by hand has a password of its own, so a key of its own: it can
@@ -357,6 +361,18 @@ export default function Backups() {
   } | null>(null);
   // In INVISIBLE the warning says that signing in with Google does not go through Tor.
   const mode = useMode();
+
+  // One that ended while the screen was left and opened again says how it went: read anew.
+  const wasGoing = useRef(autoGoing !== null);
+  useEffect(() => {
+    const was = wasGoing.current;
+    wasGoing.current = autoGoing !== null;
+    if (!was || autoGoing !== null) return;
+    void loadAutoBackup().then(setAuto);
+    void loadCloudBackup().then(setCloud);
+    if (CAN_DRIVE) void loadDriveBackup().then(setDrive);
+    void loadChecks().then(setChecks);
+  }, [autoGoing]);
 
   useEffect(() => {
     loadAutoBackup().then(setAuto);
@@ -1709,6 +1725,11 @@ export default function Backups() {
           onTest={auto?.hard && health.kind !== "off" && health.at ? () => setAsking({ kind: "test" }) : null}
         />
       ) : null}
+      {CAN_AUTO_BACKUP && autoGoing && !making ? (
+        <Card>
+          <MakingBar making={autoGoing} hint={t("Keep Erevos open until it is done: a notice says when.")} />
+        </Card>
+      ) : null}
 
       {form === "start" && !cloud ? (
         <>
@@ -2683,10 +2704,13 @@ function BoldText({ text }: { text: string }) {
 // what to do meanwhile (`hint`).
 function MakingBar({ making, hint: what }: { making: Making; hint: string }) {
   const { colors } = useTheme();
+  // About how long it still takes (lib/backup-eta.ts), from how fast the percent goes up.
+  const eta = useRef<EtaTrack | null>(null);
+  const left = secondsLeft(eta, making.step, making.percent, Date.now());
   return (
     <View accessibilityLiveRegion="polite" style={{ gap: 6 }}>
       <Text variant="caption" tone="muted">
-        {making.percent === null ? making.step : `${making.step} ${making.percent}%`}
+        {stepText(making.step, making.percent, left)}
       </Text>
       <View
         style={{

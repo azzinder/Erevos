@@ -466,4 +466,7 @@ export const cloudBackup: Record<string, string> = {
   "Not read back since it was made, so not yet known to open. Back up and check now reads it back.": "Δεν διαβάστηκε πίσω αφού φτιάχτηκε, οπότε δεν είναι ακόμα γνωστό ότι ανοίγει. Το «Αντίγραφο και έλεγχος τώρα» το διαβάζει πίσω.",
   "Its password has not been tried on it here yet: Restore test does that, as a restore would.": "Ο κωδικός του δεν έχει δοκιμαστεί ακόμα εδώ: αυτό κάνει η Δοκιμή επαναφοράς, όπως θα έκανε μια επαναφορά.",
   "Back up and check now": "Αντίγραφο και έλεγχος τώρα",
+  "Less than a minute left": "Λιγότερο από ένα λεπτό ακόμα",
+  "About {n} minute left": "Περίπου {n} λεπτό ακόμα",
+  "About {n} minutes left": "Περίπου {n} λεπτά ακόμα",
 };

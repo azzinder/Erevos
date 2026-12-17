@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A backup's progress stays in sight**: a backup asked for with **Back up and check now** shows its bar on
+  Backups also after you leave the screen and come back, with how it ended once it is done; beside the percent,
+  on Backups and in the phone's notice, about how long it still takes.
 - **The + panel in order and in colour** (#249): its tiles come in groups, photos and the camera first, then files,
   the Collection, paper and drawings, then a place, a poll, a contact, a nudge and a reminder; each has its own colour,
   as the tiles on the turned bar do, and a long name shows whole on two lines.

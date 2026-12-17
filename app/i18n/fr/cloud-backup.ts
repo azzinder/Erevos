@@ -465,4 +465,7 @@ export const cloudBackup: Record<string, string> = {
   "Not read back since it was made, so not yet known to open. Back up and check now reads it back.": "Pas relue depuis sa création, donc pas encore sûre de s’ouvrir. « Sauvegarder et vérifier maintenant » la relit.",
   "Its password has not been tried on it here yet: Restore test does that, as a restore would.": "Son mot de passe n’a pas encore été essayé ici : le test de restauration le fait, comme le ferait une restauration.",
   "Back up and check now": "Sauvegarder et vérifier maintenant",
+  "Less than a minute left": "Moins d'une minute restante",
+  "About {n} minute left": "Environ {n} minute restante",
+  "About {n} minutes left": "Environ {n} minutes restantes",
 };

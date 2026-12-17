@@ -54,6 +54,10 @@ export interface BackupTold {
 
 const NOTHING: BackupMaking = { making: null, note: null };
 let state: BackupMaking = NOTHING;
+// How far an automatic backup is (lib/backup-folder.ts runAutoBackup), as well when it was asked for
+// by hand (Back up and check now): kept outside the screen too, so coming back to Backups while it
+// goes shows it, not a button as if none had been asked for. Null when none is being made.
+let auto: Making | null = null;
 // Goes up each time a space closes.
 let turn = 0;
 const listeners = new Set<() => void>();
@@ -84,6 +88,25 @@ export function beginBackupMaking(): BackupTold {
   };
 }
 
+/** An automatic backup begins: how far it is (null once done) goes through what this gives, in the
+ *  space it began in only, as a backup made by hand does. */
+export function beginAutoBackupShown(): (making: Making | null) => void {
+  const mine = turn;
+  return (making) => {
+    if (mine !== turn) return;
+    auto = making;
+    for (const listener of listeners) listener();
+  };
+}
+
+export function autoBackupShown(): Making | null {
+  return auto;
+}
+
+export function useAutoBackupShown(): Making | null {
+  return useSyncExternalStore(onBackupMaking, autoBackupShown, autoBackupShown);
+}
+
 /** What came of the last backup shows no more: the screen says something else now. */
 export function clearBackupMadeNote(): void {
   if (state.note) set({ ...state, note: null });
@@ -93,7 +116,9 @@ export function clearBackupMadeNote(): void {
 export function forgetBackupMaking(): void {
   turn++;
   backupProgressEnded();
+  auto = null;
   if (state !== NOTHING) set(NOTHING);
+  else for (const listener of listeners) listener();
 }
 
 export function onBackupMaking(listener: () => void): () => void {

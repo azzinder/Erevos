@@ -12,6 +12,7 @@ import { phoneSettingsForBackup } from './backup-native';
 import { AUTO_SAMPLE, checkBackup, checkedWhole, checkListed, checkNewestSent, checkProblem, checkServer, forgetRestoreTest, HAND_SAMPLE, loadChecks, newestIn, saveCheck, type Checked, type CheckProgress, type Checks } from './backup-check';
 import { backupFilesIn, deleteBackupFiles, listBackupFiles, writeBackup } from './backup-place';
 import { backupProgress, backupProgressEnded } from './backup-notice';
+import { beginAutoBackupShown } from './backup-making';
 import { phoneSmsForBackup } from './backup-sms';
 import { driveFiles, loadDriveBackup, saveDriveBackup, sendToDrive, type DriveBackup } from './google-drive';
 import { t } from './i18n';
@@ -230,7 +231,8 @@ async function intoFolder(folder: string, key: BackupKey, options: Omit<MakeOpti
 
 // How far an automatic backup's photos, files and voice messages are, `step` saying where they go,
 // for the notice that shows it while it is made (lib/backup-notice.ts).
-const progressOf = (step: string) => (done: number, all: number) => backupProgress(step, Math.floor((done * 100) / Math.max(1, all)));
+// Shown on Backups as well (lib/backup-making.ts), through `show`.
+const progressOf = (show: (step: string, percent: number | null) => void, step: string) => (done: number, all: number) => show(step, Math.floor((done * 100) / Math.max(1, all)));
 
 // A place's book in the ledger, made if it has none yet.
 function bookOf(ledger: Ledger, place: string): Book {
@@ -261,8 +263,14 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
     const driveDue = !!drive && !serverOnly && (due || drive.last < auto.last || (!auto.folder && (force || now - drive.last >= every)));
     if (!due && !cloudDue && !driveDue) return { auto, cloud, drive };
     note('backup', 'start', { folder: due, server: cloudDue, drive: driveDue }, true);
-    // How far it is shows in a notice meanwhile, once it takes more than a few seconds.
-    backupProgress(t('Gathering chats, contacts, SMS, calls and settings…'), null);
+    // How far it is shows in a notice meanwhile, once it takes more than a few seconds, and on
+    // Backups, also after leaving it and coming back (lib/backup-making.ts).
+    const shown = beginAutoBackupShown();
+    const show = (step: string, percent: number | null) => {
+      shown({ step, percent });
+      backupProgress(step, percent);
+    };
+    show(t('Gathering chats, contacts, SMS, calls and settings…'), null);
     try {
       let hard = auto.hard;
       if (!hard) {
@@ -287,13 +295,13 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
       if (due) {
         try {
           const book = bookOf(ledger, folderPlace(auto.folder));
-          backupProgress(t('Encrypting and saving…'), null);
-          await intoFolder(auto.folder, key, { phoneSms, phoneCalls, native, skip, progress: progressOf(t('Encrypting and saving…')) }, now, book);
+          show(t('Encrypting and saving…'), null);
+          await intoFolder(auto.folder, key, { phoneSms, phoneCalls, native, skip, progress: progressOf(show, t('Encrypting and saving…')) }, now, book);
           // One the check after it does not find whole counts as failed: it says why, and the
           // next comes as after a failed one, making again what is missing. Into another app's
           // folder, only once that app had time to send it on (settled).
           const folder = auto.folder;
-          backupProgress(t('Checking the backup…'), null);
+          show(t('Checking the backup…'), null);
           const checked = await settled(folder, (at) => checkFolder(folder, key, book, AUTO_SAMPLE, at), now);
           const problem = checked ? checkProblem(checked) : '';
           auto = problem ? { ...auto, error: problem } : { ...auto, last: now, error: '' };
@@ -307,13 +315,13 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
       if (cloud && cloudDue) {
         const book = bookOf(ledger, serverPlace(cloud.url));
         const before = cloud.last;
-        backupProgress(t('Encrypting and sending…'), null);
+        show(t('Encrypting and sending…'), null);
         // The backup's own size, which the server is to list too.
         let size: number | undefined;
         cloud = await sendToCloud(
           cloud,
           async (parts, reuse) => {
-            const bytes = await makeBackup(key, { parts, phoneSms, phoneCalls, native, bare: true, skip, progress: progressOf(t('Encrypting and sending…')), ...reuse });
+            const bytes = await makeBackup(key, { parts, phoneSms, phoneCalls, native, bare: true, skip, progress: progressOf(show, t('Encrypting and sending…')), ...reuse });
             size = bytes.length;
             return bytes;
           },
@@ -345,12 +353,12 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
         const was = drive.folder;
         const book = bookOf(ledger, drivePlace(was));
         const before = drive.last;
-        backupProgress(t('Encrypting and sending…'), null);
+        show(t('Encrypting and sending…'), null);
         let size: number | undefined;
         drive = await sendToDrive(
           drive,
           async (parts, reuse) => {
-            const bytes = await makeBackup(key, { parts, phoneSms, phoneCalls, native, bare: true, skip, progress: progressOf(t('Encrypting and sending…')), ...reuse });
+            const bytes = await makeBackup(key, { parts, phoneSms, phoneCalls, native, bare: true, skip, progress: progressOf(show, t('Encrypting and sending…')), ...reuse });
             size = bytes.length;
             return bytes;
           },
@@ -386,6 +394,7 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
       auto = { ...auto, error: errorText(error) };
       await secureSet(AUTO, JSON.stringify(auto));
     } finally {
+      shown(null);
       backupProgressEnded();
     }
     failedAt = auto.error || cloud?.error || drive?.error ? now : 0;

@@ -4527,7 +4527,7 @@ Startbildschirm **Die Wiederherstellung wurde nicht fertig**: Stelle dasselbe Ba
    heraushältst}. Auf Android und in der Desktop-App liest Erevos es dann aus dem Ordner zurück, wie nach jedem
    automatischen Backup (siehe **Backups prüfen** unten), und sagt, was es fand. Ist es fertig, sagt es eine
    Mitteilung.
-   Währenddessen zeigt auf Android auch eine stille Mitteilung mit einem Balken, wie weit es ist, wie bei jedem Backup, das länger als ein paar Sekunden dauert, automatisch oder an einen Server; sie verschwindet, wenn das Backup endet.
+   Währenddessen zeigt auf Android auch eine stille Mitteilung mit einem Balken, wie weit es ist, wie bei jedem Backup, das länger als ein paar Sekunden dauert, automatisch oder an einen Server; sie verschwindet, wenn das Backup endet. Neben dem Prozentsatz steht, in den Backups und in der Mitteilung, etwa wie lange der laufende Schritt noch dauert. Ein automatisches Backup, oder eines mit **Jetzt sichern und prüfen**, zeigt seinen Balken auch in den Backups, auch wenn du den Bildschirm verlässt und zurückkommst.
 2. **Automatische Backups:** Wähle **Alle 6 Stunden**, **Jeden Tag** oder **Jede Woche**, dann einen Ordner und ein
    Passwort. Erevos macht eines, solange es offen ist, sobald das letzte älter ist: wenn ein Bereich sich öffnet, alle
    15 Minuten und wenn es in den Hintergrund geht, bevor es sich sperrt; nie ohne einen offenen Bereich. Jedes

@@ -116,8 +116,9 @@ import { changeAutoBackup, CHECK_MS, checkAutoBackup, checkMadeBackup, checkSent
 import { phoneCallsEntry } from '../lib/backup-calls';
 import { checkedWhole, checkListed, loadChecks } from '../lib/backup-check';
 import { folderPlace, loadLedger, saveLedger, serverPlace, type Ledger } from '../lib/backup-ledger';
-import { backupMaking, beginBackupMaking, clearBackupMadeNote, forgetBackupMaking, onBackupMaking } from '../lib/backup-making';
+import { autoBackupShown, backupMaking, beginAutoBackupShown, beginBackupMaking, clearBackupMadeNote, forgetBackupMaking, onBackupMaking } from '../lib/backup-making';
 import { backupProgressEnded, setBackupProgressPace } from '../lib/backup-notice';
+import { leftMinutes, secondsLeft, stepText, type EtaTrack } from '../lib/backup-eta';
 import { phoneSettingsForBackup, putPhoneSettings } from '../lib/backup-native';
 import { deleteBackupFiles, listBackupFiles, partsIn, writeBackup } from '../lib/backup-place';
 import { rulesFrom, rulesJson } from '../lib/phone-rules';
@@ -295,6 +296,58 @@ t('a restore cut off midway (the app killed, the phone off) is still said at the
   store.set('erevos.restoring', String(Date.now()));
   await backupMade();
   assert.equal(await restoreCutOff(), 0);
+});
+
+// Beside the percent, about how long the step still takes: only once it is fairly sure.
+t('about how long a backup step still takes comes from how fast its percent goes up', async () => {
+  const track: { current: EtaTrack | null } = { current: null };
+  assert.equal(secondsLeft(track, 'Sending…', 10, 0), null);
+  // Too soon, or too little moved: not said yet.
+  assert.equal(secondsLeft(track, 'Sending…', 20, 5_000), null);
+  assert.equal(secondsLeft(track, 'Sending…', 11, 20_000), null);
+  // 10% more in 30 s: 80% to go is about 240 s.
+  assert.equal(secondsLeft(track, 'Sending…', 20, 30_000), 240);
+  assert.equal(stepText('Sending…', 20, 240), 'Sending… 20% · About 4 minutes left');
+  assert.equal(stepText('Sending…', 95, 20), 'Sending… 95% · Less than a minute left');
+  assert.equal(stepText('Sending…', 20, null), 'Sending… 20%');
+  // The notice changes when the words do: the same minutes as the text.
+  assert.deepEqual([leftMinutes(59), leftMinutes(80), leftMinutes(100), leftMinutes(240)], [0, 1, 2, 4]);
+  assert.match(readFileSync(join(import.meta.dirname, '..', 'lib', 'backup-notice.ts'), 'utf8'), /const minute = left === null \? null : leftMinutes\(left\);/);
+  assert.equal(stepText('Checking…', null, null), 'Checking…');
+  // Another step, or no percent, starts again.
+  assert.equal(secondsLeft(track, 'Checking…', 5, 40_000), null);
+  assert.equal(track.current?.step, 'Checking…');
+  assert.equal(secondsLeft(track, 'Checking…', null, 50_000), null);
+  assert.equal(track.current, null);
+});
+
+// An automatic backup, as Back up and check now asks for one, says how far it is outside the screen
+// too: leaving Backups and coming back shows it still going, not a button as if none was asked for.
+t('how far an automatic backup is stays outside the screen, in the space it began in only', async () => {
+  let told = 0;
+  const stop = onBackupMaking(() => told++);
+  const shown = beginAutoBackupShown();
+  shown({ step: 'Encrypting and sending…', percent: 30 });
+  assert.deepEqual(autoBackupShown(), { step: 'Encrypting and sending…', percent: 30 });
+  assert.ok(told > 0);
+  shown(null);
+  assert.equal(autoBackupShown(), null);
+  // The space closes while it goes: the next one is shown nothing of it.
+  const going = beginAutoBackupShown();
+  going({ step: 'Encrypting and sending…', percent: 50 });
+  forgetBackupMaking();
+  assert.equal(autoBackupShown(), null);
+  going({ step: 'Encrypting and sending…', percent: 90 });
+  assert.equal(autoBackupShown(), null);
+  stop();
+  // runAutoBackup says each step there, and nothing once it ends, failed or not; Backups reads it.
+  const folder = readFileSync(join(import.meta.dirname, '..', 'lib', 'backup-folder.ts'), 'utf8');
+  const run = folder.slice(folder.indexOf('export function runAutoBackup'), folder.indexOf('\n}\n', folder.indexOf('export function runAutoBackup')));
+  assert.ok(!/backupProgress\(t\(/.test(run), 'every step goes through show');
+  assert.match(run, /finally \{\n\s+shown\(null\);\n\s+backupProgressEnded\(\);/);
+  const screen = readFileSync(join(import.meta.dirname, '..', 'app', 'backup.tsx'), 'utf8');
+  assert.match(screen, /const busy = busyHere \|\| making !== null \|\| autoGoing !== null;/);
+  assert.match(screen, /<MakingBar making=\{autoGoing\}/);
 });
 
 // How far a backup made by hand is, and what came of it, are kept outside the screen

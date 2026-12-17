@@ -464,4 +464,7 @@ export const cloudBackup: Record<string, string> = {
   "Not read back since it was made, so not yet known to open. Back up and check now reads it back.": "Nije pročitana nazad otkad je napravljena, pa se još ne zna da se otvara. „Napravi i provjeri sada“ je čita nazad.",
   "Its password has not been tried on it here yet: Restore test does that, as a restore would.": "Njena lozinka ovdje još nije isprobana na njoj: to radi proba vraćanja, kao što bi vraćanje.",
   "Back up and check now": "Napravi i provjeri sada",
+  "Less than a minute left": "Preostalo je manje od minuta",
+  "About {n} minute left": "Preostao je otprilike {n} minut",
+  "About {n} minutes left": "Preostao je otprilike {n} minut | Preostala su otprilike {n} minuta | Preostalo je otprilike {n} minuta",
 };

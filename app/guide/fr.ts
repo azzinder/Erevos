@@ -4494,7 +4494,7 @@ jours. Pas sur un appareil lié.
    que tu gardes hors des sauvegardes}. Sur Android et dans l’app de bureau, Erevos la relit ensuite depuis le
    dossier, comme après chaque sauvegarde automatique (voir **Vérifier les sauvegardes** plus bas), et dit ce qu’il a
    trouvé. Une fois finie, une notification le dit.
-   Pendant ce temps, sur Android, une notification silencieuse montre aussi où elle en est, avec une barre, comme pour toute sauvegarde qui dure plus de quelques secondes, automatique ou envoyée à un serveur ; elle part quand la sauvegarde se termine.
+   Pendant ce temps, sur Android, une notification silencieuse montre aussi où elle en est, avec une barre, comme pour toute sauvegarde qui dure plus de quelques secondes, automatique ou envoyée à un serveur ; elle part quand la sauvegarde se termine. À côté du pourcentage, dans Sauvegardes et dans la notification, elle dit à peu près combien de temps l’étape en cours prend encore. Une sauvegarde automatique, ou demandée avec **Sauvegarder et vérifier maintenant**, montre aussi sa barre dans Sauvegardes, même si tu quittes l’écran et y reviens.
 2. **Sauvegardes automatiques :** choisis **Toutes les 6 heures**, **Chaque jour** ou **Chaque semaine**, puis un
    dossier et un mot de passe. Erevos en crée une tant qu’il est ouvert, dès que la dernière est plus ancienne que
    cela : quand un espace s’ouvre, toutes les 15 minutes, et quand il passe en arrière-plan, avant de se verrouiller ;
