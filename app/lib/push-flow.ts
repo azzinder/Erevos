@@ -31,6 +31,13 @@ export type Mine = { space: number; key: Uint8Array };
 /** A push address, with the device's keys for it when it gave them. */
 export type PushSub = { endpoint: string; keys?: PushKeys };
 
+/**
+ * What a check of notifications while closed found (checkPush): whether the device lets Erevos show
+ * them, whether they are on in the space, whether the device has a push address for it, and of the
+ * queues that push how many the server took it for, as it answered just now. Never the address.
+ */
+export type PushCheck = { allowed: boolean; on: boolean; address: boolean; given: number; of: number; at: number; problem: string | null };
+
 /** What makes the push addresses, on this device. */
 export type PushDevice = {
   /** Whether notifications while closed can be on here at all. */
@@ -266,7 +273,8 @@ export function pushFlow(device: PushDevice) {
 
   /** Gives the relay the push address again (keepPush), if notifications are on, when the device's
    *  is not the one the space's own queue was given in this run (a device may change it, or drop
-   *  it), or when the device says it changed (`changed`). Else, every ASK_EVERY at most, it gives
+   *  it), when a queue that pushes was not given it (the relay could not be reached for it), or when
+   *  the device says it changed (`changed`). Else, every ASK_EVERY at most once the relay answered, it gives
    *  it for the own queue alone: a relay whose push service said the address is gone, which only
    *  the relay hears of, then says so (lib/relay.ts isPushExpired), and the device makes a new one
    *  for every queue. */
@@ -287,15 +295,53 @@ export function pushFlow(device: PushDevice) {
       if (!sub) return true;
       const done = givenAt(own, sub.endpoint, sub.keys);
       if (!done.has(queue.recipientHex)) return true;
+      // A contact's or a group's queue the relay could not be given it for when the rest took it
+      // (register leaves it for the next time): keepPush gives it now, the others not again.
+      const all = await pushed(own, queue).catch(() => null);
+      if (all?.some((r) => !done.has(r))) return true;
       const asking = `${relayHome(own.url)}\n${sub.endpoint}`;
       if (Date.now() - (asked.get(asking) ?? 0) < ASK_EVERY) return false;
+      // Counted only once the relay answered: a network that failed is asked again the next time.
+      const gone = await setPush(own, fromHex(queue.recipientHex), sub.endpoint, sub.keys).then(
+        () => false,
+        (error) => (isPushExpired(error) ? true : null),
+      );
+      if (gone === null) return false;
       asked.set(asking, Date.now());
-      const gone = await setPush(own, fromHex(queue.recipientHex), sub.endpoint, sub.keys).then(() => false, isPushExpired);
       // Every queue is given the new address: the relay dropped this one from them all.
       if (gone) done.clear();
       return gone;
     }).catch(() => false);
     if (stale && opened() === space) await keepPush(own, queue);
+  }
+
+  /** Notifications Check (PUSH-04): gives the server the push address again for every queue that
+   *  pushes, as if never given in this run, and says how many took it. Null when no space is open. */
+  async function checkPush(): Promise<PushCheck | null> {
+    const at = opened();
+    if (!at) return null;
+    const data = await loadCurrentSpaceData().catch(() => null);
+    const allowed = device.available && device.allowed();
+    const none = { allowed, on: data?.push === true, address: false, given: 0, of: 0, at: Date.now(), problem: null };
+    if (!data?.push || !allowed || !data.url.trim() || !data.ownQueue) return none;
+    const own = spaceRelay(data.url, data.token);
+    const queue = data.ownQueue;
+    const mine = currentSpace();
+    return inLine(async () => {
+      if (opened() !== at) return none;
+      const queues = await pushed(own, queue);
+      const before = await device.current(mine);
+      if (before) givenAt(own, before.endpoint, before.keys).clear();
+      let problem: string | null;
+      try {
+        problem = await register(own, queues, mine);
+      } catch (error) {
+        problem = error instanceof Error ? error.message : String(error);
+      }
+      const sub = await device.current(mine);
+      const done = sub ? givenAt(own, sub.endpoint, sub.keys) : new Set<string>();
+      return { allowed, on: true, address: sub !== null, given: queues.filter((r) => done.has(r)).length, of: queues.length, at: Date.now(), problem };
+    }).catch((error) => ({ ...none, on: true, problem: error instanceof Error ? error.message : String(error) }));
   }
 
   /** The relay forgets the push address of a queue the space or a contact moved away from, so what comes there never wakes the closed app. */
@@ -308,5 +354,5 @@ export function pushFlow(device: PushDevice) {
     await setPush(own, fromHex(queue.recipientHex), '').catch(() => undefined);
   }
 
-  return { pushOn, turnOn, turnOff, keepPush, addPush, healPush, dropPush };
+  return { pushOn, turnOn, turnOff, keepPush, addPush, healPush, dropPush, checkPush };
 }

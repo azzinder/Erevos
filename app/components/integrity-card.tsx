@@ -8,7 +8,8 @@ import { AppState } from 'react-native';
 
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { checkForUpdate, integrityStatus, watchIntegrity, WEB_APP, type IntegrityStatus } from '../lib/integrity';
-import { PUSH_AVAILABLE, pushAllowed, turnOffPush, turnOnPush } from '../lib/web-push';
+import type { PushCheck } from '../lib/push-flow';
+import { checkPush, PUSH_AVAILABLE, pushAllowed, turnOffPush, turnOnPush } from '../lib/web-push';
 import { useTheme } from '../theme/context';
 import { locale, t } from '../lib/i18n';
 
@@ -32,6 +33,8 @@ export function IntegrityCard({ part }: { part?: 'web' | 'push' }) {
   const [pushLeft, setPushLeft] = useState(false);
   const [pushAllowed, setPushAllowed] = useState(allowed);
   const [pushNote, setPushNote] = useState('');
+  // What Check notifications found, last (PUSH-04): never the address or a key.
+  const [checked, setChecked] = useState<PushCheck | null>(null);
 
   const reload = useCallback(() => {
     integrityStatus().then(setStatus, () => setStatus(null));
@@ -84,6 +87,20 @@ export function IntegrityCard({ part }: { part?: 'web' | 'push' }) {
       .finally(() => setBusy(false));
   }
 
+  // Gives the server the push address again for all of this space's queues, and says how many took it.
+  function checkNotifications() {
+    setBusy(true);
+    setPushNote('');
+    checkPush()
+      .then((found) => {
+        setChecked(found);
+        setPushAllowed(allowed());
+      })
+      .catch((error) => setPushNote(String(error?.message ?? error)))
+      .finally(() => setBusy(false));
+  }
+
+  const fine = checked !== null && checked.allowed && checked.address && checked.of > 0 && checked.given === checked.of && !checked.problem;
   const current = status?.current;
   return (
     <>
@@ -170,8 +187,27 @@ export function IntegrityCard({ part }: { part?: 'web' | 'push' }) {
                 {pushNote}
               </Text>
             ) : null}
+            {push && checked ? (
+              <>
+                <Text variant="caption" color={fine ? colors.success : colors.danger} style={hint}>
+                  {fine ? t('Notifications work as far as Erevos can tell.') : t('Something is missing for notifications:')}
+                </Text>
+                <Text variant="caption" tone="muted" style={hint}>
+                  {checked.allowed ? t('This device allows them.') : t('This device does not allow them now.')}{' '}
+                  {checked.address ? t('This device has a push address for this space.') : t('This device has no push address for this space.')}{' '}
+                  {t('Your server took it for {given} of {count}: this space, its contacts and its groups.', { given: checked.given, count: checked.of })}{' '}
+                  {t('Checked {when}.', { when: when(checked.at) })}
+                </Text>
+                {checked.problem ? (
+                  <Text variant="caption" color={colors.danger} style={hint}>
+                    {checked.problem}
+                  </Text>
+                ) : null}
+              </>
+            ) : null}
             <Row wrap>
               <Button title={push ? t('Turn off') : t('Turn on')} kind="secondary" compact onPress={switchPush} disabled={busy || push === null} />
+              {push ? <Button title={busy ? t('Checking…') : t('Check notifications')} kind="secondary" compact onPress={checkNotifications} disabled={busy} /> : null}
               <Button title={t('All permissions')} kind="ghost" compact onPress={() => router.push('/permissions')} />
             </Row>
           </Card>

@@ -5317,6 +5317,10 @@ ordinato, potrebbe inviare codice modificato. Erevos non prende quel codice sull
   disattivate, quando il tuo server non ha ancora potuto essere avvisato e potrebbe ancora inviarne una: Erevos glielo
   dice appena riesce a raggiungerlo. Quando il browser cambia il suo indirizzo push, o il servizio push lo lascia
   cadere, Erevos dà da solo al tuo server il nuovo quando torna sullo schermo.
+- **Controlla le notifiche**, accanto a **Disattiva** quando sono attive, ridà al tuo server l’indirizzo push per lo
+  spazio, i suoi contatti e i suoi gruppi, e dice se questo dispositivo consente le notifiche e ha un indirizzo push,
+  e per quanti di essi il tuo server l’ha preso, con l’ora del controllo; mai l’indirizzo stesso. Quando una notifica
+  non è arrivata, mostra se manca qualcosa all’iPhone o al server, e ripara ciò che può.
 - **Autorizzazioni:** in Erevos, **Impostazioni** → **Generali** → **Autorizzazioni** mostra che cosa il browser
   permette a Erevos di fare: se funziona dalla schermata Home, le notifiche ad app chiusa (necessarie una volta che
   questo spazio le ha attivate), il microfono per le chiamate, la fotocamera per le videochiamate, e se il browser

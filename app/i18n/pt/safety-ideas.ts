@@ -122,4 +122,13 @@ export const safetyIdeasText: Record<string, string> = {
   "On: before a link opens, and before a message with a link goes, what only tracks where it was clicked or shared (utm_…, fbclid, gclid and the like) is taken out of it. The page is the same.": "Ligado: antes de um link abrir, e antes de uma mensagem com link ser enviada, sai dele o que só registra onde foi tocado ou compartilhado (utm_…, fbclid, gclid e parecidos). A página é a mesma.",
   "Off: links open and go as they are written, with whatever tracking they carry.": "Desligado: os links abrem e são enviados como foram escritos, com o rastreamento que trazem.",
   "For the whole phone. Nothing else of a link changes.": "Para o telefone inteiro. Nada mais de um link muda.",
+  "Notifications work as far as Erevos can tell.": "As notificações funcionam, até onde o Erevos consegue saber.",
+  "Something is missing for notifications:": "Falta algo para as notificações:",
+  "This device allows them.": "Este dispositivo as permite.",
+  "This device does not allow them now.": "Este dispositivo não as permite agora.",
+  "This device has a push address for this space.": "Este dispositivo tem um endereço push para este espaço.",
+  "This device has no push address for this space.": "Este dispositivo não tem endereço push para este espaço.",
+  "Your server took it for {given} of {count}: this space, its contacts and its groups.": "Seu servidor o recebeu para {given} de {count}: este espaço, seus contatos e seus grupos.",
+  "Checked {when}.": "Verificado {when}.",
+  "Check notifications": "Verificar notificações",
 };

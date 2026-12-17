@@ -5056,6 +5056,10 @@ to naređeno, mogao poslati izmijenjen kôd. Erevos tom kodu ne vjeruje na rije�
   preglednik ili telefon ne dopuštaju obavijesti i, nakon što ih isključite, kad vaš server još nije mogao biti
   obaviješten i možda još šalje poneku: Erevos mu to kaže čim ga može dohvatiti. Kad preglednik promijeni svoju push
   adresu, ili je push servis odbaci, Erevos sam daje vašem serveru novu kad se vrati na ekran.
+- **Provjeri obavijesti**, pored **Isključi** kad su uključene, ponovo daje tvom serveru push adresu za prostor,
+  njegove kontakte i njegove grupe, i kaže da li ovaj uređaj dozvoljava obavijesti i ima push adresu, i za koliko njih
+  ju je tvoj server preuzeo, s vremenom provjere; nikad samu adresu. Kad obavijest nije stigla, pokazuje da li nešto
+  nedostaje iPhoneu ili serveru, i popravlja šta može.
 - **Dozvole:** u Erevosu, **Postavke** → **Općenito** → **Dozvole** prikazuje šta preglednik dozvoljava Erevosu: radi
   li s početnog ekrana, obavijesti dok je zatvoren (potrebne kad ih je ovaj prostor uključio), mikrofon za pozive,
   kameru za videopozive i čuva li preglednik Erevosove podatke trajno. Bez toga Safari može obrisati podatke kad na

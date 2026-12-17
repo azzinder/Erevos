@@ -7,6 +7,7 @@ import { desktopWords, followDesktop } from './desktop';
 import type { Lang } from './i18n';
 import { iconNumber, iconNumberOn, onIconNumberChange } from './icon-number';
 import { WEB_APP } from './integrity';
+import { networkChanged } from './network-change';
 import { onNetworkMessage, onNetworkRead } from './network-notices';
 import { onReceived } from './receiver';
 import { lastTakenAt } from './relay';
@@ -91,6 +92,13 @@ function follow(): void {
   onNetworkRead(() => icon.changed());
   setInterval(() => icon.changed(), EVERY);
   onIconNumberChange(() => icon.seen());
+  // Online again (an iPhone's Home Screen app back on Wi-Fi or mobile data, which has no call module
+  // to say the network changed): the waits at the relay end and look again at once
+  // (lib/network-change.ts), and the relay is given what it could not be given meanwhile (healPush).
+  window.addEventListener('online', () => {
+    networkChanged();
+    if (document.visibilityState === 'visible') void healPush();
+  });
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (event.data?.erevos === 'push-changed') void healPush(true);
   });

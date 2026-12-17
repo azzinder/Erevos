@@ -153,7 +153,7 @@ export async function turnOnPush(): Promise<string | null> {
   return flow.turnOn();
 }
 
-export const { turnOff: turnOffPush, keepPush, addPush, healPush, dropPush } = flow;
+export const { turnOff: turnOffPush, keepPush, addPush, healPush, dropPush, checkPush } = flow;
 
 /** Whether the open space's own push address is kept by the browser, as its relay was given it: null when that cannot be told. */
 export async function pushSubscribed(): Promise<boolean | null> {

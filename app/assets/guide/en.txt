@@ -4886,6 +4886,10 @@ send changed code. Erevos does not take that code on trust:
   could not be told yet and may still send one: Erevos tells it as soon as it can reach it. When the browser changes
   its push address, or its push service drops it, Erevos gives your server the new one by itself as it comes back on
   the screen.
+- **Check notifications**, next to **Turn off** once they are on, gives your server the push address again for the
+  space, its contacts and its groups, and says whether this device allows notifications and has a push address, and
+  for how many of them your server took it, with when it checked; never the address itself. When a notification did
+  not come, it shows whether the iPhone or the server is missing something, and mends what it can.
 - **Permissions:** in Erevos, **Settings** → **General** → **Permissions** shows what the browser lets Erevos do:
   whether it runs from the home screen, notifications while closed (needed once this space turned them on), the
   microphone for calls, the camera for video calls, and whether the browser keeps Erevos's data for good. Without

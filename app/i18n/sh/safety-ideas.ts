@@ -122,4 +122,13 @@ export const safetyIdeasText: Record<string, string> = {
   "On: before a link opens, and before a message with a link goes, what only tracks where it was clicked or shared (utm_…, fbclid, gclid and the like) is taken out of it. The page is the same.": "Uključeno: prije nego što se link otvori, i prije nego što ode poruka s linkom, iz njega se uklanja ono što samo bilježi gdje je kliknut ili podijeljen (utm_…, fbclid, gclid i slično). Stranica je ista.",
   "Off: links open and go as they are written, with whatever tracking they carry.": "Isključeno: linkovi se otvaraju i šalju kako su napisani, sa praćenjem koje nose.",
   "For the whole phone. Nothing else of a link changes.": "Za cijeli telefon. Ništa drugo u linku se ne mijenja.",
+  "Notifications work as far as Erevos can tell.": "Obavijesti rade, koliko Erevos može da kaže.",
+  "Something is missing for notifications:": "Nešto nedostaje za obavijesti:",
+  "This device allows them.": "Ovaj uređaj ih dozvoljava.",
+  "This device does not allow them now.": "Ovaj uređaj ih sada ne dozvoljava.",
+  "This device has a push address for this space.": "Ovaj uređaj ima push adresu za ovaj prostor.",
+  "This device has no push address for this space.": "Ovaj uređaj nema push adresu za ovaj prostor.",
+  "Your server took it for {given} of {count}: this space, its contacts and its groups.": "Tvoj server ju je preuzeo za {given} od {count}: ovaj prostor, njegove kontakte i njegove grupe.",
+  "Checked {when}.": "Provjereno {when}.",
+  "Check notifications": "Provjeri obavijesti",
 };

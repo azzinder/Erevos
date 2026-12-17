@@ -16,9 +16,10 @@ import { test } from 'node:test';
 import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
 import { setCurrentSpace } from '../lock/keys';
+import { spaceQueues } from '../lock/queues-data';
 import { loadSpaceData, updateSpaceData, type Queue } from '../lock/space-data';
 
-import { relayAt } from './push-relay-memory';
+import { relayAt, trouble } from './push-relay-memory';
 
 const built = new URL('./.core/erevos_ffi.js', import.meta.url);
 const coreReady = existsSync(built);
@@ -123,7 +124,7 @@ Object.assign(globalThis, {
 });
 Object.defineProperty(globalThis, 'navigator', { value: { serviceWorker }, configurable: true });
 
-const { healPush, keepPush, pushSubscribed, turnOffPush, turnOnPush } = await import('../lib/web-push.web');
+const { checkPush, healPush, keepPush, pushSubscribed, turnOffPush, turnOnPush } = await import('../lib/web-push.web');
 
 /** A space, with its own relay, or the one at `url`, and its queue. */
 async function space(number: number, url = `wss://relay-${number}.example`) {
@@ -253,4 +254,50 @@ test('turning them on that fails leaves the browser no registration for the spac
   assert.equal((await nine.data()).push, false);
   assert.equal(await turnOnPush(), null);
   assert.equal(registrations.size, before + 1);
+});
+
+test("a group's queue the relay could not be given the address for is given it as Erevos shows again, and Check notifications says so", { skip: !coreReady }, async () => {
+  const ten = await space(0, 'wss://relay-ten.example');
+  const group: Queue = { recipientHex: 'ab'.repeat(24), senderHex: 'cd'.repeat(24) };
+  await spaceQueues(ten.number, ten.key).update((data) => ({ ...data, group: { queue: group, url: ten.own.url, token: '' } }));
+  ten.open();
+  // Turned on while the relay takes the own queue but not the rest, asked together.
+  trouble.pushes = true;
+  assert.equal(await turnOnPush(), null);
+  trouble.pushes = false;
+  const address = (await ten.registration())!.address!.endpoint;
+  assert.equal(ten.relay.queues.get(ten.queue.recipientHex), address);
+  assert.equal(ten.relay.queues.has(group.recipientHex), false);
+  // Shown again: the group's is given it, not only the own queue looked at.
+  await healPush();
+  assert.equal(ten.relay.queues.get(group.recipientHex), address);
+  // Check notifications gives it again for all, and says how many took it: never the address.
+  ten.relay.queues.delete(group.recipientHex);
+  const found = await checkPush();
+  assert.deepEqual({ ...found, at: 0 }, { allowed: true, on: true, address: true, given: 2, of: 2, at: 0, problem: null });
+  assert.equal(ten.relay.queues.get(group.recipientHex), address);
+  assert.ok(!JSON.stringify(found).includes(address));
+});
+
+test('a relay out of reach when asked about the address is asked again the next time, not ten minutes later', { skip: !coreReady }, async () => {
+  const eleven = await space(3, 'wss://relay-eleven.example');
+  eleven.open();
+  assert.equal(await turnOnPush(), null);
+  // The own queue was given it: shown again, the relay is asked whether it still takes it, and the network fails.
+  trouble.once = 1;
+  const before = trouble.asks;
+  await healPush();
+  assert.equal(trouble.asks, before + 1);
+  await healPush();
+  assert.equal(trouble.asks, before + 2, 'asked again at once');
+  // Answered: not again for a while.
+  await healPush();
+  assert.equal(trouble.asks, before + 2);
+});
+
+test('the browser online again ends the waits at the relay; notifications are given what was missing then too', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  assert.match(read('../lib/push-notice.web.ts'), /window\.addEventListener\('online', \(\) => \{\n\s+networkChanged\(\);\n\s+if \(document\.visibilityState === 'visible'\) void healPush\(\);/);
+  assert.match(read('../components/integrity-card.tsx'), /<Button title=\{busy \? t\('Checking…'\) : t\('Check notifications'\)\}/);
 });

@@ -5586,6 +5586,11 @@ reçoit l’ordre, pourrait envoyer du code modifié. Erevos ne prend pas ce cod
   quand ton serveur n’a pas encore pu être prévenu et peut encore en envoyer : Erevos le lui dit dès qu’il peut
   l’atteindre. Quand le navigateur change d’adresse push, ou que son service push la laisse tomber, Erevos donne tout
   seul la nouvelle à ton serveur quand il revient à l’écran.
+- **Vérifier les notifications**, à côté de **Désactiver** une fois qu’elles sont activées, redonne à ton serveur
+  l’adresse push pour l’espace, ses contacts et ses groupes, et dit si cet appareil autorise les notifications et a
+  une adresse push, et pour combien d’entre eux ton serveur l’a prise, avec l’heure de la vérification ; jamais
+  l’adresse elle-même. Quand une notification n’est pas venue, cela montre s’il manque quelque chose à l’iPhone ou au
+  serveur, et répare ce qui peut l’être.
 - **Autorisations :** dans Erevos, **Réglages** → **Général** → **Autorisations** montre ce que le navigateur permet à
   Erevos : s’il fonctionne depuis l’écran d’accueil, les notifications quand l’app est fermée (nécessaires une fois que
   cet espace les a activées), le micro pour les appels, l’appareil photo pour les appels vidéo, et si le navigateur

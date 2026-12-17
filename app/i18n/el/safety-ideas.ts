@@ -122,4 +122,13 @@ export const safetyIdeasText: Record<string, string> = {
   "On: before a link opens, and before a message with a link goes, what only tracks where it was clicked or shared (utm_…, fbclid, gclid and the like) is taken out of it. The page is the same.": "Ανοιχτό: πριν ανοίξει ένας σύνδεσμος, και πριν σταλεί μήνυμα με σύνδεσμο, βγαίνει από αυτόν ό,τι μόνο καταγράφει πού πατήθηκε ή μοιράστηκε (utm_…, fbclid, gclid και τα παρόμοια). Η σελίδα είναι η ίδια.",
   "Off: links open and go as they are written, with whatever tracking they carry.": "Κλειστό: οι σύνδεσμοι ανοίγουν και στέλνονται όπως είναι γραμμένοι, με όση παρακολούθηση κουβαλούν.",
   "For the whole phone. Nothing else of a link changes.": "Για όλο το κινητό. Τίποτε άλλο σε έναν σύνδεσμο δεν αλλάζει.",
+  "Notifications work as far as Erevos can tell.": "Οι ειδοποιήσεις δουλεύουν, όσο μπορεί να το ξέρει το Erevos.",
+  "Something is missing for notifications:": "Κάτι λείπει για τις ειδοποιήσεις:",
+  "This device allows them.": "Αυτή η συσκευή τις επιτρέπει.",
+  "This device does not allow them now.": "Αυτή η συσκευή δεν τις επιτρέπει τώρα.",
+  "This device has a push address for this space.": "Αυτή η συσκευή έχει διεύθυνση push για αυτόν τον χώρο.",
+  "This device has no push address for this space.": "Αυτή η συσκευή δεν έχει διεύθυνση push για αυτόν τον χώρο.",
+  "Your server took it for {given} of {count}: this space, its contacts and its groups.": "Ο server σου την πήρε για {given} από {count}: αυτόν τον χώρο, τις επαφές του και τις ομάδες του.",
+  "Checked {when}.": "Ελέγχθηκε {when}.",
+  "Check notifications": "Έλεγχος ειδοποιήσεων",
 };

@@ -76,7 +76,7 @@ export async function turnOnPush(): Promise<string | null> {
   return flow.turnOn();
 }
 
-export const { turnOff: turnOffPush, keepPush, addPush, healPush, dropPush } = flow;
+export const { turnOff: turnOffPush, keepPush, addPush, healPush, dropPush, checkPush } = flow;
 
 /** The UnifiedPush apps on the phone, by package and name, and the one in use (its name), for the
  *  owner to change it while two or more are on the phone. */

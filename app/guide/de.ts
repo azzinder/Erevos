@@ -5600,6 +5600,11 @@ Glauben:
   du sie ausgeschaltet hast, wenn dein Server noch nicht davon erfahren konnte und vielleicht noch eine schickt: Erevos
   sagt es ihm, sobald es deinen Server erreicht. Wechselt der Browser seine Push-Adresse oder verwirft sein Push-Dienst
   sie, gibt Erevos deinem Server die neue von selbst, sobald es wieder auf dem Bildschirm ist.
+- **Benachrichtigungen prüfen**, neben **Ausschalten**, sobald sie an sind, gibt deinem Server die Push-Adresse für
+  den Bereich, seine Kontakte und seine Gruppen noch einmal und sagt, ob dieses Gerät Benachrichtigungen erlaubt und
+  eine Push-Adresse hat, und für wie viele davon dein Server sie übernommen hat, mit der Zeit der Prüfung; nie die
+  Adresse selbst. Kam eine Benachrichtigung nicht, zeigt es, ob dem iPhone oder dem Server etwas fehlt, und behebt,
+  was es kann.
 - **Berechtigungen:** In Erevos zeigt **Einstellungen** → **Allgemein** → **Berechtigungen**, was der Browser Erevos
   erlaubt: ob es vom Home-Bildschirm aus läuft, Benachrichtigungen, wenn geschlossen (nötig, sobald dieser Bereich sie
   eingeschaltet hat), das Mikrofon für Anrufe, die Kamera für Videoanrufe und ob der Browser die Daten von Erevos

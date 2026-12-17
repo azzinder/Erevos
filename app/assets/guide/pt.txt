@@ -5262,6 +5262,10 @@ isso, poderia enviar código alterado. O Erevos não aceita esse código de conf
   desativá-las, quando o seu servidor ainda não pôde ser avisado e pode ainda enviar uma: o Erevos avisa o servidor assim que
   conseguir alcançá-lo. Quando o navegador muda o endereço de push dele, ou o serviço de push o descarta, o Erevos
   entrega ao seu servidor o novo por conta própria quando volta à tela.
+- **Verificar notificações**, ao lado de **Desativar** quando estão ativadas, dá de novo ao seu servidor o endereço
+  push para o espaço, seus contatos e seus grupos, e diz se este dispositivo permite notificações e tem endereço push,
+  e para quantos deles seu servidor o recebeu, com a hora da verificação; nunca o endereço em si. Quando uma
+  notificação não veio, mostra se falta algo no iPhone ou no servidor, e corrige o que puder.
 - **Permissões:** no Erevos, **Configurações** → **Geral** → **Permissões** mostra o que o navegador deixa o Erevos
   fazer: se ele roda pela tela de início, as notificações com o app fechado (necessárias assim que este espaço as
   ativou), o microfone para as chamadas, a câmera para as videochamadas, e se o navegador guarda os dados do Erevos de
