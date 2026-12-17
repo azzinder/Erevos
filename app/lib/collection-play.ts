@@ -31,7 +31,7 @@ import {
 import { dropCollectionMemory, memoryUri, releaseMemoryUri } from './collection-memory';
 import { canTorHttp } from './core';
 import { positionToKeep } from './collection-queue';
-import { playKind, playType } from './collection-view';
+import { castType, playKind, playType } from './collection-view';
 import { t } from './i18n';
 import { throughTor, torForChat } from './relay';
 import { subtitlesFor, subtitlesType } from './subtitles';
@@ -118,11 +118,32 @@ export async function playItems(place: CollectionPlace | null, list: CollectionI
 }
 
 function rememberList(place: CollectionPlace | null, list: CollectionItem[]): void {
+  listItems = list;
+  liveLink = null;
   names = list.map((i) => i.file.name);
   ids = list.map((i) => i.id);
   videos = list.map((i) => playKind(i) === 'video');
   listPlace = place;
   station = false;
+}
+
+// The files of the list that plays, and the link of the station or channel that plays, for a TV.
+let listItems: CollectionItem[] = [];
+let liveLink: { url: string; mime: string; video: boolean } | null = null;
+
+/** What a TV may be given of what plays (#244, components/cast-sheet.tsx). */
+export type Castable = { kind: 'file'; item: CollectionItem } | { kind: 'link'; url: string; mime: string; video: boolean; id: string };
+
+/**
+ * What of the file at `index` of what plays a TV of the same Wi-Fi may play: the Collection's file
+ * itself (given decrypted, lib/collection-cast.ts castTo), or the link of a station or channel
+ * that plays straight (the TV fetches it itself, castLinkTo); null for one through Tor, one with
+ * headers of its own, or a kind a TV does not play.
+ */
+export function castableAt(index: number): Castable | null {
+  if (station) return liveLink && ids[0] ? { kind: 'link', ...liveLink, id: ids[0] } : null;
+  const item = index >= 0 ? listItems[index] : undefined;
+  return item && castType(item) ? { kind: 'file', item } : null;
 }
 
 // Whether what plays is a station: nothing of it is kept, and it has no length.
@@ -197,6 +218,9 @@ async function playLive(live: Live, video: boolean, { showTitle, stopOnLock, tor
     await collectionNative.playList([{ url: live.url, name: showTitle ? live.name : '', mime: live.mime, video, ...(viaTor ? { tor: true } : {}), ...(live.headers ? { headers: live.headers } : {}) }], 0, { showTitle, neutral: t('Playing'), stopOnLock, stopLabel: t('Stop') });
   } else throw new Error(t('This build of Erevos cannot do this. Update Erevos for it.'));
   rememberLive(live, video, viaTor && !DESK);
+  // A TV may fetch it itself (#244), only when it plays straight and with no headers of its own:
+  // never what goes through Tor, and never a server's key (playVideoLink).
+  liveLink = !viaTor && !live.headers ? { url: live.url, mime: live.mime, video } : null;
 }
 
 // What plays is a stream with no length (a station or a channel): nothing of it is kept.
@@ -382,6 +406,9 @@ export function collectionLocked(): void {
   // From now on the list holds no place's key: the same place opened again takes it back (placeShown).
   if (place) pendingPlace = { holder: place.holder, space: place.space };
   listPlace = null;
+  // Nor its files' keys for a TV.
+  listItems = [];
+  liveLink = null;
   if (DESK) {
     deskLockCancel();
     dropCollectionMemory();
@@ -415,6 +442,8 @@ export function collectionPanic(): void {
   listPlace = null;
   pendingPlace = null;
   station = false;
+  listItems = [];
+  liveLink = null;
   if (DESK) {
     deskLockCancel();
     dropCollectionMemory();

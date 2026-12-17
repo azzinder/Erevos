@@ -88,6 +88,7 @@ type Native = {
   castFind?(ms: number): Promise<{ id: string; name: string }[]>;
   /** Gives the file to the TV `id`, decrypted, and has it play: null, or why not ("gone", "network", "refused"). */
   castStart?(file: SealedRef, mime: string, id: string): Promise<string | null>;
+  castLink?(link: string, mime: string, id: string): Promise<string | null>;
   castPause?(): Promise<string | null>;
   castResume?(): Promise<string | null>;
   castStop?(): Promise<void>;

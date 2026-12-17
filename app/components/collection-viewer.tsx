@@ -336,7 +336,7 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
             </View>
           ) : null}
           <VideoScreen visible={video} onClose={() => setVideo(false)} />
-          <CastSheet item={casting} onClose={() => setCasting(null)} whenHere={(file) => whenHere(file, () => undefined)} />
+          <CastSheet what={casting ? { kind: 'file', item: casting } : null} onClose={() => setCasting(null)} whenHere={(file) => whenHere(file, () => undefined)} />
           <NowPlayingScreen visible={nowPlaying} onClose={() => setNowPlaying(false)} />
           <Sheet visible={info} onClose={() => setInfo(false)} title={t('Information')}>
             <InfoRow label={t('Name')} value={item.file.name} />

@@ -3,11 +3,12 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   CAN_SHUFFLE,
+  castableAt,
   jumpPlaying,
   nextPlaying,
   pausePlaying,
@@ -25,13 +26,16 @@ import {
   stopPlaying,
   usePlayer,
   usePlayingArt,
+  type Castable,
 } from '../lib/collection-play';
+import { canCast } from '../lib/collection-cast';
 import { nextRepeat, nextSpeed } from '../lib/collection-queue';
 import { t } from '../lib/i18n';
 import type { PlayerState } from '../modules/erevos-collection';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useColors } from '../theme/context';
-import { BackIcon, MusicIcon } from './icons';
+import { CastSheet } from './cast-sheet';
+import { BackIcon, MusicIcon, TvIcon } from './icons';
 import { Button, Chip, Text } from './ui';
 import { ScreenModal } from './behind-lock';
 
@@ -54,6 +58,9 @@ export function NowPlayingScreen({ visible, onClose }: { visible: boolean; onClo
   }, [visible, state?.active]);
   // A station has no list to show.
   const list = state?.active && !stationPlaying() ? playingList() : [];
+  // On a TV (#244): the file or station playing, when a TV may play it (collection-play castableAt).
+  const [casting, setCasting] = useState<Castable | null>(null);
+  const castable = Platform.OS !== 'web' && state?.active && canCast() ? castableAt(state.index) : null;
   return (
     <ScreenModal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top }]}>
@@ -64,7 +71,13 @@ export function NowPlayingScreen({ visible, onClose }: { visible: boolean; onClo
           <Text variant="heading" style={styles.grow}>
             {t('Now playing')}
           </Text>
+          {castable ? (
+            <Pressable onPress={() => setCasting(castable)} accessibilityRole="button" accessibilityLabel={t('On a TV')} hitSlop={8} style={styles.back}>
+              <TvIcon color={colors.text} size={22} />
+            </Pressable>
+          ) : null}
         </View>
+        <CastSheet what={casting} onClose={() => setCasting(null)} onPlays={() => void pausePlaying()} />
         {state?.active ? (
           <FlatList
             data={list}

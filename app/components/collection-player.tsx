@@ -2,17 +2,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, View, type HostInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { attachDeskVideo } from '../lib/collection-desk-player';
-import { nextPlaying, pausePlaying, playingFile, playTime, previousPlaying, resumePlaying, stopPlaying, subtitlesPlaying, usePlayer } from '../lib/collection-play';
+import { canCast } from '../lib/collection-cast';
+import { castableAt, nextPlaying, pausePlaying, playingFile, playTime, previousPlaying, resumePlaying, stopPlaying, subtitlesPlaying, usePlayer, type Castable } from '../lib/collection-play';
 import { t } from '../lib/i18n';
 import { collectionVideoView, type PlayerState } from '../modules/erevos-collection';
 import { space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
-import { BackIcon } from './icons';
+import { CastSheet } from './cast-sheet';
+import { BackIcon, TvIcon } from './icons';
 import { Button, Text } from './ui';
 import { ScreenModal } from './behind-lock';
 
@@ -96,7 +98,11 @@ export function VideoScreen({ visible, onClose }: { visible: boolean; onClose: (
       detach?.();
     };
   }, [visible]);
+  // On a TV (#244): the video or channel, when a TV may play it (collection-play castableAt).
+  const [casting, setCasting] = useState<Castable | null>(null);
+  const castable = !DESK && visible && state?.active && canCast() ? castableAt(state.index) : null;
   const close = () => {
+    setCasting(null);
     void stopPlaying();
     onClose();
   };
@@ -122,6 +128,12 @@ export function VideoScreen({ visible, onClose }: { visible: boolean; onClose: (
             </Text>
           </Pressable>
         ) : null}
+        {castable ? (
+          <Pressable onPress={() => setCasting(castable)} accessibilityRole="button" accessibilityLabel={t('On a TV')} hitSlop={8} style={[styles.tv, { bottom: Math.max(space.sm, insets.bottom) }]}>
+            <TvIcon color="#FFFFFF" size={22} />
+          </Pressable>
+        ) : null}
+        <CastSheet what={casting} onClose={() => setCasting(null)} onPlays={() => void pausePlaying()} />
       </View>
     </ScreenModal>
   );
@@ -135,5 +147,6 @@ const styles = StyleSheet.create({
   video: { flex: 1, backgroundColor: '#000000' },
   back: { position: 'absolute', left: space.md, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)' },
   subtitles: { position: 'absolute', right: space.md, height: 40, paddingHorizontal: space.md, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)' },
+  tv: { position: 'absolute', right: space.md, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)' },
   subtitlesOn: { backgroundColor: 'rgba(255,255,255,0.28)' },
 });

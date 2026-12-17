@@ -21,6 +21,8 @@ and 0.1.15 never came out.
 - **On a TV** (Collection, Android): a photo, a video or a song plays on a TV of the same Wi-Fi that
   plays from the network (DLNA), with no Google. The TV gets the file decrypted, over the Wi-Fi, and the screen
   says so first; only that TV is answered, and it stops at Stop, when you close it and when Erevos locks.
+  Now playing (a station, a song) and a playing video or TV channel have it too: a station the TV
+  fetches itself, straight; one through Tor is not given. Not through Tor or the VPN of Erevos.
 - **More from a scanned code** (Scan QR): on Android 11 and later, a Wi-Fi's code offers **Join this
   Wi-Fi**, and Android's own screen asks before it adds it; a place (geo:) shows on Erevos's own map; a calendar
   event offers **Add to reminders**, as a calendar file does.

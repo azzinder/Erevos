@@ -412,6 +412,7 @@ class ErevosCollectionModule : Module() {
       val app = context ?: throw IllegalStateException("No app")
       Cast.start(app.filesDir, sealed(file), mime, id)
     }
+    AsyncFunction("castLink") { link: String, mime: String, id: String -> Cast.startLink(link, mime, id) }
     AsyncFunction("castPause") { Cast.pause() }
     AsyncFunction("castResume") { Cast.resume() }
     AsyncFunction("castStop") { Cast.stop() }

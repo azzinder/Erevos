@@ -51,6 +51,18 @@ export async function castTo(item: CollectionItem, tv: Tv): Promise<string | nul
   return word ? castWhy(word) : null;
 }
 
+/**
+ * Gives `tv` the link of a station or channel that plays straight (collection-play castableAt):
+ * the TV fetches it itself from the internet, straight, not through Tor or the VPN of Erevos, so
+ * the station sees this Wi-Fi's IP address. Only http(s) links (Cast.startLink). Null, or why not.
+ */
+export async function castLinkTo(link: string, mime: string, tv: Tv): Promise<string | null> {
+  const native = collectionNative;
+  if (!native?.castLink) return old();
+  const word = await native.castLink(link, mime, tv.id);
+  return word ? castWhy(word) : null;
+}
+
 /** Pauses (`on` false) or plays again on the TV: null, or why not. */
 export async function castPlay(on: boolean): Promise<string | null> {
   const native = collectionNative;

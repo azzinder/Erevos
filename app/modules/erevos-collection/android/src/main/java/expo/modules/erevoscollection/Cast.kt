@@ -128,6 +128,7 @@ object Cast {
    * Gives `file` to the TV `id` and has it play: null, or why not ("gone" no such TV, "network"
    * no way to it, "refused" the TV said no). The file's key stays only while it is given.
    */
+  @Synchronized
   fun start(folder: File, file: SealedFile, mime: String, id: String): String? {
     stop()
     val tv = found[id] ?: return "gone".also { file.close() }
@@ -140,7 +141,13 @@ object Cast {
       null
     } ?: return "network".also { file.close() }
     val token = hex(ByteArray(16).also { SecureRandom().nextBytes(it) })
-    val given = CastServer(folder, file, mime, token, InetAddress.getByName(tv.host), mine)
+    // Its key zeroed even when no server could open (a port refused).
+    val given = try {
+      CastServer(folder, file, mime, token, InetAddress.getByName(tv.host), mine)
+    } catch (_: Exception) {
+      file.close()
+      return "network"
+    }
     given.start()
     server = given
     val link = "http://${mine.hostAddress}:${given.port}/$token/media${extension(mime)}"
@@ -161,12 +168,39 @@ object Cast {
     return soap(tv, "Play", "<Speed>1</Speed>")?.also { stop() }
   }
 
-  /** Pauses or plays on the TV; null, or why not. */
-  fun pause(): String? = playing?.let { soap(it, "Pause", "") } ?: "gone"
+  /**
+   * Has the TV `id` play `link` itself (a station or a channel, #244): the TV fetches it straight
+   * from its address; nothing goes through this phone. Only http and https links. Null, or why not.
+   */
+  @Synchronized
+  fun startLink(link: String, mime: String, id: String): String? {
+    stop()
+    if (!Regex("^https?://[^\\s<>\"]+$").matches(link)) return "refused"
+    val tv = found[id] ?: return "gone"
+    val kind = if (mime.startsWith("video/")) "object.item.videoItem" else "object.item.audioItem.audioBroadcast"
+    val meta = "<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" " +
+      "xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\"><item id=\"0\" parentID=\"-1\" restricted=\"1\"><dc:title>Erevos</dc:title>" +
+      "<upnp:class>$kind</upnp:class><res protocolInfo=\"http-get:*:${escape(mime)}:*\">${escape(link)}</res></item></DIDL-Lite>"
+    soap(tv, "SetAVTransportURI", "<CurrentURI>${escape(link)}</CurrentURI><CurrentURIMetaData>${escape(meta)}</CurrentURIMetaData>")?.let { return it }
+    playing = tv
+    return soap(tv, "Play", "<Speed>1</Speed>")?.also { stop() }
+  }
 
-  fun resume(): String? = playing?.let { soap(it, "Play", "<Speed>1</Speed>") } ?: "gone"
+  /** Pauses or plays on the TV; null, or why not. */
+  @Synchronized
+  fun pause(): String? {
+    val tv = playing ?: return "gone"
+    return soap(tv, "Pause", "")
+  }
+
+  @Synchronized
+  fun resume(): String? {
+    val tv = playing ?: return "gone"
+    return soap(tv, "Play", "<Speed>1</Speed>")
+  }
 
   /** Tells the TV to stop, and stops giving the file: its key is zeroed. */
+  @Synchronized
   fun stop() {
     playing?.let { runCatching { soap(it, "Stop", "") } }
     playing = null
@@ -175,7 +209,7 @@ object Cast {
   }
 
   /** Whether a file is being given to a TV. */
-  fun casting(): Boolean = server?.running == true && playing != null
+  fun casting(): Boolean = playing != null
 
   private fun soap(tv: Tv, action: String, args: String): String? {
     val body = ("<?xml version=\"1.0\" encoding=\"utf-8\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" " +
