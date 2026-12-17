@@ -1671,6 +1671,9 @@ dans la ligne de l’écran d’accueil et dans une citation (là sous la forme 
   message papier**, et il apparaît dans sa discussion ; qu’il est arrivé, tu l’apprends dès que son téléphone atteint
   un serveur. Qui trouve le papier ne peut pas le lire. Quelques centaines de lettres au plus ; pas
   depuis les discussions cachées, et il se fait sur le téléphone, pas sur un appareil lié.
+  Pour une imprimante bon marché ou un papier qui peut se froisser, **En 2 codes** (jusqu’à 4, selon sa longueur) met
+  la même chose dans des codes plus petits qui se lisent plus sûrement, dans n’importe quel ordre : sur une photo de
+  tous ou l’un après l’autre.
 
 **Pourquoi :** une marque tapée dans les mots voyage avec eux, à l’intérieur du chiffrement, sans rien à côté qui la
 distingue.

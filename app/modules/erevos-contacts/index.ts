@@ -100,6 +100,7 @@ type NativeContacts = {
   setBirthdays(on: boolean): Promise<void>;
   readQr(uri: string): Promise<string | null>;
   readQrBytes(uri: string): Promise<string | null>;
+  readQrAllBytes?(uri: string): Promise<string[]>;
   barcodeRows?(format: string, text: string, charset: string): Promise<string[]>;
   readBarcode?(uri: string): Promise<string[] | null>;
   readBarcodeIn?(photo: Uint8Array): Promise<string[] | null>;
@@ -223,6 +224,13 @@ export function readQrCode(uri: string): Promise<string | null> {
 /** The bytes of the QR code in a photo, base64, or null if it has none (a Matrix check's code is bytes). */
 export function readQrCodeBytes(uri: string): Promise<string | null> {
   return native ? native.readQrBytes(uri) : none();
+}
+
+/** The bytes of every QR code in a photo, base64, each once (a paper message in parts on one sheet); a build before it reads one. */
+export async function readQrCodesBytes(uri: string): Promise<string[]> {
+  if (native?.readQrAllBytes) return native.readQrAllBytes(uri);
+  const one = await readQrCodeBytes(uri);
+  return one ? [one] : [];
 }
 
 /** The kinds of barcode ZXing draws here (Barcodes.kt), by the names Erevos gives them (lib/collection-card.ts): all but QR codes, which Erevos draws itself (lib/qr.ts). */

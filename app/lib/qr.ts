@@ -386,6 +386,28 @@ export function qrPng(text: string | Uint8Array, pixels: number, quiet = 4): { p
 }
 
 /**
+ * Several QR codes as one picture, `columns` side by side (a paper message in parts, lib/paper.ts
+ * paperParts, printed on one sheet so one photo takes them all): each with medium error correction,
+ * in a place as big as the largest, with a quiet zone of `quiet` modules around and between them.
+ */
+export function qrSheetPng(texts: (string | Uint8Array)[], pixels: number, columns = 2, quiet = 4): { png: Uint8Array; width: number; height: number } {
+  const codes = texts.map((text) => qrMatrix(text, 'M'));
+  const place = Math.max(...codes.map((c) => c.size));
+  const across = Math.min(columns, codes.length);
+  const down = Math.ceil(codes.length / across);
+  const cols = across * place + (across + 1) * quiet;
+  const rows = down * place + (down + 1) * quiet;
+  const dark = new Uint8Array(cols * rows);
+  codes.forEach((code, i) => {
+    const left = quiet + (i % across) * (place + quiet);
+    const top = quiet + Math.floor(i / across) * (place + quiet);
+    for (let row = 0; row < code.size; row++) dark.set(code.dark.subarray(row * code.size, (row + 1) * code.size), (top + row) * cols + left);
+  });
+  const cell = Math.max(2, Math.floor(pixels / cols));
+  return bitsPng(cols, rows, dark, cell, cell, 0, 0);
+}
+
+/**
  * Any barcode's modules as one picture, as qrPng draws a QR code (a pass's, lib/pkpass.ts): `cols`
  * by `rows` modules, `dark` row by row, 1 for a dark one; each `cell` pixels wide and `tall` high,
  * with a quiet zone of `quietX` modules on each side and `quietY` above and below.

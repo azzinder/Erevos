@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fromBase64 } from '../lib/crypto';
 import { t } from '../lib/i18n';
-import { setScanHost, type ScanAsk } from '../lib/scan-live';
+import { setScanHost, type ScanAsk, type ScanSoFar } from '../lib/scan-live';
 import { scanView } from '../modules/erevos-collection';
 import { AtLock, ScreenModal } from './behind-lock';
 import { CloseIcon } from './icons';
@@ -16,7 +16,8 @@ import { Button, Text } from './ui';
 
 // Erevos's own QR scanner (#233, lib/scan-live.ts): the back camera's picture over the whole
 // screen, read as it comes (modules/erevos-collection ScanView.kt), and gone as soon as a code is
-// read, with what it read going back to the screen that asked. Nothing is taken or kept: no photo,
+// read (a code in parts, as soon as all of them are: a paper message in 2-4 codes, lib/paper.ts),
+// with what it read going back to the screen that asked. Nothing is taken or kept: no photo,
 // no list of what was read. A camera's look, dark whatever the theme, as the phone's own camera.
 // Mounted once by app/_layout.tsx; with the space's screens it goes behind the password screen,
 // and the scan ends there (AtLock).
@@ -27,6 +28,8 @@ export function ScanHost() {
   const [torch, setTorch] = useState(false);
   const [hasTorch, setHasTorch] = useState(false);
   const [trouble, setTrouble] = useState(false);
+  // A code in parts (a paper message in 2-4 codes): how many are read so far.
+  const [soFar, setSoFar] = useState<ScanSoFar | null>(null);
 
   useEffect(() => {
     if (!Scan) return undefined;
@@ -34,6 +37,7 @@ export function ScanHost() {
       setAsk(next);
       setTorch(false);
       setTrouble(false);
+      setSoFar(null);
     });
     return () => setScanHost(null);
   }, [Scan]);
@@ -54,7 +58,10 @@ export function ScanHost() {
               onFail={() => setTrouble(true)}
               onCode={(event) => {
                 const code = event.nativeEvent;
-                ask.done({ text: code.text, bytes: fromBase64(code.bytes), count: code.count, index: code.index, id: code.id });
+                const read = { text: code.text, bytes: fromBase64(code.bytes), count: code.count, index: code.index, id: code.id };
+                const whole = ask.gather ? ask.gather(read) : read;
+                if ('have' in whole) setSoFar(whole);
+                else ask.done(whole);
               }}
             />
           ) : null}
@@ -71,7 +78,11 @@ export function ScanHost() {
           </View>
           <View style={[styles.bottom, { paddingBottom: insets.bottom + 24 }]}>
             <Text color="#FFFFFF" style={[styles.note, styles.shadow]}>
-              {trouble ? t('The camera could not be opened. Another app may be using it.') : t('Hold the code inside the frame. It is read as soon as it is seen; no photo is taken.')}
+              {trouble
+                ? t('The camera could not be opened. Another app may be using it.')
+                : soFar
+                  ? t('{have} of {count} codes read. Now hold the next one inside the frame.', { have: soFar.have, count: soFar.of })
+                  : t('Hold the code inside the frame. It is read as soon as it is seen; no photo is taken.')}
             </Text>
             {hasTorch && !trouble ? <Button title={torch ? t('Light on') : t('Light off')} kind="secondary" compact onPress={() => setTorch((on) => !on)} /> : null}
             {trouble ? <Button title={t('Choose a photo')} kind="secondary" compact onPress={() => ask?.done('photo')} /> : null}

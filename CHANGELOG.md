@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A message on paper in smaller codes:** the same encrypted message in 2 to 4 smaller codes with more error
+  correction, which a cheap printer or a creased paper still reads; one code stays for a short message. They
+  are read in any order, from one photo of them all or one after the other with the scanner. An Erevos from
+  before them says to update.
 - **Scan QR in Quick Settings** (Android): put **Scan QR** among the phone's Quick Settings tiles, and it opens
   Erevos's scanner at once; a link erevos://scan opens it too. What it reads shows on its own page, and goes
   only where you send it: into Chat with myself, or to one of your Erevos contacts, encrypted, never to another

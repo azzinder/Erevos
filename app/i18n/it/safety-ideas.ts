@@ -111,4 +111,10 @@ export const safetyIdeasText: Record<string, string> = {
   "{name} has not answered since this chat started again: a message on paper can go to them once they answer. Nothing was sent.": "{name} non ha risposto da quando questa chat è ricominciata: un messaggio su carta potrà partire appena risponde. Non è stato inviato nulla.",
   "This chat has too much to say with its next message for words on paper now. Send a message the usual way first. Nothing was sent.": "Questa chat ha troppo da dire con il prossimo messaggio perché ora ci stiano parole su carta. Invia prima un messaggio nel modo solito. Non è stato inviato nulla.",
   "A message on paper is made on the phone this device is linked to: from here it would go sealed for the phone, not for them. Nothing was sent.": "Un messaggio su carta si crea sul telefono a cui è collegato questo dispositivo: da qui andrebbe cifrato per il telefono, non per quella persona. Non è stato inviato nulla.",
+  "Code {index} of {count}": "Codice {index} di {count}",
+  "In {count} smaller codes, which a cheap printer or a creased paper still reads: they are read in any order, from one photo of all of them or one after the other.": "In {count} codici più piccoli, che si leggono anche con una stampante economica o un foglio stropicciato: si leggono in qualsiasi ordine, da una foto di tutti o uno dopo l’altro.",
+  "In one code. For a cheap printer or a paper that may get creased, {count} smaller codes read more surely.": "In un codice. Per una stampante economica o un foglio che può stropicciarsi, {count} codici più piccoli si leggono più sicuramente.",
+  "One code": "Un codice",
+  "In {count} codes": "In {count} codici",
+  "{have} of {count} codes read. Read the others too: from one photo of them, or one after the other.": "Letti {have} codici su {count}. Leggi anche gli altri: da una foto di loro, o uno dopo l’altro.",
 };

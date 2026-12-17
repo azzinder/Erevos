@@ -85,13 +85,13 @@ test('zxing-cpp is one version in both modules, and named in the credits', () =>
   const photo = read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/QrReader.kt');
   assert.match(photo, /cppRead\(width, height, pixels\)\?\.let/, 'a photo is read with zxing-cpp first');
   // zxing-cpp's Result.bytes may be null (BarcodeReader.kt): taken only once it is not.
-  assert.match(photo, /val bytes = found\.bytes\n\s+if \(found\.error == null && bytes != null && bytes\.isNotEmpty\(\)\)/);
+  assert.match(photo, /val bytes = found\.bytes\n\s+if \(found\.error != null \|\| bytes == null \|\| bytes\.isEmpty\(\)\) continue/);
   assert.match(read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/ScanView.kt'), /val bytes = code\.bytes \?: continue/);
 });
 
 test('the camera asks Erevos’s own scanner first, and the scanner is there in every phase', () => {
   const qr = read('lib/read-qr.ts');
-  assert.equal(qr.split("if (from === 'camera' && canScanLive(scanView() !== null)) {").length - 1, 2);
+  assert.equal(qr.split("if (from === 'camera' && canScanLive(scanView() !== null)) {").length - 1, 3);
   assert.match(qr, /if \(code !== 'photo'\) return code\?\.text \?\? null;\n    return readPhoto\('photos', readText\);/);
   assert.match(qr, /if \(code !== 'photo'\) return code\?\.bytes \?\? null;\n    return readPhoto\('photos', readBytes\);/);
   assert.match(read('components/qr-scan.tsx'), /trouble \? <Button title=\{t\('Choose a photo'\)\}[^\n]*ask\?\.done\('photo'\)/, 'a photo instead when the camera will not open');

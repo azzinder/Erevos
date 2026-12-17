@@ -1516,6 +1516,8 @@ u citatu (tamo kao ▒▒▒).
   interneta. Otvara ga samo njihov {=Erevos}, s fotografije, u **Kontakti** → **⋯** → **Pročitaj poruku na papiru**, i
   pojavljuje se u njihovom razgovoru; da je stigla saznajete čim njihov telefon dođe do servera. Ko nađe papir ne može
   ga pročitati. Najviše nekoliko stotina slova; ne iz skrivenih razgovora, i pravi se na telefonu, ne na povezanom uređaju.
+  Za jeftin štampač ili papir koji se može zgužvati, **U 2 koda** (do 4, koliko je dugo) stavlja isto u manje kodove
+  koji se sigurnije čitaju, bilo kojim redom: s jedne fotografije svih ili jedan za drugim.
 
 **Zašto:** znak upisan u riječi putuje u njima, unutar šifriranja, bez ičega pored njih po čemu bi se razlikovao.
 

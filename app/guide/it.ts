@@ -1582,6 +1582,9 @@ nella riga della schermata principale e in una citazione (lì come ▒▒▒).
   e portare a mano dove non c’è internet. Solo il suo {=Erevos} lo apre, da una foto, in **Contatti** → **⋯** → **Leggi
   un messaggio su carta**, e compare nella sua chat; che è arrivato lo sai appena il suo telefono raggiunge un server.
   Chi trova la carta non può leggerlo. Qualche centinaio di lettere al massimo; non dalle chat nascoste, e si crea sul telefono, non su un dispositivo collegato.
+  Per una stampante economica o un foglio che può stropicciarsi, **In 2 codici** (fino a 4, secondo la lunghezza) mette
+  lo stesso in codici più piccoli che si leggono più sicuramente, in qualsiasi ordine: da una foto di tutti o uno dopo
+  l’altro.
 
 **Perché:** un segno scritto nelle parole viaggia in esse, dentro la crittografia, senza niente accanto che lo
 distingua.

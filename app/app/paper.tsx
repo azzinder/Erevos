@@ -3,15 +3,16 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
 
 import { QrCode } from '../components/QrCode';
 import { Button, Card, Field, Input, Page, Row, SectionTitle, Text } from '../components/ui';
 import { SealThroughPhoneError, SealTooLargeError } from '../lib/e2e';
 import { t } from '../lib/i18n';
-import { fitsPaper, MAX_PAPER_TEXT, packetsOfPaper, paperIsNewer, paperLength } from '../lib/paper';
-import { qrPng } from '../lib/qr';
-import { readQrPhotoBytes } from '../lib/read-qr';
+import { fitsPaper, MAX_PAPER_TEXT, packetsOfPaper, paperGatherer, paperIsNewer, paperLength, paperParts, SMALL_PACKET_MOST } from '../lib/paper';
+import { qrPng, qrSheetPng } from '../lib/qr';
+import { readQrPhotoParts } from '../lib/read-qr';
 import { CAN_TAKE_PHOTOS } from '../lib/pick-photo';
 import { openPaper, sealPaper } from '../lib/receiver';
 import { saveBytes } from '../lib/save-file';
@@ -20,9 +21,10 @@ import { newTag } from '../lock/history';
 import { useColors } from '../theme/context';
 
 // A message on paper (lib/paper.ts). With a contact (`contact`, from their chat's "+"): a text to
-// them, end-to-end encrypted, made into one QR code to print, keep as a picture or show; it shows in
-// their chat as sent. Without (Contacts → ⋯ → Read a paper message): a photo of such a code, opened
-// in the chat of the contact who wrote it, if it is for this space.
+// them, end-to-end encrypted, made into one QR code, or the same in 2-4 smaller ones (#235), to
+// print, keep as a picture or show; it shows in their chat as sent. Without (Contacts → ⋯ → Read a
+// paper message): such a code read, or its parts in any order, opened in the chat of the contact
+// who wrote it, if it is for this space.
 
 // On a linked device what is written goes through the phone, sealed for it: a code would hold what the contact cannot open.
 const PHONE_ONLY = () => t('A message on paper is made on the phone this device is linked to: from here it would go sealed for the phone, not for them. Nothing was sent.');
@@ -40,6 +42,9 @@ function WritePaper({ identity }: { identity: string }) {
   const them = chats?.e2e.contacts().find((c) => c.identity === identity && !c.request) ?? null;
   const [text, setText] = useState('');
   const [code, setCode] = useState<Uint8Array | null>(null);
+  // In 2-4 smaller codes, for a cheap printer or a creased paper; one code for a message alone, at first.
+  const [inParts, setInParts] = useState(false);
+  const parts = useMemo(() => (code ? paperParts(code) : []), [code]);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
   const used = paperLength(text);
@@ -62,6 +67,7 @@ function WritePaper({ identity }: { identity: string }) {
       // In their chat as sent: that it came comes back as for any message.
       await chats.history.add({ peer: `contact:${identity}`, text: words, mine: true, at: Date.now(), tag, mark: 0, ...(lasts ? { lasts } : {}) });
       setCode(bytes);
+      setInParts(bytes.length > SMALL_PACKET_MOST + 8);
       setText('');
       setMost(MAX_PAPER_TEXT);
     } catch (error) {
@@ -91,7 +97,7 @@ function WritePaper({ identity }: { identity: string }) {
   async function savePicture() {
     if (!code) return;
     try {
-      const { png } = qrPng(code, 1600);
+      const { png } = inParts ? qrSheetPng(parts, 2400) : qrPng(code, 1600);
       const saved = await saveBytes('erevos-paper-message.png', 'image/png', png, true);
       if (saved) setNote({ text: t('Saved as {name}. Print it, or keep it to show.', { name: saved }), bad: false });
     } catch (error) {
@@ -116,11 +122,28 @@ function WritePaper({ identity }: { identity: string }) {
       </Text>
       {code ? (
         <Card>
-          <QrCode text={code} size={300} />
+          {inParts ? (
+            parts.map((part, i) => (
+              <View key={i} style={{ gap: 4 }}>
+                <Text variant="caption" tone="muted" style={{ textAlign: 'center' }}>
+                  {t('Code {index} of {count}', { index: i + 1, count: parts.length })}
+                </Text>
+                <QrCode text={part} size={240} />
+              </View>
+            ))
+          ) : (
+            <QrCode text={code} size={300} />
+          )}
           <Text variant="caption" tone="muted">
             {t('In your chat with {name} as sent. They open it under Contacts → ⋯ → Read a paper message.', { name: them.name })}
           </Text>
+          <Text variant="caption" tone="muted">
+            {inParts
+              ? t('In {count} smaller codes, which a cheap printer or a creased paper still reads: they are read in any order, from one photo of all of them or one after the other.', { count: parts.length })
+              : t('In one code. For a cheap printer or a paper that may get creased, {count} smaller codes read more surely.', { count: parts.length })}
+          </Text>
           <Row wrap>
+            <Button kind="secondary" title={inParts ? t('One code') : t('In {count} codes', { count: parts.length })} onPress={() => setInParts(!inParts)} />
             <Button title={t('Save as a picture')} onPress={() => void savePicture()} />
             <Button kind="secondary" title={t('Write another')} onPress={() => setCode(null)} />
           </Row>
@@ -148,6 +171,8 @@ function ReadPaper() {
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The parts of a paper in 2-4 codes read so far, photo after photo, until the screen goes.
+  const gather = useRef(paperGatherer());
   const chats = spaceChatsNow();
   const nameOf = useMemo(() => (identity: string) => chats?.e2e.contacts().find((c) => c.identity === identity)?.name || identity.slice(0, 8), [chats]);
 
@@ -157,8 +182,12 @@ function ReadPaper() {
     setNote(null);
     setOpened(null);
     try {
-      const bytes = await readQrPhotoBytes(from);
+      const bytes = await readQrPhotoParts(from, gather.current);
       if (bytes === null) return;
+      if (!(bytes instanceof Uint8Array)) {
+        setNote({ text: t('{have} of {count} codes read. Read the others too: from one photo of them, or one after the other.', { have: bytes.have, count: bytes.of }), bad: false });
+        return;
+      }
       const packets = packetsOfPaper(bytes);
       if (!packets) {
         setNote({

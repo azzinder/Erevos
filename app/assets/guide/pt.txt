@@ -1576,6 +1576,8 @@ inicial e numa citação (ali como ▒▒▒).
   **⋯** → **Ler uma mensagem em papel**, e ela aparece na conversa; que chegou, você fica sabendo quando o telefone
   dela alcançar um servidor. Quem encontrar o papel não consegue ler. Algumas centenas de letras no
   máximo; não a partir de conversas ocultas, e é feita no celular, não num dispositivo ligado.
+  Para uma impressora barata ou um papel que pode amassar, **Em 2 códigos** (até 4, conforme o tamanho) coloca o mesmo
+  em códigos menores que são lidos com mais segurança, em qualquer ordem: de uma foto de todos ou um depois do outro.
 
 **Por quê:** uma marca digitada nas palavras viaja nelas, dentro da criptografia, sem nada ao lado que a distinga.
 

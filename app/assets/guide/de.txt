@@ -1680,6 +1680,9 @@ Startbildschirms und in einem Zitat (dort als ▒▒▒).
   Foto davon, unter **Kontakte** → **⋯** → **Papiernachricht lesen**, und sie erscheint in ihrem Chat; dass sie ankam,
   erfährst du, sobald ihr Telefon einen Server erreicht. Wer das Papier findet, kann es nicht lesen.
   Höchstens einige hundert Zeichen; nicht aus versteckten Chats, und es entsteht auf dem Telefon, nicht auf einem verbundenen Gerät.
+  Für einen billigen Drucker oder ein Papier, das zerknittern kann, legt **In 2 Codes** (bis zu 4, je nach Länge)
+  dasselbe in kleinere Codes, die sich sicherer lesen, in beliebiger Reihenfolge: von einem Foto aller oder einer nach
+  dem anderen.
 
 **Warum:** Ein in die Worte getipptes Zeichen reist in ihnen, innerhalb der Verschlüsselung, ohne dass daneben etwas
 mitgeschickt wird, das sich unterscheiden ließe.

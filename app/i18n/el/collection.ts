@@ -345,4 +345,5 @@ export const collectionText: Record<string, string> = {
   "Brightness": "Φωτεινότητα",
   "Sound of the shutter": "Ήχος κλείστρου",
   "Hold the code inside the frame. It is read as soon as it is seen; no photo is taken.": "Κράτα τον κωδικό μέσα στο πλαίσιο. Διαβάζεται μόλις φανεί· δεν βγαίνει καμία φωτογραφία.",
+  "{have} of {count} codes read. Now hold the next one inside the frame.": "Διαβάστηκαν {have} από {count} κωδικούς. Τώρα κράτα τον επόμενο μέσα στο πλαίσιο.",
 };

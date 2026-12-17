@@ -15,8 +15,14 @@ export type Scanned = { text: string; bytes: Uint8Array; count: number; index: n
 /** What the scanner answers: the code, null when the owner went back, or 'photo' when they chose a photo instead (the camera would not open). */
 export type ScanAnswer = Scanned | null | 'photo';
 
-/** What the scanner is asked: it calls `done` once, with its answer. */
-export type ScanAsk = { done: (answer: ScanAnswer) => void };
+/** How far gathering a code in parts is (a paper message in 2-4 codes, lib/paper.ts): `have` of `of` read. */
+export type ScanSoFar = { have: number; of: number };
+
+/** Takes each code read while gathering parts: the whole once all are in, or how far it is. */
+export type ScanGather = (code: Scanned) => Scanned | ScanSoFar;
+
+/** What the scanner is asked: it calls `done` once, with its answer; with `gather`, each code goes there first and the scanner stays until it says the whole. */
+export type ScanAsk = { done: (answer: ScanAnswer) => void; gather?: ScanGather };
 
 let host: ((ask: ScanAsk | null) => void) | null = null;
 let asking: ScanAsk | null = null;
@@ -40,10 +46,10 @@ export function canScanLive(inBuild: boolean): boolean {
 
 /**
  * Shows the scanner and resolves with the first code it reads, null when the owner went back, or
- * 'photo' when they chose a photo instead. One at a time: a second ask while one is open ends the
- * first with null.
+ * 'photo' when they chose a photo instead. With `gather`, with what it says is whole, read from
+ * as many codes as it takes. One at a time: a second ask while one is open ends the first with null.
  */
-export function scanLive(): Promise<ScanAnswer> {
+export function scanLive(gather?: ScanGather): Promise<ScanAnswer> {
   return new Promise((resolve) => {
     if (asking) {
       const was = asking;
@@ -52,6 +58,7 @@ export function scanLive(): Promise<ScanAnswer> {
     }
     let over = false;
     const ask: ScanAsk = {
+      ...(gather ? { gather } : {}),
       done: (code) => {
         if (over) return;
         over = true;

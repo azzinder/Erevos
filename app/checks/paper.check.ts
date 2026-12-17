@@ -48,7 +48,7 @@ test('its packets go in one code and come back as they were; anything else is no
     assert.equal(packetsOfPaper(bytes.subarray(0, bytes.length - 1)), null);
     assert.equal(packetsOfPaper(Uint8Array.from([...bytes, 0])), null);
     const newer = bytes.slice();
-    newer[2] = 2;
+    newer[2] = 3;
     assert.equal(packetsOfPaper(newer), null);
     assert.equal(paperIsNewer(newer), true);
     assert.equal(paperIsNewer(bytes), false);

@@ -1464,6 +1464,8 @@ quote (there as ▒▒▒).
   there is no internet. Only their {=Erevos} opens it, from a photo of it, under **Contacts** → **⋯** → **Read a paper
   message**, and it shows in their chat; that it came reaches you once their phone can reach a server. Whoever finds
   the paper cannot read it. A few hundred letters at most; not from hidden chats, and made on the phone, not on a linked device.
+  For a cheap printer or a paper that may get creased, **In 2 codes** (up to 4, as long as it is) puts the same in
+  smaller codes that read more surely, in any order: from one photo of all of them, or one after the other.
 
 **Why:** a mark typed in the words travels in them, inside the encryption, with nothing beside them to tell apart.
 

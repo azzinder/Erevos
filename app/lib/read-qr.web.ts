@@ -3,6 +3,8 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { t } from './i18n';
+import type { BytesGather } from './read-qr';
+import type { ScanSoFar } from './scan-live';
 import { decodeQr, decodeQrBytes, readSizes } from './qr-decode';
 
 // A QR code read from a photo of it, as read-qr.ts, in the web app and on a computer: the photo is
@@ -28,6 +30,13 @@ export function readQrPhoto(_from: 'photos' | 'camera'): Promise<string | null> 
 /** The QR code's bytes as written (a Matrix check's), empty when the photo has none, or null if the owner went back. */
 export function readQrPhotoBytes(_from: 'photos' | 'camera'): Promise<Uint8Array | null> {
   return readPhoto(decodeQrBytes, new Uint8Array(0));
+}
+
+/** A code that may come in parts (lib/read-qr.ts readQrPhotoParts): here one code a photo, so a paper in parts takes a photo of each. */
+export async function readQrPhotoParts(_from: 'photos' | 'camera', gather: BytesGather): Promise<Uint8Array | ScanSoFar | null> {
+  const bytes = await readPhoto(decodeQrBytes, new Uint8Array(0));
+  if (bytes === null || bytes.length === 0) return bytes;
+  return gather(bytes);
 }
 
 async function readPhoto<T>(decode: (pixels: Uint8ClampedArray, width: number, height: number) => T | null, none: T): Promise<T | null> {

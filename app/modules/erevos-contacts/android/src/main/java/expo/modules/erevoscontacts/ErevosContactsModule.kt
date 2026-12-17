@@ -132,6 +132,7 @@ class ErevosContactsModule : Module() {
     AsyncFunction("ringtoneName") { uri: String -> ContactsStore.ringtoneName(context(), uri) }
     AsyncFunction("readQr") { uri: String -> QrReader.read(context(), uri) }
     AsyncFunction("readQrBytes") { uri: String -> QrReader.readBytes(context(), uri) }
+    AsyncFunction("readQrAllBytes") { uri: String -> QrReader.readAllBytes(context(), uri) }
     AsyncFunction("readBarcode") { uri: String -> QrReader.readAny(context(), uri) }
     AsyncFunction("readBarcodeIn") { photo: ByteArray -> QrReader.readAnyIn(photo) }
     AsyncFunction("barcodeRows") { format: String, text: String, charset: String -> Barcodes.rows(format, text, charset) }

@@ -345,4 +345,5 @@ export const collectionText: Record<string, string> = {
   "Brightness": "Brillo",
   "Sound of the shutter": "Sonido del obturador",
   "Hold the code inside the frame. It is read as soon as it is seen; no photo is taken.": "Mantén el código dentro del marco. Se lee en cuanto se ve; no se toma ninguna foto.",
+  "{have} of {count} codes read. Now hold the next one inside the frame.": "{have} de {count} códigos leídos. Ahora mantén el siguiente dentro del marco.",
 };

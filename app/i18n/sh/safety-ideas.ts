@@ -111,4 +111,10 @@ export const safetyIdeasText: Record<string, string> = {
   "{name} has not answered since this chat started again: a message on paper can go to them once they answer. Nothing was sent.": "{name} nije odgovorio otkako je ovaj razgovor ponovno počeo: poruka na papiru može otići čim odgovori. Ništa nije poslano.",
   "This chat has too much to say with its next message for words on paper now. Send a message the usual way first. Nothing was sent.": "Ovaj razgovor ima previše za reći sa svojom sljedećom porukom da bi sada stale riječi na papiru. Prvo pošalji poruku na uobičajen način. Ništa nije poslano.",
   "A message on paper is made on the phone this device is linked to: from here it would go sealed for the phone, not for them. Nothing was sent.": "Poruka na papiru pravi se na telefonu s kojim je ovaj uređaj povezan: odavde bi išla šifrirana za telefon, ne za tu osobu. Ništa nije poslano.",
+  "Code {index} of {count}": "Kod {index} od {count}",
+  "In {count} smaller codes, which a cheap printer or a creased paper still reads: they are read in any order, from one photo of all of them or one after the other.": "U {count} manja koda, koje i jeftin štampač ili zgužvan papir još čitaju: čitaju se bilo kojim redom, s jedne fotografije svih ili jedan za drugim.",
+  "In one code. For a cheap printer or a paper that may get creased, {count} smaller codes read more surely.": "U jednom kodu. Za jeftin štampač ili papir koji se može zgužvati, {count} manja koda čitaju se sigurnije.",
+  "One code": "Jedan kod",
+  "In {count} codes": "U {count} koda",
+  "{have} of {count} codes read. Read the others too: from one photo of them, or one after the other.": "Pročitano {have} od {count} koda. Pročitaj i ostale: s jedne njihove fotografije, ili jedan za drugim.",
 };

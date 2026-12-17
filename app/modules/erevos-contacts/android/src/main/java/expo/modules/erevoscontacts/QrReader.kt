@@ -50,11 +50,27 @@ internal object QrReader {
   fun readBytes(context: Context, address: String): String? {
     val (width, height, pixels) = pixelsOf(context, address)
     cppRead(width, height, pixels)?.let { return Base64.encodeToString(it.first, Base64.NO_WRAP) }
+    return readBytesIn(width, height, pixels)
+  }
+
+  // ZXing's Java reader's bytes for a code, base64: its byte segments, or null.
+  private fun readBytesIn(width: Int, height: Int, pixels: IntArray): String? {
     @Suppress("UNCHECKED_CAST")
     val segments = decode(width, height, pixels)?.resultMetadata?.get(ResultMetadataType.BYTE_SEGMENTS) as? List<ByteArray> ?: return null
     val out = java.io.ByteArrayOutputStream()
     segments.forEach { out.write(it) }
     return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+  }
+
+  /**
+   * The bytes of every QR code in a photo, base64, each once (a paper message in 2-4 codes on one
+   * sheet, lib/paper.ts): zxing-cpp's, or ZXing's one where zxing-cpp finds none; empty when it has none.
+   */
+  fun readAllBytes(context: Context, address: String): List<String> {
+    val (width, height, pixels) = pixelsOf(context, address)
+    val found = cppReadAll(width, height, pixels, false)
+    if (found.isNotEmpty()) return found.map { Base64.encodeToString(it.first, Base64.NO_WRAP) }
+    return listOfNotNull(readBytesIn(width, height, pixels))
   }
 
   /** The kind and the text of the barcode in a photo of a card, any kind (BarcodeReader), or null when it has none. */
@@ -76,7 +92,12 @@ internal object QrReader {
    * The bytes of the QR code in these pixels as written, and zxing-cpp's words for them, or null
    * when it finds none: each of its two thresholds is tried, light on dark too, smaller too.
    */
-  private fun cppRead(width: Int, height: Int, pixels: IntArray): Pair<ByteArray, String?>? = runCatching {
+  private fun cppRead(width: Int, height: Int, pixels: IntArray): Pair<ByteArray, String?>? = cppReadAll(width, height, pixels, true).firstOrNull()
+
+  // Every QR code zxing-cpp finds in the pixels, each once (a paper message in parts, printed on
+  // one sheet): with one way of threshold, then the other for what the first missed; with `first`,
+  // as soon as one is found.
+  private fun cppReadAll(width: Int, height: Int, pixels: IntArray, first: Boolean): List<Pair<ByteArray, String?>> = runCatching {
     val bitmap = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
     try {
       val reader = CppReader(
@@ -88,18 +109,21 @@ internal object QrReader {
           tryDownscale = true
         },
       )
+      val out = mutableListOf<Pair<ByteArray, String?>>()
       for (way in listOf(CppReader.Binarizer.LOCAL_AVERAGE, CppReader.Binarizer.GLOBAL_HISTOGRAM)) {
         reader.options.binarizer = way
         for (found in reader.read(bitmap, Rect(0, 0, width, height), 0)) {
           val bytes = found.bytes
-          if (found.error == null && bytes != null && bytes.isNotEmpty()) return@runCatching Pair(bytes, found.text)
+          if (found.error != null || bytes == null || bytes.isEmpty()) continue
+          if (out.none { it.first.contentEquals(bytes) }) out.add(Pair(bytes, found.text))
+          if (first) return@runCatching out
         }
       }
-      null
+      out
     } finally {
       bitmap.recycle()
     }
-  }.getOrNull()
+  }.getOrDefault(emptyList())
 
   // A code's words: its bytes as UTF-8, as Erevos writes its own, else zxing-cpp's words for them.
   private fun wordsOf(bytes: ByteArray, made: String?): String = try {
