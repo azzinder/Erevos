@@ -89,9 +89,13 @@ open; a new one is made in the vault; every group call in `lib/core.ts` passes a
 seals it in its own vault. What else the groups keep (the secret group messages to this phone are
 sealed to, a public group door's secret) is still kept as bytes.
 
-Conversations of linked devices' own links (`lock/devices-data.ts`) and accounts kept as bytes
-are not in the vault yet (steps 5 and 6). An older Erevos cannot read a sealed state: going back
-to one means those chats start anew.
+The account is kept in the vault too (step 5): `E2E.open` seals one kept as bytes once, a new
+place makes it sealed, and every use (identity, bundle, signatures, prekeys, packet keys, new
+conversations) goes by its handle through `lib/account-keys.ts`. A linked device's own endpoint
+(step 6) is kept the same way. Conversations of linked devices' own links
+(`lock/devices-data.ts`) are still kept as bytes. Backups keep the files as they are together
+with the spaces' keys, so sealed states open again after a restore. An older Erevos cannot read
+a sealed state: going back to one means those chats start anew.
 
 ## Steps
 
