@@ -3902,6 +3902,11 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
 - **Un contact :** appuie sur l’un pour tout voir. Appuie sur un numéro pour l’appeler{~, ou sur **SMS** à côté pour lui
   écrire dans Erevos} ; appuie sur un e-mail ou une adresse pour l’ouvrir. **Ajouter aux favoris** en haut lui donne une
   étoile, dans les contacts d’Android, si bien que l’app de téléphone le liste aussi parmi les favoris.
+- [~] **En haut d’un contact :** si tu as vérifié en personne que c’est bien eux, et de combien de façons vous parlez :
+  Erevos, les discussions liées à eux sur d’autres réseaux et les SMS. **Message** écrit par la plus sûre, chiffrée là
+  où il y en a une ; **Appeler** et **Vidéo** passent par Erevos quand ils y sont.
+- [+] Sous **Sur d’autres réseaux**, chaque discussion dit en un mot comment elle protège tes messages : **Chiffré**, **Non
+  chiffré**, ou que le service lui-même les lit.
 - [+] **Sur d’autres réseaux :** sur un contact, ou sur toute discussion maintenue appuyée sur l’accueil, sous **La
   même personne ailleurs**, **Joindre une de ses discussions** montre vos autres discussions, celles d’Erevos et
   celles sur SMS, XMPP, Nostr, Matrix, Telegram, Signal, Session et Messenger ; touchez **C’est bien elle** sur la sienne,
@@ -4093,7 +4098,7 @@ tout le téléphone ; désactivé, les liens s’ouvrent et partent tels qu’il
 
 ### Comment l’opérateur du serveur me voit
 
-Dans **Réglages** → **Confidentialité et sécurité** → **Comment l’opérateur du serveur me voit**, tu peux donner à ce téléphone quelques mots, comme *Mon Pixel*, pour celui qui gère un serveur que tu utilises, afin qu’il distingue ton téléphone des autres. C’est vide tant que tu n’écris rien ; **Mettre le modèle du téléphone** remplit le modèle, que tu peux encore changer. Seuls ces mots partent, seulement quand le téléphone prend sa prochaine place sur un serveur (par une invitation, une connexion ou une place ouverte), et le serveur n’en garde que les lettres, chiffres, espaces et , . -, à côté de cette place. Rien ne part tout seul : ni ton nom, ni le modèle du téléphone. Chaque espace a les siens : un autre espace ne les envoie jamais avec ses places.
+Dans **Réglages** → **Confidentialité et sécurité** → **Comment l’opérateur du serveur me voit**, tu peux donner à ce téléphone quelques mots, comme *Mon Pixel*, pour celui qui gère un serveur que tu utilises, afin qu’il distingue ton téléphone des autres. C’est vide tant que tu n’écris rien ; **Mettre le modèle du téléphone** remplit le modèle, que tu peux encore changer. Seuls ces mots partent, seulement quand le téléphone prend sa prochaine place sur un serveur (par une invitation, une connexion ou une place ouverte), et le serveur n’en garde que les lettres, chiffres, espaces et , . -, à côté de cette place. Rien ne part tout seul : ni ton nom, ni le modèle du téléphone. Chaque espace a les siens : un autre espace ne les envoie jamais avec ses places. Donne à chaque espace des mots différents : le même modèle dans deux espaces laisse deviner à un serveur qu’ils sont un seul téléphone.
 
 ### Captures d’écran
 

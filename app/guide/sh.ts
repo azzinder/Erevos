@@ -3545,6 +3545,11 @@ upišete.
 - **Kontakt:** dodirnite jedan da vidite sve o njemu. Dodirnite broj da ga pozovete{~, ili **SMS** pored njega da mu
   pišete u Erevosu}; dodirnite e-mail ili adresu da je otvorite. **Dodaj u favorite** na vrhu daje mu zvjezdicu, u
   Androidovim kontaktima, pa ga i aplikacija za telefon navodi među favoritima.
+- [~] **Na vrhu kontakta:** da li si uživo provjerio da su to oni, i na koliko načina razgovarate: Erevos, razgovori s njima
+  spojeni na drugim mrežama i SMS. **Poruka** piše najsigurnijim od njih, šifrirano gdje takav postoji; **Pozovi** i
+  **Video** idu preko Erevosa kad su u njemu.
+- [+] Pod **Na drugim mrežama** svaki razgovor jednom riječju kaže kako čuva tvoje poruke: **Šifrirano**, **Nije
+  šifrovano**, ili da ih sama usluga čita.
 - [+] **Na drugim mrežama:** na kontaktu, ili na bilo kojem razgovoru dugo pritisnutom na početnoj, pod **Ista
   osoba drugdje**, **Spoji njihov razgovor** pokazuje tvoje druge razgovore, Erevosove i one na SMS, XMPP, Nostr, Matrix,
   Telegram, Signal, Session i Messenger; dodirni **To je ta osoba** na njihovom, i pojavi se pod **Na drugim
@@ -3722,7 +3727,7 @@ otvaraju i šalju kako su napisani.
 
 ### Kako me vidi onaj tko vodi server
 
-U **Podešavanja** → **Privatnost i sigurnost** → **Kako me vidi onaj tko vodi server** možeš ovom telefonu dati nekoliko riječi, npr. *Moj Pixel*, za onoga tko vodi server koji koristiš, da razlikuje tvoj telefon od ostalih. Prazno je dok ga ne upišeš; **Upiši model telefona** upisuje model, koji još možeš promijeniti. Idu samo te riječi, samo kad telefon dobije sljedeće mjesto na serveru (pozivnicom, prijavom ili otvorenim mjestom), a server od njih čuva samo slova, brojke, razmake i , . -, pored tog mjesta. Ništa ne ide samo od sebe: ni tvoje ime, ni model telefona. Svaki prostor ima svoje: drugi prostor ih nikad ne šalje sa svojim mjestima.
+U **Podešavanja** → **Privatnost i sigurnost** → **Kako me vidi onaj tko vodi server** možeš ovom telefonu dati nekoliko riječi, npr. *Moj Pixel*, za onoga tko vodi server koji koristiš, da razlikuje tvoj telefon od ostalih. Prazno je dok ga ne upišeš; **Upiši model telefona** upisuje model, koji još možeš promijeniti. Idu samo te riječi, samo kad telefon dobije sljedeće mjesto na serveru (pozivnicom, prijavom ili otvorenim mjestom), a server od njih čuva samo slova, brojke, razmake i , . -, pored tog mjesta. Ništa ne ide samo od sebe: ni tvoje ime, ni model telefona. Svaki prostor ima svoje: drugi prostor ih nikad ne šalje sa svojim mjestima. Daj svakom prostoru različite riječi: isti model u dva prostora serveru odaje da su jedan telefon.
 
 ### Snimci ekrana
 

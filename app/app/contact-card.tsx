@@ -22,7 +22,7 @@ import { birthdayComing, birthdayLabel, callsWith, fillText, historyLines, kindL
 import { fromBase64 } from '../lib/crypto';
 import { enterHiddenScreen, hiddenScreens, useOpenHiddenPlace, type OpenHiddenPlace } from '../lib/hidden-contacts';
 import { EDITION } from '../lib/edition';
-import { t } from '../lib/i18n';
+import { plural, t } from '../lib/i18n';
 import { linkedName } from '../lib/linked-name';
 import { moduleOn } from '../lib/modules';
 import { pickAvatar } from '../lib/pick-avatar';
@@ -55,7 +55,8 @@ import { callHistory, phoneReady } from '../modules/erevos-phone';
 import { smsMessages, smsReady, smsStatus, smsThreads } from '../modules/erevos-sms';
 import { radius, space, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
-import { OtherNetworksCard } from '../components/other-networks';
+import { OtherNetworksCard, type JoinedWay } from '../components/other-networks';
+import { safestFirst } from '../lib/way-guard';
 import { cardOwner, cardOwners } from '../lib/person-links';
 
 // One contact, whole: its photo and name, then every number, email and address, its birthday and
@@ -123,6 +124,8 @@ export default function ContactCardScreen() {
   const [links, setLinks] = useState<ContactLink[]>([]);
   const [note, setNote] = useState('');
   const [tone, setTone] = useState('');
+  // Its chats on other networks joined to it (#141), as the list of them below tells, for the top.
+  const [joinedWays, setJoinedWays] = useState<JoinedWay[]>([]);
   const photo = useCardPhoto(card, true);
   const ringtone = card?.phone?.ringtone ?? '';
   // The Erevos contact it last gave its name to, as its card opened.
@@ -470,6 +473,15 @@ export default function ContactCardScreen() {
   const onlyChat = !card.phone && !card.sealed;
   const person = people.find((p) => p.identity === card.erevos);
   const checked = !!person?.verified;
+  // Every way to them, for the top (the unified contact card): Erevos's chat, the chats joined to
+  // the card on other networks, and its number's SMS; Message takes the safest (lib/way-guard.ts).
+  const erevosWay = !!card.erevos && moduleOn('erevos') && !contactsOnly;
+  const ways = [
+    ...(erevosWay ? [{ key: `erevos:${card.erevos}`, network: 'erevos', guard: 'encrypted' as const, open: () => erevos() }] : []),
+    ...(hidden || contactsOnly ? [] : joinedWays.filter((way) => way.key !== `erevos:${card.erevos}`)),
+    ...(first && Platform.OS === 'android' && EDITION !== 'lite' && !joinedWays.some((way) => way.network === 'sms') ? [{ key: `sms:${first}`, network: 'sms', guard: 'none' as const, open: () => sms(first) }] : []),
+  ];
+  const message = safestFirst(ways.filter((way) => way.open))[0]?.open ?? null;
   const byHand = card.sealed ? card.sealed.erevos !== '' && card.sealed.erevos === card.erevos : links.some((l) => l.lookup === card.phone?.lookup && l.identity === card.erevos);
 
   return (
@@ -494,6 +506,22 @@ export default function ContactCardScreen() {
           <Text variant="caption" tone="muted" style={styles.center}>
             {hidden ? t('Kept only in these hidden chats, sealed.') : t('Kept only in Erevos, sealed in this space. Not in the phone\'s contacts.')}
           </Text>
+        ) : null}
+        {/* Whether it is surely them, and in how many ways you talk (the unified contact card). */}
+        {ways.length > 0 ? (
+          <Row style={styles.says}>
+            {erevosWay ? <ShieldIcon color={checked ? colors.success : colors.textFaint} size={12} /> : null}
+            <Text variant="caption" tone="muted">
+              {[erevosWay ? (checked ? t('Verified') : t('Not verified')) : '', plural(ways.length, '{n} way', '{n} ways')].filter(Boolean).join(' · ')}
+            </Text>
+          </Row>
+        ) : null}
+        {message || erevosWay || first ? (
+          <Row wrap style={styles.says}>
+            {message ? <Button title={t('Message')} compact onPress={message} /> : null}
+            {erevosWay ? <Button title={t('Call')} kind="secondary" compact onPress={() => erevos('voice')} /> : first ? <Button title={t('Call')} kind="secondary" compact onPress={() => call(first)} /> : null}
+            {erevosWay ? <Button title={t('Video')} kind="secondary" compact onPress={() => erevos('video')} /> : null}
+          </Row>
         ) : null}
         {onlyChat ? (
           <Text variant="caption" tone="muted" style={styles.center}>
@@ -527,11 +555,6 @@ export default function ContactCardScreen() {
           <Text variant="caption" tone="muted" selectable>
             {t('Erevos ID: {id}', { id: erevosIdText(card.erevos) })}
           </Text>
-          <Row wrap>
-            <Button title={t('Message')} compact onPress={() => erevos()} />
-            <Button title={t('Call')} kind="secondary" compact onPress={() => erevos('voice')} />
-            <Button title={t('Video')} kind="secondary" compact onPress={() => erevos('video')} />
-          </Row>
           <Text variant="caption" tone="muted">
             {t('End-to-end encrypted, through Erevos instead of the phone company.')}
           </Text>
@@ -572,15 +595,8 @@ export default function ContactCardScreen() {
         </Card>
       )}
 
-      {first ? (
-        <Row wrap style={styles.actions}>
-          <Button title={t('Call')} compact onPress={() => call(first)} />
-          <Button title="SMS" kind="secondary" compact onPress={() => sms(first)} />
-        </Row>
-      ) : null}
-
       {/* The same person on other networks, joined by hand only (#141); the space's own. */}
-      {!hidden && !contactsOnly && cardOwner(card) ? <OtherNetworksCard keys={cardOwners(card)} /> : null}
+      {!hidden && !contactsOnly && cardOwner(card) ? <OtherNetworksCard keys={cardOwners(card)} onWays={setJoinedWays} /> : null}
 
       {card.phones.length > 0 ? (
         <Card>
@@ -891,8 +907,9 @@ const makeStyles = (colors: Colors) =>
     center: {
       textAlign: 'center',
     },
-    actions: {
+    says: {
       justifyContent: 'center',
+      alignItems: 'center',
     },
     entry: {
       flexDirection: 'row',

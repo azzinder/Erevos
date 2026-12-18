@@ -3938,6 +3938,11 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
   **SMS** daneben, um ihr in Erevos zu schreiben}; tippe auf eine E-Mail-Adresse oder eine Adresse, um sie zu öffnen.
   **Zu Favoriten hinzufügen** oben gibt ihm einen Stern, in den Kontakten von Android, sodass auch die Telefon-App ihn
   unter den Favoriten aufführt.
+- [~] **Oben bei einem Kontakt:** ob du persönlich geprüft hast, dass sie es sind, und auf wie vielen Wegen ihr sprecht:
+  Erevos, die mit ihnen verbundenen Chats in anderen Netzen und SMS. **Nachricht** schreibt auf dem sichersten davon,
+  verschlüsselt, wo einer es ist; **Anrufen** und **Video** gehen über Erevos, wenn sie dort sind.
+- [+] Unter **In anderen Netzen** sagt jeder Chat in einem Wort, wie er deine Nachrichten schützt: **Verschlüsselt**,
+  **Nicht verschlüsselt** oder dass der Dienst selbst sie liest.
 - [+] **In anderen Netzen:** bei einem Kontakt, oder bei jedem auf der Startseite lange gedrückten Chat unter
   **Dieselbe Person woanders**, zeigt **Einen Chat von ihnen verbinden** deine anderen Chats, die von Erevos und die
   auf SMS, XMPP, Nostr, Matrix, Telegram, Signal, Session und Messenger; tippe bei ihrem auf **Das sind sie**, und er
@@ -4132,7 +4137,7 @@ für das ganze Telefon; aus, öffnen und gehen Links so, wie sie geschrieben sin
 
 ### Wie mich der Betreiber des Servers sieht
 
-Unter **Einstellungen** → **Datenschutz und Sicherheit** → **Wie mich der Betreiber des Servers sieht** kannst du diesem Telefon ein paar Worte geben, etwa *Mein Pixel*, für den, der einen Server betreibt, den du nutzt, damit er dein Telefon von den anderen unterscheidet. Es ist leer, solange du nichts eintippst; **Modell des Telefons eintragen** füllt das Modell ein, das du noch ändern kannst. Nur diese Worte gehen, nur wenn das Telefon den nächsten Platz auf einem Server bekommt (durch eine Einladung, eine Anmeldung oder einen offenen Platz), und der Server behält davon nur Buchstaben, Ziffern, Leerzeichen und , . -, neben diesem Platz. Von selbst geht nichts: weder dein Name noch das Modell des Telefons. Jeder Bereich hat seine eigenen: ein anderer Bereich schickt sie nie mit seinen Plätzen.
+Unter **Einstellungen** → **Datenschutz und Sicherheit** → **Wie mich der Betreiber des Servers sieht** kannst du diesem Telefon ein paar Worte geben, etwa *Mein Pixel*, für den, der einen Server betreibt, den du nutzt, damit er dein Telefon von den anderen unterscheidet. Es ist leer, solange du nichts eintippst; **Modell des Telefons eintragen** füllt das Modell ein, das du noch ändern kannst. Nur diese Worte gehen, nur wenn das Telefon den nächsten Platz auf einem Server bekommt (durch eine Einladung, eine Anmeldung oder einen offenen Platz), und der Server behält davon nur Buchstaben, Ziffern, Leerzeichen und , . -, neben diesem Platz. Von selbst geht nichts: weder dein Name noch das Modell des Telefons. Jeder Bereich hat seine eigenen: ein anderer Bereich schickt sie nie mit seinen Plätzen. Gib jedem Bereich andere Worte: dasselbe Modell in zwei Bereichen verrät einem Server, dass sie ein Telefon sind.
 
 ### Bildschirmfotos
 

@@ -3705,6 +3705,11 @@ Erevos: com uma senha, depois de você digitá-la.
 - **Um contato:** toque num para ver tudo dele. Toque num número para ligar{~, ou em **SMS** ao lado dele para escrever
   para ele no Erevos}; toque num e-mail ou num endereço para abri-lo. **Adicionar aos favoritos** no topo dá a ele uma
   estrela, nos contatos do Android, para que o app de telefone também o liste entre os favoritos.
+- [~] **No topo de um contato:** se você conferiu pessoalmente que são eles, e de quantas formas vocês falam: Erevos, as
+  conversas unidas a eles em outras redes e SMS. **Mensagem** escreve pela mais segura, criptografada onde houver uma;
+  **Ligar** e **Vídeo** vão pelo Erevos quando estão nele.
+- [+] Em **Em outras redes** cada conversa diz numa palavra como guarda suas mensagens: **Criptografada**, **Sem
+  criptografia**, ou que o próprio serviço as lê.
 - [+] **Em outras redes:** em um contato, ou em qualquer conversa mantida pressionada no início, em **A mesma pessoa
   em outro lugar**, **Juntar uma conversa dela** mostra suas outras conversas, as do Erevos e as de SMS, XMPP, Nostr,
   Matrix, Telegram, Signal, Session e Messenger; toque em **É essa pessoa** na dela, e ela aparece em **Em outras
@@ -3881,7 +3886,7 @@ são enviados como foram escritos.
 
 ### Como quem gerencia o servidor me vê
 
-Em **Ajustes** → **Privacidade e segurança** → **Como quem gerencia o servidor me vê** você pode dar a este celular algumas palavras, como *Meu Pixel*, para quem gerencia um servidor que você usa, para distinguir seu celular dos outros. Fica vazio se você não escrever; **Pôr o modelo do celular** preenche o modelo, que você ainda pode mudar. Só estas palavras vão, só quando o celular pega o próximo lugar num servidor (por convite, login ou lugar aberto), e o servidor guarda delas só letras, números, espaços e , . -, ao lado desse lugar. Nada vai sozinho: nem seu nome, nem o modelo do celular. Cada espaço tem as suas: outro espaço nunca as envia com os seus lugares.
+Em **Ajustes** → **Privacidade e segurança** → **Como quem gerencia o servidor me vê** você pode dar a este celular algumas palavras, como *Meu Pixel*, para quem gerencia um servidor que você usa, para distinguir seu celular dos outros. Fica vazio se você não escrever; **Pôr o modelo do celular** preenche o modelo, que você ainda pode mudar. Só estas palavras vão, só quando o celular pega o próximo lugar num servidor (por convite, login ou lugar aberto), e o servidor guarda delas só letras, números, espaços e , . -, ao lado desse lugar. Nada vai sozinho: nem seu nome, nem o modelo do celular. Cada espaço tem as suas: outro espaço nunca as envia com os seus lugares. Dê a cada espaço palavras diferentes: o mesmo modelo em dois espaços sugere a um servidor que são um só celular.
 
 ### Capturas de tela
 

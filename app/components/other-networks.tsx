@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { router, type Href } from 'expo-router';
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { View } from 'react-native';
 
 import { cardHref, erevosPeople, phoneCards, sealedCards, type Card as ContactCard } from '../lib/contact-book';
@@ -52,11 +52,15 @@ function guardOf(key: string): WayGuard | null {
   }
 }
 
+/** A chat of the person on another network, as the card's top counts and opens it. */
+export type JoinedWay = { key: string; network: string; guard: WayGuard | null; open: (() => void) | null };
+
 /**
  * `keys`: the card's names for its joins (lib/person-links.ts cardOwners), or the chat's own (chatKey); the first is the one joined to.
  * `alone`: what shows when there is nothing to join to, no other network being on; nothing without it.
+ * `onWays`: told the chats joined, each time they change, for the card's top (its count of ways, Message by the safest).
  */
-export function OtherNetworksCard({ keys, alone = null }: { keys: string[]; alone?: ReactElement | null }) {
+export function OtherNetworksCard({ keys, alone = null, onWays }: { keys: string[]; alone?: ReactElement | null; onWays?: (ways: JoinedWay[]) => void }) {
   const modules = useModules();
   const { colors } = useTheme();
   const [others, setOthers] = useState<OtherLink[] | null>(null);
@@ -119,6 +123,20 @@ export function OtherNetworksCard({ keys, alone = null }: { keys: string[]; alon
   const chats = new Map<string, PersonChat>();
   for (const chat of [...people, ...rows.map((row) => ({ key: chatKey(row), row, network: row.sms ? 'SMS' : NETWORK[row.network ?? ''] ?? '' })), ...added])
     if (chat.key && !chats.has(chat.key)) chats.set(chat.key, chat);
+  // The chats joined that are here now, for the card's top; told only when they change.
+  const joinedNow: JoinedWay[] = others
+    ? joinedTo(keys, others)
+        .filter((key) => chats.has(key))
+        .map((key) => ({ key, network: networkOf(key), guard: guardOf(key), open: () => router.push(rowHref(chats.get(key)!.row) as Href) }))
+    : [];
+  const told = joinedNow.map((way) => `${way.key}=${way.guard ?? ''}`).join(' ');
+  const tell = useRef(onWays);
+  tell.current = onWays;
+  const latest = useRef(joinedNow);
+  latest.current = joinedNow;
+  useEffect(() => {
+    if (others !== null) tell.current?.(latest.current);
+  }, [told, others === null]);
   // Only with another network on: Erevos's chats alone are one network, with nothing to join across.
   if (others === null) return null;
   if (rows.length === 0 && added.length === 0 && joinedTo(keys, others).length === 0) return alone;

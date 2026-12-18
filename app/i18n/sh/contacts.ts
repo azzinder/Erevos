@@ -311,4 +311,6 @@ export const contacts: Record<string, string> = {
   "Only you join chats here. Erevos never joins them by a name, a photo or a number that looks the same.": "Samo vi ovdje spajate razgovore. Erevos ih nikad ne spaja zbog imena, slike ili broja koji izgledaju isto.",
   "{network} sees them": "{network} ih vidi",
   "Meta's encryption": "Metina enkripcija",
+  "{n} way": "{n} način",
+  "{n} ways": "{n} način | {n} načina | {n} načina",
 };

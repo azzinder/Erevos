@@ -300,4 +300,6 @@ export const contacts: Record<string, string> = {
   "Only you join chats here. Erevos never joins them by a name, a photo or a number that looks the same.": "Μόνο εσύ ενώνεις συνομιλίες εδώ. Το Erevos δεν τις ενώνει ποτέ επειδή ένα όνομα, μια φωτογραφία ή ένας αριθμός μοιάζουν ίδια.",
   "{network} sees them": "Τα βλέπει το {network}",
   "Meta's encryption": "Κρυπτογράφηση της Meta",
+  "{n} way": "{n} τρόπος",
+  "{n} ways": "{n} τρόποι",
 };

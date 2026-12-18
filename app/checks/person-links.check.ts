@@ -114,7 +114,7 @@ test("an edition's own networks add their chats; the card and the hold menu show
   assert.deepEqual(addedPersonChats().map((c) => c.key), ['telegram:1']);
   stop();
   assert.deepEqual(addedPersonChats(), []);
-  assert.match(read('../app/contact-card.tsx'), /<OtherNetworksCard keys=\{cardOwners\(card\)\} \/>/);
+  assert.match(read('../app/contact-card.tsx'), /<OtherNetworksCard keys=\{cardOwners\(card\)\} onWays=\{setJoinedWays\} \/>/);
   const actions = read('../components/chat-actions.tsx');
   assert.match(actions, /const key = chatKey\(row\);\n\s+if \(key && onSamePerson && EDITION === 'plus' && place\.pocket === undefined && !row\.locked\)/);
   assert.match(read('../app/index.tsx'), /onSamePerson=\{\(key, name\) => router\.push\(`\/person\?key=\$\{encodeURIComponent\(key\)\}/);

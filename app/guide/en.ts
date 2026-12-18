@@ -3453,6 +3453,11 @@ password, once you type it.
 - **A contact:** tap one to see all of it. Tap a number to call it{~, or **SMS** beside it to write to it in Erevos};
   tap an email or an address to open it. **Add to favourites** at the top gives it a star, in Android's contacts,
   so the phone app lists it among the favourites too.
+- [~] **At the top of a contact:** whether you checked in person that it is them, and in how many ways you talk: Erevos, the
+  chats joined to them on other networks and SMS. **Message** writes by the safest of them, encrypted where one is;
+  **Call** and **Video** go through Erevos when they are in it.
+- [+] Under **On other networks** each chat says in one word how it keeps your messages: **Encrypted**, **Not encrypted**,
+  or that the service itself reads them.
 - [+] **On other networks:** on a contact, or on any chat held down on home under **Same person elsewhere**, **Join a
   chat of theirs** lists your other chats, Erevos's and those on SMS, XMPP, Nostr, Matrix, Telegram, Signal, Session and
   Messenger; tap **This is them** on theirs, and it shows under **On other networks**, with **Message** to write there.
@@ -3615,7 +3620,7 @@ link changes. It is on unless you turn it off, for the whole phone; off, links o
 
 ### How the server's operator sees me
 
-Under **Settings** → **Privacy and security** → **How the server's operator sees me** you may give this phone a few words, such as *My Pixel*, for whoever runs a server you use, to tell your phone from the others. It is empty unless you type it; **Put in the phone's model** fills in the model, which you can still change. Only these words go, only when the phone next takes a place on a server (by an invite, a sign-in or an open place), and the server keeps only letters, digits, spaces and , . - of them, beside that place. Nothing goes on its own: not your name, not the phone's model. Each space has its own: another space never sends them with its places.
+Under **Settings** → **Privacy and security** → **How the server's operator sees me** you may give this phone a few words, such as *My Pixel*, for whoever runs a server you use, to tell your phone from the others. It is empty unless you type it; **Put in the phone's model** fills in the model, which you can still change. Only these words go, only when the phone next takes a place on a server (by an invite, a sign-in or an open place), and the server keeps only letters, digits, spaces and , . - of them, beside that place. Nothing goes on its own: not your name, not the phone's model. Each space has its own: another space never sends them with its places. Give each space different words: the same model in two spaces hints to a server that they are one phone.
 
 ### Screenshots
 

@@ -46,3 +46,11 @@ test("each of Erevos's own ways says how it keeps their messages", () => {
   const shown = readFileSync(new URL('../components/other-networks.tsx', import.meta.url), 'utf8');
   assert.ok(shown.includes('guard: guardOf(key)') && shown.includes('wayWord(item.guard'));
 });
+
+test("a contact's card says in how many ways you talk, and Message takes the safest", () => {
+  const card = readFileSync(new URL('../app/contact-card.tsx', import.meta.url), 'utf8');
+  assert.ok(card.includes("const message = safestFirst(ways.filter((way) => way.open))[0]?.open ?? null;"));
+  assert.ok(card.includes("plural(ways.length, '{n} way', '{n} ways')"));
+  // A hidden card counts no chat of the space's other networks.
+  assert.ok(card.includes('...(hidden || contactsOnly ? [] : joinedWays.filter('));
+});

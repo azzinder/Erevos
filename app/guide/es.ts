@@ -3729,6 +3729,11 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
 - **Un contacto:** toca uno para verlo entero. Toca un número para llamarlo{~, o **SMS** a su lado para escribirle en
   Erevos}; toca un email o una dirección para abrirlo. **Añadir a favoritos** arriba le da una estrella, en los contactos
   de Android, para que la app de teléfono también lo liste entre los favoritos.
+- [~] **Arriba en un contacto:** si comprobaste en persona que son ellos, y de cuántas formas habláis: Erevos, los chats
+  unidos a ellos en otras redes y SMS. **Mensaje** escribe por la más segura, cifrada donde haya una; **Llamar** y
+  **Vídeo** van por Erevos cuando están en él.
+- [+] En **En otras redes** cada chat dice en una palabra cómo guarda tus mensajes: **Cifrado**, **Sin cifrar**, o que el
+  propio servicio los lee.
 - [+] **En otras redes:** en un contacto, o en cualquier chat mantenido pulsado en el inicio, en **La misma persona
   en otro sitio**, **Unir un chat suyo** muestra tus otros chats, los de Erevos y los de SMS, XMPP, Nostr, Matrix,
   Telegram, Signal, Session y Messenger; toca **Es esta persona** en el suyo, y aparece en **En otras redes**, con
@@ -3906,7 +3911,7 @@ enlaces se abren y se envían tal como están escritos.
 
 ### Cómo me ve quien gestiona el servidor
 
-En **Ajustes** → **Privacidad y seguridad** → **Cómo me ve quien gestiona el servidor** puedes dar a este teléfono unas palabras, como *Mi Pixel*, para quien gestiona un servidor que usas, de modo que distinga tu teléfono de los demás. Está vacío si no lo escribes; **Poner el modelo del teléfono** rellena el modelo, que aún puedes cambiar. Solo van estas palabras, solo cuando el teléfono toma su próxima plaza en un servidor (por una invitación, un inicio de sesión o una plaza abierta), y el servidor guarda de ellas solo letras, cifras, espacios y , . -, junto a esa plaza. No va nada por sí solo: ni tu nombre, ni el modelo del teléfono. Cada espacio tiene las suyas: otro espacio nunca las envía con sus plazas.
+En **Ajustes** → **Privacidad y seguridad** → **Cómo me ve quien gestiona el servidor** puedes dar a este teléfono unas palabras, como *Mi Pixel*, para quien gestiona un servidor que usas, de modo que distinga tu teléfono de los demás. Está vacío si no lo escribes; **Poner el modelo del teléfono** rellena el modelo, que aún puedes cambiar. Solo van estas palabras, solo cuando el teléfono toma su próxima plaza en un servidor (por una invitación, un inicio de sesión o una plaza abierta), y el servidor guarda de ellas solo letras, cifras, espacios y , . -, junto a esa plaza. No va nada por sí solo: ni tu nombre, ni el modelo del teléfono. Cada espacio tiene las suyas: otro espacio nunca las envía con sus plazas. Da a cada espacio palabras distintas: el mismo modelo en dos espacios le sugiere a un servidor que son un solo teléfono.
 
 ### Capturas de pantalla
 
