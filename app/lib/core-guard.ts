@@ -8,9 +8,9 @@ import type { Core } from './core';
 // caught there, and stops it with a trap (a WebAssembly RuntimeError), which leaves its memory as it
 // was mid-call. Each call is guarded: after a trap the core is set up again from the same module
 // (`__wbg_reset_state`, made by wasm-bindgen's --experimental-reset-state-function in
-// scripts/build-web-core.mjs), which loses nothing, as it keeps no state between calls, and the
-// call fails with a plain error, as a damaged packet does on Android (crates/erevos-ffi/src/android.rs
-// `guarded`). So a packet that made it panic costs that packet, not every call after it.
+// scripts/build-web-core.mjs), which loses nothing but the vaults (docs/vault.md), which
+// lib/core.ts opens anew from their keys and sealed states, and the call fails with a plain
+// error, as a damaged packet does on Android (crates/erevos-ffi/src/android.rs `guarded`). So a packet that made it panic costs that packet, not every call after it.
 
 export type WebCore = Record<string, unknown>;
 

@@ -51,6 +51,24 @@ sealed under one storage key does not open under another.
   (`lib/core-guard.ts`), every vault is gone: the app opens them again from the sealed states.
 - **Kotlin**: the Android module only passes bytes through (handles, sealed states, packets).
 
+## How the app uses it
+
+`lib/core.ts` keeps a vault open for each place whose chats are open (`openVault(tag, key, accounts)`,
+the tag `holder:space`, from `lib/e2e.ts E2E.open`), with the place's own key. A conversation the
+place's account (or its endpoint, on a linked device) starts or takes is brought into that vault
+at once, and what the app keeps of it is its sealed state. `seal`, `open`, `restored`, `hold`,
+`enablePq`, `pqOn` and `conversationPeer` take a sealed state (first byte `0xE7`) and go through
+the vault: the handle of the state last given back is kept, and one not known is loaded in the
+open vault that opens it. A state kept as bytes goes the old way, as in a build without the vault.
+`E2E.open` seals once the place's conversations kept as bytes (`sealInVault`), its contacts' and
+their endpoints'; `E2E.putIn` seals a chat moved in from another place again for this one's vault
+(`moveToVault`). Closing the space (`app/_layout.tsx closeSpace`) closes every vault. The hidden
+chats' vaults stay open while their space is, as their keys were in memory before.
+
+Conversations of linked devices' own links (`lock/devices-data.ts`) and accounts kept as bytes
+are not in the vault yet (steps 5 and 6). An older Erevos cannot read a sealed state: going back
+to one means those chats start anew.
+
 ## Steps
 
 1. The vault in the core, with its checks (this). 2. The bridge (`lib/core.ts`, Android, web).

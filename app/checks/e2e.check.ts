@@ -2829,7 +2829,8 @@ t('a packet from an old queue opens in a kept contact’s conversation, says not
         Object.entries(wasm).map(([name, call]) => [
           name,
           async (...args: never[]) => {
-            if (count && name === 'conversationOpen') opens++;
+            // Through the vault too (docs/vault.md), where the build has it.
+            if (count && (name === 'conversationOpen' || name === 'vaultConversationOpen')) opens++;
             return call(...args);
           },
         ]),

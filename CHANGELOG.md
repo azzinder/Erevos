@@ -450,10 +450,15 @@ and 0.1.15 never came out.
 - **Secret bytes zeroed after use in JavaScript**: PIN and password bytes, the keys a space's lock derives, the
   panic password's key, and the keys that open group doors and SMS invite answers are now zeroed as soon as their one
   use is over (lib/wipe.ts), instead of waiting in memory for the garbage collector.
+- **Chats kept in the vault** (docs/vault.md): each space's and hidden chats' conversations with contacts (and their
+  linked devices) are now kept in the core while the space is open, and in the app's files only sealed by it. Those
+  kept before are sealed once, the first time the space opens with this version; a chat moved into hidden chats is
+  sealed again for them; closing the space wipes what the core held. An older version of Erevos cannot read
+  conversations kept so: after this version, going back to an older one means starting those chats anew.
 - **The vault, a place in the core for a space's secret keys** (docs/vault.md): the core can now keep an account and
   its conversations while a space is open, giving the app only handles and sealed states (XChaCha20-Poly1305 under a
-  key made from the space's own), and wipe them all when the space closes. Nothing uses it yet; the next steps move
-  the chats onto it, so their ratchet keys no longer sit in the app's JavaScript memory.
+  key made from the space's own), and wipe them all when the space closes, so the chats' ratchet keys no longer sit in
+  the app's JavaScript memory.
 - **No setting lost by the one contact card**: a check keeps every word that the chat details, the contact card and
   the person screen showed before they became one card, and fails if one no longer shows on the card, its ways'
   pages or the chat settings it opens.

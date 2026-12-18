@@ -33,6 +33,7 @@ import { note } from '../lib/debug-log';
 import { currentCall } from '../lib/call';
 import { endCall, onCallChange } from '../lib/calls';
 import { forgetOffered } from '../lib/contact-code';
+import { closeVaults } from '../lib/core';
 import { armCurtain, awayClock, awayLong, CURTAIN_END, curtainBack, curtainDown, hasCurtain, liftCurtain, lowerCurtain, type CurtainBack } from '../lib/curtain';
 import { isPicking } from '../lib/picking';
 import { cryptoReady, setupCrypto } from '../lib/crypto-setup';
@@ -1562,6 +1563,8 @@ function closeSpace(): void {
   setCurrentSpace(null);
   forgetSpaceChats();
   forgetPlaceChats();
+  // What the core kept of its places' conversations (docs/vault.md) is wiped there.
+  void closeVaults();
   forgetSigns();
   forgetSpaceMover();
   forgetOffered();

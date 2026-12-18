@@ -1257,6 +1257,40 @@ function phoneOffered({ phone, phoneHeard, phoneNo, request }: Pick<Contact, 'ph
   return !!given && !request && !(phone && sameNumber(phone, given)) && !(phoneNo && sameNumber(phoneNo, given));
 }
 
+/** The name of a place's vault (lib/core.ts openVault): its holder and its space. */
+export const vaultTag = (holder: Holder, space: number): string => `${holder}:${space}`;
+
+/**
+ * A place's conversations kept as bytes, sealed in its vault (named `tag`) once (docs/vault.md), the contacts'
+ * and their endpoints' alike: the contacts as they are now, or null when nothing changed (no vault,
+ * or all sealed already).
+ */
+async function sealedInVault(tag: string, contacts: Contact[]): Promise<Contact[] | null> {
+  let changed = false;
+  const sealed = async (list: string[]) => {
+    if (!list.some((c) => !core.isSealedState(fromBase64(c)))) return list;
+    const out = await core.sealInVault(tag, list.map(fromBase64));
+    if (!out) return list;
+    const next = out.map(toBase64);
+    if (next.some((c, i) => c !== list[i])) changed = true;
+    return next;
+  };
+  const out: Contact[] = [];
+  for (const contact of contacts) {
+    const conversations = await sealed(contact.conversations);
+    const endpoints = contact.endpoints ? await Promise.all(contact.endpoints.map(async (way) => ({ ...way, conversations: await sealed(way.conversations) }))) : undefined;
+    out.push({ ...contact, conversations, ...(endpoints ? { endpoints } : {}) });
+  }
+  return changed ? out : null;
+}
+
+/** A contact's conversations, and its endpoints', sealed again for the vault named `tag` when another open one sealed them (a chat moved between places). */
+async function movedToVault(tag: string, contact: Contact): Promise<Contact> {
+  const moved = (list: string[]) => Promise.all(list.map(async (c) => toBase64(await core.moveToVault(tag, fromBase64(c)))));
+  const endpoints = contact.endpoints ? await Promise.all(contact.endpoints.map(async (way) => ({ ...way, conversations: await moved(way.conversations) }))) : undefined;
+  return { ...contact, conversations: await moved(contact.conversations), ...(endpoints ? { endpoints } : {}) };
+}
+
 export class E2E {
   /** This account's identity key. */
   readonly identity: Uint8Array;
@@ -1331,6 +1365,8 @@ export class E2E {
   // Whether contacts are asked for a bell on the relay with each text through Nostr: hidden chats,
   // which hear of what came only so while closed (lib/nostr.ts).
   private bells = false;
+  // Its vault's name (lib/core.ts openVault), when this build has the vault.
+  private vault = '';
   // The copies of each seal that wait for what it sealed for the account to go (`copiesAfter`), by
   // the seal's number, not sealed yet. Only in memory: lost, those endpoints miss them.
   private readonly heldCopies = new Map<number, Held>();
@@ -1387,6 +1423,17 @@ export class E2E {
     }
     const restore = await lastRestore();
     const account = fromBase64(data.account);
+    // The vault (docs/vault.md): the conversations of this place kept in the core, sealed in what is
+    // kept; those kept as bytes before are sealed in it once, here.
+    const tag = vaultTag(holder, space);
+    const vaulted = await core.openVault(tag, key, [account, ...(data.endpoint ? [fromBase64(data.endpoint)] : [])]).catch(() => null);
+    if (vaulted) {
+      const contacts = await sealedInVault(vaulted, data.contacts);
+      if (contacts) {
+        data = { ...data, contacts };
+        await store(data);
+      }
+    }
     const prekeys = data.prekeys ?? [];
     if (core.canRenewPrekeys() && (prekeys.length === 0 || Date.now() - prekeys[0].at >= PREKEYS_EVERY)) {
       const made = await core.newPrekeys(account);
@@ -1406,6 +1453,7 @@ export class E2E {
     const e2e = new E2E(data, account, await core.accountIdentity(account), await core.accountBundle(account), store, takesPart, keepFanout);
     if (data.endpoint) e2e.ownEndpoint = await endpointOf(fromBase64(data.endpoint)).catch(() => null);
     e2e.bells = holder !== 'space';
+    if (vaulted) e2e.vault = vaulted;
     // Only hidden chats speak as their space, never the space as one of its hidden places: what the
     // space sends never waits on whether hidden chats are open.
     if (holder !== 'space') {
@@ -1425,6 +1473,11 @@ export class E2E {
    * as startAsAccount, and moves nothing it keeps: the account and prekeys only, as they are when
    * called. Null on a linked device, which holds no account of its own to speak as.
    */
+  /** Its vault's name (lib/core.ts openVault, vaultOf), empty in a build without the vault. */
+  vaultName(): string {
+    return this.vault;
+  }
+
   voice(): Voice | null {
     if (this.data.own || this.link?.through) return null;
     // As it is at each call: nothing once this phone holds the account no more.
@@ -3222,6 +3275,8 @@ export class E2E {
    */
   putIn(contact: Contact, said = 0): Promise<void> {
     return this.run(async () => {
+      // Its conversations, sealed by the vault of the chat it came from, are sealed again for this one's.
+      if (this.vault) contact = await movedToVault(this.vault, contact);
       // Its own queue was the other chat's, and what they knew of its own queue is nothing to this one's.
       const { dv: _dv, list: _list, endpoints: _endpoints, direct: _direct, listSent: _sent, listGiven: _given, took: _took, told: _told, onNew: _onNew, qaFloor: _floor, qaBase: _base, ringTell: _ring, mine: _mine, knows: _knows, anewDue: _due, ...plain } = contact;
       // Back where it was first: they know this chat by its own identity again, and a new conversation

@@ -296,7 +296,8 @@ export const accountBundle = (account: Uint8Array) => need().accountBundle(accou
 export const accountIdentity = (account: Uint8Array) => need().accountIdentity(account);
 /** Checks the signatures of a bundle from a contact link, and returns its identity key. Throws if they do not hold. */
 export const bundleIdentity = (bundle: Uint8Array) => need().bundleIdentity(bundle);
-export const conversationPeer = (conversation: Uint8Array) => need().conversationPeer(conversation);
+export const conversationPeer = (conversation: Uint8Array): Promise<Uint8Array> =>
+  isSealedState(conversation) ? inVault(conversation, (it, handle) => it.vaultConversationPeer(handle)) : need().conversationPeer(conversation);
 export const firstMessageId = (packet: Uint8Array) => need().firstMessageId(packet);
 export const safetyNumber = (ours: Uint8Array, theirs: Uint8Array) => need().safetyNumber(ours, theirs);
 
@@ -726,7 +727,7 @@ export async function packetKind(packet: Uint8Array): Promise<Kind> {
 /** Starts a conversation with the account of a bundle: its first packet carries `plaintext`. */
 export async function startConversation(account: Uint8Array, bundle: Uint8Array, plaintext: Uint8Array): Promise<Sealed> {
   const [conversation, packet] = splitParts(await need().conversationStart(account, bundle, plaintext), 2);
-  return { conversation, packet };
+  return { conversation: await keptInVault(account, conversation), packet };
 }
 
 /**
@@ -737,7 +738,7 @@ export async function acceptConversation(account: Uint8Array, packet: Uint8Array
   const it = need();
   const opened = prekeys.length > 0 && it.conversationAcceptAny ? await it.conversationAcceptAny(account, joinParts(prekeys), packet) : await it.conversationAccept(account, packet);
   const [conversation, plaintext] = splitParts(opened, 2);
-  return { conversation, plaintext };
+  return { conversation: await keptInVault(account, conversation), plaintext };
 }
 
 /** Whether the core can make newer prekeys for an account, and accept first packets with them. */
@@ -755,7 +756,9 @@ export async function newPrekeys(account: Uint8Array): Promise<{ secret: Uint8Ar
 
 
 export async function seal(conversation: Uint8Array, plaintext: Uint8Array): Promise<Sealed> {
-  const [next, packet] = splitParts(await need().conversationSeal(conversation, plaintext), 2);
+  const [next, packet] = isSealedState(conversation)
+    ? await inVault(conversation, async (it, handle) => splitParts(await it.vaultConversationSeal(handle, plaintext), 2), (out) => out[0])
+    : splitParts(await need().conversationSeal(conversation, plaintext), 2);
   return { conversation: next, packet };
 }
 
@@ -809,6 +812,207 @@ export function vaultCore(): VaultCore | null {
   return out as VaultCore;
 }
 
+// The vaults the app has open (docs/vault.md): one for each place whose chats are open (`tag`, as
+// lib/e2e.ts E2E.open names it), opened with that place's key. A conversation kept sealed by one
+// (its first byte SEALED_STATE) goes through it: `seal`, `open`, `restored`, `hold`, `enablePq`,
+// `pqOn` and `conversationPeer` take it and give it back sealed, as they took and gave a
+// conversation's bytes before, and still do for one kept as bytes. So what the app keeps is the
+// same in kind: a conversation in, the conversation as it is now out.
+
+/** The first byte of a state the vault sealed (crates/erevos-ffi/src/vault.rs SEALED_VERSION). */
+export const SEALED_STATE = 0xe7;
+
+/** Whether `state` is one the vault sealed, not one kept as bytes (those start with 1). */
+export const isSealedState = (state: Uint8Array): boolean => state.length > 0 && state[0] === SEALED_STATE;
+
+type OpenVault = { id: Uint8Array; key: Uint8Array; accounts: Set<string> };
+const vaults = new Map<string, OpenVault>();
+// The handle of each conversation in an open vault, by its state as last sealed: the app passes
+// that state in again, and the vault already holds it. One the app passes in that is not here (an
+// older copy, or the vault opened anew) is loaded from what it says.
+const handles = new Map<string, { tag: string; handle: Uint8Array }>();
+// The most handles kept at once; past it the oldest is let go of in the vault too.
+const MOST_HANDLES = 4096;
+
+function stateKey(state: Uint8Array): string {
+  let out = '';
+  for (let i = 0; i < state.length; i += 8192) out += String.fromCharCode(...state.subarray(i, i + 8192));
+  return out;
+}
+
+const bytesKey = stateKey;
+
+const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+/**
+ * Opens the vault of a place (`tag`) with its key, once: its name, for the calls below, or null when
+ * this build has no vault (conversations then stay bytes, as before). `accounts` are the place's
+ * accounts as bytes: a conversation one of them starts or takes is kept sealed in this vault from
+ * then on. A place opened with another key (its key changed) has a vault of its own beside the
+ * other, so what still holds the other goes on; all close with the space (closeVaults).
+ */
+export async function openVault(tag: string, key: Uint8Array, accounts: Uint8Array[] = []): Promise<string | null> {
+  const it = vaultCore();
+  if (!it) return null;
+  const name = `${tag}\u0000${bytesKey(key)}`;
+  const open = vaults.get(name) ?? { id: await it.vaultOpen(key), key: key.slice(), accounts: new Set<string>() };
+  for (const account of accounts) open.accounts.add(bytesKey(account));
+  vaults.set(name, open);
+  return name;
+}
+
+/** The place (`tag`) a vault's name is of. */
+export const vaultTagOf = (name: string): string => name.split('\u0000')[0];
+
+/** Whether a vault of the place `tag` is open. */
+export const vaultOpen = (tag: string): boolean => [...vaults.keys()].some((name) => vaultTagOf(name) === tag);
+
+/** The number of the vault of this name (openVault), for the calls of the vault itself; null when it is not open. */
+export const vaultOf = (name: string): Uint8Array | null => vaults.get(name)?.id ?? null;
+
+function letGo(tag: string): void {
+  for (const [state, held] of handles) if (held.tag === tag) handles.delete(state);
+  const open = vaults.get(tag);
+  if (open) open.key.fill(0);
+  vaults.delete(tag);
+}
+
+/** Closes a vault (by its name): what it held is wiped in the core, and its handles are gone. */
+export async function closeVault(tag: string): Promise<void> {
+  const open = vaults.get(tag);
+  if (!open) return;
+  letGo(tag);
+  await vaultCore()?.vaultClose(open.id).catch(() => undefined);
+}
+
+/** Closes every vault whose name `which` takes (all of them without it), as a space closes. */
+export async function closeVaults(which: (tag: string) => boolean = () => true): Promise<void> {
+  const tags = [...vaults.keys()];
+  const chosen = tags.filter(which);
+  const ids = chosen.map((tag) => vaults.get(tag)!.id);
+  chosen.forEach(letGo);
+  const it = vaultCore();
+  if (!it) return;
+  if (chosen.length === tags.length) await it.vaultCloseAll(new Uint8Array(0)).catch(() => undefined);
+  else for (const id of ids) await it.vaultClose(id).catch(() => undefined);
+}
+
+function remember(state: Uint8Array, tag: string, handle: Uint8Array): void {
+  handles.set(stateKey(state), { tag, handle });
+  while (handles.size > MOST_HANDLES) {
+    const [oldest, held] = handles.entries().next().value as [string, { tag: string; handle: Uint8Array }];
+    handles.delete(oldest);
+    // Another state may name the same handle: only one not named any more is let go of.
+    if (![...handles.values()].some((h) => sameBytes(h.handle, held.handle))) void vaultCore()?.vaultForget(held.handle).catch(() => undefined);
+  }
+}
+
+// What the core says when it no longer has a vault or a handle the app knows of: the web's core set
+// up again after a trap (lib/core-guard.ts) starts with none.
+const GONE = /that vault is closed|that handle is gone/;
+
+/** Runs `run`; when the core lost the open vaults, opens each anew with its key and runs it once more. */
+async function revived<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    const it = vaultCore();
+    if (!it || !(error instanceof Error && GONE.test(error.message)) || vaults.size === 0) throw error;
+    handles.clear();
+    for (const open of vaults.values()) open.id = await it.vaultOpen(open.key);
+    return run();
+  }
+}
+
+/** The vault and handle a sealed conversation is in: from those known, or loaded in the open vault it opens in. */
+async function heldState(it: VaultCore, state: Uint8Array): Promise<{ tag: string; handle: Uint8Array }> {
+  const known = handles.get(stateKey(state));
+  if (known && vaults.has(known.tag)) return known;
+  for (const [tag, open] of vaults) {
+    const handle = await it.vaultConversationLoad(open.id, state).catch(() => null);
+    if (handle) {
+      remember(state, tag, handle);
+      return { tag, handle };
+    }
+  }
+  throw new Error('That conversation is kept in a place that is not open.');
+}
+
+/** Runs `call` on the handle of a sealed conversation; when it gives a new sealed state (`next`), keeps it in place of the old. */
+async function inVault<T>(state: Uint8Array, call: (it: VaultCore, handle: Uint8Array) => Promise<T>, next?: (out: T) => Uint8Array): Promise<T> {
+  const it = vaultCore();
+  if (!it) throw new NoCoreError();
+  return revived(async () => {
+    const held = await heldState(it, state);
+    const out = await call(it, held.handle);
+    if (next) {
+      handles.delete(stateKey(state));
+      remember(next(out), held.tag, held.handle);
+    }
+    return out;
+  });
+}
+
+/** A conversation an account of an open vault just started or took, as bytes: brought into that vault and kept sealed there; as it was when the account is in none. */
+async function keptInVault(account: Uint8Array, conversation: Uint8Array): Promise<Uint8Array> {
+  const it = vaultCore();
+  if (!it || isSealedState(conversation)) return conversation;
+  const key = bytesKey(account);
+  for (const [tag, open] of vaults) {
+    if (!open.accounts.has(key)) continue;
+    const [handle, sealed] = splitParts(await revived(() => it.vaultConversationImport(open.id, conversation)), 2);
+    conversation.fill(0);
+    remember(sealed, tag, handle);
+    return sealed;
+  }
+  return conversation;
+}
+
+/**
+ * A place's conversations kept as bytes, sealed in its open vault (`tag`) once: each sealed one as
+ * it is, each kept as bytes sealed, in order. Null when that vault is not open; a state that does
+ * not load (damaged) stays as it was.
+ */
+export async function sealInVault(tag: string, states: Uint8Array[]): Promise<Uint8Array[] | null> {
+  const it = vaultCore();
+  const open = vaults.get(tag);
+  if (!it || !open) return null;
+  const out: Uint8Array[] = [];
+  for (const state of states) {
+    if (isSealedState(state)) {
+      out.push(state);
+      continue;
+    }
+    const made = await revived(() => it.vaultConversationImport(open.id, state)).catch(() => null);
+    if (!made) {
+      out.push(state);
+      continue;
+    }
+    const [handle, sealed] = splitParts(made, 2);
+    remember(sealed, tag, handle);
+    out.push(sealed);
+  }
+  return out;
+}
+
+/**
+ * A conversation moved into the place of `tag` from another (a chat moved into hidden chats, or
+ * back): sealed again for that place's vault when another open vault sealed it. As it is when it
+ * is that vault's already, kept as bytes, or that vault is not open.
+ */
+export async function moveToVault(tag: string, state: Uint8Array): Promise<Uint8Array> {
+  const it = vaultCore();
+  const to = vaults.get(tag);
+  if (!it || !to || !isSealedState(state)) return state;
+  return revived(async () => {
+    const from = await heldState(it, state);
+    if (from.tag === tag) return state;
+    const sealed = await it.vaultConversationReseal(vaults.get(from.tag)!.id, state, to.id);
+    remember(sealed, tag, await it.vaultConversationLoad(to.id, sealed));
+    return sealed;
+  });
+}
+
 /** Whether this build can make a conversation put back from a backup safe to seal in again. */
 export function canRestore(): boolean {
   return typeof core?.conversationRestored === 'function';
@@ -817,6 +1021,7 @@ export function canRestore(): boolean {
 /** A conversation put back from a backup, moved past the message keys it may have used since
  *  that backup was made, so none is used twice. */
 export function restored(conversation: Uint8Array): Promise<Uint8Array> {
+  if (isSealedState(conversation)) return inVault(conversation, (it, handle) => it.vaultConversationRestored(handle), (out) => out);
   const it = need();
   if (!it.conversationRestored) throw new NoCoreError();
   return it.conversationRestored(conversation);
@@ -830,6 +1035,7 @@ export function canHold(): boolean {
 /** A conversation put back from a backup that seals nothing more in the chain put back, until the
  *  other side's next ratchet key comes: sealing in it fails with HELD meanwhile. */
 export function hold(conversation: Uint8Array): Promise<Uint8Array> {
+  if (isSealedState(conversation)) return inVault(conversation, (it, handle) => it.vaultConversationHold(handle), (out) => out);
   const it = need();
   if (!it.conversationHold) throw new NoCoreError();
   return it.conversationHold(conversation);
@@ -848,6 +1054,7 @@ export function canPq(): boolean {
 
 /** The conversation with the post-quantum ratchet on, once the other side says it reads its messages. */
 export function enablePq(conversation: Uint8Array): Promise<Uint8Array> {
+  if (isSealedState(conversation)) return inVault(conversation, (it, handle) => it.vaultConversationEnablePq(handle), (out) => out);
   const it = need();
   if (!it.conversationEnablePq) throw new NoCoreError();
   return it.conversationEnablePq(conversation);
@@ -855,6 +1062,7 @@ export function enablePq(conversation: Uint8Array): Promise<Uint8Array> {
 
 /** Whether a conversation's post-quantum ratchet is on. */
 export async function pqOn(conversation: Uint8Array): Promise<boolean> {
+  if (isSealedState(conversation)) return (await inVault(conversation, (it, handle) => it.vaultConversationPq(handle)))[0] === 1;
   const it = need();
   if (!it.conversationPq) return false;
   return (await it.conversationPq(conversation))[0] === 1;
@@ -862,7 +1070,9 @@ export async function pqOn(conversation: Uint8Array): Promise<boolean> {
 
 /** Throws when the packet is not for this conversation, or was changed. */
 export async function open(conversation: Uint8Array, packet: Uint8Array): Promise<Opened> {
-  const [next, plaintext] = splitParts(await need().conversationOpen(conversation, packet), 2);
+  const [next, plaintext] = isSealedState(conversation)
+    ? await inVault(conversation, async (it, handle) => splitParts(await it.vaultConversationOpen(handle, packet), 2), (out) => out[0])
+    : splitParts(await need().conversationOpen(conversation, packet), 2);
   return { conversation: next, plaintext };
 }
 
