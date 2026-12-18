@@ -579,3 +579,23 @@ pub fn vault_conversation_reseal(from: &[u8], sealed: &[u8], to: &[u8]) -> Resul
 pub fn vault_account_packet_key(account: &[u8], identity: &[u8]) -> Result<Vec<u8>, JsError> {
     js(crate::vault_account_packet_key(account, identity))
 }
+
+#[wasm_bindgen(js_name = vaultGroupNew)]
+pub fn vault_group_new(vault: &[u8], about: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_group_new(vault, about))
+}
+
+#[wasm_bindgen(js_name = vaultGroupImport)]
+pub fn vault_group_import(vault: &[u8], state: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_group_import(vault, state))
+}
+
+#[wasm_bindgen(js_name = vaultGroupExport)]
+pub fn vault_group_export(vault: &[u8], sealed: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_group_export(vault, sealed))
+}
+
+#[wasm_bindgen(js_name = vaultGroup)]
+pub fn vault_group(vault: &[u8], call: &[u8], sealed: &[u8], args: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_group(vault, call, sealed, args))
+}

@@ -60,6 +60,10 @@ export interface Core {
   vaultConversationPq?(conversation: Uint8Array): Promise<Uint8Array>;
   vaultConversationPeer?(conversation: Uint8Array): Promise<Uint8Array>;
   vaultConversationReseal?(from: Uint8Array, sealed: Uint8Array, to: Uint8Array): Promise<Uint8Array>;
+  vaultGroupNew?(vault: Uint8Array, about: Uint8Array): Promise<Uint8Array>;
+  vaultGroupImport?(vault: Uint8Array, state: Uint8Array): Promise<Uint8Array>;
+  vaultGroupExport?(vault: Uint8Array, sealed: Uint8Array): Promise<Uint8Array>;
+  vaultGroup?(vault: Uint8Array, call: Uint8Array, sealed: Uint8Array, args: Uint8Array): Promise<Uint8Array>;
   packetKind(packet: Uint8Array): Promise<number>;
   firstMessageId(packet: Uint8Array): Promise<Uint8Array>;
   safetyNumber(ours: Uint8Array, theirs: Uint8Array): Promise<string>;
@@ -794,6 +798,10 @@ export const VAULT_CALLS = [
   'vaultConversationPq',
   'vaultConversationPeer',
   'vaultConversationReseal',
+  'vaultGroupNew',
+  'vaultGroupImport',
+  'vaultGroupExport',
+  'vaultGroup',
 ] as const;
 
 export type VaultCore = Required<Pick<Core, (typeof VAULT_CALLS)[number]>>;
@@ -1111,6 +1119,102 @@ export function canImport(): boolean {
 /** Reads another messenger's export: the chats in it as UTF-8 JSON (lib/imports.ts reads it). */
 export const importChats = (name: Uint8Array, data: Uint8Array) => need().importChats(name, data);
 
+// A member's MLS state (the groups') kept sealed in the vault of its place (docs/vault.md): the
+// group calls below take it and give it back sealed, as they took and gave its bytes before, and
+// still do for one kept as bytes. The core opens it, makes the call and seals it again; the app
+// never holds it as bytes, but to hand the groups to another device (groupOutOfVault).
+
+/** The group calls that take the member's state first (crates/erevos-ffi/src/vault.rs group_call). */
+const GROUP_STATE_CALLS: ReadonlySet<string> = new Set([
+  'groupKeyPackage',
+  'groupSetAbout',
+  'groupCreate',
+  'groupAdd',
+  'groupRemove',
+  'groupCommitPending',
+  'groupJoin',
+  'groupSeal',
+  'groupLeave',
+  'groupForget',
+  'groupMembers',
+  'groupOpen',
+  'groupNewSigner',
+  'groupKeyPackageAs',
+  'groupCreatePublic',
+  'groupRules',
+  'groupCommit',
+  'groupRenewal',
+  'groupRenew',
+  'groupSelfUpdate',
+  'groupSelfUpdateAs',
+  'groupRejoin',
+  'groupKeyPackagePq',
+  'groupCreatePq',
+  'groupPq',
+  'groupMove',
+  'groupJoinMoved',
+  'groupJoinAs',
+  'groupRenewalPq',
+  'groupSettle',
+  'groupIn',
+]);
+
+// What the core says of a sealed state that is another vault's (or damaged).
+const NOT_THIS_VAULT = /that state is not this vault's/;
+// The vault the member's state last opened in: tried first.
+let groupVault: string | null = null;
+
+/** Runs `run` on the open vault a sealed member's state is in: the one it opened in last, then the others. */
+async function inGroupVault<T>(state: Uint8Array, run: (it: VaultCore, vault: Uint8Array) => Promise<T>): Promise<T> {
+  const it = vaultCore();
+  if (!it) throw new NoCoreError();
+  return revived(async () => {
+    const names = [...vaults.keys()].sort((a, b) => Number(b === groupVault) - Number(a === groupVault));
+    for (const name of names) {
+      try {
+        const out = await run(it, vaults.get(name)!.id);
+        groupVault = name;
+        return out;
+      } catch (error) {
+        if (error instanceof Error && NOT_THIS_VAULT.test(error.message)) continue;
+        throw error;
+      }
+    }
+    throw new Error('Those groups are kept in a place that is not open.');
+  });
+}
+
+/** The group calls of `it`, each passing a sealed member's state to the vault, one kept as bytes to the call itself. */
+function vaulted<T extends object>(it: T): T {
+  return new Proxy(it, {
+    get(target, name, receiver) {
+      const value: unknown = Reflect.get(target, name, receiver);
+      if (typeof name !== 'string' || !GROUP_STATE_CALLS.has(name) || typeof value !== 'function') return value;
+      const call = value as (...args: Uint8Array[]) => Promise<Uint8Array>;
+      return (state: Uint8Array, ...args: Uint8Array[]) =>
+        isSealedState(state) ? inGroupVault(state, (core, vault) => core.vaultGroup(vault, utf8Encode(name), state, joinParts(args))) : call.call(target, state, ...args);
+    },
+  });
+}
+
+/**
+ * The member's state kept in the vault named `vault` (openVault): sealed there when it is bytes
+ * and that vault is open, as it is otherwise (sealed already, or no vault in this build).
+ */
+export async function groupIntoVault(vault: string, state: Uint8Array): Promise<Uint8Array> {
+  const it = vaultCore();
+  const open = vaults.get(vault);
+  if (!it || !open || isSealedState(state)) return state;
+  const sealed = await revived(() => it.vaultGroupImport(vaults.get(vault)!.id, state));
+  state.fill(0);
+  return sealed;
+}
+
+/** The member's state as bytes, to hand the groups to another device of the account (lib/groups.ts moveOut): as it is when kept as bytes. */
+export async function groupOutOfVault(state: Uint8Array): Promise<Uint8Array> {
+  return isSealedState(state) ? inGroupVault(state, (it, vault) => it.vaultGroupExport(vault, state)) : state;
+}
+
 /** Whether this build's core has group chats: one built before them has not. */
 export function canGroup(): boolean {
   return typeof core?.groupOpen === 'function' && canSealOpen();
@@ -1121,7 +1225,7 @@ type GroupCalls = Required<Pick<Core, 'groupNew' | 'groupKeyPackage' | 'groupSet
 function groups(): GroupCalls {
   const it = need();
   if (!canGroup()) throw new NoCoreError();
-  return it as GroupCalls;
+  return vaulted(it) as GroupCalls;
 }
 
 /** What a group message was, once opened (lib/groups.ts). */
@@ -1140,7 +1244,13 @@ const leafBytes = (leaf: number) => {
 /** A member's MLS state: its signing key, what it says about itself, and its groups. The calls
  *  that change it give it back first. */
 export const group = {
-  create: async (about: Uint8Array) => groups().groupNew(about),
+  /** A new member's state, saying `about` of itself: sealed in the vault named `vault` (openVault) when it is open. */
+  create: async (about: Uint8Array, vault?: string | null) => {
+    const it = vaultCore();
+    const open = vault ? vaults.get(vault) : undefined;
+    if (it && open) return revived(() => it.vaultGroupNew(vaults.get(vault!)!.id, about));
+    return groups().groupNew(about);
+  },
   keyPackage: async (state: Uint8Array) => {
     const [next, keyPackage] = splitParts(await groups().groupKeyPackage(state), 2);
     return { state: next, keyPackage };
@@ -1215,7 +1325,7 @@ type RenewCalls = Required<Pick<Core, 'groupRenewal' | 'groupRenew' | 'groupSelf
 function renewCalls(): RenewCalls {
   const it = need();
   if (!canRenewGroups()) throw new NoCoreError();
-  return it as RenewCalls;
+  return vaulted(it) as RenewCalls;
 }
 
 /** New keys in groups, on the same state as `group`'s. Those that change it give it back first. */
@@ -1233,7 +1343,7 @@ export const groupKeys = {
   /** New keys for the keeper's own leaf: the commit. With `about` (canSetGroupAbout), its leaf says that of itself from then on. */
   selfUpdate: async (state: Uint8Array, id: Uint8Array, about?: Uint8Array) => {
     const calls = renewCalls();
-    const made = about && canSetGroupAbout() ? await core!.groupSelfUpdateAs!(state, id, about) : await calls.groupSelfUpdate(state, id);
+    const made = about && canSetGroupAbout() ? await vaulted(need()).groupSelfUpdateAs!(state, id, about) : await calls.groupSelfUpdate(state, id);
     const [next, commit] = splitParts(made, 2);
     return { state: next, commit };
   },
@@ -1262,7 +1372,7 @@ type PqCalls = Required<Pick<Core, 'groupKeyPackagePq' | 'groupCreatePq' | 'grou
 function pqCalls(): PqCalls {
   const it = need();
   if (!canPqGroups()) throw new NoCoreError();
-  return it as PqCalls;
+  return vaulted(it) as PqCalls;
 }
 
 /**
@@ -1315,7 +1425,7 @@ type PublicCalls = Required<Pick<Core, 'groupNewSigner' | 'groupKeyPackageAs' | 
 function publicCalls(): PublicCalls {
   const it = need();
   if (!canPublicGroup()) throw new NoCoreError();
-  return it as PublicCalls;
+  return vaulted(it) as PublicCalls;
 }
 
 /** Values joined for a call that takes several in one: each a 4-byte big-endian length and its bytes. */

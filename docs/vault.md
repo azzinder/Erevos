@@ -31,6 +31,13 @@ that only the core opens.
   and its hidden chats needs.
 - Bringing in what was kept before the vault, once: `vaultAccountImport`, `vaultConversationImport`
   (a handle, then the state sealed) and `vaultPrekeysImport`.
+- Groups: a member's MLS state (crates/erevos-group, every group it is in) is one value that each
+  group call takes and most give back changed, so it has no handle. `vaultGroup(vault, call, sealed,
+  args)` opens the sealed state in the core, makes group call `call` (its name in the app, such as
+  `groupSeal`) with `args` (the call's other values, joined as parts), and gives what the call gives
+  with the state in it sealed again. `vaultGroupNew(vault, about)` makes a new one sealed,
+  `vaultGroupImport(vault, state)` seals one kept as bytes, and `vaultGroupExport(vault, sealed)` gives
+  it as bytes, only for handing the groups to another device of the account.
 
 Every call that changes a conversation gives its new state sealed, for the app to keep in place of
 the old one, as it kept the new bytes before. A packet that does not open leaves the conversation
@@ -42,7 +49,8 @@ as it was.
 apart), a 24-byte nonce, then XChaCha20-Poly1305 of the state as `to_secret_bytes` gives it. The key
 is HMAC-SHA256 of the storage key with `Erevos vault 1 seal key`, so it is never the key the app
 seals its own files with. The associated data is `Erevos vault 1` and one byte for the kind of
-state (`a` account, `c` conversation, `p` prekeys), so one kind never loads as another. A state
+state (`a` account, `c` conversation, `p` prekeys, `g` a member's groups), so one kind never loads as
+another. A state
 sealed under one storage key does not open under another.
 
 ## Where it helps less
@@ -72,6 +80,14 @@ kept only on the web, where the core set up again after a trap has lost its vaul
 opened anew with it (any the core still holds is closed first). A place whose conversations the
 vault sealed does not open without the vault (a build without it, or the vault not opening): it
 says to update Erevos rather than open with its chats not working.
+
+The groups' MLS state goes the same way (`lib/groups.ts keepInVault`, from `lib/space-groups.ts
+openGroups`, with the vault of the chats' place): one kept as bytes is sealed once as the groups
+open; a new one is made in the vault; every group call in `lib/core.ts` passes a sealed state to
+`vaultGroup` and one kept as bytes to the call itself. Handing the groups to another device
+(`moveOut`) gives the state as bytes, as it went before, and the device that takes it (`takeIn`)
+seals it in its own vault. What else the groups keep (the secret group messages to this phone are
+sealed to, a public group door's secret) is still kept as bytes.
 
 Conversations of linked devices' own links (`lock/devices-data.ts`) and accounts kept as bytes
 are not in the vault yet (steps 5 and 6). An older Erevos cannot read a sealed state: going back

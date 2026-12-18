@@ -127,6 +127,10 @@ class ErevosCoreModule : Module() {
     AsyncFunction("vaultConversationPq") { conversation: ByteArray -> ErevosCoreNative.vaultConversationPq(conversation) }
     AsyncFunction("vaultConversationPeer") { conversation: ByteArray -> ErevosCoreNative.vaultConversationPeer(conversation) }
     AsyncFunction("vaultConversationReseal") { from: ByteArray, sealed: ByteArray, to: ByteArray -> ErevosCoreNative.vaultConversationReseal(from, sealed, to) }
+    AsyncFunction("vaultGroupNew") { vault: ByteArray, about: ByteArray -> ErevosCoreNative.vaultGroupNew(vault, about) }
+    AsyncFunction("vaultGroupImport") { vault: ByteArray, state: ByteArray -> ErevosCoreNative.vaultGroupImport(vault, state) }
+    AsyncFunction("vaultGroupExport") { vault: ByteArray, sealed: ByteArray -> ErevosCoreNative.vaultGroupExport(vault, sealed) }
+    AsyncFunction("vaultGroup") { vault: ByteArray, call: ByteArray, sealed: ByteArray, args: ByteArray -> ErevosCoreNative.vaultGroup(vault, call, sealed, args) }
     AsyncFunction("packetKind") { packet: ByteArray -> ErevosCoreNative.packetKind(packet) }
     AsyncFunction("firstMessageId") { packet: ByteArray -> ErevosCoreNative.firstMessageId(packet) }
     AsyncFunction("safetyNumber") { ours: ByteArray, theirs: ByteArray -> ErevosCoreNative.safetyNumber(ours, theirs) }
@@ -501,6 +505,10 @@ internal object ErevosCoreNative {
   @JvmStatic external fun vaultConversationPq(conversation: ByteArray): ByteArray
   @JvmStatic external fun vaultConversationPeer(conversation: ByteArray): ByteArray
   @JvmStatic external fun vaultConversationReseal(from: ByteArray, sealed: ByteArray, to: ByteArray): ByteArray
+  @JvmStatic external fun vaultGroupNew(vault: ByteArray, about: ByteArray): ByteArray
+  @JvmStatic external fun vaultGroupImport(vault: ByteArray, state: ByteArray): ByteArray
+  @JvmStatic external fun vaultGroupExport(vault: ByteArray, sealed: ByteArray): ByteArray
+  @JvmStatic external fun vaultGroup(vault: ByteArray, call: ByteArray, sealed: ByteArray, args: ByteArray): ByteArray
   @JvmStatic external fun packetKind(packet: ByteArray): Int
   @JvmStatic external fun firstMessageId(packet: ByteArray): ByteArray
   @JvmStatic external fun safetyNumber(ours: ByteArray, theirs: ByteArray): String

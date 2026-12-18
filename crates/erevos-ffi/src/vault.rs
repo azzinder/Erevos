@@ -10,8 +10,8 @@
 //! A vault is opened with a storage key (32 bytes, the space's own key, which the app already
 //! keeps its files under). Every state the vault gives back is sealed under a key made from it:
 //! [`SEALED_VERSION`], a 24-byte nonce, then XChaCha20-Poly1305 of the state with the kind of
-//! state ([`KIND_ACCOUNT`], [`KIND_CONVERSATION`], [`KIND_PREKEYS`]) in the associated data, so a
-//! sealed conversation never loads as an account or the other way round.
+//! state ([`KIND_ACCOUNT`], [`KIND_CONVERSATION`], [`KIND_PREKEYS`], [`KIND_GROUP`]) in the
+//! associated data, so a sealed conversation never loads as an account or the other way round.
 //!
 //! A call that changes a conversation (sealing or opening a message) changes it here only when it
 //! succeeds: a packet that does not open leaves the conversation as it was, as when the app passed
@@ -40,6 +40,7 @@ pub const SEALED_VERSION: u8 = 0xE7;
 pub const KIND_ACCOUNT: u8 = b'a';
 pub const KIND_CONVERSATION: u8 = b'c';
 pub const KIND_PREKEYS: u8 = b'p';
+pub const KIND_GROUP: u8 = b'g';
 
 const NONCE_LEN: usize = 24;
 const TAG_LEN: usize = 16;
@@ -467,6 +468,117 @@ pub fn vault_conversation_peer(conversation: &[u8]) -> Result<Vec<u8>> {
     Ok(state().conversation(handle_of(conversation)?)?.1.peer().to_vec())
 }
 
+// Groups (crates/erevos-group). A member's MLS state is one blob that every group call takes and
+// most give back changed, so the vault keeps no handle for it: the app keeps it sealed (kind
+// KIND_GROUP), and `vault_group` opens it here, makes the call, and seals what changed again. The
+// state as bytes is never handed to the app, but by `vault_group_export`, when the groups move to
+// another device of the same account (app/lib/groups.ts moveOut).
+
+/// How a group call gives the state back: first of its parts, alone, or not at all.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Gives {
+    First,
+    Alone,
+    Nothing,
+}
+
+/// A copy of a vault's seal key, so a group call does not hold every other vault call meanwhile.
+fn vault_copy(vault: &[u8]) -> Result<Vault> {
+    let id = handle_of(vault)?;
+    let state = state();
+    Ok(Vault { key: state.vault(id)?.key.clone() })
+}
+
+/// Makes group call `call` (its name in the app, as `groupSeal`) on `state` with `args`: what it
+/// gives, and how it gives the state back. A call that takes no state is not one of these.
+fn group_call(call: &[u8], state: &[u8], args: &[&[u8]]) -> Result<(Zeroizing<Vec<u8>>, Gives)> {
+    // The call's values, `N` of them, or an error.
+    fn values<'a, const N: usize>(args: &[&'a [u8]]) -> Result<[&'a [u8]; N]> {
+        <[&[u8]; N]>::try_from(args).map_err(|_| format!("that group call takes {N} values"))
+    }
+    use crate::group as g;
+    let (out, gives) = match call {
+        b"groupKeyPackage" => (values::<0>(args).and_then(|[]| g::group_key_package(state))?, Gives::First),
+        b"groupSetAbout" => (g::group_set_about(state, values::<1>(args)?[0])?, Gives::Alone),
+        b"groupCreate" => (values::<0>(args).and_then(|[]| g::group_create(state))?, Gives::First),
+        b"groupAdd" => values::<2>(args).and_then(|[id, package]| Ok((g::group_add(state, id, package)?, Gives::First)))?,
+        b"groupRemove" => values::<2>(args).and_then(|[id, leaf]| Ok((g::group_remove(state, id, leaf)?, Gives::First)))?,
+        b"groupCommitPending" => (g::group_commit_pending(state, values::<1>(args)?[0])?, Gives::First),
+        b"groupJoin" => (g::group_join(state, values::<1>(args)?[0])?, Gives::First),
+        b"groupSeal" => values::<2>(args).and_then(|[id, text]| Ok((g::group_seal(state, id, text)?, Gives::First)))?,
+        b"groupLeave" => (g::group_leave(state, values::<1>(args)?[0])?, Gives::First),
+        b"groupForget" => (g::group_forget(state, values::<1>(args)?[0])?, Gives::Alone),
+        b"groupMembers" => (g::group_members(state, values::<1>(args)?[0])?, Gives::Nothing),
+        b"groupOpen" => (g::group_open(state, values::<1>(args)?[0])?, Gives::First),
+        b"groupNewSigner" => (values::<0>(args).and_then(|[]| g::group_new_signer(state))?, Gives::First),
+        b"groupKeyPackageAs" => values::<2>(args).and_then(|[key, about]| Ok((g::group_key_package_as(state, key, about)?, Gives::First)))?,
+        b"groupCreatePublic" => values::<3>(args).and_then(|[key, about, rules]| Ok((g::group_create_public(state, key, about, rules)?, Gives::First)))?,
+        b"groupRules" => (g::group_rules(state, values::<1>(args)?[0])?, Gives::Nothing),
+        b"groupCommit" => values::<4>(args).and_then(|[id, packages, removes, rules]| Ok((g::group_commit(state, id, packages, removes, rules)?, Gives::First)))?,
+        b"groupRenewal" => values::<2>(args).and_then(|[id, about]| Ok((g::group_renewal(state, id, about)?, Gives::First)))?,
+        b"groupRenew" => values::<3>(args).and_then(|[id, leaf, package]| Ok((g::group_renew(state, id, leaf, package)?, Gives::First)))?,
+        b"groupSelfUpdate" => (g::group_self_update(state, values::<1>(args)?[0])?, Gives::First),
+        b"groupSelfUpdateAs" => values::<2>(args).and_then(|[id, about]| Ok((g::group_self_update_as(state, id, about)?, Gives::First)))?,
+        b"groupRejoin" => values::<2>(args).and_then(|[id, welcome]| Ok((g::group_rejoin(state, id, welcome)?, Gives::Alone)))?,
+        b"groupKeyPackagePq" => (values::<0>(args).and_then(|[]| g::group_key_package_pq(state))?, Gives::First),
+        b"groupCreatePq" => (values::<0>(args).and_then(|[]| g::group_create_pq(state))?, Gives::First),
+        b"groupPq" => (g::group_pq(state, values::<1>(args)?[0])?, Gives::Nothing),
+        b"groupMove" => values::<2>(args).and_then(|[id, packages]| Ok((g::group_move(state, id, packages)?, Gives::First)))?,
+        b"groupJoinMoved" => values::<2>(args).and_then(|[id, welcome]| Ok((g::group_join_moved(state, id, welcome)?, Gives::Alone)))?,
+        b"groupJoinAs" => values::<2>(args).and_then(|[id, welcome]| Ok((g::group_join_as(state, id, welcome)?, Gives::First)))?,
+        b"groupRenewalPq" => values::<2>(args).and_then(|[id, about]| Ok((g::group_renewal_pq(state, id, about)?, Gives::First)))?,
+        b"groupSettle" => (g::group_settle(state, values::<1>(args)?[0])?, Gives::Alone),
+        b"groupIn" => (g::group_in(state, values::<1>(args)?[0])?, Gives::Nothing),
+        _ => return Err("that is not a group call the vault makes".to_string()),
+    };
+    Ok((Zeroizing::new(out), gives))
+}
+
+/// A new member's state (`group_new`), saying `about` of itself, sealed in the vault.
+pub fn vault_group_new(vault: &[u8], about: &[u8]) -> Result<Vec<u8>> {
+    let vault = vault_copy(vault)?;
+    let member = Zeroizing::new(crate::group_new(about)?);
+    seal(&vault, KIND_GROUP, &member)
+}
+
+/// A member's state kept before the vault, sealed in it: the state sealed.
+pub fn vault_group_import(vault: &[u8], state: &[u8]) -> Result<Vec<u8>> {
+    let vault = vault_copy(vault)?;
+    erevos_group::Member::from_bytes(state).map_err(|e| e.to_string())?;
+    seal(&vault, KIND_GROUP, state)
+}
+
+/// A member's state sealed in the vault, as bytes, for the groups to move to another device of
+/// the same account (they go to it sealed for it: app/lib/devices.ts). Nothing else asks for it.
+pub fn vault_group_export(vault: &[u8], sealed: &[u8]) -> Result<Vec<u8>> {
+    let vault = vault_copy(vault)?;
+    let state = unseal(&vault, KIND_GROUP, sealed)?;
+    Ok(state.to_vec())
+}
+
+/// Group call `call` (its name in the app, as `groupSeal`) on the state `sealed` in the vault,
+/// with `args` (the call's other values, as parts): what the call gives, with the state in it
+/// sealed again. The state the call gives back is sealed anew; one that does not open leaves
+/// nothing changed, as when the app passed the state in.
+pub fn vault_group(vault: &[u8], call: &[u8], sealed: &[u8], args: &[u8]) -> Result<Vec<u8>> {
+    let vault = vault_copy(vault)?;
+    let state = unseal(&vault, KIND_GROUP, sealed)?;
+    let args = unparts(args)?;
+    let (out, gives) = group_call(call, &state, &args)?;
+    match gives {
+        Gives::Nothing => Ok(out.to_vec()),
+        Gives::Alone => seal(&vault, KIND_GROUP, &out),
+        Gives::First => {
+            let given = unparts(&out)?;
+            let (first, rest) = given.split_first().ok_or_else(|| "the group call gave nothing".to_string())?;
+            let sealed = seal(&vault, KIND_GROUP, first)?;
+            let mut all: Vec<&[u8]> = vec![&sealed];
+            all.extend(rest.iter().copied());
+            Ok(parts(&all))
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -728,5 +840,107 @@ mod tests {
         }
         vault_close(&av).unwrap();
         vault_close(&bv).unwrap();
+    }
+
+    fn group_parts(out: &[u8]) -> Vec<Vec<u8>> {
+        split(out)
+    }
+
+    fn gcall(vault: &[u8], call: &str, state: &[u8], args: &[&[u8]]) -> Vec<Vec<u8>> {
+        group_parts(&vault_group(vault, call.as_bytes(), state, &parts(args)).unwrap())
+    }
+
+    #[test]
+    fn groups_go_through_the_vault_as_they_went_as_bytes() {
+        let av = open_vault(21);
+        let bv = open_vault(22);
+        let a = vault_group_new(&av, b"alice").unwrap();
+        let b = vault_group_new(&bv, b"bob").unwrap();
+        assert_eq!(a[0], SEALED_VERSION);
+        let made = gcall(&av, "groupCreate", &a, &[]);
+        let (a, id) = (made[0].clone(), made[1].clone());
+        let packaged = gcall(&bv, "groupKeyPackage", &b, &[]);
+        let (b, package) = (packaged[0].clone(), packaged[1].clone());
+        let added = gcall(&av, "groupAdd", &a, &[&id, &package]);
+        let (a, welcome) = (added[0].clone(), added[2].clone());
+        let joined = gcall(&bv, "groupJoin", &b, &[&welcome]);
+        let mut b = joined[0].clone();
+        assert_eq!(joined[1], id);
+        let mut a = a;
+        for i in 0..4u8 {
+            let sealed = gcall(&av, "groupSeal", &a, &[&id, &[i; 5]]);
+            a = sealed[0].clone();
+            assert_eq!(a[0], SEALED_VERSION);
+            let opened = gcall(&bv, "groupOpen", &b, &[&sealed[1]]);
+            b = opened[0].clone();
+            assert_eq!(opened[1], [1u8]);
+            assert_eq!(opened[5], [i; 5]);
+        }
+        // A call that gives no state gives what it gives, as it did.
+        let members = vault_group(&bv, b"groupMembers", &b, &parts(&[&id])).unwrap();
+        assert!(String::from_utf8(members).unwrap().contains("alice"));
+        // A call that gives only the state gives it sealed.
+        let forgot = vault_group(&bv, b"groupForget", &b, &parts(&[&id])).unwrap();
+        assert_eq!(forgot[0], SEALED_VERSION);
+        // Out as bytes and in again: the same member, the group there.
+        let bytes = vault_group_export(&av, &a).unwrap();
+        assert_ne!(bytes[0], SEALED_VERSION);
+        let back = vault_group_import(&av, &bytes).unwrap();
+        assert!(vault_group(&av, b"groupMembers", &back, &parts(&[&id])).is_ok());
+        vault_close(&av).unwrap();
+        vault_close(&bv).unwrap();
+    }
+
+    #[test]
+    fn a_group_state_opens_only_in_its_vault_and_as_a_group() {
+        let av = open_vault(23);
+        let other = open_vault(24);
+        let a = vault_group_new(&av, b"alice").unwrap();
+        assert!(vault_group(&other, b"groupCreate", &a, &[]).is_err());
+        assert!(vault_group_export(&other, &a).is_err());
+        // A conversation's sealed state is not a group's.
+        let account = split(&vault_account_new(&av).unwrap());
+        assert!(vault_group(&av, b"groupCreate", &account[1], &[]).is_err());
+        // A call the vault does not make, or with the wrong number of values.
+        assert!(vault_group(&av, b"groupOf", &a, &parts(&[b"x"])).is_err());
+        assert!(vault_group(&av, b"groupSeal", &a, &parts(&[b"x"])).is_err());
+        assert!(vault_group(&av, b"groupCreate", &a, &parts(&[b"x"])).is_err());
+        // Not a member's state: not taken in.
+        assert!(vault_group_import(&av, b"not a state").is_err());
+        vault_close(&av).unwrap();
+        assert!(vault_group(&av, b"groupCreate", &a, &[]).is_err());
+        assert!(vault_group_new(&av, b"alice").is_err());
+        vault_close(&other).unwrap();
+    }
+
+    #[test]
+    fn group_garbage_answers_without_a_panic() {
+        let av = open_vault(25);
+        let a = vault_group_new(&av, b"alice").unwrap();
+        let mut seed = 0x2545_F491_4F6C_DD1Du64;
+        let mut next = move || {
+            seed ^= seed >> 12;
+            seed ^= seed << 25;
+            seed ^= seed >> 27;
+            seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) as u8
+        };
+        let calls = ["groupSeal", "groupOpen", "groupCommit", "groupRenew", "groupJoin", "groupMembers", "groupIn"];
+        for round in 0..200 {
+            let mut bytes: Vec<u8> = if round % 2 == 0 { a.clone() } else { (0..(round % 90)).map(|_| next()).collect() };
+            if !bytes.is_empty() {
+                let i = next() as usize % bytes.len();
+                bytes[i] ^= next() | 1;
+            }
+            let args: Vec<u8> = (0..(round % 40)).map(|_| next()).collect();
+            let call = calls[round % calls.len()];
+            assert!(std::panic::catch_unwind(|| {
+                let _ = vault_group(&av, call.as_bytes(), &bytes, &args);
+                let _ = vault_group(&av, call.as_bytes(), &a, &args);
+                let _ = vault_group_import(&av, &bytes);
+                let _ = vault_group_export(&av, &bytes);
+            })
+            .is_ok());
+        }
+        vault_close(&av).unwrap();
     }
 }

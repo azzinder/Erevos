@@ -1477,17 +1477,17 @@ export class E2E {
     return e2e;
   }
 
+  /** Its vault's name (lib/core.ts openVault, vaultOf), empty in a build without the vault. */
+  vaultName(): string {
+    return this.vault;
+  }
+
   /**
    * This account as a chat moved from it into its hidden chats speaks (Voice): it starts a new
    * conversation with that chat's contact, and opens one they start with it. Not in the chat's turn,
    * as startAsAccount, and moves nothing it keeps: the account and prekeys only, as they are when
    * called. Null on a linked device, which holds no account of its own to speak as.
    */
-  /** Its vault's name (lib/core.ts openVault, vaultOf), empty in a build without the vault. */
-  vaultName(): string {
-    return this.vault;
-  }
-
   voice(): Voice | null {
     if (this.data.own || this.link?.through) return null;
     // As it is at each call: nothing once this phone holds the account no more.

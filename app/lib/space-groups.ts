@@ -132,7 +132,10 @@ export function openGroups({ data, save, pub, savePub, settings, chats }: {
     const name = kind === 'groupHex' ? e2e.myName() : '';
     return { id: e2e.own()?.identity || toHex(e2e.identity), sender: place[kind], relay: place.own.url, relayKey: place.relayKey, ...(name ? { name } : {}) };
   };
-  return new PublicGroups(data, save, meAt('groupHex'), pub, savePub, relayDoors(settings), meAt('publicHex'));
+  const made = new PublicGroups(data, save, meAt('groupHex'), pub, savePub, relayDoors(settings), meAt('publicHex'));
+  // The MLS state, kept sealed in the vault of the chats' place (docs/vault.md).
+  void made.keepInVault(async () => (await chats()).e2e.vaultName()).catch(() => undefined);
+  return made;
 }
 
 /** The open space's groups, opened the first time they are asked for. */

@@ -419,6 +419,9 @@ export class Groups {
   private lastTransport: GroupTransport | null = null;
   // Let go of (close): what waits to be told is told no more.
   private closed = false;
+  // The vault the MLS state is kept sealed in (keepInVault): how to ask its name, and its name once asked.
+  private vaultAsk: (() => Promise<string>) | null = null;
+  private vaultName: string | null = null;
 
   constructor(data: GroupData, store: (data: GroupData) => Promise<void>, me: () => Promise<Me>) {
     this.data = data;
@@ -540,7 +543,8 @@ export class Groups {
       if (this.data.handed) throw new Error(t('The groups are on their way to the other device. Try again in a moment.'));
       if (this.hasPublic()) throw new Error(t('Public groups stay on the phone: leave them first to move the groups.'));
       const held: HeldGroups = {
-        state: this.data.state,
+        // As bytes: the other device keeps it in a vault of its own (takeIn).
+        state: toBase64(await core.groupOutOfVault(fromBase64(this.data.state))),
         seal: this.data.seal,
         orphans: this.data.orphans,
         given: this.data.given,
@@ -609,7 +613,8 @@ export class Groups {
       const { renewing: _renewing, ...rest } = g;
       return { ...rest, keysAt: 0, messages: kept?.messages ?? [], ...(kept?.pin ? { pin: kept.pin } : {}), ...(kept?.notify ? { notify: kept.notify } : {}), ...(kept?.look ? { look: kept.look } : {}) };
     });
-    await this.save({ ...this.data, state: held.state, seal: held.seal, orphans: held.orphans, given: held.given, groups });
+    const state = toBase64(await this.intoVault(fromBase64(held.state)));
+    await this.save({ ...this.data, state, seal: held.seal, orphans: held.orphans, given: held.given, groups });
     this.changed();
   }
 
@@ -629,6 +634,34 @@ export class Groups {
   // Whether this is a linked device (GroupLink.device): public groups are made and joined on the phone.
   protected onDevice(): boolean {
     return this.link?.device?.() === true;
+  }
+
+  /**
+   * Keeps the MLS state sealed in the vault whose name `vault` gives (lib/e2e.ts vaultName, docs/vault.md):
+   * one kept as bytes is sealed there now, once, and one made or taken in from now on is made there.
+   * Without it, or in a build without the vault, the state is kept as bytes, as before.
+   */
+  keepInVault(vault: () => Promise<string>): Promise<void> {
+    this.vaultAsk = vault;
+    this.vaultName = null;
+    return this.run(async () => {
+      const state = this.data.state;
+      if (!state || core.isSealedState(fromBase64(state))) return;
+      const sealed = await this.intoVault(fromBase64(state));
+      if (core.isSealedState(sealed)) await this.save({ ...this.data, state: toBase64(sealed) });
+    });
+  }
+
+  // The vault's name, asked once; empty with none.
+  private async vaultNow(): Promise<string> {
+    if (this.vaultName === null) this.vaultName = this.vaultAsk ? await this.vaultAsk().catch(() => '') : '';
+    return this.vaultName;
+  }
+
+  // The MLS state kept sealed in the vault when there is one, as it is otherwise.
+  private async intoVault(state: Uint8Array): Promise<Uint8Array> {
+    const vault = await this.vaultNow();
+    return vault ? core.groupIntoVault(vault, state) : state;
   }
 
   protected run<T>(call: () => Promise<T>): Promise<T> {
@@ -665,7 +698,7 @@ export class Groups {
     let seal = this.data.seal ? fromBase64(this.data.seal) : null;
     if (!seal) seal = randomBytes(32);
     const about = utf8Encode(JSON.stringify({ ...me, seal: toBase64Url(await core.sealPublic(seal)) } satisfies About));
-    const state = this.data.state ? await core.group.setAbout(fromBase64(this.data.state), about) : await core.group.create(about);
+    const state = this.data.state ? await core.group.setAbout(fromBase64(this.data.state), about) : await core.group.create(about, await this.vaultNow());
     await this.save({ ...this.data, state: toBase64(state), seal: toBase64(seal) });
     return state;
   }

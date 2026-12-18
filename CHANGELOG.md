@@ -450,6 +450,10 @@ and 0.1.15 never came out.
 - **Secret bytes zeroed after use in JavaScript**: PIN and password bytes, the keys a space's lock derives, the
   panic password's key, and the keys that open group doors and SMS invite answers are now zeroed as soon as their one
   use is over (lib/wipe.ts), instead of waiting in memory for the garbage collector.
+- **Groups kept in the vault** (docs/vault.md): the keys of every group chat (their MLS state) are now kept in the
+  core too, sealed by it in the app's files, as chats are. Those kept before are sealed once, the first time the groups
+  open with this version; groups handed to a linked device are sealed again there. An older version of Erevos cannot
+  read groups kept so.
 - **No copies of the keys beside the vault**: the app no longer keeps a space's key or its accounts' bytes to find its
   vault, only a hash of each (on the web it keeps the key, to open the vault again should the core restart). Chats
   kept in the vault that cannot open it say to update Erevos instead of opening half working.

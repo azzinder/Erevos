@@ -15,7 +15,7 @@ import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { mock, test } from 'node:test';
 
-import { accountBundle, accountIdentity, canPqGroups, group as coreGroup, newAccount, pqGroup, setCore, type Core } from '../lib/core';
+import { accountBundle, accountIdentity, canPqGroups, closeVaults, group as coreGroup, isSealedState, newAccount, openVault, pqGroup, setCore, type Core } from '../lib/core';
 import { fromBase64, fromHex, randomBytes, toBase64, toHex, utf8Encode } from '../lib/crypto';
 import { toBase64Url } from '../lib/e2e';
 import { decodeGroup, encodeGroup, type GroupSignal } from '../lib/group-signal';
@@ -76,12 +76,16 @@ async function account(): Promise<Account> {
 function network() {
   const phones = new Map<string, Phone>();
   const signals: { from: string; to: string; signal: GroupSignal }[] = [];
-  const phone = (name: string, made?: Account, { old = false, claims }: { old?: boolean; claims?: string } = {}): Phone => {
+  const phone = (name: string, made?: Account, { old = false, claims, vault = false }: { old?: boolean; claims?: string; vault?: boolean } = {}): Phone => {
     const identity = made?.identity ?? toHex(randomBytes(32));
     const sender = toHex(randomBytes(24));
     const me = async () => ({ id: claims ?? identity, sender, relay: 'wss://relay.example.org', relayKey: '', ...(it.myName ? { name: it.myName } : {}) });
     const store = async (data: GroupData) => void (it.kept = data);
+    // With `vault`, its MLS state kept sealed in a vault of its own (docs/vault.md), as a phone's is.
+    const vaultKey = randomBytes(32);
+    const inVault = (groups: Groups) => vault && void groups.keepInVault(async () => (await openVault(`groups:${name}:${identity}`, vaultKey)) ?? '');
     const groups = new Groups(EMPTY_GROUPS, store, me);
+    inVault(groups);
     const transport: GroupTransport = {
       async post(to: About, packet: Uint8Array, mark?: Mark) {
         assert.ok(isGroupPacket(packet));
@@ -96,6 +100,7 @@ function network() {
     };
     const putBack = (data: GroupData) => {
       it.groups = new Groups(data, store, me);
+      inVault(it.groups);
       it.groups.onMessage(() => it.heard++);
     };
     const it: Phone = { name, identity, says: claims ?? identity, sender, groups, queue: [], transport, bundle: made?.bundle ?? '', known: new Set(), requests: new Set(), added: [], blocked: new Set(), heard: 0, marks: [], kept: EMPTY_GROUPS, putBack };
@@ -1441,4 +1446,55 @@ test('typing goes only to the members named, quiet, and leaves no message behind
   await net.settle();
   assert.deepEqual(texts(alice, id), ['after']);
   assert.deepEqual(texts(bob, id), ['after']);
+});
+
+test('the MLS state kept in the vault: sealed there, the groups go on as they went, and move as bytes', { skip: !existsSync(built) }, async () => {
+  await closeVaults();
+  try {
+    const net = network();
+    const alice = net.phone('alice', undefined, { vault: true });
+    const bob = net.phone('bob', undefined, { vault: true });
+    // One kept as bytes before the vault: sealed once as its groups open with one.
+    const carol = net.phone('carol');
+
+    const id = await alice.groups.create('Vault', [bob.identity, carol.identity], alice.transport);
+    await net.settle();
+    await carol.groups.send(id, 'one', carol.transport);
+    await bob.groups.send(id, 'two', bob.transport);
+    await net.settle();
+    assert.deepEqual(texts(alice, id), ['one', 'two']);
+    assert.deepEqual(texts(carol, id), ['one', 'two']);
+    assert.ok(isSealedState(fromBase64(alice.kept.state)));
+    assert.ok(isSealedState(fromBase64(bob.kept.state)));
+    assert.ok(!isSealedState(fromBase64(carol.kept.state)));
+    assert.equal((await alice.groups.members(id)).length, 3);
+
+    // Carol's groups opened again with a vault: kept sealed from then on, and on they go.
+    const key = randomBytes(32);
+    carol.putBack(carol.kept);
+    await carol.groups.keepInVault(async () => (await openVault('groups:carol-again', key)) ?? '');
+    assert.ok(isSealedState(fromBase64(carol.kept.state)));
+    await alice.groups.send(id, 'three', alice.transport);
+    await net.settle();
+    assert.deepEqual(texts(carol, id), ['one', 'two', 'three']);
+
+    // Handed on to another device: as bytes, sealed again in the vault where it went.
+    await bob.groups.moveOut('dell');
+    const handed = JSON.parse(bob.kept.handed!.held) as { state: string };
+    assert.ok(!isSealedState(fromBase64(handed.state)));
+    assert.equal(bob.kept.state, '');
+    await bob.groups.takeBack();
+    assert.ok(isSealedState(fromBase64(bob.kept.state)));
+    await bob.groups.send(id, 'four', bob.transport);
+    await net.settle();
+    assert.deepEqual(texts(alice, id), ['one', 'two', 'three', 'four']);
+
+    // Its vault closed (the space closed): the state opens nowhere, and nothing is changed.
+    const before = alice.kept.state;
+    await closeVaults();
+    await assert.rejects(alice.groups.send(id, 'five', alice.transport));
+    assert.equal(alice.kept.state, before);
+  } finally {
+    await closeVaults();
+  }
 });

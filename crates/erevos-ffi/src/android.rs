@@ -107,6 +107,10 @@ bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultConversationEnabl
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultConversationPq => crate::vault_conversation_pq, conversation);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultConversationPeer => crate::vault_conversation_peer, conversation);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultConversationReseal => crate::vault_conversation_reseal, from, sealed, to);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultGroupNew => crate::vault_group_new, vault, about);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultGroupImport => crate::vault_group_import, vault, state);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultGroupExport => crate::vault_group_export, vault, sealed);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultGroup => crate::vault_group, vault, call, sealed, args);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_firstMessageId => crate::first_message_id, packet);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_importChats => crate::import_chats, name, data);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_relaySeal => crate::relay_seal, relay_key, sender_id, message);
