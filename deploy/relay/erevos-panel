@@ -17,6 +17,10 @@
 #   phones                          the names on the lines of the tokens file
 #   phone-add NAME                  a new phone's token, shown this once
 #   phone-remove NAME               take that phone's line out
+#   phones-remove NAME ...          take out the lines of all these phones
+#                                   at once (up to 500): invited, signed in
+#                                   and open places' names too; if one of
+#                                   them is not there, nothing is removed
 #   proxy                           the proxy's users, by name only
 #   proxy-add NAME                  a new proxy user: its ss:// link, and the
 #                                   link as an SVG QR code, shown this once
@@ -108,6 +112,8 @@ restart_ok() {
 }
 stamp() { date +%Y%m%d-%H%M%S; }
 name_ok() { printf '%s' "$1" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$'; }
+# A name as the relay may write it on a line: also lphl:NAME for a sign-in.
+line_name_ok() { printf '%s' "$1" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._:@-]{0,63}$'; }
 
 set -f
 # shellcheck disable=SC2086 # split into words on purpose, globbing off
@@ -239,6 +245,20 @@ phone-remove)
     chown --reference="$f" "$t"; chmod --reference="$f" "$t"; mv -f "$t" "$f"
     log "phone $1 removed by the panel"
     echo "Removed: $1 can no longer use this server."
+    ;;
+phones-remove)
+    # The names to take out, never the ones to keep: a phone that got its
+    # place after the panel showed the list is not taken out with them.
+    [ $# -ge 1 ] && [ $# -le 500 ] || refuse "phones-remove NAME ... (1 to 500 names)"
+    for n in "$@"; do line_name_ok "$n" || refuse "phones-remove: not a phone's name: $n"; done
+    f=$(tokens_file)
+    for n in "$@"; do has_phone "$f" "$n" || fail "no phone is called $n; nothing was removed"; done
+    t=$(mktemp "$f.panel.XXXXXX")
+    printf '%s\n' "$@" | awk 'NR == FNR { drop[$0] = 1; next }
+        !($1 ~ /^[0-9a-f]+$/ && length($1) == 64 && ($2 in drop))' - "$f" > "$t"
+    chown --reference="$f" "$t"; chmod --reference="$f" "$t"; mv -f "$t" "$f"
+    log "phones removed by the panel: $*"
+    echo "Removed $#: they can no longer use this server."
     ;;
 proxy | proxy-add | proxy-remove)
     [ -n "$PROXY_USER" ] && [ -x "$PROXY_USER" ] || refuse "this server has no proxy"

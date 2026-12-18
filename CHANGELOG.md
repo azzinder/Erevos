@@ -424,6 +424,9 @@ and 0.1.15 never came out.
 - **Groups survive an OpenMLS update**: OpenMLS, whose post-quantum ciphersuite is still a draft, is pinned to
   one version, and before it moves to another the tests open groups the version before saved, a classic one and a
   post-quantum one: they must read what was sent before and go on talking (`crates/erevos-group/src/kept.rs`).
+- **The LPHL Panel takes many phones off a server at once**: tick the ones to keep and the rest go in one step,
+  signed-in and open places too, which had no button before; only the names shown are taken out, never a phone
+  that got its place after the list was shown (`deploy/relay/erevos-panel`, `phones-remove`).
 - **The LPHL Panel's slower checks keep renewing**: the certificate, backup and update checks are renewed in the
   background after an answer; a caller that ends by killing all it started could take that renewal with it, so
   they stayed old for good. As root the renewal now runs as its own short systemd unit (`deploy/relay/erevos-status`).

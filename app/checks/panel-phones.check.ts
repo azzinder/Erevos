@@ -4,7 +4,8 @@
 
 // The server panel's phone-add and phone-remove compare a phone's name as text, never as a pattern:
 // with home.pc and homeXpc in the file of tokens, removing home.pc keeps homeXpc, and adding
-// home.pc again is refused only because home.pc itself is there.
+// home.pc again is refused only because home.pc itself is there. phones-remove takes out many at once,
+// signed-in and open places' names too, and nothing at all when one of them is not there.
 // Run with: npm run check
 /// <reference types="node" />
 
@@ -70,4 +71,33 @@ test('with homeXpc only, adding home.pc is not refused', () => {
   writeFileSync(tokens, `${hash('b')} homeXpc\n`);
   const out = run('phone-add', 'home.pc');
   assert.equal(out.status, 0, out.stderr);
+});
+
+test('phones-remove takes out all the names given and keeps the rest', () => {
+  const { tokens, run } = place();
+  writeFileSync(
+    tokens,
+    `${hash('a')} home.pc\n${hash('b')} homeXpc # by the panel on 2026-12-01\n` +
+      `${hash('d')} lphl:nekten # signed in with LPHL on 2026-10-21\n` +
+      `${hash('e')} open-5f3a9c01 # open place on 2026-11-26\n# a note\n`,
+  );
+  const out = run('phones-remove', 'home.pc', 'lphl:nekten', 'open-5f3a9c01');
+  assert.equal(out.status, 0, out.stderr);
+  assert.equal(readFileSync(tokens, 'utf8'), `${hash('b')} homeXpc # by the panel on 2026-12-01\n# a note\n`);
+});
+
+test('phones-remove with one name not there removes nothing', () => {
+  const { tokens, run } = place();
+  const before = readFileSync(tokens, 'utf8');
+  const out = run('phones-remove', 'home.pc', 'homeYpc');
+  assert.equal(out.status, 1);
+  assert.equal(readFileSync(tokens, 'utf8'), before);
+});
+
+test('phones-remove refuses a name that is no phone name', () => {
+  const { tokens, run } = place();
+  const before = readFileSync(tokens, 'utf8');
+  assert.equal(run('phones-remove', 'home.pc', '*').status, 2);
+  assert.equal(run('phones-remove').status, 2);
+  assert.equal(readFileSync(tokens, 'utf8'), before);
 });
