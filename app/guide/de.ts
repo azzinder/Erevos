@@ -3944,7 +3944,7 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
 - **Die Teile eines Kontakts:** neben dem Stern **✎ Bearbeiten**; unter **Wo ihr sprecht** kommen seine
   **Details** (Nummern, E-Mails, Adressen, Geburtstag, Notiz, Gruppen), **Benachrichtigungen und Aussehen** (sein
   Klingelton), **Aufbewahren und Verschieben** (sein QR-Code, eine .vcf-Datei, wo er aufbewahrt wird) und
-  **Gefährlich** (**Löschen**). **Einstellungen des Erevos-Chats**, in seinem Erevos-Teil, öffnet die eigenen Einstellungen dieses Chats: verschwindende Nachrichten, wie sie ankommen, was sie sehen, seine Sicherheitsnummer.
+  **Gefährlich** (**Löschen**). **Einstellungen des Erevos-Chats**, in seinem Erevos-Teil, öffnet die eigenen Einstellungen dieses Chats: verschwindende Nachrichten, wie sie ankommen, was sie sehen, seine Sicherheitsnummer. Sein Foto kann auch **Das Foto ihres Erevos-Chats** sein, das du diesem Chat gegeben hast.
 - [~] **Wo ihr sprecht:** bei einem Kontakt stehen sein Erevos-Chat und die SMS seiner Nummer zuerst, dann die mit ihm
   verbundenen Chats, jeder mit **Nachricht**, und jeder sagt in einem Wort, wie er deine Nachrichten schützt:
   **Verschlüsselt**, **Nicht verschlüsselt** oder dass der Dienst selbst sie liest. **Stumm** oben macht

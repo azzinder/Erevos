@@ -287,11 +287,14 @@ export default function ContactCardScreen() {
     }
   }
 
-  async function changePhoto(from: 'photos' | 'camera' | null) {
+  async function changePhoto(from: 'photos' | 'camera' | 'erevos' | null) {
     if (!card) return;
     setNote('');
     try {
-      const bytes = from ? await pickAvatar(from, card.sealed ? SEALED_SIDE : PHOTO_SIDE) : null;
+      // Its Erevos chat's picture (the unified contact card's «Which photo?»): the photo kept for that chat here.
+      const erevosAvatar = from === 'erevos' ? spaceChatsNow()?.e2e.contacts().find((c) => c.identity === card.erevos)?.avatar : null;
+      const bytes =
+        from === 'erevos' ? (erevosAvatar?.kind === 'photo' ? await loadPhoto(erevosAvatar) : null) : from ? await pickAvatar(from, card.sealed ? SEALED_SIDE : PHOTO_SIDE) : null;
       if (from && !bytes) return;
       if (card.sealed && place) {
         await setSealedPhoto(place, card.sealed.id, bytes);
@@ -511,6 +514,8 @@ export default function ContactCardScreen() {
       (error) => setNote(errorText(error)),
     );
   };
+  // Its Erevos chat's photo, offered for the card's own (not among the hidden chats).
+  const erevosPhoto = !hidden && chats?.e2e.contacts().find((c) => c.identity === card.erevos)?.avatar?.kind === 'photo';
   const message = safestFirst(ways.filter((way) => way.open))[0]?.open ?? null;
   const byHand = card.sealed ? card.sealed.erevos !== '' && card.sealed.erevos === card.erevos : links.some((l) => l.lookup === card.phone?.lookup && l.identity === card.erevos);
 
@@ -812,6 +817,7 @@ export default function ContactCardScreen() {
         <Row wrap>
           <Button title={t('Choose a photo')} compact onPress={() => void changePhoto('photos')} />
           {CAN_TAKE_PHOTOS ? <Button title={t('Take photo')} kind="secondary" compact onPress={() => void changePhoto('camera')} /> : null}
+          {erevosPhoto ? <Button title={t('The photo of their Erevos chat')} kind="secondary" compact onPress={() => void changePhoto('erevos')} /> : null}
         </Row>
         {card.phone?.photo || card.sealed?.photo ? <TextButton title={t('Remove the photo')} onPress={() => void changePhoto(null)} /> : null}
         {note ? <Text tone="muted">{note}</Text> : null}

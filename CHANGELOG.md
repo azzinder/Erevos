@@ -24,6 +24,8 @@ and 0.1.15 never came out.
   details showing; closing them goes back to the card. It shows only for a contact of your Erevos chats.
 - **Joining shows what it makes first**: **This is them** on another chat now shows the card it makes, one card
   and how many ways, and **Join into one card** joins them; **Cancel** leaves them apart.
+- **A contact's photo from its Erevos chat**: the card's **Photo** offers **The photo of their Erevos chat**, the one
+  you gave that chat. The preview of a join counts its ways as the card's top does.
 - **How the server's operator sees you, only if you say**: under Settings → Privacy and security, a few words of
   your own (or the phone's model, with one tap) go with this space when it next takes a place on a server, so
   whoever runs it can tell your phone from the others in the Panel. Empty unless you type it: nothing goes on its own.

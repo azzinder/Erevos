@@ -3744,7 +3744,7 @@ blocco di Erevos: con una password, appena l’hai inserita.
   **Video** passano da Erevos quando ci sono.
 - **Le parti di un contatto:** accanto alla stella, **✎ Modifica**; sotto **Dove parlate** vengono i suoi
   **Dettagli** (numeri, email, indirizzi, compleanno, nota, gruppi), **Notifiche e aspetto** (la sua suoneria),
-  **Conservare e spostare** (il suo codice QR, un file .vcf, dove è tenuto) e **Pericoloso** (**Elimina**). **Impostazioni della chat Erevos**, nella sua parte Erevos, apre le impostazioni di quella chat: messaggi che scompaiono, come arrivano, cosa vedono, il suo numero di sicurezza.
+  **Conservare e spostare** (il suo codice QR, un file .vcf, dove è tenuto) e **Pericoloso** (**Elimina**). **Impostazioni della chat Erevos**, nella sua parte Erevos, apre le impostazioni di quella chat: messaggi che scompaiono, come arrivano, cosa vedono, il suo numero di sicurezza. La sua foto può anche essere **La foto della sua chat Erevos**, quella che hai dato a quella chat.
 - [~] **Dove parlate:** su un contatto, prima la sua chat Erevos e gli SMS del suo numero, poi le chat unite a lui,
   ognuna con **Messaggio**, e ognuna dice in una parola come protegge i tuoi messaggi: **Crittografato**, **Non
   cifrato**, o che il servizio stesso li legge. **Silenzia** in alto fa tacere la sua chat Erevos.

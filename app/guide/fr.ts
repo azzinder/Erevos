@@ -3912,7 +3912,7 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   où il y en a une ; **Appeler** et **Vidéo** passent par Erevos quand ils y sont.
 - **Les parties d’un contact :** à côté de l’étoile, **✎ Modifier** ; sous **Où vous parlez** viennent ses
   **Détails** (numéros, e-mails, adresses, anniversaire, note, groupes), **Notifications et apparence** (sa sonnerie),
-  **Conserver et déplacer** (son code QR, un fichier .vcf, où il est gardé) et **Dangereux** (**Supprimer**). **Réglages de la discussion Erevos**, dans sa partie Erevos, ouvre les réglages propres de cette discussion : messages éphémères, comment ils arrivent, ce qu’ils voient, son numéro de sécurité.
+  **Conserver et déplacer** (son code QR, un fichier .vcf, où il est gardé) et **Dangereux** (**Supprimer**). **Réglages de la discussion Erevos**, dans sa partie Erevos, ouvre les réglages propres de cette discussion : messages éphémères, comment ils arrivent, ce qu’ils voient, son numéro de sécurité. Sa photo peut aussi être **La photo de sa discussion Erevos**, celle que tu as donnée à cette discussion.
 - [~] **Où vous parlez :** sur un contact, sa discussion Erevos et les SMS de son numéro d’abord, puis les discussions
   qui lui sont jointes, chacune avec **Message**, et chacune dit en un mot comment elle protège tes messages :
   **Chiffré**, **Non chiffré**, ou que le service lui-même les lit. **Sourdine** en haut fait taire sa discussion

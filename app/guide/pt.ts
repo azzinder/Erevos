@@ -3710,7 +3710,7 @@ Erevos: com uma senha, depois de você digitá-la.
   **Ligar** e **Vídeo** vão pelo Erevos quando estão nele.
 - **As partes de um contato:** ao lado da estrela, **✎ Editar**; abaixo de **Onde vocês falam** vêm os seus
   **Detalhes** (números, e-mails, endereços, aniversário, nota, grupos), **Notificações e aparência** (o toque dele),
-  **Guardar e mover** (o código QR, um arquivo .vcf, onde ele fica) e **Perigoso** (**Apagar**). **Ajustes da conversa no Erevos**, na parte do Erevos, abre os ajustes daquela conversa: mensagens que somem, como chegam, o que veem, o número de segurança.
+  **Guardar e mover** (o código QR, um arquivo .vcf, onde ele fica) e **Perigoso** (**Apagar**). **Ajustes da conversa no Erevos**, na parte do Erevos, abre os ajustes daquela conversa: mensagens que somem, como chegam, o que veem, o número de segurança. A foto também pode ser **A foto da conversa no Erevos**, a que você deu àquela conversa.
 - [~] **Onde vocês falam:** num contato, primeiro a conversa no Erevos e os SMS do número dele, depois as conversas
   unidas a ele, cada uma com **Mensagem**, e cada uma diz numa palavra como guarda suas mensagens: **Criptografada**,
   **Sem criptografia**, ou que o próprio serviço as lê. **Silenciar** no topo silencia a conversa no Erevos.

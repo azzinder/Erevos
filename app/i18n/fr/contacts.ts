@@ -312,4 +312,5 @@ export const contacts: Record<string, string> = {
   "1 card · {n} ways": "1 fiche · {n} moyens",
   "Each way keeps its own encryption, and they come apart again with Not them whenever you like.": "Chaque moyen garde son propre chiffrement, et ils se séparent de nouveau avec « Pas elle » quand tu veux.",
   "Join into one card": "Joindre en une fiche",
+  "The photo of their Erevos chat": "La photo de sa discussion Erevos",
 };

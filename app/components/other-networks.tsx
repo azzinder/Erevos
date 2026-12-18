@@ -174,7 +174,12 @@ export function OtherNetworksCard({ keys, alone = null, onWays, own }: { keys: s
   const free = [...chats.values()].filter((chat) => !person.has(chat.key) && !chat.row.invited);
 
   // How many ways the card has once `key` is joined: its own, those joined now, and `key` with what comes along.
-  const waysAfter = (key: string) => (own?.length ?? 0) + mine.length + 1 + [...personOf([key], others)].filter((other) => other !== key && chats.has(other)).length;
+  // Counted as the card's top counts them (FABLE n1): only chats that are here, and the card's own SMS not again once an SMS chat is joined.
+  const waysAfter = (key: string) => {
+    const joinedThen = new Set([...joinedNow.map((way) => way.key), ...[key, ...personOf([key], others)].filter((other) => chats.has(other))]);
+    const smsJoined = [...joinedThen].some((other) => networkOf(other) === 'sms');
+    return joinedThen.size + (own ?? []).filter((way) => !(smsJoined && way.key.startsWith('sms:'))).length;
+  };
   const join = async (key: string) => {
     await joinPerson(spacePlace(), keys, key).catch(() => undefined);
     setPicked(null);
@@ -242,7 +247,7 @@ export function OtherNetworksCard({ keys, alone = null, onWays, own }: { keys: s
       {picked && shown(picked) ? (
         <>
           {line({ ...shown(picked)!, comes: along(picked) }, null)}
-          <Text variant="label">{plural(waysAfter(picked), '1 card · {n} way', '1 card · {n} ways')}</Text>
+          <Text variant="label">{own ? plural(waysAfter(picked), '1 card · {n} way', '1 card · {n} ways') : plural(waysAfter(picked), '{n} way', '{n} ways')}</Text>
           <Text variant="caption" tone="muted">
             {t('Each way keeps its own encryption, and they come apart again with Not them whenever you like.')}
           </Text>

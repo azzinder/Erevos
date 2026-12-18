@@ -311,4 +311,5 @@ export const contacts: Record<string, string> = {
   "1 card · {n} ways": "1 Karte · {n} Wege",
   "Each way keeps its own encryption, and they come apart again with Not them whenever you like.": "Jeder Weg behält seine eigene Verschlüsselung, und mit «Nicht sie» trennen sie sich wieder, wann du willst.",
   "Join into one card": "Zu einer Karte verbinden",
+  "The photo of their Erevos chat": "Das Foto ihres Erevos-Chats",
 };

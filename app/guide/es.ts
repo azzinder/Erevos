@@ -3734,7 +3734,7 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
   **Vídeo** van por Erevos cuando están en él.
 - **Las partes de un contacto:** junto a la estrella, **✎ Editar**; bajo **Dónde habláis** vienen sus **Detalles**
   (números, correos, direcciones, cumpleaños, nota, grupos), **Notificaciones y aspecto** (su tono), **Guardar y
-  mover** (su código QR, un archivo .vcf, dónde se guarda) y **Peligroso** (**Eliminar**). **Ajustes del chat de Erevos**, en su parte de Erevos, abre los ajustes propios de ese chat: mensajes que desaparecen, cómo llegan, qué ven, su número de seguridad.
+  mover** (su código QR, un archivo .vcf, dónde se guarda) y **Peligroso** (**Eliminar**). **Ajustes del chat de Erevos**, en su parte de Erevos, abre los ajustes propios de ese chat: mensajes que desaparecen, cómo llegan, qué ven, su número de seguridad. Su foto también puede ser **La foto de su chat de Erevos**, la que diste a ese chat.
 - [~] **Dónde habláis:** en un contacto, primero su chat de Erevos y los SMS de su número, luego los chats unidos a él,
   cada uno con **Mensaje**, y cada uno dice en una palabra cómo guarda tus mensajes: **Cifrado**, **Sin cifrar**, o que
   el propio servicio los lee. **Silenciar** arriba silencia su chat de Erevos.

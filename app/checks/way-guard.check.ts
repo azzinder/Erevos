@@ -78,4 +78,7 @@ test("a contact's card says in how many ways you talk, and Message takes the saf
   // Joining shows what it makes first: one card and how many ways, then Join into one card.
   assert.ok(shown.includes("<Button title={t('This is them')} compact onPress={() => setPicked(chat.key)} />"));
   assert.ok(shown.includes("<Button title={t('Join into one card')} compact onPress={() => void join(picked)} />"));
+  // Its photo may be its Erevos chat's, not among the hidden chats; the preview counts as the top does.
+  assert.ok(card.includes("const erevosPhoto = !hidden && chats?.e2e.contacts().find((c) => c.identity === card.erevos)?.avatar?.kind === 'photo';"));
+  assert.ok(shown.includes("const smsJoined = [...joinedThen].some((other) => networkOf(other) === 'sms');"));
 });
