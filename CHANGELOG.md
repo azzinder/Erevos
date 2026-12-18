@@ -435,6 +435,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **No setting lost by the one contact card**: a check keeps every word that the chat details, the contact card and
+  the person screen showed before they became one card, and fails if one no longer shows on the card, its ways'
+  pages or the chat settings it opens.
 - **Server: a phone's own words beside its place**: an invite taken, a sign-in claimed or an open place may end with
   how the phone's owner asked to be seen; the server keeps its letters, digits, spaces and `,.-` only, at most 40 (and
   120 bytes), after the note of the line it adds (`# open place on 2026-12-18, Pixel 9 Pro`). Servers from before take the
