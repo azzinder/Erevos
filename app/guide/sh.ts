@@ -3548,8 +3548,9 @@ upišete.
 - [~] **Na vrhu kontakta:** da li si uživo provjerio da su to oni, i na koliko načina razgovarate: Erevos, razgovori s njima
   spojeni na drugim mrežama i SMS. **Poruka** piše najsigurnijim od njih, šifrirano gdje takav postoji; **Pozovi** i
   **Video** idu preko Erevosa kad su u njemu.
-- [+] Pod **Na drugim mrežama** svaki razgovor jednom riječju kaže kako čuva tvoje poruke: **Šifrirano**, **Nije
-  šifrovano**, ili da ih sama usluga čita.
+- [~] **Gdje razgovarate:** na kontaktu prvo dolazi njegov razgovor u Erevosu i SMS njegovog broja, zatim razgovori
+  spojeni s njim, svaki s **Poruka**, i svaki jednom riječju kaže kako čuva tvoje poruke: **Šifrirano**, **Nije
+  šifrovano**, ili da ih sama usluga čita. **Utišaj** na vrhu utišava njegov razgovor u Erevosu.
 - [+] **Na drugim mrežama:** na kontaktu, ili na bilo kojem razgovoru dugo pritisnutom na početnoj, pod **Ista
   osoba drugdje**, **Spoji njihov razgovor** pokazuje tvoje druge razgovore, Erevosove i one na SMS, XMPP, Nostr, Matrix,
   Telegram, Signal, Session i Messenger; dodirni **To je ta osoba** na njihovom, i pojavi se pod **Na drugim

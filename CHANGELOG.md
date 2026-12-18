@@ -15,6 +15,9 @@ and 0.1.15 never came out.
 - **A contact's card says how you talk**: at its top, whether you checked in person that it is them and in how
   many ways you talk (Erevos, chats joined to them on other networks, SMS). **Message** writes by the safest way,
   **Call** and **Video** go through Erevos; each joined chat says in one word how it keeps your messages.
+- **Where you talk, on a contact**: its Erevos chat and its number's SMS first, then the chats joined to it, each
+  with its word and **Message**; **Mute chat** at the top. Message no longer picks SMS over a chat whose network is
+  not read yet.
 - **How the server's operator sees you, only if you say**: under Settings → Privacy and security, a few words of
   your own (or the phone's model, with one tap) go with this space when it next takes a place on a server, so
   whoever runs it can tell your phone from the others in the Panel. Empty unless you type it: nothing goes on its own.

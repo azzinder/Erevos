@@ -28,7 +28,9 @@ import { moduleOn } from '../lib/modules';
 import { pickAvatar } from '../lib/pick-avatar';
 import { CAN_TAKE_PHOTOS } from '../lib/pick-photo';
 import { linkCard, linkPhoneContact, linkSealed, loadPlace, onSealedChange, placeOf, removeSealed, saveSealed, setSealedPhoto, spacePlace, starSealed, type Place } from '../lib/sealed-contacts';
-import { spaceChats } from '../lib/space-chats';
+import { spaceChats, spaceChatsNow } from '../lib/space-chats';
+import { mutedNotify } from '../lib/chat-list';
+import { mutedNow } from '../lock/chat-notify';
 import { smsAddress, smsNumbers } from '../lib/sms-group';
 import { sameNumber } from '../lib/sms-invite';
 import { makeTextInvite } from '../lib/sms-relay';
@@ -126,6 +128,8 @@ export default function ContactCardScreen() {
   const [tone, setTone] = useState('');
   // Its chats on other networks joined to it (#141), as the list of them below tells, for the top.
   const [joinedWays, setJoinedWays] = useState<JoinedWay[]>([]);
+  // Read again after its Erevos chat is muted or no longer, from the top.
+  const [, setMuteTick] = useState(0);
   const photo = useCardPhoto(card, true);
   const ringtone = card?.phone?.ringtone ?? '';
   // The Erevos contact it last gave its name to, as its card opened.
@@ -481,6 +485,20 @@ export default function ContactCardScreen() {
     ...(hidden || contactsOnly ? [] : joinedWays.filter((way) => way.key !== `erevos:${card.erevos}`)),
     ...(first && Platform.OS === 'android' && EDITION !== 'lite' && !joinedWays.some((way) => way.network === 'sms') ? [{ key: `sms:${first}`, network: 'sms', guard: 'none' as const, open: () => sms(first) }] : []),
   ];
+  // The card's own ways, first in «Where you talk», each with its word (lib/way-guard.ts).
+  const ownWays = ways
+    .filter((way) => way.network === 'erevos' || way.key === `sms:${first}`)
+    .map((way) => ({ key: way.key, name: way.network === 'erevos' ? 'Erevos' : 'SMS', note: way.network === 'erevos' ? erevosIdText(card.erevos) : (first ?? ''), row: null, open: way.open, guard: way.guard }));
+  // Its Erevos chat muted, as muting it from the list or its details does: the space's only, never the hidden chats'.
+  const chats = erevosWay && !hidden ? spaceChatsNow() : null;
+  const muted = !!chats && mutedNow(chats.e2e.notifyOf(card.erevos), Date.now());
+  const mute = () => {
+    if (!chats) return;
+    void chats.e2e.setNotify(card.erevos, mutedNotify(chats.e2e.notifyOf(card.erevos), !muted)).then(
+      () => setMuteTick((n) => n + 1),
+      (error) => setNote(errorText(error)),
+    );
+  };
   const message = safestFirst(ways.filter((way) => way.open))[0]?.open ?? null;
   const byHand = card.sealed ? card.sealed.erevos !== '' && card.sealed.erevos === card.erevos : links.some((l) => l.lookup === card.phone?.lookup && l.identity === card.erevos);
 
@@ -521,6 +539,7 @@ export default function ContactCardScreen() {
             {message ? <Button title={t('Message')} compact onPress={message} /> : null}
             {erevosWay ? <Button title={t('Call')} kind="secondary" compact onPress={() => erevos('voice')} /> : first ? <Button title={t('Call')} kind="secondary" compact onPress={() => call(first)} /> : null}
             {erevosWay ? <Button title={t('Video')} kind="secondary" compact onPress={() => erevos('video')} /> : null}
+            {chats ? <Button title={muted ? t('Unmute chat') : t('Mute chat')} kind="secondary" compact onPress={mute} /> : null}
           </Row>
         ) : null}
         {onlyChat ? (
@@ -596,7 +615,7 @@ export default function ContactCardScreen() {
       )}
 
       {/* The same person on other networks, joined by hand only (#141); the space's own. */}
-      {!hidden && !contactsOnly && cardOwner(card) ? <OtherNetworksCard keys={cardOwners(card)} onWays={setJoinedWays} /> : null}
+      {!hidden && !contactsOnly && cardOwner(card) ? <OtherNetworksCard keys={cardOwners(card)} onWays={setJoinedWays} own={ownWays} /> : null}
 
       {card.phones.length > 0 ? (
         <Card>

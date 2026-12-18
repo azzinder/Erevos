@@ -35,10 +35,11 @@ const RANK: Record<WayGuard, number> = { encrypted: 0, meta: 1, service: 2, none
 
 /**
  * The ways in the order Message and Call take them: the safest first and, as safe, Erevos's own
- * before any other network's, then as given. One whose guard is not known goes last.
+ * before any other network's, then as given. One whose guard is not known yet (its network not
+ * read yet) goes before one not encrypted at all: it may well be, and SMS surely is not.
  */
 export function safestFirst<W extends { network: string; guard: WayGuard | null }>(ways: readonly W[]): W[] {
-  const rank = (way: W) => (way.guard ? RANK[way.guard] : 4) * 2 + (way.network === 'erevos' ? 0 : 1);
+  const rank = (way: W) => (way.guard ? RANK[way.guard] : 2.5) * 2 + (way.network === 'erevos' ? 0 : 1);
   return ways
     .map((way, at) => ({ way, at }))
     .sort((a, b) => rank(a.way) - rank(b.way) || a.at - b.at)

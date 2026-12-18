@@ -114,13 +114,13 @@ test("an edition's own networks add their chats; the card and the hold menu show
   assert.deepEqual(addedPersonChats().map((c) => c.key), ['telegram:1']);
   stop();
   assert.deepEqual(addedPersonChats(), []);
-  assert.match(read('../app/contact-card.tsx'), /<OtherNetworksCard keys=\{cardOwners\(card\)\} onWays=\{setJoinedWays\} \/>/);
+  assert.match(read('../app/contact-card.tsx'), /<OtherNetworksCard keys=\{cardOwners\(card\)\} onWays=\{setJoinedWays\} own=\{ownWays\} \/>/);
   const actions = read('../components/chat-actions.tsx');
   assert.match(actions, /const key = chatKey\(row\);\n\s+if \(key && onSamePerson && EDITION === 'plus' && place\.pocket === undefined && !row\.locked\)/);
   assert.match(read('../app/index.tsx'), /onSamePerson=\{\(key, name\) => router\.push\(`\/person\?key=\$\{encodeURIComponent\(key\)\}/);
   const view = read('../components/other-networks.tsx');
   assert.match(view, /const added = addedPersonChats\(\);/);
-  assert.match(view, /rows\.length === 0 && added\.length === 0 && joinedTo\(keys, others\)\.length === 0\) return alone;/);
+  assert.match(view, /const nothing = rows\.length === 0 && added\.length === 0 && joinedTo\(keys, others\)\.length === 0;\n\s+if \(nothing && !own\?\.length\) return alone;/);
   assert.match(view, /joinPerson\(spacePlace\(\), keys, key\)/);
   assert.match(read('../lib/sealed-contacts.ts'), /others: joined\(data\.others, keys, other\)\.slice\(-MAX_LINKS\)/);
 });

@@ -52,6 +52,9 @@ function guardOf(key: string): WayGuard | null {
   }
 }
 
+/** A way that is the card's own (its Erevos chat, its number's SMS), shown first, as the joined ones are. */
+export type OwnWay = Shown;
+
 /** A chat of the person on another network, as the card's top counts and opens it. */
 export type JoinedWay = { key: string; network: string; guard: WayGuard | null; open: (() => void) | null };
 
@@ -59,8 +62,9 @@ export type JoinedWay = { key: string; network: string; guard: WayGuard | null; 
  * `keys`: the card's names for its joins (lib/person-links.ts cardOwners), or the chat's own (chatKey); the first is the one joined to.
  * `alone`: what shows when there is nothing to join to, no other network being on; nothing without it.
  * `onWays`: told the chats joined, each time they change, for the card's top (its count of ways, Message by the safest).
+ * `own`: the card's own ways, shown first in the one list «Where you talk».
  */
-export function OtherNetworksCard({ keys, alone = null, onWays }: { keys: string[]; alone?: ReactElement | null; onWays?: (ways: JoinedWay[]) => void }) {
+export function OtherNetworksCard({ keys, alone = null, onWays, own }: { keys: string[]; alone?: ReactElement | null; onWays?: (ways: JoinedWay[]) => void; own?: OwnWay[] }) {
   const modules = useModules();
   const { colors } = useTheme();
   const [others, setOthers] = useState<OtherLink[] | null>(null);
@@ -139,7 +143,8 @@ export function OtherNetworksCard({ keys, alone = null, onWays }: { keys: string
   }, [told, others === null]);
   // Only with another network on: Erevos's chats alone are one network, with nothing to join across.
   if (others === null) return null;
-  if (rows.length === 0 && added.length === 0 && joinedTo(keys, others).length === 0) return alone;
+  const nothing = rows.length === 0 && added.length === 0 && joinedTo(keys, others).length === 0;
+  if (nothing && !own?.length) return alone;
 
   const cardOf = (key: string): ContactCard | undefined =>
     key.startsWith('sealed:') ? cards.find((c) => c.sealed?.id === key.slice(7)) : key.startsWith('phone:') ? cards.find((c) => c.phone?.lookup === key.slice(6)) : undefined;
@@ -201,11 +206,25 @@ export function OtherNetworksCard({ keys, alone = null, onWays }: { keys: string
     </Row>
   );
 
+  // The card's own ways first, Erevos's chat and its number's SMS, as one list with the joined ones (the unified contact card).
+  const ownLines = (own ?? []).map((item) => line(item, item.open ? <Button title={t('Message')} kind="secondary" compact onPress={item.open} /> : null));
+  const heading = (
+    <Text variant="label" tone="muted">
+      {own ? t('Where you talk') : t('On other networks')}
+    </Text>
+  );
+  if (nothing)
+    return (
+      <Card>
+        {heading}
+        {ownLines}
+      </Card>
+    );
+
   return (
     <Card>
-      <Text variant="label" tone="muted">
-        {t('On other networks')}
-      </Text>
+      {heading}
+      {ownLines}
       {mine.map((item) => line(item, item.open ? <Button title={t('Message')} kind="secondary" compact onPress={item.open} /> : null))}
       {mine.length > 0 ? (
         <Text variant="caption" tone="muted">

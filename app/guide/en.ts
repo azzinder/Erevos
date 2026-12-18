@@ -3456,8 +3456,9 @@ password, once you type it.
 - [~] **At the top of a contact:** whether you checked in person that it is them, and in how many ways you talk: Erevos, the
   chats joined to them on other networks and SMS. **Message** writes by the safest of them, encrypted where one is;
   **Call** and **Video** go through Erevos when they are in it.
-- [+] Under **On other networks** each chat says in one word how it keeps your messages: **Encrypted**, **Not encrypted**,
-  or that the service itself reads them.
+- [~] **Where you talk:** on a contact, its Erevos chat and its number's SMS come first, then the chats joined to it, each
+  with **Message**, and each says in one word how it keeps your messages: **Encrypted**, **Not encrypted**, or that the
+  service itself reads them. **Mute chat** at the top silences its Erevos chat.
 - [+] **On other networks:** on a contact, or on any chat held down on home under **Same person elsewhere**, **Join a
   chat of theirs** lists your other chats, Erevos's and those on SMS, XMPP, Nostr, Matrix, Telegram, Signal, Session and
   Messenger; tap **This is them** on theirs, and it shows under **On other networks**, with **Message** to write there.

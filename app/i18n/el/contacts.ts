@@ -302,4 +302,5 @@ export const contacts: Record<string, string> = {
   "Meta's encryption": "Κρυπτογράφηση της Meta",
   "{n} way": "{n} τρόπος",
   "{n} ways": "{n} τρόποι",
+  "Where you talk": "Πού μιλάτε",
 };

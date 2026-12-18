@@ -20,7 +20,7 @@ test('a word for each, naming the service that reads them', () => {
   assert.equal(WAY_TONE.none, 'danger');
 });
 
-test('the safest first, Erevos before another as safe, and one not known last', () => {
+test('the safest first, Erevos before another as safe, and one not known yet before one not encrypted', () => {
   const ways: { network: string; guard: WayGuard | null }[] = [
     { network: 'sms', guard: 'none' },
     { network: 'telegram', guard: 'service' },
@@ -29,7 +29,7 @@ test('the safest first, Erevos before another as safe, and one not known last', 
     { network: 'erevos', guard: 'encrypted' },
     { network: 'messenger', guard: 'meta' },
   ];
-  assert.deepEqual(safestFirst(ways).map((w) => w.network), ['erevos', 'matrix', 'messenger', 'telegram', 'sms', 'xmpp']);
+  assert.deepEqual(safestFirst(ways).map((w) => w.network), ['erevos', 'matrix', 'messenger', 'telegram', 'xmpp', 'sms']);
   // As safe and neither Erevos: as given.
   assert.deepEqual(safestFirst([{ network: 'nostr', guard: 'encrypted' }, { network: 'matrix', guard: 'encrypted' }]).map((w) => w.network), ['nostr', 'matrix']);
   assert.deepEqual(safestFirst([]), []);
@@ -53,4 +53,11 @@ test("a contact's card says in how many ways you talk, and Message takes the saf
   assert.ok(card.includes("plural(ways.length, '{n} way', '{n} ways')"));
   // A hidden card counts no chat of the space's other networks.
   assert.ok(card.includes('...(hidden || contactsOnly ? [] : joinedWays.filter('));
+  // Mute at the top, the space's Erevos chat only, as muting it from the list does.
+  assert.ok(card.includes('const chats = erevosWay && !hidden ? spaceChatsNow() : null;'));
+  assert.ok(card.includes('mutedNotify(chats.e2e.notifyOf(card.erevos), !muted)'));
+  // Its own ways first in the one list «Where you talk», each with its word.
+  const shown = readFileSync(new URL('../components/other-networks.tsx', import.meta.url), 'utf8');
+  assert.ok(shown.includes("{own ? t('Where you talk') : t('On other networks')}"));
+  assert.ok(shown.includes('if (nothing && !own?.length) return alone;'));
 });
