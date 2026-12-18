@@ -97,6 +97,35 @@ class ErevosCoreModule : Module() {
     AsyncFunction("conversationHold") { conversation: ByteArray -> ErevosCoreNative.conversationHold(conversation) }
     AsyncFunction("conversationEnablePq") { conversation: ByteArray -> ErevosCoreNative.conversationEnablePq(conversation) }
     AsyncFunction("conversationPq") { conversation: ByteArray -> ErevosCoreNative.conversationPq(conversation) }
+    // The vault (crates/erevos-ffi/src/vault.rs): secret keys kept in the core while a space is open.
+    AsyncFunction("vaultOpen") { storageKey: ByteArray -> ErevosCoreNative.vaultOpen(storageKey) }
+    AsyncFunction("vaultClose") { vault: ByteArray -> ErevosCoreNative.vaultClose(vault) }
+    AsyncFunction("vaultCloseAll") { nothing: ByteArray -> ErevosCoreNative.vaultCloseAll(nothing) }
+    AsyncFunction("vaultForget") { handle: ByteArray -> ErevosCoreNative.vaultForget(handle) }
+    AsyncFunction("vaultAccountNew") { vault: ByteArray -> ErevosCoreNative.vaultAccountNew(vault) }
+    AsyncFunction("vaultAccountLoad") { vault: ByteArray, sealed: ByteArray -> ErevosCoreNative.vaultAccountLoad(vault, sealed) }
+    AsyncFunction("vaultAccountImport") { vault: ByteArray, secret: ByteArray -> ErevosCoreNative.vaultAccountImport(vault, secret) }
+    AsyncFunction("vaultAccountBundle") { account: ByteArray -> ErevosCoreNative.vaultAccountBundle(account) }
+    AsyncFunction("vaultAccountIdentity") { account: ByteArray -> ErevosCoreNative.vaultAccountIdentity(account) }
+    AsyncFunction("vaultAccountSign") { account: ByteArray, context: ByteArray, message: ByteArray -> ErevosCoreNative.vaultAccountSign(account, context, message) }
+    AsyncFunction("vaultAccountSignPq") { account: ByteArray, context: ByteArray, message: ByteArray -> ErevosCoreNative.vaultAccountSignPq(account, context, message) }
+    AsyncFunction("vaultAccountPqKey") { account: ByteArray -> ErevosCoreNative.vaultAccountPqKey(account) }
+    AsyncFunction("vaultAccountBind") { account: ByteArray -> ErevosCoreNative.vaultAccountBind(account) }
+    AsyncFunction("vaultAccountPrekeys") { account: ByteArray -> ErevosCoreNative.vaultAccountPrekeys(account) }
+    AsyncFunction("vaultPrekeysImport") { account: ByteArray, secret: ByteArray -> ErevosCoreNative.vaultPrekeysImport(account, secret) }
+    AsyncFunction("vaultConversationLoad") { vault: ByteArray, sealed: ByteArray -> ErevosCoreNative.vaultConversationLoad(vault, sealed) }
+    AsyncFunction("vaultConversationImport") { vault: ByteArray, secret: ByteArray -> ErevosCoreNative.vaultConversationImport(vault, secret) }
+    AsyncFunction("vaultConversationStart") { account: ByteArray, bundle: ByteArray, plaintext: ByteArray -> ErevosCoreNative.vaultConversationStart(account, bundle, plaintext) }
+    AsyncFunction("vaultConversationAccept") { account: ByteArray, packet: ByteArray -> ErevosCoreNative.vaultConversationAccept(account, packet) }
+    AsyncFunction("vaultConversationAcceptAny") { account: ByteArray, prekeys: ByteArray, packet: ByteArray -> ErevosCoreNative.vaultConversationAcceptAny(account, prekeys, packet) }
+    AsyncFunction("vaultConversationSeal") { conversation: ByteArray, plaintext: ByteArray -> ErevosCoreNative.vaultConversationSeal(conversation, plaintext) }
+    AsyncFunction("vaultConversationOpen") { conversation: ByteArray, packet: ByteArray -> ErevosCoreNative.vaultConversationOpen(conversation, packet) }
+    AsyncFunction("vaultConversationRestored") { conversation: ByteArray -> ErevosCoreNative.vaultConversationRestored(conversation) }
+    AsyncFunction("vaultConversationHold") { conversation: ByteArray -> ErevosCoreNative.vaultConversationHold(conversation) }
+    AsyncFunction("vaultConversationEnablePq") { conversation: ByteArray -> ErevosCoreNative.vaultConversationEnablePq(conversation) }
+    AsyncFunction("vaultConversationPq") { conversation: ByteArray -> ErevosCoreNative.vaultConversationPq(conversation) }
+    AsyncFunction("vaultConversationPeer") { conversation: ByteArray -> ErevosCoreNative.vaultConversationPeer(conversation) }
+    AsyncFunction("vaultConversationReseal") { from: ByteArray, sealed: ByteArray, to: ByteArray -> ErevosCoreNative.vaultConversationReseal(from, sealed, to) }
     AsyncFunction("packetKind") { packet: ByteArray -> ErevosCoreNative.packetKind(packet) }
     AsyncFunction("firstMessageId") { packet: ByteArray -> ErevosCoreNative.firstMessageId(packet) }
     AsyncFunction("safetyNumber") { ours: ByteArray, theirs: ByteArray -> ErevosCoreNative.safetyNumber(ours, theirs) }
@@ -441,6 +470,35 @@ internal object ErevosCoreNative {
   @JvmStatic external fun conversationHold(conversation: ByteArray): ByteArray
   @JvmStatic external fun conversationEnablePq(conversation: ByteArray): ByteArray
   @JvmStatic external fun conversationPq(conversation: ByteArray): ByteArray
+  // The vault (crates/erevos-ffi/src/vault.rs).
+  @JvmStatic external fun vaultOpen(storageKey: ByteArray): ByteArray
+  @JvmStatic external fun vaultClose(vault: ByteArray): ByteArray
+  @JvmStatic external fun vaultCloseAll(nothing: ByteArray): ByteArray
+  @JvmStatic external fun vaultForget(handle: ByteArray): ByteArray
+  @JvmStatic external fun vaultAccountNew(vault: ByteArray): ByteArray
+  @JvmStatic external fun vaultAccountLoad(vault: ByteArray, sealed: ByteArray): ByteArray
+  @JvmStatic external fun vaultAccountImport(vault: ByteArray, secret: ByteArray): ByteArray
+  @JvmStatic external fun vaultAccountBundle(account: ByteArray): ByteArray
+  @JvmStatic external fun vaultAccountIdentity(account: ByteArray): ByteArray
+  @JvmStatic external fun vaultAccountSign(account: ByteArray, context: ByteArray, message: ByteArray): ByteArray
+  @JvmStatic external fun vaultAccountSignPq(account: ByteArray, context: ByteArray, message: ByteArray): ByteArray
+  @JvmStatic external fun vaultAccountPqKey(account: ByteArray): ByteArray
+  @JvmStatic external fun vaultAccountBind(account: ByteArray): ByteArray
+  @JvmStatic external fun vaultAccountPrekeys(account: ByteArray): ByteArray
+  @JvmStatic external fun vaultPrekeysImport(account: ByteArray, secret: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationLoad(vault: ByteArray, sealed: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationImport(vault: ByteArray, secret: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationStart(account: ByteArray, bundle: ByteArray, plaintext: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationAccept(account: ByteArray, packet: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationAcceptAny(account: ByteArray, prekeys: ByteArray, packet: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationSeal(conversation: ByteArray, plaintext: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationOpen(conversation: ByteArray, packet: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationRestored(conversation: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationHold(conversation: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationEnablePq(conversation: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationPq(conversation: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationPeer(conversation: ByteArray): ByteArray
+  @JvmStatic external fun vaultConversationReseal(from: ByteArray, sealed: ByteArray, to: ByteArray): ByteArray
   @JvmStatic external fun packetKind(packet: ByteArray): Int
   @JvmStatic external fun firstMessageId(packet: ByteArray): ByteArray
   @JvmStatic external fun safetyNumber(ours: ByteArray, theirs: ByteArray): String

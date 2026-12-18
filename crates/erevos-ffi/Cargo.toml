@@ -44,12 +44,12 @@ sha2 = "0.10"
 jni = { version = "0.21", default-features = false, optional = true }
 # A call's frames encrypted again with the key agreed in the chat (src/call_frames.rs).
 aes-gcm = "0.10"
+# The vault's sealed states (src/vault.rs), and wiping what it held.
+chacha20poly1305 = "0.10"
+zeroize = "1"
 wasm-bindgen = { version = "=0.2.129", optional = true }
 # The core's random numbers come through two getrandom versions; in a browser
 # both have to be told to use the browser's.
 getrandom02 = { package = "getrandom", version = "0.2" }
 getrandom04 = { package = "getrandom", version = "0.4", features = ["wasm_js"], optional = true }
 
-[dev-dependencies]
-# Seals a first message in a channel by hand, as the app does, in a check of relay_channel_keys.
-chacha20poly1305 = "0.10"

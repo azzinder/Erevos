@@ -432,3 +432,145 @@ pub fn group_self_update_as(state: &[u8], id: &[u8], about: &[u8]) -> Result<Vec
 pub fn group_rejoin(state: &[u8], id: &[u8], welcome: &[u8]) -> Result<Vec<u8>, JsError> {
     js(crate::group_rejoin(state, id, welcome))
 }
+
+// The vault (src/vault.rs): secret keys kept in the core while a space is open.
+
+#[wasm_bindgen(js_name = vaultOpen)]
+pub fn vault_open(storage_key: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_open(storage_key))
+}
+
+#[wasm_bindgen(js_name = vaultClose)]
+pub fn vault_close(vault: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_close(vault))
+}
+
+#[wasm_bindgen(js_name = vaultCloseAll)]
+pub fn vault_close_all(nothing: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_close_all(nothing))
+}
+
+#[wasm_bindgen(js_name = vaultForget)]
+pub fn vault_forget(handle: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_forget(handle))
+}
+
+#[wasm_bindgen(js_name = vaultAccountNew)]
+pub fn vault_account_new(vault: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_account_new(vault))
+}
+
+#[wasm_bindgen(js_name = vaultAccountLoad)]
+pub fn vault_account_load(vault: &[u8], sealed: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_account_load(vault, sealed))
+}
+
+#[wasm_bindgen(js_name = vaultAccountImport)]
+pub fn vault_account_import(vault: &[u8], secret: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_account_import(vault, secret))
+}
+
+#[wasm_bindgen(js_name = vaultAccountBundle)]
+pub fn vault_account_bundle(account: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_account_bundle(account))
+}
+
+#[wasm_bindgen(js_name = vaultAccountIdentity)]
+pub fn vault_account_identity(account: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_account_identity(account))
+}
+
+#[wasm_bindgen(js_name = vaultAccountSign)]
+pub fn vault_account_sign(account: &[u8], context: &[u8], message: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_account_sign(account, context, message))
+}
+
+#[wasm_bindgen(js_name = vaultAccountSignPq)]
+pub fn vault_account_sign_pq(account: &[u8], context: &[u8], message: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_account_sign_pq(account, context, message))
+}
+
+#[wasm_bindgen(js_name = vaultAccountPqKey)]
+pub fn vault_account_pq_key(account: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_account_pq_key(account))
+}
+
+#[wasm_bindgen(js_name = vaultAccountBind)]
+pub fn vault_account_bind(account: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_account_bind(account))
+}
+
+#[wasm_bindgen(js_name = vaultAccountPrekeys)]
+pub fn vault_account_prekeys(account: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_account_prekeys(account))
+}
+
+#[wasm_bindgen(js_name = vaultPrekeysImport)]
+pub fn vault_prekeys_import(account: &[u8], secret: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_prekeys_import(account, secret))
+}
+
+#[wasm_bindgen(js_name = vaultConversationLoad)]
+pub fn vault_conversation_load(vault: &[u8], sealed: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_load(vault, sealed))
+}
+
+#[wasm_bindgen(js_name = vaultConversationImport)]
+pub fn vault_conversation_import(vault: &[u8], secret: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_import(vault, secret))
+}
+
+#[wasm_bindgen(js_name = vaultConversationStart)]
+pub fn vault_conversation_start(account: &[u8], bundle: &[u8], plaintext: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_start(account, bundle, plaintext))
+}
+
+#[wasm_bindgen(js_name = vaultConversationAccept)]
+pub fn vault_conversation_accept(account: &[u8], packet: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_accept(account, packet))
+}
+
+#[wasm_bindgen(js_name = vaultConversationAcceptAny)]
+pub fn vault_conversation_accept_any(account: &[u8], prekeys: &[u8], packet: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_accept_any(account, prekeys, packet))
+}
+
+#[wasm_bindgen(js_name = vaultConversationSeal)]
+pub fn vault_conversation_seal(conversation: &[u8], plaintext: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_seal(conversation, plaintext))
+}
+
+#[wasm_bindgen(js_name = vaultConversationOpen)]
+pub fn vault_conversation_open(conversation: &[u8], packet: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_open(conversation, packet))
+}
+
+#[wasm_bindgen(js_name = vaultConversationRestored)]
+pub fn vault_conversation_restored(conversation: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_restored(conversation))
+}
+
+#[wasm_bindgen(js_name = vaultConversationHold)]
+pub fn vault_conversation_hold(conversation: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_hold(conversation))
+}
+
+#[wasm_bindgen(js_name = vaultConversationEnablePq)]
+pub fn vault_conversation_enable_pq(conversation: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_enable_pq(conversation))
+}
+
+#[wasm_bindgen(js_name = vaultConversationPq)]
+pub fn vault_conversation_pq(conversation: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_pq(conversation))
+}
+
+#[wasm_bindgen(js_name = vaultConversationPeer)]
+pub fn vault_conversation_peer(conversation: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_peer(conversation))
+}
+
+#[wasm_bindgen(js_name = vaultConversationReseal)]
+pub fn vault_conversation_reseal(from: &[u8], sealed: &[u8], to: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_conversation_reseal(from, sealed, to))
+}

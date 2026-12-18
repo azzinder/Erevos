@@ -1,0 +1,60 @@
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+
+# The vault: secret keys kept in the core
+
+`crates/erevos-ffi/src/vault.rs`, reached through `app/lib/core.ts` (`canVault`, `vaultCore`). Not audited.
+
+Before the vault, the core kept nothing between calls: the app passed an account or a conversation
+in as bytes (its secret keys, its ratchet) and kept the new bytes that came back. The core wipes
+its own copies (zeroize), but the app's copies stay in JavaScript's memory until its garbage
+collector takes them. With the vault, the secret keys of a space live in the core while the space
+is open; the app holds only **handles** (numbers) and, to keep them in its files, **sealed states**
+that only the core opens.
+
+## Calls
+
+- `vaultOpen(storageKey)` opens a vault with the space's storage key (32 bytes) and gives its number.
+  `vaultClose(vault)` wipes its key and everything its handles held; `vaultCloseAll` closes them all
+  (the app locking). `vaultForget(handle)` wipes one.
+- Accounts: `vaultAccountNew`, `vaultAccountLoad(vault, sealed)`, and the calls of an account by its
+  handle (`Bundle`, `Identity`, `Sign`, `SignPq`, `PqKey`, `Bind`, `Prekeys`). The newer prekeys come
+  back sealed; `vaultConversationAcceptAny` takes them so.
+- Conversations: `vaultConversationStart` / `Accept` / `AcceptAny` give a handle, the state sealed and
+  the packet or plaintext; `Seal` and `Open` give the state sealed and the packet or plaintext;
+  `Restored`, `Hold`, `EnablePq` the state sealed; `Pq`, `Peer` as before. `vaultConversationReseal(from,
+  sealed, to)` seals a conversation's state again for another vault, as a chat moving between a space
+  and its hidden chats needs.
+- Bringing in what was kept before the vault, once: `vaultAccountImport`, `vaultConversationImport`
+  (a handle, then the state sealed) and `vaultPrekeysImport`.
+
+Every call that changes a conversation gives its new state sealed, for the app to keep in place of
+the old one, as it kept the new bytes before. A packet that does not open leaves the conversation
+as it was.
+
+## Sealed states
+
+`0xE7` (never the first byte of a state kept as bytes, which is 1, so the app tells the two
+apart), a 24-byte nonce, then XChaCha20-Poly1305 of the state as `to_secret_bytes` gives it. The key
+is HMAC-SHA256 of the storage key with `Erevos vault 1 seal key`, so it is never the key the app
+seals its own files with. The associated data is `Erevos vault 1` and one byte for the kind of
+state (`a` account, `c` conversation, `p` prekeys), so one kind never loads as another. A state
+sealed under one storage key does not open under another.
+
+## Where it helps less
+
+- **Web and computer**: the core is WebAssembly, whose memory is a JavaScript array; the keys are
+  out of the app's objects but not out of the page. When the core is set up again after a trap
+  (`lib/core-guard.ts`), every vault is gone: the app opens them again from the sealed states.
+- **Kotlin**: the Android module only passes bytes through (handles, sealed states, packets).
+
+## Steps
+
+1. The vault in the core, with its checks (this). 2. The bridge (`lib/core.ts`, Android, web).
+3. Storage form 2: each conversation kept as its sealed state, brought over once from the old form.
+4. Conversations through handles in `lib/e2e.ts`. 5. The account through its handle. 6. Backups,
+linked devices and moving to a new phone exported from inside the core. 7. Wiping bytes in JavaScript
+where they still pass. 8. The storage key made and kept in the core. 9. Groups (OpenMLS) alike.

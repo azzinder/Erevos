@@ -28,6 +28,37 @@ export interface Core {
   /** The post-quantum ratchet (crates/erevos-core spqr). Missing in a build made before it. */
   conversationEnablePq?(conversation: Uint8Array): Promise<Uint8Array>;
   conversationPq?(conversation: Uint8Array): Promise<Uint8Array>;
+  /** The vault (crates/erevos-ffi/src/vault.rs, docs/vault.md): the account's and conversations' secret
+   *  keys kept in the core while a space is open, the app holding handles and sealed states only.
+   *  Missing in a build made before it. */
+  vaultOpen?(storageKey: Uint8Array): Promise<Uint8Array>;
+  vaultClose?(vault: Uint8Array): Promise<Uint8Array>;
+  vaultCloseAll?(nothing: Uint8Array): Promise<Uint8Array>;
+  vaultForget?(handle: Uint8Array): Promise<Uint8Array>;
+  vaultAccountNew?(vault: Uint8Array): Promise<Uint8Array>;
+  vaultAccountLoad?(vault: Uint8Array, sealed: Uint8Array): Promise<Uint8Array>;
+  vaultAccountImport?(vault: Uint8Array, secret: Uint8Array): Promise<Uint8Array>;
+  vaultAccountBundle?(account: Uint8Array): Promise<Uint8Array>;
+  vaultAccountIdentity?(account: Uint8Array): Promise<Uint8Array>;
+  vaultAccountSign?(account: Uint8Array, context: Uint8Array, message: Uint8Array): Promise<Uint8Array>;
+  vaultAccountSignPq?(account: Uint8Array, context: Uint8Array, message: Uint8Array): Promise<Uint8Array>;
+  vaultAccountPqKey?(account: Uint8Array): Promise<Uint8Array>;
+  vaultAccountBind?(account: Uint8Array): Promise<Uint8Array>;
+  vaultAccountPrekeys?(account: Uint8Array): Promise<Uint8Array>;
+  vaultPrekeysImport?(account: Uint8Array, secret: Uint8Array): Promise<Uint8Array>;
+  vaultConversationLoad?(vault: Uint8Array, sealed: Uint8Array): Promise<Uint8Array>;
+  vaultConversationImport?(vault: Uint8Array, secret: Uint8Array): Promise<Uint8Array>;
+  vaultConversationStart?(account: Uint8Array, bundle: Uint8Array, plaintext: Uint8Array): Promise<Uint8Array>;
+  vaultConversationAccept?(account: Uint8Array, packet: Uint8Array): Promise<Uint8Array>;
+  vaultConversationAcceptAny?(account: Uint8Array, prekeys: Uint8Array, packet: Uint8Array): Promise<Uint8Array>;
+  vaultConversationSeal?(conversation: Uint8Array, plaintext: Uint8Array): Promise<Uint8Array>;
+  vaultConversationOpen?(conversation: Uint8Array, packet: Uint8Array): Promise<Uint8Array>;
+  vaultConversationRestored?(conversation: Uint8Array): Promise<Uint8Array>;
+  vaultConversationHold?(conversation: Uint8Array): Promise<Uint8Array>;
+  vaultConversationEnablePq?(conversation: Uint8Array): Promise<Uint8Array>;
+  vaultConversationPq?(conversation: Uint8Array): Promise<Uint8Array>;
+  vaultConversationPeer?(conversation: Uint8Array): Promise<Uint8Array>;
+  vaultConversationReseal?(from: Uint8Array, sealed: Uint8Array, to: Uint8Array): Promise<Uint8Array>;
   packetKind(packet: Uint8Array): Promise<number>;
   firstMessageId(packet: Uint8Array): Promise<Uint8Array>;
   safetyNumber(ours: Uint8Array, theirs: Uint8Array): Promise<string>;
@@ -726,6 +757,56 @@ export async function newPrekeys(account: Uint8Array): Promise<{ secret: Uint8Ar
 export async function seal(conversation: Uint8Array, plaintext: Uint8Array): Promise<Sealed> {
   const [next, packet] = splitParts(await need().conversationSeal(conversation, plaintext), 2);
   return { conversation: next, packet };
+}
+
+/** The vault's calls (crates/erevos-ffi/src/vault.rs, docs/vault.md). */
+export const VAULT_CALLS = [
+  'vaultOpen',
+  'vaultClose',
+  'vaultCloseAll',
+  'vaultForget',
+  'vaultAccountNew',
+  'vaultAccountLoad',
+  'vaultAccountImport',
+  'vaultAccountBundle',
+  'vaultAccountIdentity',
+  'vaultAccountSign',
+  'vaultAccountSignPq',
+  'vaultAccountPqKey',
+  'vaultAccountBind',
+  'vaultAccountPrekeys',
+  'vaultPrekeysImport',
+  'vaultConversationLoad',
+  'vaultConversationImport',
+  'vaultConversationStart',
+  'vaultConversationAccept',
+  'vaultConversationAcceptAny',
+  'vaultConversationSeal',
+  'vaultConversationOpen',
+  'vaultConversationRestored',
+  'vaultConversationHold',
+  'vaultConversationEnablePq',
+  'vaultConversationPq',
+  'vaultConversationPeer',
+  'vaultConversationReseal',
+] as const;
+
+export type VaultCore = Required<Pick<Core, (typeof VAULT_CALLS)[number]>>;
+
+/** Whether this build's core has the vault: every one of its calls, so a build with only some
+ *  of them (none such was made) never counts. */
+export function canVault(): boolean {
+  return core !== null && VAULT_CALLS.every((name) => typeof core?.[name] === 'function');
+}
+
+/** The vault's calls, bound to the core; null in a build made before the vault, which keeps
+ *  conversations as bytes in the app as before. */
+export function vaultCore(): VaultCore | null {
+  const it = core;
+  if (!it || !canVault()) return null;
+  const out: Partial<Record<(typeof VAULT_CALLS)[number], unknown>> = {};
+  for (const name of VAULT_CALLS) out[name] = (it[name] as (...args: Uint8Array[]) => Promise<Uint8Array>).bind(it);
+  return out as VaultCore;
 }
 
 /** Whether this build can make a conversation put back from a backup safe to seal in again. */

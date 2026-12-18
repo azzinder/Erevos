@@ -450,6 +450,10 @@ and 0.1.15 never came out.
 - **Secret bytes zeroed after use in JavaScript**: PIN and password bytes, the keys a space's lock derives, the
   panic password's key, and the keys that open group doors and SMS invite answers are now zeroed as soon as their one
   use is over (lib/wipe.ts), instead of waiting in memory for the garbage collector.
+- **The vault, a place in the core for a space's secret keys** (docs/vault.md): the core can now keep an account and
+  its conversations while a space is open, giving the app only handles and sealed states (XChaCha20-Poly1305 under a
+  key made from the space's own), and wipe them all when the space closes. Nothing uses it yet; the next steps move
+  the chats onto it, so their ratchet keys no longer sit in the app's JavaScript memory.
 - **No setting lost by the one contact card**: a check keeps every word that the chat details, the contact card and
   the person screen showed before they became one card, and fails if one no longer shows on the card, its ways'
   pages or the chat settings it opens.
