@@ -75,4 +75,7 @@ test("a contact's card says in how many ways you talk, and Message takes the saf
   // Only for a contact of the space's chats, and closing them goes back to the card.
   assert.ok(card.includes("{chats ? (\n            <Button title={t('Settings of the Erevos chat')}"));
   assert.ok(chat.includes('detailsFromCard.current = true;') && chat.includes('onRequestClose={() => closeDetails()}'));
+  // Joining shows what it makes first: one card and how many ways, then Join into one card.
+  assert.ok(shown.includes("<Button title={t('This is them')} compact onPress={() => setPicked(chat.key)} />"));
+  assert.ok(shown.includes("<Button title={t('Join into one card')} compact onPress={() => void join(picked)} />"));
 });

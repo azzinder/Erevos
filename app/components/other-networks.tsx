@@ -8,7 +8,7 @@ import { View } from 'react-native';
 
 import { cardHref, erevosPeople, phoneCards, sealedCards, type Card as ContactCard } from '../lib/contact-book';
 import { buildInbox, matrixInboxRows, nostrInboxRows, shownName, xmppInboxRows, type InboxRow } from '../lib/inbox';
-import { t } from '../lib/i18n';
+import { plural, t } from '../lib/i18n';
 import { matrixNow, onMatrixChange } from '../lib/matrix-store';
 import { useModules } from '../lib/modules';
 import { nostrDmNow, onNostrDmChange } from '../lib/nostr-dm-store';
@@ -72,6 +72,8 @@ export function OtherNetworksCard({ keys, alone = null, onWays, own }: { keys: s
   const [cards, setCards] = useState<ContactCard[]>([]);
   const [sms, setSms] = useState<InboxRow[]>([]);
   const [choosing, setChoosing] = useState(false);
+  // The chat chosen to join, shown with what joining it makes before it is joined.
+  const [picked, setPicked] = useState<string | null>(null);
   const [, setTick] = useState(0);
   const said = keys.join(' ');
   useEffect(() => {
@@ -171,8 +173,11 @@ export function OtherNetworksCard({ keys, alone = null, onWays, own }: { keys: s
   const person = personOf(keys, others);
   const free = [...chats.values()].filter((chat) => !person.has(chat.key) && !chat.row.invited);
 
+  // How many ways the card has once `key` is joined: its own, those joined now, and `key` with what comes along.
+  const waysAfter = (key: string) => (own?.length ?? 0) + mine.length + 1 + [...personOf([key], others)].filter((other) => other !== key && chats.has(other)).length;
   const join = async (key: string) => {
     await joinPerson(spacePlace(), keys, key).catch(() => undefined);
+    setPicked(null);
     setChoosing(false);
     read();
   };
@@ -233,13 +238,26 @@ export function OtherNetworksCard({ keys, alone = null, onWays, own }: { keys: s
           {t('Each writes on its own network, with its own keys: check them in each chat. Nothing goes on one network for another.')}
         </Text>
       ) : null}
-      {choosing ? (
+      {/* What joining it makes, before it is joined (the unified contact card): one card with every way. */}
+      {picked && shown(picked) ? (
+        <>
+          {line({ ...shown(picked)!, comes: along(picked) }, null)}
+          <Text variant="label">{plural(waysAfter(picked), '1 card · {n} way', '1 card · {n} ways')}</Text>
+          <Text variant="caption" tone="muted">
+            {t('Each way keeps its own encryption, and they come apart again with Not them whenever you like.')}
+          </Text>
+          <Row wrap>
+            <Button title={t('Join into one card')} compact onPress={() => void join(picked)} />
+            <TextButton title={t('Cancel')} onPress={() => setPicked(null)} />
+          </Row>
+        </>
+      ) : choosing ? (
         <>
           {free.length === 0 ? <Text tone="muted">{t('No other chat to join.')}</Text> : null}
           {free.map((chat) => {
             const item = shown(chat.key)!;
             const comes = along(chat.key);
-            return line({ ...item, comes }, <Button title={t('This is them')} compact onPress={() => void join(chat.key)} />);
+            return line({ ...item, comes }, <Button title={t('This is them')} compact onPress={() => setPicked(chat.key)} />);
           })}
           <TextButton title={t('Cancel')} onPress={() => setChoosing(false)} />
         </>

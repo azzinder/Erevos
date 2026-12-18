@@ -3754,6 +3754,7 @@ blocco di Erevos: con una password, appena l’hai inserita.
   persone com’erano. Senza un’altra rete attiva, attivane una in **Moduli**.
   Una conversazione SMS con uno dei numeri della scheda di contatto stessa, proprio quello, è la chat della scheda: si
   unisce da sola alla scheda, come gli SMS di un contatto Erevos sono nella sua chat, e **Non è** la tiene separata. Un numero presente su più di una scheda non si unisce da solo a nessuna.
+- [+] **Prima di unire:** **È questa persona** mostra prima cosa fa l’unione, una scheda e quanti modi, e **Unisci in una scheda** li unisce; **Annulla** li lascia separati.
 - [+] **Una chat per persona:** le chat unite a una persona appaiono nella home come una sola riga, quella che si è
   mossa per ultima, con il segno della sua rete sull’immagine; fissare, archiviare, silenziare e segnare valgono per
   ogni sua chat. Toccala, e ogni suo messaggio, di ogni rete, appare in un unico posto, ciascuno con la sua rete

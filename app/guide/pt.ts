@@ -3725,6 +3725,7 @@ Erevos: com uma senha, depois de você digitá-la.
   como estavam. Sem outra rede ativa, ative uma em **Módulos**.
   Uma conversa SMS com um dos números do próprio cartão de contato, exatamente esse, é a conversa do cartão: ela se
   junta sozinha ao cartão, como os SMS de um contato do Erevos estão na conversa dele, e **Não é** a mantém à parte. Um número que está em mais de um cartão não se junta sozinho a nenhum.
+- [+] **Antes de unir:** **É essa pessoa** mostra primeiro o que a união faz, um cartão e quantos meios, e **Unir num cartão** os une; **Cancelar** os deixa separados.
 - [+] **Uma conversa por pessoa:** as conversas juntadas a uma pessoa aparecem no início como uma só linha, a que se
   moveu por último, com o sinal da sua rede na imagem; fixar, arquivar, silenciar e marcar valem para cada conversa
   dela. Toque nela, e cada mensagem dessa pessoa, de cada rede, aparece em um só lugar, cada uma com sua rede acima, e

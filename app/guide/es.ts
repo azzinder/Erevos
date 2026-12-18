@@ -3750,6 +3750,7 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
   Una conversación SMS con uno de los números de la propia tarjeta de contacto, justo ese, es el chat propio de la
   tarjeta: se une sola a la tarjeta, como los SMS de un contacto de Erevos están en su chat, y **No es** la mantiene
   aparte. Un número que está en más de una tarjeta no se une solo a ninguna.
+- [+] **Antes de unir:** **Es esta persona** muestra primero lo que hace la unión, una tarjeta y cuántas vías, y **Unir en una tarjeta** los une; **Cancelar** los deja separados.
 - [+] **Un chat por persona:** los chats unidos a una persona se ven en el inicio como una sola fila, la que se movió
   la última, con el signo de su red en la imagen; fijar, archivar, silenciar y marcar valen para cada uno de sus
   chats. Tócala, y cada mensaje suyo, de cada red, se ve en un solo lugar, cada uno con su red encima, y sus chats

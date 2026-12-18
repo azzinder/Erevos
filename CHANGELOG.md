@@ -22,6 +22,8 @@ and 0.1.15 never came out.
   moving** and **Dangerous**, each under its own heading.
 - **A contact's Erevos chat settings from its card**: **Settings of the Erevos chat** opens that chat with its
   details showing; closing them goes back to the card. It shows only for a contact of your Erevos chats.
+- **Joining shows what it makes first**: **This is them** on another chat now shows the card it makes, one card
+  and how many ways, and **Join into one card** joins them; **Cancel** leaves them apart.
 - **How the server's operator sees you, only if you say**: under Settings → Privacy and security, a few words of
   your own (or the phone's model, with one tap) go with this space when it next takes a place on a server, so
   whoever runs it can tell your phone from the others in the Panel. Empty unless you type it: nothing goes on its own.

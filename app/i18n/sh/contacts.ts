@@ -318,4 +318,8 @@ export const contacts: Record<string, string> = {
   "Keeping and moving": "Čuvanje i premještanje",
   "Dangerous": "Opasno",
   "Settings of the Erevos chat": "Podešavanja razgovora u Erevosu",
+  "1 card · {n} way": "1 kartica · {n} način",
+  "1 card · {n} ways": "1 kartica · {n} način | 1 kartica · {n} načina | 1 kartica · {n} načina",
+  "Each way keeps its own encryption, and they come apart again with Not them whenever you like.": "Svaki način čuva svoje šifrovanje, a razdvajaju se ponovo s «Nije» kad god želiš.",
+  "Join into one card": "Spoji u jednu karticu",
 };

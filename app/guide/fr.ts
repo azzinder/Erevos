@@ -3930,6 +3930,7 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   Une conversation SMS avec l’un des numéros de la fiche de contact elle-même, exactement celui-là, est la discussion
   de la fiche : elle se joint seule à la fiche, comme les SMS d’un contact Erevos sont dans sa discussion, et **Pas
   elle** la garde à part. Un numéro présent sur plus d’une fiche ne se joint seul à aucune.
+- [+] **Avant de joindre :** **C’est bien elle** montre d’abord ce que fait la jonction, une fiche et combien de moyens, et **Joindre en une fiche** les joint ; **Annuler** les laisse séparés.
 - [+] **Une discussion par personne :** les discussions jointes à une personne s’affichent sur l’accueil en une seule
   ligne, celle qui a bougé en dernier, avec le signe de son réseau sur l’image ; épingler, archiver, mettre en
   sourdine et marquer valent pour chacune de ses discussions. Touchez-la, et chaque message de cette personne, de

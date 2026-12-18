@@ -3560,6 +3560,7 @@ upišete.
   Bez druge uključene mreže, uključi jednu u **Moduli**.
   SMS razgovor s jednim od brojeva same kartice kontakta, baš tim, njen je razgovor: sam se spaja s karticom, kao što
   su SMS poruke Erevos kontakta u njegovom razgovoru, a **Nije** ga drži odvojeno. Broj koji je na više kartica ne spaja se sam ni s jednom.
+- [+] **Prije spajanja:** **To je ta osoba** prvo pokazuje šta spajanje pravi, jednu karticu i koliko načina, a **Spoji u jednu karticu** ih spaja; **Otkaži** ih ostavlja odvojeno.
 - [+] **Jedan razgovor po osobi:** razgovori spojeni s jednom osobom vide se na početku kao jedan red, onaj koji se
   posljednji pomaknuo, sa znakom svoje mreže na slici; prikačivanje, arhiviranje, utišavanje i označavanje važe za
   svaki njen razgovor. Dodirni ga, i svaka njena poruka, iz svake mreže, vidi se na jednom mjestu, svaka sa svojom

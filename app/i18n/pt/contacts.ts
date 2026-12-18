@@ -317,4 +317,8 @@ export const contacts: Record<string, string> = {
   "Keeping and moving": "Guardar e mover",
   "Dangerous": "Perigoso",
   "Settings of the Erevos chat": "Ajustes da conversa no Erevos",
+  "1 card · {n} way": "1 cartão · {n} meio",
+  "1 card · {n} ways": "1 cartão · {n} meios",
+  "Each way keeps its own encryption, and they come apart again with Not them whenever you like.": "Cada meio mantém a própria criptografia, e eles se separam de novo com «Não é» quando você quiser.",
+  "Join into one card": "Unir num cartão",
 };

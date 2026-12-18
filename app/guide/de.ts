@@ -3961,6 +3961,7 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
   Eine SMS-Unterhaltung mit einer der eigenen Nummern einer Kontaktkarte, genau dieser, ist der eigene Chat der Karte:
   Sie verbindet sich von selbst mit der Karte, wie die SMS eines Erevos-Kontakts in seinem Chat sind, und **Nicht
   sie** hält sie getrennt. Eine Nummer, die auf mehr als einer Karte steht, verbindet sich mit keiner von selbst.
+- [+] **Vor dem Verbinden:** **Das sind sie** zeigt zuerst, was das Verbinden ergibt, eine Karte und wie viele Wege, und **Zu einer Karte verbinden** verbindet sie; **Abbrechen** lässt sie getrennt.
 - [+] **Ein Chat pro Person:** Chats, die du mit einer Person verbunden hast, zeigen sich auf der Startseite als eine
   Zeile, die zuletzt bewegte, mit dem Zeichen ihres Netzes am Bild; Anheften, Archivieren, Stummschalten und Markieren
   gelten für jeden ihrer Chats. Tippe darauf, und jede Nachricht dieser Person, aus jedem Netz, zeigt sich an einem
