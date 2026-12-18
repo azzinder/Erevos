@@ -66,6 +66,13 @@ their endpoints'; `E2E.putIn` seals a chat moved in from another place again for
 (`moveToVault`). Closing the space (`app/_layout.tsx closeSpace`) closes every vault. The hidden
 chats' vaults stay open while their space is, as their keys were in memory before.
 
+`lib/core.ts` keeps neither a place's key nor its accounts' bytes: only a SHA-256 mark of each,
+to find a vault open already and the accounts whose conversations go into it. The key itself is
+kept only on the web, where the core set up again after a trap has lost its vaults and they are
+opened anew with it (any the core still holds is closed first). A place whose conversations the
+vault sealed does not open without the vault (a build without it, or the vault not opening): it
+says to update Erevos rather than open with its chats not working.
+
 Conversations of linked devices' own links (`lock/devices-data.ts`) and accounts kept as bytes
 are not in the vault yet (steps 5 and 6). An older Erevos cannot read a sealed state: going back
 to one means those chats start anew.

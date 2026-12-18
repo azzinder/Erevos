@@ -507,4 +507,5 @@ export const chat: Record<string, string> = {
   "Disappears in {n} second": "Verschwindet in {n} Sekunde",
   "Disappears in {n} seconds": "Verschwindet in {n} Sekunden",
   "Disappears in {time}": "Verschwindet in {time}",
+  "This build of Erevos cannot open these chats. Update it.": "Diese Version von Erevos kann diese Chats nicht öffnen. Aktualisiere sie.",
 };

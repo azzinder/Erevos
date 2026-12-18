@@ -1284,6 +1284,11 @@ async function sealedInVault(tag: string, contacts: Contact[]): Promise<Contact[
   return changed ? out : null;
 }
 
+/** Whether any of the contacts' conversations, or their endpoints', is one the vault sealed. */
+function keepsSealed(contacts: Contact[]): boolean {
+  return contacts.some((c) => [...c.conversations, ...(c.endpoints ?? []).flatMap((w) => w.conversations)].some((x) => core.isSealedState(fromBase64(x))));
+}
+
 /** A contact's conversations, and its endpoints', sealed again for the vault named `tag` when another open one sealed them (a chat moved between places). */
 async function movedToVault(tag: string, contact: Contact): Promise<Contact> {
   const moved = (list: string[]) => Promise.all(list.map(async (c) => toBase64(await core.moveToVault(tag, fromBase64(c)))));
@@ -1426,7 +1431,12 @@ export class E2E {
     // The vault (docs/vault.md): the conversations of this place kept in the core, sealed in what is
     // kept; those kept as bytes before are sealed in it once, here.
     const tag = vaultTag(holder, space);
-    const vaulted = await core.openVault(tag, key, [account, ...(data.endpoint ? [fromBase64(data.endpoint)] : [])]).catch(() => null);
+    const vaulted = await core.openVault(tag, key, [account, ...(data.endpoint ? [fromBase64(data.endpoint)] : [])]).catch((error: unknown) => {
+      // Conversations the vault sealed open in no other way: the chats do not open half working.
+      if (keepsSealed(data.contacts)) throw error;
+      return null;
+    });
+    if (!vaulted && keepsSealed(data.contacts)) throw new Error(t('This build of Erevos cannot open these chats. Update it.'));
     if (vaulted) {
       const contacts = await sealedInVault(vaulted, data.contacts);
       if (contacts) {

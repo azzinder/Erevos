@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { setHardKey, utf8Decode, utf8Encode } from './crypto';
+import { setHardKey, sha256Bytes, utf8Decode, utf8Encode } from './crypto';
 import { t } from './i18n';
 // The Erevos core (Rust, crates/erevos-ffi): PQXDH to start a conversation and the double ratchet
 // for every message after it. The app plugs in the core at startup: the Android module
@@ -827,8 +827,12 @@ export const SEALED_STATE = 0xe7;
 /** Whether `state` is one the vault sealed, not one kept as bytes (those start with 1). */
 export const isSealedState = (state: Uint8Array): boolean => state.length > 0 && state[0] === SEALED_STATE;
 
-type OpenVault = { id: Uint8Array; key: Uint8Array; accounts: Set<string> };
+// An open vault: its number in the core, what tells its key and its accounts apart (a hash, never
+// the bytes), and, only where the core may be set up again and lose it (the web, lib/core-guard.ts),
+// its key to open it anew.
+type OpenVault = { tag: string; id: Uint8Array; keyMark: string; key: Uint8Array | null; accounts: Set<string> };
 const vaults = new Map<string, OpenVault>();
+let vaultCount = 0;
 // The handle of each conversation in an open vault, by its state as last sealed: the app passes
 // that state in again, and the vault already holds it. One the app passes in that is not here (an
 // older copy, or the vault opened anew) is loaded from what it says.
@@ -842,7 +846,17 @@ function stateKey(state: Uint8Array): string {
   return out;
 }
 
-const bytesKey = stateKey;
+const MARK = utf8Encode('Erevos vault mark 1 ');
+
+/** What tells secret bytes apart without keeping them: a SHA-256 of them, hex. */
+function markOf(secret: Uint8Array): string {
+  const joined = new Uint8Array(MARK.length + secret.length);
+  joined.set(MARK);
+  joined.set(secret, MARK.length);
+  const mark = Array.from(sha256Bytes(joined), (b) => b.toString(16).padStart(2, '0')).join('');
+  joined.fill(0);
+  return mark;
+}
 
 const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, i) => x === b[i]);
 
@@ -851,15 +865,22 @@ const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.e
  * this build has no vault (conversations then stay bytes, as before). `accounts` are the place's
  * accounts as bytes: a conversation one of them starts or takes is kept sealed in this vault from
  * then on. A place opened with another key (its key changed) has a vault of its own beside the
- * other, so what still holds the other goes on; all close with the space (closeVaults).
+ * other, so what still holds the other goes on; all close with the space (closeVaults). Neither
+ * the key nor the accounts are kept here, only marks of them; the key is kept only where the
+ * core may lose its vaults (the web), to open them anew.
  */
 export async function openVault(tag: string, key: Uint8Array, accounts: Uint8Array[] = []): Promise<string | null> {
   const it = vaultCore();
   if (!it) return null;
-  const name = `${tag}\u0000${bytesKey(key)}`;
-  const open = vaults.get(name) ?? { id: await it.vaultOpen(key), key: key.slice(), accounts: new Set<string>() };
-  for (const account of accounts) open.accounts.add(bytesKey(account));
-  vaults.set(name, open);
+  const keyMark = markOf(key);
+  let name = [...vaults].find(([, open]) => open.tag === tag && open.keyMark === keyMark)?.[0];
+  if (!name) {
+    const id = await it.vaultOpen(key);
+    name = `${tag}\u0000${++vaultCount}`;
+    vaults.set(name, { tag, id, keyMark, key: core?.eventsAsBytes ? key.slice() : null, accounts: new Set<string>() });
+  }
+  const open = vaults.get(name)!;
+  for (const account of accounts) open.accounts.add(markOf(account));
   return name;
 }
 
@@ -874,8 +895,7 @@ export const vaultOf = (name: string): Uint8Array | null => vaults.get(name)?.id
 
 function letGo(tag: string): void {
   for (const [state, held] of handles) if (held.tag === tag) handles.delete(state);
-  const open = vaults.get(tag);
-  if (open) open.key.fill(0);
+  vaults.get(tag)?.key?.fill(0);
   vaults.delete(tag);
 }
 
@@ -919,9 +939,14 @@ async function revived<T>(run: () => Promise<T>): Promise<T> {
     return await run();
   } catch (error) {
     const it = vaultCore();
-    if (!it || !(error instanceof Error && GONE.test(error.message)) || vaults.size === 0) throw error;
+    const kept = [...vaults.values()];
+    if (!it || !(error instanceof Error && GONE.test(error.message)) || kept.length === 0 || kept.some((open) => !open.key)) throw error;
     handles.clear();
-    for (const open of vaults.values()) open.id = await it.vaultOpen(open.key);
+    for (const open of kept) {
+      // Any the core still holds goes first, so none is left open behind the new one.
+      await it.vaultClose(open.id).catch(() => undefined);
+      open.id = await it.vaultOpen(open.key!);
+    }
     return run();
   }
 }
@@ -959,9 +984,9 @@ async function inVault<T>(state: Uint8Array, call: (it: VaultCore, handle: Uint8
 async function keptInVault(account: Uint8Array, conversation: Uint8Array): Promise<Uint8Array> {
   const it = vaultCore();
   if (!it || isSealedState(conversation)) return conversation;
-  const key = bytesKey(account);
+  const mark = markOf(account);
   for (const [tag, open] of vaults) {
-    if (!open.accounts.has(key)) continue;
+    if (!open.accounts.has(mark)) continue;
     const [handle, sealed] = splitParts(await revived(() => it.vaultConversationImport(open.id, conversation)), 2);
     conversation.fill(0);
     remember(sealed, tag, handle);
