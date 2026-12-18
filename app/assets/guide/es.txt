@@ -1194,7 +1194,10 @@ con el tuyo. Cuando coincide, la fila dice **Comprobado en persona**. Cada telé
 **Elegir una foto de su código** comprueba, en cambio, una foto de su código que ya tienes. La marca **Comprobado en
 persona**, con el día, se queda hasta que toques **Quitar la marca**. Se queda en este teléfono, va con el chat cuando
 entra en los chats ocultos o sale de ellos, y no se pasa a tus dispositivos vinculados. Un código de un {=Erevos} más
-nuevo lo dice: actualiza Erevos y haz la foto de nuevo.
+nuevo lo dice: actualiza Erevos y haz la foto de nuevo. El código también comprueba las claves de firma poscuánticas
+(ML-DSA) de las dos cuentas, cada una donde los dos teléfonos la tienen, así que tampoco ahí coincide una clave que
+alguien haya colado; el número de 60 cifras sigue igual. Un {=Erevos} de antes de esta comprobación lee el código
+nuevo como de un {=Erevos} más reciente: actualízalo allí.
 
 En Android con NFC puedes tocar en vez de fotografiar: debajo del número, toca **Tocar los teléfonos** en los dos teléfonos y júntalos espalda con espalda. Cada teléfono comprueba el código del otro con las claves que tiene, como con una foto, y dice **Comprobado en persona** cuando coincide; si no, lo dice, y puede que alguien esté en medio. **O escanea un código QR** vuelve a los códigos.
 

@@ -4533,7 +4533,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         peer,
         number: await e2e.safetyNumber(identity),
         devices: e2e.devicesChanged(identity),
-        code: e2e.verifyCode(identity),
+        code: await e2e.verifyCode(identity),
         verified: e2e.verifiedAt(identity),
         note: '',
       });

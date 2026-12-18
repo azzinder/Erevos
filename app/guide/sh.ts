@@ -1151,7 +1151,9 @@ se ne šalje. Ako kaže da se ne podudara, možda je neko između: ne vjerujte t
 njihovog koda** umjesto toga provjerava fotografiju njihovog koda koju već imate. Oznaka **Provjereno uživo**, s
 datumom, ostaje dok ne dodirnete **Uklonite oznaku**. Ostaje na ovom telefonu, ide s razgovorom kad ulazi u skrivene
 razgovore ili izlazi iz njih, i ne prenosi se na vaše povezane uređaje. Kod iz novijeg Erevosa to kaže: ažurirajte
-Erevos, pa fotografirajte ponovo.
+Erevos, pa fotografirajte ponovo. Kod provjerava i post-kvantne ključeve za potpis (ML-DSA) oba računa, svaki tamo
+gdje ga oba telefona imaju, pa ni tu ne odgovara ključ koji je netko podmetnuo između; broj od 60 cifara ostaje isti.
+{=Erevos} od prije ove provjere čita novi kod kao kod iz novijeg {=Erevos}: ažurirajte ga tamo.
 
 Na Androidu s NFC-om možete dodirnuti umjesto fotografisanja: ispod broja dodirnite **Dodirni telefone** na oba telefona i držite ih leđima uz leđa. Svaki telefon provjerava kod drugog prema ključevima koje drži, kao s fotografijom, i piše **Provjereno uživo** kad se podudara; ako se ne podudara, kaže to, i neko je možda između. **Ili skeniraj QR kod** vraća na kodove.
 

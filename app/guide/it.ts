@@ -1196,7 +1196,10 @@ base a ciò che ha visto lui stesso, e non viene inviato nulla. Se dice che non 
 non fidarti di quella chat. **Scegli una foto del suo codice** verifica invece una foto del suo codice che hai già. Il
 segno **Verificato di persona**, con il giorno, resta finché non tocchi **Togli il segno**. Resta su questo telefono,
 segue la chat quando entra nelle chat nascoste o ne esce, e non passa ai tuoi dispositivi collegati. Un codice di un
-{=Erevos} più recente lo dice: aggiorna Erevos, poi rifai la foto.
+{=Erevos} più recente lo dice: aggiorna Erevos, poi rifai la foto. Il codice controlla anche le chiavi di firma
+post-quantistiche (ML-DSA) dei due account, ciascuna dove entrambi i telefoni la hanno, così nemmeno lì corrisponde
+una chiave infilata da qualcuno in mezzo; il numero di 60 cifre resta com’era. Un {=Erevos} di prima di questo
+controllo legge il nuovo codice come uno di un {=Erevos} più recente: aggiornalo lì.
 
 Su Android con NFC puoi toccare invece di fotografare: sotto il codice, tocca **Tocca i telefoni** su entrambi i telefoni e tienili schiena contro schiena. Ogni telefono controlla il codice dell’altro con le chiavi che ha, come con una foto, e dice **Verificato di persona** quando corrisponde; se no, lo dice, e qualcuno potrebbe essere nel mezzo. **Oppure scansiona un codice QR** torna ai codici.
 

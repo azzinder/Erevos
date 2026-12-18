@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Checking in person also checks the post-quantum keys**: the QR code of **Safety number** (and **Touch phones**)
+  now checks both accounts' ML-DSA signing keys too, each where both phones hold it; the 60-digit number is the same.
+  An Erevos from before reads the new code as one from a newer Erevos, so update both phones.
 - **Five forms for the Phone, SMS, Camera and Contacts icons**: on Android, **Appearance** → **Launcher icons** gives
   each of these icons a **Form** of its own, besides its colour: **Today**, **A · No black**, **B · Symbol in front**,
   **C · Light bubble** or **D · The app with the L inside**. Each icon keeps what it is until you change it.

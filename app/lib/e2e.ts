@@ -3250,11 +3250,25 @@ export class E2E {
     return core.safetyNumber(own ? fromHex(own) : this.identity, fromHex(identity));
   }
 
-  /** The QR code this chat shows a contact, for their phone to check its key by (lib/verify-code.ts). */
-  verifyCode(identity: string): string {
+  /** The QR code this chat shows a contact, for their phone to check its keys by (lib/verify-code.ts):
+   *  with the ML-DSA keys (#228) where this chat holds them. */
+  async verifyCode(identity: string): Promise<string> {
     const contact = this.find(identity);
     if (!contact) throw new Error(t('No such contact.'));
-    return verifyCode(contact.ownIdentity || this.identityHex(), identity);
+    const [ownPq, theirPq] = await this.pqKeysFor(contact);
+    return verifyCode(contact.ownIdentity || this.identityHex(), identity, ownPq, theirPq);
+  }
+
+  // The ML-DSA keys a QR check compares for a contact: this chat's own as they know it (as keyFor
+  // gives it them; none on a linked device or under an identity not open here) and the one kept for
+  // them (Contact.pqKey); null for each this chat has not.
+  private async pqKeysFor(contact: Contact): Promise<[Uint8Array | null, Uint8Array | null]> {
+    const theirs = contact.pqKey ? fromBase64(contact.pqKey) : null;
+    if (this.link?.through || !core.canSignPq()) return [null, theirs];
+    const statement = await this.keyFor(contact).catch(() => null);
+    if (!statement) return [null, theirs];
+    const own = await core.pqKeyOf(fromHex(contact.ownIdentity || this.identityHex()), fromBase64Url(statement)).catch(() => null);
+    return [own, theirs];
   }
 
   /** When this phone checked a contact's key by their QR code, ms, or 0 while it has not. */
@@ -3277,7 +3291,8 @@ export class E2E {
     return this.run(async () => {
       const contact = this.find(identity);
       if (!contact) throw new Error(t('No such contact.'));
-      const result = checkVerifyCode(text, contact.ownIdentity || this.identityHex(), identity);
+      const [ownPq, theirPq] = await this.pqKeysFor(contact);
+      const result = checkVerifyCode(text, contact.ownIdentity || this.identityHex(), identity, ownPq, theirPq);
       if (result === 'match') {
         const { verifiedBy: _by, ...rest } = checkedOnce(contact);
         await this.save(this.withContact({ ...rest, verified: now }));

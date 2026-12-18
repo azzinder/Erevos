@@ -1117,7 +1117,10 @@ it matches, the row says **Checked in person**. Each phone marks the other only 
 sent. If it says it does not match, someone may be in between: do not trust that chat. **Choose a photo of their
 code** checks a photo of it you already have instead. The mark **Checked in person**, with the day, stays until you
 tap **Take the mark off**. It stays on this phone, goes with the chat into or out of hidden chats, and is not passed
-on to your linked devices. A code from a newer {=Erevos} says so: update Erevos, then take the photo again.
+on to your linked devices. A code from a newer {=Erevos} says so: update Erevos, then take the photo again. The code
+also checks both accounts' post-quantum signing keys (ML-DSA), each where both phones hold it, so a key someone
+slipped in there does not match either; the 60-digit number stays as it was. An {=Erevos} from before this check reads
+the new code as one from a newer {=Erevos}: update it there.
 
 On Android with NFC you can touch instead of photographing: under the number, tap **Touch phones** on both phones and hold them back to back. Each phone checks the other's code against the keys it holds, as with a photo, and says **Checked in person** when it matches; if it does not, it says so, and someone may be in between. **Or scan a QR code** goes back to the codes.
 

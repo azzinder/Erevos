@@ -49,7 +49,9 @@ test('what is not a code of this version is said for what it is, never taken', (
   const bob = key();
   const code = verifyCode(bob, alice);
   assert.equal(checkVerifyCode(`  ${code}\n`, alice, bob), 'match');
-  assert.equal(checkVerifyCode(code.replace('EREVOSV1', 'EREVOSV2'), alice, bob), 'newer');
+  assert.equal(checkVerifyCode(code.replace('EREVOSV1', 'EREVOSV3'), alice, bob), 'newer');
+  // Version 2 is known: without its two halves it is no code.
+  assert.equal(checkVerifyCode(code.replace('EREVOSV1', 'EREVOSV2'), alice, bob), 'none');
   assert.equal(checkVerifyCode(code.replace('EREVOSV1', 'EREVOSV0'), alice, bob), 'none');
   assert.equal(checkVerifyCode(code.slice(0, -1), alice, bob), 'none');
   assert.equal(checkVerifyCode(`${code}A`, alice, bob), 'none');
@@ -91,15 +93,18 @@ test('two chats check each other by their codes, each marks only what it saw, an
   const aliceId = hello.identity;
 
   assert.equal(alice.verifiedAt(bobId), 0);
+  // Each chat shows version 2, with its own ML-DSA key (#228).
+  assert.match(await alice.verifyCode(bobId), /^EREVOSV2:[A-Za-z0-9_-]{43}\.[A-Za-z0-9_-]{22}\./);
+  assert.match(await bob.verifyCode(aliceId), /^EREVOSV2:[A-Za-z0-9_-]{43}\.[A-Za-z0-9_-]{22}\./);
   // Alice photographs her own screen: nothing.
-  assert.equal(await alice.checkVerify(bobId, alice.verifyCode(bobId)), 'own');
+  assert.equal(await alice.checkVerify(bobId, await alice.verifyCode(bobId)), 'own');
   assert.equal(alice.verifiedAt(bobId), 0);
   // Alice photographs Bob's: checked on her side only.
-  assert.equal(await alice.checkVerify(bobId, bob.verifyCode(aliceId), 1000), 'match');
+  assert.equal(await alice.checkVerify(bobId, await bob.verifyCode(aliceId), 1000), 'match');
   assert.equal(alice.verifiedAt(bobId), 1000);
   assert.equal(bob.verifiedAt(aliceId), 0);
   // Bob photographs Alice's.
-  assert.equal(await bob.checkVerify(aliceId, alice.verifyCode(bobId), 2000), 'match');
+  assert.equal(await bob.checkVerify(aliceId, await alice.verifyCode(bobId), 2000), 'match');
   assert.equal(bob.verifiedAt(aliceId), 2000);
 
   // A message from Bob afterwards leaves Alice's mark as it is.
@@ -165,4 +170,33 @@ test('the chat asks once about someone new: until they are checked, or the quest
   const lib = readFileSync(new URL('../lib/e2e.ts', import.meta.url), 'utf8');
   assert.match(lib, /!contact\.request && !this\.onLinkedDevice\(\);/);
   assert.match(chat, /: e2e\?\.onLinkedDevice\(\)\n\s+\? \/\/[^\n]*\n\s+t\('End-to-end encrypted'\)/);
+});
+
+test('version 2 checks the ML-DSA keys too, each half where both phones hold it (#228)', () => {
+  const alice = key();
+  const bob = key();
+  const alicePq = randomBytes(1952);
+  const bobPq = randomBytes(1952);
+  const malloryPq = randomBytes(1952);
+  // Bob holds both keys: his own and Alice's.
+  const bobShows = verifyCode(bob, alice, bobPq, alicePq);
+  assert.match(bobShows, /^EREVOSV2:[A-Za-z0-9_-]{43}\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/);
+  assert.equal(checkVerifyCode(bobShows, alice, bob, alicePq, bobPq), 'match');
+  // Someone in between gave Alice another ML-DSA key for Bob, or Bob another for Alice: the
+  // identity keys alone would have matched.
+  assert.equal(checkVerifyCode(bobShows, alice, bob, alicePq, malloryPq), 'other');
+  assert.equal(checkVerifyCode(verifyCode(bob, alice, bobPq, malloryPq), alice, bob, alicePq, bobPq), 'other');
+  // Her own code is still her own.
+  assert.equal(checkVerifyCode(verifyCode(alice, bob, alicePq, bobPq), alice, bob, alicePq, bobPq), 'own');
+  // A half either phone lacks is left unchecked, as version 1 left both.
+  assert.equal(checkVerifyCode(bobShows, alice, bob, alicePq, null), 'match');
+  assert.equal(checkVerifyCode(verifyCode(bob, alice, bobPq, null), alice, bob, alicePq, bobPq), 'match');
+  assert.match(verifyCode(bob, alice, null, alicePq), /^EREVOSV2:[A-Za-z0-9_-]{43}\.-\.[A-Za-z0-9_-]{22}$/);
+  // The identity keys still decide first.
+  assert.equal(checkVerifyCode(verifyCode(key(), alice, bobPq, alicePq), alice, bob, alicePq, bobPq), 'other');
+  // A phone with no ML-DSA key at all shows version 1, which an Erevos before reads, and it is taken.
+  assert.match(verifyCode(bob, alice, null, null), /^EREVOSV1:/);
+  assert.equal(checkVerifyCode(verifyCode(bob, alice), alice, bob, alicePq, bobPq), 'match');
+  // The keys are not in it, nor the same key under another identity.
+  assert.notEqual(verifyCode(bob, alice, bobPq, alicePq).split('.')[1], verifyCode(key(), alice, bobPq, alicePq).split('.')[1]);
 });
