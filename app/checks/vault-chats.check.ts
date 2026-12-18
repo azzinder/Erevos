@@ -154,3 +154,22 @@ t('a place opened again with another key has a vault of its own, and the first g
   assert.notEqual(other.e2e.vaultName(), alice.e2e.vaultName());
   await talk(alice, bob, bobId, aliceId, 'still');
 });
+
+t('a place whose chats the vault sealed does not open in a build without the vault: it says to update', async () => {
+  const alice = await chat('space', 0);
+  const bob = await chat('space', 1);
+  await pair(alice, bob);
+  await closeVaults();
+  useCore(false);
+  await assert.rejects(E2E.open('space', 0, alice.key), /This build of Erevos cannot open these chats\. Update it\./);
+});
+
+t('a core that lost its vaults where the app keeps no key (not the web): the call fails, nothing is opened anew', async () => {
+  const alice = await chat('space', 0);
+  const bob = await chat('space', 1);
+  const { bobId } = await pair(alice, bob);
+  // As a native core would be after losing them: the app kept no key to open them again with.
+  await (wasm!.vaultCloseAll as (nothing: Uint8Array) => unknown)(new Uint8Array(0));
+  await assert.rejects(alice.e2e.seal(bobId, 'lost', alice.from), /that vault is closed|that handle is gone/);
+  assert.equal(vaultOpen(vaultTag('space', 0)), true);
+});
