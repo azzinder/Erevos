@@ -596,6 +596,10 @@ export default function ContactCardScreen() {
           <Text variant="caption" tone="muted">
             {t('End-to-end encrypted, through Erevos instead of the phone company.')}
           </Text>
+          {/* Its Erevos chat's own settings (its page of the unified contact card): privacy, how they arrive, what they see, safety, moving it. */}
+          {erevosWay && !hidden ? (
+            <Button title={t('Settings of the Erevos chat')} kind="secondary" compact onPress={() => router.push(`/chat?contact=${card.erevos}&setup=details`)} />
+          ) : null}
           {onlyChat ? null : byHand ? (
             <TextButton title={t('Not this Erevos contact')} onPress={() => void link('')} />
           ) : (
@@ -946,7 +950,7 @@ function EntryRow({ entry, onPress, side, onSide }: { entry: Entry; onPress: () 
 /** A part of the card under its name, as the unified contact card groups it. */
 function Section({ title }: { title: string }) {
   return (
-    <Text variant="label" tone="muted" accessibilityRole="header">
+    <Text variant="label" tone="muted" accessibilityRole="header" style={{ marginTop: space.md }}>
       {title}
     </Text>
   );

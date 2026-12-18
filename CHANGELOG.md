@@ -20,6 +20,8 @@ and 0.1.15 never came out.
   not read yet.
 - **A contact in parts**: **✎ Edit** beside the star, then **Details**, **Notifications and look**, **Keeping and
   moving** and **Dangerous**, each under its own heading.
+- **A contact's Erevos chat settings from its card**: **Settings of the Erevos chat** opens that chat with its
+  details showing.
 - **How the server's operator sees you, only if you say**: under Settings → Privacy and security, a few words of
   your own (or the phone's model, with one tap) go with this space when it next takes a place on a server, so
   whoever runs it can tell your phone from the others in the Panel. Empty unless you type it: nothing goes on its own.

@@ -531,6 +531,7 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
               inviteNow={setup === 'invite'}
               codeNow={setup === 'code'}
               nearNow={setup === 'near'}
+              detailsNow={!!initial && setup === 'details'}
               shown={!hiddenKey}
               onLook={setChatLook}
             />
@@ -597,7 +598,7 @@ function BackButton({ onPress }: { onPress?: () => void }) {
 
 // One chat: the space's own (`hiddenKey` null), or hidden chats, sealed with that key, in the
 // space's `pocket` of them.
-function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = null, linkNumber = '', relaySettings = false, nearbyOpen = false, inviteNow = false, codeNow = false, nearNow = false, shown, callOnly = false, onHidden, onChangePassword, onLook }: {
+function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = null, linkNumber = '', relaySettings = false, nearbyOpen = false, inviteNow = false, codeNow = false, nearNow = false, detailsNow = false, shown, callOnly = false, onHidden, onChangePassword, onLook }: {
   hiddenKey: Uint8Array | null;
   pocket?: number;
   initial?: string | null;
@@ -617,6 +618,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   codeNow?: boolean;
   /** Opens on Near me: someone beside you scans your QR code, or you scan theirs (the first home's They are beside me). */
   nearNow?: boolean;
+  /** Opens with the `initial` chat's details showing (a contact's card, the unified contact card). */
+  detailsNow?: boolean;
   shown: boolean;
   /** Hidden chats run only for a call answered with no PIN (ChatScreen): its screen shows no name, and they close as it ends. */
   callOnly?: boolean;
@@ -2291,6 +2294,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       hiddenPlaceOpen(collection, false);
     };
   }, [hiddenKey, loaded, e2e, placeGroups]);
+  // The details asked for from a contact's card show once its chat is open, once.
+  const pendingDetails = useRef(initial && detailsNow ? initial : null);
+  useEffect(() => {
+    if (!pendingDetails.current || !loaded || !e2e || selected !== pendingDetails.current) return;
+    pendingDetails.current = null;
+    setDetails(true);
+  }, [loaded, e2e, selected]);
   // The call asked for starts once its chat is open: also when it was open already, as when a
   // hidden contact's card calls from over its own chat (`open` above counts another arrival).
   useEffect(() => {

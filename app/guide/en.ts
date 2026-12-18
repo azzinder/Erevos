@@ -3458,7 +3458,7 @@ password, once you type it.
   **Call** and **Video** go through Erevos when they are in it.
 - **The parts of a contact:** beside the star, **✎ Edit**; below **Where you talk** come its **Details** (numbers,
   emails, addresses, birthday, note, groups), **Notifications and look** (its ringtone), **Keeping and moving** (its QR
-  code, a .vcf file, where it is kept) and **Dangerous** (**Delete**).
+  code, a .vcf file, where it is kept) and **Dangerous** (**Delete**). **Settings of the Erevos chat**, in its Erevos part, opens that chat's own settings: disappearing messages, how they arrive, what they see, its safety number.
 - [~] **Where you talk:** on a contact, its Erevos chat and its number's SMS come first, then the chats joined to it, each
   with **Message**, and each says in one word how it keeps your messages: **Encrypted**, **Not encrypted**, or that the
   service itself reads them. **Mute chat** at the top silences its Erevos chat.

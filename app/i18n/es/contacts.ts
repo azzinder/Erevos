@@ -306,4 +306,5 @@ export const contacts: Record<string, string> = {
   "Notifications and look": "Notificaciones y aspecto",
   "Keeping and moving": "Guardar y mover",
   "Dangerous": "Peligroso",
+  "Settings of the Erevos chat": "Ajustes del chat de Erevos",
 };

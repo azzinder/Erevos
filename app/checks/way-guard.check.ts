@@ -67,4 +67,9 @@ test("a contact's card says in how many ways you talk, and Message takes the saf
           <Row wrap>
             <Button title={t('Delete')} kind="danger" compact onPress={() => void remove()} />
           </Row>`));
+  // Its Erevos chat's own settings: the chat opens with its details, once it is open.
+  assert.ok(card.includes('router.push(`/chat?contact=${card.erevos}&setup=details`)'));
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.ok(chat.includes("detailsNow={!!initial && setup === 'details'}"));
+  assert.ok(chat.includes('const pendingDetails = useRef(initial && detailsNow ? initial : null);'));
 });

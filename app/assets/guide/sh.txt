@@ -3545,7 +3545,7 @@ upišete.
   **Video** idu preko Erevosa kad su u njemu.
 - **Dijelovi kontakta:** pored zvjezdice, **✎ Uredi**; ispod **Gdje razgovarate** dolaze njegovi **Detalji**
   (brojevi, e-pošte, adrese, rođendan, bilješka, grupe), **Obavještenja i izgled** (njegov ton zvona), **Čuvanje i
-  premještanje** (njegov QR kod, .vcf datoteka, gdje se čuva) i **Opasno** (**Obriši**).
+  premještanje** (njegov QR kod, .vcf datoteka, gdje se čuva) i **Opasno** (**Obriši**). **Podešavanja razgovora u Erevosu**, u njegovom dijelu za Erevos, otvara podešavanja tog razgovora: poruke koje nestaju, kako stižu, šta vide, njegov sigurnosni broj.
 - [~] **Gdje razgovarate:** na kontaktu prvo dolazi njegov razgovor u Erevosu i SMS njegovog broja, zatim razgovori
   spojeni s njim, svaki s **Poruka**, i svaki jednom riječju kaže kako čuva tvoje poruke: **Šifrirano**, **Nije
   šifrovano**, ili da ih sama usluga čita. **Utišaj** na vrhu utišava njegov razgovor u Erevosu.
