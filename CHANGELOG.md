@@ -442,6 +442,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **The account's keys in one place**: what a chat does with its account's secret (start and accept
+  conversations, sign, prekeys, packet keys) goes through lib/account-keys.ts, the first step for keeping the
+  account inside the Rust core only.
 - **Secret bytes zeroed after use in JavaScript**: PIN and password bytes, the keys a space's lock derives, the
   panic password's key, and the keys that open group doors and SMS invite answers are now zeroed as soon as their one
   use is over (lib/wipe.ts), instead of waiting in memory for the garbage collector.
