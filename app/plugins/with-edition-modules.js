@@ -26,7 +26,12 @@ const NOT_IN_LITE = ['erevos-phone', 'erevos-sms'];
 const CAMERA = 'expo.modules.erevoscollection.Camera';
 const CAMERA_NOT_IN_LITE = {
   activity: [`${CAMERA}OpenActivity`, 'expo.modules.erevoscollection.ReviewActivity'],
-  'activity-alias': ['Activity', 'Red', 'Green', 'Blue', 'Violet', 'Dark'].map((name) => `${CAMERA}Launcher${name}`),
+  // Today's form in each colour (the first, orange, is …Activity), then each drawn form in each
+  // colour (lib/launcher-forms-android.ts).
+  'activity-alias': [
+    ...['Activity', 'Red', 'Green', 'Blue', 'Violet', 'Dark'],
+    ...['Red', 'Orange', 'Green', 'Blue', 'Violet', 'Dark'].flatMap((color) => ['A', 'B', 'C', 'D'].map((form) => color + form)),
+  ].map((name) => `${CAMERA}Launcher${name}`),
 };
 const TOOLS = 'http://schemas.android.com/tools';
 

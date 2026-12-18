@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Five forms for the Phone, SMS, Camera and Contacts icons**: on Android, **Appearance** → **Launcher icons** gives
+  each of these icons a **Form** of its own, besides its colour: **Today**, **A · No black**, **B · Symbol in front**,
+  **C · Light bubble** or **D · The app with the L inside**. Each icon keeps what it is until you change it.
 - **A contact's card says how you talk**: at its top, whether you checked in person that it is them and in how
   many ways you talk (Erevos, chats joined to them on other networks, SMS). **Message** writes by the safest way,
   **Call** and **Video** go through Erevos; each joined chat says in one word how it keeps your messages.

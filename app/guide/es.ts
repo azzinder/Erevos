@@ -4977,6 +4977,13 @@ para que el texto siempre se lea bien, también sobre cristal.
   abre lo que nombra su icono, también cuando Erevos mostraba otro de ellos. El color es del teléfono, no de cada
   espacio, ya que los iconos se ven antes de desbloquear Erevos. Después de un cambio, algunos lanzadores quitan el icono
   de la pantalla de inicio: vuelve a añadirlo desde la lista de apps.
+- **Forma** (Android, en **Iconos del lanzador**): {~el icono de **Teléfono**, el de **SMS**, el de **Cámara** y }el
+  de **Contactos** tienen cinco formas cada uno: **Hoy** (la L de Erevos con una pequeña burbuja oscura), **A · Sin
+  negro** (el símbolo blanco y más grande junto a la L), **B · Símbolo delante** (un símbolo blanco grande y una L
+  pequeña), **C · Burbuja clara** (una burbuja blanca con el símbolo en el color del icono) y **D · La app con la L
+  dentro** (la forma de la propia app, blanca, con la L de Erevos dentro). Cada icono tiene su propia forma y su
+  propio color: un color nuevo mantiene la forma, una forma nueva mantiene el color. Tras una actualización cada icono
+  queda como estaba.
 - [~] **Cámara** (Android, en **Iconos del lanzador**): la cámara de Erevos con un toque. **Poner la Cámara entre las apps
   del teléfono** añade un icono propio (naranja al principio, en cualquier color), y si mantienes pulsado el icono de
   Erevos también ofrece **Cámara**, que puedes arrastrar a la pantalla de inicio. Ambos abren la cámara de la Colección,

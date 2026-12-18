@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import Svg, { Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { mark, t } from '../lib/i18n';
 import {
@@ -13,9 +14,11 @@ import {
   LAUNCHER_COLORS,
   LAUNCHER_ICONS,
   launcherColors,
+  launcherForms,
   setCalculator,
   setCameraIcon,
   setLauncherColor,
+  setLauncherForm,
   type LauncherColor,
   type LauncherIcon,
 } from '../modules/erevos-icons';
@@ -25,12 +28,15 @@ import { PasswordSheet } from './PasswordSheet';
 import { Button, Card, Row, SectionTitle, Text } from './ui';
 import { EDITION, editionName, inEdition } from '../lib/edition';
 import { cameraOpensLocked } from '../lock/camera-drop';
+import { FORM_BACKGROUNDS, formShapes, L_FILL, LAUNCHER_FORMS, SHADOW, type FormIcon, type LauncherForm } from '../lib/launcher-forms';
 
 // Appearance → Launcher icons: the colour of each of Erevos's icons in the phone's apps (Erevos,
 // Phone, SMS, Contacts, Camera), each drawn in every colour to pick from. Android only, and the
 // phone's choice, not a space's (modules/erevos-icons). The Camera's is off at first: a button puts
 // it among the phone's apps. Below them, a working calculator can stand in place of Erevos's icon
-// (CalculatorChoice): its code, then =, opens Erevos.
+// (CalculatorChoice): its code, then =, opens Erevos. The Phone's, the SMS's, the Contacts' and the
+// Camera's also come in five forms (lib/launcher-forms.ts), each icon its own: a row of forms in the
+// icon's colour, then a row of colours in its form.
 
 const ICON_LABELS: Record<LauncherIcon, string> = { erevos: editionName(), phone: mark('Phone'), sms: 'SMS', contacts: mark('Contacts'), camera: mark('Camera') };
 const COLOR_LABELS: Record<LauncherColor, string> = {
@@ -87,11 +93,65 @@ const PICTURES: Record<LauncherIcon, Record<LauncherColor, ImageSourcePropType>>
   },
 };
 
+const FORM_LABELS: Record<LauncherForm, string> = {
+  now: mark('Today'),
+  a: mark('A · No black'),
+  b: mark('B · Symbol in front'),
+  c: mark('C · Light bubble'),
+  d: mark('D · The app with the L inside'),
+};
+
+// An icon in a drawn form and colour, as its vector layers draw it (lib/launcher-forms-android.ts);
+// today's form is the PNG it always was.
+function FormPicture({ icon, form, color }: { icon: LauncherIcon; form: LauncherForm; color: LauncherColor }) {
+  const styles = useStyles(makeStyles);
+  if (form === 'now' || icon === 'erevos') return <Image source={PICTURES[icon][color]} style={styles.picture} />;
+  const background = FORM_BACKGROUNDS[color];
+  const shapes = formShapes(icon as FormIcon, form, color);
+  return (
+    <Svg width={40} height={40} viewBox="0 0 100 100" style={styles.picture}>
+      <Defs>
+        <LinearGradient id="back" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={background[0]} />
+          <Stop offset="0.5" stopColor={background[1]} />
+          <Stop offset="1" stopColor={background[2]} />
+        </LinearGradient>
+        {shapes.map((shape, index) =>
+          shape.span ? (
+            <LinearGradient key={index} id={`l${index}`} gradientUnits="userSpaceOnUse" x1={shape.span[0]} y1={shape.span[1]} x2={shape.span[0] + shape.span[2]} y2={shape.span[1] + shape.span[2]}>
+              <Stop offset="0" stopColor={L_FILL[0]} />
+              <Stop offset="1" stopColor={L_FILL[1]} />
+            </LinearGradient>
+          ) : null,
+        )}
+      </Defs>
+      <Rect width={100} height={100} fill="url(#back)" />
+      {shapes.map((shape, index) => {
+        const [x, y, scale] = shape.at ?? [0, 0, 1];
+        return (
+          <G key={index}>
+            {shape.shadow ? (
+              <G transform={`translate(${x} ${y + SHADOW.down}) scale(${scale})`}>
+                <Path d={shape.d} fill="#000000" fillOpacity={SHADOW.alpha} />
+              </G>
+            ) : null}
+            <G transform={`translate(${x} ${y}) scale(${scale})`}>
+              <Path d={shape.d} fill={shape.fill === 'L' ? `url(#l${index})` : shape.fill} fillOpacity={shape.alpha ?? 1} />
+            </G>
+          </G>
+        );
+      })}
+    </Svg>
+  );
+}
+
 /** The Launcher icons section, or nothing where the phone offers no choice; `titled` false on a screen of its own. */
 export function LauncherIcons({ titled = true }: { titled?: boolean }) {
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   const [chosen, setChosen] = useState(launcherColors);
+  // Null in a build before the forms: then only colours, as before.
+  const [forms, setForms] = useState(launcherForms);
   const [cameraOn, setCameraOn] = useState(cameraIconOn);
   // Whether the camera opens before the password (lock/camera-drop.ts), as its words then say.
   const [cameraFirst, setCameraFirst] = useState(false);
@@ -119,28 +179,65 @@ export function LauncherIcons({ titled = true }: { titled?: boolean }) {
     if (setLauncherColor(icon, color)) setChosen(launcherColors());
   }
 
+  function chooseForm(icon: LauncherIcon, form: LauncherForm) {
+    if (forms?.[icon] === form) return;
+    if (setLauncherForm(icon, form)) setForms(launcherForms());
+  }
+
   return (
     <>
       {titled ? <SectionTitle title={t('Launcher icons')} /> : null}
       <Text variant="caption" tone="muted" style={styles.hint}>
-        {t("The color of each icon among the phone's apps. It is the phone's, not each space's, as the icons show before Erevos is unlocked.")}
+        {forms
+          ? t("The form and the color of each icon among the phone's apps. It is the phone's, not each space's, as the icons show before Erevos is unlocked.")
+          : t("The color of each icon among the phone's apps. It is the phone's, not each space's, as the icons show before Erevos is unlocked.")}
       </Text>
-      {LAUNCHER_ICONS.filter(shown).map((icon) => (
+      {LAUNCHER_ICONS.filter(shown).map((icon) => {
+        const color = chosen[icon] ?? 'red';
+        const form = forms?.[icon];
+        return (
         <Card key={icon}>
           <Text variant="bodyStrong">{t(ICON_LABELS[icon])}</Text>
+          {form ? (
+            <>
+              <Text variant="caption" tone="muted" style={styles.label}>
+                {`${t('Form')}: ${t(FORM_LABELS[form])}`}
+              </Text>
+              <View style={styles.row}>
+                {LAUNCHER_FORMS.map((each) => {
+                  const selected = form === each;
+                  return (
+                    <Pressable
+                      key={each}
+                      onPress={() => chooseForm(icon, each)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected }}
+                      accessibilityLabel={`${t(ICON_LABELS[icon])}: ${t(FORM_LABELS[each])}`}
+                      style={[styles.choice, { borderColor: selected ? colors.text : 'transparent' }]}
+                    >
+                      <FormPicture icon={icon} form={each} color={color} />
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Text variant="caption" tone="muted" style={styles.label}>
+                {`${t('Colour')}: ${t(COLOR_LABELS[color])}`}
+              </Text>
+            </>
+          ) : null}
           <View style={styles.row}>
-            {LAUNCHER_COLORS.map((color) => {
-              const selected = chosen[icon] === color;
+            {LAUNCHER_COLORS.map((each) => {
+              const selected = chosen[icon] === each;
               return (
                 <Pressable
-                  key={color}
-                  onPress={() => choose(icon, color)}
+                  key={each}
+                  onPress={() => choose(icon, each)}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
-                  accessibilityLabel={`${t(ICON_LABELS[icon])}: ${t(COLOR_LABELS[color])}`}
+                  accessibilityLabel={`${t(ICON_LABELS[icon])}: ${t(COLOR_LABELS[each])}`}
                   style={[styles.choice, { borderColor: selected ? colors.text : 'transparent' }]}
                 >
-                  <Image source={PICTURES[icon][color]} style={styles.picture} />
+                  <FormPicture icon={icon} form={form ?? 'now'} color={each} />
                 </Pressable>
               );
             })}
@@ -163,7 +260,8 @@ export function LauncherIcons({ titled = true }: { titled?: boolean }) {
             </>
           ) : null}
         </Card>
-      ))}
+        );
+      })}
       <Text variant="caption" tone="muted" style={styles.hint}>
         {t('After a change some launchers take the icon off the home screen: add it again from the list of apps. The change shows within a few seconds.')}
       </Text>
@@ -239,6 +337,9 @@ const makeStyles = (_colors: Colors) =>
     hint: {
       fontSize: 14,
       lineHeight: 20,
+    },
+    label: {
+      marginTop: space.sm,
     },
     row: {
       flexDirection: 'row',

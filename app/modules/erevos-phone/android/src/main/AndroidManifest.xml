@@ -140,6 +140,320 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity-alias>
+    <!-- The drawn forms of this icon (Appearance → Launcher icons), off until chosen. Written by scripts/launcher-forms.ts. -->
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherRedA"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_red_a"
+      android:roundIcon="@mipmap/erevos_phone_launcher_red_a"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherOrangeA"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_orange_a"
+      android:roundIcon="@mipmap/erevos_phone_launcher_orange_a"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherGreenA"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_green_a"
+      android:roundIcon="@mipmap/erevos_phone_launcher_green_a"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherBlueA"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_blue_a"
+      android:roundIcon="@mipmap/erevos_phone_launcher_blue_a"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherVioletA"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_violet_a"
+      android:roundIcon="@mipmap/erevos_phone_launcher_violet_a"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherDarkA"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_dark_a"
+      android:roundIcon="@mipmap/erevos_phone_launcher_dark_a"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherRedB"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_red_b"
+      android:roundIcon="@mipmap/erevos_phone_launcher_red_b"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherOrangeB"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_orange_b"
+      android:roundIcon="@mipmap/erevos_phone_launcher_orange_b"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherGreenB"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_green_b"
+      android:roundIcon="@mipmap/erevos_phone_launcher_green_b"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherBlueB"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_blue_b"
+      android:roundIcon="@mipmap/erevos_phone_launcher_blue_b"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherVioletB"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_violet_b"
+      android:roundIcon="@mipmap/erevos_phone_launcher_violet_b"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherDarkB"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_dark_b"
+      android:roundIcon="@mipmap/erevos_phone_launcher_dark_b"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherRedC"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_red_c"
+      android:roundIcon="@mipmap/erevos_phone_launcher_red_c"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherOrangeC"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_orange_c"
+      android:roundIcon="@mipmap/erevos_phone_launcher_orange_c"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherGreenC"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_green_c"
+      android:roundIcon="@mipmap/erevos_phone_launcher_green_c"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherBlueC"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_blue_c"
+      android:roundIcon="@mipmap/erevos_phone_launcher_blue_c"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherVioletC"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_violet_c"
+      android:roundIcon="@mipmap/erevos_phone_launcher_violet_c"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherDarkC"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_dark_c"
+      android:roundIcon="@mipmap/erevos_phone_launcher_dark_c"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherRedD"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_red_d"
+      android:roundIcon="@mipmap/erevos_phone_launcher_red_d"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherOrangeD"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_orange_d"
+      android:roundIcon="@mipmap/erevos_phone_launcher_orange_d"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherGreenD"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_green_d"
+      android:roundIcon="@mipmap/erevos_phone_launcher_green_d"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherBlueD"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_blue_d"
+      android:roundIcon="@mipmap/erevos_phone_launcher_blue_d"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherVioletD"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_violet_d"
+      android:roundIcon="@mipmap/erevos_phone_launcher_violet_d"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevosphone.PhoneLauncherDarkD"
+      android:targetActivity="expo.modules.erevosphone.PhoneOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_phone_launcher_dark_d"
+      android:roundIcon="@mipmap/erevos_phone_launcher_dark_d"
+      android:label="@string/erevos_phone_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <!-- End of the drawn forms. -->
 
     <activity
       android:name="expo.modules.erevosphone.DialActivity"

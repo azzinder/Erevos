@@ -5257,6 +5257,13 @@ Text immer gut lesbar ist, auch auf Glas.
   oder dunkel. Jedes Tippen öffnet, was sein Symbol nennt, auch wenn Erevos gerade ein anderes davon zeigte. Die Farbe
   gehört dem Telefon, nicht jedem Bereich, da die Symbole erscheinen, bevor Erevos entsperrt ist. Nach einer Änderung
   nehmen manche Launcher das Symbol vom Startbildschirm: Füge es aus der App-Liste wieder hinzu.
+- **Form** (Android, unter **Startbildschirm-Symbole**): {~das Symbol von **Telefon**, von **SMS**, von **Kamera** und
+  }das Symbol von **Kontakte** gibt es je in fünf Formen: **Heute** (das L von Erevos mit einer kleinen dunklen
+  Blase), **A · Ohne Schwarz** (das Zeichen weiß und größer neben dem L), **B · Symbol vorne** (ein großes weißes
+  Zeichen und ein kleines L), **C · Helle Blase** (eine weiße Blase mit dem Zeichen in der Farbe des Symbols) und **D
+  · Die App mit dem L darin** (die Form der App selbst, weiß, mit dem L von Erevos darin). Jedes Symbol hat seine
+  eigene Form und Farbe: eine neue Farbe behält die Form, eine neue Form behält die Farbe. Nach einem Update bleibt
+  jedes Symbol, wie es war.
 - [~] **Kamera** (Android, unter **Startbildschirm-Symbole**): die Kamera von Erevos mit einem Tippen. **Kamera unter die
   Apps des Telefons legen** fügt ein eigenes Symbol hinzu (zuerst orange, in jeder Farbe), und hältst du das Symbol von
   Erevos gedrückt, bietet es auch **Kamera** an, das sich auch auf den Startbildschirm ziehen lässt. Beides öffnet die

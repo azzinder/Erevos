@@ -4758,6 +4758,12 @@ tekst uvijek bio dobro čitljiv, i na staklu.
   otvara ono što njegova ikona navodi, i kad je Erevos prikazivao neku drugu od njih. Boja pripada telefonu, a ne
   svakom prostoru, jer se ikone prikazuju prije nego što se Erevos otključa. Nakon promjene neki pokretači uklanjaju
   ikonu s početnog ekrana: ponovo je dodajte s popisa aplikacija.
+- **Oblik** (Android, pod **Ikone u pokretaču**): {~ikona **Telefona**, ikona **SMS**-a, ikona **Kamere** i }ikona
+  **Kontakata** imaju po pet oblika: **Danas** (Erevosovo L s malim tamnim oblačićem), **A · Bez crne** (simbol bijel
+  i veći pored L), **B · Simbol naprijed** (veliki bijeli simbol i malo L), **C · Svijetli oblačić** (bijeli oblačić
+  sa simbolom u boji ikone) i **D · Aplikacija sa L unutra** (sam oblik aplikacije, bijel, s Erevosovim L unutra).
+  Svaka ikona ima svoj oblik i svoju boju: nova boja zadržava oblik, novi oblik zadržava boju. Nakon ažuriranja svaka
+  ikona ostaje kakva je bila.
 - [~] **Kamera** (Android, pod **Ikone u pokretaču**): kamera Erevosa jednim dodirom. **Stavi Kameru među aplikacije
   telefona** dodaje posebnu ikonu (narandžastu na početku, u bilo kojoj boji), a kad držite ikonu Erevosa, nudi i
   **Kameru**, koju možete prevući i na početni ekran. Oboje otvara kameru Zbirke, a ono što snimi ide pravo u Zbirku:

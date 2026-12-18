@@ -4,6 +4,8 @@
 
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
+import { LAUNCHER_FORMS, type LauncherForm } from '../../lib/launcher-forms';
+
 // The colour of each launcher icon (modules/erevos-icons, Appearance → Launcher icons). Android
 // only; null on other platforms and in a build made before this module was added, where the choice
 // is not offered.
@@ -16,6 +18,9 @@ export const LAUNCHER_COLORS: LauncherColor[] = ['red', 'orange', 'green', 'blue
 const native = requireOptionalNativeModule<{
   colors(): Record<string, string> | null;
   setColor(icon: string, color: string): boolean;
+  // Missing in a build before the forms (lib/launcher-forms.ts).
+  forms?(): Record<string, string> | null;
+  setForm?(icon: string, form: string): boolean;
   // Missing in a build before the calculator.
   calculator?(): boolean | null;
   setCalculator?(code: string): boolean;
@@ -47,6 +52,27 @@ export function launcherColors(): Partial<Record<LauncherIcon, LauncherColor>> |
 export function setLauncherColor(icon: LauncherIcon, color: LauncherColor): boolean {
   try {
     return native?.setColor(icon, color) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/** The form of each icon that takes one (Phone, SMS, Contacts, Camera) as the launcher shows it now, or null where this build has no forms. */
+export function launcherForms(): Partial<Record<LauncherIcon, LauncherForm>> | null {
+  try {
+    const forms = native?.forms?.();
+    if (!forms) return null;
+    const known = Object.entries(forms).filter(([icon, form]) => LAUNCHER_ICONS.includes(icon as LauncherIcon) && LAUNCHER_FORMS.includes(form as LauncherForm));
+    return Object.fromEntries(known) as Partial<Record<LauncherIcon, LauncherForm>>;
+  } catch {
+    return null;
+  }
+}
+
+/** Shows the icon in that form, its colour kept; false if it could not be changed. */
+export function setLauncherForm(icon: LauncherIcon, form: LauncherForm): boolean {
+  try {
+    return native?.setForm?.(icon, form) ?? false;
   } catch {
     return false;
   }

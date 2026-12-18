@@ -5250,6 +5250,13 @@ pour que le texte se lise toujours bien, sur le verre aussi.
   La couleur est celle du téléphone, pas de chaque espace, car les icônes s’affichent avant qu’Erevos soit déverrouillé.
   Après un changement, certains lanceurs retirent l’icône de l’écran d’accueil : ajoute-la de nouveau depuis la liste
   des applis.
+- **Forme** (Android, sous **Icônes du lanceur**) : {~l’icône du **Téléphone**, celle des **SMS**, celle de
+  l’**Appareil photo** et }celle des **Contacts** existent chacune en cinq formes : **Aujourd’hui** (le L d’Erevos
+  avec une petite bulle sombre), **A · Sans noir** (le symbole blanc et plus grand à côté du L), **B · Symbole
+  devant** (un grand symbole blanc et un petit L), **C · Bulle claire** (une bulle blanche avec le symbole dans la
+  couleur de l’icône) et **D · L’app avec le L dedans** (la forme même de l’app, blanche, avec le L d’Erevos dedans).
+  Chaque icône a sa propre forme et sa propre couleur : une nouvelle couleur garde la forme, une nouvelle forme garde
+  la couleur. Après une mise à jour, chaque icône reste comme elle était.
 - [~] **Appareil photo** (Android, sous **Icônes du lanceur**) : l’appareil photo d’Erevos d’un geste. **Mettre
   l’Appareil photo parmi les applications du téléphone** ajoute une icône à part (orange d’abord, de la couleur voulue),
   et un appui long sur l’icône d’Erevos propose aussi **Appareil photo**, qu’on peut glisser sur l’écran d’accueil. Les
