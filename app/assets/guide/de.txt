@@ -3936,6 +3936,10 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
 - [~] **Oben bei einem Kontakt:** ob du persönlich geprüft hast, dass sie es sind, und auf wie vielen Wegen ihr sprecht:
   Erevos, die mit ihnen verbundenen Chats in anderen Netzen und SMS. **Nachricht** schreibt auf dem sichersten davon,
   verschlüsselt, wo einer es ist; **Anrufen** und **Video** gehen über Erevos, wenn sie dort sind.
+- **Die Teile eines Kontakts:** neben dem Stern **✎ Bearbeiten**; unter **Wo ihr sprecht** kommen seine
+  **Details** (Nummern, E-Mails, Adressen, Geburtstag, Notiz, Gruppen), **Benachrichtigungen und Aussehen** (sein
+  Klingelton), **Aufbewahren und Verschieben** (sein QR-Code, eine .vcf-Datei, wo er aufbewahrt wird) und
+  **Gefährlich** (**Löschen**).
 - [~] **Wo ihr sprecht:** bei einem Kontakt stehen sein Erevos-Chat und die SMS seiner Nummer zuerst, dann die mit ihm
   verbundenen Chats, jeder mit **Nachricht**, und jeder sagt in einem Wort, wie er deine Nachrichten schützt:
   **Verschlüsselt**, **Nicht verschlüsselt** oder dass der Dienst selbst sie liest. **Stumm** oben macht

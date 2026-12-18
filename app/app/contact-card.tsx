@@ -128,8 +128,18 @@ export default function ContactCardScreen() {
   const [tone, setTone] = useState('');
   // Its chats on other networks joined to it (#141), as the list of them below tells, for the top.
   const [joinedWays, setJoinedWays] = useState<JoinedWay[]>([]);
-  // Read again after its Erevos chat is muted or no longer, from the top.
+  // Read again after its Erevos chat is muted or no longer, from the top, and once the space's chats are read.
   const [, setMuteTick] = useState(0);
+  useEffect(() => {
+    let active = true;
+    if (!hidden && !contactsOnly && !spaceChatsNow())
+      void Promise.resolve()
+        .then(spaceChats)
+        .then(() => active && setMuteTick((n) => n + 1), () => undefined);
+    return () => {
+      active = false;
+    };
+  }, [hidden, contactsOnly]);
   const photo = useCardPhoto(card, true);
   const ringtone = card?.phone?.ringtone ?? '';
   // The Erevos contact it last gave its name to, as its card opened.
@@ -488,9 +498,11 @@ export default function ContactCardScreen() {
   // The card's own ways, first in «Where you talk», each with its word (lib/way-guard.ts).
   const ownWays = ways
     .filter((way) => way.network === 'erevos' || way.key === `sms:${first}`)
-    .map((way) => ({ key: way.key, name: way.network === 'erevos' ? 'Erevos' : 'SMS', note: way.network === 'erevos' ? erevosIdText(card.erevos) : (first ?? ''), row: null, open: way.open, guard: way.guard }));
+    .map((way) => ({ key: way.key, name: way.network === 'erevos' ? 'Erevos' : 'SMS', note: way.network === 'erevos' ? '' : (first ?? ''), row: null, open: way.open, guard: way.guard }));
   // Its Erevos chat muted, as muting it from the list or its details does: the space's only, never the hidden chats'.
-  const chats = erevosWay && !hidden ? spaceChatsNow() : null;
+  const space = erevosWay && !hidden ? spaceChatsNow() : null;
+  // Only once its Erevos contact is one of the space's chats (FABLE n1).
+  const chats = space?.e2e.contacts().some((c) => c.identity === card.erevos) ? space : null;
   const muted = !!chats && mutedNow(chats.e2e.notifyOf(card.erevos), Date.now());
   const mute = () => {
     if (!chats) return;
@@ -549,11 +561,18 @@ export default function ContactCardScreen() {
               : t('A contact of your Erevos chats. Add it to your contacts to give it numbers, an email and more.')}
           </Text>
         ) : (
-          <Pressable onPress={() => void star()} accessibilityRole="button" accessibilityLabel={card.starred ? t('Remove from favourites') : t('Add to favourites')} hitSlop={8}>
-            <Text variant="heading" color={card.starred ? colors.accentText : colors.textFaint}>
-              {card.starred ? `★ ${t('Favourite')}` : `☆ ${t('Add to favourites')}`}
-            </Text>
-          </Pressable>
+          <Row style={styles.says}>
+            <Pressable onPress={() => void star()} accessibilityRole="button" accessibilityLabel={card.starred ? t('Remove from favourites') : t('Add to favourites')} hitSlop={8}>
+              <Text variant="heading" color={card.starred ? colors.accentText : colors.textFaint}>
+                {card.starred ? `★ ${t('Favourite')}` : `☆ ${t('Add to favourites')}`}
+              </Text>
+            </Pressable>
+            <Pressable onPress={() => router.push(editHref)} accessibilityRole="button" accessibilityLabel={t('Edit')} hitSlop={8}>
+              <Text variant="heading" color={colors.accentText}>
+                {`✎ ${t('Edit')}`}
+              </Text>
+            </Pressable>
+          </Row>
         )}
       </View>
 
@@ -617,6 +636,8 @@ export default function ContactCardScreen() {
       {/* The same person on other networks, joined by hand only (#141); the space's own. */}
       {!hidden && !contactsOnly && cardOwner(card) ? <OtherNetworksCard keys={cardOwners(card)} onWays={setJoinedWays} own={ownWays} /> : null}
 
+      {/* Its details, then how it rings, then keeping it and what cannot be undone (the unified contact card). */}
+      {card.phones.length + card.emails.length + card.addresses.length > 0 || card.birthday || card.note || card.phone ? <Section title={t('Details')} /> : null}
       {card.phones.length > 0 ? (
         <Card>
           {card.phones.map((p, i) => (
@@ -675,6 +696,7 @@ export default function ContactCardScreen() {
         </Card>
       ) : null}
 
+      {card.phone ? <Section title={t('Notifications and look')} /> : null}
       {card.phone ? (
         <Card>
           <Text variant="label" tone="muted">
@@ -708,14 +730,19 @@ export default function ContactCardScreen() {
           ) : null}
         </Row>
       ) : (
-        <Row wrap>
-          <Button title={t('Edit')} kind="secondary" compact onPress={() => router.push(editHref)} />
-          <Button title={t('QR code')} kind="secondary" compact onPress={() => setShowingQr(true)} />
-          <Button title={t('Save as a .vcf file')} kind="secondary" compact onPress={() => void saveFile()} />
-          {card.phone ? <Button title={t('Keep only in Erevos')} kind="secondary" compact onPress={() => void moveIntoErevos()} /> : null}
-          {card.sealed && !hidden ? <Button title={t("Move to the phone's contacts")} kind="secondary" compact onPress={() => void moveToPhone()} /> : null}
-          <Button title={t('Delete')} kind="danger" compact onPress={() => void remove()} />
-        </Row>
+        <>
+          <Section title={t('Keeping and moving')} />
+          <Row wrap>
+            <Button title={t('QR code')} kind="secondary" compact onPress={() => setShowingQr(true)} />
+            <Button title={t('Save as a .vcf file')} kind="secondary" compact onPress={() => void saveFile()} />
+            {card.phone ? <Button title={t('Keep only in Erevos')} kind="secondary" compact onPress={() => void moveIntoErevos()} /> : null}
+            {card.sealed && !hidden ? <Button title={t("Move to the phone's contacts")} kind="secondary" compact onPress={() => void moveToPhone()} /> : null}
+          </Row>
+          <Section title={t('Dangerous')} />
+          <Row wrap>
+            <Button title={t('Delete')} kind="danger" compact onPress={() => void remove()} />
+          </Row>
+        </>
       )}
       {note ? <Text tone="muted">{note}</Text> : null}
 
@@ -913,6 +940,15 @@ function EntryRow({ entry, onPress, side, onSide }: { entry: Entry; onPress: () 
         </Pressable>
       ) : null}
     </View>
+  );
+}
+
+/** A part of the card under its name, as the unified contact card groups it. */
+function Section({ title }: { title: string }) {
+  return (
+    <Text variant="label" tone="muted" accessibilityRole="header">
+      {title}
+    </Text>
   );
 }
 

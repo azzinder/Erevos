@@ -303,4 +303,7 @@ export const contacts: Record<string, string> = {
   "{n} way": "{n} vía",
   "{n} ways": "{n} vías",
   "Where you talk": "Dónde habláis",
+  "Notifications and look": "Notificaciones y aspecto",
+  "Keeping and moving": "Guardar y mover",
+  "Dangerous": "Peligroso",
 };

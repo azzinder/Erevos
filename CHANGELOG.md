@@ -18,6 +18,8 @@ and 0.1.15 never came out.
 - **Where you talk, on a contact**: its Erevos chat and its number's SMS first, then the chats joined to it, each
   with its word and **Message**; **Mute chat** at the top. Message no longer picks SMS over a chat whose network is
   not read yet.
+- **A contact in parts**: **✎ Edit** beside the star, then **Details**, **Notifications and look**, **Keeping and
+  moving** and **Dangerous**, each under its own heading.
 - **How the server's operator sees you, only if you say**: under Settings → Privacy and security, a few words of
   your own (or the phone's model, with one tap) go with this space when it next takes a place on a server, so
   whoever runs it can tell your phone from the others in the Panel. Empty unless you type it: nothing goes on its own.

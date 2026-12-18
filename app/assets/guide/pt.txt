@@ -3703,6 +3703,9 @@ Erevos: com uma senha, depois de você digitá-la.
 - [~] **No topo de um contato:** se você conferiu pessoalmente que são eles, e de quantas formas vocês falam: Erevos, as
   conversas unidas a eles em outras redes e SMS. **Mensagem** escreve pela mais segura, criptografada onde houver uma;
   **Ligar** e **Vídeo** vão pelo Erevos quando estão nele.
+- **As partes de um contato:** ao lado da estrela, **✎ Editar**; abaixo de **Onde vocês falam** vêm os seus
+  **Detalhes** (números, e-mails, endereços, aniversário, nota, grupos), **Notificações e aparência** (o toque dele),
+  **Guardar e mover** (o código QR, um arquivo .vcf, onde ele fica) e **Perigoso** (**Apagar**).
 - [~] **Onde vocês falam:** num contato, primeiro a conversa no Erevos e os SMS do número dele, depois as conversas
   unidas a ele, cada uma com **Mensagem**, e cada uma diz numa palavra como guarda suas mensagens: **Criptografada**,
   **Sem criptografia**, ou que o próprio serviço as lê. **Silenciar** no topo silencia a conversa no Erevos.

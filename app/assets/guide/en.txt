@@ -3451,6 +3451,9 @@ password, once you type it.
 - [~] **At the top of a contact:** whether you checked in person that it is them, and in how many ways you talk: Erevos, the
   chats joined to them on other networks and SMS. **Message** writes by the safest of them, encrypted where one is;
   **Call** and **Video** go through Erevos when they are in it.
+- **The parts of a contact:** beside the star, **✎ Edit**; below **Where you talk** come its **Details** (numbers,
+  emails, addresses, birthday, note, groups), **Notifications and look** (its ringtone), **Keeping and moving** (its QR
+  code, a .vcf file, where it is kept) and **Dangerous** (**Delete**).
 - [~] **Where you talk:** on a contact, its Erevos chat and its number's SMS come first, then the chats joined to it, each
   with **Message**, and each says in one word how it keeps your messages: **Encrypted**, **Not encrypted**, or that the
   service itself reads them. **Mute chat** at the top silences its Erevos chat.

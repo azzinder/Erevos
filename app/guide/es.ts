@@ -3732,6 +3732,9 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
 - [~] **Arriba en un contacto:** si comprobaste en persona que son ellos, y de cuántas formas habláis: Erevos, los chats
   unidos a ellos en otras redes y SMS. **Mensaje** escribe por la más segura, cifrada donde haya una; **Llamar** y
   **Vídeo** van por Erevos cuando están en él.
+- **Las partes de un contacto:** junto a la estrella, **✎ Editar**; bajo **Dónde habláis** vienen sus **Detalles**
+  (números, correos, direcciones, cumpleaños, nota, grupos), **Notificaciones y aspecto** (su tono), **Guardar y
+  mover** (su código QR, un archivo .vcf, dónde se guarda) y **Peligroso** (**Eliminar**).
 - [~] **Dónde habláis:** en un contacto, primero su chat de Erevos y los SMS de su número, luego los chats unidos a él,
   cada uno con **Mensaje**, y cada uno dice en una palabra cómo guarda tus mensajes: **Cifrado**, **Sin cifrar**, o que
   el propio servicio los lee. **Silenciar** arriba silencia su chat de Erevos.

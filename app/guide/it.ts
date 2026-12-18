@@ -3742,6 +3742,9 @@ blocco di Erevos: con una password, appena l’hai inserita.
 - [~] **In cima a un contatto:** se hai controllato di persona che sono loro, e in quanti modi parlate: Erevos, le chat
   unite a loro su altre reti e gli SMS. **Messaggio** scrive dal più sicuro, cifrato dove ce n’è uno; **Chiama** e
   **Video** passano da Erevos quando ci sono.
+- **Le parti di un contatto:** accanto alla stella, **✎ Modifica**; sotto **Dove parlate** vengono i suoi
+  **Dettagli** (numeri, email, indirizzi, compleanno, nota, gruppi), **Notifiche e aspetto** (la sua suoneria),
+  **Conservare e spostare** (il suo codice QR, un file .vcf, dove è tenuto) e **Pericoloso** (**Elimina**).
 - [~] **Dove parlate:** su un contatto, prima la sua chat Erevos e gli SMS del suo numero, poi le chat unite a lui,
   ognuna con **Messaggio**, e ognuna dice in una parola come protegge i tuoi messaggi: **Crittografato**, **Non
   cifrato**, o che il servizio stesso li legge. **Silenzia** in alto fa tacere la sua chat Erevos.

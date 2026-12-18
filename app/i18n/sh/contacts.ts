@@ -314,4 +314,7 @@ export const contacts: Record<string, string> = {
   "{n} way": "{n} način",
   "{n} ways": "{n} način | {n} načina | {n} načina",
   "Where you talk": "Gdje razgovarate",
+  "Notifications and look": "Obavještenja i izgled",
+  "Keeping and moving": "Čuvanje i premještanje",
+  "Dangerous": "Opasno",
 };

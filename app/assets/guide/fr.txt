@@ -3905,6 +3905,9 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
 - [~] **En haut d’un contact :** si tu as vérifié en personne que c’est bien eux, et de combien de façons vous parlez :
   Erevos, les discussions liées à eux sur d’autres réseaux et les SMS. **Message** écrit par la plus sûre, chiffrée là
   où il y en a une ; **Appeler** et **Vidéo** passent par Erevos quand ils y sont.
+- **Les parties d’un contact :** à côté de l’étoile, **✎ Modifier** ; sous **Où vous parlez** viennent ses
+  **Détails** (numéros, e-mails, adresses, anniversaire, note, groupes), **Notifications et apparence** (sa sonnerie),
+  **Conserver et déplacer** (son code QR, un fichier .vcf, où il est gardé) et **Dangereux** (**Supprimer**).
 - [~] **Où vous parlez :** sur un contact, sa discussion Erevos et les SMS de son numéro d’abord, puis les discussions
   qui lui sont jointes, chacune avec **Message**, et chacune dit en un mot comment elle protège tes messages :
   **Chiffré**, **Non chiffré**, ou que le service lui-même les lit. **Sourdine** en haut fait taire sa discussion

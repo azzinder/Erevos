@@ -187,9 +187,11 @@ export function OtherNetworksCard({ keys, alone = null, onWays, own }: { keys: s
       {item.row ? <RowFace row={item.row} size={32} /> : null}
       <View style={{ flex: 1 }}>
         <Text numberOfLines={1}>{item.name}</Text>
-        <Text variant="caption" tone="muted" numberOfLines={1} ellipsizeMode="middle">
-          {item.note}
-        </Text>
+        {item.note ? (
+          <Text variant="caption" tone="muted" numberOfLines={1} ellipsizeMode="middle">
+            {item.note}
+          </Text>
+        ) : null}
         {/* How it keeps their messages, in one word the same on every network (the unified card). */}
         {item.guard ? (
           <Text variant="caption" color={colors[WAY_TONE[item.guard]]}>

@@ -54,10 +54,17 @@ test("a contact's card says in how many ways you talk, and Message takes the saf
   // A hidden card counts no chat of the space's other networks.
   assert.ok(card.includes('...(hidden || contactsOnly ? [] : joinedWays.filter('));
   // Mute at the top, the space's Erevos chat only, as muting it from the list does.
-  assert.ok(card.includes('const chats = erevosWay && !hidden ? spaceChatsNow() : null;'));
+  assert.ok(card.includes('const space = erevosWay && !hidden ? spaceChatsNow() : null;'));
+  assert.ok(card.includes('const chats = space?.e2e.contacts().some((c) => c.identity === card.erevos) ? space : null;'));
   assert.ok(card.includes('mutedNotify(chats.e2e.notifyOf(card.erevos), !muted)'));
   // Its own ways first in the one list «Where you talk», each with its word.
   const shown = readFileSync(new URL('../components/other-networks.tsx', import.meta.url), 'utf8');
   assert.ok(shown.includes("{own ? t('Where you talk') : t('On other networks')}"));
   assert.ok(shown.includes('if (nothing && !own?.length) return alone;'));
+  // In parts, each under its heading; Delete alone under Dangerous.
+  for (const part of ['Details', 'Notifications and look', 'Keeping and moving', 'Dangerous']) assert.ok(card.includes(`<Section title={t('${part}')} />`), part);
+  assert.ok(card.includes(`<Section title={t('Dangerous')} />
+          <Row wrap>
+            <Button title={t('Delete')} kind="danger" compact onPress={() => void remove()} />
+          </Row>`));
 });
