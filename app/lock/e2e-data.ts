@@ -741,6 +741,10 @@ export type E2EData = {
    *  bundle (base64) and when it was made (ms): contacts start their next conversations with the
    *  newest, and a first packet opens with any kept. Missing in what was kept before them. */
   prekeys?: Prekeys[];
+  /** Prekeys made for one person only (lib/e2e.ts inviteKeys): an invite, an introduction, or the
+   *  answer to an invite by SMS. Each its secret (base64) and until when it is kept (ms); a first
+   *  packet opens with any kept, and none is kept after. Missing in what was kept before them. */
+  inviteKeys?: InviteKeys[];
   /** On a linked device: its own endpoint (docs/multi-device.md), a core account's secret keys,
    *  base64, that the device made and no one else holds. Missing elsewhere, and in what was kept
    *  before it. */
@@ -825,6 +829,11 @@ export type Prekeys = { secret: string; bundle: string; at: number };
 
 /** The most newer prekeys kept: a first packet started with older ones no longer opens. */
 export const MAX_PREKEYS = 3;
+
+export type InviteKeys = { secret: string; until: number };
+
+/** The most prekeys for one person kept (E2EData.inviteKeys): none is let go before its time, so no more are made. */
+export const MAX_INVITE_KEYS = 64;
 
 export const EMPTY_E2E: E2EData = { account: '', contacts: [], seen: [], restore: '' };
 
@@ -1117,6 +1126,11 @@ function checkedEarly(value: unknown): Early | null {
   return { packet: v.packet, identity: v.identity, at: v.at };
 }
 
+function checkedInviteKeys(value: unknown): InviteKeys | null {
+  const v = (value ?? {}) as Partial<Record<keyof InviteKeys, unknown>>;
+  return isBase64(v.secret) && v.secret && isTime(v.until) ? { secret: v.secret, until: v.until } : null;
+}
+
 function checkedPrekeys(value: unknown): Prekeys | null {
   const v = (value ?? {}) as Partial<Record<keyof Prekeys, unknown>>;
   return isBase64(v.secret) && v.secret && isBase64(v.bundle) && v.bundle && isTime(v.at) ? { secret: v.secret, bundle: v.bundle, at: v.at } : null;
@@ -1210,6 +1224,7 @@ function checked(value: unknown): E2EData {
     ...(isTime(v.ownRenewDue) && v.ownRenewDue > 0 ? { ownRenewDue: v.ownRenewDue } : {}),
     ...(isTime(v.ownRenewAt) && v.ownRenewAt > 0 ? { ownRenewAt: v.ownRenewAt } : {}),
     ...(Array.isArray(v.prekeys) ? { prekeys: v.prekeys.map(checkedPrekeys).filter((p): p is Prekeys => p !== null).slice(0, MAX_PREKEYS) } : {}),
+    ...(Array.isArray(v.inviteKeys) ? { inviteKeys: v.inviteKeys.map(checkedInviteKeys).filter((k): k is InviteKeys => k !== null).slice(-MAX_INVITE_KEYS) } : {}),
     ...(isBase64(v.endpoint) && v.endpoint ? { endpoint: v.endpoint } : {}),
     ...(own ? { own } : {}),
     ...(list ? { list } : {}),

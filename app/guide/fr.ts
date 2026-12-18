@@ -1068,7 +1068,7 @@ lui, sans rien taper, et vous êtes aussitôt contacts l’un de l’autre, sans
   et n’use donc aucune des 5 en attente ni des 10 par jour ; **Inviter quelqu’un d’autre** en crée une nouvelle, et
   **Reprendre cette invitation** ferme son lien tant qu’aucun téléphone ne l’a prise. Elle est pour une personne, pour
   7 jours, ou moins si l’invitation du serveur finit plus tôt. Celui qui la prend en premier l’a, donc donne-la à cette
-  personne seulement. Pour quelqu’un qui est près de toi, **La personne est à côté de moi** montre aussi une telle invitation en code
+  personne seulement. Les premiers messages entre vous s’ouvrent avec des clés faites pour cette seule invitation, qu’Erevos efface 3 mois après sa fin : ensuite, même quelqu’un qui met plus tard la main sur l’un des téléphones ne peut plus les ouvrir. Pour quelqu’un qui est près de toi, **La personne est à côté de moi** montre aussi une telle invitation en code
   QR. Sur un téléphone Android dont le NFC est activé, tu peux aussi la lui donner par contact : pose le dos de son
   téléphone contre le dos du tien pendant que le code s’affiche, et son téléphone ouvre le lien tout seul, dans {=Erevos}
   s’il est installé, sinon sur la page web d’{=Erevos}, qui propose {=Erevos}. Si le NFC est désactivé, la page te dit de

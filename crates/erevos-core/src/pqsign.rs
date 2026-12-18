@@ -22,7 +22,7 @@
 //! without a new backup format. The seed cannot be found from the public
 //! key even with a quantum computer: that gives only the scalar, which is a
 //! SHA-512 of the seed. Signatures are ML-DSA's deterministic variant, with
-//! the context `erevos`. ML-DSA is Cryspen's libcrux, formally verified; it
+//! the context `erevos`. ML-DSA is Cryspen's libcrux, verified in part; it
 //! gives the same keys and signatures, byte for byte, as RustCrypto's ml-dsa
 //! it replaced (the checks below hold them side by side).
 //!

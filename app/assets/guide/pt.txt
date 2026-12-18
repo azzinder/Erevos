@@ -1009,7 +1009,7 @@ nada, e vocês viram contatos um do outro na hora, sem pedido de mensagem.
   mostra o mesmo convite, então não gasta nenhum dos 5 em espera nem dos 10 por dia; **Convidar outra pessoa** cria um
   novo, e **Pegar este convite de volta** fecha o link dele enquanto nenhum celular o pegou. Ele vale para uma pessoa,
   por 7 dias, ou menos se o convite do servidor acabar antes. Quem o pega primeiro fica com ele, então dê só a essa
-  pessoa. Para alguém que está perto de você, **Está do meu lado** também mostra um convite assim como código QR. Num
+  pessoa. As primeiras mensagens entre vocês abrem com chaves feitas só para esse convite, que o Erevos apaga 3 meses depois que ele acaba: depois disso, nem quem pegar mais tarde um dos celulares consegue abri-las. Para alguém que está perto de você, **Está do meu lado** também mostra um convite assim como código QR. Num
   celular Android com o NFC ligado você também pode entregá-lo por toque: encoste a parte de trás do celular da pessoa
   na parte de trás do seu enquanto o código aparece, e o celular dela abre o link sozinho, no {=Erevos} se estiver
   instalado, ou então na página web do {=Erevos}, que oferece o {=Erevos}. Se o NFC estiver desligado, a página diz para

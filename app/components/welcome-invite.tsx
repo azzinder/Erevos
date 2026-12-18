@@ -10,6 +10,7 @@ import { CopyIcon } from './icons';
 import { QrCode } from './QrCode';
 import { Button, Field, Input, Sheet, Text, TextButton } from './ui';
 import { CAN_COPY, copyText } from '../lib/clipboard';
+import { forOnePerson } from '../lib/contact-code';
 import { WELCOME_DAYS, type E2E } from '../lib/e2e';
 import { t } from '../lib/i18n';
 import { laterLabel } from '../lib/later';
@@ -46,7 +47,8 @@ const SHOWN_AGAIN_MS = 15 * 60_000;
 
 // A short invite (lib/sms-relay.ts makeShortInvite, `short`), small enough for any camera, or,
 // where the relay lets this phone make none, the long one (lib/welcome.ts), with its secret `hi`.
-type Made = { link: string; hi: string; line: string; code: string | null; until: number; access: boolean; at: number; short?: ShortInvite };
+// `own`: this chat's contact link with prekeys made for whoever takes the invite (lib/e2e.ts inviteKeys).
+type Made = { link: string; hi: string; line: string; code: string | null; until: number; access: boolean; at: number; short?: ShortInvite; own?: string };
 
 // The invite last made while Erevos runs, by space and contact link: never kept anywhere else.
 let lastMade: { key: string; made: Made; name: string } | null = null;
@@ -142,7 +144,8 @@ export function WelcomeInvite({ visible, inline = false, onPlain, e2e, relay, on
 
   function linkFor(invite: Made, as: string): string {
     if (invite.short) return textInviteLink({ ...invite.short.invite, name: as.trim() });
-    return contactLink ? welcomeLink(contactLink, { code: invite.code, hi: invite.hi, name: as.trim() }) : invite.link;
+    const own = invite.own ?? contactLink;
+    return own ? welcomeLink(own, { code: invite.code, hi: invite.hi, name: as.trim() }) : invite.link;
   }
 
   // `again`: the one made here that no one took yet, if there is one, rather than a new one, as the
@@ -184,7 +187,9 @@ export function WelcomeInvite({ visible, inline = false, onPlain, e2e, relay, on
       }
       const hi = await e2e.welcome('', as);
       const until = Math.min(Date.now() + WELCOME_DAYS * 24 * 3600 * 1000, access?.expires ?? Infinity);
-      const invite: Made = { link: '', hi, line: access ? line : '', code: access?.code ?? null, until, access: !!access, at: Date.now() };
+      const keys = await e2e.inviteKeys(until).catch(() => null);
+      const own = keys ? forOnePerson(contactLink, keys.key, keys.ku) : undefined;
+      const invite: Made = { link: '', hi, line: access ? line : '', code: access?.code ?? null, until, access: !!access, at: Date.now(), ...(own ? { own } : {}) };
       invite.link = linkFor(invite, as);
       lastMade = { key, made: invite, name: '' };
       setMade(invite);

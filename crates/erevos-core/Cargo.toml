@@ -20,7 +20,7 @@ curve25519-dalek = "4.1.3"
 ed25519-dalek = { version = "2", features = ["rand_core"] }
 hkdf = "0.12"
 hmac = "0.12"
-# ML-KEM-768 and ML-DSA-65 from Cryspen's libcrux, formally verified (src/mlkem.rs, src/pqsign.rs).
+# ML-KEM-768 (formally verified) and ML-DSA-65 (verified in part) from Cryspen's libcrux (src/mlkem.rs, src/pqsign.rs).
 libcrux-ml-kem = { version = "=0.0.13", default-features = false, features = ["mlkem768"] }
 libcrux-ml-dsa = { version = "=0.0.13", default-features = false, features = ["mldsa65"] }
 rand_core = { version = "0.6", features = ["getrandom"] }

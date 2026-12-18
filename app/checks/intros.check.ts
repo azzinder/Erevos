@@ -18,7 +18,7 @@ import { carriedOf, checkedIntro, toCarry, type Carried } from '../lib/chat-part
 import { contactLink, parseContact } from '../lib/contact-code';
 import { setCore, type Core } from '../lib/core';
 import { randomBytes, toHex } from '../lib/crypto';
-import { E2E, toBase64Url, type Received } from '../lib/e2e';
+import { E2E, INVITE_KEYS_LAST, toBase64Url, type Received } from '../lib/e2e';
 import { addIntroduced, answerIntro, introCame, introduce, introsAsked, introsMade, takeIntro, type IntroSend } from '../lib/intros';
 import { files } from './files-memory';
 import './secure-memory';
@@ -112,7 +112,11 @@ t('both say yes: the first adds the second, who takes them at once, named as int
   const yesA = await answerIntro(a.e2e, r.id, i, true, a.link);
   assert.deepEqual(yesA.more, { intro: { i, s: 'yes' } });
   const yesB = await answerIntro(b.e2e, r.id, i, true, b.link);
-  assert.equal(yesB.more.intro?.l, b.link);
+  // Their link, with prekeys made for whoever is introduced only, for as long as an invite and then some.
+  const given = parseContact(yesB.more.intro?.l ?? '')!;
+  assert.deepEqual({ ...given, key: '', ku: 0 }, { ...parseContact(b.link)!, key: '', ku: 0 });
+  assert.notEqual(given.key, parseContact(b.link)!.key);
+  assert.ok(given.ku! * 1000 > Date.now() + INVITE_KEYS_LAST);
   assert.match(yesB.more.intro?.h ?? '', /^[0-9a-f]{32}$/);
   assert.deepEqual(introsAsked(a.e2e, r.id), []);
   await assert.rejects(answerIntro(a.e2e, r.id, i, true, a.link));
@@ -126,10 +130,10 @@ t('both say yes: the first adds the second, who takes them at once, named as int
   await takeIntro(r.e2e, b.id, gotB.more.intro!, gotB.request, async (m) => void sent.push(m), r.from, at);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, a.id);
-  assert.deepEqual(sent[0].more.intro, { i, s: 'go', l: b.link, h: yesB.more.intro!.h });
+  assert.deepEqual(sent[0].more.intro, { i, s: 'go', l: yesB.more.intro!.l, h: yesB.more.intro!.h });
   assert.equal(introsMade(r.e2e, b.id)[0].end, 'went');
   // What R keeps no longer holds the link.
-  assert.ok(!JSON.stringify(r.e2e.intros()).includes(b.link));
+  assert.ok(!JSON.stringify(r.e2e.intros()).includes(yesB.more.intro!.l!));
 
   // A adds B, saying the secret back; B takes A at once, named as R named them.
   const go = await carry(r, a, '', sent[0].more);

@@ -149,6 +149,7 @@ export const parts: Record<string, string> = {
 
   // Contacts and chats (lib/e2e.ts, lib/space-chats.ts, lock/).
   "That is this chat's own contact link.": 'È il tuo stesso link di contatto.',
+  'That invite has ended. Ask them for a new one.': 'Questo invito è scaduto. Chiedine uno nuovo.',
   'That code has no key. Ask for their contact link or QR code from this version of Erevos.':
     'Quel codice non ha una chiave. Chiedi un link di contatto o un codice QR da questa versione di Erevos.',
   'No such contact.': 'Questo contatto non esiste.',

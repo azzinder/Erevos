@@ -1016,7 +1016,7 @@ tutto suo, senza scrivere nulla, e siete subito l’uno contatto dell’altro, s
   lo stesso invito, quindi non consuma nessuno dei 5 in attesa né dei 10 al giorno; **Invita un’altra persona** ne
   crea uno nuovo, e **Ritira questo invito** chiude il suo link finché nessun telefono l’ha preso. È per una persona,
   per 7 giorni, o meno se l’invito al server finisce prima. Chi lo prende per primo lo ha, quindi dallo solo a quella
-  persona. Per qualcuno che ti sta vicino, anche **È accanto a me** mostra un invito così come codice QR. Su un telefono
+  persona. I primi messaggi tra voi si aprono con chiavi fatte solo per quell’invito, che Erevos cancella 3 mesi dopo la sua fine: dopo, nemmeno chi entra in seguito in possesso di uno dei telefoni può aprirli. Per qualcuno che ti sta vicino, anche **È accanto a me** mostra un invito così come codice QR. Su un telefono
   Android con l’NFC attivo puoi anche darlo per contatto: appoggia il retro del suo telefono al retro del tuo mentre
   il codice è mostrato, e il suo telefono apre il link da solo, in {=Erevos} se è installato, altrimenti sulla pagina web
   di {=Erevos}, che offre {=Erevos}. Se l’NFC è spento, la pagina ti dice di attivarlo nelle impostazioni di Android.

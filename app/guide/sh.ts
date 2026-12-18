@@ -975,7 +975,7 @@ ikakvog upisivanja, a vi ste odmah kontakti jedno drugom, bez zahtjeva za razgov
   ostavite prazna. Ako je opet otvorite dok je niko nije uzeo i dok joj ostaje bar jedan dan, prikazuje istu
   pozivnicu, pa ne troši nijednu od 5 na čekanju ni od 10 dnevno; **Pozovite nekog drugog** pravi novu, a **Povuci ovu
   pozivnicu** zatvara njen link dok je nijedan telefon nije uzeo. Pozivnica je za jednu osobu, na 7 dana, ili kraće
-  ako pozivnica za server ističe ranije. Ko je prvi iskoristi, njegova je, pa je dajte samo toj osobi. Za nekoga ko je
+  ako pozivnica za server ističe ranije. Ko je prvi iskoristi, njegova je, pa je dajte samo toj osobi. Prve poruke među vama otvaraju se ključevima napravljenim samo za tu pozivnicu, koje Erevos briše 3 meseca nakon što istekne: posle toga ih ne može otvoriti čak ni onaj ko kasnije dođe do jednog od telefona. Za nekoga ko je
   pored vas, i **Uz mene je** prikazuje takvu pozivnicu kao QR kod. Na Android telefonu s uključenim NFC-om možete je
   dati i dodirom: prislonite poleđinu njenog telefona uz poleđinu svog dok se kod prikazuje, a njen telefon sam otvori
   link, u Erevosu ako je instaliran, a inače na web stranici Erevosa, koja nudi {=Erevos}. Ako je NFC isključen, na

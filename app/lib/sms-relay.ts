@@ -12,7 +12,7 @@
 import { contactLink, parseContact } from './contact-code';
 import { canRelaySeal, canSealOpen, relaySeal, sealPublic } from './core';
 import { fromBase64, randomBytes } from './crypto';
-import { BlockedContactError, fromBase64Url, randomLineName, toBase64Url, type E2E, type Where } from './e2e';
+import { BlockedContactError, fromBase64Url, InviteEndedError, randomLineName, toBase64Url, type E2E, type Where } from './e2e';
 import { t } from './i18n';
 import { fromHex, listInvites, makeInvite, relayKey, sendMessage, takeBackInvite, type Relay } from './relay';
 import { inviteAnswer, plainNumber, sameNumber, type SmsInvite } from './sms-invite';
@@ -28,8 +28,9 @@ import { smsMessages, smsThreads, takeSmsInvites } from '../modules/erevos-sms';
 const DAY = 24 * 3600 * 1000;
 
 let opened: { of: object; link: Promise<SmsLink> } | null = null;
-// An invite that came: its number ('' by plain SMS), and whether the owner said yes to it.
-type Asked = { from: string; invite: SmsInvite; name?: string; asked?: true };
+// An invite that came: its number ('' by plain SMS), and whether the owner said yes to it. `keys`:
+// the prekeys made for answering it (lib/e2e.ts inviteKeys), made once, kept for each try again.
+type Asked = { from: string; invite: SmsInvite; name?: string; asked?: true; keys?: { key: string; ku: number } | null };
 // Invites that came and could not be answered yet, answered with the next look; one by plain SMS
 // taken here has no number (`from` is '') and the name given there to whoever sent it.
 let unanswered: Asked[] = [];
@@ -111,7 +112,8 @@ export async function takeInviteAnswer(e2e: E2E, bytes: Uint8Array, ownSender: s
   try {
     ({ identity, added } = await e2e.addContact(code, ownSender, here));
   } catch (error) {
-    if (error instanceof BlockedContactError) return null;
+    // Blocked here, or an answer the relay held past its prekeys' time: dropped.
+    if (error instanceof BlockedContactError || error instanceof InviteEndedError) return null;
     throw error;
   }
   // The contact card: anyone who has it may answer, so whoever did writes a message request, unless
@@ -178,7 +180,11 @@ export async function answerInvites(e2e: E2E, linkSender: string, here: Where, s
       continue;
     }
     try {
-      const own = contactLink({ senderHex: linkSender, relayUrl: here.relay, key: toBase64Url(e2e.bundle), relayKey: here.relayKey || undefined });
+      // With prekeys made for the inviter only, where the core makes them (lib/e2e.ts inviteKeys).
+      // Made once for this invite: tried again, it gives the same.
+      if (item.keys === undefined) item.keys = await e2e.inviteKeys().catch(() => null);
+      const keys = item.keys;
+      const own = contactLink({ senderHex: linkSender, relayUrl: here.relay, key: keys?.key ?? toBase64Url(e2e.bundle), relayKey: here.relayKey || undefined, ...(keys ? { ku: keys.ku } : {}) });
       const sealed = await relaySeal(invite.key, fromHex(linkSender), inviteAnswer(own));
       // This chat's contact link, which their phone adds: no message (lib/relay.ts, Mark).
       await sendMessage(contactTarget(sends, invite), fromHex(invite.sender), sealed, 'quiet');

@@ -948,7 +948,7 @@ nothing, and you are each other's contacts at once, with no message request.
   took it and it has a day left, it shows the same invite, so it spends none of the 5 waiting and 10 a day; **Invite
   someone else** makes a new one, and **Take this invite back** closes its link while no phone has taken it. It is for
   one person, for 7 days, or less when the server's invite ends sooner. Whoever takes it first has it, so give it to
-  them only. For someone beside you, **They are beside me** shows such an invite as a QR code too. On an Android phone with NFC
+  them only. The first messages between you open with keys made for that one invite, which Erevos throws away 3 months after it ends: after that, not even someone who later gets hold of a phone can open them. For someone beside you, **They are beside me** shows such an invite as a QR code too. On an Android phone with NFC
   on, you can also hand it over by touch: hold the back of their phone to the back of yours while the code shows, and
   their phone opens the link by itself, in {=Erevos} if it is installed, otherwise on {=Erevos}'s web page, which offers
   {=Erevos}. If NFC is off, the page says to turn it on in Android's settings.

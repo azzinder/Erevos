@@ -1010,7 +1010,7 @@ nada, y sois contactos el uno del otro al instante, sin solicitud de mensaje.
   invitación, así que no gasta ninguna de las 5 en espera ni de las 10 al día; **Invitar a otra persona** crea una
   nueva, y **Retirar esta invitación** cierra su enlace mientras ningún teléfono la haya tomado. Es para una persona,
   por 7 días, o menos si la invitación del servidor termina antes. Quien la toma primero la tiene, así que dásela solo a
-  esa persona. Para alguien que está a tu lado, **Está a mi lado** también muestra una invitación así como código QR. En un
+  esa persona. Los primeros mensajes entre ustedes se abren con claves hechas solo para esa invitación, que Erevos borra 3 meses después de que termine: después, ni siquiera quien consiga más tarde uno de los teléfonos puede abrirlos. Para alguien que está a tu lado, **Está a mi lado** también muestra una invitación así como código QR. En un
   teléfono Android con NFC activado también puedes dársela por contacto: apoya la parte trasera de su teléfono contra
   la trasera del tuyo mientras se muestra el código, y su teléfono abre el enlace solo, en {=Erevos} si está instalado, y
   si no en la página web de {=Erevos}, que ofrece {=Erevos}. Si el NFC está apagado, la página te dice que lo actives en los

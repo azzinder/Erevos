@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **An invite's first messages are forgotten in time**: an invite, an introduction and the answer to an invite
+  by SMS now carry keys made for that one person, which Erevos throws away about 3 months after the invite ends.
+  From then on, not even someone who gets hold of a phone later can open those first messages. An invite older than
+  that says it has ended: ask for a new one.
 - **A backup's progress stays in sight**: a backup asked for with **Back up and check now** shows its bar on
   Backups also after you leave the screen and come back, with how it ended once it is done; beside the percent,
   on Backups and in the phone's notice, about how long it still takes.
@@ -413,7 +417,7 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
-- **Post-quantum keys from formally verified code**: ML-KEM-768 and ML-DSA-65 now come from Cryspen's libcrux,
+- **Post-quantum keys from Cryspen's libcrux**: ML-KEM-768 and ML-DSA-65 now come from Cryspen's libcrux,
   whose ML-KEM is formally verified, instead of RustCrypto's ml-kem and ml-dsa. Keys, ciphertexts and signatures are
   the same bytes as before, so contacts, sessions, servers and backups go on as they were; the tests hold the two
   side by side.

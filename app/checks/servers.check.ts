@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-import { CONTACT_PAGE, contactLink, contactPageLink, parseContact, type ContactCode } from '../lib/contact-code';
+import { CONTACT_PAGE, contactLink, contactPageLink, forOnePerson, parseContact, type ContactCode } from '../lib/contact-code';
 import { randomBytes, toHex } from '../lib/crypto';
 import { toBase64Url } from '../lib/e2e';
 import { MODELS_DEFAULT, modelsFolder } from '../lib/models-server';
@@ -217,4 +217,20 @@ test('the sheets that download a model say from where, and take a web folder of 
   }
   // Each download asks where the models come from as it starts.
   for (const lib of ['speech', 'translate']) assert.ok(read(`../lib/${lib}.ts`).includes('(await loadModelsServer()) + '), lib);
+});
+
+test('a link for one person says until when its key starts a conversation, and the rest stays as it was', () => {
+  const sender = toHex(randomBytes(24));
+  const key = toBase64Url(randomBytes(64));
+  const other = toBase64Url(randomBytes(64));
+  const link = contactLink({ senderHex: sender, relayUrl: 'wss://relay.example', key, relayKey: toBase64Url(randomBytes(32)) });
+  assert.equal(parseContact(link)!.ku, undefined);
+  const one = forOnePerson(link, other, 1900000000);
+  assert.ok(one.endsWith('&ku=1900000000'));
+  const read = parseContact(one)!;
+  assert.deepEqual(read, { ...parseContact(link)!, key: other, ku: 1900000000 });
+  // An Erevos before it reads the same link, but for `ku`.
+  assert.equal(parseContact(one.replace('&ku=1900000000', '&ku=soon'))!.ku, undefined);
+  // Not a link: as it is.
+  assert.equal(forOnePerson('hello', other, 1), 'hello');
 });

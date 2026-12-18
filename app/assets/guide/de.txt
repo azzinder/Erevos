@@ -1068,7 +1068,7 @@ eigenem Zugang, ohne etwas einzutippen, und ihr seid sofort gegenseitig Kontakte
   genommen hat und sie noch mindestens einen Tag gilt, zeigt sie dieselbe Einladung, verbraucht also keine der 5
   wartenden und 10 am Tag; **Jemand anderen einladen** macht eine neue, und **Diese Einladung zurücknehmen** schließt
   ihren Link, solange kein Telefon sie genommen hat. Sie gilt für eine Person, 7 Tage lang, oder kürzer, wenn die
-  Einladung des Servers früher endet. Wer sie zuerst nimmt, hat sie, also gib sie nur dieser Person. Für jemanden neben
+  Einladung des Servers früher endet. Wer sie zuerst nimmt, hat sie, also gib sie nur dieser Person. Die ersten Nachrichten zwischen euch öffnen sich mit Schlüsseln, die nur für diese eine Einladung gemacht sind und die Erevos 3 Monate nach ihrem Ende löscht: danach kann sie nicht einmal öffnen, wer später an eines der Telefone kommt. Für jemanden neben
   dir zeigt auch **Die Person ist neben mir** eine solche Einladung als QR-Code. Auf einem Android-Telefon mit eingeschaltetem NFC
   kannst du sie auch per Berührung weitergeben: Halte die Rückseite seines Telefons an die Rückseite deines, solange
   der Code zu sehen ist, und sein Telefon öffnet den Link von selbst, in {=Erevos}, wenn es installiert ist, sonst auf

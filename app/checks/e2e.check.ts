@@ -15,14 +15,14 @@ import { contactLink, parseContact } from '../lib/contact-code';
 import { accountBundle, accountIdentity, accountPqKey, accountSign, accountSignPq, bundleVerify, canPq, canSign, canSignPq, isHeld, newAccount, pqKeyOf, pqOn, pqVerify, seal as coreSeal, setCore, type Core } from '../lib/core';
 import { fromBase64, fromBase64Url, fromHex, randomBytes, setHardCost, toHex, utf8Encode } from '../lib/crypto';
 import { qrRows } from '../lib/qr';
-import { BlockedContactError, closedUntold, E2E, KEYS_LAST, NoKeyError, ONLINE, OPEN_EVERY, OPEN_RECENT, ONLINE_AFTER_WRITE, AGAIN_WITHIN, OwnCodeError, PREKEYS_EVERY, RESTART_AGAIN, staleFirst, START_CONTEXT, startSaid, toBase64Url, type Received } from '../lib/e2e';
+import { BlockedContactError, closedUntold, E2E, INVITE_KEYS_LAST, InviteEndedError, KEYS_LAST, NoKeyError, ONLINE, OPEN_EVERY, OPEN_RECENT, ONLINE_AFTER_WRITE, AGAIN_WITHIN, OwnCodeError, PREKEYS_EVERY, RESTART_AGAIN, staleFirst, START_CONTEXT, startSaid, toBase64Url, type Received } from '../lib/e2e';
 import { onShownEnded, placeSeenKey, placeShown, shownAt, spaceSeenKey, spaceShown } from '../lib/last-seen';
 import { giveLinkedName } from '../lib/linked-name';
 import { tookOf } from '../lib/queue-move';
 import { HEAL_SHOWN, healLine } from '../lib/chat-heal';
 import { keysPacket, packetKeys, readKeysPacket, sealPacket } from '../lib/sealed-packet';
 import { PART_SIZE, VoiceAssembler } from '../lib/voice';
-import { checkedAvatar, FILE, loadE2EData, MAX_NAME, saveE2EData } from '../lock/e2e-data';
+import { checkedAvatar, FILE, loadE2EData, MAX_INVITE_KEYS, MAX_NAME, saveE2EData } from '../lock/e2e-data';
 import { lastRestore, markRestore } from '../lock/restored';
 import { DEFAULT_LOOK } from '../theme/look';
 import { loadPhoto, savePhoto } from '../lock/avatar-photos';
@@ -254,6 +254,49 @@ t('the account makes newer prekeys every month and keeps the last three', async 
   assert.equal(now.length, 3);
   assert.ok(now[0].at > now[1].at && now[1].at > now[2].at);
   assert.ok(!now.some((p) => p.secret === made[0].secret));
+});
+
+t('prekeys for one person open their first packet until thrown away, and a link past its time adds no one', async () => {
+  const alice = await chat('space', 0);
+  const bob = await chat('space', 1);
+  const carol = await chat('space', 2);
+  const keys = (await alice.e2e.inviteKeys())!;
+  assert.ok(keys && keys.key !== toBase64Url(alice.e2e.bundle));
+  assert.ok(Math.abs(keys.ku * 1000 - (Date.now() + INVITE_KEYS_LAST)) < 5000);
+  // The same contact as her contact link's.
+  const own = { senderHex: alice.from, key: keys.key, ku: keys.ku };
+  const { identity: aliceId } = await bob.e2e.addContact(own, bob.from);
+  assert.equal(aliceId, toHex(alice.e2e.identity));
+  const hello = message(await alice.e2e.receive(bob.e2e.pending()[0].first));
+  assert.equal(hello.identity, toHex(bob.e2e.identity));
+  // A second who has the same link is let in all the same, as a request.
+  await carol.e2e.addContact(own, carol.from);
+  assert.equal(message(await alice.e2e.receive(carol.e2e.pending()[0].first)).request, true);
+  // Full of keys still inside their time: none is let go, the account's is given instead, and an
+  // earlier invite's first packet still opens.
+  const frank = await chat('space', 5);
+  await frank.e2e.addContact(own, frank.from);
+  for (let i = 1; i < MAX_INVITE_KEYS; i++) assert.ok(await alice.e2e.inviteKeys());
+  assert.equal(await alice.e2e.inviteKeys(), null);
+  assert.equal((await loadE2EData('space', 0, alice.key)).inviteKeys!.length, MAX_INVITE_KEYS);
+  assert.equal(message(await alice.e2e.receive(frank.e2e.pending()[0].first)).request, true);
+  const full = await loadE2EData('space', 0, alice.key);
+  await saveE2EData('space', 0, alice.key, { ...full, inviteKeys: full.inviteKeys!.slice(0, 1) });
+  // Past their time, thrown away at the next open: a first packet started with them opens no more.
+  const dave = await chat('space', 3);
+  await dave.e2e.addContact(own, dave.from);
+  const kept = await loadE2EData('space', 0, alice.key);
+  assert.equal(kept.inviteKeys!.length, 1);
+  await saveE2EData('space', 0, alice.key, { ...kept, inviteKeys: kept.inviteKeys!.map((k) => ({ ...k, until: Date.now() - 1 })) });
+  const later = await E2E.open('space', 0, alice.key);
+  assert.equal((await loadE2EData('space', 0, alice.key)).inviteKeys, undefined);
+  assert.equal((await later.receive(dave.e2e.pending()[0].first)).kind, 'refused');
+  // A link past its `ku` adds no one new, and starts nothing.
+  const erin = await chat('space', 4);
+  await assert.rejects(erin.e2e.addContact({ ...own, ku: Math.floor(Date.now() / 1000) - 1 }, erin.from), InviteEndedError);
+  assert.deepEqual(erin.e2e.pending(), []);
+  // Someone already known is not turned away by it: nothing new starts.
+  assert.deepEqual(await bob.e2e.addContact({ ...own, ku: 1 }, bob.from), { identity: aliceId, added: false });
 });
 
 t('a contact given newer prekeys starts a new conversation with them, and both move to it', async () => {

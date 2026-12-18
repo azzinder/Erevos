@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { contactLink, parseContact } from '../lib/contact-code';
+import { contactLink, forOnePerson, parseContact } from '../lib/contact-code';
 import { linkHref, linkParts } from '../lib/open-link';
 import { forgetWelcome, offerWelcome, onWelcomeOffered, parseWelcome, welcomeLink, welcomeOf, type Welcome } from '../lib/welcome';
 
@@ -44,6 +44,14 @@ test('as a scanned link opens its screen, the screen reads the same invite', () 
   assert.equal(path, '/welcome');
   assert.deepEqual(welcomeOf(params), parseWelcome(made));
   assert.equal(welcomeOf(params)?.name, 'Maria & Co = 100%');
+});
+
+test('an invite with keys for one person keeps until when they start a conversation, read or scanned', () => {
+  const one = forOnePerson(link, 'xyz-KEY_456', 1900000000);
+  const made = welcomeLink(one, { code, hi, name: 'Anna' });
+  const welcome = parseWelcome(made)!;
+  assert.deepEqual(welcome.contact, { ...parseContact(link), key: 'xyz-KEY_456', ku: 1900000000 });
+  assert.deepEqual(welcomeOf(linkParts(linkHref(made)).params), welcome);
 });
 
 test('with no invite to the relay, or no name, the rest still works', () => {

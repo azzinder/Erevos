@@ -30,6 +30,10 @@
 // whose page (pwa/c/) offers Erevos and then opens the link in it. What follows # never goes to the
 // web server. It has no place on a relay in it (no `lend`): anyone who sees the page has the link,
 // and whoever adds it writes a message request first, as with any contact link.
+// A link for one person only, as an invite gives (lib/e2e.ts inviteKeys), has prekeys made for them
+// as its key, and says until when a conversation starts with them, Unix seconds:
+//   &ku=<seconds>
+// A newer Erevos adds it no more after that, as the phone that made them keeps them no longer.
 // Self-contained on purpose (but for lib/servers.ts), so it can run under plain Node for checks.
 
 export type SpareCode = { senderHex: string; relayUrl: string; relayKey?: string; more?: SpareCode[] };
@@ -41,7 +45,8 @@ export const LINK_MOST = 2550;
 /** Where a link's phone reads on Nostr: the key its link has there (hex), and its relays. */
 export type NostrCode = { k: string; r: string[] };
 /** `d`: the link's Erevos takes a new contact's first conversation from one of their linked devices, with their account's word for it (docs/multi-device.md, S5): an Erevos before does not say it. */
-export type ContactCode = { senderHex: string; relayUrl: string; key: string; relayKey?: string; spare?: SpareCode; lend?: string; nostr?: NostrCode; d?: true };
+/** `ku`: until when (Unix seconds) the key, prekeys for one person only, starts a conversation. */
+export type ContactCode = { senderHex: string; relayUrl: string; key: string; relayKey?: string; spare?: SpareCode; lend?: string; nostr?: NostrCode; d?: true; ku?: number };
 
 import { WEB_ORIGIN, pageLink } from './servers';
 
@@ -69,7 +74,7 @@ export function checkNostr(k: unknown, r: unknown): NostrCode | null {
   return relays.length > 0 ? { k, r: relays } : null;
 }
 
-export function contactLink({ senderHex, relayUrl, key, relayKey, spare, lend, nostr }: ContactCode): string {
+export function contactLink({ senderHex, relayUrl, key, relayKey, spare, lend, nostr, ku }: ContactCode): string {
   const backupAt = (one: SpareCode, n: string) =>
     `&sid${n}=${one.senderHex}&srelay${n}=${encodeURIComponent(one.relayUrl)}${one.relayKey ? `&srk${n}=${one.relayKey}` : ''}`;
   const backup = spare ? backupAt(spare, '') : '';
@@ -77,7 +82,7 @@ export function contactLink({ senderHex, relayUrl, key, relayKey, spare, lend, n
   const there = nostr ? checkNostr(nostr.k, nostr.r) : null;
   const onNostr = there ? `&nk=${there.k}&nr=${there.r.map(encodeURIComponent).join(',')}` : '';
   // Every link of this version says it takes a new contact from their linked device (`d`).
-  let link = `${LINK}id=${senderHex}&relay=${encodeURIComponent(relayUrl)}${key ? `&key=${key}` : ''}${relayKey ? `&rk=${relayKey}` : ''}${backup}${ticket}${onNostr}${key ? '&d=1' : ''}`;
+  let link = `${LINK}id=${senderHex}&relay=${encodeURIComponent(relayUrl)}${key ? `&key=${key}` : ''}${relayKey ? `&rk=${relayKey}` : ''}${backup}${ticket}${onNostr}${key ? '&d=1' : ''}${key && isKu(ku) ? `&ku=${ku}` : ''}`;
   // The other home relays, while the link stays short enough for one QR code with an invite around
   // it: the rest are said with the first message anyway (lib/e2e.ts, Spare.more).
   for (const [i, one] of (spare?.more ?? []).slice(0, MORE_SPARES).entries()) {
@@ -86,6 +91,16 @@ export function contactLink({ senderHex, relayUrl, key, relayKey, spare, lend, n
     link += more;
   }
   return link;
+}
+
+function isKu(ku: unknown): ku is number {
+  return typeof ku === 'number' && Number.isSafeInteger(ku) && ku > 0;
+}
+
+/** The same link with `key` and `ku` in place of its own key (lib/e2e.ts inviteKeys), or as it is when it reads as no link. */
+export function forOnePerson(link: string, key: string, ku: number): string {
+  const code = parseContact(link);
+  return code?.key ? contactLink({ ...code, key, ku }) : link;
 }
 
 /** Checks a backup queue of a link: null when it is not one, as when a part is missing. */
@@ -142,7 +157,8 @@ export function parseContact(text: string): ContactCode | null {
   const spare = first && more.length > 0 ? { ...first, more } : first;
   const lend = code?.relayUrl && fields.lend && TICKET.test(fields.lend) ? fields.lend : '';
   const nostr = code?.key && fields.nk ? checkNostr(fields.nk, relays) : null;
-  return code ? { ...code, ...(spare ? { spare } : {}), ...(lend ? { lend } : {}), ...(nostr ? { nostr } : {}), ...(code.key && fields.d === '1' ? { d: true as const } : {}) } : code;
+  const ku = code?.key && fields.ku && /^\d{1,12}$/.test(fields.ku) ? Number(fields.ku) : 0;
+  return code ? { ...code, ...(spare ? { spare } : {}), ...(lend ? { lend } : {}), ...(nostr ? { nostr } : {}), ...(code.key && fields.d === '1' ? { d: true as const } : {}), ...(ku > 0 ? { ku } : {}) } : code;
 }
 
 /** The fields of a link for a web page, after #, or null when the text is not one. */

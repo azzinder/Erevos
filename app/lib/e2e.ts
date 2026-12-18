@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedPhoneSaid, checkedSpare, isPhoneNumber, sameNumber, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_CHAINS, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_PQ_TOLD, MAX_INVITED, MAX_LINES, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type PhoneSaid, type Ready, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
+import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedPhoneSaid, checkedSpare, isPhoneNumber, sameNumber, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_CHAINS, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_INVITE_KEYS, MAX_PQ_TOLD, MAX_INVITED, MAX_LINES, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type PhoneSaid, type Ready, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
 import { checkedChatNotify, type ChatNotify } from '../lock/chat-notify';
 import type { ChatPin } from '../lock/chat-pin';
 import { COPIES_LAST, EMPTY_FANOUT, keepFanoutFile, loadFanoutData, MAX_COPIES, MAX_COPIES_EACH, saveFanoutData, type Copy, type FanoutData } from '../lock/fanout-data';
@@ -211,6 +211,13 @@ export const ONLINE = 75;
 const MAX_ON = 600;
 /** How long an invite given from here waits to be used (lib/welcome.ts), as an invite to a relay. */
 export const WELCOME_DAYS = 7;
+// Prekeys for one person only (inviteKeys): the link they go in says until when a conversation
+// starts with them (`ku`, lib/contact-code.ts), which a newer Erevos keeps to, and this chat keeps
+// their secret INVITE_KEYS_SLACK longer, for a first packet a relay held meanwhile, or a clock behind.
+// Then the secret is gone, and with it what a phone stolen later would give of those first packets.
+/** How long after the invite it is for ends a link's prekeys for one person still start a conversation. */
+export const INVITE_KEYS_LAST = 60 * 24 * 3600 * 1000;
+const INVITE_KEYS_SLACK = 30 * 24 * 3600 * 1000;
 const isHi = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
 
 // The `fa` a first message says: now, but later than the one before it, so two started in the same
@@ -972,6 +979,13 @@ export class NoKeyError extends Error {
   }
 }
 
+/** A link whose prekeys were for one person only, past their time (`ku`, E2E.inviteKeys): a conversation started with them would never open. */
+export class InviteEndedError extends Error {
+  constructor() {
+    super(t('That invite has ended. Ask them for a new one.'));
+  }
+}
+
 /** The contact of a link is blocked here: added only once unblocked (E2E.unblock). */
 export class BlockedContactError extends Error {
   readonly identity: string;
@@ -1378,6 +1392,14 @@ export class E2E {
       data = { ...data, prekeys: [{ secret: toBase64(made.secret), bundle: toBase64(made.bundle), at: Date.now() }, ...prekeys].slice(0, MAX_PREKEYS) };
       await store(data);
     }
+    // Prekeys for one person kept past their time are thrown away.
+    const inviteKeys = data.inviteKeys ?? [];
+    const keptKeys = inviteKeys.filter((k) => k.until > Date.now());
+    if (keptKeys.length < inviteKeys.length) {
+      const { inviteKeys: _gone, ...rest } = data;
+      data = keptKeys.length > 0 ? { ...rest, inviteKeys: keptKeys } : rest;
+      await store(data);
+    }
     const takesPart = core.canSign();
     const keepFanout = (fanout: FanoutData) => (takesPart ? saveFanoutData(holder, space, key, fanout) : Promise.resolve());
     const e2e = new E2E(data, account, await core.accountIdentity(account), await core.accountBundle(account), store, takesPart, keepFanout);
@@ -1414,7 +1436,7 @@ export class E2E {
       },
       accept: async (packet) => {
         if (!holds()) throw new Error('No account to open as');
-        return core.acceptConversation(this.account, packet, (this.data.prekeys ?? []).map((p) => fromBase64(p.secret)));
+        return core.acceptConversation(this.account, packet, this.ownPrekeys());
       },
       prekeys: () => {
         const newest = holds() ? this.data.prekeys?.[0] : undefined;
@@ -2051,6 +2073,35 @@ export class E2E {
       const lines = (this.data.lines ?? []).map((l) => (line && l.l === line ? { ...l, n: named } : l));
       await this.save({ ...this.data, invited, ...(this.data.lines ? { lines } : {}) });
     });
+  }
+
+  /**
+   * Prekeys for one person only, as an invite, an introduction or the answer to an invite by SMS
+   * give them (lib/welcome.ts, lib/intros.ts, lib/sms-relay.ts): signed by the account, so the
+   * contact is the same, but made for them, and thrown away INVITE_KEYS_LAST after `ends` (when
+   * what they go with ends), with INVITE_KEYS_SLACK more. Their bundle (base64url) and that time,
+   * in seconds, for the link's `ku`; null on a linked device, with a core that makes none, or with
+   * MAX_INVITE_KEYS still inside their time (none is let go early): the link then gives the
+   * account's, as before.
+   */
+  inviteKeys(ends = Date.now()): Promise<{ key: string; ku: number } | null> {
+    return this.run(async () => {
+      if (this.link?.through || this.data.endpoint || !core.canRenewPrekeys()) return null;
+      const now = Date.now();
+      if ((this.data.inviteKeys ?? []).filter((k) => k.until > now).length >= MAX_INVITE_KEYS) return null;
+      const made = await core.newPrekeys(this.account).catch(() => null);
+      if (!made) return null;
+      const ku = Math.floor((ends + INVITE_KEYS_LAST) / 1000);
+      const kept = (this.data.inviteKeys ?? []).filter((k) => k.until > now);
+      await this.save({ ...this.data, inviteKeys: [...kept, { secret: toBase64(made.secret), until: ku * 1000 + INVITE_KEYS_SLACK }].slice(-MAX_INVITE_KEYS) });
+      return { key: toBase64Url(made.bundle), ku };
+    });
+  }
+
+  // Every prekeys a first packet to this account may have started with, but for its contact link's:
+  // the newer ones, newest first, then those for one person only still kept.
+  private ownPrekeys(now = Date.now()): Uint8Array[] {
+    return [...(this.data.prekeys ?? []).map((p) => p.secret), ...(this.data.inviteKeys ?? []).filter((k) => k.until > now).map((k) => k.secret)].map(fromBase64);
   }
 
   /** Whether the invite whose secret is `hi` still waits for whoever it is for. */
@@ -3415,12 +3466,12 @@ export class E2E {
   /**
    * Adds the contact of a link and starts a conversation with them. `from` is this chat's relay
    * sender id. Afterwards the first packet waits for the relay (see `pending`). Throws if the
-   * link has no key, or a key whose signatures do not hold, or is this chat's own. `hi`: the
-   * secret of their invite (lib/welcome.ts), said back in the first message, so they take this
-   * chat as a contact at once.
+   * link has no key, or a key whose signatures do not hold, or is this chat's own, or prekeys for
+   * one person past their time (`ku`). `hi`: the secret of their invite (lib/welcome.ts), said back
+   * in the first message, so they take this chat as a contact at once.
    */
   addContact(
-    code: { senderHex: string; key: string; relayUrl?: string; relayKey?: string; spare?: SpareSaid; nostr?: { k: string; r: string[] }; d?: true },
+    code: { senderHex: string; key: string; relayUrl?: string; relayKey?: string; spare?: SpareSaid; nostr?: { k: string; r: string[] }; d?: true; ku?: number },
     from: string,
     at: Where = { relay: '', relayKey: '' },
     hi = '',
@@ -3430,6 +3481,8 @@ export class E2E {
       const bundle = fromBase64Url(code.key);
       const identity = toHex(await core.bundleIdentity(bundle));
       if (identity === toHex(this.identity)) throw new OwnCodeError();
+      // Someone already known starts nothing with them, and goes on as below.
+      if (code.ku !== undefined && Date.now() >= code.ku * 1000 && !this.find(identity)) throw new InviteEndedError();
       // Someone blocked here is added only once unblocked: a link, an SMS invite's answer or a group gives them no way back.
       const blocked = this.blocked().find((b) => b.identity === identity);
       if (blocked) throw new BlockedContactError(identity, blocked.name);
@@ -4794,7 +4847,7 @@ export class E2E {
     try {
       opened = device
         ? await core.acceptConversation(fromBase64(this.data.endpoint!), packet)
-        : await core.acceptConversation(this.account, packet, (this.data.prekeys ?? []).map((p) => fromBase64(p.secret)));
+        : await core.acceptConversation(this.account, packet, this.ownPrekeys());
     } catch {
       // One a contact who knows this chat by the space's identity started with the space's prekeys,
       // as with a chat moved here from it (movedVoice): opened as the space, in memory.

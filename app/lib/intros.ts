@@ -4,10 +4,10 @@
 
 import { INTRO_LASTS, type IntroKept } from '../lock/e2e-data';
 import type { Carried, IntroSignal } from './chat-parts';
-import { parseContact } from './contact-code';
+import { forOnePerson, parseContact } from './contact-code';
 import { bundleIdentity } from './core';
 import { randomBytes, toHex } from './crypto';
-import { fromBase64Url, type E2E, type Where } from './e2e';
+import { fromBase64Url, WELCOME_DAYS, type E2E, type Where } from './e2e';
 import { t } from './i18n';
 
 // Introducing two contacts to each other, from a chat (app/chat.tsx, Chat Details → Introduce):
@@ -126,7 +126,9 @@ export async function answerIntro(e2e: E2E, from: string, i: string, yes: boolea
     if (!ownLink) throw new Error(t('Your contact link is not ready yet: you need a server, or to try again in a moment.'));
     // Their phone says it back in its first message: this one takes them at once, named so.
     const hi = await e2e.welcome(asked.n);
-    signal = { i, s: 'yes', l: ownLink, h: hi };
+    // With prekeys made for them only, where the core makes them (lib/e2e.ts inviteKeys).
+    const keys = await e2e.inviteKeys(now + WELCOME_DAYS * 24 * 3600 * 1000).catch(() => null);
+    signal = { i, s: 'yes', l: keys ? forOnePerson(ownLink, keys.key, keys.ku) : ownLink, h: hi };
   }
   await e2e.changeIntros((kept) => ({
     next: kept.map((k) => ('from' in k && k.from === from && k.i === i ? { ...k, st: yes ? ('yes' as const) : ('no' as const) } : k)),
