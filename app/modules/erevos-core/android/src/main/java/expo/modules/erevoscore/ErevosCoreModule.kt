@@ -111,6 +111,7 @@ class ErevosCoreModule : Module() {
     AsyncFunction("vaultAccountSignPq") { account: ByteArray, context: ByteArray, message: ByteArray -> ErevosCoreNative.vaultAccountSignPq(account, context, message) }
     AsyncFunction("vaultAccountPqKey") { account: ByteArray -> ErevosCoreNative.vaultAccountPqKey(account) }
     AsyncFunction("vaultAccountBind") { account: ByteArray -> ErevosCoreNative.vaultAccountBind(account) }
+    AsyncFunction("vaultAccountPacketKey") { account: ByteArray, identity: ByteArray -> ErevosCoreNative.vaultAccountPacketKey(account, identity) }
     AsyncFunction("vaultAccountPrekeys") { account: ByteArray -> ErevosCoreNative.vaultAccountPrekeys(account) }
     AsyncFunction("vaultPrekeysImport") { account: ByteArray, secret: ByteArray -> ErevosCoreNative.vaultPrekeysImport(account, secret) }
     AsyncFunction("vaultConversationLoad") { vault: ByteArray, sealed: ByteArray -> ErevosCoreNative.vaultConversationLoad(vault, sealed) }
@@ -484,6 +485,7 @@ internal object ErevosCoreNative {
   @JvmStatic external fun vaultAccountSignPq(account: ByteArray, context: ByteArray, message: ByteArray): ByteArray
   @JvmStatic external fun vaultAccountPqKey(account: ByteArray): ByteArray
   @JvmStatic external fun vaultAccountBind(account: ByteArray): ByteArray
+  @JvmStatic external fun vaultAccountPacketKey(account: ByteArray, identity: ByteArray): ByteArray
   @JvmStatic external fun vaultAccountPrekeys(account: ByteArray): ByteArray
   @JvmStatic external fun vaultPrekeysImport(account: ByteArray, secret: ByteArray): ByteArray
   @JvmStatic external fun vaultConversationLoad(vault: ByteArray, sealed: ByteArray): ByteArray

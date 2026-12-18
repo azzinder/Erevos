@@ -91,6 +91,7 @@ bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultAccountSign => cr
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultAccountSignPq => crate::vault_account_sign_pq, account, context, message);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultAccountPqKey => crate::vault_account_pq_key, account);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultAccountBind => crate::vault_account_bind, account);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultAccountPacketKey => crate::vault_account_packet_key, account, identity);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultAccountPrekeys => crate::vault_account_prekeys, account);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultPrekeysImport => crate::vault_prekeys_import, account, secret);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultConversationLoad => crate::vault_conversation_load, vault, sealed);

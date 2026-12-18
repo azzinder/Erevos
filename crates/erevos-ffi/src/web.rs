@@ -574,3 +574,8 @@ pub fn vault_conversation_peer(conversation: &[u8]) -> Result<Vec<u8>, JsError> 
 pub fn vault_conversation_reseal(from: &[u8], sealed: &[u8], to: &[u8]) -> Result<Vec<u8>, JsError> {
     js(crate::vault_conversation_reseal(from, sealed, to))
 }
+
+#[wasm_bindgen(js_name = vaultAccountPacketKey)]
+pub fn vault_account_packet_key(account: &[u8], identity: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_account_packet_key(account, identity))
+}

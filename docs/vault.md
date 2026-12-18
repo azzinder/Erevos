@@ -21,7 +21,8 @@ that only the core opens.
   `vaultClose(vault)` wipes its key and everything its handles held; `vaultCloseAll` closes them all
   (the app locking). `vaultForget(handle)` wipes one.
 - Accounts: `vaultAccountNew`, `vaultAccountLoad(vault, sealed)`, and the calls of an account by its
-  handle (`Bundle`, `Identity`, `Sign`, `SignPq`, `PqKey`, `Bind`, `Prekeys`). The newer prekeys come
+  handle (`Bundle`, `Identity`, `Sign`, `SignPq`, `PqKey`, `Bind`, `Prekeys`, and `PacketKey`, the key it
+  gives a contact for their packets, made from its bytes as `lib/sealed-packet.ts ownPacketKey` makes it). The newer prekeys come
   back sealed; `vaultConversationAcceptAny` takes them so.
 - Conversations: `vaultConversationStart` / `Accept` / `AcceptAny` give a handle, the state sealed and
   the packet or plaintext; `Seal` and `Open` give the state sealed and the packet or plaintext;

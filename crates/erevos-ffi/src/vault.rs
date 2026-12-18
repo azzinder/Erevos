@@ -47,6 +47,8 @@ const TAG_LEN: usize = 16;
 /// seals its own files with.
 const KEY_LABEL: &[u8] = b"Erevos vault 1 seal key";
 const AD_LABEL: &[u8] = b"Erevos vault 1";
+/// What the key of an account's packets is made of before the identity (app/lib/sealed-packet.ts).
+const PACKET_KEY_LABEL: &[u8] = b"erevos packet key v1 ";
 
 /// A vault's seal key.
 struct Vault {
@@ -245,7 +247,10 @@ pub fn vault_account_load(vault: &[u8], sealed: &[u8]) -> Result<Vec<u8>> {
 /// its handle, then its state sealed for the app to keep instead.
 pub fn vault_account_import(vault: &[u8], secret: &[u8]) -> Result<Vec<u8>> {
     let vault = handle_of(vault)?;
-    let bytes = Account::from_secret_bytes(secret).map_err(fail)?.to_secret_bytes();
+    // Kept as given, not written out again: the key of its packets (`vault_account_packet_key`)
+    // is made from these very bytes, as the app made it before.
+    Account::from_secret_bytes(secret).map_err(fail)?;
+    let bytes = Zeroizing::new(secret.to_vec());
     let mut state = state();
     let sealed = seal(state.vault(vault)?, KIND_ACCOUNT, &bytes)?;
     let handle = state.keep(vault, Item::Account(bytes))?;
@@ -275,6 +280,22 @@ pub fn vault_account_sign_pq(account: &[u8], context: &[u8], message: &[u8]) -> 
 /// The account's ML-DSA key statement (`account_pq_key`).
 pub fn vault_account_pq_key(account: &[u8]) -> Result<Vec<u8>> {
     state().account(handle_of(account)?)?.1.pq_key_statement().map_err(fail)
+}
+
+/// The key the account gives the contact with `identity` (hex, or `endpoint`) for the packets they
+/// send it: HMAC-SHA256 keyed with the account's bytes as kept of `"erevos packet key v1 " +
+/// identity`, the same as app/lib/sealed-packet.ts ownPacketKey made from the bytes. 32 bytes.
+pub fn vault_account_packet_key(account: &[u8], identity: &[u8]) -> Result<Vec<u8>> {
+    let state = state();
+    match state.held(handle_of(account)?)? {
+        Held { item: Item::Account(bytes), .. } => {
+            let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(bytes).map_err(|e| e.to_string())?;
+            mac.update(PACKET_KEY_LABEL);
+            mac.update(identity);
+            Ok(mac.finalize().into_bytes().to_vec())
+        }
+        _ => Err("that handle is not an account".to_string()),
+    }
 }
 
 /// The account's X25519 identity binding its Ed25519 key (`account_bind`).
@@ -661,6 +682,21 @@ mod tests {
         for v in [av, bv, hidden] {
             vault_close(&v).unwrap();
         }
+    }
+
+    #[test]
+    fn the_packet_key_is_the_one_the_app_made_from_the_bytes() {
+        let account = crate::account_new();
+        let v = open_vault(12);
+        let a = split(&vault_account_import(&v, &account).unwrap());
+        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(&account).unwrap();
+        mac.update(b"erevos packet key v1 ab12");
+        assert_eq!(vault_account_packet_key(&a[0], b"ab12").unwrap(), mac.finalize().into_bytes().to_vec());
+        // Loaded again from its sealed state: the same bytes, the same key.
+        let again = vault_account_load(&v, &a[1]).unwrap();
+        assert_eq!(vault_account_packet_key(&again, b"ab12").unwrap(), vault_account_packet_key(&a[0], b"ab12").unwrap());
+        assert_ne!(vault_account_packet_key(&a[0], b"endpoint").unwrap(), vault_account_packet_key(&a[0], b"ab12").unwrap());
+        vault_close(&v).unwrap();
     }
 
     #[test]

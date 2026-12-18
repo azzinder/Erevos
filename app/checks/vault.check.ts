@@ -9,6 +9,7 @@ import { test } from 'node:test';
 
 import { canVault, setCore, splitParts, vaultCore, VAULT_CALLS, type Core } from '../lib/core';
 import { guardCore, type WebCore } from '../lib/core-guard';
+import { ownPacketKey } from '../lib/sealed-packet';
 
 // The vault (crates/erevos-ffi/src/vault.rs, docs/vault.md): the core keeps the account's and the
 // conversations' secret keys while a space is open, and the app holds handles and sealed states.
@@ -119,6 +120,24 @@ test('through the built core: the core set up again forgets every vault (web, do
     const account2 = await v.vaultAccountLoad(vault2, sealed);
     assert.equal((await v.vaultAccountIdentity(account2)).length, 32);
     await v.vaultClose(vault2);
+  } finally {
+    setCore(null);
+  }
+});
+
+test('through the built core: the key of an account\'s packets is the one the app makes from its bytes', { skip }, async () => {
+  const core = guardCore(wasm as WebCore);
+  setCore(core);
+  try {
+    const v = vaultCore();
+    assert.ok(v);
+    const account = await core.accountNew();
+    const vault = await v.vaultOpen(new Uint8Array(32).fill(9));
+    const [handle] = splitParts(await v.vaultAccountImport(vault, account), 2);
+    for (const identity of ['endpoint', 'ab'.repeat(32)]) {
+      assert.deepEqual(await v.vaultAccountPacketKey(handle, text(identity)), ownPacketKey(account, identity));
+    }
+    await v.vaultClose(vault);
   } finally {
     setCore(null);
   }

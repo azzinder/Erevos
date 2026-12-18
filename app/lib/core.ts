@@ -44,6 +44,7 @@ export interface Core {
   vaultAccountSignPq?(account: Uint8Array, context: Uint8Array, message: Uint8Array): Promise<Uint8Array>;
   vaultAccountPqKey?(account: Uint8Array): Promise<Uint8Array>;
   vaultAccountBind?(account: Uint8Array): Promise<Uint8Array>;
+  vaultAccountPacketKey?(account: Uint8Array, identity: Uint8Array): Promise<Uint8Array>;
   vaultAccountPrekeys?(account: Uint8Array): Promise<Uint8Array>;
   vaultPrekeysImport?(account: Uint8Array, secret: Uint8Array): Promise<Uint8Array>;
   vaultConversationLoad?(vault: Uint8Array, sealed: Uint8Array): Promise<Uint8Array>;
@@ -777,6 +778,7 @@ export const VAULT_CALLS = [
   'vaultAccountSignPq',
   'vaultAccountPqKey',
   'vaultAccountBind',
+  'vaultAccountPacketKey',
   'vaultAccountPrekeys',
   'vaultPrekeysImport',
   'vaultConversationLoad',
