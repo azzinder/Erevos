@@ -597,7 +597,7 @@ export default function ContactCardScreen() {
             {t('End-to-end encrypted, through Erevos instead of the phone company.')}
           </Text>
           {/* Its Erevos chat's own settings (its page of the unified contact card): privacy, how they arrive, what they see, safety, moving it. */}
-          {erevosWay && !hidden ? (
+          {chats ? (
             <Button title={t('Settings of the Erevos chat')} kind="secondary" compact onPress={() => router.push(`/chat?contact=${card.erevos}&setup=details`)} />
           ) : null}
           {onlyChat ? null : byHand ? (

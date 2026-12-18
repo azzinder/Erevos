@@ -2294,13 +2294,26 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       hiddenPlaceOpen(collection, false);
     };
   }, [hiddenKey, loaded, e2e, placeGroups]);
+  // Opened so from a contact's card, closing them goes back to the card, not to the chat (FABLE n2).
+  const detailsFromCard = useRef(false);
+  // Closed any other way (a call from them, a search), the chat stays: the next close is the chat's own.
+  useEffect(() => {
+    if (!details) detailsFromCard.current = false;
+  }, [details]);
   // The details asked for from a contact's card show once its chat is open, once.
   const pendingDetails = useRef(initial && detailsNow ? initial : null);
   useEffect(() => {
     if (!pendingDetails.current || !loaded || !e2e || selected !== pendingDetails.current) return;
     pendingDetails.current = null;
+    detailsFromCard.current = true;
     setDetails(true);
   }, [loaded, e2e, selected]);
+  const closeDetails = () => {
+    setDetails(false);
+    if (!detailsFromCard.current) return;
+    detailsFromCard.current = false;
+    leaveChat();
+  };
   // The call asked for starts once its chat is open: also when it was open already, as when a
   // hidden contact's card calls from over its own chat (`open` above counts another arrival).
   useEffect(() => {
@@ -8465,17 +8478,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           visible={details && shown && !!selected && !panel}
           animationType="slide"
           statusBarTranslucent
-          onRequestClose={() => setDetails(false)}
+          onRequestClose={() => closeDetails()}
         >
           <ScreenBackdrop>
-            <SwipeBack onBack={() => setDetails(false)}>
+            <SwipeBack onBack={() => closeDetails()}>
               <View style={{ flex: 1, backgroundColor: colors.ground }}>
                 <View style={styles.sheetBar}>
-                  <BackButton onPress={() => setDetails(false)} />
+                  <BackButton onPress={() => closeDetails()} />
                   <Text variant="heading" style={styles.grow}>
                     {t('Details')}
                   </Text>
-                  <TextButton title={t('Done')} onPress={() => setDetails(false)} />
+                  <TextButton title={t('Done')} onPress={() => closeDetails()} />
                 </View>
                 {detailsBody}
               </View>

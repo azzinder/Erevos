@@ -72,4 +72,7 @@ test("a contact's card says in how many ways you talk, and Message takes the saf
   const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
   assert.ok(chat.includes("detailsNow={!!initial && setup === 'details'}"));
   assert.ok(chat.includes('const pendingDetails = useRef(initial && detailsNow ? initial : null);'));
+  // Only for a contact of the space's chats, and closing them goes back to the card.
+  assert.ok(card.includes("{chats ? (\n            <Button title={t('Settings of the Erevos chat')}"));
+  assert.ok(chat.includes('detailsFromCard.current = true;') && chat.includes('onRequestClose={() => closeDetails()}'));
 });
