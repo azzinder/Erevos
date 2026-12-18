@@ -25,6 +25,7 @@ import type { SmsOwn } from '../lock/sms-own';
 import { keepUnsent } from './waiting';
 import { shownIn as xmppShown } from './xmpp-rules';
 import { onXmppChange, xmppNow, xmppSend } from './xmpp-store';
+import { xmppDevices } from './xmpp';
 
 // How the one view of a person (#245, app/person-chat.tsx) reaches the space's own chats of each network
 // this edition has: Erevos's contacts, Matrix rooms, XMPP and Nostr chats. Only the space's: a
@@ -109,6 +110,7 @@ export function addOwnPersonWays(): void {
       lookNow();
     },
     open: (key, draft) => opened(`/chat?contact=${identityOf(key)}`, `contact:${identityOf(key)}`, draft),
+    guard: () => 'encrypted',
   });
   // An SMS conversation (#248): its SMS and MMS as its screen reads them; a text is written in its
   // own screen, which says it goes unencrypted and on which SIM, and may hold it a moment to undo.
@@ -136,6 +138,7 @@ export function addOwnPersonWays(): void {
     locked: smsLocked,
     on: () => moduleOn('sms') && smsReady(),
     open: (key, draft) => opened(`/sms?to=${encodeURIComponent(accountOf(key))}`, accountOf(key), draft),
+    guard: () => 'none',
   });
   addPersonWay('matrix', {
     name: 'Matrix',
@@ -149,6 +152,10 @@ export function addOwnPersonWays(): void {
     on: () => moduleOn('matrix'),
     send: (key, text) => matrixSend(accountOf(key), wordsToSend(text)),
     open: (key, draft) => opened(`/matrix-chat?room=${encodeURIComponent(accountOf(key))}`, key, draft),
+    guard: (key) => {
+      const room = matrixNow().state?.rooms[accountOf(key)];
+      return room ? (room.encrypted ? 'encrypted' : 'none') : null;
+    },
   });
   addPersonWay('xmpp', {
     name: 'XMPP',
@@ -162,6 +169,14 @@ export function addOwnPersonWays(): void {
     // With no OMEMO on their side it throws, and the view opens the chat, whose card asks.
     send: (key, text) => xmppSend(accountOf(key), wordsToSend(text)),
     open: (key, draft) => opened(`/xmpp-chat?jid=${encodeURIComponent(accountOf(key))}`, key, draft),
+    // OMEMO only where neither side goes without it and they have a device for it; a channel never is.
+    guard: (key) => {
+      const state = xmppNow().state;
+      const chat = state?.chats[accountOf(key)];
+      if (!state || !chat) return null;
+      if (chat.plain || (chat.room && !chat.room.private)) return 'none';
+      return chat.room || xmppDevices(state, accountOf(key)).length > 0 ? 'encrypted' : 'none';
+    },
   });
   addPersonWay('nostr', {
     name: 'Nostr',
@@ -176,5 +191,6 @@ export function addOwnPersonWays(): void {
       await nostrDmSend(accountOf(key), wordsToSend(text));
     },
     open: (key, draft) => opened(`/nostr-chat?key=${accountOf(key)}`, key, draft),
+    guard: () => 'encrypted',
   });
 }

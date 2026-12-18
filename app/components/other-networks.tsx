@@ -15,6 +15,9 @@ import { nostrDmNow, onNostrDmChange } from '../lib/nostr-dm-store';
 import { personLinksOf } from '../lib/card-sms';
 import { addedPersonChats, type PersonChat } from '../lib/person-chats';
 import { accountOf, chatKey, joinedTo, networkOf, personOf } from '../lib/person-links';
+import { personWay } from '../lib/person-thread';
+import { addOwnPersonWays } from '../lib/person-ways';
+import { WAY_TONE, wayWord, type WayGuard } from '../lib/way-guard';
 import { joinPerson, loadPlace, partPerson, spacePlace } from '../lib/sealed-contacts';
 import { smsRows } from '../lib/sms-rows';
 import { onXmppChange, xmppNow } from '../lib/xmpp-store';
@@ -23,6 +26,7 @@ import { currentSpace } from '../lock/keys';
 import type { OtherLink } from '../lock/contacts-data';
 import { rowHref, RowFace } from './chat-row';
 import { Button, Card, Row, Text, TextButton } from './ui';
+import { useTheme } from '../theme/context';
 
 // The same person's other chats (#141, lib/person-links.ts), on a contact's card or a chat's own
 // screen (app/person.tsx): any chat joined to any other, Erevos's and every network's, only by
@@ -36,7 +40,17 @@ function erevosRow(identity: string, name: string): InboxRow {
   return { identity, name, last: '', mine: false, mark: 0, at: 0, unread: 0, timer: 0, imported: false, avatar: null, sms: '', lastSms: false };
 }
 
-type Shown = { key: string; name: string; note: string; row: InboxRow | null; open: (() => void) | null; comes?: string };
+type Shown = { key: string; name: string; note: string; row: InboxRow | null; open: (() => void) | null; comes?: string; guard?: WayGuard | null };
+
+/** How the chat `key` keeps its messages, as its network says (lib/way-guard.ts); null when not known. */
+function guardOf(key: string): WayGuard | null {
+  addOwnPersonWays();
+  try {
+    return personWay(networkOf(key))?.guard?.(key) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * `keys`: the card's names for its joins (lib/person-links.ts cardOwners), or the chat's own (chatKey); the first is the one joined to.
@@ -44,6 +58,7 @@ type Shown = { key: string; name: string; note: string; row: InboxRow | null; op
  */
 export function OtherNetworksCard({ keys, alone = null }: { keys: string[]; alone?: ReactElement | null }) {
   const modules = useModules();
+  const { colors } = useTheme();
   const [others, setOthers] = useState<OtherLink[] | null>(null);
   const [people, setPeople] = useState<PersonChat[]>([]);
   const [cards, setCards] = useState<ContactCard[]>([]);
@@ -114,7 +129,7 @@ export function OtherNetworksCard({ keys, alone = null }: { keys: string[]; alon
     const chat = chats.get(key);
     if (chat) {
       const account = accountOf(key);
-      return { key, name: shownName(chat.row), note: account ? `${chat.network} · ${account}` : chat.network, row: chat.row, open: () => router.push(rowHref(chat.row) as Href) };
+      return { key, name: shownName(chat.row), note: account ? `${chat.network} · ${account}` : chat.network, row: chat.row, open: () => router.push(rowHref(chat.row) as Href), guard: guardOf(key) };
     }
     const card = cardOf(key);
     if (card) return { key, name: card.name, note: t('Contact card'), row: null, open: () => router.push(cardHref(card) as Href) };
@@ -152,6 +167,12 @@ export function OtherNetworksCard({ keys, alone = null }: { keys: string[]; alon
         <Text variant="caption" tone="muted" numberOfLines={1} ellipsizeMode="middle">
           {item.note}
         </Text>
+        {/* How it keeps their messages, in one word the same on every network (the unified card). */}
+        {item.guard ? (
+          <Text variant="caption" color={colors[WAY_TONE[item.guard]]}>
+            {wayWord(item.guard, item.note.split(' · ')[0])}
+          </Text>
+        ) : null}
         {item.comes ? (
           <Text variant="caption">
             {item.comes}

@@ -298,4 +298,6 @@ export const contacts: Record<string, string> = {
   "Join a chat of theirs": "Unir un chat suyo",
   "Not them: {name}": "No es: {name}",
   "Only you join chats here. Erevos never joins them by a name, a photo or a number that looks the same.": "Solo tú unes chats aquí. Erevos nunca los une por un nombre, una foto o un número que se parezcan.",
+  "{network} sees them": "{network} los ve",
+  "Meta's encryption": "Cifrado de Meta",
 };

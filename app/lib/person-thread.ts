@@ -6,6 +6,7 @@ import type { HistoryMessage } from './chat-history';
 import type { InboxRow } from './inbox';
 import { chatKey, networkOf, personOf } from './person-links';
 import type { OtherLink } from '../lock/contacts-data';
+import type { WayGuard } from './way-guard';
 import type { Message } from '../lock/history';
 
 // One chat per person (#245): the chats joined by hand to one person (lib/person-links.ts, #141)
@@ -140,6 +141,8 @@ export type PersonWay = {
   send?: (key: string, text: string) => Promise<void>;
   /** Opens the chat itself, with `draft` in its field when given. */
   open: (key: string, draft?: string) => void;
+  /** How the chat `key` keeps its messages, for the contact's card (lib/way-guard.ts); absent or null when not known. */
+  guard?: (key: string) => WayGuard | null;
 };
 
 const ways = new Map<string, PersonWay>();

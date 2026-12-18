@@ -1,0 +1,48 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// How each way to a person keeps their messages on a contact's card (lib/way-guard.ts): one word
+// for each, and the safest way first, Erevos's own before another as safe.
+
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { safestFirst, WAY_TONE, wayWord, type WayGuard } from '../lib/way-guard';
+
+test('a word for each, naming the service that reads them', () => {
+  assert.equal(wayWord('encrypted', 'Signal'), 'Encrypted');
+  assert.equal(wayWord('none', 'SMS'), 'Not encrypted');
+  assert.equal(wayWord('service', 'Telegram'), 'Telegram sees them');
+  assert.equal(wayWord('meta', 'Messenger'), "Meta's encryption");
+  assert.equal(WAY_TONE.encrypted, 'success');
+  assert.equal(WAY_TONE.none, 'danger');
+});
+
+test('the safest first, Erevos before another as safe, and one not known last', () => {
+  const ways: { network: string; guard: WayGuard | null }[] = [
+    { network: 'sms', guard: 'none' },
+    { network: 'telegram', guard: 'service' },
+    { network: 'matrix', guard: 'encrypted' },
+    { network: 'xmpp', guard: null },
+    { network: 'erevos', guard: 'encrypted' },
+    { network: 'messenger', guard: 'meta' },
+  ];
+  assert.deepEqual(safestFirst(ways).map((w) => w.network), ['erevos', 'matrix', 'messenger', 'telegram', 'sms', 'xmpp']);
+  // As safe and neither Erevos: as given.
+  assert.deepEqual(safestFirst([{ network: 'nostr', guard: 'encrypted' }, { network: 'matrix', guard: 'encrypted' }]).map((w) => w.network), ['nostr', 'matrix']);
+  assert.deepEqual(safestFirst([]), []);
+});
+
+test("each of Erevos's own ways says how it keeps their messages", () => {
+  const ways = readFileSync(new URL('../lib/person-ways.ts', import.meta.url), 'utf8');
+  for (const network of ['erevos', 'sms', 'matrix', 'xmpp', 'nostr']) {
+    const start = ways.indexOf(`addPersonWay('${network}', {`);
+    assert.ok(start >= 0, network);
+    const end = ways.indexOf('\n  });', start);
+    assert.ok(ways.slice(start, end).includes('    guard: '), network);
+  }
+  const shown = readFileSync(new URL('../components/other-networks.tsx', import.meta.url), 'utf8');
+  assert.ok(shown.includes('guard: guardOf(key)') && shown.includes('wayWord(item.guard'));
+});
