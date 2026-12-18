@@ -1189,7 +1189,9 @@ function vaulted<T extends object>(it: T): T {
   return new Proxy(it, {
     get(target, name, receiver) {
       const value: unknown = Reflect.get(target, name, receiver);
-      if (typeof name !== 'string' || !GROUP_STATE_CALLS.has(name) || typeof value !== 'function') return value;
+      // Any other call is the core's own, bound to it: a native module is never called on the Proxy.
+      if (typeof value === 'function' && (typeof name !== 'string' || !GROUP_STATE_CALLS.has(name))) return (value as (...args: unknown[]) => unknown).bind(target);
+      if (typeof name !== 'string' || typeof value !== 'function') return value;
       const call = value as (...args: Uint8Array[]) => Promise<Uint8Array>;
       return (state: Uint8Array, ...args: Uint8Array[]) =>
         isSealedState(state) ? inGroupVault(state, (core, vault) => core.vaultGroup(vault, utf8Encode(name), state, joinParts(args))) : call.call(target, state, ...args);

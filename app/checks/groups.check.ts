@@ -1448,6 +1448,22 @@ test('typing goes only to the members named, quiet, and leaves no message behind
   assert.deepEqual(texts(bob, id), ['after']);
 });
 
+test('the group calls of a core that needs itself as `this` (a native module) are called on it, not on the vault\'s wrapper', { skip: !existsSync(built) }, async () => {
+  const seen: unknown[] = [];
+  const own = Object.fromEntries(Object.entries(real!).map(([name, call]) => [name, function (this: unknown, ...args: never[]) {
+    seen.push(this);
+    return (call as (...a: never[]) => unknown)(...args);
+  }])) as unknown as Core;
+  setCore(own);
+  try {
+    const state = await coreGroup.create(utf8Encode('me'));
+    await coreGroup.keyPackage(state);
+    assert.ok(seen.length >= 2 && seen.every((it) => it === own));
+  } finally {
+    setCore(real!);
+  }
+});
+
 test('the MLS state kept in the vault: sealed there, the groups go on as they went, and move as bytes', { skip: !existsSync(built) }, async () => {
   await closeVaults();
   try {
