@@ -231,7 +231,7 @@ com um PIN só mostra isso quando está aberta.
   publicação pública, com até quatro fotos. Veja [Conversas com outros apps Nostr](#nostr-chats).
 - **Adicionar um contato**, embaixo, pergunta onde está a outra pessoa, **Está do meu lado**, **Está longe** ou **Tenho o código
   dele**, e a adiciona; as linhas abaixo abrem o seu próprio link, os contatos bloqueados e as configurações do servidor.
-  **Lembrar-me**, o sino laranja ao lado, escreve um lembrete para você.
+  **Lembrar-me**, o botão do sino ao lado, escreve um lembrete para você.
 - **{~O fone verde e a pessoa violeta|A pessoa violeta}** no topo, no Android, {~abrem **Telefone** e **Contatos** direto, nas cores dos
   ícones deles|abre **Contatos** direto, na cor do ícone dela} na tela inicial do celular. {~Eles não estão|Ela não está} também no menu dos três pontos.
 - [~] **O botão de serviços**, abaixo da barra do topo, onde fica enquanto a lista rola, quando duas partes com mensagens estão ligadas em Módulos, diz qual parte
@@ -324,7 +324,7 @@ criptografada de ponta a ponta, para que cada um tenha as mesmas notas e os mesm
 conectados](#devices)). Um backup leva tudo dela, notas, fotos, arquivos e mensagens de voz, como nas
 conversas.
 
-- **Um lembrete:** toque em **Lembrar-me** (o sino laranja ao lado de **Adicionar um contato**), escreva do que quer ser
+- **Um lembrete:** toque em **Lembrar-me** (o botão do sino ao lado de **Adicionar um contato**), escreva do que quer ser
   lembrado, escolha um horário (**Daqui a 1 hora**, **Hoje à noite 20:00**, **Amanhã 09:00**, ou qualquer dia, hora e
   minuto) e toque em **Lembrar-me**. Ele vai para a Conversa comigo, com um sino e o horário dele. Na conversa, **+** →
   **Lembrar-me**, ou segurar a seta de enviar, também dá um horário à nota que você escreve.
@@ -1001,7 +1001,7 @@ ninguém possa pegar todos, e um que não dá acesso a ninguém não pode trazer
 Um código QR ou link traz alguém novo: o celular da pessoa entra no {=Erevos} no seu servidor, com acesso próprio, sem digitar
 nada, e vocês viram contatos um do outro na hora, sem pedido de mensagem.
 
-- **Para convidar:** na tela inicial, toque no botão redondo **Convidar** embaixo, ao lado de **Adicionar um contato**, ou, em **Adicionar um contato**, toque
+- **Para convidar:** na tela inicial, toque em **Adicionar um contato** embaixo e depois
   em **Está longe**. O convite é criado na hora e aparece dentro de uma mensagem pronta para enviar: toque em **Enviar
   convite** e escolha o app, ou toque em **O código QR do convite** e deixe a pessoa escaneá-lo com a câmera do celular
   dela. **Para quem é?**, abaixo, abre dois campos, o nome dela nas suas conversas e **Seu nome, para essa pessoa**:

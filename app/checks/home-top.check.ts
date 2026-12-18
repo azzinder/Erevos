@@ -426,17 +426,16 @@ test('#157: the bar is lit glass with an edge from the accent, a plain one for o
   assert.match(bar, /BAR_ROOM/);
 });
 
-test('#157: search behind a magnifier, Invite beside Add a contact, the server line only when not ready', () => {
+test('#157: search behind a magnifier, the server line only when not ready', () => {
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.match(home, /searchShown = messagesOn && \(searchOpen \|\| !!query \|\| finding\)/);
   // Back closes the search only while home is in view, not from a chat opened over it (FABLE! π1).
   assert.match(home, /usePanelBack\(searchShown, closeSearch\)/);
   assert.match(home, /styles\.searchFrame/);
-  assert.match(home, /styles\.sideFab/);
   assert.match(home, /!\(relay === 'ready' && waysInTiles\)/);
 });
 
-test('#159-#161: no Reminder card on the home; Unread as low as the Ways; Invite framed in the accent', () => {
+test('#159-#161: no Reminder card on the home; Unread as low as the Ways', () => {
   const top = readFileSync(new URL('../components/home-top.tsx', import.meta.url), 'utf8');
   const cards = top.slice(top.indexOf('export function SummaryCards('), top.indexOf('export function PinnedFaces('));
   assert.doesNotMatch(cards, /t\('Reminder'\)/);
@@ -444,14 +443,13 @@ test('#159-#161: no Reminder card on the home; Unread as low as the Ways; Invite
   assert.match(cards, /<LitRing n=\{unread\.messages\} size=\{UNREAD_RING\} \/>/);
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(home, /onRemind=/);
-  assert.match(home, /sideFab: \{[^}]*borderColor: colors\.primary/);
 });
 
-test('#163: on a phone Remind me and Invite are round and the row stands in the middle, so none runs off', () => {
+test('#163: on a phone Remind me is round and the row stands in the middle, so none runs off', () => {
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.equal(FABS_NAMED_WIDTH, 600);
   assert.match(home, /const fabsNamed = windowWidth >= FABS_NAMED_WIDTH;/);
-  assert.equal(home.match(/styles\.sideFab, !fabsNamed && styles\.remindRound/g)?.length, 2);
+  assert.equal(home.match(/!fabsNamed && styles\.remindRound/g)?.length, 1);
   assert.match(home, /styles\.fabs, !split && styles\.fabsCentred/);
   // A long «Add a contact» (de/es/fr/it/pt) gives way, cut short, rather than push the row off (FABLE! ν1).
   assert.match(home, /\{ flexShrink: 1, minWidth: 0 \},\n\s+\/\/ Neon and Matrix/);
@@ -499,4 +497,14 @@ test('#196: each letter of the greeting has the greeting\'s size and weight, and
   assert.match(words, /<RNText key=\{i\} style=\{\[look, font,/);
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.match(home, /topBar: \{\s*flexDirection: 'row',\s*alignItems: 'flex-start'/);
+});
+
+test('#250: no Invite button on the home, as it is one of Add a contact\'s ways; Remind me looks as Add a contact', () => {
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(home, /setup=invite/);
+  assert.doesNotMatch(home, /sideFab/);
+  const remind = home.slice(home.indexOf("accessibilityLabel={t('Remind me')}"), home.indexOf("accessibilityLabel={t('New post')}"));
+  assert.match(remind, /styles\.fab,\n\s+!fabsNamed && styles\.remindRound/);
+  assert.match(remind, /BellIcon color=\{colors\.onPrimary\}/);
+  assert.match(remind, /color=\{colors\.onPrimary\}>/);
 });

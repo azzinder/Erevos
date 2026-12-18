@@ -237,7 +237,7 @@ lista. Un chat bloqueado con un PIN lo muestra solo cuando está abierto.
   abajo, escribe una publicación pública, con hasta cuatro fotos. Ver [Chats con otras apps de Nostr](#nostr-chats).
 - **Añadir un contacto**, abajo, pregunta dónde está la otra persona, **Está a mi lado**, **Está lejos** o **Tengo su código**, y la
   añade; las filas de debajo abren tu propio enlace, los contactos bloqueados y los ajustes del servidor. **Recordarme**,
-  la campana naranja de al lado, te escribe un recordatorio.
+  el botón de la campana de al lado, te escribe un recordatorio.
 - **{~El auricular verde y la persona violeta|La persona violeta}** de arriba, en Android, {~abren **Teléfono** y **Contactos** directamente, en
   los colores de sus iconos|abre **Contactos** directamente, en el color de su icono} en la pantalla de inicio del teléfono. {~No están|No está} además en el menú de los tres puntos.
 - [~] **El botón de servicios**, bajo la barra superior, donde se queda mientras la lista se desplaza, cuando hay dos partes con mensajes activadas en Módulos, dice qué parte
@@ -327,7 +327,7 @@ espacio, y va solo a tus propios dispositivos vinculados, cifrado de extremo a e
 mismas notas y los mismos recordatorios (ver [Dispositivos vinculados](#devices)). Una copia de seguridad lo incluye
 todo, notas, fotos, archivos y mensajes de voz, como con los chats.
 
-- **Un recordatorio:** toca **Recordarme** (la campana naranja junto a **Añadir un contacto**), escribe lo que quieres que te
+- **Un recordatorio:** toca **Recordarme** (el botón de la campana junto a **Añadir un contacto**), escribe lo que quieres que te
   recuerde, elige una hora (**En 1 hora**, **Esta noche 20:00**, **Mañana 09:00**, o cualquier día, hora y minuto) y
   toca **Recordarme**. Va a Chat conmigo, con una campana y su hora. En el chat, **+** → **Recordarme**, o mantener
   pulsada la flecha de enviar, también da una hora a la nota que escribes.
@@ -1007,7 +1007,7 @@ que no da acceso a nadie no puede traer a otros.
 Un código QR o un enlace trae a alguien nuevo: su teléfono se une a {=Erevos} en tu servidor, con acceso propio, sin escribir
 nada, y sois contactos el uno del otro al instante, sin solicitud de mensaje.
 
-- **Para invitar:** en la pantalla de inicio, toca el botón redondo **Invitar** abajo, junto a **Añadir un contacto**, o, en **Añadir un contacto**, toca
+- **Para invitar:** en la pantalla de inicio, toca **Añadir un contacto** abajo y luego
   **Está lejos**. La invitación se crea al instante y aparece dentro de un mensaje listo para enviar: toca **Enviar invitación**
   y elige la app, o toca **El código QR de la invitación** y deja que lo escanee con la cámara de su teléfono. **¿Para
   quién es?**, debajo, abre dos campos, su nombre en tus chats y **Tu nombre, para esa persona**: rellénalos, o deja

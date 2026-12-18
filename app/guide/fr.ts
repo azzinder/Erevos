@@ -244,7 +244,7 @@ masquées le demandent aussi depuis la liste. Une discussion verrouillée par un
   publication publique, avec jusqu’à quatre photos. Voir [Discussions avec d’autres applis Nostr](#nostr-chats).
 - **Ajouter un contact**, en bas, demande où est l’autre personne, **La personne est à côté de moi**, **La personne est loin** ou **J’ai son code**,
   et l’ajoute ; les lignes en dessous ouvrent ton propre lien, les contacts bloqués et les réglages du serveur. **Me
-  rappeler**, la cloche orange à côté, t’écrit un rappel.
+  rappeler**, le bouton à la cloche à côté, t’écrit un rappel.
 - **{~Le combiné vert et la personne violette|La personne violette}** en haut, sur Android, {~ouvrent directement **Téléphone** et **Contacts**,
   aux couleurs de leurs icônes|ouvre directement **Contacts**, à la couleur de son icône} sur l’écran d’accueil du téléphone. {~Ils ne sont pas aussi|Elle n’est pas aussi} dans le menu sous les trois
   points.
@@ -340,7 +340,7 @@ ne va qu’à tes propres appareils associés, chiffrée de bout en bout, pour q
 rappels (voir [Appareils associés](#devices)). Une sauvegarde la prend tout entière, notes, photos,
 fichiers et messages vocaux, comme pour les discussions.
 
-- **Un rappel :** appuie sur **Me rappeler** (la cloche orange à côté de **Ajouter un contact**), écris de quoi te
+- **Un rappel :** appuie sur **Me rappeler** (le bouton à la cloche à côté de **Ajouter un contact**), écris de quoi te
   rappeler, choisis une heure (**Dans 1 heure**, **Ce soir 20:00**, **Demain 09:00**, ou n’importe quel jour, heure et
   minute) et appuie sur **Me rappeler**. Il va dans Discussion avec moi-même, avec une cloche et son heure. Dans la
   discussion, **+** → **Me rappeler**, ou maintenir la flèche d’envoi, donne aussi une heure à la note que tu écris.
@@ -1059,8 +1059,8 @@ personne d’autre.
 Un code QR ou un lien fait entrer quelqu’un de nouveau : son téléphone rejoint {=Erevos} sur ton serveur, avec un accès à
 lui, sans rien taper, et vous êtes aussitôt contacts l’un de l’autre, sans demande de message.
 
-- **Pour inviter :** sur l’écran d’accueil, appuie sur le bouton rond **Inviter** en bas, à côté de **Ajouter un contact**, ou, dans **Ajouter
-  un contact**, appuie sur **La personne est loin**. L’invitation est créée tout de suite et s’affiche dans un message prêt à
+- **Pour inviter :** sur l’écran d’accueil, appuie sur **Ajouter un contact** en bas, puis
+  sur **La personne est loin**. L’invitation est créée tout de suite et s’affiche dans un message prêt à
   envoyer : appuie sur **Envoyer l’invitation** et choisis l’application, ou appuie sur **Le code QR de l’invitation** et
   laisse la personne le scanner avec l’appareil photo de son téléphone. **Pour qui est-elle ?**, en dessous, ouvre
   deux champs, son nom dans tes discussions et **Ton nom, pour cette personne** : remplis-les, ou laisse les deux

@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Two buttons at the bottom of the home screen**: **Invite** has no button of its own any more, as it is one of
+  **Add a contact**'s ways (**They are far away**), and **Remind me** now looks like **Add a contact** beside it.
 - **Checking in person also checks the post-quantum keys**: the QR code of **Safety number** (and **Touch phones**)
   now checks both accounts' ML-DSA signing keys too, each where both phones hold it; the 60-digit number is the same.
   An Erevos from before reads the new code as one from a newer Erevos, so update both phones.

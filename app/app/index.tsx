@@ -25,7 +25,7 @@ import { NewSmsSheet } from '../components/new-sms-sheet';
 import { FirstHome, NoPlaceCard } from '../components/first-home';
 import { firstServer, onFirstServer } from '../lib/open-place';
 import { FoundRow } from '../components/found-row';
-import { BellIcon, ChatsIcon, ChevronIcon, CloseIcon, GearIcon, MailIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
+import { BellIcon, ChatsIcon, ChevronIcon, CloseIcon, GearIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
 import { LaterPicker } from '../components/later-picker';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { usePanelBack } from '../components/panel-close';
@@ -1852,28 +1852,21 @@ function Home() {
               onPress={() => setReminding(true)}
               accessibilityRole="button"
               accessibilityLabel={t('Remind me')}
-              // The same as Invite beside it (#203, his notes on APK 136): one look for the two quieter buttons.
-              style={({ pressed }) => [styles.sideFab, !fabsNamed && styles.remindRound, pressed && styles.fabPressedLight]}
+              // The same look as Add a contact beside it (#250); Invite is one of Add a contact's ways, so
+              // it has no button of its own here any more.
+              style={({ pressed }) => [
+                styles.fab,
+                !fabsNamed && styles.remindRound,
+                shape.glow && { boxShadow: `0px 0px 18px ${withAlpha(colors.primary, 0.6)}` },
+                pressed && styles.fabPressed,
+              ]}
             >
-              <BellIcon color={colors.accentText} size={SIDE_FAB_ICON} />
+              <BellIcon color={colors.onPrimary} size={SIDE_FAB_ICON} />
               {fabsNamed ? (
-                <Text variant="label" color={colors.accentText}>
+                <Text variant="label" color={colors.onPrimary}>
                   {t('Remind me')}
                 </Text>
               ) : null}
-            </Pressable>
-          ) : null}
-          {/* Invite someone at a tap: its QR code shows at once (components/welcome-invite.tsx). A linked
-              device invites from the phone. Beside Remind me and Add a contact (#157), quieter than Add. */}
-          {erevosOn && !newPost && relay === 'ready' && linkedRole() !== 'linked' ? (
-            <Pressable
-              onPress={() => router.push('/chat?setup=invite')}
-              accessibilityRole="button"
-              accessibilityLabel={t('Invite someone')}
-              style={({ pressed }) => [styles.sideFab, !fabsNamed && styles.remindRound, pressed && styles.fabPressedLight]}
-            >
-              <MailIcon color={colors.accentText} size={SIDE_FAB_ICON} />
-              {fabsNamed ? <Text variant="label" color={colors.accentText}>{t('Invite')}</Text> : null}
             </Pressable>
           ) : null}
           {newPost ? (
@@ -2494,23 +2487,6 @@ const makeStyles = (colors: Colors) =>
       width: 56,
       paddingHorizontal: 0,
       justifyContent: 'center',
-    },
-    // Remind me and Invite (#157, #203): beside Add a contact, quieter, both alike: the ground's colour, a light edge.
-    sideFab: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: space.sm,
-      height: 56,
-      paddingHorizontal: space.lg,
-      borderRadius: 28,
-      backgroundColor: colors.surface,
-      // A coloured frame in the accent with a soft glow, so it is seen beside Add a contact (#161).
-      borderWidth: 2,
-      borderColor: colors.primary,
-      boxShadow: `0px 8px 24px ${withAlpha('#000000', 0.35)}, 0px 0px 14px ${withAlpha(colors.primary, 0.45)}`,
-    },
-    fabPressedLight: {
-      opacity: 0.85,
     },
     menuRow: {
       gap: 2,

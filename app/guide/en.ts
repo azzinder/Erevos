@@ -224,8 +224,8 @@ phones**; hidden chats ask that from the list too. A chat locked with a PIN show
   and share; under a Matrix message: answer, react and share. **New post**, the pen at the bottom, writes a public
   post, with up to four photos. See [Chats with other Nostr apps](#nostr-chats).
 - **Add a contact**, at the bottom, asks where the other person is, **They are beside me**, **They are far away** or **I have their code**, and
-  adds them; the rows under these open your own link, who is blocked and the server settings. **Remind me**, the orange
-  bell beside it, writes a reminder for you.
+  adds them; the rows under these open your own link, who is blocked and the server settings. **Remind me**, the bell
+  button beside it, writes a reminder for you.
 - **{~The green handset and the violet person|The violet person}** at the top, on Android, {~open **Phone** and **Contacts** at once, in the
   colours of their icons|opens **Contacts** at once, in the colour of its icon} on the phone's home screen. {~They are|It is} not in the menu under the three dots as well.
 - [~] **The services button**, under the top bar, where it stays while the list scrolls, once two parts with messages are on in Modules, says which part of the
@@ -308,7 +308,7 @@ encrypted in the space, and goes only to your own linked devices, end-to-end enc
 reminders (see [Linked devices](#devices)). A backup takes all of it, notes, photos, files and voice messages, as
 with chats.
 
-- **A reminder:** tap **Remind me** (the orange bell beside **Add a contact**), write what to remind you of, pick a time
+- **A reminder:** tap **Remind me** (the bell button beside **Add a contact**), write what to remind you of, pick a time
   (**In 1 hour**, **Tonight 20:00**, **Tomorrow 09:00**, or any day, hour and minute) and tap **Remind me**. It goes in
   Chat with myself, with a bell and its time. In the chat, **+** → **Remind me**, or holding the send arrow, gives the
   note you write a time too.
@@ -941,7 +941,7 @@ cannot bring others in.
 One QR code or link brings someone new in: their phone joins {=Erevos} on your server, with access of its own, typing
 nothing, and you are each other's contacts at once, with no message request.
 
-- **To invite:** on the home screen, tap the round **Invite** button at the bottom, beside **Add a contact**, or, on **Add a contact**, tap **They are far away**.
+- **To invite:** on the home screen, tap **Add a contact** at the bottom, then tap **They are far away**.
   The invite is made at once and shows inside a message ready to send: tap **Send invite** and choose the app, or tap
   **Its QR code** and let them scan it with their phone's camera. **Who is it for?**, below it, opens two fields,
   their name in your chats and **Your name, for them**: fill them in, or leave both empty. Opened again while no one

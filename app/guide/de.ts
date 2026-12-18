@@ -245,7 +245,7 @@ fragen das auch aus der Liste. Ein Chat mit PIN zeigt es erst, wenn er offen ist
   schreibt einen öffentlichen Beitrag mit bis zu vier Fotos. Siehe [Chats mit anderen Nostr-Apps](#nostr-chats).
 - **Kontakt hinzufügen**, unten, fragt, wo die andere Person ist, **Die Person ist neben mir**, **Die Person ist weit weg** oder **Ich habe ihren Code**,
   und fügt sie hinzu; die Zeilen darunter öffnen deinen eigenen Link, die blockierten Kontakte und die
-  Server-Einstellungen. **Erinnern**, die orange Glocke daneben, schreibt eine Erinnerung für dich.
+  Server-Einstellungen. **Erinnern**, die Taste mit der Glocke daneben, schreibt eine Erinnerung für dich.
 - **{~Der grüne Hörer und die violette Person|Die violette Person}** oben, auf Android, {~öffnen direkt **Telefon** und **Kontakte**, in den
   Farben ihrer Symbole|öffnet direkt **Kontakte**, in der
   Farbe ihres Symbols} auf dem Startbildschirm des Telefons. Im Menü unter den drei Punkten {~sind sie|ist sie} nicht noch einmal.
@@ -341,7 +341,7 @@ niemanden sonst: Er bleibt verschlüsselt im Bereich und geht nur an deine eigen
 Ende-zu-Ende-verschlüsselt, sodass jedes dieselben Notizen und Erinnerungen hat (siehe [Verknüpfte Geräte](#devices)).
 Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten, wie bei Chats.
 
-- **Eine Erinnerung:** Tippe auf **Erinnern** (die orange Glocke neben **Kontakt hinzufügen**), schreib, woran du erinnert
+- **Eine Erinnerung:** Tippe auf **Erinnern** (die Taste mit der Glocke neben **Kontakt hinzufügen**), schreib, woran du erinnert
   werden willst, wähle eine Zeit (**In 1 Stunde**, **Heute Abend 20:00**, **Morgen 09:00** oder einen beliebigen Tag,
   eine Stunde und Minute) und tippe auf **Erinnern**. Sie landet in „Chat mit mir selbst“, mit einer Glocke und ihrer
   Zeit. Im Chat gibt **+** → **Erinnern**, oder das Gedrückthalten des Sendepfeils, auch der Notiz, die du schreibst,
@@ -1065,7 +1065,7 @@ damit niemand alle nehmen kann, und einer, der keinen Zugang vergibt, kann keine
 Ein QR-Code oder Link holt jemand Neues herein: Das Telefon dieser Person tritt {=Erevos} auf deinem Server bei, mit
 eigenem Zugang, ohne etwas einzutippen, und ihr seid sofort gegenseitig Kontakte, ohne Nachrichtenanfrage.
 
-- **Einladen:** Tippe auf dem Startbildschirm unten auf die runde Taste **Einladen** neben **Kontakt hinzufügen** oder tippe in **Kontakt hinzufügen**
+- **Einladen:** Tippe auf dem Startbildschirm unten auf **Kontakt hinzufügen** und dann
   auf **Die Person ist weit weg**. Die Einladung wird sofort gemacht und steht in einer Nachricht, die fertig zum Senden ist: Tippe
   auf **Einladung senden** und wähle die App, oder tippe auf **QR-Code der Einladung** und lass die Person ihn mit der
   Kamera ihres Telefons scannen. **Für wen ist sie?**, darunter, öffnet zwei Felder, den Namen der Person in deinen

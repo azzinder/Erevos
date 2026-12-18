@@ -222,8 +222,8 @@ telefona**; skriveni razgovori to pitaju i s popisa. Razgovor zaključan PIN-om 
   da vam se sviđa i podijeliti; ispod Matrix poruke: odgovoriti, reagovati i podijeliti. **Nova objava**, olovka dolje,
   piše javnu objavu, s do četiri fotografije. Pogledajte [Razgovori s drugim Nostr aplikacijama](#nostr-chats).
 - **Dodaj kontakt**, na dnu, pita gdje je druga osoba, **Uz mene je**, **Daleko je** ili **Imam njegov kod**, i dodaje
-  je; redovi ispod otvaraju vaš vlastiti link, blokirane kontakte i postavke servera. **Podsjeti me**, narandžasto
-  zvono pored njega, piše podsjetnik za vas.
+  je; redovi ispod otvaraju vaš vlastiti link, blokirane kontakte i postavke servera. **Podsjeti me**, dugme
+  sa zvonom pored njega, piše podsjetnik za vas.
 - **{~Zelena slušalica i ljubičasta osoba|Ljubičasta osoba}** na vrhu, na Androidu, {~odmah otvaraju ekrane **Telefon** i **Kontakti**, u
   bojama njihovih ikona|odmah otvara ekran **Kontakti**, u boji njegove ikone} na početnom ekranu telefona. {~Nema ih|Nema je} i u meniju pod tri tačke.
 - [~] **Dugme usluga**, ispod gornje trake, gdje ostaje dok se lista pomiče, čim su u Modulima uključena dva dijela s porukama, kaže koji se dio popisa vidi
@@ -312,7 +312,7 @@ drugom: ostaje šifrirano u prostoru, a ide samo na vaše vlastite povezane ure�
 ima iste bilješke i podsjetnike (pogledajte [Povezani uređaji](#devices)). Rezervna kopija uzima sve iz njega,
 bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
 
-- **Podsjetnik:** dodirnite **Podsjeti me** (narandžasto zvono pored **Dodaj kontakt**), napišite na šta da vas
+- **Podsjetnik:** dodirnite **Podsjeti me** (dugme sa zvonom pored **Dodaj kontakt**), napišite na šta da vas
   podsjeti, izaberite vrijeme (**Za 1 sat**, **Večeras u 20:00**, **Sutra u 09:00** ili bilo koji dan, sat i minut) i
   dodirnite **Podsjeti me**. Ide u Razgovor sa sobom, sa zvonom i svojim vremenom. U razgovoru, **+** → **Podsjeti me**,
   ili zadržavanje prsta na strelici za slanje, i bilješci koju pišete daje vrijeme.
@@ -963,7 +963,7 @@ koje ne daje pristup ne može dovesti druge.
 Jedan QR kod ili link dovodi nekoga novog: njegov telefon ulazi u {=Erevos} na vašem serveru, s vlastitim pristupom, bez
 ikakvog upisivanja, a vi ste odmah kontakti jedno drugom, bez zahtjeva za razgovor.
 
-- **Da pozovete:** na početnom ekranu dodirnite okruglo dugme **Pozovi** dolje, pored dugmeta **Dodaj kontakt**, ili, u **Novom razgovoru**, dodirnite
+- **Da pozovete:** na početnom ekranu dodirnite **Dodaj kontakt** dolje, pa dodirnite
   **Daleko je**. Pozivnica se napravi odmah i prikaže unutar poruke spremne za slanje: dodirnite **Pošalji pozivnicu** i
   izaberite aplikaciju, ili dodirnite **QR kod pozivnice** i pustite je da ga skenira kamerom svog telefona. **Za koga
   je?**, ispod, otvara dva polja, ime te osobe u vašim razgovorima i **Vaše ime, za tu osobu**: popunite ih, ili oba

@@ -31,12 +31,11 @@ test('#202: Unread and the Ways are two thin strips across the width, one over t
   assert.match(top, /shown\.length > 2 \? 0\.8 : 1/);
 });
 
-test('#203: Remind me and Invite share one look and one size of sign', () => {
+test('#203: Remind me keeps its size of sign (its look and Invite\'s button changed with #250)', () => {
   const home = read('app/index.tsx');
   assert.doesNotMatch(home, /remindFab/);
   assert.doesNotMatch(home, /inviteFab/);
-  assert.match(home, /<BellIcon color=\{colors\.accentText\} size=\{SIDE_FAB_ICON\} \/>/);
-  assert.match(home, /<MailIcon color=\{colors\.accentText\} size=\{SIDE_FAB_ICON\} \/>/);
+  assert.match(home, /<BellIcon color=\{colors\.onPrimary\} size=\{SIDE_FAB_ICON\} \/>/);
 });
 
 test('#204: «Your summary for today» stands under the services, not under the greeting', () => {
