@@ -1048,6 +1048,60 @@ export async function moveToVault(tag: string, state: Uint8Array): Promise<Uint8
   });
 }
 
+// The accounts of the open vaults (docs/vault.md, step 5): an account kept sealed by its place's
+// vault (its first byte SEALED_STATE) is used by its handle, as a sealed conversation is; its
+// secret bytes stay in the core. lib/account-keys.ts vaultAccountKeys goes through these.
+
+/** The handle of a sealed account: from those known, or loaded in the open vault (`tag`) it opens in. */
+async function heldAccount(it: VaultCore, tag: string, sealed: Uint8Array): Promise<Uint8Array> {
+  const known = handles.get(stateKey(sealed));
+  if (known && known.tag === tag && vaults.has(tag)) return known.handle;
+  const open = vaults.get(tag);
+  if (!open) throw new Error('That account is kept in a place that is not open.');
+  const handle = await it.vaultAccountLoad(open.id, sealed);
+  remember(sealed, tag, handle);
+  return handle;
+}
+
+/**
+ * A place's account, sealed in its open vault (`tag`): as it is when sealed already, brought in
+ * once when kept as bytes from before (the bytes kept as given, so the keys made from them are the
+ * same). Null when that vault is not open or this build has none.
+ */
+export async function accountInVault(tag: string, account: Uint8Array): Promise<Uint8Array | null> {
+  const it = vaultCore();
+  const open = vaults.get(tag);
+  if (!it || !open) return null;
+  if (isSealedState(account)) return revived(async () => (await heldAccount(it, tag, account), account));
+  const [handle, sealed] = splitParts(await revived(() => it.vaultAccountImport(open.id, account)), 2);
+  remember(sealed, tag, handle);
+  return sealed;
+}
+
+/** Prekeys kept as bytes from before, sealed for the sealed account's vault once; sealed ones as they are. */
+export async function prekeysInVault(tag: string, account: Uint8Array, prekeys: Uint8Array[]): Promise<Uint8Array[]> {
+  const it = vaultCore();
+  if (!it || !prekeys.some((p) => !isSealedState(p))) return prekeys;
+  return revived(async () => {
+    const handle = await heldAccount(it, tag, account);
+    return Promise.all(prekeys.map((p) => (isSealedState(p) ? p : it.vaultPrekeysImport(handle, p))));
+  });
+}
+
+/** Runs `call` on the handle of the sealed account of the vault `tag`. */
+export async function withAccount<T>(tag: string, account: Uint8Array, call: (it: VaultCore, handle: Uint8Array) => Promise<T>): Promise<T> {
+  const it = vaultCore();
+  if (!it) throw new NoCoreError();
+  return revived(async () => call(it, await heldAccount(it, tag, account)));
+}
+
+/** A conversation the vault `tag` just made (parts: handle, sealed state, then what came with it): its sealed state kept by its handle. */
+export function keptNew(tag: string, made: Uint8Array): { conversation: Uint8Array; rest: Uint8Array } {
+  const [handle, conversation, rest] = splitParts(made, 3);
+  remember(conversation, tag, handle);
+  return { conversation, rest };
+}
+
 /** Whether this build can make a conversation put back from a backup safe to seal in again. */
 export function canRestore(): boolean {
   return typeof core?.conversationRestored === 'function';

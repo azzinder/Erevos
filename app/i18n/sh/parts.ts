@@ -149,6 +149,7 @@ export const parts: Record<string, string> = {
 
   // Contacts and chats (lib/e2e.ts, lib/space-chats.ts, lock/).
   "That is this chat's own contact link.": 'To je vaš vlastiti link za kontakt.',
+  "This chat's account is kept in the Erevos core, which did not open it.": "Račun ovog razgovora čuva se u jezgru Erevosa, koje ga nije otvorilo.",
   'That invite has ended. Ask them for a new one.': 'Ova pozivnica je istekla. Zatražite novu.',
   'That code has no key. Ask for their contact link or QR code from this version of Erevos.':
     'Taj kod nema ključ. Zatražite link za kontakt ili QR kod iz ove verzije Erevosa.',
