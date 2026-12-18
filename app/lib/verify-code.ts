@@ -128,6 +128,15 @@ export function checkVerifyCode(text: string, own: string, theirs: string, ownPq
   return 'match';
 }
 
+/** Whether a code that matched (checkVerifyCode) compared both ML-DSA halves: version 2, with both
+ *  keys said in it and both held here. Not whether they matched: checkVerifyCode says that. */
+export function pqCompared(text: string, ownPq?: Uint8Array | null, theirPq?: Uint8Array | null): boolean {
+  const clean = text.trim();
+  if (!clean.startsWith(PREFIX_2) || !ownPq?.length || !theirPq?.length) return false;
+  const parts = clean.slice(PREFIX_2.length).split('.');
+  return parts.length === 3 && parts[1] !== NO_KEY && parts[2] !== NO_KEY;
+}
+
 // Compares the whole of both, whatever differs first.
 function same(a: string, b: string): boolean {
   if (a.length !== b.length) return false;

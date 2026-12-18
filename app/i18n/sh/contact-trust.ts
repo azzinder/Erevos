@@ -5,6 +5,7 @@
 // The Serbo-Croatian of checking contacts in person, introducing contacts and where a contact can be reached (app/chat.tsx, lib/verify-code.ts) (i18n/sh/index.ts).
 export const contactTrust: Record<string, string> = {
   "Checked in person": "Provjereno uživo",
+  "Checked in person on {day}, by the code on their phone, with the post-quantum keys too.": "Provjereno uživo {day}, kodom s telefona te osobe, i s post-kvantnim ključevima.",
   "Checked in person on {day}, by the code on their phone.": "Provjereno uživo {day}, kodom s telefona te osobe.",
   "Not checked in person yet.": "Još nije provjereno uživo.",
   "Or check it with codes, side by side: take a photo of the code on their phone, and let them take one of this. Each phone marks the other once it matches; nothing is sent.": "Ili provjerite kodovima, jedan pored drugog: fotografirajte kod na telefonu te osobe i neka ona fotografira kod na ovom. Svaki telefon označi drugi čim se podudare; ništa se ne šalje.",

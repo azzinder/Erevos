@@ -1197,7 +1197,8 @@ ela entra nas conversas ocultas ou sai delas, e não é passada para os seus dis
 {=Erevos} mais novo avisa: atualize o Erevos e tire a foto de novo. O código também confere as chaves de assinatura
 pós-quânticas (ML-DSA) das duas contas, cada uma onde os dois celulares a têm, então também ali não bate uma chave que
 alguém tenha colocado no meio; o número de 60 dígitos continua o mesmo. Um {=Erevos} de antes desta conferência lê o
-código novo como de um {=Erevos} mais novo: atualize-o lá.
+código novo como de um {=Erevos} mais novo: atualize-o lá. Se as duas chaves foram comparadas, a nota sob a
+conversa termina com «também com as chaves pós-quânticas».
 
 No Android com NFC você pode encostar em vez de fotografar: abaixo do número, toque em **Encostar os celulares** nos dois celulares e encoste um nas costas do outro. Cada celular confere o código do outro com as chaves que tem, como com uma foto, e diz **Conferido pessoalmente** quando bate; se não bater, diz isso, e pode haver alguém no meio. **Ou escaneie um código QR** volta aos códigos.
 

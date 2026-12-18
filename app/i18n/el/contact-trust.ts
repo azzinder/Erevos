@@ -5,6 +5,7 @@
 // The Greek of checking contacts in person, introducing contacts and where a contact can be reached (app/chat.tsx, lib/verify-code.ts) (i18n/el/index.ts).
 export const contactTrust: Record<string, string> = {
   "Checked in person": "Ελέγχθηκε από κοντά",
+  "Checked in person on {day}, by the code on their phone, with the post-quantum keys too.": "Ελέγχθηκε από κοντά στις {day}, με τον κωδικό στο τηλέφωνό τους, και με τα μετα-κβαντικά κλειδιά.",
   "Checked in person on {day}, by the code on their phone.": "Ελέγχθηκε από κοντά στις {day}, με τον κωδικό στο τηλέφωνό τους.",
   "Not checked in person yet.": "Δεν έχει ελεγχθεί ακόμα από κοντά.",
   "Or check it with codes, side by side: take a photo of the code on their phone, and let them take one of this. Each phone marks the other once it matches; nothing is sent.": "Ή έλεγξέ το με κωδικούς, δίπλα δίπλα: βγάλε φωτογραφία τον κωδικό στο τηλέφωνό τους και άφησέ τους να βγάλουν τον κωδικό αυτού εδώ. Κάθε τηλέφωνο σημειώνει το άλλο μόλις ταιριάξει· δεν στέλνεται τίποτα.",

@@ -1120,7 +1120,8 @@ tap **Take the mark off**. It stays on this phone, goes with the chat into or ou
 on to your linked devices. A code from a newer {=Erevos} says so: update Erevos, then take the photo again. The code
 also checks both accounts' post-quantum signing keys (ML-DSA), each where both phones hold it, so a key someone
 slipped in there does not match either; the 60-digit number stays as it was. An {=Erevos} from before this check reads
-the new code as one from a newer {=Erevos}: update it there.
+the new code as one from a newer {=Erevos}: update it there. When both keys were compared, the note under
+the chat ends «with the post-quantum keys too».
 
 On Android with NFC you can touch instead of photographing: under the number, tap **Touch phones** on both phones and hold them back to back. Each phone checks the other's code against the keys it holds, as with a photo, and says **Checked in person** when it matches; if it does not, it says so, and someone may be in between. **Or scan a QR code** goes back to the codes.
 

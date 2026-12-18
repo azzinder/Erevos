@@ -8080,7 +8080,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 </Text>
                 <Text variant="caption" tone={safety.verified ? undefined : 'muted'}>
                   {safety.verified
-                    ? t('Checked in person on {day}, by the code on their phone.', { day: dayText(safety.verified) })
+                    ? e2e?.verifiedPq(safety.peer.slice(CONTACT_PREFIX.length))
+                      ? t('Checked in person on {day}, by the code on their phone, with the post-quantum keys too.', { day: dayText(safety.verified) })
+                      : t('Checked in person on {day}, by the code on their phone.', { day: dayText(safety.verified) })
                     : t('Not checked in person yet.')}
                 </Text>
                 <Text variant="caption" tone="muted">

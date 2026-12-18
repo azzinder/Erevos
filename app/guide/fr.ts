@@ -1266,7 +1266,8 @@ discussions masquées ou en sort, et n’est pas transmise à vos appareils asso
 dit : mettez Erevos à jour, puis refaites la photo. Le code vérifie aussi les clés de signature post-quantiques
 (ML-DSA) des deux comptes, chacune là où les deux téléphones l’ont, si bien qu’une clé glissée par quelqu’un entre les
 deux ne correspond pas non plus ; le numéro à 60 chiffres reste le même. Un {=Erevos} d’avant cette vérification lit
-le nouveau code comme venant d’un {=Erevos} plus récent : mettez-le à jour là-bas.
+le nouveau code comme venant d’un {=Erevos} plus récent : mettez-le à jour là-bas. Si les deux clés ont été comparées, la note sous
+la discussion se termine par « et aussi avec les clés post-quantiques ».
 
 Sur Android avec NFC, tu peux toucher au lieu de photographier : sous le numéro, appuie sur **Toucher les téléphones** sur les deux téléphones et tiens-les dos à dos. Chaque téléphone vérifie le code de l’autre avec les clés qu’il détient, comme avec une photo, et affiche **Vérifié en personne** quand il correspond ; sinon il le dit, et quelqu’un est peut-être entre vous. **Ou scannez un code QR** revient aux codes.
 

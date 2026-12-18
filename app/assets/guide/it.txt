@@ -1194,7 +1194,8 @@ segue la chat quando entra nelle chat nascoste o ne esce, e non passa ai tuoi di
 {=Erevos} più recente lo dice: aggiorna Erevos, poi rifai la foto. Il codice controlla anche le chiavi di firma
 post-quantistiche (ML-DSA) dei due account, ciascuna dove entrambi i telefoni la hanno, così nemmeno lì corrisponde
 una chiave infilata da qualcuno in mezzo; il numero di 60 cifre resta com’era. Un {=Erevos} di prima di questo
-controllo legge il nuovo codice come uno di un {=Erevos} più recente: aggiornalo lì.
+controllo legge il nuovo codice come uno di un {=Erevos} più recente: aggiornalo lì. Se sono state confrontate entrambe le chiavi, la nota
+sotto la chat finisce con «anche con le chiavi post-quantistiche».
 
 Su Android con NFC puoi toccare invece di fotografare: sotto il codice, tocca **Tocca i telefoni** su entrambi i telefoni e tienili schiena contro schiena. Ogni telefono controlla il codice dell’altro con le chiavi che ha, come con una foto, e dice **Verificato di persona** quando corrisponde; se no, lo dice, e qualcuno potrebbe essere nel mezzo. **Oppure scansiona un codice QR** torna ai codici.
 

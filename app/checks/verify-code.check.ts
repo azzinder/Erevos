@@ -18,7 +18,7 @@ import { setCore, type Core } from '../lib/core';
 import { randomBytes, toHex } from '../lib/crypto';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
 import { qrRows } from '../lib/qr';
-import { checkVerifyCode, verifyCode } from '../lib/verify-code';
+import { checkVerifyCode, pqCompared, verifyCode } from '../lib/verify-code';
 import { loadE2EData } from '../lock/e2e-data';
 import { files } from './files-memory';
 import './secure-memory';
@@ -111,16 +111,33 @@ test('two chats check each other by their codes, each marks only what it saw, an
   const toAlice = await bob.seal(aliceId, 'hi', sender());
   await alice.receive(toAlice.packet);
   assert.equal(alice.verifiedAt(bobId), 1000);
+  // Once each holds the other's ML-DSA key, a check compares those too, and the mark says so.
+  await bob.acceptRequest(aliceId);
+  // What each gives the other of its keys, in up to three messages (as checks/copies.check.ts).
+  const give = async (from: E2E, to: E2E, id: string) => {
+    for (let round = 0; round < 3 && from.keysDue().includes(id); round++) {
+      const sealed = await from.seal(id, '', sender(), { keys: true });
+      await from.keysGiven(id);
+      await to.receive(sealed.packet);
+    }
+  };
+  await give(bob, alice, aliceId);
+  await give(alice, bob, bobId);
+  assert.equal(await alice.checkVerify(bobId, await bob.verifyCode(aliceId), 1500), 'match');
+  assert.equal(alice.verifiedPq(bobId), true);
 
   // Kept, sealed with the space's key.
   const kept = await loadE2EData('space', 0, aliceKey);
-  assert.equal(kept?.contacts.find((c) => c.identity === bobId)?.verified, 1000);
+  assert.equal(kept?.contacts.find((c) => c.identity === bobId)?.verified, 1500);
+  assert.equal(kept?.contacts.find((c) => c.identity === bobId)?.verifiedPq, true);
   const reopened = await E2E.open('space', 0, aliceKey);
-  assert.equal(reopened.verifiedAt(bobId), 1000);
+  assert.equal(reopened.verifiedAt(bobId), 1500);
+  assert.equal(reopened.verifiedPq(bobId), true);
 
   // The mark comes off.
   await reopened.unverify(bobId);
   assert.equal(reopened.verifiedAt(bobId), 0);
+  assert.equal(reopened.verifiedPq(bobId), false);
   await assert.rejects(reopened.checkVerify('00'.repeat(32), 'EREVOSV1:x'));
 });
 
@@ -197,6 +214,11 @@ test('version 2 checks the ML-DSA keys too, each half where both phones hold it 
   // A phone with no ML-DSA key at all shows version 1, which an Erevos before reads, and it is taken.
   assert.match(verifyCode(bob, alice, null, null), /^EREVOSV1:/);
   assert.equal(checkVerifyCode(verifyCode(bob, alice), alice, bob, alicePq, bobPq), 'match');
+  // Whether both halves were compared, for the mark that says so.
+  assert.equal(pqCompared(bobShows, alicePq, bobPq), true);
+  assert.equal(pqCompared(bobShows, alicePq, null), false);
+  assert.equal(pqCompared(verifyCode(bob, alice, bobPq, null), alicePq, bobPq), false);
+  assert.equal(pqCompared(verifyCode(bob, alice), alicePq, bobPq), false);
   // The keys are not in it, nor the same key under another identity.
   assert.notEqual(verifyCode(bob, alice, bobPq, alicePq).split('.')[1], verifyCode(key(), alice, bobPq, alicePq).split('.')[1]);
 });

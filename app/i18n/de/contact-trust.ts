@@ -5,6 +5,7 @@
 // The German of checking contacts in person, introducing contacts and where a contact can be reached (app/chat.tsx, lib/verify-code.ts) (i18n/de/index.ts).
 export const contactTrust: Record<string, string> = {
   "Checked in person": "Persönlich geprüft",
+  "Checked in person on {day}, by the code on their phone, with the post-quantum keys too.": "Am {day} persönlich geprüft, mit dem Code auf dem Telefon deines Kontakts, auch mit den Post-Quanten-Schlüsseln.",
   "Checked in person on {day}, by the code on their phone.": "Am {day} persönlich geprüft, mit dem Code auf dem Telefon deines Kontakts.",
   "Not checked in person yet.": "Noch nicht persönlich geprüft.",
   "Or check it with codes, side by side: take a photo of the code on their phone, and let them take one of this. Each phone marks the other once it matches; nothing is sent.": "Oder prüfe sie mit Codes, nebeneinander: Fotografiere den Code auf dem Telefon deines Kontakts und lass ihn den Code auf diesem fotografieren. Jedes Telefon markiert das andere, sobald er passt; nichts wird gesendet.",

@@ -36,7 +36,7 @@ import { t } from './i18n';
 import { lookNow } from './look-now';
 import { note } from './debug-log';
 import type { TakesFacts } from './phone-takes';
-import { checkVerifyCode, verifyCode, type VerifyResult } from './verify-code';
+import { checkVerifyCode, pqCompared, verifyCode, type VerifyResult } from './verify-code';
 import type { VoiceKind } from './voice-change';
 
 // End-to-end encryption for one chat: a space's, or its hidden chats'. Each has its own account,
@@ -3276,6 +3276,12 @@ export class E2E {
     return this.find(identity)?.verified ?? 0;
   }
 
+  /** Whether the last check in person compared both accounts' ML-DSA keys too (#228, Contact.verifiedPq). */
+  verifiedPq(identity: string): boolean {
+    const contact = this.find(identity);
+    return !!contact?.verified && contact.verifiedPq === true;
+  }
+
   /** How it was checked, when by touching phones (#216): 'touch'; '' otherwise, or while not checked. */
   verifiedBy(identity: string): 'touch' | '' {
     const contact = this.find(identity);
@@ -3294,8 +3300,8 @@ export class E2E {
       const [ownPq, theirPq] = await this.pqKeysFor(contact);
       const result = checkVerifyCode(text, contact.ownIdentity || this.identityHex(), identity, ownPq, theirPq);
       if (result === 'match') {
-        const { verifiedBy: _by, ...rest } = checkedOnce(contact);
-        await this.save(this.withContact({ ...rest, verified: now }));
+        const { verifiedBy: _by, verifiedPq: _pq, ...rest } = checkedOnce(contact);
+        await this.save(this.withContact({ ...rest, verified: now, ...(pqCompared(text, ownPq, theirPq) ? { verifiedPq: true as const } : {}) }));
       }
       return result;
     });
@@ -3391,7 +3397,7 @@ export class E2E {
     return this.run(async () => {
       const contact = this.find(identity);
       if (!contact?.verified) return;
-      const { verified: _verified, verifiedBy: _by, ...rest } = contact;
+      const { verified: _verified, verifiedBy: _by, verifiedPq: _pq, ...rest } = contact;
       await this.save(this.withContact(rest));
     });
   }
@@ -5001,6 +5007,7 @@ export class E2E {
       ...(known?.pqKey ? { pqKey: known.pqKey } : {}),
       ...(known?.pqGiven && (stale || message.ag !== 1) ? { pqGiven: true as const } : {}),
       ...(known?.verified && known.verifiedBy ? { verifiedBy: known.verifiedBy } : {}),
+      ...(known?.verified && known.verifiedPq ? { verifiedPq: true as const } : {}),
       // Someone new is asked about once, in their chat (Contact.toCheck).
       ...(known ? (known.toCheck && !known.verified ? { toCheck: true as const } : {}) : { toCheck: true as const }),
       // The name they go by stays, unless they say otherwise now. A conversation they start anew

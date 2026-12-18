@@ -1273,7 +1273,8 @@ verknüpften Geräte weitergegeben. Ein Code von einem neueren {=Erevos} sagt da
 dann noch einmal. Der Code prüft auch die Post-Quanten-Signaturschlüssel (ML-DSA) beider Konten, jeden dort, wo beide
 Telefone ihn haben, sodass auch dort kein Schlüssel passt, den jemand dazwischen eingeschoben hat; die 60-stellige
 Nummer bleibt, wie sie war. Ein {=Erevos} von vor dieser Prüfung liest den neuen Code als einen aus einem neueren
-{=Erevos}: aktualisiere es dort.
+{=Erevos}: aktualisiere es dort. Wurden beide Schlüssel verglichen, endet der Hinweis unter dem Chat mit «auch
+mit den Post-Quanten-Schlüsseln».
 
 Auf Android mit NFC kannst du berühren statt zu fotografieren: Tippe unter der Nummer auf beiden Telefonen **Telefone berühren** an und halte sie Rücken an Rücken. Jedes Telefon prüft den Code des anderen gegen die Schlüssel, die es hat, wie bei einem Foto, und zeigt **Persönlich geprüft**, wenn er passt; passt er nicht, sagt es das, und jemand könnte dazwischen sein. **Oder einen QR-Code scannen** führt zurück zu den Codes.
 

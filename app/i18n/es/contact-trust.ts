@@ -5,6 +5,7 @@
 // The Spanish of checking contacts in person, introducing contacts and where a contact can be reached (app/chat.tsx, lib/verify-code.ts) (i18n/es/index.ts).
 export const contactTrust: Record<string, string> = {
   "Checked in person": "Comprobado en persona",
+  "Checked in person on {day}, by the code on their phone, with the post-quantum keys too.": "Comprobado en persona el {day}, con el código de su teléfono, también con las claves poscuánticas.",
   "Checked in person on {day}, by the code on their phone.": "Comprobado en persona el {day}, con el código de su teléfono.",
   "Not checked in person yet.": "Aún no se ha comprobado en persona.",
   "Or check it with codes, side by side: take a photo of the code on their phone, and let them take one of this. Each phone marks the other once it matches; nothing is sent.": "O compruébalo con códigos, uno junto al otro: haz una foto del código de su teléfono y deja que hagan una del de este. Cada teléfono marca al otro cuando coincide; no se envía nada.",
