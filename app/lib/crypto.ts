@@ -12,6 +12,7 @@ import { argon2idAsync } from '@noble/hashes/argon2.js';
 import { pbkdf2Async } from '@noble/hashes/pbkdf2.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { t } from './i18n';
+import { withSecret } from './wipe';
 
 export type RandomBytes = (length: number) => Uint8Array;
 
@@ -234,7 +235,7 @@ export function webCryptoPbkdf2(): Pbkdf2 | null {
 
 /** PBKDF2-HMAC-SHA256, 32-byte key. */
 export async function deriveKey(password: string, salt: Uint8Array, iterations: number): Promise<Uint8Array> {
-  return pbkdf2(utf8Encode(password), salt, iterations, 32);
+  return withSecret(utf8Encode(password), async (bytes) => pbkdf2(bytes, salt, iterations, 32));
 }
 
 /** What Argon2id costs: memory in KiB, and passes. One lane, 32 bytes out. */

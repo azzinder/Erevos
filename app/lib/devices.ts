@@ -2320,7 +2320,9 @@ export class Links implements Link, TakenFiles {
       if (!here) throw new Error(t('Type the server address first.'));
       const account = await core.newAccount();
       const secret = toHex(randomBytes(16));
-      await this.save({ ...this.data, offer: { account: toBase64(account), secret, name: cleanDeviceName(name), made: Date.now() }, answer: null });
+      const kept = toBase64(account);
+      account.fill(0);
+      await this.save({ ...this.data, offer: { account: kept, secret, name: cleanDeviceName(name), made: Date.now() }, answer: null });
       return this.offerLink(here);
     });
   }
@@ -2812,10 +2814,12 @@ export class Links implements Link, TakenFiles {
       const account = await core.newAccount();
       const secret = toHex(randomBytes(16));
       const bundle = await core.accountBundle(account);
+      const kept = toBase64(account);
+      account.fill(0);
       const { sender, relay, relayKey: rk } = here.place;
       const link = linkCodeLink({ key: toBase64Url(bundle), senderHex: sender, relayUrl: relay, relayKey: rk || undefined, secret, name: '' });
       const sealed = await this.seal(asking, { k: 'agreed', link, since: primary.heard });
-      await this.save({ ...this.data, asking: { ...sealed, offer: { account: toBase64(account), secret, name: '', made: Date.now() } } });
+      await this.save({ ...this.data, asking: { ...sealed, offer: { account: kept, secret, name: '', made: Date.now() } } });
     }).then(() => {
       this.announce();
       return this.flush().catch(() => undefined);

@@ -5,6 +5,7 @@
 import { isRelay, isRelayKey, type ListPq, type OwnList } from '../lock/e2e-data';
 import * as core from './core';
 import { fromBase64, fromBase64Url, randomBytes, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
+import { withSecret } from './wipe';
 
 // The account's device list (docs/multi-device.md): the endpoint of each of its linked devices, a
 // core account the device made for itself, by its bundle, signed by the account's own identity key
@@ -186,7 +187,7 @@ export async function verifyList(bundle: Uint8Array, identity: string, list: Pic
 // ever reads what is written to it.
 async function filler(): Promise<Entry> {
   const account = await core.newAccount();
-  const [identity, bundle] = await Promise.all([core.accountIdentity(account), core.accountBundle(account)]);
+  const [identity, bundle] = await withSecret(account, () => Promise.all([core.accountIdentity(account), core.accountBundle(account)]));
   return { i: toHex(identity), b: toBase64Url(bundle), f: FLAGS };
 }
 

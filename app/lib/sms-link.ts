@@ -20,6 +20,7 @@ import { smsOwnOf, withSmsOwn, type SmsOwnChange } from './chat-protect';
 import { smsNoticesRead } from './sms-notices';
 import type { SmsOwn } from '../lock/sms-own';
 import { TEXT_INVITE_DAYS } from './text-invite';
+import { withSecret } from './wipe';
 
 const DAY_MS = 24 * 3600 * 1000;
 
@@ -524,7 +525,7 @@ export class SmsLink {
     if (this.data.card) {
       let link: string | null = null;
       try {
-        link = readInviteAnswer((await sealOpen(fromBase64Url(this.data.card), bytes)).message);
+        link = readInviteAnswer((await withSecret(fromBase64Url(this.data.card), (secret) => sealOpen(secret, bytes))).message);
       } catch {
         // Not an answer to the card.
       }
@@ -533,7 +534,7 @@ export class SmsLink {
     for (const shown of this.data.cardsOnce) {
       let link: string | null = null;
       try {
-        link = readInviteAnswer((await sealOpen(fromBase64Url(shown.secret), bytes)).message);
+        link = readInviteAnswer((await withSecret(fromBase64Url(shown.secret), (secret) => sealOpen(secret, bytes))).message);
       } catch {
         continue;
       }
@@ -543,7 +544,7 @@ export class SmsLink {
     for (const sent of this.data.sent) {
       let link: string | null;
       try {
-        link = readInviteAnswer((await sealOpen(fromBase64Url(sent.secret), bytes)).message);
+        link = readInviteAnswer((await withSecret(fromBase64Url(sent.secret), (secret) => sealOpen(secret, bytes))).message);
       } catch {
         continue;
       }

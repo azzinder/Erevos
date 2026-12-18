@@ -7,6 +7,7 @@ import { fromBase64, randomBytes, sha256Bytes, toBase64, utf8Decode, utf8Encode 
 import { carryTo, type Mark, type Relay } from '../lib/relay';
 import { secureGet, secureSet } from '../lib/secure';
 import { SLOTS } from './slots';
+import { withSecret } from '../lib/wipe';
 
 // What the panic password sends before Erevos wipes itself (lock/config.ts PanicPasswordError):
 // the SOS, quietly, and the asks to delete the chats chosen on the panic screen on the other side
@@ -47,12 +48,16 @@ function secretOf(panicKey: Uint8Array): Uint8Array {
   const input = new Uint8Array(SECRET_INFO.length + panicKey.length);
   input.set(SECRET_INFO);
   input.set(panicKey, SECRET_INFO.length);
-  return sha256Bytes(input);
+  try {
+    return sha256Bytes(input);
+  } finally {
+    input.fill(0);
+  }
 }
 
 /** The public key a space seals what the panic password sends to, for the key its entry holds. */
 export function panicPublic(panicKey: Uint8Array): Promise<Uint8Array> {
-  return sealPublic(secretOf(panicKey));
+  return withSecret(secretOf(panicKey), sealPublic);
 }
 
 /** A public key made from nothing kept: what a space seals to when the panic password is not its. */
@@ -132,16 +137,20 @@ export async function openPanicSends(panicKey: Uint8Array, count = SLOTS): Promi
   if (!canSealOpen()) return [];
   const secret = secretOf(panicKey);
   const found: PanicSends[] = [];
-  for (let space = 0; space < Math.max(count, SLOTS); space++) {
-    try {
-      const raw = await secureGet(panicSendsKey(space));
-      if (!raw) continue;
-      const bytes = unpadded((await sealOpen(secret, fromBase64(raw))).message);
-      const sends = bytes ? read(bytes) : NOTHING;
-      if (sends.own.url && sends.packets.length) found.push(sends);
-    } catch {
-      // Not sealed to it: another space's, or one made from nothing kept.
+  try {
+    for (let space = 0; space < Math.max(count, SLOTS); space++) {
+      try {
+        const raw = await secureGet(panicSendsKey(space));
+        if (!raw) continue;
+        const bytes = unpadded((await sealOpen(secret, fromBase64(raw))).message);
+        const sends = bytes ? read(bytes) : NOTHING;
+        if (sends.own.url && sends.packets.length) found.push(sends);
+      } catch {
+        // Not sealed to it: another space's, or one made from nothing kept.
+      }
     }
+  } finally {
+    secret.fill(0);
   }
   return found;
 }

@@ -26,6 +26,7 @@ import { deleteOpenKey, saveOpenKey } from './keys';
 import { loadPhoneData } from './phone-data';
 import { SLOTS } from './slots';
 import { countedCheck, KEY_TRIES } from './tries';
+import { withSecret } from '../lib/wipe';
 
 // Password lock, built the way LPHL FASOULI builds its own. Kept in the OS keystore, outside
 // every space, because it decides which space opens and holds its key.
@@ -85,7 +86,7 @@ const EMPTY: LockConfig = { slots: [], direct: null, iter: ITER };
 const newHard = (): Hard => ({ salt: toBase64(randomBytes(16)), ...hardCost() });
 
 // A from what Argon2id starts from: SHA-256 of K, or a slot's check from before Argon2id.
-const hardened = (from: Uint8Array, hard: Hard) => hardKey(from, fromBase64(hard.salt), hard);
+const hardened = (from: Uint8Array, hard: Hard) => withSecret(from, (bytes) => hardKey(bytes, fromBase64(hard.salt), hard));
 
 /** Seals a space key with a password. */
 export async function sealSlot(password: string, spaceKey: Uint8Array, iter: number): Promise<Slot> {
@@ -93,7 +94,12 @@ export async function sealSlot(password: string, spaceKey: Uint8Array, iter: num
   const k = await deriveKey(password, salt, iter);
   const hard = newHard();
   const a = await hardened(sha256Bytes(k), hard);
-  return { salt: toBase64(salt), iter, check: toBase64(sha256Bytes(a)), key: encryptText(a, encryptText(k, toHex(spaceKey))), hard };
+  try {
+    return { salt: toBase64(salt), iter, check: toBase64(sha256Bytes(a)), key: encryptText(a, encryptText(k, toHex(spaceKey))), hard };
+  } finally {
+    a.fill(0);
+    k.fill(0);
+  }
 }
 
 /** A slot no password opens, shaped like a used one. */

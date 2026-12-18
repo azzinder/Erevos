@@ -55,6 +55,7 @@ import {
   type Rules,
 } from './public-rules';
 import { isQueueNotFound } from './relay';
+import { withSecret } from './wipe';
 
 // Public groups (docs/public-groups.md): groups anyone with the link can ask to join, kept as
 // lib/groups.ts keeps every group, with more to them here. The phone that made one owns it: it is
@@ -398,7 +399,8 @@ export class PublicGroups extends Groups {
     if (!kept?.door || !this.find(id)?.admin) return;
     let asked: ReturnType<typeof decodeRequest>;
     try {
-      asked = decodeRequest((await core.sealOpen(fromBase64(kept.door.secret), sealed)).message);
+      const door = kept.door.secret;
+      asked = decodeRequest((await withSecret(fromBase64(door), (secret) => core.sealOpen(secret, sealed))).message);
     } catch {
       return;
     }

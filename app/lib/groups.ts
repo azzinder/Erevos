@@ -48,6 +48,7 @@ import type { GroupAsk } from './link-wire';
 import { moderated } from './public-rules';
 import type { Mark } from './relay';
 import { MAX_VOICE_MS } from './voice';
+import { withSecret } from './wipe';
 
 // Group chats, MLS (RFC 9420) in the Rust core (crates/erevos-group). Whoever makes a group is its
 // admin: it adds contacts and takes members out, and is the only one whose changes count, so no
@@ -2088,7 +2089,8 @@ export class Groups {
       this.lastTransport = transport;
       let message: Uint8Array;
       try {
-        message = (await core.sealOpen(fromBase64(this.data.seal), packet.slice(2))).message;
+        const seal = this.data.seal;
+        message = (await withSecret(fromBase64(seal), (secret) => core.sealOpen(secret, packet.slice(2)))).message;
       } catch {
         return false;
       }

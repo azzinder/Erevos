@@ -442,6 +442,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Secret bytes zeroed after use in JavaScript**: PIN and password bytes, the keys a space's lock derives, the
+  panic password's key, and the keys that open group doors and SMS invite answers are now zeroed as soon as their one
+  use is over (lib/wipe.ts), instead of waiting in memory for the garbage collector.
 - **No setting lost by the one contact card**: a check keeps every word that the chat details, the contact card and
   the person screen showed before they became one card, and fails if one no longer shows on the card, its ways'
   pages or the chat settings it opens.

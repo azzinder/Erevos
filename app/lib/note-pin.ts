@@ -5,6 +5,7 @@
 import { CHAT_TRIES, countedCheck } from '../lock/tries';
 
 import { DecryptError, decryptText, encryptText, fromBase64, hardCost, hardKey, isHardCost, randomBytes, toBase64, utf8Encode, type HardCost } from './crypto';
+import { withSecret } from './wipe';
 
 // A note of Chat with myself locked with a PIN of its own (#231): its words are sealed with a key
 // made from the PIN by Argon2id with a salt of its own (lib/crypto.ts hardKey), as a chat's PIN is
@@ -22,7 +23,7 @@ const SALT = 16;
 
 /** The key a PIN makes for a note. */
 async function keyOf(pin: string, salt: Uint8Array, cost: HardCost): Promise<Uint8Array> {
-  return hardKey(utf8Encode(pin.normalize('NFC')), salt, cost);
+  return withSecret(utf8Encode(pin.normalize('NFC')), (bytes) => hardKey(bytes, salt, cost));
 }
 
 /** A note's words locked with a new PIN, and the key, to keep it open meanwhile. */

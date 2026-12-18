@@ -5,6 +5,7 @@
 import { fromBase64, hardCost, hardKey, isHardCost, randomBytes, sameBytes, toBase64, utf8Encode } from '../lib/crypto';
 
 import { CHAT_TRIES, countedCheck } from './tries';
+import { withSecret } from '../lib/wipe';
 
 // A chat locked with a PIN of its own (Chat details → Lock with a PIN): it opens only once the PIN
 // is typed, and locks again once it is left, or Erevos was away more than RELOCK_MS. Meanwhile the
@@ -25,7 +26,7 @@ export const RELOCK_MS = 30_000;
 const SALT = 16;
 
 async function hashOf(pin: string, salt: Uint8Array, cost: { m: number; t: number }): Promise<Uint8Array> {
-  return hardKey(utf8Encode(pin.normalize('NFC')), salt, cost);
+  return withSecret(utf8Encode(pin.normalize('NFC')), (bytes) => hardKey(bytes, salt, cost));
 }
 
 /** What is kept of a new PIN. */
