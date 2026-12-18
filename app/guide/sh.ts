@@ -3720,6 +3720,10 @@ slično, i nekoliko onih koji prate samo na nekim sajtovima (si na YouTubeu, na 
 ništa drugo u linku se ne mijenja. Uključeno je dok ga ne isključiš, za cijeli telefon; isključeno, linkovi se
 otvaraju i šalju kako su napisani.
 
+### Kako me vidi onaj tko vodi server
+
+U **Podešavanja** → **Privatnost i sigurnost** → **Kako me vidi onaj tko vodi server** možeš ovom telefonu dati nekoliko riječi, npr. *Moj Pixel*, za onoga tko vodi server koji koristiš, da razlikuje tvoj telefon od ostalih. Prazno je dok ga ne upišeš; **Upiši model telefona** upisuje model, koji još možeš promijeniti. Idu samo te riječi, samo kad telefon dobije sljedeće mjesto na serveru (pozivnicom, prijavom ili otvorenim mjestom), a server od njih čuva samo slova, brojke, razmake i , . -, pored tog mjesta. Ništa ne ide samo od sebe: ni tvoje ime, ni model telefona. Svaki prostor ima svoje: drugi prostor ih nikad ne šalje sa svojim mjestima.
+
 ### Snimci ekrana
 
 U **Podešavanja** → **Privatnost i sigurnost** → **Snimci ekrana** (Android) biraš kada Erevos ostaje izvan snimaka

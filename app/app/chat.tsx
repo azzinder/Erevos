@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { adminLabel } from '../lib/admin-label';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSlowOpen } from '../lib/slow-open';
 import { callChatChanged, lastLines, setCallChat } from '../lib/call-chat';
@@ -1661,7 +1662,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     let token: string;
     let name: string;
     try {
-      ({ token, name } = await redeemInvite(invite.relayUrl, invite.code));
+      ({ token, name } = await redeemInvite(invite.relayUrl, invite.code, await adminLabel()));
     } catch (error) {
       setNote(t('The invite was not taken. {error}', { error: errorText(error) }));
       return;
@@ -1680,7 +1681,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (!invite || !(!ours || lent || (sameRelay(ours, invite.relayUrl) && !relayToken.trim()))) return undefined;
     const url = invite.relayUrl;
     try {
-      const { token } = await redeemInvite(url, invite.code);
+      const { token } = await redeemInvite(url, invite.code, await adminLabel());
       // A queue on another relay, or a lent one, is no use with this access: contacts learn the new one from the next message.
       const keep = !!ours && !lent && sameRelay(ours, url) && ownQueue;
       const ids = keep ? null : await createQueue({ url, token });
@@ -1777,7 +1778,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // Their relay is an address the contact chose: it sees this phone's, so that is said first.
     if (!throughTor() && !(await ipGate({ network: 'Erevos', act: 'relay', of: `relay ${url}` }))) return;
     try {
-      const { token } = await redeemInvite(url, invite.code);
+      const { token } = await redeemInvite(url, invite.code, await adminLabel());
       const ids = await createQueue({ url, token });
       const queue = { recipientHex: toHex(ids.recipientId), senderHex: toHex(ids.senderId) };
       setRelayUrl(url);

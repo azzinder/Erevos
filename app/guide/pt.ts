@@ -3879,6 +3879,10 @@ parecidos, e alguns que rastreiam só em certos sites (o si do YouTube, por exem
 nada mais de um link muda. Fica ligado a menos que você desligue, para o telefone inteiro; desligado, os links abrem e
 são enviados como foram escritos.
 
+### Como quem gerencia o servidor me vê
+
+Em **Ajustes** → **Privacidade e segurança** → **Como quem gerencia o servidor me vê** você pode dar a este celular algumas palavras, como *Meu Pixel*, para quem gerencia um servidor que você usa, para distinguir seu celular dos outros. Fica vazio se você não escrever; **Pôr o modelo do celular** preenche o modelo, que você ainda pode mudar. Só estas palavras vão, só quando o celular pega o próximo lugar num servidor (por convite, login ou lugar aberto), e o servidor guarda delas só letras, números, espaços e , . -, ao lado desse lugar. Nada vai sozinho: nem seu nome, nem o modelo do celular. Cada espaço tem as suas: outro espaço nunca as envia com os seus lugares.
+
 ### Capturas de tela
 
 Em **Ajustes** → **Privacidade e segurança** → **Capturas de tela** (Android) você escolhe quando o Erevos fica fora

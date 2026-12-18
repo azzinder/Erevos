@@ -275,6 +275,23 @@ impl Tokens {
         })
     }
 
+    /// Writes `label` after the comment of the line of the token whose
+    /// SHA-256 is `hash`, as `# <note>, <label>`: how its phone's owner asked
+    /// the operator to see it (`server::clean_label`). Nothing changes when
+    /// the line says it already, or is not in the file.
+    pub fn label(&self, hash: &[u8; 32], label: &str) -> io::Result<()> {
+        let mut seen = lock(&self.seen, TOKENS_LOCK);
+        self.rewrite(&mut seen, |lines| {
+            for line in lines.iter_mut() {
+                if line_hash(line) != Some(*hash) || line.ends_with(&format!(", {label}")) {
+                    continue;
+                }
+                *line = if line.contains('#') { format!("{line}, {label}") } else { format!("{line} # {label}") };
+            }
+            Ok(())
+        })
+    }
+
     /// Adds a line for the token whose SHA-256 is `hash`, for an open place
     /// (see `open.rs`): named `open-` and 8 random hex digits that no other
     /// line has, with `note` after it as a comment. Returns the name written.
@@ -859,10 +876,19 @@ mod tests {
         )));
         assert_eq!(text.lines().filter(|l| line_name(l).is_some_and(open::is_open)).count(), 2);
         assert_eq!(tokens.text().unwrap(), text);
+        // How its owner asked to be seen goes after the note, once; a token not in the file changes nothing.
+        tokens.label(&line("e"), "Pixel 9 Pro").unwrap();
+        tokens.label(&line("e"), "Pixel 9 Pro").unwrap();
+        tokens.label(&line("zz"), "Nobody").unwrap();
+        let labelled = fs::read_to_string(&path.0).unwrap();
+        assert!(labelled.contains(&format!("{} {first} # open place on 2026-11-26, Pixel 9 Pro\n", to_hex(&line("e")))), "{labelled}");
+        assert_eq!(labelled.lines().count(), text.lines().count());
+        assert!(!labelled.contains("Nobody"));
+        assert_eq!(line_hash(labelled.lines().find(|l| l.contains("Pixel")).unwrap()), Some(line("e")));
         // One for a token already there is refused, and nothing is written.
         let e = tokens.add_open(&line("a"), "again").unwrap_err();
         assert_eq!(e.kind(), ErrorKind::AlreadyExists);
-        assert_eq!(fs::read_to_string(&path.0).unwrap(), text);
+        assert_eq!(fs::read_to_string(&path.0).unwrap(), labelled);
     }
 
     #[cfg(unix)]

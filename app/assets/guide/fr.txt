@@ -4091,6 +4091,10 @@ fbclid, gclid et autres, et quelques-uns qui ne pistent que sur certains sites (
 page est la même sans eux, et rien d’autre ne change dans un lien. C’est activé tant que tu ne le désactives pas, pour
 tout le téléphone ; désactivé, les liens s’ouvrent et partent tels qu’ils sont écrits.
 
+### Comment l’opérateur du serveur me voit
+
+Dans **Réglages** → **Confidentialité et sécurité** → **Comment l’opérateur du serveur me voit**, tu peux donner à ce téléphone quelques mots, comme *Mon Pixel*, pour celui qui gère un serveur que tu utilises, afin qu’il distingue ton téléphone des autres. C’est vide tant que tu n’écris rien ; **Mettre le modèle du téléphone** remplit le modèle, que tu peux encore changer. Seuls ces mots partent, seulement quand le téléphone prend sa prochaine place sur un serveur (par une invitation, une connexion ou une place ouverte), et le serveur n’en garde que les lettres, chiffres, espaces et , . -, à côté de cette place. Rien ne part tout seul : ni ton nom, ni le modèle du téléphone. Chaque espace a les siens : un autre espace ne les envoie jamais avec ses places.
+
 ### Captures d’écran
 
 Dans **Réglages** → **Confidentialité et sécurité** → **Captures d’écran** (Android), tu choisis quand Erevos reste

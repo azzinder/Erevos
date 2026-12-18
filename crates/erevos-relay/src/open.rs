@@ -948,7 +948,8 @@ impl OpenPlaces {
 fn made_on(line: &str) -> Option<u64> {
     let (_, note) = line.split_once('#')?;
     let date = note.trim().strip_prefix(NOTE)?;
-    day_of(date.split_whitespace().next()?)
+    // What a phone asked to be seen as may follow it, after a comma (`Tokens::label`).
+    day_of(date.split(|c: char| c.is_whitespace() || c == ',').next()?)
 }
 
 /// The day each open place's line in `text`, the file of tokens, says it was
@@ -1042,6 +1043,13 @@ pub fn tally(text: &str, kept: Option<&[u8]>, now: u64) -> Option<Tally> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_day_is_read_with_a_label_after_it() {
+        assert_eq!(made_on("ab open-0a1b2c3d # open place on 2026-12-18, Pixel 9 Pro"), day_of("2026-12-18"));
+        assert_eq!(made_on("ab open-0a1b2c3d # open place on 2026-12-18"), day_of("2026-12-18"));
+        assert!(day_of("2026-12-18").is_some());
+    }
     use sha2::Digest;
     use std::net::{Ipv4Addr, Ipv6Addr};
     use std::sync::atomic::{AtomicUsize, Ordering};

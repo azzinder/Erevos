@@ -4125,6 +4125,10 @@ utm_…, fbclid, gclid und Ähnliches, und einiges, das nur auf manchen Seiten v
 Seite ist ohne sie dieselbe, und sonst ändert sich nichts an einem Link. Es ist an, solange du es nicht ausschaltest,
 für das ganze Telefon; aus, öffnen und gehen Links so, wie sie geschrieben sind.
 
+### Wie mich der Betreiber des Servers sieht
+
+Unter **Einstellungen** → **Datenschutz und Sicherheit** → **Wie mich der Betreiber des Servers sieht** kannst du diesem Telefon ein paar Worte geben, etwa *Mein Pixel*, für den, der einen Server betreibt, den du nutzt, damit er dein Telefon von den anderen unterscheidet. Es ist leer, solange du nichts eintippst; **Modell des Telefons eintragen** füllt das Modell ein, das du noch ändern kannst. Nur diese Worte gehen, nur wenn das Telefon den nächsten Platz auf einem Server bekommt (durch eine Einladung, eine Anmeldung oder einen offenen Platz), und der Server behält davon nur Buchstaben, Ziffern, Leerzeichen und , . -, neben diesem Platz. Von selbst geht nichts: weder dein Name noch das Modell des Telefons. Jeder Bereich hat seine eigenen: ein anderer Bereich schickt sie nie mit seinen Plätzen.
+
 ### Bildschirmfotos
 
 Unter **Einstellungen** → **Datenschutz und Sicherheit** → **Bildschirmfotos** (Android) wählst du, wann Erevos aus

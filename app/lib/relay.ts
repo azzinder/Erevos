@@ -98,6 +98,7 @@
 import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
 
 import { canRelayChannel, canRelayPq, canTor, canTorWays, coreReason, relayChannelKeys, relayPqKey, relaySeal, sealPublic, tor, torOpenChannel, torOpenOn } from './core';
+import { labelBytes } from './admin-label-text';
 import { randomBytes, sha256Bytes } from './crypto';
 import { t } from './i18n';
 import { isSignInPage } from './relay-signin';
@@ -2112,13 +2113,15 @@ export function newPhoneToken(): string {
  * own and has the relay add a line for it, from the /join path, which needs no token. Returns the
  * token, for where the relay's token goes, and the name on its line there. Throws when the invite
  * is no longer good (NOT_FOUND), another phone took it (FULL), or the relay cannot be reached.
+ * `label`, here and for takeOpenPlace and claimSignIn: how the space's owner asked the relay's
+ * operator to see the phone (lib/admin-label.ts), '' for nothing.
  */
-export async function redeemInvite(url: string, code: string): Promise<{ token: string; name: string }> {
+export async function redeemInvite(url: string, code: string, label = ''): Promise<{ token: string; name: string }> {
   if (!/^[0-9a-f]{64}$/.test(code)) throw new RelayError(t('That is not an invite to a server.'));
   const token = madeFor.get(code) ?? newPhoneToken();
   madeFor.set(code, token);
   const secret = Uint8Array.from(code.match(/../g)!, (pair) => parseInt(pair, 16));
-  const reply = await request(relayPath(url, '/join'), Uint8Array.of(REDEEM, ...secret, ...sha256Bytes(utf8Encode(token))));
+  const reply = await request(relayPath(url, '/join'), Uint8Array.of(REDEEM, ...secret, ...sha256Bytes(utf8Encode(token)), ...labelBytes(label)));
   if (reply[0] === NOT_FOUND) throw new RelayError(t('The invite is no longer good: it lasts 7 days, for one phone, and can be taken back. Ask for a new one.'), NOT_FOUND);
   if (reply[0] === FULL) throw new RelayError(t('Another phone took this invite already. Ask for a new one.'), FULL);
   check(reply, 'invite');
@@ -2166,12 +2169,12 @@ export function openPlaceRefusal(error: unknown): OpenPlaceRefusal | null {
  * relay gives no place; a RelayError when it could not add the line (FAILED, as when it has one
  * for that token still), or cannot be reached.
  */
-export async function takeOpenPlace(url: string, again?: string): Promise<{ token: string; name: string }> {
+export async function takeOpenPlace(url: string, again?: string, label = ''): Promise<{ token: string; name: string }> {
   const relay = relayPath(url, '/join');
   const token = again ?? newPhoneToken();
   let reply: Uint8Array;
   try {
-    reply = await request(relay, Uint8Array.of(OPEN, ...sha256Bytes(utf8Encode(token))));
+    reply = await request(relay, Uint8Array.of(OPEN, ...sha256Bytes(utf8Encode(token)), ...labelBytes(label)));
   } catch (error) {
     // The /join path takes no KEY. SIGN_IN changes nothing, and a relay answers it there whether it
     // signs phones in or not.
@@ -2379,6 +2382,7 @@ export async function claimSignIn(
   claim: string,
   code: string,
   oldToken = '',
+  label = '',
 ): Promise<{ token: string; name: string } | { wrong: number } | null> {
   const digits = code.replace(/\s/g, '');
   if (!/^[0-9a-f]{64}$/.test(claim) || !/^\d{6}$/.test(digits)) return null;
@@ -2388,7 +2392,7 @@ export async function claimSignIn(
   const secret = Uint8Array.from(claim.match(/../g)!, (pair) => parseInt(pair, 16));
   const reply = await request(
     relayPath(url, '/join'),
-    Uint8Array.of(CLAIM, ...secret, ...sha256Bytes(utf8Encode(token)), ...old, ...utf8Encode(digits)),
+    Uint8Array.of(CLAIM, ...secret, ...sha256Bytes(utf8Encode(token)), ...old, ...utf8Encode(digits), ...labelBytes(label)),
   );
   if (reply[0] === NOT_FOUND) return null;
   if (reply[0] === WRONG && reply.length === 2) return { wrong: reply[1] };

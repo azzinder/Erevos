@@ -3613,6 +3613,10 @@ message with them goes, what only tracks where they were clicked or shared: utm_
 few that track only on some sites (YouTube's si, for one). The page is the same without them, and nothing else of a
 link changes. It is on unless you turn it off, for the whole phone; off, links open and go as they are written.
 
+### How the server's operator sees me
+
+Under **Settings** → **Privacy and security** → **How the server's operator sees me** you may give this phone a few words, such as *My Pixel*, for whoever runs a server you use, to tell your phone from the others. It is empty unless you type it; **Put in the phone's model** fills in the model, which you can still change. Only these words go, only when the phone next takes a place on a server (by an invite, a sign-in or an open place), and the server keeps only letters, digits, spaces and , . - of them, beside that place. Nothing goes on its own: not your name, not the phone's model. Each space has its own: another space never sends them with its places.
+
 ### Screenshots
 
 Under **Settings** → **Privacy and security** → **Screenshots** (Android) you choose when Erevos keeps out of

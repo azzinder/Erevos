@@ -3916,6 +3916,10 @@ simili, e alcuni che tracciano solo su certi siti (il si di YouTube, per esempio
 essi, e nient’altro di un link cambia. È attivo finché non lo disattivi, per tutto il telefono; disattivo, i link si
 aprono e partono come sono scritti.
 
+### Come mi vede chi gestisce il server
+
+In **Impostazioni** → **Privacy e sicurezza** → **Come mi vede chi gestisce il server** puoi dare a questo telefono qualche parola, come *Il mio Pixel*, per chi gestisce un server che usi, così distingue il tuo telefono dagli altri. È vuoto finché non lo scrivi; **Inserisci il modello del telefono** compila il modello, che puoi ancora cambiare. Vanno solo queste parole, solo quando il telefono prende il prossimo posto su un server (con un invito, un accesso o un posto aperto), e il server ne tiene solo lettere, cifre, spazi e , . -, accanto a quel posto. Niente va da solo: né il tuo nome, né il modello del telefono. Ogni spazio ha le sue: un altro spazio non le manda mai con i suoi posti.
+
 ### Screenshot
 
 In **Impostazioni** → **Privacy e sicurezza** → **Screenshot** (Android) scegli quando Erevos resta fuori da

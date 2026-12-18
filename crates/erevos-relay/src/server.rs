@@ -237,6 +237,14 @@
 //!   when the address the phone came from took all it may today; `FAILED`
 //!   when the line could not be written, or the file has a line for that
 //!   token already. Older relays close the connection.
+//! - `REDEEM`, `CLAIM` and `OPEN` may end with how the phone's owner wants the
+//!   relay's operator to see it: a 1-byte length and at most `MAX_LABEL`
+//!   bytes of UTF-8 (a longer one is left out, the request still taken),
+//!   only when the owner typed it in that space of the app. The relay keeps
+//!   its letters, digits, spaces and `,.-` only, at most `LABEL_CHARS` of
+//!   them, and writes them after the note of the line it added, as
+//!   `# open place on 2026-12-18, Pixel 9 Pro` (`Tokens::label`). Older
+//!   relays take the request without it.
 //!
 //! Marks: over WebSocket, and in a request held for later, a `SEND`,
 //! `SEALED_SEND`, `FORWARD` or `LATER` request may end with one more byte
@@ -1978,10 +1986,12 @@ fn respond(
             r.read_exact(&mut secret)?;
             let mut line = [0u8; 32];
             r.read_exact(&mut line)?;
+            let label = if framed { read_label(r)? } else { None };
             match (shared.invites.get(), shared.tokens.get()) {
                 (Some(invites), Some(tokens)) => {
                     match invites.redeem(&secret, &line, tokens, system_now()) {
                         Ok(name) => {
+                            labelled(tokens, &line, label.as_deref());
                             let mut out = vec![OK];
                             out.extend_from_slice(name.as_bytes());
                             out
@@ -2088,10 +2098,12 @@ fn respond(
         OPEN => {
             let mut line = [0u8; 32];
             r.read_exact(&mut line)?;
+            let label = if framed { read_label(r)? } else { None };
             match (shared.open.get(), shared.tokens.get(), access) {
                 (Some(open), Some(tokens), Access::Join(Some(from))) => {
                     match open.give(&line, from, tokens, system_now()) {
                         Ok(name) => {
+                            labelled(tokens, &line, label.as_deref());
                             let mut out = vec![OK];
                             out.extend_from_slice(name.as_bytes());
                             out
@@ -2127,12 +2139,14 @@ fn respond(
             r.read_exact(&mut old)?;
             let mut code = [0u8; 6];
             r.read_exact(&mut code)?;
+            let label = if framed { read_label(r)? } else { None };
             match (shared.signin.get(), shared.tokens.get()) {
                 (Some(signin), Some(tokens)) => {
                     let invites = shared.invites.get();
                     let had_old = tokens.holds(&old);
                     match signin.claim(&secret, &line, &old, &code, tokens, invites, system_now()) {
                         Ok(name) => {
+                            labelled(tokens, &line, label.as_deref());
                             if had_old && !tokens.in_file(&old) {
                                 // The old line went for the new one: what it held for later is the new one's.
                                 for phone in shared.held_by().values_mut().filter(|p| **p == old) {
@@ -2204,6 +2218,53 @@ fn read_short_bytes(r: &mut impl Read, most: usize) -> io::Result<Vec<u8>> {
     let mut out = vec![0u8; len];
     r.read_exact(&mut out)?;
     Ok(out)
+}
+
+/// The most bytes of what a phone asks the operator to see it as (`REDEEM`,
+/// `CLAIM`, `OPEN`), and the most characters of it kept.
+pub const MAX_LABEL: usize = 120;
+pub const LABEL_CHARS: usize = 40;
+
+/// What a phone asks the operator to see it as, at the end of a request, or
+/// `None` when the request ends before it or keeps nothing of it.
+fn read_label(r: &mut impl Read) -> io::Result<Option<String>> {
+    let mut len = [0u8; 1];
+    match r.read_exact(&mut len) {
+        Ok(()) => {}
+        Err(e) if e.kind() == ErrorKind::UnexpectedEof => return Ok(None),
+        Err(e) => return Err(e),
+    }
+    let mut bytes = vec![0u8; usize::from(len[0])];
+    r.read_exact(&mut bytes)?;
+    // Longer than an app sends: left out, never the place asked for.
+    if bytes.len() > MAX_LABEL {
+        return Ok(None);
+    }
+    Ok(clean_label(&String::from_utf8_lossy(&bytes)))
+}
+
+/// Letters, digits, spaces and `,.-` only, one space between words, at most
+/// `LABEL_CHARS`: nothing that could end the comment or start another line.
+pub fn clean_label(text: &str) -> Option<String> {
+    let kept: String = text
+        .chars()
+        .map(|c| if c.is_whitespace() { ' ' } else { c })
+        .filter(|c| c.is_alphanumeric() || matches!(c, ' ' | ',' | '.' | '-'))
+        .collect();
+    let words: String = kept.split(' ').filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" ");
+    let cut: String = words.chars().take(LABEL_CHARS).collect();
+    let cut = cut.trim().to_string();
+    (!cut.is_empty()).then_some(cut)
+}
+
+/// Writes `label` after the note of the line just added for `line`, when
+/// there is one; a failure to is only logged, as the place is given.
+fn labelled(tokens: &Tokens, line: &[u8; 32], label: Option<&str>) {
+    if let Some(label) = label {
+        if let Err(e) = tokens.label(line, label) {
+            elog!("erevos-relay: cannot write how a phone asked to be seen in the file of tokens: {e}");
+        }
+    }
 }
 
 /// A name after its 1-byte length, at most `MAX_TYPED` bytes of UTF-8.
@@ -3921,6 +3982,26 @@ mod tests {
         addr
     }
 
+    #[test]
+    fn labels_keep_letters_digits_spaces_and_little_else() {
+        assert_eq!(clean_label("  Pixel   9 Pro ").as_deref(), Some("Pixel 9 Pro"));
+        assert_eq!(clean_label("Firefox, Linux").as_deref(), Some("Firefox, Linux"));
+        assert_eq!(clean_label("Νίκος\n# x\r\t<b>").as_deref(), Some("Νίκος x b"));
+        assert_eq!(clean_label("#\n"), None);
+        assert_eq!(clean_label(&"a".repeat(100)).unwrap().len(), LABEL_CHARS);
+        // As an app sends it: 120 bytes of 4-byte letters are kept.
+        let wide = "\u{1D400}".repeat(30);
+        let mut req = vec![120u8];
+        req.extend_from_slice(wide.as_bytes());
+        assert_eq!(read_label(&mut &req[..]).unwrap().as_deref(), Some(wide.as_str()));
+        // Longer than that is left out, and the request is not failed for it.
+        let long = "\u{1D400}".repeat(40);
+        let mut req = vec![160u8];
+        req.extend_from_slice(long.as_bytes());
+        assert_eq!(read_label(&mut &req[..]).unwrap(), None);
+        assert_eq!(read_label(&mut &[][..]).unwrap(), None);
+    }
+
     fn open_request(token: &str) -> Vec<u8> {
         let mut req = vec![OPEN];
         req.extend_from_slice(&sha2::Sha256::digest(token.as_bytes()));
@@ -3974,6 +4055,22 @@ mod tests {
         assert!(std::fs::read_to_string(&list).unwrap().contains(&line));
         // The same token again: the file has its line already.
         assert_eq!(ws_call(&mut join, open_request(&token)), vec![FAILED]);
+
+        // One that says how its owner wants to be seen: kept cleaned after the note, and the day still read.
+        let (seen_as, _) = crate::tokens::new_token("");
+        let mut req = open_request(&seen_as);
+        let label = "Pixel 9 Pro\n# 1 2";
+        req.push(label.len() as u8);
+        req.extend_from_slice(label.as_bytes());
+        let reply = ws_call(&mut join, req);
+        assert_eq!(reply[0], OK);
+        let text = std::fs::read_to_string(&list).unwrap();
+        let labelled = text
+            .lines()
+            .find(|l| l.starts_with(&to_hex(&sha2::Sha256::digest(seen_as.as_bytes()))))
+            .unwrap();
+        assert!(labelled.contains(" # open place on ") && labelled.ends_with(", Pixel 9 Pro 1 2"), "{labelled}");
+        assert_eq!(text.lines().count(), 3, "{text}");
 
         // With it the phone makes a queue, sends and receives, as a phone with a token of its own.
         let mut ws = connect_with_token(addr, "", &token);

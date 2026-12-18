@@ -149,7 +149,7 @@ export function takeFirstServer(): Promise<FirstServer> {
       let token = url ? data.token.trim() : '';
       if (!token) {
         try {
-          ({ token } = await takeOpenPlace(LPHL_RELAY));
+          ({ token } = await takeOpenPlace(LPHL_RELAY, undefined, data.adminLabel ?? ''));
         } catch (error) {
           const why = openPlaceRefusal(error);
           return set(why ? { kind: 'refused', why } : { kind: 'failed', error: error instanceof Error ? error.message : String(error) });
@@ -205,7 +205,7 @@ function reopenPlace(): Promise<FirstServer> {
       }
       set({ kind: 'taking' });
       try {
-        await takeOpenPlace(url, was.token);
+        await takeOpenPlace(url, was.token, data.adminLabel ?? '');
       } catch (error) {
         const why = openPlaceRefusal(error);
         // FAILED, as for a line the server has still: the token alone is tried, and taken, it is.

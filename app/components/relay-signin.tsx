@@ -90,8 +90,9 @@ export function RelaySignIn({
     setBusy(true);
     try {
       // The token is named as this phone's before only when this phone got it from this relay.
-      const old = oldToken(url, token, (await loadCurrentSpaceData()).ownToken);
-      const got = await claimSignIn(url, signIn.claim, given, old);
+      const data = await loadCurrentSpaceData();
+      const old = oldToken(url, token, data.ownToken);
+      const got = await claimSignIn(url, signIn.claim, given, old, data.adminLabel ?? '');
       if (!got) {
         onNote(t('Nothing to finish yet: first sign in on the page the browser opened, then type the code it shows.'));
       } else if ('wrong' in got) {

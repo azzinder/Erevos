@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { adminLabel } from '../lib/admin-label';
 import { useEffect, useRef, useState } from 'react';
 
 import { QrCode } from './QrCode';
@@ -183,7 +184,7 @@ export function QuickToPhone({
 // relay's token for all the phone gave, or none.
 async function queueFrom(grant: QuickGrant): Promise<void> {
   const url = grant.relay;
-  const token = grant.code ? (await redeemInvite(url, grant.code)).token : (grant.tk ?? '');
+  const token = grant.code ? (await redeemInvite(url, grant.code, await adminLabel())).token : (grant.tk ?? '');
   const ids = await createQueue({ url, token: token || undefined });
   await updateCurrentSpaceData({
     url,

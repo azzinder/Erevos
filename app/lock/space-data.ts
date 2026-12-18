@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { cleanLabel } from '../lib/admin-label-text';
 import { checkedBridges, NO_BRIDGES, type Bridges } from '../lib/bridges';
 import { isNostrRelay, MAX_NOSTR_RELAYS } from './e2e-data';
 import { decryptText, encryptText, fromHex, randomBytes, toHex } from '../lib/crypto';
@@ -114,6 +115,10 @@ export type SpaceData = {
   // before unless turned off (what it kept says so), and both ways, as one who tells nothing sees
   // nothing. Only the space's own chats: hidden chats and hidden places never say it.
   lastSeen: boolean;
+  // How the space's owner asks a server's operator to see this phone (lib/admin-label.ts): '' unless
+  // typed, sent only with this space's own places. Each space keeps its own, so that two spaces'
+  // places never carry the same words.
+  adminLabel?: string;
   // With "last seen" on, whether its contacts are told, unasked, that it opened (lib/receiver.ts
   // tellOpenLater, Say when I open Erevos): on unless turned off.
   tellOpen: boolean;
@@ -289,6 +294,7 @@ function checked(value: unknown): SpaceData {
     sign: v.sign === true,
     lastSeen: v.lastSeen !== false,
     tellOpen: v.tellOpen !== false,
+    ...(typeof v.adminLabel === 'string' && cleanLabel(v.adminLabel) ? { adminLabel: cleanLabel(v.adminLabel) } : {}),
     sayTyping: v.sayTyping !== false,
     publicImages: PUBLIC_IMAGES.includes(v.publicImages as PublicImages) ? (v.publicImages as PublicImages) : 'always',
     publicCards: v.publicCards !== false,

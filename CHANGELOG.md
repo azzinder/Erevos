@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **How the server's operator sees you, only if you say**: under Settings → Privacy and security, a few words of
+  your own (or the phone's model, with one tap) go with this space when it next takes a place on a server, so
+  whoever runs it can tell your phone from the others in the Panel. Empty unless you type it: nothing goes on its own.
+  Each space has its own: another space never sends them with its places.
 - **An invite's first messages are forgotten in time**: an invite, an introduction and the answer to an invite
   by SMS now carry keys made for that one person, which Erevos throws away about 3 months after the invite ends.
   From then on, not even someone who gets hold of a phone later can open those first messages. An invite older than
@@ -417,6 +421,10 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Server: a phone's own words beside its place**: an invite taken, a sign-in claimed or an open place may end with
+  how the phone's owner asked to be seen; the server keeps its letters, digits, spaces and `,.-` only, at most 40 (and
+  120 bytes), after the note of the line it adds (`# open place on 2026-12-18, Pixel 9 Pro`). Servers from before take the
+  request without it; the servers need updating for it to show.
 - **Post-quantum keys from Cryspen's libcrux**: ML-KEM-768 and ML-DSA-65 now come from Cryspen's libcrux,
   whose ML-KEM is formally verified, instead of RustCrypto's ml-kem and ml-dsa. Keys, ciphertexts and signatures are
   the same bytes as before, so contacts, sessions, servers and backups go on as they were; the tests hold the two

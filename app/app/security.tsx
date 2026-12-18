@@ -24,6 +24,8 @@ import { myNameAt, setMyNameAt } from '../lib/my-name';
 import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacyMode, lockKeeps, saveScreenPrivacyMode, type ScreenPrivacy } from '../lib/screen-privacy';
 import { PUSH_AVAILABLE } from '../lib/web-push';
 import { cleansLinks, loadCleansLinks, saveCleansLinks } from '../lib/link-clean';
+import { adminLabel, phoneModel, saveAdminLabel } from '../lib/admin-label';
+import { LABEL_CHARS } from '../lib/admin-label-text';
 import { loadRelockAfter, RELOCK_CHOICES, relockAfter, saveRelockAfter, type RelockAfter } from '../lib/relock-after';
 import { setLastSeen, setTellOpen } from '../lib/space-chats';
 import { spaceGroupsAt } from '../lib/space-groups';
@@ -68,6 +70,7 @@ const PARTS = {
   screen: mark('Screenshots'),
   lastseen: mark('Last seen'),
   links: mark('Tracking in links'),
+  adminlabel: mark("How the server's operator sees me"),
   background: mark('In the background'),
   web: mark('This web app'),
   push: mark('Notifications while closed'),
@@ -111,12 +114,19 @@ export default function Security() {
     setRelock(ms);
     saveRelockAfter(ms).catch(() => setRelock(relockAfter()));
   }
+  const [seenAs, setSeenAs] = useState('');
+  // Kept cleaned, as the server keeps it: what shows is what goes.
+  const keepSeenAs = (value: string) =>
+    saveAdminLabel(value)
+      .then(setSeenAs)
+      .catch((error) => setNote(String(error?.message ?? error)));
   const reload = async () => {
     setConfig(await loadLockConfig());
     setBiometric(biometricSealer.available() ? await biometricOn(biometricSealer) : null);
     setRelock(await loadRelockAfter());
     setScreenPrivate(await loadScreenPrivacyMode());
     setCleans(await loadCleansLinks());
+    setSeenAs(await adminLabel());
     const data = await loadCurrentSpaceData().catch(() => null);
     setLastSeenShown(data?.lastSeen ?? null);
     setTellOpenShown(data?.tellOpen ?? true);
@@ -398,6 +408,31 @@ export default function Security() {
               />
             </Row>
           </Card>
+        </>
+      ) : null}
+
+      {shows('adminlabel') ? (
+        <>
+          {part ? null : <SectionTitle title={t("How the server's operator sees me")} />}
+          <Field
+            label={t("How the server's operator sees me")}
+            hint={t("Empty unless you type it. When this phone takes a place on a server, by an invite, a sign-in or an open place, only these words go with it, and whoever runs the server sees them beside that place, to tell your phone from the others. Nothing else goes: not your name, not the phone's model. For this space only, from the next place it takes. Letters, digits, spaces and , . - are kept.")}
+          >
+            <Input
+              value={seenAs}
+              onChangeText={setSeenAs}
+              onEndEditing={() => void keepSeenAs(seenAs)}
+              onSubmitEditing={() => void keepSeenAs(seenAs)}
+              placeholder={t('For example: My Pixel')}
+              maxLength={LABEL_CHARS}
+              autoCorrect={false}
+            />
+          </Field>
+          {phoneModel() ? (
+            <Row wrap>
+              <Button title={t("Put in the phone's model")} kind="secondary" compact onPress={() => void keepSeenAs(phoneModel())} />
+            </Row>
+          ) : null}
         </>
       ) : null}
 

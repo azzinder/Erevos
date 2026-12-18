@@ -3899,6 +3899,10 @@ similares, y algunos que rastrean solo en ciertos sitios (el si de YouTube, por 
 ellos, y nada más de un enlace cambia. Está activado salvo que lo desactives, para todo el teléfono; desactivado, los
 enlaces se abren y se envían tal como están escritos.
 
+### Cómo me ve quien gestiona el servidor
+
+En **Ajustes** → **Privacidad y seguridad** → **Cómo me ve quien gestiona el servidor** puedes dar a este teléfono unas palabras, como *Mi Pixel*, para quien gestiona un servidor que usas, de modo que distinga tu teléfono de los demás. Está vacío si no lo escribes; **Poner el modelo del teléfono** rellena el modelo, que aún puedes cambiar. Solo van estas palabras, solo cuando el teléfono toma su próxima plaza en un servidor (por una invitación, un inicio de sesión o una plaza abierta), y el servidor guarda de ellas solo letras, cifras, espacios y , . -, junto a esa plaza. No va nada por sí solo: ni tu nombre, ni el modelo del teléfono. Cada espacio tiene las suyas: otro espacio nunca las envía con sus plazas.
+
 ### Capturas de pantalla
 
 En **Ajustes** → **Privacidad y seguridad** → **Capturas de pantalla** (Android) eliges cuándo Erevos queda fuera de
