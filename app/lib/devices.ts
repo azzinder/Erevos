@@ -2989,7 +2989,7 @@ export class Links implements Link, TakenFiles {
     await this.run(async () => {
       const primary = this.data.primary;
       const made = this.chats.e2e.endpoint();
-      const ek = this.chats.e2e.endpointKey();
+      const ek = await this.chats.e2e.endpointKey();
       // Its ML-DSA key too (#228), signed by itself for the endpoint: the phone signs it into the
       // list's post-quantum half, which contacts take what it starts by.
       const qk = await this.chats.e2e.endpointPqKey();

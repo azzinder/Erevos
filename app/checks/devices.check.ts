@@ -50,7 +50,7 @@ import { after, afterEach, test } from 'node:test';
 
 import { Call, currentCall } from '../lib/call';
 import type { CallSignal } from '../lib/call-signal';
-import { acceptConversation, accountBundle, accountIdentity, accountSign, newAccount, open as openIn, seal as sealIn, setCore, startConversation, type Core } from '../lib/core';
+import { acceptConversation, accountBundle, accountIdentity, accountSign, isSealedState, newAccount, open as openIn, seal as sealIn, setCore, startConversation, type Core } from '../lib/core';
 import { fromBase64, randomBytes, utf8Decode, utf8Encode } from '../lib/crypto';
 import { bytesSource, dropFile, FileGoneError, keepFile, offerRef, readFile, sendFile, takeFile, watchTakenFiles, type FileOffer } from '../lib/attachments';
 import { addToCollection, deleteItems, loadCollection, setCollectionOption } from '../lock/collection-data';
@@ -2461,7 +2461,7 @@ test('a contact on this version is given the list and writes to every endpoint: 
   // Each sealed for the relay, the places that fill the list as the computer, each with a key of its own.
   assert.ok(carol.chats.e2e.copies().filter((c) => !c.first).every((c) => isSealedPacket(fromBase64(c.p))));
   const keys = Object.values(pixel.chats.e2e.signedList()!.r!).map((r) => r.pk);
-  assert.deepEqual([keys.length, new Set(keys).size, keys.includes(dell.chats.e2e.endpointKey())], [4, 4, true]);
+  assert.deepEqual([keys.length, new Set(keys).size, keys.includes(await dell.chats.e2e.endpointKey())], [4, 4, true]);
   assert.equal(await sendCopies(carol.chats.e2e, relay), 8);
   assert.equal(carol.chats.e2e.copies().length, 0);
   const looks = carol.chats.e2e.record(account)!.endpoints!.map((w) => JSON.stringify([w.sender.length, w.relay, w.relayKey, w.conversations.length, w.first, w.seen, w.sealTo.length, w.sealsIn]));
@@ -2580,13 +2580,16 @@ test('a contact on this version is given the list and writes to every endpoint: 
   assert.equal(tagged(dell, off).length, 0);
   assert.deepEqual(since.filter((tag) => tagged(dell, tag).length !== 1), []);
   const secret = (await loadE2EData('space', dell.space, dell.key)).endpoint!;
+  // Its endpoint is kept sealed by the computer's vault, as the account is (docs/vault.md, step 6).
+  assert.ok(isSealedState(fromBase64(secret)));
   const captured = await dell.chats.e2e.seal(carolId, 'kept back', dell.queue.senderHex, { at: where });
   assert.equal(captured.sender, carol.queue.senderHex);
   // #228: one who holds the computer's endpoint key starts with her as it, without the signature of
   // the computer's ML-DSA key the list's half gave her: she takes no such start.
   const dellOwn = dell.chats.e2e.own()!;
   const unsignedOpening = utf8Encode(JSON.stringify({ from: dell.queue.senderHex, text: '', dv: 0, to: carolId, acct: account, ak: dellOwn.bundle, ab: dellOwn.ab, dl: { b: dellOwn.list!.b, s: dellOwn.list!.s }, ap: dellOwn.ap, fa: Date.now() }));
-  const unsigned = await startConversation(fromBase64(secret), carol.chats.e2e.bundle, unsignedOpening);
+  // The endpoint as kept, sealed by the computer's vault (docs/vault.md): it starts by its handle there.
+  const unsigned = await vaultAccountKeys(dell.chats.e2e.vaultName(), fromBase64(secret)).start(carol.chats.e2e.bundle, unsignedOpening);
   assert.deepEqual(await carol.chats.e2e.receive(unsigned.packet), { kind: 'refused', reason: 'unsigned' });
   const dellPeer = (await loadDevicesData(pixel.space, pixel.key)).devices.find((d) => d.endpoint?.id === dells.id)!;
   await pixel.links.unlink(dellPeer.id);
@@ -2612,7 +2615,7 @@ test('a contact on this version is given the list and writes to every endpoint: 
   assert.ok(carol.chats.e2e.devicesNew(account) > 0);
   assert.equal((await carol.chats.e2e.receive(captured.packet)).kind, 'refused');
   const opening = utf8Encode(JSON.stringify({ from: dell.queue.senderHex, text: '', dv: 0, acct: account, to: carolId }));
-  const forged = await startConversation(fromBase64(secret), carol.chats.e2e.bundle, opening);
+  const forged = await vaultAccountKeys(dell.chats.e2e.vaultName(), fromBase64(secret)).start(carol.chats.e2e.bundle, opening);
   assert.equal((await carol.chats.e2e.receive(forged.packet)).kind, 'refused');
   assert.equal((await loadE2EData('space', carol.space, carol.key)).unverified, undefined);
 
@@ -3713,7 +3716,7 @@ test('a device that says no key for contacts is listed as a place no device take
   await reopenWith(pixel, (data) => ({ ...data, devices: data.devices.map((d) => (d.endpoint ? { ...d, endpoint: { id: d.endpoint.id, bundle: d.endpoint.bundle } } : d)) }));
   const keyless = pixel.chats.e2e.signedList()!;
   const filled = keyless.r![dells.id];
-  assert.deepEqual([entry(keyless, dells.id)?.f, filled.relay, filled.pk === dell.chats.e2e.endpointKey(), Object.keys(keyless.q ?? {}).length], [entry(first, dells.id)?.f, url, false, 4]);
+  assert.deepEqual([entry(keyless, dells.id)?.f, filled.relay, filled.pk === (await dell.chats.e2e.endpointKey()), Object.keys(keyless.q ?? {}).length], [entry(first, dells.id)?.f, url, false, 4]);
   assert.ok((bodyOf(keyless) as Body).d.every((e) => e.f === entry(first, dells.id)?.f && keyless.r![e.i].relay === url && !!keyless.r![e.i].pk));
   assert.equal((await tell(pixel)).endpoints!.find((w) => w.id === dells.id)?.sender, filled.s);
   await sendMessage(relay, fromHex(filled.s), randomBytes(64));
@@ -3731,7 +3734,7 @@ test('a device that says no key for contacts is listed as a place no device take
   const keyed = pixel.chats.e2e.signedList()!;
   const renewed = dell.chats.e2e.endpoint()!;
   assert.notEqual(renewed.id, dells.id);
-  assert.deepEqual([entry(keyed, dells.id), entry(keyed, renewed.id)?.f, keyed.r?.[renewed.id]?.pk, keyed.real], [undefined, entry(first, dells.id)?.f, dell.chats.e2e.endpointKey(), [renewed.id]]);
+  assert.deepEqual([entry(keyed, dells.id), entry(keyed, renewed.id)?.f, keyed.r?.[renewed.id]?.pk, keyed.real], [undefined, entry(first, dells.id)?.f, await dell.chats.e2e.endpointKey(), [renewed.id]]);
   assert.ok(Object.keys(keyless.q!).filter((id) => id !== dells.id).every((id) => keyed.q?.[id] === keyless.q![id]));
   assert.equal(await writesTo(pixel, renewed.id), true);
   // Said once with its key, it is not made anew again.

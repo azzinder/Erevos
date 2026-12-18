@@ -447,6 +447,7 @@ and 0.1.15 never came out.
 - **The account kept in the core too**: each place's account and its prekeys are now kept sealed by the core's
   vault, like its conversations, and used by their handle, so the account's secret no longer passes through
   JavaScript. One kept from before is sealed once as the place opens; its identity, link and packet keys stay the same.
+  A linked device's own endpoint is kept the same way.
 - **The account's keys in one place**: what a chat does with its account's secret (start and accept
   conversations, sign, prekeys, packet keys) goes through lib/account-keys.ts, the first step for keeping the
   account inside the Rust core only.
