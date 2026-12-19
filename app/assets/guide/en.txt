@@ -4617,8 +4617,7 @@ always reads well, on glass too.
   colours the app was made with, so an icon takes the nearest of 37 (twelve hues, each deep, bright or soft, and the
   dark one). The switch turns it on for every icon; **From the theme**, first among an icon's colours, for that icon
   alone, and a colour of its own takes it off again. On **H · Graphite** and **I · Signal** only the touch of colour
-  changes. Under **Colors**, **The icons follow** shows them as they will be. They follow the look of the space last
-  opened, as the password screen does.
+  changes. Under **Colors**, **The icons follow** shows them as they will be.
 - [~] **Camera** (Android, under **Launcher icons**): Erevos's camera at a tap. **Put the Camera among the phone's apps**
   adds an icon of its own (orange at first, in any colour), and holding Erevos's icon down offers **Camera** too, which
   can also be dragged to the home screen. Either opens the Collection's camera, and what it takes goes straight into

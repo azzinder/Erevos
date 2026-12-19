@@ -49,12 +49,15 @@ function usePhoneTones(): SystemTones | null {
 // layout saves it in the open space). The shape tokens and the phone's colours are module-level
 // (theme/colors.ts), set here before anything renders, and every component that reads them takes
 // the theme too, so it renders again when they change.
-export function ThemeProvider({ look: kept, onChange, children, phone = false }: {
+export function ThemeProvider({ look: kept, onChange, children, phone = false, iconsFollow = false }: {
   look: Look;
   onChange: (look: Look) => Promise<void> | void;
   children: ReactNode;
   /** The app's own look (app/_layout.tsx), which the phone's call screen and widget follow; never a chat's own. */
   phone?: boolean;
+  /** Whether the launcher icons that follow the theme take this look's colour: only the first space's,
+   *  once it is open, never the default the app starts with (lib/launcher-follow.ts). */
+  iconsFollow?: boolean;
 }) {
   const system = useColorScheme();
   // Clear view (theme/clear.ts) draws over every other choice; what is kept stays as chosen.
@@ -129,8 +132,8 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
   // they do not change between day and night where the look does.
   const iconColor = useMemo(() => iconColorOf(look), [look, tones]);
   useEffect(() => {
-    if (phone) followTheme(iconColor);
-  }, [phone, iconColor]);
+    if (phone && iconsFollow) followTheme(iconColor);
+  }, [phone, iconsFollow, iconColor]);
 
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }

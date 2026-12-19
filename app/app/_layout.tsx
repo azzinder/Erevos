@@ -232,6 +232,11 @@ let left: { space: number; passwordLock: boolean; look: Look; at: number; gated:
 export default function RootLayout() {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
   const [look, setLook] = useState<Look>(DEFAULT_LOOK);
+  // Whether the kept look has come (show): until then the look is the default, which the launcher
+  // icons that follow the theme must not take (FABLE! φ1), or they would change twice at each start.
+  // They follow only the first space's look (lib/launcher-follow.ts), never the password screen's,
+  // which is the last space's.
+  const [lookKnown, setLookKnown] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const phaseRef = useRef(phase);
   const lookRef = useRef(look);
@@ -326,6 +331,7 @@ export default function RootLayout() {
     // And the narrow or rounded letters, where the look is set in them (FABLE! ν3): no flash of the phone's own at a start.
     await Promise.all([ensureStyleFonts(next.style), ensureChosenFonts(shownFont(next))]);
     setLook(next);
+    setLookKnown(true);
   }, []);
 
   const openSpace = useCallback(
@@ -960,7 +966,7 @@ export default function RootLayout() {
   return (
     <WebSafeArea>
       <KeyboardProvider>
-        <ThemeProvider look={look} onChange={keepLook} phone>
+        <ThemeProvider look={look} onChange={keepLook} phone iconsFollow={lookKnown && phase.kind === 'open' && phase.space === 0}>
           {/* A touch anywhere says the owner is there, for safety messages (lib/safety.ts). */}
           <View style={{ flex: 1 }} onTouchStart={() => ownerTouched()}>
             <Shell lang={lang} phase={phase} error={error} lockState={lockState} onUnlock={unlocked} onGone={screensWent} onRetry={retry} onMoveLater={moveLater} onSetup={(choice) => setupDone(choice).catch(fail)} />

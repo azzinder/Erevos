@@ -5273,9 +5273,8 @@ pour que le texte se lise toujours bien, sur le verre aussi.
   Material You, le fond d’écran du téléphone. Android n’affiche que les couleurs avec lesquelles l’app a été faite,
   une icône prend donc la plus proche de 37 (douze teintes, chacune profonde, vive ou douce, et la sombre).
   L’interrupteur l’active pour toutes les icônes ; **Du thème**, la première des couleurs d’une icône, pour elle
-  seule, et une couleur à elle l’enlève de nouveau. Sur **H · Graphite** et **I · Signal**, seule la touche de
-  couleur change. Sous **Couleurs**, **Les icônes suivent** les montre telles qu’elles seront. Elles suivent
-  l’apparence de l’espace ouvert en dernier, comme l’écran du mot de passe.
+  seule, et une couleur à elle l’enlève de nouveau. Sur **H · Graphite** et **I · Signal**, seule la touche de couleur
+  change. Sous **Couleurs**, **Les icônes suivent** les montre telles qu’elles seront.
 - [~] **Appareil photo** (Android, sous **Icônes du lanceur**) : l’appareil photo d’Erevos d’un geste. **Mettre
   l’Appareil photo parmi les applications du téléphone** ajoute une icône à part (orange d’abord, de la couleur voulue),
   et un appui long sur l’icône d’Erevos propose aussi **Appareil photo**, qu’on peut glisser sur l’écran d’accueil. Les

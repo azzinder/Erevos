@@ -4999,8 +4999,7 @@ para que el texto siempre se lea bien, también sobre cristal.
   muestra colores con los que se hizo la app, así que un icono toma el más cercano de 37 (doce tonos, cada uno
   profundo, vivo o suave, y el oscuro). El interruptor lo activa para todos los iconos; **Del tema**, el primero entre
   los colores de un icono, solo para ese, y un color propio lo quita de nuevo. En **H · Grafito** e **I · Señal** solo
-  cambia el toque de color. En **Colores**, **Los iconos siguen** los muestra como quedarán. Siguen el aspecto del
-  espacio abierto por última vez, como la pantalla de la contraseña.
+  cambia el toque de color. En **Colores**, **Los iconos siguen** los muestra como quedarán.
 - [~] **Cámara** (Android, en **Iconos del lanzador**): la cámara de Erevos con un toque. **Poner la Cámara entre las apps
   del teléfono** añade un icono propio (naranja al principio, en cualquier color), y si mantienes pulsado el icono de
   Erevos también ofrece **Cámara**, que puedes arrastrar a la pantalla de inicio. Ambos abren la cámara de la Colección,

@@ -14,6 +14,9 @@ import { test } from 'node:test';
 import { ALL_COLORS, clearOwnColor, colorsOf, DRAWN_FORMS, FORM_BACKGROUNDS, FORM_COLORS, FORM_ICONS, formShapes, LAUNCHER_FORMS, mix, ownGround, THEME_FORMS, touchOf, type FormColor } from '../lib/launcher-forms';
 import { hslHex, nearestThemeColor, THEME_COLORS } from '../lib/launcher-theme';
 import { formForeground } from '../lib/launcher-forms-android';
+import { followedColor, followTheme, setFollowing } from '../lib/launcher-follow';
+import { setCurrentSpace } from '../lock/keys';
+import { colorsSet } from './icons-memory';
 import { FORM_MODULES, formAlias, formAliases, formFiles, formPicture } from '../lib/launcher-forms-android';
 
 const app = new URL('../', import.meta.url);
@@ -144,6 +147,37 @@ test("the theme's 37 colours: 36 ready ones and the dark, every one in every for
   }
 });
 
+test('the icons follow the first space only: another space, its look and its changes leave them as they are', () => {
+  const key = new Uint8Array(32);
+  colorsSet.length = 0;
+  // Before a space opens (the password screen's look is the last space's): nothing.
+  followTheme('#ec3013');
+  assert.ok(setFollowing('phone', true));
+  assert.deepEqual(colorsSet, []);
+  assert.equal(followedColor(), null);
+  setCurrentSpace(0, key);
+  try {
+    followTheme('#ec3013');
+    assert.deepEqual(colorsSet, ['phone:h000m']);
+    assert.equal(followedColor(), 'h000m');
+    // The second space opens with another look, and its look changes there: the phone shows nothing of it.
+    setCurrentSpace(1, key);
+    followTheme('#2f7fc4');
+    followTheme('#4a8b2c');
+    assert.deepEqual(colorsSet, ['phone:h000m']);
+    assert.equal(followedColor(), null, 'no colour from the theme offered there');
+    // Back in the first: its own look again.
+    setCurrentSpace(0, key);
+    followTheme('#2f7fc4');
+    assert.deepEqual(colorsSet, ['phone:h000m', 'phone:h210m']);
+  } finally {
+    setCurrentSpace(null);
+    setFollowing('phone', false);
+  }
+  // Appearance's line under the palettes shows only in the first space.
+  assert.ok(read('components/launcher-icons.tsx').includes('if (!icons.length || !followsHere()) return null;'));
+});
+
 test('each palette takes the ready colour the mock-up showed for it', () => {
   // The mock-up's sheet 2 (erevos-ui-preview/launcher-icons/icons-follow-theme-mockup.zip, nearest()).
   const SHEET: [string, string][] = [
@@ -173,7 +207,14 @@ test("the icons follow the app's own look by day, and Appearance shows them unde
   // Only the icons that follow, and only when their nearest colour changed.
   assert.ok(follow.includes('if (follows[icon] && colors?.[icon] !== undefined && colors[icon] !== nearest) setLauncherColor(icon, nearest);'));
   const context = read('theme/context.tsx');
-  assert.ok(context.includes('if (phone) followTheme(iconColor);'), "only the app's own look, never a chat's");
+  assert.ok(context.includes('if (phone && iconsFollow) followTheme(iconColor);'), "only the app's own look, never a chat's");
+  // Never the default look the app starts with (FABLE! φ1): only once the kept one has come, which
+  // every start shows (show), so the icons do not change to the default's colour and back at each start.
+  const layout = read('app/_layout.tsx');
+  // And only the first space's, open (his card 12-19): the password screen's look is the last space's.
+  assert.ok(layout.includes("<ThemeProvider look={look} onChange={keepLook} phone iconsFollow={lookKnown && phase.kind === 'open' && phase.space === 0}>"));
+  assert.ok(layout.includes('    setLook(next);\n    setLookKnown(true);\n'), 'known only as the kept look is shown');
+  assert.equal(layout.match(/setLookKnown\(/g)?.length, 1, 'nothing else says it is known');
   assert.ok(context.includes("resolveScheme(look.style, look.theme, 'light', look.customGround)"), 'by day, so day and night do not swap the icons');
   assert.ok(read('app/appearance.tsx').includes('<IconsFollowLine />'));
   // A fixed colour chosen takes the icon off the theme.

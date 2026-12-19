@@ -24,7 +24,7 @@ import {
   type LauncherIcon,
   type LauncherShownColor,
 } from '../modules/erevos-icons';
-import { followedColor, setFollowing } from '../lib/launcher-follow';
+import { followedColor, followsHere, setFollowing } from '../lib/launcher-follow';
 import { radius, space, type Colors } from '../theme/colors';
 import { iconColorOf, useStyles, useTheme } from '../theme/context';
 import { nearestThemeColor } from '../lib/launcher-theme';
@@ -205,7 +205,8 @@ export function IconsFollowLine() {
   const follows = launcherFollows();
   const forms = launcherForms();
   const icons = LAUNCHER_ICONS.filter((icon) => follows?.[icon]);
-  if (!icons.length) return null;
+  // Only in the first space, the one they follow: elsewhere they would show a colour they never take.
+  if (!icons.length || !followsHere()) return null;
   const color = nearestThemeColor(iconColorOf(look));
   return (
     <View style={styles.followLine}>

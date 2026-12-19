@@ -4778,7 +4778,7 @@ tekst uvijek bio dobro čitljiv, i na staklu.
   aplikacija napravljena, pa ikona uzima najbližu od 37 (dvanaest nijansi, svaka duboka, živa ili blaga, i tamna).
   Prekidač to uključuje za sve ikone; **Iz teme**, prva među bojama ikone, samo za nju, a vlastita boja to opet
   isključuje. Kod **H · Grafit** i **I · Signal** mijenja se samo dodir boje. Pod **Boje**, **Ikone prate** ih
-  prikazuje kakve će biti. Prate izgled prostora otvorenog posljednji, kao ekran lozinke.
+  prikazuje kakve će biti.
 - [~] **Kamera** (Android, pod **Ikone u pokretaču**): kamera Erevosa jednim dodirom. **Stavi Kameru među aplikacije
   telefona** dodaje posebnu ikonu (narandžastu na početku, u bilo kojoj boji), a kad držite ikonu Erevosa, nudi i
   **Kameru**, koju možete prevući i na početni ekran. Oboje otvara kameru Zbirke, a ono što snimi ide pravo u Zbirku:

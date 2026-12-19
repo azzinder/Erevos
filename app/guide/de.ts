@@ -5285,8 +5285,7 @@ Text immer gut lesbar ist, auch auf Glas.
   nächste von 37 (zwölf Farbtöne, je tief, kräftig oder sanft, und das Dunkle). Der Schalter macht es für jedes Symbol
   an; **Aus dem Design**, die erste Farbe eines Symbols, nur für dieses, und eine eigene Farbe macht es wieder aus.
   Bei **H · Graphit** und **I · Signal** ändert sich nur der Hauch Farbe. Unter **Farben** zeigt **Die Symbole
-  folgen** sie so, wie sie werden. Sie folgen dem Aussehen des zuletzt geöffneten Bereichs, wie der
-  Passwortbildschirm.
+  folgen** sie so, wie sie werden.
 - [~] **Kamera** (Android, unter **Startbildschirm-Symbole**): die Kamera von Erevos mit einem Tippen. **Kamera unter die
   Apps des Telefons legen** fügt ein eigenes Symbol hinzu (zuerst orange, in jeder Farbe), und hältst du das Symbol von
   Erevos gedrückt, bietet es auch **Kamera** an, das sich auch auf den Startbildschirm ziehen lässt. Beides öffnet die
