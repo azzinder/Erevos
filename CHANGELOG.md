@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **One chat per person opens with a normal top again**: its name sat a quarter of the screen down, under an empty
+  space, and covered the first message, as the screen drew its backdrop twice. It now draws it once, as every chat does.
 - **Two buttons at the bottom of the home screen**: **Invite** has no button of its own any more, as it is one of
   **Add a contact**'s ways (**They are far away**), and **Remind me** now looks like **Add a contact** beside it.
 - **Checking in person also checks the post-quantum keys**: the QR code of **Safety number** (and **Touch phones**)

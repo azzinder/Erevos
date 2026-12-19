@@ -1257,7 +1257,7 @@ function CurtainEnd() {
 const HEADERLESS = new Set(['index', 'chat', 'group', 'myself', 'collection', 'first-steps']);
 
 // The chats' screens, which each draw their backdrop in the chat's own look (above).
-const OWN_LOOK = new Set(['chat', 'group', 'myself', 'matrix-chat', 'xmpp-chat', 'nostr-chat', 'sms']);
+const OWN_LOOK = new Set(['chat', 'group', 'myself', 'matrix-chat', 'xmpp-chat', 'nostr-chat', 'sms', 'person-chat']);
 
 // How long before Erevos goes to the background a call made on the locked Phone may be, for it to
 // be what took Erevos there.
