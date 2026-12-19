@@ -26,6 +26,15 @@ and 0.1.15 never came out.
   **H · Graphite** or **I · Signal**. The last five paint a ground of their own: a deep or a soft tone of the colour,
   graphite or black; on **H** and **I** the colour is one touch, Erevos's red on the dark and the red icons. Each icon
   keeps what it is until you change it.
+- **Launcher icons in the theme's colour**: on Android, **Appearance** → **Launcher icons** → **Colour from the theme**
+  has Erevos's icon and the Phone, SMS, Camera and Contacts icons take the colour nearest the theme's, as the start
+  screen does, and change with the palette, the style, **My color** or, with Material You, the wallpaper. Android
+  shows only colours the app holds, so it is the nearest of 37 ready ones, in every form; **From the theme** sets it
+  for one icon, and a colour of its own takes it off. **The icons follow**, under **Colors**, shows them. Off until
+  you turn it on.
+- Under the hood: the icon whose look is on is remembered, so a change no longer looks through every alias, and on
+  Huawei and Honor launchers the numbers on the icons are told only to the icons that are on, and taken off those
+  told one before.
 - **A contact's card says how you talk**: at its top, whether you checked in person that it is them and in how
   many ways you talk (Erevos, chats joined to them on other networks, SMS). **Message** writes by the safest way,
   **Call** and **Video** go through Erevos; each joined chat says in one word how it keeps your messages.

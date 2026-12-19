@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+
+<!-- Written by scripts/launcher-forms.ts from lib/launcher-forms.ts: change them there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+  android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <group android:translateX="18" android:translateY="18" android:scaleX="0.72" android:scaleY="0.72">
+    <group android:translateX="0" android:translateY="1.6" android:scaleX="1" android:scaleY="1">
+      <path android:pathData="M16 24h22v36h36v22H16Z" android:fillColor="#000000" android:fillAlpha="0.2" />
+    </group>
+    <path android:pathData="M16 24h22v36h36v22H16Z">
+      <aapt:attr name="android:fillColor">
+        <gradient android:type="linear" android:startX="16" android:startY="24" android:endX="74" android:endY="82" android:startColor="#ffffff" android:endColor="#dcdcdc" />
+      </aapt:attr>
+    </path>
+    <group android:translateX="0" android:translateY="1.6" android:scaleX="1" android:scaleY="1">
+      <path android:pathData="M60 12h16a12 12 0 0 1 12 12v16a12 12 0 0 1 -12 12h-16a12 12 0 0 1 -12 -12v-16a12 12 0 0 1 12 -12Z" android:fillColor="#000000" android:fillAlpha="0.2" />
+    </group>
+    <path android:pathData="M60 12h16a12 12 0 0 1 12 12v16a12 12 0 0 1 -12 12h-16a12 12 0 0 1 -12 -12v-16a12 12 0 0 1 12 -12Z" android:fillColor="#ffffff" android:fillAlpha="0.94" />
+    <group android:translateX="55" android:translateY="19" android:scaleX="0.26" android:scaleY="0.26">
+      <path android:pathData="M31 31a19 19 0 1 0 38 0a19 19 0 1 0 -38 0Z" android:fillColor="#e2e283" />
+    </group>
+    <group android:translateX="55" android:translateY="19" android:scaleX="0.26" android:scaleY="0.26">
+      <path android:pathData="M13 88c2-20 18-32 37-32s35 12 37 32Z" android:fillColor="#e2e283" />
+    </group>
+  </group>
+</vector>

@@ -4961,6 +4961,14 @@ texto seja sempre bem legível, também sobre o vidro.
   grafite, com um toque de cor) e **I · Sinal** (uma linha branca fina sobre preto, com um ponto de cor). Cada ícone
   tem sua própria forma e sua própria cor: uma cor nova mantém a forma, uma forma nova mantém a cor. Depois de uma
   atualização cada ícone fica como estava.
+- **Cor do tema** (Android, em **Ícones do launcher**): o ícone do Erevos{~, o do **Telefone**, o dos **SMS**, o da
+  **Câmera**} e o dos **Contatos** tomam a cor mais próxima da do tema, como a tela de abertura, e mudam com ela:
+  com a paleta, o estilo, **Minha cor** e, com o Material You, o papel de parede do telefone. O Android só mostra
+  cores com que o app foi feito, por isso um ícone toma a mais próxima de 37 (doze matizes, cada um profundo, vivo
+  ou suave, e o escuro). A chave liga isso para todos os ícones; **Do tema**, a primeira entre as cores de um ícone,
+  só para ele, e uma cor própria tira isso de novo. Em **H · Grafite** e **I · Sinal** só muda o toque de cor. Em
+  **Cores**, **Os ícones seguem** mostra como ficarão. Eles seguem a aparência do espaço aberto por último, como a
+  tela da senha.
 - [~] **Câmera** (Android, em **Ícones do launcher**): a câmera do Erevos com um toque. **Pôr a Câmera entre os apps do
   celular** adiciona um ícone próprio (laranja no começo, na cor que quiser), e segurando o ícone do Erevos também
   aparece **Câmera**, que dá para arrastar para a tela inicial. Os dois abrem a câmera da Coleção, e o que ela tira

@@ -31,7 +31,11 @@ import expo.modules.kotlin.modules.ModuleDefinition
 // (held down) follows the Collection and the calculator the same way, the owner's wish aside.
 // The Phone's, the SMS's, the Camera's and the Contacts' icons also come in forms (today's, and nine
 // drawn in lib/launcher-forms.ts): each form in each colour is an alias of its own, and a choice of
-// colour keeps the form, as a choice of form keeps the colour.
+// colour keeps the form, as a choice of form keeps the colour. Besides the six fixed colours every
+// icon comes in 36 ready colours (lib/launcher-theme.ts) for following the app's theme: the app
+// picks the one nearest the theme's colour and sets it as any colour; here is only which icons
+// follow (Colour from the theme), kept as the phone's. With 42 colours in ten forms an icon has
+// 420 aliases, so the one on is remembered rather than looked for among them each time.
 class ErevosIconsModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ErevosIcons")
@@ -63,6 +67,21 @@ class ErevosIconsModule : Module() {
       val each = ICONS[icon] ?: return@Function false
       if (form !in each.forms || !exists(context, icon)) return@Function false
       choose(context, icon, colorOf(context, icon), form)
+    }
+
+    // Which icons follow the app's theme, as { erevos: true, phone: false, … }.
+    Function("follows") {
+      val context = context() ?: return@Function null
+      val kept = followPrefs(context)
+      ICONS.keys.filter { icon -> exists(context, icon) }.associateWith { icon -> kept.getBoolean(icon, false) }
+    }
+
+    // Whether an icon follows the app's theme; the app then sets its colour. False for an unknown icon.
+    Function("setFollow") { icon: String, on: Boolean ->
+      val context = context() ?: return@Function false
+      if (icon !in ICONS || !exists(context, icon)) return@Function false
+      followPrefs(context).edit().putBoolean(icon, on).apply()
+      true
     }
 
     // Takes the Phone's or the SMS's icon off the phone's apps while that part of Erevos is off
@@ -235,25 +254,46 @@ private const val CAMERA_SHORTCUT = "camera"
 
 // Whether one of the icon's looks is turned on here (the Camera's manifest turns none on).
 private fun isShown(context: Context, icon: String): Boolean =
-  looks(icon).any { (color, form) -> context.packageManager.getComponentEnabledSetting(component(context, icon, color, form)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED }
+  lookOn(context, icon) != null || looks(icon).any { (color, form) -> context.packageManager.getComponentEnabledSetting(component(context, icon, color, form)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED }
 
 // Shows the icon in that colour and form: the new alias goes on before the old ones go off, so the
 // launcher always has one.
 private fun show(context: Context, icon: String, color: String, form: String) {
   val packages = context.packageManager
+  val was = lookOn(context, icon)
   packages.setComponentEnabledSetting(component(context, icon, color, form), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
-  for ((otherColor, otherForm) in looks(icon)) {
-    if (otherColor == color && otherForm == form) continue
-    off(context, icon, otherColor, otherForm)
+  // The one on before, where it is known; else every other look, as before any was remembered.
+  if (was != null) {
+    if (was != color to form) off(context, icon, was.first, was.second)
+  } else {
+    for ((otherColor, otherForm) in looks(icon)) {
+      if (otherColor == color && otherForm == form) continue
+      off(context, icon, otherColor, otherForm)
+    }
   }
+  nowPrefs(context).edit().putString(icon, "$color/$form").apply()
 }
 
 // Takes every look of the icon off.
 private fun hideAll(context: Context, icon: String) {
   for ((color, form) in looks(icon)) off(context, icon, color, form)
+  nowPrefs(context).edit().remove(icon).apply()
 }
 
-// Takes one look off, only when it is on: of the 30 looks of an icon all but one are off already,
+// The look of the icon that show() turned on last, if it is still the one on.
+private fun nowPrefs(context: Context) = context.applicationContext.getSharedPreferences("erevos-icons-now", Context.MODE_PRIVATE)
+
+private fun lookOn(context: Context, icon: String): Pair<String, String>? {
+  val parts = nowPrefs(context).getString(icon, null)?.split('/') ?: return null
+  if (parts.size != 2 || (parts[0] to parts[1]) !in looks(icon)) return null
+  val on = context.packageManager.getComponentEnabledSetting(component(context, icon, parts[0], parts[1])) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+  return if (on) parts[0] to parts[1] else null
+}
+
+// Which icons follow the app's theme.
+private fun followPrefs(context: Context) = context.applicationContext.getSharedPreferences("erevos-icons-follow", Context.MODE_PRIVATE)
+
+// Takes one look off, only when it is on: of the many looks of an icon all but one are off already,
 // and each change would have the launcher look at the app again.
 private fun off(context: Context, icon: String, color: String, form: String) {
   val packages = context.packageManager
@@ -267,8 +307,9 @@ private fun off(context: Context, icon: String, color: String, form: String) {
   if (on) packages.setComponentEnabledSetting(name, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
 }
 
-// Every colour of the icon in every one of its forms.
-private fun looks(icon: String): List<Pair<String, String>> = COLORS.flatMap { color -> ICONS.getValue(icon).forms.map { form -> color to form } }
+// Every colour of the icon in every one of its forms: the theme's colours only in the forms that have them.
+private fun looks(icon: String): List<Pair<String, String>> =
+  ICONS.getValue(icon).forms.flatMap { form -> (if (form in THEME_FORMS) COLORS else FIXED_COLORS).map { color -> color to form } }
 
 // The icons that are on changed: on the launchers that show a number on each icon apart, the number
 // moves to the one now on, and the calculator never has one (erevos-widget IconNumbers.kt, told by its
@@ -279,11 +320,19 @@ private fun recount(context: Context) {
   Handler(Looper.getMainLooper()).postDelayed({ runCatching { app.sendBroadcast(intent) } }, 2_000)
 }
 
-/** The colours, in the order Appearance shows them; "dark" is the first look, a dark tile with a red mark. */
-private val COLORS = listOf("red", "orange", "green", "blue", "violet", "dark")
+/** The fixed colours, in the order Appearance shows them; "dark" is the first look, a dark tile with a red mark. */
+private val FIXED_COLORS = listOf("red", "orange", "green", "blue", "violet", "dark")
+
+/** The 36 ready colours of the theme (lib/launcher-theme.ts): each hue, 30 degrees apart, deep, bright and soft. */
+private val THEME_COLORS = (0 until 360 step 30).flatMap { hue -> listOf("d", "m", "s").map { tone -> "h${hue.toString().padStart(3, '0')}$tone" } }
+
+private val COLORS = FIXED_COLORS + THEME_COLORS
 
 /** The forms, in the order Appearance shows them: today's first (lib/launcher-forms.ts). */
 private val FORMS = listOf("now", "a", "b", "c", "d", "e", "z", "h", "t", "i")
+
+/** The forms that come in the theme's colours too (lib/launcher-forms.ts THEME_FORMS). */
+private val THEME_FORMS = FORMS
 
 /** Each icon: the colour its manifest turns on, its forms, and the alias names (the one on at first
  *  keeps the name the icon had before colours; a drawn form adds its letter, lib/launcher-forms-android.ts). */
@@ -324,6 +373,7 @@ private fun formOf(context: Context, icon: String): String {
   if (offColor(context, icon) != null || (icon == "camera" && !isShown(context, icon))) {
     return offPrefs(context).getString(formKey(icon), null)?.takeIf { it in forms } ?: "now"
   }
+  lookOn(context, icon)?.let { return it.second }
   val packages = context.packageManager
   return looks(icon).firstOrNull { (color, form) -> packages.getComponentEnabledSetting(component(context, icon, color, form)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED }?.second ?: "now"
 }
@@ -334,6 +384,7 @@ private fun colorOf(context: Context, icon: String): String {
     Calculator.prefs(context).getString(Calculator.EREVOS_COLOR, null)?.takeIf { it in COLORS }?.let { return it }
   }
   offColor(context, icon)?.let { return it }
+  lookOn(context, icon)?.let { return it.first }
   val packages = context.packageManager
   val first = ICONS.getValue(icon).first
   return looks(icon).firstOrNull { (color, form) ->

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+
+<!-- Written by scripts/launcher-forms.ts from lib/launcher-forms.ts: change them there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+  android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <group android:translateX="18" android:translateY="18" android:scaleX="0.72" android:scaleY="0.72">
+    <path android:pathData="M-25 -25h150v150h-150Z" android:fillColor="#dafdfd" />
+    <group android:translateX="12" android:translateY="4" android:scaleX="0.84" android:scaleY="0.84">
+      <path android:pathData="M27 41a7 7 0 0 1 7-7h6l4-6h12l4 6h6a7 7 0 0 1 7 7v22a7 7 0 0 1-7 7H34a7 7 0 0 1-7-7ZM40 51a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z" android:strokeColor="#0e6c6c" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+    <path android:pathData="M25 67v10h10" android:strokeColor="#0e6c6c" android:strokeWidth="4.2" android:strokeLineCap="square" android:strokeAlpha="0.55" />
+  </group>
+</vector>

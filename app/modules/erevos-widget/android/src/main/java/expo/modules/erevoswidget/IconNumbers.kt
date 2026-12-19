@@ -5,8 +5,8 @@
 package expo.modules.erevoswidget
 
 import android.app.NotificationManager
-import android.content.ComponentName
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -75,7 +75,7 @@ internal object IconNumbers {
     val sent = app.getSharedPreferences(SENT, Context.MODE_PRIVATE)
     val kept = sent.edit()
     val again = !told
-    for ((activity, part) in icons(app)) {
+    for ((activity, part) in icons(app, launcher, sent)) {
       val number = part?.let { numbers[it] } ?: 0
       val key = "${launcher.name}/$activity"
       if (number == sent.getInt(key, 0) && !(again && part != null)) continue
@@ -97,24 +97,21 @@ internal object IconNumbers {
     return if (provider.packageName == launcher.name && system) launcher else null
   }
 
-  /** Every launcher icon of Erevos, on or off, by its activity's name, with the part it opens while it is on. */
-  private fun icons(context: Context): List<Pair<String, String?>> {
+  /** The launcher icons of Erevos that are on, by their activity's name, with the part each opens;
+   *  then those told a number before and off now, with none, so their number goes. Not every one of
+   *  the icons' looks: with the theme's colours they are some 1,700 (lib/launcher-theme.ts). */
+  private fun icons(context: Context, launcher: Launcher, sent: SharedPreferences): List<Pair<String, String?>> {
     val packages = context.packageManager
     val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(context.packageName)
-    @Suppress("DEPRECATION")
-    val all = runCatching {
-      packages.queryIntentActivities(query, if (Build.VERSION.SDK_INT >= 24) PackageManager.MATCH_DISABLED_COMPONENTS else PackageManager.GET_DISABLED_COMPONENTS)
-    }.getOrDefault(emptyList())
-    return all.mapNotNull { it.activityInfo }.distinctBy { it.name }.map { info ->
-      val on = when (packages.getComponentEnabledSetting(ComponentName(context.packageName, info.name))) {
-        PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-        PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> info.enabled
-        else -> false
+    val on = runCatching { packages.queryIntentActivities(query, 0) }.getOrDefault(emptyList())
+      .mapNotNull { it.activityInfo }.distinctBy { it.name }.map { info ->
+        val target = info.targetActivity ?: info.name
+        info.name to (if (target.endsWith(".MainActivity")) "messages" else PARTS[target])
       }
-      val target = info.targetActivity ?: info.name
-      val part = if (target.endsWith(".MainActivity")) "messages" else PARTS[target]
-      info.name to part?.takeIf { on }
-    }
+    val names = on.map { it.first }.toSet()
+    val told = sent.all.filter { (key, number) -> key.startsWith("${launcher.name}/") && number is Int && number != 0 }
+      .keys.map { it.removePrefix("${launcher.name}/") }.filter { it !in names }.map { it to null }
+    return on + told
   }
 
   /** 1 while the notice of a birthday today shows. */

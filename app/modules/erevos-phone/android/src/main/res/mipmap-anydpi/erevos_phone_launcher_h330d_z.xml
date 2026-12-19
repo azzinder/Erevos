@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+
+<!-- Android 7: the background with the foreground over it, a square. Written by scripts/launcher-forms.ts from lib/launcher-forms.ts: change them there. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:drawable="@drawable/erevos_phone_launcher_bg_h330d" />
+  <item android:drawable="@drawable/erevos_phone_launcher_h330d_z_fg" />
+</layer-list>

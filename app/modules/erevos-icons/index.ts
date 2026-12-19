@@ -4,13 +4,16 @@
 
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
-import { LAUNCHER_FORMS, type LauncherForm } from '../../lib/launcher-forms';
+import { ALL_COLORS, LAUNCHER_FORMS, type FixedColor, type FormColor, type LauncherForm } from '../../lib/launcher-forms';
 
 // The colour of each launcher icon (modules/erevos-icons, Appearance → Launcher icons). Android
 // only; null on other platforms and in a build made before this module was added, where the choice
 // is not offered.
 export type LauncherIcon = 'erevos' | 'phone' | 'sms' | 'contacts' | 'camera';
-export type LauncherColor = 'red' | 'orange' | 'green' | 'blue' | 'violet' | 'dark';
+/** A fixed colour, the ones Appearance offers; an icon that follows the theme shows one of the
+ *  theme's ready colours instead (lib/launcher-theme.ts). */
+export type LauncherColor = FixedColor;
+export type LauncherShownColor = FormColor;
 
 export const LAUNCHER_ICONS: LauncherIcon[] = ['erevos', 'phone', 'sms', 'contacts', 'camera'];
 export const LAUNCHER_COLORS: LauncherColor[] = ['red', 'orange', 'green', 'blue', 'violet', 'dark'];
@@ -18,6 +21,9 @@ export const LAUNCHER_COLORS: LauncherColor[] = ['red', 'orange', 'green', 'blue
 const native = requireOptionalNativeModule<{
   colors(): Record<string, string> | null;
   setColor(icon: string, color: string): boolean;
+  // Missing in a build before the theme's colours (lib/launcher-theme.ts).
+  follows?(): Record<string, boolean> | null;
+  setFollow?(icon: string, on: boolean): boolean;
   // Missing in a build before the forms (lib/launcher-forms.ts).
   forms?(): Record<string, string> | null;
   setForm?(icon: string, form: string): boolean;
@@ -34,24 +40,44 @@ const native = requireOptionalNativeModule<{
 }>('ErevosIcons');
 
 /** Each icon's colour as the launcher shows it now (an icon this app has not, missing), or null where there is no choice. */
-export function launcherColors(): Partial<Record<LauncherIcon, LauncherColor>> | null {
+export function launcherColors(): Partial<Record<LauncherIcon, LauncherShownColor>> | null {
   try {
     const colors = native?.colors();
     if (!colors) return null;
-    const known = (color: string | undefined): color is LauncherColor => LAUNCHER_COLORS.includes(color as LauncherColor);
+    const known = (color: string | undefined): color is LauncherShownColor => ALL_COLORS.includes(color as LauncherShownColor);
     // Erevos Lite has no Phone, no SMS and no camera, so no icons of theirs: the others are enough.
     if (!LAUNCHER_ICONS.filter((icon) => icon !== 'phone' && icon !== 'sms' && icon !== 'camera').every((icon) => known(colors[icon]))) return null;
     if (!LAUNCHER_ICONS.every((icon) => colors[icon] === undefined || known(colors[icon]))) return null;
-    return colors as Record<LauncherIcon, LauncherColor>;
+    return colors as Record<LauncherIcon, LauncherShownColor>;
   } catch {
     return null;
   }
 }
 
 /** Shows the icon in that colour in the launcher; false if it could not be changed. */
-export function setLauncherColor(icon: LauncherIcon, color: LauncherColor): boolean {
+export function setLauncherColor(icon: LauncherIcon, color: LauncherShownColor): boolean {
   try {
     return native?.setColor(icon, color) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/** Which icons follow the app's theme, or null where this build has no theme's colours. */
+export function launcherFollows(): Partial<Record<LauncherIcon, boolean>> | null {
+  try {
+    const follows = native?.follows?.();
+    if (!follows) return null;
+    return Object.fromEntries(Object.entries(follows).filter(([icon]) => LAUNCHER_ICONS.includes(icon as LauncherIcon))) as Partial<Record<LauncherIcon, boolean>>;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether an icon follows the app's theme (its colour is then set by lib/launcher-follow.ts); false if it could not be kept. */
+export function setLauncherFollow(icon: LauncherIcon, on: boolean): boolean {
+  try {
+    return native?.setFollow?.(icon, on) ?? false;
   } catch {
     return false;
   }

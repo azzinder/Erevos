@@ -10,6 +10,7 @@ import { useReduceMotion } from '../lib/reduce-motion';
 import { phoneTones } from '../modules/erevos-look';
 import { setCallLook } from '../modules/erevos-phone';
 import { refreshWidget } from '../modules/erevos-widget';
+import { followTheme } from '../lib/launcher-follow';
 
 import { buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
 import { applyLookShape, clearFonts, ensureClearFonts, ensureStyleFonts, chosenFontsMissing, ensureChosenFonts } from './fonts';
@@ -124,8 +125,19 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
     setCallLook(callScheme, accent, callMotion);
     refreshWidget();
   }, [phone, callScheme, accent, callMotion]);
+  // The launcher icons that follow the theme (lib/launcher-follow.ts) take its colour by day, so
+  // they do not change between day and night where the look does.
+  const iconColor = useMemo(() => iconColorOf(look), [look, tones]);
+  useEffect(() => {
+    if (phone) followTheme(iconColor);
+  }, [phone, iconColor]);
 
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+}
+
+/** The theme's colour the launcher icons follow (lib/launcher-follow.ts): the look's accent by day. */
+export function iconColorOf(look: Look): string {
+  return buildColors(look.style, resolveScheme(look.style, look.theme, 'light', look.customGround), look.palette, look).primary;
 }
 
 /** The look's light or dark for the phone's call screen: 'system' where it follows the phone. */

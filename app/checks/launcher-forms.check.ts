@@ -11,7 +11,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { DRAWN_FORMS, FORM_BACKGROUNDS, FORM_COLORS, FORM_ICONS, formShapes, LAUNCHER_FORMS, mix, ownGround, touchOf } from '../lib/launcher-forms';
+import { ALL_COLORS, colorsOf, DRAWN_FORMS, FORM_BACKGROUNDS, FORM_COLORS, FORM_ICONS, formShapes, LAUNCHER_FORMS, mix, ownGround, THEME_FORMS, touchOf, type FormColor } from '../lib/launcher-forms';
+import { nearestThemeColor, THEME_COLORS } from '../lib/launcher-theme';
 import { formForeground } from '../lib/launcher-forms-android';
 import { FORM_MODULES, formAlias, formAliases, formFiles, formPicture } from '../lib/launcher-forms-android';
 
@@ -21,7 +22,10 @@ const FIRST = { phone: 'green', sms: 'blue', contacts: 'violet', camera: 'orange
 
 test('the modules hold the forms as written', () => {
   const files = formFiles();
-  assert.equal(Object.keys(files).length, FORM_ICONS.length * DRAWN_FORMS.length * FORM_COLORS.length * 3);
+  // Each drawn form in each of its colours, three files; today's form in the theme's 36, three
+  // files, for each of the four icons and Erevos's own.
+  const drawn = DRAWN_FORMS.reduce((sum, form) => sum + colorsOf(form).length, 0);
+  assert.equal(Object.keys(files).length, FORM_ICONS.length * (drawn + THEME_COLORS.length) * 3 + THEME_COLORS.length * 3);
   for (const [path, text] of Object.entries(files)) assert.equal(read(path), text, `${path}: run scripts/launcher-forms.ts`);
   for (const icon of FORM_ICONS) assert.ok(read(`${FORM_MODULES[icon].dir}/android/src/main/AndroidManifest.xml`).includes(formAliases(icon)), `${icon}'s manifest`);
 });
@@ -31,7 +35,7 @@ test("every form in every colour has its alias, off but for the first (the Camer
     const manifest = read(`${FORM_MODULES[icon].dir}/android/src/main/AndroidManifest.xml`);
     const res = `${FORM_MODULES[icon].dir}/android/src/main/res`;
     for (const form of LAUNCHER_FORMS) {
-      for (const color of FORM_COLORS) {
+      for (const color of colorsOf(form)) {
         const alias = formAlias(icon, color, form, FIRST[icon]);
         const at = manifest.indexOf(`android:name="${alias}"`);
         assert.ok(at > 0, alias);
@@ -41,7 +45,8 @@ test("every form in every colour has its alias, off but for the first (the Camer
         // The Camera's is off at first, the first colour too: the owner puts it there.
         assert.ok(block.includes(`android:enabled="${form === 'now' && color === FIRST[icon] && icon !== 'camera'}"`), `${alias} on only as the first`);
         assert.ok(existsSync(new URL(`${res}/mipmap-anydpi-v26/${picture}.xml`, app)), `${picture} for Android 8`);
-        assert.ok(existsSync(new URL(form === 'now' ? `${res}/mipmap-mdpi/${picture}.png` : `${res}/mipmap-anydpi/${picture}.xml`, app)), `${picture} for Android 7`);
+        const fixedNow = form === 'now' && (FORM_COLORS as FormColor[]).includes(color);
+        assert.ok(existsSync(new URL(fixedNow ? `${res}/mipmap-mdpi/${picture}.png` : `${res}/mipmap-anydpi/${picture}.xml`, app)), `${picture} for Android 7`);
       }
     }
   }
@@ -102,4 +107,54 @@ test("graphite and signal: one touch of colour, Erevos's red on the dark and the
   // The soft form mixes its ground as the mock-up's color-mix does.
   assert.equal(mix('#ffffff', 0.5, '#000000'), '#808080');
   assert.equal(formShapes('phone', 'h', 'green')[0].fill, mix(FORM_BACKGROUNDS.green[0], 0.22, '#fbfcfd'));
+});
+
+test("the theme's 37 colours: 36 ready ones and the dark, every one in every form, and Erevos's own icon in each", () => {
+  assert.equal(THEME_COLORS.length, 36);
+  assert.equal(new Set(ALL_COLORS).size, 42);
+  assert.deepEqual(THEME_FORMS, LAUNCHER_FORMS);
+  const plugin = read('plugins/with-launcher-icons.js');
+  assert.ok(plugin.includes("const COLORS = ['red', 'orange', 'green', 'blue', 'violet', 'dark', ...THEME_COLORS];"));
+  const kotlin = read('modules/erevos-icons/android/src/main/java/expo/modules/erevosicons/ErevosIconsModule.kt');
+  assert.ok(kotlin.includes('private val THEME_FORMS = FORMS'));
+  assert.ok(kotlin.includes('(0 until 360 step 30).flatMap { hue -> listOf("d", "m", "s").map { tone -> "h${hue.toString().padStart(3, \'0\')}$tone" } }'));
+  for (const color of THEME_COLORS) {
+    assert.ok(existsSync(new URL(`modules/erevos-icons/android/src/main/res/mipmap-anydpi-v26/erevos_launcher_${color}.xml`, app)), color);
+  }
+});
+
+test('each palette takes the ready colour the mock-up showed for it', () => {
+  // The mock-up's sheet 2 (erevos-ui-preview/launcher-icons/icons-follow-theme-mockup.zip, nearest()).
+  const SHEET: [string, string][] = [
+    ['#D9A441', 'h030m'],
+    ['#ff9900', 'h030m'],
+    ['#2f7fc4', 'h210m'],
+    ['#17827f', 'h180d'],
+    ['#4a8b2c', 'h090d'],
+    ['#b4502a', 'h030m'],
+    ['#a8751a', 'h030d'],
+    ['#6b4fa8', 'h270m'],
+    ['#ec3013', 'h000m'],
+    ['#f0a07a', 'h030s'],
+    ['#9dc489', 'h090s'],
+    ['#92b9dd', 'h210s'],
+    ['#b4a2d6', 'h270s'],
+    ['#5B6CF0', 'h240s'],
+    ['#C2185B', 'h330m'],
+    ['#00BFA5', 'h180m'],
+    ['#6E6A66', 'dark'],
+  ];
+  for (const [color, ready] of SHEET) assert.equal(nearestThemeColor(color), ready, color);
+});
+
+test("the icons follow the app's own look by day, and Appearance shows them under the palettes", () => {
+  const follow = read('lib/launcher-follow.ts');
+  // Only the icons that follow, and only when their nearest colour changed.
+  assert.ok(follow.includes('if (follows[icon] && colors?.[icon] !== undefined && colors[icon] !== nearest) setLauncherColor(icon, nearest);'));
+  const context = read('theme/context.tsx');
+  assert.ok(context.includes('if (phone) followTheme(iconColor);'), "only the app's own look, never a chat's");
+  assert.ok(context.includes("resolveScheme(look.style, look.theme, 'light', look.customGround)"), 'by day, so day and night do not swap the icons');
+  assert.ok(read('app/appearance.tsx').includes('<IconsFollowLine />'));
+  // A fixed colour chosen takes the icon off the theme.
+  assert.ok(read('components/launcher-icons.tsx').includes('if (follows?.[icon]) setFollowing(icon, false);'));
 });

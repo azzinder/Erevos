@@ -8,7 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, useColorScheme, View } from 'react-native';
 
 import { BarChoice } from '../components/bar-choice';
-import { LauncherIcons } from '../components/launcher-icons';
+import { IconsFollowLine, LauncherIcons } from '../components/launcher-icons';
 import { TouchChoice } from '../components/touch-choice';
 import { WidgetOrder } from '../components/widget-order';
 import { Slider } from '../components/slider';
@@ -532,6 +532,7 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
           />
         ))}
       </View>
+      <IconsFollowLine />
 
       <SectionTitle title={t('Text on colored areas')} />
       <Row wrap>

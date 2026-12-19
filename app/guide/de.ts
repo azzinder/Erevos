@@ -5276,6 +5276,15 @@ Text immer gut lesbar ist, auch auf Glas.
   tiefen), **H · Graphit** (das Zeichen in silbernem Metall auf Graphit, mit einem Hauch Farbe) und **I · Signal**
   (eine feine weiße Linie auf Schwarz, mit einem Punkt Farbe). Jedes Symbol hat seine eigene Form und Farbe: eine neue
   Farbe behält die Form, eine neue Form behält die Farbe. Nach einem Update bleibt jedes Symbol, wie es war.
+- **Farbe aus dem Design** (Android, unter **Startbildschirm-Symbole**): das Symbol von Erevos{~, von **Telefon**, von
+  **SMS**, von **Kamera**} und von **Kontakte** nehmen die Farbe, die der des Designs am nächsten ist, wie der
+  Startbildschirm, und ändern sich mit ihr: mit der Palette, dem Stil, **Meine Farbe** und mit Material You mit dem
+  Hintergrund des Telefons. Android zeigt nur Farben, mit denen die App gebaut wurde, daher nimmt ein Symbol die
+  nächste von 37 (zwölf Farbtöne, je tief, kräftig oder sanft, und das Dunkle). Der Schalter macht es für jedes Symbol
+  an; **Aus dem Design**, die erste Farbe eines Symbols, nur für dieses, und eine eigene Farbe macht es wieder aus.
+  Bei **H · Graphit** und **I · Signal** ändert sich nur der Hauch Farbe. Unter **Farben** zeigt **Die Symbole
+  folgen** sie so, wie sie werden. Sie folgen dem Aussehen des zuletzt geöffneten Bereichs, wie der
+  Passwortbildschirm.
 - [~] **Kamera** (Android, unter **Startbildschirm-Symbole**): die Kamera von Erevos mit einem Tippen. **Kamera unter die
   Apps des Telefons legen** fügt ein eigenes Symbol hinzu (zuerst orange, in jeder Farbe), und hältst du das Symbol von
   Erevos gedrückt, bietet es auch **Kamera** an, das sich auch auf den Startbildschirm ziehen lässt. Beides öffnet die

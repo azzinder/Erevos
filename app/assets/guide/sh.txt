@@ -4765,6 +4765,13 @@ tekst uvijek bio dobro čitljiv, i na staklu.
   Grafit** (simbol u srebrnom metalu na grafitu, s jednim dodirom boje) i **I · Signal** (tanka bijela linija na
   crnom, s jednom točkom boje). Svaka ikona ima svoj oblik i svoju boju: nova boja zadržava oblik, novi oblik
   zadržava boju. Nakon ažuriranja svaka ikona ostaje kakva je bila.
+- **Boja iz teme** (Android, pod **Ikone u pokretaču**): ikona Erevosa{~, ikona **Telefona**, ikona **SMS**-a, ikona
+  **Kamere**} i ikona **Kontakata** uzimaju boju najbližu boji teme, kao početni ekran, i mijenjaju se s njom: s
+  paletom, stilom, **Mojom bojom** i, uz Material You, s pozadinom telefona. Android prikazuje samo boje s kojima je
+  aplikacija napravljena, pa ikona uzima najbližu od 37 (dvanaest nijansi, svaka duboka, živa ili blaga, i tamna).
+  Prekidač to uključuje za sve ikone; **Iz teme**, prva među bojama ikone, samo za nju, a vlastita boja to opet
+  isključuje. Kod **H · Grafit** i **I · Signal** mijenja se samo dodir boje. Pod **Boje**, **Ikone prate** ih
+  prikazuje kakve će biti. Prate izgled prostora otvorenog posljednji, kao ekran lozinke.
 - [~] **Kamera** (Android, pod **Ikone u pokretaču**): kamera Erevosa jednim dodirom. **Stavi Kameru među aplikacije
   telefona** dodaje posebnu ikonu (narandžastu na početku, u bilo kojoj boji), a kad držite ikonu Erevosa, nudi i
   **Kameru**, koju možete prevući i na početni ekran. Oboje otvara kameru Zbirke, a ono što snimi ide pravo u Zbirku:

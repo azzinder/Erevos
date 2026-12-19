@@ -10,19 +10,31 @@
 // writes from it each form's Android layers (vector drawables) and its aliases in the module's
 // manifest. A drawing is a list of shapes in a box of 0..100, the icon's visible circle.
 
+import { THEME_COLORS, themeBackground, themeTouch, type ThemeColor } from './launcher-theme';
+
 export type LauncherForm = 'now' | 'a' | 'b' | 'c' | 'd' | 'e' | 'z' | 'h' | 't' | 'i';
 export type FormIcon = 'phone' | 'sms' | 'camera' | 'contacts';
-export type FormColor = 'red' | 'orange' | 'green' | 'blue' | 'violet' | 'dark';
+/** The six fixed colours, then the 36 ready colours an icon takes from the theme (lib/launcher-theme.ts). */
+export type FixedColor = 'red' | 'orange' | 'green' | 'blue' | 'violet' | 'dark';
+export type FormColor = FixedColor | ThemeColor;
 
 /** The forms, in the order Appearance shows them; `now` is today's, the first after an update. */
 export const LAUNCHER_FORMS: LauncherForm[] = ['now', 'a', 'b', 'c', 'd', 'e', 'z', 'h', 't', 'i'];
 /** The forms drawn here; `now` stays the PNGs it was. */
 export const DRAWN_FORMS: Exclude<LauncherForm, 'now'>[] = ['a', 'b', 'c', 'd', 'e', 'z', 'h', 't', 'i'];
 export const FORM_ICONS: FormIcon[] = ['phone', 'sms', 'camera', 'contacts'];
-export const FORM_COLORS: FormColor[] = ['red', 'orange', 'green', 'blue', 'violet', 'dark'];
+export const FORM_COLORS: FixedColor[] = ['red', 'orange', 'green', 'blue', 'violet', 'dark'];
+/** Every colour an icon can show: the fixed ones, then the theme's. */
+export const ALL_COLORS: FormColor[] = [...FORM_COLORS, ...THEME_COLORS];
+/** The forms that come in the theme's colours too (Appearance → Launcher icons → Colour from the theme). */
+export const THEME_FORMS: LauncherForm[] = ['now', 'a', 'b', 'c', 'd', 'e', 'z', 'h', 't', 'i'];
+/** The colours an icon comes in, in a form. */
+export function colorsOf(form: LauncherForm): FormColor[] {
+  return THEME_FORMS.includes(form) ? ALL_COLORS : FORM_COLORS;
+}
 
 /** Each colour's background, top to bottom, as the modules' erevos_*_launcher_bg_*.xml draw it. */
-export const FORM_BACKGROUNDS: Record<FormColor, [string, string, string]> = {
+export const FIXED_BACKGROUNDS: Record<FixedColor, [string, string, string]> = {
   red: ['#ff6a4d', '#ec3013', '#ae1800'],
   orange: ['#ffc061', '#f28a12', '#a85200'],
   green: ['#5ee08a', '#19a34f', '#0a6330'],
@@ -30,6 +42,11 @@ export const FORM_BACKGROUNDS: Record<FormColor, [string, string, string]> = {
   violet: ['#c99bff', '#8b3fe6', '#4d1691'],
   dark: ['#2d2b2b', '#1c1b1b', '#0c0b0b'],
 };
+/** Each colour's background, the fixed ones' and the theme's. */
+export const FORM_BACKGROUNDS = {
+  ...FIXED_BACKGROUNDS,
+  ...Object.fromEntries(THEME_COLORS.map((color) => [color, themeBackground(color)])),
+} as Record<FormColor, [string, string, string]>;
 
 /** Erevos's L, light grey from its top left to its bottom right. */
 export const L_FILL: [string, string] = ['#ffffff', '#dcdcdc'];
@@ -171,7 +188,8 @@ const ring = (alpha: number): FormShape => ({ d: RING, fill: 'none', stroke: { c
 
 /** The one touch of colour of the graphite and the signal forms: Erevos's red on the dark and the red tiles. */
 export function touchOf(color: FormColor): string {
-  return color === 'dark' || color === 'red' ? '#ff4a1c' : FORM_BACKGROUNDS[color][0];
+  if (color === 'dark' || color === 'red') return '#ff4a1c';
+  return color in FIXED_BACKGROUNDS ? FORM_BACKGROUNDS[color][0] : themeTouch(color as ThemeColor);
 }
 
 // H: graphite, the symbol in brushed metal, one touch of colour. The phone is the old handset,

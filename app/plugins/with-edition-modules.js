@@ -23,6 +23,7 @@ const { withAndroidManifest, withSettingsGradle } = require('expo/config-plugins
 const NOT_IN_LITE = ['erevos-phone', 'erevos-sms'];
 
 /** What the Collection's manifest declares for its camera, which Erevos Lite has not: by kind. */
+const { THEME_COLORS } = require('./with-launcher-icons');
 const CAMERA = 'expo.modules.erevoscollection.Camera';
 const CAMERA_NOT_IN_LITE = {
   activity: [`${CAMERA}OpenActivity`, 'expo.modules.erevoscollection.ReviewActivity'],
@@ -31,6 +32,8 @@ const CAMERA_NOT_IN_LITE = {
   'activity-alias': [
     ...['Activity', 'Red', 'Green', 'Blue', 'Violet', 'Dark'],
     ...['Red', 'Orange', 'Green', 'Blue', 'Violet', 'Dark'].flatMap((color) => ['A', 'B', 'C', 'D', 'E', 'Z', 'H', 'T', 'I'].map((form) => color + form)),
+    // The theme's colours (lib/launcher-theme.ts), in today's form and each drawn one.
+    ...THEME_COLORS.map((color) => color[0].toUpperCase() + color.slice(1)).flatMap((color) => ['', 'A', 'B', 'C', 'D', 'E', 'Z', 'H', 'T', 'I'].map((form) => color + form)),
   ].map((name) => `${CAMERA}Launcher${name}`),
 };
 const TOOLS = 'http://schemas.android.com/tools';

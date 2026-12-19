@@ -4614,6 +4614,14 @@ always reads well, on glass too.
   tone, the lines in a deep one), **H · Graphite** (the symbol in silver metal on graphite, with one touch of colour)
   and **I · Signal** (a thin white line on black, with one dot of colour). Each icon has its own form and colour: a
   new colour keeps the form, a new form keeps the colour. After an update every icon stays as it was.
+- **Colour from the theme** (Android, under **Launcher icons**): Erevos's icon{~, the **Phone**'s, the **SMS**'s, the
+  **Camera**'s} and the **Contacts**' take the colour nearest the theme's, as the start screen does, and change with
+  it: with the palette, the style, **My color**, and with Material You the phone's wallpaper. Android shows only
+  colours the app was made with, so an icon takes the nearest of 37 (twelve hues, each deep, bright or soft, and the
+  dark one). The switch turns it on for every icon; **From the theme**, first among an icon's colours, for that icon
+  alone, and a colour of its own takes it off again. On **H · Graphite** and **I · Signal** only the touch of colour
+  changes. Under **Colors**, **The icons follow** shows them as they will be. They follow the look of the space last
+  opened, as the password screen does.
 - [~] **Camera** (Android, under **Launcher icons**): Erevos's camera at a tap. **Put the Camera among the phone's apps**
   adds an icon of its own (orange at first, in any colour), and holding Erevos's icon down offers **Camera** too, which
   can also be dragged to the home screen. Either opens the Collection's camera, and what it takes goes straight into

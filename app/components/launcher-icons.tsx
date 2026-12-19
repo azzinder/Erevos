@@ -19,13 +19,17 @@ import {
   setCameraIcon,
   setLauncherColor,
   setLauncherForm,
+  launcherFollows,
   type LauncherColor,
   type LauncherIcon,
+  type LauncherShownColor,
 } from '../modules/erevos-icons';
+import { followedColor, setFollowing } from '../lib/launcher-follow';
 import { radius, space, type Colors } from '../theme/colors';
-import { useStyles, useTheme } from '../theme/context';
+import { iconColorOf, useStyles, useTheme } from '../theme/context';
+import { nearestThemeColor } from '../lib/launcher-theme';
 import { PasswordSheet } from './PasswordSheet';
-import { Button, Card, Row, SectionTitle, Text } from './ui';
+import { Button, Card, Row, SectionTitle, Text, Toggle } from './ui';
 import { EDITION, editionName, inEdition } from '../lib/edition';
 import { cameraOpensLocked } from '../lock/camera-drop';
 import { FORM_BACKGROUNDS, formShapes, L_FILL, LAUNCHER_FORMS, SHADOW, type FormIcon, type FormPaint, type LauncherForm } from '../lib/launcher-forms';
@@ -36,7 +40,9 @@ import { FORM_BACKGROUNDS, formShapes, L_FILL, LAUNCHER_FORMS, SHADOW, type Form
 // it among the phone's apps. Below them, a working calculator can stand in place of Erevos's icon
 // (CalculatorChoice): its code, then =, opens Erevos. The Phone's, the SMS's, the Contacts' and the
 // Camera's also come in ten forms (lib/launcher-forms.ts), each icon its own: a row of forms in the
-// icon's colour, then a row of colours in its form.
+// icon's colour, then a row of colours in its form. Each icon can also follow the theme (Colour
+// from the theme, lib/launcher-follow.ts): it then shows the ready colour nearest the theme's, and
+// «From the theme» stands first among its colours.
 
 const ICON_LABELS: Record<LauncherIcon, string> = { erevos: editionName(), phone: mark('Phone'), sms: 'SMS', contacts: mark('Contacts'), camera: mark('Camera') };
 const COLOR_LABELS: Record<LauncherColor, string> = {
@@ -122,10 +128,26 @@ function Paint({ id, paint }: { id: string; paint: FormPaint }) {
 
 // An icon in a drawn form and colour, as its vector layers draw it (lib/launcher-forms-android.ts);
 // today's form is the PNG it always was.
-function FormPicture({ icon, form, color }: { icon: LauncherIcon; form: LauncherForm; color: LauncherColor }) {
+function FormPicture({ icon, form, color }: { icon: LauncherIcon; form: LauncherForm; color: LauncherShownColor }) {
   const styles = useStyles(makeStyles);
-  if (form === 'now' || icon === 'erevos') return <Image source={PICTURES[icon][color]} style={styles.picture} />;
+  const fixed = color in PICTURES.erevos;
+  if ((form === 'now' || icon === 'erevos') && fixed) return <Image source={PICTURES[icon][color as LauncherColor]} style={styles.picture} />;
   const background = FORM_BACKGROUNDS[color];
+  // Today's form in a colour of the theme: the colour itself, as its picture is the launcher's.
+  if (form === 'now' || icon === 'erevos') {
+    return (
+      <Svg width={40} height={40} viewBox="0 0 100 100" style={styles.picture}>
+        <Defs>
+          <LinearGradient id="back" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={background[0]} />
+            <Stop offset="0.5" stopColor={background[1]} />
+            <Stop offset="1" stopColor={background[2]} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={100} height={100} rx={50} fill="url(#back)" />
+      </Svg>
+    );
+  }
   const shapes = formShapes(icon as FormIcon, form, color);
   return (
     <Svg width={40} height={40} viewBox="0 0 100 100" style={styles.picture}>
@@ -174,6 +196,27 @@ function FormPicture({ icon, form, color }: { icon: LauncherIcon; form: Launcher
   );
 }
 
+/** Under the palettes (Appearance): the icons that follow the theme, in the colour they will take; nothing if none follows. */
+export function IconsFollowLine() {
+  const { look } = useTheme();
+  const styles = useStyles(makeStyles);
+  const follows = launcherFollows();
+  const forms = launcherForms();
+  const icons = LAUNCHER_ICONS.filter((icon) => follows?.[icon]);
+  if (!icons.length) return null;
+  const color = nearestThemeColor(iconColorOf(look));
+  return (
+    <View style={styles.followLine}>
+      <Text variant="caption" tone="muted">
+        {t('The icons follow')}
+      </Text>
+      {icons.map((icon) => (
+        <FormPicture key={icon} icon={icon} form={forms?.[icon] ?? 'now'} color={color} />
+      ))}
+    </View>
+  );
+}
+
 /** The Launcher icons section, or nothing where the phone offers no choice; `titled` false on a screen of its own. */
 export function LauncherIcons({ titled = true }: { titled?: boolean }) {
   const { colors } = useTheme();
@@ -181,6 +224,8 @@ export function LauncherIcons({ titled = true }: { titled?: boolean }) {
   const [chosen, setChosen] = useState(launcherColors);
   // Null in a build before the forms: then only colours, as before.
   const [forms, setForms] = useState(launcherForms);
+  // Null in a build before the theme's colours: then no «From the theme».
+  const [follows, setFollows] = useState(launcherFollows);
   const [cameraOn, setCameraOn] = useState(cameraIconOn);
   // Whether the camera opens before the password (lock/camera-drop.ts), as its words then say.
   const [cameraFirst, setCameraFirst] = useState(false);
@@ -204,9 +249,29 @@ export function LauncherIcons({ titled = true }: { titled?: boolean }) {
   }
 
   function choose(icon: LauncherIcon, color: LauncherColor) {
-    if (chosen?.[icon] === color) return;
-    if (setLauncherColor(icon, color)) setChosen(launcherColors());
+    // A fixed colour chosen: the icon no longer follows the theme.
+    if (follows?.[icon]) setFollowing(icon, false);
+    if (chosen?.[icon] !== color) setLauncherColor(icon, color);
+    setChosen(launcherColors());
+    setFollows(launcherFollows());
   }
+
+  function follow(icon: LauncherIcon) {
+    if (follows?.[icon]) return;
+    setFollowing(icon, true);
+    setChosen(launcherColors());
+    setFollows(launcherFollows());
+  }
+
+  // Colour from the theme, for every icon at once: on, they all follow; off, they keep the colour they show.
+  const shownIcons = LAUNCHER_ICONS.filter(shown);
+  const allFollow = !!follows && shownIcons.every((icon) => follows[icon]);
+  function followAll() {
+    for (const icon of shownIcons) setFollowing(icon, !allFollow);
+    setChosen(launcherColors());
+    setFollows(launcherFollows());
+  }
+  const themed = followedColor();
 
   function chooseForm(icon: LauncherIcon, form: LauncherForm) {
     if (forms?.[icon] === form) return;
@@ -221,9 +286,23 @@ export function LauncherIcons({ titled = true }: { titled?: boolean }) {
           ? t("The form and the color of each icon among the phone's apps. It is the phone's, not each space's, as the icons show before Erevos is unlocked.")
           : t("The color of each icon among the phone's apps. It is the phone's, not each space's, as the icons show before Erevos is unlocked.")}
       </Text>
+      {follows && themed ? (
+        <Card>
+          <Pressable onPress={followAll} accessibilityRole="switch" accessibilityState={{ checked: allFollow }} style={styles.switchRow}>
+            <Text variant="bodyStrong" style={styles.grow}>
+              {t('Colour from the theme')}
+            </Text>
+            <Toggle on={allFollow} />
+          </Pressable>
+          <Text variant="caption" tone="muted" style={styles.hint}>
+            {t("The icons take the colour nearest the theme's, as the start screen does, and change with it: with the palette, the style, My color, and with Material You the phone's wallpaper. Android shows only colours the app was made with, so it is the nearest of 37. An icon given a colour of its own keeps it.")}
+          </Text>
+        </Card>
+      ) : null}
       {LAUNCHER_ICONS.filter(shown).map((icon) => {
         const color = chosen[icon] ?? 'red';
         const form = forms?.[icon];
+        const following = !!follows?.[icon] && !!themed;
         return (
         <Card key={icon}>
           <Text variant="bodyStrong">{t(ICON_LABELS[icon])}</Text>
@@ -250,13 +329,24 @@ export function LauncherIcons({ titled = true }: { titled?: boolean }) {
                 })}
               </View>
               <Text variant="caption" tone="muted" style={styles.label}>
-                {`${t('Colour')}: ${t(COLOR_LABELS[color])}`}
+                {`${t('Colour')}: ${following || !(color in COLOR_LABELS) ? t('From the theme') : t(COLOR_LABELS[color as LauncherColor])}`}
               </Text>
             </>
           ) : null}
           <View style={styles.row}>
+            {follows && themed ? (
+              <Pressable
+                onPress={() => follow(icon)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: following }}
+                accessibilityLabel={`${t(ICON_LABELS[icon])}: ${t('From the theme')}`}
+                style={[styles.choice, { borderColor: following ? colors.text : 'transparent' }]}
+              >
+                <FormPicture icon={icon} form={form ?? 'now'} color={themed} />
+              </Pressable>
+            ) : null}
             {LAUNCHER_COLORS.map((each) => {
-              const selected = chosen[icon] === each;
+              const selected = !following && chosen[icon] === each;
               return (
                 <Pressable
                   key={each}
@@ -372,8 +462,24 @@ const makeStyles = (_colors: Colors) =>
     },
     row: {
       flexDirection: 'row',
-      justifyContent: 'space-between',
+      flexWrap: 'wrap',
+      gap: space.sm,
       marginTop: space.sm,
+    },
+    followLine: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: space.sm,
+      marginTop: space.sm,
+    },
+    switchRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.md,
+    },
+    grow: {
+      flex: 1,
     },
     choice: {
       padding: 3,

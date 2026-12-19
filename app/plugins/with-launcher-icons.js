@@ -11,7 +11,10 @@
 // (modules/erevos-icons, ErevosIconsPackage.kt).
 const { withAndroidManifest } = require('expo/config-plugins');
 
-const COLORS = ['red', 'orange', 'green', 'blue', 'violet', 'dark'];
+// The six fixed colours, then the 36 ready colours an icon takes from the theme (lib/launcher-theme.ts:
+// twelve hues 30 degrees apart, deep, bright and soft; their pictures in modules/erevos-icons/res).
+const THEME_COLORS = [...Array(12).keys()].flatMap((step) => ['d', 'm', 's'].map((tone) => `h${String(step * 30).padStart(3, '0')}${tone}`));
+const COLORS = ['red', 'orange', 'green', 'blue', 'violet', 'dark', ...THEME_COLORS];
 const FIRST = 'red';
 const LAUNCHER = 'android.intent.category.LAUNCHER';
 const INFO = 'android.intent.category.INFO';
@@ -51,3 +54,5 @@ module.exports = function withLauncherIcons(config) {
     return c;
   });
 };
+
+module.exports.THEME_COLORS = THEME_COLORS;

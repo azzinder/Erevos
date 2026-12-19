@@ -5006,6 +5006,14 @@ perché il testo si legga sempre bene, anche sul vetro.
   · Grafite** (il simbolo in metallo argentato sulla grafite, con un tocco di colore) e **I · Segnale** (una sottile
   linea bianca sul nero, con un punto di colore). Ogni icona ha la sua forma e il suo colore: un colore nuovo mantiene
   la forma, una forma nuova mantiene il colore. Dopo un aggiornamento ogni icona resta com’era.
+- **Colore dal tema** (Android, sotto **Icone del launcher**): l’icona di Erevos{~, quella del **Telefono**, quella
+  degli **SMS**, quella della **Fotocamera**} e quella dei **Contatti** prendono il colore più vicino a quello del
+  tema, come la schermata di avvio, e cambiano con esso: con la tavolozza, lo stile, **Il mio colore** e, con Material
+  You, lo sfondo del telefono. Android mostra solo i colori con cui l’app è stata fatta, quindi un’icona prende il più
+  vicino fra 37 (dodici tinte, ciascuna profonda, viva o tenue, e lo scuro). L’interruttore lo accende per tutte le
+  icone; **Dal tema**, il primo fra i colori di un’icona, solo per quella, e un colore suo lo toglie di nuovo. Su **H
+  · Grafite** e **I · Segnale** cambia solo il tocco di colore. Sotto **Colori**, **Le icone seguono** le mostra come
+  saranno. Seguono l’aspetto dello spazio aperto per ultimo, come la schermata della password.
 - [~] **Fotocamera** (Android, sotto **Icone del launcher**): la fotocamera di Erevos con un tocco. **Metti la Fotocamera
   tra le app del telefono** aggiunge un’icona tutta sua (arancione all’inizio, nel colore che vuoi), e tenendo premuta
   l’icona di Erevos compare anche **Fotocamera**, che si può trascinare nella schermata Home. Entrambe aprono la
