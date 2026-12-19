@@ -121,7 +121,7 @@ Moving from one to another is done in **Settings → General → Updates**, and 
 
 The three apps share one core. Lite has only the chats and calls; Erevos adds the Phone, SMS, the Collection and its camera; Erevos+ adds the other networks. Open a group to see it line by line.
 
-Of 208 features: Erevos Lite 154, Erevos 191, Erevos+ 206.
+Of 209 features: Erevos Lite 155, Erevos 192, Erevos+ 207.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -415,7 +415,8 @@ Of 208 features: Erevos Lite 154, Erevos 191, Erevos+ 206.
 | People map and Thread: the home as a map of people, the chats as a line of time | ✓ | ✓ | ✓ |
 | Easy-read view: large letters, strong colours, no motion | ✓ | ✓ | ✓ |
 | Widget and unread count on the icon | ✓ | ✓ | ✓ |
-| Phone, SMS, Camera and Contacts icons in five forms and your colours <sub>Android; Lite: the Contacts icon</sub> | ✓ | ✓ | ✓ |
+| Phone, SMS, Camera and Contacts icons in eleven forms and your colours <sub>Android; Lite: the Contacts icon</sub> | ✓ | ✓ | ✓ |
+| Icons that take their colour from the theme, and change with it <sub>Android; Lite: the Erevos and Contacts icons</sub> | ✓ | ✓ | ✓ |
 | Starts as soon as the phone does, with battery options | ✓ | ✓ | ✓ |
 | My devices: this phone and each linked device on its own card, with what goes to it | ✓ | ✓ | ✓ |
 | On a computer: every chat beside the list, panes as wide as you want |  | ✓ | ✓ |
