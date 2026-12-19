@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
-import Svg, { Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { mark, t } from '../lib/i18n';
 import {
@@ -28,14 +28,14 @@ import { PasswordSheet } from './PasswordSheet';
 import { Button, Card, Row, SectionTitle, Text } from './ui';
 import { EDITION, editionName, inEdition } from '../lib/edition';
 import { cameraOpensLocked } from '../lock/camera-drop';
-import { FORM_BACKGROUNDS, formShapes, L_FILL, LAUNCHER_FORMS, SHADOW, type FormIcon, type LauncherForm } from '../lib/launcher-forms';
+import { FORM_BACKGROUNDS, formShapes, L_FILL, LAUNCHER_FORMS, SHADOW, type FormIcon, type FormPaint, type LauncherForm } from '../lib/launcher-forms';
 
 // Appearance → Launcher icons: the colour of each of Erevos's icons in the phone's apps (Erevos,
 // Phone, SMS, Contacts, Camera), each drawn in every colour to pick from. Android only, and the
 // phone's choice, not a space's (modules/erevos-icons). The Camera's is off at first: a button puts
 // it among the phone's apps. Below them, a working calculator can stand in place of Erevos's icon
 // (CalculatorChoice): its code, then =, opens Erevos. The Phone's, the SMS's, the Contacts' and the
-// Camera's also come in five forms (lib/launcher-forms.ts), each icon its own: a row of forms in the
+// Camera's also come in ten forms (lib/launcher-forms.ts), each icon its own: a row of forms in the
 // icon's colour, then a row of colours in its form.
 
 const ICON_LABELS: Record<LauncherIcon, string> = { erevos: editionName(), phone: mark('Phone'), sms: 'SMS', contacts: mark('Contacts'), camera: mark('Camera') };
@@ -99,7 +99,26 @@ const FORM_LABELS: Record<LauncherForm, string> = {
   b: mark('B · Symbol in front'),
   c: mark('C · Light bubble'),
   d: mark('D · The app with the L inside'),
+  e: mark('E · Thin line'),
+  z: mark('F · Glass'),
+  h: mark('G · Soft'),
+  t: mark('H · Graphite'),
+  i: mark('I · Signal'),
 };
+
+// A shape's gradient, in the shape's own box as Android draws it.
+function Paint({ id, paint }: { id: string; paint: FormPaint }) {
+  const stops = paint.stops.map(([offset, color, alpha], index) => <Stop key={index} offset={String(offset)} stopColor={color} stopOpacity={alpha ?? 1} />);
+  return paint.kind === 'linear' ? (
+    <LinearGradient id={id} gradientUnits="userSpaceOnUse" x1={paint.from[0]} y1={paint.from[1]} x2={paint.to[0]} y2={paint.to[1]}>
+      {stops}
+    </LinearGradient>
+  ) : (
+    <RadialGradient id={id} gradientUnits="userSpaceOnUse" cx={paint.center[0]} cy={paint.center[1]} r={paint.radius} fx={paint.center[0]} fy={paint.center[1]}>
+      {stops}
+    </RadialGradient>
+  );
+}
 
 // An icon in a drawn form and colour, as its vector layers draw it (lib/launcher-forms-android.ts);
 // today's form is the PNG it always was.
@@ -116,6 +135,7 @@ function FormPicture({ icon, form, color }: { icon: LauncherIcon; form: Launcher
           <Stop offset="0.5" stopColor={background[1]} />
           <Stop offset="1" stopColor={background[2]} />
         </LinearGradient>
+        {shapes.map((shape, index) => (shape.paint ? <Paint key={`p${index}`} id={`p${index}`} paint={shape.paint} /> : null))}
         {shapes.map((shape, index) =>
           shape.span ? (
             <LinearGradient key={index} id={`l${index}`} gradientUnits="userSpaceOnUse" x1={shape.span[0]} y1={shape.span[1]} x2={shape.span[0] + shape.span[2]} y2={shape.span[1] + shape.span[2]}>
@@ -135,8 +155,17 @@ function FormPicture({ icon, form, color }: { icon: LauncherIcon; form: Launcher
                 <Path d={shape.d} fill="#000000" fillOpacity={SHADOW.alpha} />
               </G>
             ) : null}
-            <G transform={`translate(${x} ${y}) scale(${scale})`}>
-              <Path d={shape.d} fill={shape.fill === 'L' ? `url(#l${index})` : shape.fill} fillOpacity={shape.alpha ?? 1} />
+            <G transform={`translate(${x} ${y}) scale(${scale})${shape.turn ? ` rotate(${shape.turn.join(' ')})` : ''}`}>
+              <Path
+                d={shape.d}
+                fill={shape.paint ? `url(#p${index})` : shape.fill === 'L' ? `url(#l${index})` : shape.fill}
+                fillOpacity={shape.alpha ?? 1}
+                stroke={shape.stroke?.color}
+                strokeWidth={shape.stroke?.width}
+                strokeLinecap={shape.stroke?.cap}
+                strokeLinejoin={shape.stroke?.join}
+                strokeOpacity={shape.stroke?.alpha ?? 1}
+              />
             </G>
           </G>
         );

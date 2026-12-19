@@ -29,7 +29,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 // among the phone's apps (Camera), and it shows while the Collection is on and no calculator
 // stands in place of Erevos, as it would say Erevos is there. The Camera shortcut on Erevos's icon
 // (held down) follows the Collection and the calculator the same way, the owner's wish aside.
-// The Phone's, the SMS's, the Camera's and the Contacts' icons also come in forms (today's, and four
+// The Phone's, the SMS's, the Camera's and the Contacts' icons also come in forms (today's, and nine
 // drawn in lib/launcher-forms.ts): each form in each colour is an alias of its own, and a choice of
 // colour keeps the form, as a choice of form keeps the colour.
 class ErevosIconsModule : Module() {
@@ -283,7 +283,7 @@ private fun recount(context: Context) {
 private val COLORS = listOf("red", "orange", "green", "blue", "violet", "dark")
 
 /** The forms, in the order Appearance shows them: today's first (lib/launcher-forms.ts). */
-private val FORMS = listOf("now", "a", "b", "c", "d")
+private val FORMS = listOf("now", "a", "b", "c", "d", "e", "z", "h", "t", "i")
 
 /** Each icon: the colour its manifest turns on, its forms, and the alias names (the one on at first
  *  keeps the name the icon had before colours; a drawn form adds its letter, lib/launcher-forms-android.ts). */

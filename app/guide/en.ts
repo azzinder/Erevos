@@ -4606,11 +4606,14 @@ always reads well, on glass too.
   before Erevos is unlocked. After a change some launchers take the icon off the home screen: add it again from the
   list of apps.
 - **Form** (Android, under **Launcher icons**): {~the **Phone**'s, the **SMS**'s, the **Camera**'s and }the
-  **Contacts**' icon each come in five forms: **Today** (Erevos's L with a small dark bubble), **A · No black** (the
+  **Contacts**' icon each come in ten forms: **Today** (Erevos's L with a small dark bubble), **A · No black** (the
   symbol white and larger by the L), **B · Symbol in front** (a large white symbol and a small L), **C · Light
   bubble** (a white bubble with the symbol in the icon's colour) and **D · The app with the L inside** (the app's own
-  shape, white, with Erevos's L in it). Each icon has its own form and colour: a new colour keeps the form, a new form
-  keeps the colour. After an update every icon stays as it was.
+  shape, white, with Erevos's L in it). Five more paint a ground of their own: **E · Thin line** (thin light lines on
+  a deep tone of the colour), **F · Glass** (a glass disc on graphite, lit by the colour), **G · Soft** (a soft light
+  tone, the lines in a deep one), **H · Graphite** (the symbol in silver metal on graphite, with one touch of colour)
+  and **I · Signal** (a thin white line on black, with one dot of colour). Each icon has its own form and colour: a
+  new colour keeps the form, a new form keeps the colour. After an update every icon stays as it was.
 - [~] **Camera** (Android, under **Launcher icons**): Erevos's camera at a tap. **Put the Camera among the phone's apps**
   adds an icon of its own (orange at first, in any colour), and holding Erevos's icon down offers **Camera** too, which
   can also be dragged to the home screen. Either opens the Collection's camera, and what it takes goes straight into

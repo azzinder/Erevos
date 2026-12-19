@@ -20,9 +20,12 @@ and 0.1.15 never came out.
   now checks both accounts' ML-DSA signing keys too, each where both phones hold it; the 60-digit number is the same.
   An Erevos from before reads the new code as one from a newer Erevos, so update both phones.
   When both keys were compared, the note under the chat says so: **…with the post-quantum keys too**.
-- **Five forms for the Phone, SMS, Camera and Contacts icons**: on Android, **Appearance** → **Launcher icons** gives
+- **Ten forms for the Phone, SMS, Camera and Contacts icons**: on Android, **Appearance** → **Launcher icons** gives
   each of these icons a **Form** of its own, besides its colour: **Today**, **A · No black**, **B · Symbol in front**,
-  **C · Light bubble** or **D · The app with the L inside**. Each icon keeps what it is until you change it.
+  **C · Light bubble**, **D · The app with the L inside**, **E · Thin line**, **F · Glass**, **G · Soft**,
+  **H · Graphite** or **I · Signal**. The last five paint a ground of their own: a deep or a soft tone of the colour,
+  graphite or black; on **H** and **I** the colour is one touch, Erevos's red on the dark and the red icons. Each icon
+  keeps what it is until you change it.
 - **A contact's card says how you talk**: at its top, whether you checked in person that it is them and in how
   many ways you talk (Erevos, chats joined to them on other networks, SMS). **Message** writes by the safest way,
   **Call** and **Video** go through Erevos; each joined chat says in one word how it keeps your messages.

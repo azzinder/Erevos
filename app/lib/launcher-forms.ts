@@ -4,19 +4,20 @@
 
 // The forms of the Phone's, the SMS's, the Camera's and the Contacts' icons among the phone's apps
 // (Appearance → Launcher icons): today's, with Erevos's L and a dark bubble (the PNGs in each
-// module's mipmap-*dpi), and four more drawn here, each in every colour. One drawing serves both:
+// module's mipmap-*dpi), and nine more drawn here, each in every colour. The last five (E to I)
+// paint their own ground over the colour's: a deep or a soft tone of it, graphite, or black. One drawing serves both:
 // the app draws its pictures from it (components/launcher-icons.tsx), and scripts/launcher-forms.ts
 // writes from it each form's Android layers (vector drawables) and its aliases in the module's
 // manifest. A drawing is a list of shapes in a box of 0..100, the icon's visible circle.
 
-export type LauncherForm = 'now' | 'a' | 'b' | 'c' | 'd';
+export type LauncherForm = 'now' | 'a' | 'b' | 'c' | 'd' | 'e' | 'z' | 'h' | 't' | 'i';
 export type FormIcon = 'phone' | 'sms' | 'camera' | 'contacts';
 export type FormColor = 'red' | 'orange' | 'green' | 'blue' | 'violet' | 'dark';
 
 /** The forms, in the order Appearance shows them; `now` is today's, the first after an update. */
-export const LAUNCHER_FORMS: LauncherForm[] = ['now', 'a', 'b', 'c', 'd'];
+export const LAUNCHER_FORMS: LauncherForm[] = ['now', 'a', 'b', 'c', 'd', 'e', 'z', 'h', 't', 'i'];
 /** The forms drawn here; `now` stays the PNGs it was. */
-export const DRAWN_FORMS: Exclude<LauncherForm, 'now'>[] = ['a', 'b', 'c', 'd'];
+export const DRAWN_FORMS: Exclude<LauncherForm, 'now'>[] = ['a', 'b', 'c', 'd', 'e', 'z', 'h', 't', 'i'];
 export const FORM_ICONS: FormIcon[] = ['phone', 'sms', 'camera', 'contacts'];
 export const FORM_COLORS: FormColor[] = ['red', 'orange', 'green', 'blue', 'violet', 'dark'];
 
@@ -36,11 +37,23 @@ export const L_FILL: [string, string] = ['#ffffff', '#dcdcdc'];
 /** A shadow under a shape: black at this alpha, this far down. */
 export const SHADOW = { alpha: 0.2, down: 1.6 };
 
-/** One shape: its path, its colour (`L` for the L's grey), how opaque, whether it casts a shadow,
- *  and where a symbol drawn in a box of its own (0..100) sits: at x, y, that many times as large. */
+/** A colour running across a shape, in the shape's own box: at each stop a colour and how opaque. */
+export type FormPaint =
+  | { kind: 'linear'; from: [number, number]; to: [number, number]; stops: [number, string, number?][] }
+  | { kind: 'radial'; center: [number, number]; radius: number; stops: [number, string, number?][] };
+
+/** A line drawn along a shape: its colour, how wide, its ends and corners, how opaque. */
+export type FormStroke = { color: string; width: number; cap: 'round' | 'square' | 'butt'; join?: 'round' | 'miter'; alpha?: number };
+
+/** One shape: its path, its colour (`L` for the L's grey, `none` for a line only), how opaque,
+ *  whether it casts a shadow, and where a symbol drawn in a box of its own (0..100) sits: at x, y,
+ *  that many times as large, turned first by `turn` degrees about a point of its box. */
 export type FormShape = {
   d: string;
   fill: string;
+  paint?: FormPaint;
+  stroke?: FormStroke;
+  turn?: [number, number, number];
   alpha?: number;
   shadow?: boolean;
   at?: [number, number, number];
@@ -86,6 +99,7 @@ export function formShapes(icon: FormIcon, form: Exclude<LauncherForm, 'now'>, c
   const dark = color === 'dark';
   // On the dark tile the symbol takes Erevos's red, as today's bubble does.
   const light = dark ? '#ff8a70' : '#ffffff';
+  if (form === 'e' || form === 'z' || form === 'h' || form === 't' || form === 'i') return groundShapes(icon, form, color);
   if (form === 'a') return [erevosL(18, 18, 64, 24), ...symbol(icon, 45, 17, 36, light, mid, true)];
   if (form === 'b') return [...symbol(icon, 23, 17, 54, light, mid, true), erevosL(21, 62, 16, 6)];
   if (form === 'c') {
@@ -124,6 +138,153 @@ export function formShapes(icon: FormIcon, form: Exclude<LauncherForm, 'now'>, c
     { d: ell(41, 32, 20, 7), fill: '#ffffff' },
     { d: box(45, 78, 10, 3.5, 1.75), fill: ink, alpha: 0.6 },
   ];
+}
+
+// The new forms' symbols: lines, in a box of 0..100 (the line forms E, F and G), Erevos's L as a
+// thin corner under them.
+const LINES: Record<FormIcon, string> = {
+  phone: 'M37 27c-4 0-7 3-6 7 2 15 15 28 30 31 4 1 7-2 7-6v-4l-9-4-5 5c-7-3-12-8-15-15l5-5-4-9Z',
+  sms: 'M31 31h38a7 7 0 0 1 7 7v19a7 7 0 0 1-7 7H49l-11 9v-9h-7a7 7 0 0 1-7-7V38a7 7 0 0 1 7-7Z',
+  camera: `M27 41a7 7 0 0 1 7-7h6l4-6h12l4 6h6a7 7 0 0 1 7 7v22a7 7 0 0 1-7 7H34a7 7 0 0 1-7-7Z${circle(50, 51, 10)}`,
+  contacts: `${circle(50, 40, 9.5)}M31 71c2-11 10-17 19-17s17 6 19 17`,
+};
+const CORNER = 'M25 67v10h10';
+// The whole layer: past the visible circle, so the ground fills whatever shape the launcher cuts.
+const GROUND = 'M-25 -25h150v150h-150Z';
+const RING = circle(50, 50, 49.3);
+
+/** Two colours mixed, `share` of the first (as CSS's color-mix in srgb). */
+export function mix(first: string, share: number, second: string): string {
+  const parts = (color: string) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
+  const [a, b] = [parts(first), parts(second)];
+  return `#${a.map((value, index) => Math.round(value * share + b[index] * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
+}
+
+const lineSymbol = (icon: FormIcon, color: string, width: number): FormShape => ({
+  d: LINES[icon],
+  fill: 'none',
+  stroke: { color, width, cap: 'round', join: 'round' },
+  at: [12, 4, 0.84],
+});
+const corner = (color: string, width: number, alpha: number): FormShape => ({ d: CORNER, fill: 'none', stroke: { color, width, cap: 'square', alpha } });
+const ring = (alpha: number): FormShape => ({ d: RING, fill: 'none', stroke: { color: '#ffffff', width: 1.4, cap: 'butt', alpha } });
+
+/** The one touch of colour of the graphite and the signal forms: Erevos's red on the dark and the red tiles. */
+export function touchOf(color: FormColor): string {
+  return color === 'dark' || color === 'red' ? '#ff4a1c' : FORM_BACKGROUNDS[color][0];
+}
+
+// H: graphite, the symbol in brushed metal, one touch of colour. The phone is the old handset,
+// its upper end at the top left, as today's.
+const METAL: [number, string][] = [
+  [0, '#f2f2f2'],
+  [0.45, '#b9babc'],
+  [0.55, '#d6d7d9'],
+  [1, '#9c9da0'],
+];
+const metal = (d: string, box: [number, number, number, number]): FormShape => ({
+  d,
+  fill: '#c4c5c7',
+  paint: { kind: 'linear', from: [box[0], box[1]], to: [box[2], box[3]], stops: METAL },
+  at: [-1, 0, 1.02],
+});
+const inMetal = (d: string, fill: string): FormShape => ({ d, fill, at: [-1, 0, 1.02] });
+
+function graphite(icon: FormIcon, color: FormColor): FormShape[] {
+  const touch = touchOf(color);
+  const shapes: FormShape[] = [];
+  if (icon === 'phone') {
+    const handset = { at: [4.1, 5.1, 0.918] as [number, number, number], turn: [-135, 50, 52] as [number, number, number] };
+    shapes.push(
+      {
+        d: 'M15 49C21 36 35 31 50 31C65 31 79 36 85 49L89 61C90 64 88 66 85 66L67 66C64.5 66 63 64 63.5 61.5L64.5 55C60 51.5 55 50 50 50C45 50 40 51.5 35.5 55L36.5 61.5C37 64 35.5 66 33 66L15 66C12 66 10 64 11 61Z',
+        fill: '#c4c5c7',
+        paint: { kind: 'linear', from: [10, 31], to: [90, 66], stops: METAL },
+        ...handset,
+      },
+      { d: box(13.5, 59.5, 21, 3.2, 1.6), fill: touch, ...handset },
+    );
+  } else if (icon === 'contacts') {
+    shapes.push(metal(circle(50, 38, 13), [37, 25, 63, 51]), metal('M27 76c2-14 11-22 23-22s21 8 23 22Z', [27, 54, 73, 76]), inMetal('M68 27h4v13h-4Z', touch));
+  } else if (icon === 'sms') {
+    shapes.push(
+      metal('M27 30h46a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H44L33 76V66h-6a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6Z', [21, 30, 79, 76]),
+      inMetal('M31 40h38v4h-38Z', '#141416'),
+      inMetal('M31 51h22v4h-22Z', '#141416'),
+      inMetal('M56 49h3.5v8h-3.5Z', touch),
+    );
+  } else {
+    shapes.push(
+      metal('M42 28h16l3 6h12a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H27a6 6 0 0 1-6-6V40a6 6 0 0 1 6-6h12Z', [21, 28, 79, 74]),
+      inMetal(circle(50, 54, 13), '#141416'),
+      metal(circle(50, 54, 9.5), [40.5, 44.5, 59.5, 63.5]),
+      inMetal(circle(50, 54, 7), '#141416'),
+      inMetal(circle(70, 41, 3.2), touch),
+    );
+  }
+  return [{ d: GROUND, fill: '#18181a', paint: { kind: 'linear', from: [0, 0], to: [0, 100], stops: [[0, '#232325'], [1, '#0e0e0f']] } }, ...shapes, ring(0.13)];
+}
+
+// I: black, a thin white line, one dot of colour, as on a metro's signs.
+function signal(icon: FormIcon, color: FormColor): FormShape[] {
+  const touch = touchOf(color);
+  const white = '#f4f4f4';
+  const line = (d: string): FormShape => ({ d, fill: 'none', stroke: { color: white, width: 4, cap: 'round', join: 'round' } });
+  const dot = (x: number, y: number, r: number, fill: string): FormShape => ({ d: circle(x, y, r), fill });
+  const shapes: Record<FormIcon, FormShape[]> = {
+    phone: [line(LINES.phone), dot(66, 34, 7, touch)],
+    contacts: [dot(50, 33, 9, touch), line('M28 74V70a22 22 0 0 1 44 0v4M38 74v-3a12 12 0 0 1 24 0v3')],
+    sms: [line('M30 31h40a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H46l-11 9v-9h-5a6 6 0 0 1-6-6V37a6 6 0 0 1 6-6Z'), dot(38, 47, 3.3, white), dot(50, 47, 3.3, white), dot(62, 47, 5, touch)],
+    camera: [line('M27 40a5 5 0 0 1 5-5h7l5-7h12l5 7h7a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H32a5 5 0 0 1-5-5Z'), line(circle(50, 53, 11)), dot(50, 53, 5.5, touch)],
+  };
+  return [{ d: GROUND, fill: '#0c0c0d' }, ...shapes[icon], ring(0.13)];
+}
+
+/** The shapes of an icon in one of the forms that paint their own ground (E to I). */
+function groundShapes(icon: FormIcon, form: 'e' | 'z' | 'h' | 't' | 'i', color: FormColor): FormShape[] {
+  const [lightest, mid, deepest] = FORM_BACKGROUNDS[color];
+  const dark = color === 'dark';
+  if (form === 'e') {
+    // E: a deep tone of the colour lit from the top, thin light lines.
+    const top = dark ? '#262222' : mix(deepest, 0.7, '#000000');
+    const bottom = dark ? '#0b0a0a' : mix(deepest, 0.35, '#000000');
+    const glow = dark ? '#ff6a4d' : mid;
+    return [
+      { d: GROUND, fill: top, paint: { kind: 'linear', from: [0, 0], to: [0, 100], stops: [[0, top], [1, bottom]] } },
+      { d: GROUND, fill: 'none', paint: { kind: 'radial', center: [50, 15], radius: 70, stops: [[0, glow, 0.55], [1, glow, 0]] } },
+      ring(0.14),
+      lineSymbol(icon, dark ? '#ff8f78' : mix(lightest, 0.55, '#ffffff'), 5.2),
+      corner('#ffffff', 3.6, 0.85),
+    ];
+  }
+  if (form === 'z') {
+    // F: a glass disc on graphite, the colour's light glowing behind it.
+    const inner = dark ? '#ff6a4d' : lightest;
+    const outer = dark ? '#ae1800' : mid;
+    return [
+      { d: GROUND, fill: '#121417' },
+      { d: circle(58, 40, 42), fill: 'none', paint: { kind: 'radial', center: [54, 34], radius: 42, stops: [[0, inner], [0.45, outer], [0.7, outer, 0.6], [1, outer, 0]] } },
+      {
+        d: circle(53, 47, 29),
+        fill: '#ffffff',
+        paint: { kind: 'linear', from: [0, 18], to: [0, 76], stops: [[0, '#ffffff', 0.3], [1, '#ffffff', 0.06]] },
+        stroke: { color: '#ffffff', width: 1, cap: 'butt', alpha: 0.35 },
+      },
+      lineSymbol(icon, '#ffffff', 5),
+      corner('#ffffff', 3.4, 0.6),
+    ];
+  }
+  if (form === 'h') {
+    // G: a soft light tone, the lines in a deep tone of the colour, no shadows.
+    const ink = dark ? '#c8250e' : mix(deepest, 0.85, '#000000');
+    return [{ d: GROUND, fill: dark ? '#f3efee' : mix(lightest, 0.22, '#fbfcfd') }, lineSymbol(icon, ink, 6), corner(ink, 4.2, 0.55)];
+  }
+  return form === 't' ? graphite(icon, color) : signal(icon, color);
+}
+
+/** Whether a form paints its own ground over the colour's. */
+export function ownGround(form: LauncherForm): boolean {
+  return form === 'e' || form === 'z' || form === 'h' || form === 't' || form === 'i';
 }
 
 /** The Android name of a form's look: today's keeps the names it had, a drawn one adds its letter. */

@@ -10,7 +10,7 @@
 // pictures for each screen density, so the forms add little to the app. Written into the modules
 // by scripts/launcher-forms.ts; checks/launcher-forms.check.ts says they are as written here.
 
-import { DRAWN_FORMS, FORM_BACKGROUNDS, FORM_COLORS, FORM_ICONS, formShapes, formSuffix, L_FILL, SHADOW, type FormColor, type FormIcon, type FormShape, type LauncherForm } from './launcher-forms';
+import { DRAWN_FORMS, FORM_BACKGROUNDS, FORM_COLORS, FORM_ICONS, formShapes, formSuffix, L_FILL, SHADOW, type FormColor, type FormIcon, type FormPaint, type FormShape, type FormStroke, type LauncherForm } from './launcher-forms';
 
 /** Each icon's module, the start of its aliases' names, the activity they open, their label and the start of their pictures' names. */
 export const FORM_MODULES: Record<FormIcon, { dir: string; alias: string; target: string; label: string; res: string }> = {
@@ -44,8 +44,32 @@ export function formAlias(icon: FormIcon, color: FormColor, form: LauncherForm, 
   return base + capital(color) + formSuffix(form);
 }
 
+// A colour with how opaque it is, as Android's #AARRGGBB.
+const withAlpha = (color: string, alpha = 1) =>
+  alpha === 1 ? hex(color) : `#${Math.round(alpha * 255).toString(16).padStart(2, '0')}${hex(color).slice(1)}`;
+
+// A gradient as a path's fill.
+function vectorPaint(paint: FormPaint): string {
+  const where =
+    paint.kind === 'linear'
+      ? `android:type="linear" android:startX="${num(paint.from[0])}" android:startY="${num(paint.from[1])}" android:endX="${num(paint.to[0])}" android:endY="${num(paint.to[1])}"`
+      : `android:type="radial" android:centerX="${num(paint.center[0])}" android:centerY="${num(paint.center[1])}" android:gradientRadius="${num(paint.radius)}"`;
+  const stops = paint.stops.map(([offset, color, alpha]) => `<item android:offset="${num(offset)}" android:color="${withAlpha(color, alpha)}" />`).join('\n          ');
+  return `>
+      <aapt:attr name="android:fillColor">
+        <gradient ${where}>
+          ${stops}
+        </gradient>
+      </aapt:attr>
+    </path>`;
+}
+
+const vectorStroke = (stroke: FormStroke) =>
+  ` android:strokeColor="${hex(stroke.color)}" android:strokeWidth="${num(stroke.width)}" android:strokeLineCap="${stroke.cap}"${stroke.join ? ` android:strokeLineJoin="${stroke.join}"` : ''}${stroke.alpha === undefined ? '' : ` android:strokeAlpha="${num(stroke.alpha)}"`}`;
+
 // One shape as vector paths: its shadow first, then itself, in its symbol's box where it has one.
 function vectorShape(shape: FormShape): string {
+  if (shape.paint || shape.stroke || shape.turn || shape.fill === 'none') return drawnShape(shape);
   const span = shape.span ?? [0, 0, 100];
   const fill =
     shape.fill === 'L'
@@ -64,6 +88,26 @@ function vectorShape(shape: FormShape): string {
     </group>`;
   const shadow = shape.shadow ? `${group(SHADOW.down, `<path android:pathData="${shape.d}" android:fillColor="#000000" android:fillAlpha="${num(SHADOW.alpha)}" />`)}\n    ` : '';
   return shadow + group(0, `<path android:pathData="${shape.d}"${fill}`);
+}
+
+// A shape of the forms that paint their own ground: a gradient or a colour, a line, turned.
+function drawnShape(shape: FormShape): string {
+  const line = shape.stroke ? vectorStroke(shape.stroke) : '';
+  const alpha = shape.alpha === undefined ? '' : ` android:fillAlpha="${num(shape.alpha)}"`;
+  const body = shape.paint
+    ? `<path android:pathData="${shape.d}"${line}${vectorPaint(shape.paint)}`
+    : `<path android:pathData="${shape.d}"${shape.fill === 'none' ? '' : ` android:fillColor="${hex(shape.fill)}"${alpha}`}${line} />`;
+  const turned = shape.turn
+    ? `<group android:rotation="${num(shape.turn[0])}" android:pivotX="${num(shape.turn[1])}" android:pivotY="${num(shape.turn[2])}">
+      ${body}
+    </group>`
+    : body;
+  const [x, y, scale] = shape.at ?? [0, 0, 1];
+  return x === 0 && y === 0 && scale === 1
+    ? turned
+    : `<group android:translateX="${num(x)}" android:translateY="${num(y)}" android:scaleX="${num(scale)}" android:scaleY="${num(scale)}">
+      ${turned}
+    </group>`;
 }
 
 /** The foreground of an icon in a drawn form and colour: 108 across, the visible circle the middle 72. */

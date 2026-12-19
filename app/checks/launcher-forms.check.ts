@@ -11,7 +11,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { DRAWN_FORMS, FORM_BACKGROUNDS, FORM_COLORS, FORM_ICONS, formShapes, LAUNCHER_FORMS } from '../lib/launcher-forms';
+import { DRAWN_FORMS, FORM_BACKGROUNDS, FORM_COLORS, FORM_ICONS, formShapes, LAUNCHER_FORMS, mix, ownGround, touchOf } from '../lib/launcher-forms';
+import { formForeground } from '../lib/launcher-forms-android';
 import { FORM_MODULES, formAlias, formAliases, formFiles, formPicture } from '../lib/launcher-forms-android';
 
 const app = new URL('../', import.meta.url);
@@ -71,4 +72,34 @@ test('the dark tile draws its symbol in red, the others in white or their colour
   assert.ok(formShapes('phone', 'a', 'green').some((shape) => shape.fill === '#ffffff'));
   assert.ok(formShapes('sms', 'c', 'blue').some((shape) => shape.fill === FORM_BACKGROUNDS.blue[1]));
   assert.ok(formShapes('camera', 'd', 'dark').some((shape) => shape.fill === '#ec3013'));
+});
+
+test('the five forms with a ground of their own: all ten offered, the ground covers the whole layer', () => {
+  assert.deepEqual(LAUNCHER_FORMS, ['now', 'a', 'b', 'c', 'd', 'e', 'z', 'h', 't', 'i']);
+  for (const form of LAUNCHER_FORMS.filter(ownGround)) {
+    for (const icon of FORM_ICONS) {
+      for (const color of FORM_COLORS) {
+        const [ground] = formShapes(icon, form as 'e', color);
+        assert.equal(ground.d, 'M-25 -25h150v150h-150Z', `${icon} ${form} ${color} starts with its ground`);
+        // Drawn as Android draws it: a vector, with its lines as strokes, never a picture.
+        assert.ok(!formForeground(icon, form as 'e', color).includes('<bitmap'));
+      }
+    }
+  }
+  assert.ok(formForeground('sms', 'e', 'blue').includes('android:strokeLineCap="round"'));
+  assert.ok(formForeground('phone', 't', 'green').includes('android:rotation="-135"'), "graphite's handset turned as today's");
+  assert.ok(formForeground('camera', 'z', 'violet').includes('android:type="radial"'));
+});
+
+test("graphite and signal: one touch of colour, Erevos's red on the dark and the red icons", () => {
+  assert.equal(touchOf('dark'), '#ff4a1c');
+  assert.equal(touchOf('red'), '#ff4a1c');
+  assert.equal(touchOf('green'), FORM_BACKGROUNDS.green[0]);
+  for (const form of ['t', 'i'] as const) {
+    assert.ok(formShapes('camera', form, 'dark').some((shape) => shape.fill === '#ff4a1c'), `${form} dark`);
+    assert.ok(formShapes('contacts', form, 'blue').some((shape) => shape.fill === FORM_BACKGROUNDS.blue[0]), `${form} blue`);
+  }
+  // The soft form mixes its ground as the mock-up's color-mix does.
+  assert.equal(mix('#ffffff', 0.5, '#000000'), '#808080');
+  assert.equal(formShapes('phone', 'h', 'green')[0].fill, mix(FORM_BACKGROUNDS.green[0], 0.22, '#fbfcfd'));
 });
