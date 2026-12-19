@@ -112,7 +112,7 @@ The second number of the version says which one it is.
 |---|---|---|---|
 | **Erevos Lite** (3.2.x) | `app.erevos.lite` | Erevos's own chats and calls only, with the fewest permissions | Android, from [erevos-lite-releases](https://github.com/azzinder/erevos-lite-releases/releases) |
 | **Erevos** (3.0.x) | `app.erevos` | All of the above, plus Phone, SMS, the Collection and its camera | Android, Linux, Windows, macOS, Sailfish OS, web |
-| **Erevos+** (3.1.x) | `app.erevos.plus` | All of Erevos, plus Telegram, Messenger, Signal, Session, Matrix, XMPP and Nostr | Android, Linux, Windows, web (macOS with the stable release); source at [ErevosPlus](https://github.com/azzinder/ErevosPlus) |
+| **Erevos+** (3.1.x) | `app.erevos.plus` | All of Erevos, plus Telegram, Messenger, Signal, Session, Matrix, XMPP and Nostr | Android, Linux, Windows, macOS, web; source at [ErevosPlus](https://github.com/azzinder/ErevosPlus) |
 
 Moving from one to another is done in **Settings → General → Updates**, and a backup for the move takes everything along
 ([docs/editions.md](docs/editions.md)).
@@ -121,7 +121,7 @@ Moving from one to another is done in **Settings → General → Updates**, and 
 
 The three apps share one core. Lite has only the chats and calls; Erevos adds the Phone, SMS, the Collection and its camera; Erevos+ adds the other networks. Open a group to see it line by line.
 
-Of 209 features: Erevos Lite 155, Erevos 192, Erevos+ 207.
+Of 209 features: Erevos Lite 155, Erevos 192, Erevos+ 208.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -404,7 +404,7 @@ Of 209 features: Erevos Lite 155, Erevos 192, Erevos+ 207.
 | Android | ✓ | ✓ | ✓ |
 | Linux and Windows <sub>Erevos+: no Telegram, Signal, Session calls</sub> |  | ✓ | ✓ |
 | A portable app on a USB stick for Windows and Linux together <sub>Locked with your own passphrase, updates itself from the stick</sub> |  | ✓ | ✓ |
-| macOS |  | ✓ |  |
+| macOS <sub>Erevos+: no Telegram, Signal, Session calls</sub> |  | ✓ | ✓ |
 | Sailfish OS |  | ✓ |  |
 | iPhone and any browser (web app) <sub>HTTPS with a post-quantum key exchange from LPHL's server, with today's browsers; Check notifications on an iPhone</sub> |  | ✓ | ✓ |
 | Linked devices, up to 4 <sub>For Lite, the computer runs Erevos</sub> | ✓ | ✓ | ✓ |
