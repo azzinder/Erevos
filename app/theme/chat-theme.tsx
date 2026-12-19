@@ -53,6 +53,9 @@ export function ChatTheme({ look, onChange, children }: {
   // Anything else changed there makes a look of its own, as before.
   const change = useCallback(
     (next: Look) => {
+      // Easy-read view draws every chat alike (#251): nothing chosen in a chat is kept while it is on,
+      // so a chat never takes Easy-read view's flat look as a look of its own.
+      if (outer.clear) return;
       if (!look || look.viewOnly) {
         if (sameButView(next, shown)) return onChange(next.chatViewHere === 'app' ? null : { ...outer, chatViewHere: next.chatViewHere, viewOnly: true });
         return onChange({ ...next, viewOnly: false });

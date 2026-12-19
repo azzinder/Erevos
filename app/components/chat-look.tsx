@@ -75,7 +75,7 @@ export function ChatScreen({ chat, header = false, onBack, children }: { chat: C
  * gives the chat the space's look again.
  */
 export function ChatLookSheet({ visible, onClose, name, chat }: { visible: boolean; onClose: () => void; name: string; chat: ChatLook | null }) {
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
   // Only its Bubbles or Thread chosen (viewOnly): it still follows the app's look.
   const own = !!chat?.look && !chat.look.viewOnly;
   return (
@@ -86,11 +86,13 @@ export function ChatLookSheet({ visible, onClose, name, chat }: { visible: boole
             title={name ? t('Look of {name}', { name }) : t('Look of this chat')}
             top={
               <View style={{ gap: 8 }}>
-                <Text variant="caption" tone="muted">
+                {look.clear ? null : (
+<Text variant="caption" tone="muted">
                   {own
                     ? t('This chat has its own look, kept only on this phone. The rest of the app keeps its own.')
                     : t("This chat follows the app's look. Change anything below to give it its own.")}
                 </Text>
+)}
                 <Row wrap>
                   <Button title={t('Done')} compact onPress={onClose} />
                   {own && chat ? <TextButton title={t('Same as the app')} onPress={() => void chat.save(null)} /> : null}

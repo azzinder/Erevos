@@ -269,6 +269,23 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
   // the whole app's Appearance has them.
   const inChat = useAppLook();
   const appWide = shows('style') && title === undefined && inChat === null;
+  // Easy-read view (#251) sets the style, the colours, the letters, the glass, the wallpaper, the
+  // messages' shape and the motion itself (theme/clear.ts clearLook): their choices would change
+  // nothing that shows, so they wait, kept, and only what still changes is offered.
+  const held = look.clear;
+
+  // A chat in Easy-read view is drawn as every other (theme/chat-theme.tsx): it has no look of its own then.
+  if (held && (inChat !== null || title !== undefined)) {
+    return (
+      <Page>
+        <Text variant="title">{title ?? t('Appearance')}</Text>
+        {top}
+        <Card>
+          <Text variant="body">{t('In Easy-read view every chat is shown in the same clear way, so a chat has no look of its own while it is on. To give this chat its own look, first turn off Easy-read view in Settings, Style and colours.')}</Text>
+        </Card>
+      </Page>
+    );
+  }
 
   return (
     <Page>
@@ -315,6 +332,12 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </Card>
       ) : null}
 
+      {held && (shows('style') || shows('wallpaper') || shows('messages')) ? (
+        <Text variant="caption" tone="muted">
+          {t('While Easy-read view is on, it sets the colours, the letters, the glass, the wallpaper, the shape of the messages and the motion itself, so that everything reads well. Your own choices are kept and come back when you turn it off.')}
+        </Text>
+      ) : null}
+
       {/* The home as a List or a People map, the chats in Bubbles or as a Thread (his card 12-12); Easy-read view keeps its own. */}
       {appWide && !look.clear ? <ViewChoices look={look} setLook={(patch) => void setLook(patch)} /> : null}
       {/* In a chat: Bubbles or Thread for this chat alone, or as the whole app (#209). */}
@@ -324,6 +347,8 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
 
       {shows('style') ? (
         <>
+          {held ? null : (
+            <>
           <SectionTitle title={t('Look')} />
           <Row wrap>
             {LOOK_NAMES.map((lk) => (
@@ -352,6 +377,8 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
               </Text>
         </>
       ) : null}
+            </>
+          )}
 
       {/* The faces' shapes, for people and for groups apart (#182). */}
       <SectionTitle title={t('Faces of people')} />
@@ -367,6 +394,8 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         ))}
       </Row>
 
+      {held ? null : (
+        <>
       {/* Ready-made (#198): every style and every ready-made look as a card, with its colours and a line on it. */}
       <SectionTitle title={t('Ready-made')} />
       <View accessibilityRole="radiogroup" style={{ gap: space.sm }}>
@@ -464,6 +493,9 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </>
       ) : null}
 
+        </>
+      )}
+
       <SectionTitle title={t('Theme')} />
       <Row wrap>
         {THEMES.map((th) => (
@@ -480,6 +512,8 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </Text>
       ) : null}
 
+      {held ? null : (
+        <>
       <SectionTitle title={t('Colors')} />
       <View style={styles.tiles}>
         {PALETTE_CHOICES.map((p) => (
@@ -557,6 +591,8 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         {t('Names are the strong line of each row, titles the greeting and the headings, the text the messages and the line under a name. A style with letters of its own has three weights, so two choices can look alike there.')}
       </Text>
         </>
+      )}
+        </>
       ) : null}
 
       {/* Motion (#139): the effects, and the live line under each message of ours; the space's, never a chat's own. */}
@@ -564,12 +600,14 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         <>
           <SectionTitle title={t('Motion')} />
           <Card>
+            {held ? null : (
             <LookSwitch
               title={t('Motion effects')}
               text={t('Cards that rise, sheets that slide, a wallpaper that moves. They stay still while your phone asks for reduced motion.')}
               on={look.motion}
               onPress={() => void setLook({ motion: !look.motion })}
             />
+            )}
             <LookSwitch
               title={t('Where the message is, live')}
               text={t('Under each message of yours, where it is now, in words that change as it goes. Off, the ticks alone.')}
@@ -580,7 +618,7 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </>
       ) : null}
 
-      {shows('wallpaper') ? (
+      {shows('wallpaper') && !held ? (
         <>
           {part ? null : <SectionTitle title={t('Wallpaper')} />}
           <Row wrap>
@@ -622,11 +660,13 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
       {shows('messages') ? (
         <>
           {part ? null : <SectionTitle title={t('Messages')} />}
-          <Row wrap>
-            {BUBBLE_SHAPES.map((b) => (
-              <Chip key={b} label={t(BUBBLE_LABELS[b])} selected={look.bubbles === b} onPress={() => setLook({ bubbles: b })} />
-            ))}
-          </Row>
+          {held ? null : (
+            <Row wrap>
+              {BUBBLE_SHAPES.map((b) => (
+                <Chip key={b} label={t(BUBBLE_LABELS[b])} selected={look.bubbles === b} onPress={() => setLook({ bubbles: b })} />
+              ))}
+            </Row>
+          )}
           {look.clear ? null : (
             <>
               <BubbleColour title={t('Colour of your messages')} chosen={look.mineColour} choose={(mineColour) => void setLook({ mineColour })} />

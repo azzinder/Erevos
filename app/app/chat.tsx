@@ -8454,11 +8454,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 title={selectedName ? t('Look of {name}', { name: selectedName }) : t('Look of this chat')}
                 top={
                   <View style={styles.section}>
-                    <Text variant="caption" tone="muted">
+                    {look.clear ? null : (
+<Text variant="caption" tone="muted">
                       {selectedLook
                         ? t('This chat has its own look, kept only on this phone. The rest of the app keeps its own.')
                         : t("This chat follows the app's look. Change anything below to give it its own.")}
                     </Text>
+)}
                     <Row wrap>
                       <Button title={t('Done')} compact onPress={() => setStyling(false)} />
                       {selectedLook && e2e ? (
