@@ -4,6 +4,36 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Protected against quantum computers too**: Erevos's chats, the connection to an up-to-date server, calls between two up-to-date Erevos and groups of up to 15 add post-quantum keys; each chat that has them says **PQ**, and checking in person checks those keys too.":
+    "**Zaštićeno i od kvantnih računala**: Erevosovi razgovori, veza s ažurnim serverom, pozivi između dva ažurna Erevosa i grupe do 15 članova dodaju postkvantne ključeve; svaki razgovor koji ih ima kaže **PQ**, a provjera uživo provjerava i te ključeve.",
+  "**SOS and the Person-in-danger switch**: SOS tells the contacts you chose where you are, the panic password sends it first, and if you do not open Erevos for the time you set, a safety message goes to up to 10 contacts.":
+    "**SOS i prekidač za osobu u opasnosti**: SOS govori kontaktima koje si izabrao gdje si, lozinka za paniku ga šalje prva, a ako ne otvoriš Erevos za vrijeme koje si postavio, sigurnosna poruka ide do 10 kontakata.",
+  "**Safer to talk**: a voice message heard only once, a notice when the other side records the screen in a call, and links cleaned of what tracks you before you open or send them.":
+    "**Sigurniji razgovor**: glasovna poruka koja se čuje samo jednom, obavijest kad druga strana snima ekran u pozivu, i linkovi očišćeni od onoga što te prati prije nego ih otvoriš ili pošalješ.",
+  "**A VPN for Erevos alone**: WireGuard, a proxy or Shadowsocks, also from a QR code, with calls and Tor inside it; **Never without the VPN** waits for it, and a road through DNS opens by itself when nothing else gets through.":
+    "**VPN samo za Erevos**: WireGuard, proxy ili Shadowsocks, i iz QR koda, s pozivima i Torom unutra; **Nikad bez VPN-a** ga čeka, a put kroz DNS otvara se sam kad ništa drugo ne prolazi.",
+  "**Erevos's own QR scanner**: from the live camera or a Quick Settings tile, and a code that holds a Wi-Fi, a place or an event opens it in Erevos; a QR code you show shines brighter for up to 3 minutes.":
+    "**Erevosov vlastiti QR skener**: iz žive kamere ili pločice u Brzim postavkama, a kod s Wi-Fijem, mjestom ili događajem otvara ga u Erevosu; QR kod koji pokazuješ svijetli jače do 3 minute.",
+  "**A message on paper**: one to four QR codes that only your contact can open, read with the camera or from a photo.":
+    "**Poruka na papiru**: jedan do četiri QR koda koje samo tvoj kontakt može otvoriti, pročitani kamerom ili iz fotografije.",
+  "**One chat per person**: a person's Erevos and SMS chats, and those of other networks, as one row and one chat, and their card says how you talk.":
+    "**Jedan razgovor po osobi**: Erevos i SMS razgovori jedne osobe, i oni drugih mreža, kao jedan red i jedan razgovor, a njena kartica kaže kako razgovarate.",
+  "**Notes**: a PIN for a note, older versions on all your devices, two versions side by side, drawings and handwriting, and notes in and out of Joplin and Markdown.":
+    "**Bilješke**: PIN za bilješku, starije verzije na svim tvojim uređajima, dvije verzije jedna uz drugu, crteži i rukopis, te bilješke u Joplin i Markdown i iz njih.",
+  "**The camera does more**: Macro, Pro, RAW, Ultra HDR and a Night of its own, and photos from other camera apps straight into the Collection.":
+    "**Kamera radi više**: Macro, Pro, RAW, Ultra HDR i vlastiti Noćni, te fotografije iz drugih aplikacija za kameru ravno u Zbirku.",
+  "**On the TV without Google**: the Collection, the radio and the TV channels on a TV on the same Wi-Fi.":
+    "**Na televizoru bez Googlea**: Zbirka, radio i TV kanali na televizoru na istom Wi-Fiju.",
+  "**Launcher icons in eleven forms**, each in a colour of its own or the theme's.":
+    "**Ikone u pokretaču u jedanaest oblika**, svaka u vlastitoj boji ili u boji teme.",
+  "**Your colours and your devices**: your messages and the others' in colours you choose, the **+** panel in groups and colours, and **My devices** with every linked device on one page.":
+    "**Tvoje boje i tvoji uređaji**: tvoje poruke i poruke drugih u bojama koje biraš, ploča **+** u grupama i bojama, i **Moji uređaji** sa svakim povezanim uređajem na jednoj stranici.",
+  "**Quicker**: chats open sooner and without a jump, long chats scroll lightly, and fingerprint or face unlock opens Erevos sooner.":
+    "**Brže**: razgovori se otvaraju ranije i bez skoka, dugi razgovori se lagano pomiču, a otisak prsta ili lice brže otvaraju Erevos.",
+  "**The chats' keys in Erevos's core**: each chat's state and keys are now kept encrypted by Erevos's Rust core, on the phone, the computer and the web. An older Erevos cannot open them after this update.":
+    "**Ključevi razgovora u Erevosovoj jezgri**: stanje i ključeve svakog razgovora sada šifrirano čuva Erevosova Rust jezgra, na telefonu, računalu i webu. Stariji Erevos ih ne može otvoriti nakon ovog ažuriranja.",
+  "**Newer cryptography inside**: post-quantum keys from the libcrux library, the groups' OpenMLS held to one exact version, and fresh keys for each Invite.":
+    "**Novija kriptografija iznutra**: postkvantni ključevi iz biblioteke libcrux, OpenMLS grupa vezan uz jednu točnu verziju, i svježi ključevi za svaku Pozivnicu.",
   "**Release candidate 13**: Erevos Lite with what Erevos 3.0.0-rc.13 brought to its chats: a new home screen and a new look, People map and Thread, Easy-read view, a colour for each person in a group, folders and sketches, Add a contact in one place, and a new call screen.":
     "**Kandidat za izdanje 13**: Erevos Lite sa onim što je Erevos 3.0.0-rc.13 donio njegovim razgovorima: novi početni ekran i novi izgled, Mapa ljudi i Nit, Lako čitljiv prikaz, boja za svaku osobu u grupi, mape i skice, Dodaj kontakt na jednom mjestu i novi ekran poziva.",
   "**A new home screen**: a large greeting with your name; Unread and the Ways as two thin strips; your favourite people as faces, with Archived, Spam and the Trash at their end; and a bottom bar you shape in Appearance.":

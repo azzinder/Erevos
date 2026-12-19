@@ -4,6 +4,36 @@
 
 // The French of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/fr/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Protected against quantum computers too**: Erevos's chats, the connection to an up-to-date server, calls between two up-to-date Erevos and groups of up to 15 add post-quantum keys; each chat that has them says **PQ**, and checking in person checks those keys too.":
+    "**Protégé aussi contre les ordinateurs quantiques** : les discussions d’Erevos, la connexion à un serveur à jour, les appels entre deux Erevos à jour et les groupes jusqu’à 15 ajoutent des clés post-quantiques ; chaque discussion qui les a indique **PQ**, et la vérification en personne vérifie aussi ces clés.",
+  "**SOS and the Person-in-danger switch**: SOS tells the contacts you chose where you are, the panic password sends it first, and if you do not open Erevos for the time you set, a safety message goes to up to 10 contacts.":
+    "**SOS et l’interrupteur de personne en danger** : SOS dit aux contacts choisis où tu es, le mot de passe de panique l’envoie d’abord, et si tu n’ouvres pas Erevos pendant le temps fixé, un message de sécurité part vers jusqu’à 10 contacts.",
+  "**Safer to talk**: a voice message heard only once, a notice when the other side records the screen in a call, and links cleaned of what tracks you before you open or send them.":
+    "**Parler plus sûrement** : un message vocal écouté une seule fois, un avis quand l’autre côté enregistre l’écran pendant un appel, et des liens débarrassés de ce qui te suit avant de les ouvrir ou de les envoyer.",
+  "**A VPN for Erevos alone**: WireGuard, a proxy or Shadowsocks, also from a QR code, with calls and Tor inside it; **Never without the VPN** waits for it, and a road through DNS opens by itself when nothing else gets through.":
+    "**Un VPN pour Erevos seul** : WireGuard, un proxy ou Shadowsocks, aussi depuis un code QR, avec les appels et Tor dedans ; **Jamais sans le VPN** l’attend, et une route par le DNS s’ouvre d’elle-même quand rien d’autre ne passe.",
+  "**Erevos's own QR scanner**: from the live camera or a Quick Settings tile, and a code that holds a Wi-Fi, a place or an event opens it in Erevos; a QR code you show shines brighter for up to 3 minutes.":
+    "**Le lecteur QR d’Erevos** : depuis la caméra en direct ou une tuile des Réglages rapides, et un code qui contient un Wi-Fi, un lieu ou un événement l’ouvre dans Erevos ; un code QR que tu montres brille plus fort jusqu’à 3 minutes.",
+  "**A message on paper**: one to four QR codes that only your contact can open, read with the camera or from a photo.":
+    "**Un message sur papier** : un à quatre codes QR que seul ton contact peut ouvrir, lus avec la caméra ou depuis une photo.",
+  "**One chat per person**: a person's Erevos and SMS chats, and those of other networks, as one row and one chat, and their card says how you talk.":
+    "**Une discussion par personne** : les discussions Erevos et SMS d’une personne, et celles d’autres réseaux, en une ligne et une discussion, et sa fiche dit comment vous parlez.",
+  "**Notes**: a PIN for a note, older versions on all your devices, two versions side by side, drawings and handwriting, and notes in and out of Joplin and Markdown.":
+    "**Notes** : un code PIN pour une note, les anciennes versions sur tous tes appareils, deux versions côte à côte, dessins et écriture manuscrite, et des notes vers et depuis Joplin et Markdown.",
+  "**The camera does more**: Macro, Pro, RAW, Ultra HDR and a Night of its own, and photos from other camera apps straight into the Collection.":
+    "**L’appareil photo en fait plus** : Macro, Pro, RAW, Ultra HDR et un Nuit à lui, et les photos d’autres apps photo directement dans la Collection.",
+  "**On the TV without Google**: the Collection, the radio and the TV channels on a TV on the same Wi-Fi.":
+    "**Sur la télé sans Google** : la Collection, la radio et les chaînes de télé sur une télé du même Wi-Fi.",
+  "**Launcher icons in eleven forms**, each in a colour of its own or the theme's.":
+    "**Icônes du lanceur en onze formes**, chacune dans sa propre couleur ou celle du thème.",
+  "**Your colours and your devices**: your messages and the others' in colours you choose, the **+** panel in groups and colours, and **My devices** with every linked device on one page.":
+    "**Tes couleurs et tes appareils** : tes messages et ceux des autres dans les couleurs que tu choisis, le panneau **+** en groupes et en couleurs, et **Mes appareils** avec chaque appareil lié sur une page.",
+  "**Quicker**: chats open sooner and without a jump, long chats scroll lightly, and fingerprint or face unlock opens Erevos sooner.":
+    "**Plus rapide** : les discussions s’ouvrent plus tôt et sans saut, les longues discussions défilent légèrement, et l’empreinte ou le visage ouvrent Erevos plus vite.",
+  "**The chats' keys in Erevos's core**: each chat's state and keys are now kept encrypted by Erevos's Rust core, on the phone, the computer and the web. An older Erevos cannot open them after this update.":
+    "**Les clés des discussions dans le cœur d’Erevos** : l’état et les clés de chaque discussion sont désormais gardés chiffrés par le cœur Rust d’Erevos, sur le téléphone, l’ordinateur et le web. Un Erevos plus ancien ne peut pas les ouvrir après cette mise à jour.",
+  "**Newer cryptography inside**: post-quantum keys from the libcrux library, the groups' OpenMLS held to one exact version, and fresh keys for each Invite.":
+    "**Une cryptographie plus récente à l’intérieur** : des clés post-quantiques de la bibliothèque libcrux, l’OpenMLS des groupes fixé à une version précise, et des clés neuves pour chaque Invitation.",
   "**Release candidate 13**: Erevos Lite with what Erevos 3.0.0-rc.13 brought to its chats: a new home screen and a new look, People map and Thread, Easy-read view, a colour for each person in a group, folders and sketches, Add a contact in one place, and a new call screen.":
     "**Version candidate 13** : Erevos Lite avec ce qu’Erevos 3.0.0-rc.13 a apporté à ses discussions : un nouvel écran d’accueil et un nouvel aspect, Carte des personnes et Fil, Vue facile à lire, une couleur pour chaque personne d’un groupe, des dossiers et des croquis, Ajouter un contact en un seul endroit et un nouvel écran d’appel.",
   "**A new home screen**: a large greeting with your name; Unread and the Ways as two thin strips; your favourite people as faces, with Archived, Spam and the Trash at their end; and a bottom bar you shape in Appearance.":

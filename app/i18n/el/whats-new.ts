@@ -4,6 +4,36 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Protected against quantum computers too**: Erevos's chats, the connection to an up-to-date server, calls between two up-to-date Erevos and groups of up to 15 add post-quantum keys; each chat that has them says **PQ**, and checking in person checks those keys too.":
+    "**Προστασία και από κβαντικούς υπολογιστές**: οι συνομιλίες του Erevos, η σύνδεση με έναν ενημερωμένο server, οι κλήσεις ανάμεσα σε δύο ενημερωμένα Erevos και οι ομάδες ως 15 μέλη προσθέτουν μετα-κβαντικά κλειδιά· κάθε συνομιλία που τα έχει γράφει **PQ**, και ο έλεγχος αυτοπροσώπως ελέγχει και αυτά τα κλειδιά.",
+  "**SOS and the Person-in-danger switch**: SOS tells the contacts you chose where you are, the panic password sends it first, and if you do not open Erevos for the time you set, a safety message goes to up to 10 contacts.":
+    "**SOS και Διακόπτης ανθρώπου σε κίνδυνο**: το SOS λέει στις επαφές που διάλεξες πού είσαι, ο κωδικός πανικού το στέλνει πρώτα, και αν δεν ανοίξεις το Erevos για όσο όρισες, φεύγει μήνυμα ασφαλείας σε ως 10 επαφές.",
+  "**Safer to talk**: a voice message heard only once, a notice when the other side records the screen in a call, and links cleaned of what tracks you before you open or send them.":
+    "**Πιο ασφαλής κουβέντα**: φωνητικό μήνυμα που ακούγεται μόνο μία φορά, ειδοποίηση όταν η άλλη πλευρά γράφει την οθόνη σε κλήση, και σύνδεσμοι καθαροί από ό,τι σε παρακολουθεί πριν τους ανοίξεις ή τους στείλεις.",
+  "**A VPN for Erevos alone**: WireGuard, a proxy or Shadowsocks, also from a QR code, with calls and Tor inside it; **Never without the VPN** waits for it, and a road through DNS opens by itself when nothing else gets through.":
+    "**VPN μόνο για το Erevos**: WireGuard, proxy ή Shadowsocks, και από κωδικό QR, με τις κλήσεις και το Tor μέσα του· το **Ποτέ χωρίς VPN** το περιμένει, και ένας δρόμος μέσω DNS ανοίγει μόνος του όταν τίποτε άλλο δεν περνά.",
+  "**Erevos's own QR scanner**: from the live camera or a Quick Settings tile, and a code that holds a Wi-Fi, a place or an event opens it in Erevos; a QR code you show shines brighter for up to 3 minutes.":
+    "**Ο δικός του σαρωτής QR**: από τη ζωντανή κάμερα ή ένα πλακίδιο στις Γρήγορες ρυθμίσεις, και ένας κωδικός με Wi-Fi, τόπο ή γεγονός ανοίγει στο Erevos· ένας κωδικός QR που δείχνεις φωτίζει πιο δυνατά ως 3 λεπτά.",
+  "**A message on paper**: one to four QR codes that only your contact can open, read with the camera or from a photo.":
+    "**Μήνυμα σε χαρτί**: ένας ως τέσσερις κωδικοί QR που ανοίγει μόνο η επαφή σου, με την κάμερα ή από φωτογραφία.",
+  "**One chat per person**: a person's Erevos and SMS chats, and those of other networks, as one row and one chat, and their card says how you talk.":
+    "**Μία συνομιλία ανά άτομο**: οι συνομιλίες Erevos και SMS ενός ανθρώπου, και άλλων δικτύων, ως μία γραμμή και μία συνομιλία, και η καρτέλα του λέει πώς μιλάτε.",
+  "**Notes**: a PIN for a note, older versions on all your devices, two versions side by side, drawings and handwriting, and notes in and out of Joplin and Markdown.":
+    "**Σημειώσεις**: PIN σε σημείωση, παλιότερες εκδόσεις σε όλες τις συσκευές σου, δύο εκδοχές δίπλα δίπλα, σχέδια και χειρόγραφα, και σημειώσεις μέσα και έξω από Joplin και Markdown.",
+  "**The camera does more**: Macro, Pro, RAW, Ultra HDR and a Night of its own, and photos from other camera apps straight into the Collection.":
+    "**Η κάμερα κάνει περισσότερα**: Macro, Pro, RAW, Ultra HDR και δικό της Night, και φωτογραφίες από άλλες εφαρμογές κάμερας κατευθείαν στη Συλλογή.",
+  "**On the TV without Google**: the Collection, the radio and the TV channels on a TV on the same Wi-Fi.":
+    "**Στην τηλεόραση χωρίς Google**: η Συλλογή, το ραδιόφωνο και τα κανάλια TV σε τηλεόραση στο ίδιο Wi-Fi.",
+  "**Launcher icons in eleven forms**, each in a colour of its own or the theme's.":
+    "**Εικονίδια εκκίνησης σε έντεκα μορφές**, το καθένα σε δικό του χρώμα ή του θέματος.",
+  "**Your colours and your devices**: your messages and the others' in colours you choose, the **+** panel in groups and colours, and **My devices** with every linked device on one page.":
+    "**Τα χρώματά σου και οι συσκευές σου**: τα μηνύματά σου και των άλλων σε χρώματα που διαλέγεις, το πάνελ **+** σε ομάδες και χρώματα, και οι **Συσκευές μου** με κάθε συνδεδεμένη συσκευή σε μία σελίδα.",
+  "**Quicker**: chats open sooner and without a jump, long chats scroll lightly, and fingerprint or face unlock opens Erevos sooner.":
+    "**Πιο γρήγορο**: οι συνομιλίες ανοίγουν νωρίτερα και χωρίς τίναγμα, οι μεγάλες συνομιλίες κυλούν ελαφριά, και το δαχτυλικό αποτύπωμα ή το πρόσωπο ανοίγει το Erevos πιο γρήγορα.",
+  "**The chats' keys in Erevos's core**: each chat's state and keys are now kept encrypted by Erevos's Rust core, on the phone, the computer and the web. An older Erevos cannot open them after this update.":
+    "**Τα κλειδιά των συνομιλιών στον πυρήνα του Erevos**: η κατάσταση και τα κλειδιά κάθε συνομιλίας φυλάγονται πια κρυπτογραφημένα από τον πυρήνα Rust του Erevos, στο κινητό, στον υπολογιστή και στο web. Ένα παλιότερο Erevos δεν μπορεί να τα ανοίξει μετά από αυτή την ενημέρωση.",
+  "**Newer cryptography inside**: post-quantum keys from the libcrux library, the groups' OpenMLS held to one exact version, and fresh keys for each Invite.":
+    "**Νεότερη κρυπτογραφία μέσα**: μετα-κβαντικά κλειδιά από τη βιβλιοθήκη libcrux, το OpenMLS των ομάδων σε μία συγκεκριμένη έκδοση, και φρέσκα κλειδιά σε κάθε Πρόσκληση.",
   "**Release candidate 13**: Erevos Lite with what Erevos 3.0.0-rc.13 brought to its chats: a new home screen and a new look, People map and Thread, Easy-read view, a colour for each person in a group, folders and sketches, Add a contact in one place, and a new call screen.":
     "**Υποψήφια έκδοση 13**: το Erevos Lite με ό,τι έφερε το Erevos 3.0.0-rc.13 στις συνομιλίες του: νέα αρχική οθόνη και νέα εμφάνιση, Χάρτης προσώπων και Νήμα, Ευανάγνωστη προβολή, ένα χρώμα για κάθε άτομο σε ομάδα, φάκελοι και σκίτσα, Προσθήκη επαφής σε ένα σημείο, και νέα οθόνη κλήσης.",
   "**A new home screen**: a large greeting with your name; Unread and the Ways as two thin strips; your favourite people as faces, with Archived, Spam and the Trash at their end; and a bottom bar you shape in Appearance.":
