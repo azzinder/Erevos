@@ -328,7 +328,10 @@ test('pins, the Archive, the Trash, drafts and spam rules are kept sealed in the
   assert.equal(again.undo, 10);
   // Nothing of it shows in the phone's files, and another space's key opens none of it.
   const written = [...files.values()].join('\n');
-  assert.doesNotMatch(written, /6911111111|6922222222|see you|free gift|promo|4470\*/);
+  assert.match(written, /EVENC1:/);
+  // The sealed parts are random base64, which can spell «promo» or a run of digits by chance.
+  const plain = written.replace(/EVENC1:[A-Za-z0-9+/=_-]*/g, 'EVENC1:');
+  assert.doesNotMatch(plain, /6911111111|6922222222|see you|free gift|promo|4470\*/);
   const other = await SmsLink.open(0, randomBytes(32)).catch(() => null);
   assert.deepEqual(other?.state.pinned ?? [], []);
 
