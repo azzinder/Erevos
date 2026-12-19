@@ -5490,6 +5490,552 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherRedK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_red_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_red_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherOrangeK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_orange_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_orange_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherGreenK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_green_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_green_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherBlueK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_blue_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_blue_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherVioletK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_violet_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_violet_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherDarkK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_dark_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_dark_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH000dK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h000d_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h000d_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH000mK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h000m_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h000m_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH000sK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h000s_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h000s_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH030dK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h030d_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h030d_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH030mK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h030m_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h030m_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH030sK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h030s_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h030s_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH060dK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h060d_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h060d_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH060mK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h060m_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h060m_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH060sK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h060s_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h060s_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH090dK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h090d_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h090d_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH090mK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h090m_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h090m_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH090sK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h090s_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h090s_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH120dK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h120d_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h120d_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH120mK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h120m_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h120m_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH120sK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h120s_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h120s_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH150dK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h150d_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h150d_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH150mK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h150m_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h150m_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH150sK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h150s_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h150s_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH180dK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h180d_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h180d_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH180mK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h180m_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h180m_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH180sK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h180s_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h180s_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH210dK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h210d_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h210d_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH210mK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h210m_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h210m_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH210sK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h210s_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h210s_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH240dK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h240d_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h240d_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH240mK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h240m_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h240m_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH240sK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h240s_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h240s_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH270dK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h270d_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h270d_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH270mK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h270m_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h270m_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH270sK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h270s_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h270s_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH300dK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h300d_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h300d_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH300mK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h300m_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h300m_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH300sK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h300s_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h300s_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH330dK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h330d_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h330d_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH330mK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h330m_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h330m_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscontacts.ContactsLauncherH330sK"
+      android:targetActivity="expo.modules.erevoscontacts.ContactsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_contacts_launcher_h330s_k"
+      android:roundIcon="@mipmap/erevos_contacts_launcher_h330s_k"
+      android:label="@string/erevos_contacts_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
     <!-- End of the drawn forms. -->
     <!-- Other apps' requests to add a contact, add to one, change one or show one (ContactIntents.kt):
          opened in Erevos, behind its lock. -->

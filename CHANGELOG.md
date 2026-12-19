@@ -20,12 +20,14 @@ and 0.1.15 never came out.
   now checks both accounts' ML-DSA signing keys too, each where both phones hold it; the 60-digit number is the same.
   An Erevos from before reads the new code as one from a newer Erevos, so update both phones.
   When both keys were compared, the note under the chat says so: **…with the post-quantum keys too**.
-- **Ten forms for the Phone, SMS, Camera and Contacts icons**: on Android, **Appearance** → **Launcher icons** gives
-  each of these icons a **Form** of its own, besides its colour: **Today**, **A · No black**, **B · Symbol in front**,
-  **C · Light bubble**, **D · The app with the L inside**, **E · Thin line**, **F · Glass**, **G · Soft**,
-  **H · Graphite** or **I · Signal**. The last five paint a ground of their own: a deep or a soft tone of the colour,
-  graphite or black; on **H** and **I** the colour is one touch, Erevos's red on the dark and the red icons. Each icon
-  keeps what it is until you change it.
+- **Eleven forms for the Phone, SMS, Camera and Contacts icons**: on Android, **Appearance** → **Launcher icons**
+  gives each of these icons a **Form** of its own, besides its colour: **Today**, **A · No black**, **B · Symbol in
+  front**, **C · Light bubble**, **D · The app with the L inside**, **E · Thin line**, **F · Glass**, **G · Soft**,
+  **H · Graphite**, **I · Signal** or **J · Clear**. The last six paint a ground of their own: a deep or a soft tone of
+  the colour, graphite or black; on **H** and **I** the colour is one touch, Erevos's red on the dark and the red
+  icons. **J** is the symbol in frosted glass over a ball of light in the colour, the camera's lens too; chosen, it
+  starts in the colour each icon was drawn in (Phone green, SMS blue, Camera violet, Contacts orange). Each icon keeps
+  what it is until you change it.
 - **Launcher icons in the theme's colour**: on Android, **Appearance** → **Launcher icons** → **Colour from the theme**
   has Erevos's icon and the Phone, SMS, Camera and Contacts icons take the colour nearest the theme's, as the start
   screen does, and change with the palette, the style, **My color** or, with Material You, the wallpaper. Android

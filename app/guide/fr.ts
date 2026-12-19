@@ -5255,16 +5255,18 @@ pour que le texte se lise toujours bien, sur le verre aussi.
   Après un changement, certains lanceurs retirent l’icône de l’écran d’accueil : ajoute-la de nouveau depuis la liste
   des applis.
 - **Forme** (Android, sous **Icônes du lanceur**) : {~l’icône du **Téléphone**, celle des **SMS**, celle de
-  l’**Appareil photo** et }celle des **Contacts** existent chacune en dix formes : **Aujourd’hui** (le L d’Erevos
+  l’**Appareil photo** et }celle des **Contacts** existent chacune en onze formes : **Aujourd’hui** (le L d’Erevos
   avec une petite bulle sombre), **A · Sans noir** (le symbole blanc et plus grand à côté du L), **B · Symbole
   devant** (un grand symbole blanc et un petit L), **C · Bulle claire** (une bulle blanche avec le symbole dans la
   couleur de l’icône) et **D · L’app avec le L dedans** (la forme même de l’app, blanche, avec le L d’Erevos dedans).
-  Cinq autres peignent leur propre fond : **E · Trait fin** (de fins traits clairs sur un ton profond de la couleur),
+  Six autres peignent leur propre fond : **E · Trait fin** (de fins traits clairs sur un ton profond de la couleur),
   **F · Verre** (un disque de verre sur du graphite, éclairé par la couleur), **G · Doux** (un ton clair et doux, les
   traits dans un ton profond), **H · Graphite** (le symbole en métal argenté sur du graphite, avec une touche de
-  couleur) et **I · Signal** (un fin trait blanc sur du noir, avec un point de couleur). Chaque icône a sa propre
-  forme et sa propre couleur : une nouvelle couleur garde la forme, une nouvelle forme garde la couleur. Après une
-  mise à jour, chaque icône reste comme elle était.
+  couleur), **I · Signal** (un fin trait blanc sur du noir, avec un point de couleur) et **J · Transparent** (le
+  symbole en verre dépoli sur une boule de lumière de la couleur ; choisie, elle arrive dans la couleur où l’icône a
+  été dessinée : {~Téléphone vert, SMS bleu, Appareil photo violet, }Contacts orange). Chaque icône a sa propre forme
+  et sa propre couleur : une nouvelle couleur garde la forme, une nouvelle forme garde la couleur. Après une mise à
+  jour, chaque icône reste comme elle était.
 - **Couleur du thème** (Android, sous **Icônes du lanceur**) : l’icône d’Erevos{~, celle du **Téléphone**, celle des
   **SMS**, celle de l’**Appareil photo**} et celle des **Contacts** prennent la couleur la plus proche de celle du
   thème, comme l’écran de démarrage, et changent avec elle : avec la palette, le style, **Ma couleur** et, avec

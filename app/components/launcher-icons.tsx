@@ -32,7 +32,7 @@ import { PasswordSheet } from './PasswordSheet';
 import { Button, Card, Row, SectionTitle, Text, Toggle } from './ui';
 import { EDITION, editionName, inEdition } from '../lib/edition';
 import { cameraOpensLocked } from '../lock/camera-drop';
-import { FORM_BACKGROUNDS, formShapes, L_FILL, LAUNCHER_FORMS, SHADOW, type FormIcon, type FormPaint, type LauncherForm } from '../lib/launcher-forms';
+import { clearOwnColor, FORM_BACKGROUNDS, formShapes, L_FILL, LAUNCHER_FORMS, SHADOW, type FormIcon, type FormPaint, type LauncherForm } from '../lib/launcher-forms';
 
 // Appearance → Launcher icons: the colour of each of Erevos's icons in the phone's apps (Erevos,
 // Phone, SMS, Contacts, Camera), each drawn in every colour to pick from. Android only, and the
@@ -110,6 +110,7 @@ const FORM_LABELS: Record<LauncherForm, string> = {
   h: mark('G · Soft'),
   t: mark('H · Graphite'),
   i: mark('I · Signal'),
+  k: mark('J · Clear'),
 };
 
 // A shape's gradient, in the shape's own box as Android draws it.
@@ -158,6 +159,7 @@ function FormPicture({ icon, form, color }: { icon: LauncherIcon; form: Launcher
           <Stop offset="1" stopColor={background[2]} />
         </LinearGradient>
         {shapes.map((shape, index) => (shape.paint ? <Paint key={`p${index}`} id={`p${index}`} paint={shape.paint} /> : null))}
+        {shapes.map((shape, index) => (shape.stroke?.paint ? <Paint key={`s${index}`} id={`s${index}`} paint={shape.stroke.paint} /> : null))}
         {shapes.map((shape, index) =>
           shape.span ? (
             <LinearGradient key={index} id={`l${index}`} gradientUnits="userSpaceOnUse" x1={shape.span[0]} y1={shape.span[1]} x2={shape.span[0] + shape.span[2]} y2={shape.span[1] + shape.span[2]}>
@@ -182,7 +184,7 @@ function FormPicture({ icon, form, color }: { icon: LauncherIcon; form: Launcher
                 d={shape.d}
                 fill={shape.paint ? `url(#p${index})` : shape.fill === 'L' ? `url(#l${index})` : shape.fill}
                 fillOpacity={shape.alpha ?? 1}
-                stroke={shape.stroke?.color}
+                stroke={shape.stroke?.paint ? `url(#s${index})` : shape.stroke?.color}
                 strokeWidth={shape.stroke?.width}
                 strokeLinecap={shape.stroke?.cap}
                 strokeLinejoin={shape.stroke?.join}
@@ -275,7 +277,14 @@ export function LauncherIcons({ titled = true }: { titled?: boolean }) {
 
   function chooseForm(icon: LauncherIcon, form: LauncherForm) {
     if (forms?.[icon] === form) return;
-    if (setLauncherForm(icon, form)) setForms(launcherForms());
+    if (!setLauncherForm(icon, form)) return;
+    // J comes in the colour each icon was drawn in, unless the icon follows the theme.
+    if (form === 'k' && icon !== 'erevos' && !follows?.[icon]) {
+      const own = clearOwnColor(icon as FormIcon);
+      if (chosen?.[icon] !== own) setLauncherColor(icon, own);
+      setChosen(launcherColors());
+    }
+    setForms(launcherForms());
   }
 
   return (

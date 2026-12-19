@@ -4982,15 +4982,17 @@ para que el texto siempre se lea bien, también sobre cristal.
   espacio, ya que los iconos se ven antes de desbloquear Erevos. Después de un cambio, algunos lanzadores quitan el icono
   de la pantalla de inicio: vuelve a añadirlo desde la lista de apps.
 - **Forma** (Android, en **Iconos del lanzador**): {~el icono de **Teléfono**, el de **SMS**, el de **Cámara** y }el
-  de **Contactos** tienen diez formas cada uno: **Hoy** (la L de Erevos con una pequeña burbuja oscura), **A · Sin
+  de **Contactos** tienen once formas cada uno: **Hoy** (la L de Erevos con una pequeña burbuja oscura), **A · Sin
   negro** (el símbolo blanco y más grande junto a la L), **B · Símbolo delante** (un símbolo blanco grande y una L
   pequeña), **C · Burbuja clara** (una burbuja blanca con el símbolo en el color del icono) y **D · La app con la L
-  dentro** (la forma de la propia app, blanca, con la L de Erevos dentro). Otras cinco pintan un fondo propio: **E ·
+  dentro** (la forma de la propia app, blanca, con la L de Erevos dentro). Otras seis pintan un fondo propio: **E ·
   Línea fina** (líneas claras finas sobre un tono profundo del color), **F · Cristal** (un disco de cristal sobre
   grafito, iluminado por el color), **G · Suave** (un tono claro suave, las líneas en uno profundo), **H · Grafito**
-  (el símbolo en metal plateado sobre grafito, con un toque de color) e **I · Señal** (una línea blanca fina sobre
-  negro, con un punto de color). Cada icono tiene su propia forma y su propio color: un color nuevo mantiene la forma,
-  una forma nueva mantiene el color. Tras una actualización cada icono queda como estaba.
+  (el símbolo en metal plateado sobre grafito, con un toque de color), **I · Señal** (una línea blanca fina sobre
+  negro, con un punto de color) y **J · Transparente** (el símbolo en cristal esmerilado sobre una esfera de luz del
+  color; al elegirla, llega en el color con que se dibujó: {~Teléfono verde, SMS azul, Cámara violeta, }Contactos
+  naranja). Cada icono tiene su propia forma y su propio color: un color nuevo mantiene la forma, una forma nueva
+  mantiene el color. Tras una actualización cada icono queda como estaba.
 - **Color del tema** (Android, en **Iconos del lanzador**): el icono de Erevos{~, el de **Teléfono**, el de **SMS**,
   el de **Cámara**} y el de **Contactos** toman el color más cercano al del tema, como la pantalla de inicio, y
   cambian con él: con la paleta, el estilo, **Mi color** y, con Material You, con el fondo del teléfono. Android solo

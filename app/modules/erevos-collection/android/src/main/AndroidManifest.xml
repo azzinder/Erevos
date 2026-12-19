@@ -5488,6 +5488,552 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherRedK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_red_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_red_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherOrangeK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_orange_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_orange_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherGreenK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_green_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_green_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherBlueK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_blue_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_blue_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherVioletK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_violet_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_violet_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherDarkK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_dark_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_dark_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH000dK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h000d_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h000d_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH000mK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h000m_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h000m_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH000sK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h000s_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h000s_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH030dK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h030d_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h030d_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH030mK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h030m_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h030m_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH030sK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h030s_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h030s_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH060dK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h060d_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h060d_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH060mK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h060m_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h060m_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH060sK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h060s_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h060s_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH090dK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h090d_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h090d_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH090mK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h090m_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h090m_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH090sK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h090s_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h090s_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH120dK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h120d_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h120d_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH120mK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h120m_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h120m_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH120sK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h120s_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h120s_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH150dK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h150d_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h150d_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH150mK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h150m_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h150m_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH150sK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h150s_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h150s_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH180dK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h180d_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h180d_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH180mK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h180m_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h180m_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH180sK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h180s_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h180s_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH210dK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h210d_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h210d_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH210mK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h210m_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h210m_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH210sK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h210s_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h210s_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH240dK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h240d_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h240d_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH240mK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h240m_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h240m_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH240sK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h240s_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h240s_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH270dK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h270d_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h270d_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH270mK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h270m_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h270m_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH270sK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h270s_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h270s_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH300dK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h300d_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h300d_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH300mK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h300m_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h300m_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH300sK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h300s_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h300s_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH330dK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h330d_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h330d_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH330mK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h330m_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h330m_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevoscollection.CameraLauncherH330sK"
+      android:targetActivity="expo.modules.erevoscollection.CameraOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_camera_launcher_h330s_k"
+      android:roundIcon="@mipmap/erevos_camera_launcher_h330s_k"
+      android:label="@string/erevos_camera_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
     <!-- End of the drawn forms. -->
     <!-- Erevos in other apps' Share (ShareActivity.kt): words, a link, a photo or a file, handed to
          Erevos by a link, in a task of its own (taskAffinity ""), so it shows Send to, not Erevos

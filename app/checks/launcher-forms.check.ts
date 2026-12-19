@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { ALL_COLORS, colorsOf, DRAWN_FORMS, FORM_BACKGROUNDS, FORM_COLORS, FORM_ICONS, formShapes, LAUNCHER_FORMS, mix, ownGround, THEME_FORMS, touchOf, type FormColor } from '../lib/launcher-forms';
-import { nearestThemeColor, THEME_COLORS } from '../lib/launcher-theme';
+import { ALL_COLORS, clearOwnColor, colorsOf, DRAWN_FORMS, FORM_BACKGROUNDS, FORM_COLORS, FORM_ICONS, formShapes, LAUNCHER_FORMS, mix, ownGround, THEME_FORMS, touchOf, type FormColor } from '../lib/launcher-forms';
+import { hslHex, nearestThemeColor, THEME_COLORS } from '../lib/launcher-theme';
 import { formForeground } from '../lib/launcher-forms-android';
 import { FORM_MODULES, formAlias, formAliases, formFiles, formPicture } from '../lib/launcher-forms-android';
 
@@ -79,8 +79,8 @@ test('the dark tile draws its symbol in red, the others in white or their colour
   assert.ok(formShapes('camera', 'd', 'dark').some((shape) => shape.fill === '#ec3013'));
 });
 
-test('the five forms with a ground of their own: all ten offered, the ground covers the whole layer', () => {
-  assert.deepEqual(LAUNCHER_FORMS, ['now', 'a', 'b', 'c', 'd', 'e', 'z', 'h', 't', 'i']);
+test('the six forms with a ground of their own: all eleven offered, the ground covers the whole layer', () => {
+  assert.deepEqual(LAUNCHER_FORMS, ['now', 'a', 'b', 'c', 'd', 'e', 'z', 'h', 't', 'i', 'k']);
   for (const form of LAUNCHER_FORMS.filter(ownGround)) {
     for (const icon of FORM_ICONS) {
       for (const color of FORM_COLORS) {
@@ -107,6 +107,27 @@ test("graphite and signal: one touch of colour, Erevos's red on the dark and the
   // The soft form mixes its ground as the mock-up's color-mix does.
   assert.equal(mix('#ffffff', 0.5, '#000000'), '#808080');
   assert.equal(formShapes('phone', 'h', 'green')[0].fill, mix(FORM_BACKGROUNDS.green[0], 0.22, '#fbfcfd'));
+});
+
+test('clear glass: each icon in its own colours as drawn, the ball in the colour chosen, the rim a gradient line', () => {
+  assert.deepEqual(FORM_ICONS.map(clearOwnColor), ['green', 'blue', 'violet', 'orange']);
+  const radial = (icon: 'phone' | 'sms' | 'camera' | 'contacts', color: FormColor) =>
+    formShapes(icon, 'k', color).find((shape) => shape.paint?.kind === 'radial' && shape.fill !== 'none')?.paint?.stops.map(([, stop]) => stop);
+  // The designs' own colours, then the rule they were made with for the rest.
+  assert.deepEqual(radial('phone', 'green'), ['#c9ffe6', '#45e9a0', '#0ca56b']);
+  assert.deepEqual(radial('camera', 'violet'), ['#ffe0f7', '#e46bf2', '#7a36f4']);
+  assert.deepEqual(radial('sms', 'green'), [hslHex(145, 100, 88), hslHex(145, 85, 60), hslHex(145, 85, 38)]);
+  assert.deepEqual(radial('contacts', 'dark'), ['#ffd9cf', '#ff6a4d', '#b8250e']);
+  assert.deepEqual(radial('phone', 'h210m'), [hslHex(210, 100, 88), hslHex(210, 85, 60), hslHex(210, 85, 38)]);
+  // The camera's lens takes the colour too.
+  const lens = formShapes('camera', 'k', 'blue').find((shape) => shape.paint?.kind === 'radial' && shape.paint.radius === 58.8);
+  assert.equal(lens?.paint?.stops[0][1], hslHex(218, 67, 31));
+  const phone = formForeground('phone', 'k', 'green');
+  assert.ok(phone.includes('android:rotation="-135"'), "the handset turned as graphite's");
+  assert.ok(phone.includes('<aapt:attr name="android:strokeColor">'), 'the rim a gradient line');
+  assert.ok(!phone.includes('<bitmap') && !phone.includes('filter'));
+  // The app picks the icon's own colour when the form is chosen, unless the icon follows the theme.
+  assert.ok(read('components/launcher-icons.tsx').includes("if (form === 'k' && icon !== 'erevos' && !follows?.[icon])"));
 });
 
 test("the theme's 37 colours: 36 ready ones and the dark, every one in every form, and Erevos's own icon in each", () => {

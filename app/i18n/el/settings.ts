@@ -428,6 +428,7 @@ export const settings: Record<string, string> = {
   "G · Soft": "Η · Απαλό",
   "H · Graphite": "Θ · Γραφίτης",
   "I · Signal": "Ι · Σήμα",
+  "J · Clear": "Κ · Διάφανο",
   "Colour from the theme": "Χρώμα από το θέμα",
   "From the theme": "Από το θέμα",
   "The icons take the colour nearest the theme's, as the start screen does, and change with it: with the palette, the style, My color, and with Material You the phone's wallpaper. Android shows only colours the app was made with, so it is the nearest of 37. An icon given a colour of its own keeps it.": "Τα εικονίδια παίρνουν το χρώμα που είναι πιο κοντά στο χρώμα του θέματος, όπως η οθόνη έναρξης, και αλλάζουν μαζί του: με την παλέτα, το στυλ, το Δικό μου χρώμα, και με το Material You με την ταπετσαρία του κινητού. Το Android δείχνει μόνο χρώματα που έχει μέσα η εφαρμογή, γι' αυτό είναι το πιο κοντινό από 37. Όποιο εικονίδιο έχει δικό του χρώμα το κρατά.",

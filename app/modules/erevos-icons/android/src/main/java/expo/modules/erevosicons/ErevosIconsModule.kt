@@ -329,7 +329,7 @@ private val THEME_COLORS = (0 until 360 step 30).flatMap { hue -> listOf("d", "m
 private val COLORS = FIXED_COLORS + THEME_COLORS
 
 /** The forms, in the order Appearance shows them: today's first (lib/launcher-forms.ts). */
-private val FORMS = listOf("now", "a", "b", "c", "d", "e", "z", "h", "t", "i")
+private val FORMS = listOf("now", "a", "b", "c", "d", "e", "z", "h", "t", "i", "k")
 
 /** The forms that come in the theme's colours too (lib/launcher-forms.ts THEME_FORMS). */
 private val THEME_FORMS = FORMS

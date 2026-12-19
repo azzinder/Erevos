@@ -428,6 +428,7 @@ export const settings: Record<string, string> = {
   "G · Soft": "G · Blago",
   "H · Graphite": "H · Grafit",
   "I · Signal": "I · Signal",
+  "J · Clear": "J · Providno",
   "Colour from the theme": "Boja iz teme",
   "From the theme": "Iz teme",
   "The icons take the colour nearest the theme's, as the start screen does, and change with it: with the palette, the style, My color, and with Material You the phone's wallpaper. Android shows only colours the app was made with, so it is the nearest of 37. An icon given a colour of its own keeps it.": "Ikone uzimaju boju najbližu boji teme, kao početni ekran, i mijenjaju se s njom: s paletom, stilom, Mojom bojom i, uz Material You, s pozadinom telefona. Android prikazuje samo boje s kojima je aplikacija napravljena, pa je to najbliža od 37. Ikona s vlastitom bojom je zadržava.",

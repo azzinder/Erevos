@@ -428,6 +428,7 @@ export const settings: Record<string, string> = {
   "G · Soft": "G · Sanft",
   "H · Graphite": "H · Graphit",
   "I · Signal": "I · Signal",
+  "J · Clear": "J · Klar",
   "Colour from the theme": "Farbe aus dem Design",
   "From the theme": "Aus dem Design",
   "The icons take the colour nearest the theme's, as the start screen does, and change with it: with the palette, the style, My color, and with Material You the phone's wallpaper. Android shows only colours the app was made with, so it is the nearest of 37. An icon given a colour of its own keeps it.": "Die Symbole nehmen die Farbe, die der des Designs am nächsten ist, wie der Startbildschirm, und ändern sich mit ihr: mit der Palette, dem Stil, Meiner Farbe und mit Material You mit dem Hintergrund des Telefons. Android zeigt nur Farben, mit denen die App gebaut wurde, daher ist es die nächste von 37. Ein Symbol mit eigener Farbe behält sie.",

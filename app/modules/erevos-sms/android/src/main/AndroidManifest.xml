@@ -5555,6 +5555,552 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherRedK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_red_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_red_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherOrangeK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_orange_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_orange_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherGreenK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_green_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_green_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherBlueK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_blue_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_blue_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherVioletK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_violet_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_violet_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherDarkK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_dark_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_dark_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH000dK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h000d_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h000d_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH000mK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h000m_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h000m_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH000sK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h000s_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h000s_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH030dK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h030d_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h030d_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH030mK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h030m_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h030m_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH030sK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h030s_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h030s_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH060dK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h060d_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h060d_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH060mK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h060m_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h060m_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH060sK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h060s_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h060s_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH090dK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h090d_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h090d_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH090mK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h090m_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h090m_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH090sK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h090s_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h090s_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH120dK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h120d_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h120d_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH120mK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h120m_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h120m_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH120sK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h120s_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h120s_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH150dK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h150d_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h150d_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH150mK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h150m_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h150m_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH150sK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h150s_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h150s_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH180dK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h180d_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h180d_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH180mK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h180m_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h180m_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH180sK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h180s_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h180s_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH210dK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h210d_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h210d_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH210mK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h210m_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h210m_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH210sK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h210s_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h210s_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH240dK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h240d_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h240d_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH240mK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h240m_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h240m_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH240sK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h240s_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h240s_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH270dK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h270d_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h270d_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH270mK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h270m_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h270m_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH270sK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h270s_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h270s_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH300dK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h300d_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h300d_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH300mK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h300m_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h300m_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH300sK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h300s_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h300s_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH330dK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h330d_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h330d_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH330mK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h330m_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h330m_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="expo.modules.erevossms.SmsLauncherH330sK"
+      android:targetActivity="expo.modules.erevossms.SmsOpenActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:icon="@mipmap/erevos_sms_launcher_h330s_k"
+      android:roundIcon="@mipmap/erevos_sms_launcher_h330s_k"
+      android:label="@string/erevos_sms_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
     <!-- End of the drawn forms. -->
 
     <!-- SMS invites between Erevos phones: data SMS to a port, which messaging apps do not show. -->

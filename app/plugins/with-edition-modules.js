@@ -31,9 +31,9 @@ const CAMERA_NOT_IN_LITE = {
   // colour (lib/launcher-forms-android.ts).
   'activity-alias': [
     ...['Activity', 'Red', 'Green', 'Blue', 'Violet', 'Dark'],
-    ...['Red', 'Orange', 'Green', 'Blue', 'Violet', 'Dark'].flatMap((color) => ['A', 'B', 'C', 'D', 'E', 'Z', 'H', 'T', 'I'].map((form) => color + form)),
+    ...['Red', 'Orange', 'Green', 'Blue', 'Violet', 'Dark'].flatMap((color) => ['A', 'B', 'C', 'D', 'E', 'Z', 'H', 'T', 'I', 'K'].map((form) => color + form)),
     // The theme's colours (lib/launcher-theme.ts), in today's form and each drawn one.
-    ...THEME_COLORS.map((color) => color[0].toUpperCase() + color.slice(1)).flatMap((color) => ['', 'A', 'B', 'C', 'D', 'E', 'Z', 'H', 'T', 'I'].map((form) => color + form)),
+    ...THEME_COLORS.map((color) => color[0].toUpperCase() + color.slice(1)).flatMap((color) => ['', 'A', 'B', 'C', 'D', 'E', 'Z', 'H', 'T', 'I', 'K'].map((form) => color + form)),
   ].map((name) => `${CAMERA}Launcher${name}`),
 };
 const TOOLS = 'http://schemas.android.com/tools';

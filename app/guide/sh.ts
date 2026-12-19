@@ -4762,14 +4762,16 @@ tekst uvijek bio dobro čitljiv, i na staklu.
   svakom prostoru, jer se ikone prikazuju prije nego što se Erevos otključa. Nakon promjene neki pokretači uklanjaju
   ikonu s početnog ekrana: ponovo je dodajte s popisa aplikacija.
 - **Oblik** (Android, pod **Ikone u pokretaču**): {~ikona **Telefona**, ikona **SMS**-a, ikona **Kamere** i }ikona
-  **Kontakata** imaju po deset oblika: **Danas** (Erevosovo L s malim tamnim oblačićem), **A · Bez crne** (simbol
+  **Kontakata** imaju po jedanaest oblika: **Danas** (Erevosovo L s malim tamnim oblačićem), **A · Bez crne** (simbol
   bijel i veći pored L), **B · Simbol naprijed** (veliki bijeli simbol i malo L), **C · Svijetli oblačić** (bijeli
   oblačić sa simbolom u boji ikone) i **D · Aplikacija sa L unutra** (sam oblik aplikacije, bijel, s Erevosovim L
-  unutra). Još pet slika vlastitu podlogu: **E · Tanka linija** (tanke svijetle linije na dubokom tonu boje), **F ·
+  unutra). Još šest slika vlastitu podlogu: **E · Tanka linija** (tanke svijetle linije na dubokom tonu boje), **F ·
   Staklo** (stakleni disk na grafitu, osvijetljen bojom), **G · Blago** (blag svijetli ton, linije u dubokom), **H ·
-  Grafit** (simbol u srebrnom metalu na grafitu, s jednim dodirom boje) i **I · Signal** (tanka bijela linija na
-  crnom, s jednom točkom boje). Svaka ikona ima svoj oblik i svoju boju: nova boja zadržava oblik, novi oblik
-  zadržava boju. Nakon ažuriranja svaka ikona ostaje kakva je bila.
+  Grafit** (simbol u srebrnom metalu na grafitu, s jednim dodirom boje), **I · Signal** (tanka bijela linija na crnom,
+  s jednom točkom boje) i **J · Providno** (simbol u mat staklu nad kuglom svjetla u boji; kad se izabere, dolazi u
+  boji u kojoj je ikona nacrtana: {~Telefon zeleno, SMS plavo, Kamera ljubičasto, }Kontakti narančasto). Svaka ikona
+  ima svoj oblik i svoju boju: nova boja zadržava oblik, novi oblik zadržava boju. Nakon ažuriranja svaka ikona ostaje
+  kakva je bila.
 - **Boja iz teme** (Android, pod **Ikone u pokretaču**): ikona Erevosa{~, ikona **Telefona**, ikona **SMS**-a, ikona
   **Kamere**} i ikona **Kontakata** uzimaju boju najbližu boji teme, kao početni ekran, i mijenjaju se s njom: s
   paletom, stilom, **Mojom bojom** i, uz Material You, s pozadinom telefona. Android prikazuje samo boje s kojima je

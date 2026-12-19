@@ -265,7 +265,7 @@ test("Erevos Lite's app has no Camera: its icon among the phone's apps and what 
   // The camera's own, and the one other cameras show what they took with (#230).
   assert.equal(declared('activity').length, 2);
   // Today's form and the nine drawn ones, in the six fixed colours and the theme's 36 (lib/launcher-forms.ts).
-  assert.equal(declared('activity-alias').length, 420);
+  assert.equal(declared('activity-alias').length, 462);
   assert.deepEqual([...plugin.CAMERA_NOT_IN_LITE.activity].sort(), declared('activity'));
   assert.deepEqual([...plugin.CAMERA_NOT_IN_LITE['activity-alias']].sort(), declared('activity-alias'));
   // Each alias has the activity that goes with it for its target, so none is left pointing at nothing.

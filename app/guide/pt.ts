@@ -4952,15 +4952,16 @@ texto seja sempre bem legível, também sobre o vidro.
   cada espaço, pois os ícones aparecem antes de o Erevos ser desbloqueado. Depois de uma mudança, alguns launchers
   tiram o ícone da tela inicial: adicione-o de novo pela lista de apps.
 - **Forma** (Android, em **Ícones do launcher**): {~o ícone do **Telefone**, o dos **SMS**, o da **Câmera** e }o dos
-  **Contatos** têm dez formas cada um: **Hoje** (o L do Erevos com um pequeno balão escuro), **A · Sem preto** (o
+  **Contatos** têm onze formas cada um: **Hoje** (o L do Erevos com um pequeno balão escuro), **A · Sem preto** (o
   símbolo branco e maior ao lado do L), **B · Símbolo à frente** (um símbolo branco grande e um L pequeno), **C ·
   Balão claro** (um balão branco com o símbolo na cor do ícone) e **D · O app com o L dentro** (a forma do próprio
-  app, branca, com o L do Erevos dentro). Outras cinco pintam um fundo próprio: **E · Linha fina** (linhas claras
-  finas sobre um tom profundo da cor), **F · Vidro** (um disco de vidro sobre grafite, iluminado pela cor), **G ·
-  Suave** (um tom claro suave, as linhas em um tom profundo), **H · Grafite** (o símbolo em metal prateado sobre
-  grafite, com um toque de cor) e **I · Sinal** (uma linha branca fina sobre preto, com um ponto de cor). Cada ícone
-  tem sua própria forma e sua própria cor: uma cor nova mantém a forma, uma forma nova mantém a cor. Depois de uma
-  atualização cada ícone fica como estava.
+  app, branca, com o L do Erevos dentro). Outras seis pintam um fundo próprio: **E · Linha fina** (linhas claras finas
+  sobre um tom profundo da cor), **F · Vidro** (um disco de vidro sobre grafite, iluminado pela cor), **G · Suave**
+  (um tom claro suave, as linhas em um tom profundo), **H · Grafite** (o símbolo em metal prateado sobre grafite, com
+  um toque de cor), **I · Sinal** (uma linha branca fina sobre preto, com um ponto de cor) e **J · Transparente** (o
+  símbolo em vidro fosco sobre uma esfera de luz da cor; ao escolhê-la, vem na cor em que o ícone foi desenhado:
+  {~Telefone verde, SMS azul, Câmera violeta, }Contatos laranja). Cada ícone tem sua própria forma e sua própria cor:
+  uma cor nova mantém a forma, uma forma nova mantém a cor. Depois de uma atualização cada ícone fica como estava.
 - **Cor do tema** (Android, em **Ícones do launcher**): o ícone do Erevos{~, o do **Telefone**, o dos **SMS**, o da
   **Câmera**} e o dos **Contatos** tomam a cor mais próxima da do tema, como a tela de abertura, e mudam com ela:
   com a paleta, o estilo, **Minha cor** e, com o Material You, o papel de parede do telefone. O Android só mostra

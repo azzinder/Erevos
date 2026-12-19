@@ -49,24 +49,25 @@ export function formAlias(icon: FormIcon, color: FormColor, form: LauncherForm, 
 const withAlpha = (color: string, alpha = 1) =>
   alpha === 1 ? hex(color) : `#${Math.round(alpha * 255).toString(16).padStart(2, '0')}${hex(color).slice(1)}`;
 
-// A gradient as a path's fill.
-function vectorPaint(paint: FormPaint): string {
+// A gradient as a path's fill or, with `attr` android:strokeColor, its line.
+function vectorGradient(paint: FormPaint, attr = 'android:fillColor'): string {
   const where =
     paint.kind === 'linear'
       ? `android:type="linear" android:startX="${num(paint.from[0])}" android:startY="${num(paint.from[1])}" android:endX="${num(paint.to[0])}" android:endY="${num(paint.to[1])}"`
       : `android:type="radial" android:centerX="${num(paint.center[0])}" android:centerY="${num(paint.center[1])}" android:gradientRadius="${num(paint.radius)}"`;
   const stops = paint.stops.map(([offset, color, alpha]) => `<item android:offset="${num(offset)}" android:color="${withAlpha(color, alpha)}" />`).join('\n          ');
-  return `>
-      <aapt:attr name="android:fillColor">
+  return `
+      <aapt:attr name="${attr}">
         <gradient ${where}>
           ${stops}
         </gradient>
-      </aapt:attr>
-    </path>`;
+      </aapt:attr>`;
 }
+const vectorPaint = (paint: FormPaint) => `>${vectorGradient(paint)}
+    </path>`;
 
 const vectorStroke = (stroke: FormStroke) =>
-  ` android:strokeColor="${hex(stroke.color)}" android:strokeWidth="${num(stroke.width)}" android:strokeLineCap="${stroke.cap}"${stroke.join ? ` android:strokeLineJoin="${stroke.join}"` : ''}${stroke.alpha === undefined ? '' : ` android:strokeAlpha="${num(stroke.alpha)}"`}`;
+  `${stroke.paint ? '' : ` android:strokeColor="${hex(stroke.color)}"`} android:strokeWidth="${num(stroke.width)}" android:strokeLineCap="${stroke.cap}"${stroke.join ? ` android:strokeLineJoin="${stroke.join}"` : ''}${stroke.alpha === undefined ? '' : ` android:strokeAlpha="${num(stroke.alpha)}"`}`;
 
 // One shape as vector paths: its shadow first, then itself, in its symbol's box where it has one.
 function vectorShape(shape: FormShape): string {
@@ -95,7 +96,10 @@ function vectorShape(shape: FormShape): string {
 function drawnShape(shape: FormShape): string {
   const line = shape.stroke ? vectorStroke(shape.stroke) : '';
   const alpha = shape.alpha === undefined ? '' : ` android:fillAlpha="${num(shape.alpha)}"`;
-  const body = shape.paint
+  const body = shape.stroke?.paint
+    ? `<path android:pathData="${shape.d}"${line}${shape.paint ? '' : shape.fill === 'none' ? '' : ` android:fillColor="${hex(shape.fill)}"${alpha}`}>${shape.paint ? vectorGradient(shape.paint) : ''}${vectorGradient(shape.stroke.paint, 'android:strokeColor')}
+    </path>`
+    : shape.paint
     ? `<path android:pathData="${shape.d}"${line}${vectorPaint(shape.paint)}`
     : `<path android:pathData="${shape.d}"${shape.fill === 'none' ? '' : ` android:fillColor="${hex(shape.fill)}"${alpha}`}${line} />`;
   const turned = shape.turn

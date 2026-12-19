@@ -4997,15 +4997,17 @@ perché il testo si legga sempre bene, anche sul vetro.
   spazio, perché le icone appaiono prima che Erevos sia sbloccato. Dopo una modifica alcuni launcher tolgono l’icona
   dalla schermata Home: aggiungila di nuovo dall’elenco delle app.
 - **Forma** (Android, sotto **Icone del launcher**): {~l’icona del **Telefono**, quella degli **SMS**, quella della
-  **Fotocamera** e }quella dei **Contatti** hanno dieci forme ciascuna: **Oggi** (la L di Erevos con una piccola bolla
-  scura), **A · Senza nero** (il simbolo bianco e più grande accanto alla L), **B · Simbolo davanti** (un grande
+  **Fotocamera** e }quella dei **Contatti** hanno undici forme ciascuna: **Oggi** (la L di Erevos con una piccola
+  bolla scura), **A · Senza nero** (il simbolo bianco e più grande accanto alla L), **B · Simbolo davanti** (un grande
   simbolo bianco e una L piccola), **C · Bolla chiara** (una bolla bianca con il simbolo nel colore dell’icona) e **D
-  · L’app con la L dentro** (la forma stessa dell’app, bianca, con la L di Erevos dentro). Altre cinque dipingono un
+  · L’app con la L dentro** (la forma stessa dell’app, bianca, con la L di Erevos dentro). Altre sei dipingono un
   fondo proprio: **E · Linea sottile** (sottili linee chiare su un tono profondo del colore), **F · Vetro** (un disco
   di vetro sulla grafite, illuminato dal colore), **G · Tenue** (un tono chiaro tenue, le linee in uno profondo), **H
-  · Grafite** (il simbolo in metallo argentato sulla grafite, con un tocco di colore) e **I · Segnale** (una sottile
-  linea bianca sul nero, con un punto di colore). Ogni icona ha la sua forma e il suo colore: un colore nuovo mantiene
-  la forma, una forma nuova mantiene il colore. Dopo un aggiornamento ogni icona resta com’era.
+  · Grafite** (il simbolo in metallo argentato sulla grafite, con un tocco di colore), **I · Segnale** (una sottile
+  linea bianca sul nero, con un punto di colore) e **J · Trasparente** (il simbolo in vetro smerigliato su una sfera
+  di luce del colore; scelta, arriva nel colore in cui l’icona è stata disegnata: {~Telefono verde, SMS blu,
+  Fotocamera viola, }Contatti arancione). Ogni icona ha la sua forma e il suo colore: un colore nuovo mantiene la
+  forma, una forma nuova mantiene il colore. Dopo un aggiornamento ogni icona resta com’era.
 - **Colore dal tema** (Android, sotto **Icone del launcher**): l’icona di Erevos{~, quella del **Telefono**, quella
   degli **SMS**, quella della **Fotocamera**} e quella dei **Contatti** prendono il colore più vicino a quello del
   tema, come la schermata di avvio, e cambiano con esso: con la tavolozza, lo stile, **Il mio colore** e, con Material
