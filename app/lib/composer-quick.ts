@@ -71,6 +71,10 @@ export const FLIP_AWAY_MS = 420;
 export const FLIP_BACK_MS = 520;
 /** How long the bar takes to grow to its tiles or back, and the chat above it to make room, ms (#175): as long as it takes to come round. */
 export const GLIDE_MS = FLIP_BACK_MS;
+/** How long the panel under the turned bar takes to open from «More», and the chat above it to make room, ms (#252). */
+export const MORE_OPEN_MS = 460;
+/** How long it takes to close again from «Fewer», ms (#252). */
+export const MORE_CLOSE_MS = 340;
 
 /** How many coloured tiles stand in a row of the turned bar (#169). */
 export const TILE_COLUMNS = 4;

@@ -6,8 +6,10 @@ import { useIsFocused } from 'expo-router';
 import { createContext, useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, BackHandler, Easing, Keyboard, LayoutAnimation, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type AccessibilityActionEvent, type GestureResponderEvent, type NativeSyntheticEvent, type TextInputKeyPressEvent, type TextStyle, type HostInstance, type TextInputInstance } from 'react-native';
 
+import Reanimated, { cancelAnimation, Easing as Curve, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { MicGlow } from './mic-glow';
-import { FLIP_AWAY_MS, FLIP_BACK_MS, GLIDE_MS, panelOrder, quickOrder, tileColor, TILE_COLUMNS, quickTiles } from '../lib/composer-quick';
+import { FLIP_AWAY_MS, FLIP_BACK_MS, GLIDE_MS, MORE_CLOSE_MS, MORE_OPEN_MS, panelOrder, quickOrder, tileColor, TILE_COLUMNS, quickTiles } from '../lib/composer-quick';
 import { withDictated } from '../lib/dictate';
 import { press, tap } from '../lib/haptics';
 import { t } from '../lib/i18n';
@@ -1092,7 +1094,7 @@ export function Composer({
               <View style={{ alignItems: 'center', paddingTop: space.sm }}>
                 <Pressable
                   onPress={() => {
-                    glide();
+                    // The panel under the bar opens and closes by itself, as smoothly both ways (#252).
                     setMore((was) => !was);
                   }}
                   accessibilityRole="button"
@@ -1461,6 +1463,46 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
   // a page opened from a button (a sticker, a reminder) always shows.
   const onBar = page ? null : (quickBar?.onBar ?? null);
   const hidden = !page && !!quickBar?.hide;
+  // «More» on the turned bar (#252, his word on APK 154): the panel under it opened in one jump, the
+  // chat above it and the bar thrown up at once, while it went away smoothly. Now it opens as it
+  // closes: from nothing to its whole height, the bar and the chat above going up with it, its tiles
+  // rising one after another as they do when it first shows; «Fewer» takes it back down the same
+  // way. Out of view it is still drawn, at no height and unseen, so its height is known before it
+  // opens; with the motion effects off it is simply there or gone. A panel that comes up with the
+  // bar's turn does not open again: only a change while it is up moves it.
+  const open = useSharedValue(hidden ? 0 : 1);
+  const whole = useSharedValue(0);
+  const [gone, setGone] = useState(hidden);
+  const [round, setRound] = useState(0);
+  const wasHidden = useRef(hidden);
+  useEffect(() => {
+    if (wasHidden.current === hidden) return;
+    wasHidden.current = hidden;
+    cancelAnimation(open);
+    if (!moving) {
+      open.value = hidden ? 0 : 1;
+      setGone(hidden);
+      return;
+    }
+    if (!hidden) {
+      setGone(false);
+      setRound((was) => was + 1);
+      // From where it is: «More» pressed again while it closes goes on from there, not from nothing.
+      open.value = withTiming(1, { duration: MORE_OPEN_MS, easing: Curve.out(Curve.cubic) });
+      return;
+    }
+    open.value = withTiming(0, { duration: MORE_CLOSE_MS, easing: Curve.inOut(Curve.cubic) }, (finished) => {
+      if (finished) scheduleOnRN(setGone, true);
+    });
+    // Only as it is shown or put away.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hidden]);
+  // At its whole height once open (and as that changes: a page, the photo qualities), else the part
+  // of it opened so far; before its height is known, none while out of view.
+  const opening = useAnimatedStyle(() => {
+    if (open.value >= 1) return { maxHeight: 100000, opacity: 1 };
+    return { maxHeight: whole.value > 0 ? open.value * whole.value : 0, opacity: 0.35 + 0.65 * open.value };
+  });
   // In groups (#249): photos and the camera, then files and drawings, then the rest.
   const shownTiles = panelOrder(onBar ? tiles.filter((tile) => !onBar.includes(tile.key)) : tiles);
   const shownWays = onBar ? ways.filter((way) => !onBar.includes(way.key)) : ways;
@@ -1482,16 +1524,24 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
   const square = Math.min(16, radius.lg);
   const shown = QUALITIES.find((q) => q.value === quality?.value);
   return (
-    <View
-      style={{
-        backgroundColor: colors.background,
-        borderTopLeftRadius: radius.xl,
-        borderTopRightRadius: radius.xl,
-        overflow: 'hidden',
-        // Kept mounted out of view, so the bar still hears its tiles.
-        ...(hidden ? { display: 'none' as const } : null),
-      }}
+    <Reanimated.View
+      // Kept drawn out of view, at no height, so the bar still hears its tiles and «More» knows how far to open.
+      // Out of the screen reader from the moment it starts to close; in a browser, once closed, out of
+      // the Tab order too (pointer-events alone does not take a key's Tab or Enter, FABLE! φ1), still measured.
+      pointerEvents={hidden ? 'none' : 'auto'}
+      aria-hidden={hidden}
+      style={[
+        {
+          backgroundColor: colors.background,
+          borderTopLeftRadius: radius.xl,
+          borderTopRightRadius: radius.xl,
+          overflow: 'hidden',
+        },
+        gone && Platform.OS === 'web' ? ({ visibility: 'hidden' } as object) : null,
+        opening,
+      ]}
     >
+      <View onLayout={(event) => (whole.value = event.nativeEvent.layout.height)}>
       <ScrollView
         nestedScrollEnabled
         style={[{ maxHeight: Math.max(280, Math.round(window.height * 0.52)), backgroundColor: colors.popover, borderTopWidth: 1, borderColor: colors.border, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl }, blur, lift ? { boxShadow: lift.boxShadow, borderTopColor: lift.borderTopColor } : null]}
@@ -1522,7 +1572,8 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
                 </View>
               ) : null}
             </Kicker>
-            <View style={{ paddingHorizontal: space.sm }}>
+            {/* Drawn anew each time «More» opens it, so its tiles rise again (#252). */}
+            <View key={round} style={{ paddingHorizontal: space.sm }}>
               {rows.map((row, r) => (
                 <View key={r} style={{ flexDirection: 'row' }}>
                   {row.map((tile, c) => {
@@ -1670,7 +1721,8 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
           </>
         )}
       </ScrollView>
-    </View>
+      </View>
+    </Reanimated.View>
   );
 }
 

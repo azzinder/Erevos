@@ -82,7 +82,12 @@ test('#150 v9: «+» shows the turned bar alone; «⋯» opens the rest under it
   // Out of view from the press of «+», not only once turned (#164).
   assert.match(src, /const hidePanel = !value && !holding && !more && /);
   assert.match(src, /const hidden = !page && !!quickBar\?\.hide;/);
-  assert.match(src, /hidden \? \{ display: 'none' as const \}/);
+  // Kept drawn out of view at no height, untouchable and unread (#252: it opens smoothly from there).
+  assert.match(src, /pointerEvents=\{hidden \? 'none' : 'auto'\}/);
+  assert.match(src, /aria-hidden=\{hidden\}/);
+  // In a browser, closed, out of the Tab order too (FABLE! φ1).
+  assert.match(src, /gone && Platform\.OS === 'web' \? \(\{ visibility: 'hidden' \} as object\) : null/);
+  assert.match(src, /maxHeight: whole\.value > 0 \? open\.value \* whole\.value : 0/);
   assert.match(src, /tiles\.filter\(\(tile\) => !onBar\.includes\(tile\.key\)\)/);
 });
 
@@ -109,9 +114,26 @@ test('the chat makes room for the tiles smoothly, not in one jump (#175)', async
   assert.equal(GLIDE_MS, FLIP_BACK_MS);
   const composer = read('../components/composer.tsx');
   assert.match(composer, /if \(moving && native\) LayoutAnimation\.configureNext\(\{ duration: GLIDE_MS, update: \{ type: LayoutAnimation\.Types\.easeInEaseOut \} \}\);/);
-  // As the bar comes round, and as «More» opens or closes.
+  // As the bar comes round.
   assert.match(composer, /glide\(\);\n\s+showFace\(panelOpen\);/);
-  assert.match(composer, /glide\(\);\n\s+setMore\(\(was\) => !was\);/);
+});
+
+test('#252: «More» opens the panel as smoothly as «Fewer» closes it, not in one jump', async () => {
+  const { MORE_OPEN_MS, MORE_CLOSE_MS } = await import('../lib/composer-quick');
+  assert.ok(MORE_OPEN_MS >= 300 && MORE_OPEN_MS <= 600);
+  assert.ok(MORE_CLOSE_MS >= 200 && MORE_CLOSE_MS <= MORE_OPEN_MS);
+  const composer = read('../components/composer.tsx');
+  // The panel opens on the UI thread from no height to its own, and closes the same way, gone only once closed.
+  assert.match(composer, /setRound\(\(was\) => was \+ 1\);\n(\s+\/\/.*\n)*\s+open\.value = withTiming\(1, \{ duration: MORE_OPEN_MS/);
+  assert.doesNotMatch(composer, /open\.value = 0;\n\s+open\.value = withTiming/);
+  assert.match(composer, /open\.value = withTiming\(0, \{ duration: MORE_CLOSE_MS[^\n]*\n\s+if \(finished\) scheduleOnRN\(setGone, true\);/);
+  // Its height measured while out of view.
+  assert.match(composer, /onLayout=\{\(event\) => \(whole\.value = event\.nativeEvent\.layout\.height\)\}/);
+  // With the motion effects off it is simply there or gone.
+  assert.match(composer, /if \(!moving\) \{\n\s+open\.value = hidden \? 0 : 1;\n\s+setGone\(hidden\);/);
+  // Its tiles rise again each time it opens; no LayoutAnimation on «More», which jumped.
+  assert.match(composer, /<View key=\{round\} style=\{\{ paddingHorizontal: space\.sm \}\}>/);
+  assert.doesNotMatch(composer, /glide\(\);\n\s+setMore/);
 });
 
 test('the + panel shows its tiles in groups, each in its own colour (#249)', () => {

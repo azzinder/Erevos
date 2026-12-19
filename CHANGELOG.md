@@ -443,6 +443,8 @@ and 0.1.15 never came out.
   empty screen, then its name and messages, and then all its messages blinked at once as a look at the server ended.
   Now they show with its first picture, from the chats the home screen already has open, and stay in place when
   that look ends.
+- **«More» under the + tiles opens smoothly**: the rest of the panel now opens from the bar as smoothly as it
+  closes, the chat above making room with it and its tiles rising one after another, instead of in one jump.
 
 ### Under the hood
 
