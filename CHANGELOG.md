@@ -8,6 +8,23 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## 3.2.0 (2026-12-19)
+
+The first stable release of Erevos Lite: Erevos 3.0.0 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- **Protected against quantum computers too**: chats, the connection to an up-to-date server, calls and small
+  groups add post-quantum keys, and a chat that has them says **PQ**.
+- **SOS and the Person-in-danger switch**, a voice message heard once, and links cleaned of what tracks you.
+- **A VPN for Erevos alone**, with **Never without the VPN** and a road through DNS when nothing else gets through.
+- **Erevos's own QR scanner** and **a message on paper**, read with the camera or from a photo.
+- **Notes** with a PIN, older versions and drawings, and **My devices** on one page.
+
+### Under the hood
+
+- **Quicker** chats, and each chat's keys kept encrypted by Erevos's Rust core.
+
 ## 3.0.0 (2026-12-19)
 
 The first stable release of Erevos 3, after thirteen release candidates.

@@ -4,6 +4,8 @@
 
 // The French of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/fr/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Lite 3**: the first stable Erevos Lite, with what Erevos 3.0.0 brought to its chats: protection against quantum computers too, SOS and the Person-in-danger switch, a VPN for Erevos alone, QR codes and messages on paper, links without tracking, notes, and quicker chats.":
+    "**Erevos Lite 3** : le premier Erevos Lite stable, avec ce qu’Erevos 3.0.0 a apporté à ses discussions : une protection aussi contre les ordinateurs quantiques, SOS et l’interrupteur de personne en danger, un VPN pour Erevos seul, des codes QR et des messages sur papier, des liens sans pistage, des notes, et des discussions plus rapides.",
   "**Protected against quantum computers too**: Erevos's chats, the connection to an up-to-date server, calls between two up-to-date Erevos and groups of up to 15 add post-quantum keys; each chat that has them says **PQ**, and checking in person checks those keys too.":
     "**Protégé aussi contre les ordinateurs quantiques** : les discussions d’Erevos, la connexion à un serveur à jour, les appels entre deux Erevos à jour et les groupes jusqu’à 15 ajoutent des clés post-quantiques ; chaque discussion qui les a indique **PQ**, et la vérification en personne vérifie aussi ces clés.",
   "**SOS and the Person-in-danger switch**: SOS tells the contacts you chose where you are, the panic password sends it first, and if you do not open Erevos for the time you set, a safety message goes to up to 10 contacts.":
