@@ -1763,6 +1763,10 @@ export function nostrDmSetGuard(key: string, change: GuardChange): Promise<void>
 export function nostrDmRead(key: string): Promise<void> {
   const it = need();
   if (!it.state.chats[key]?.unread) return Promise.resolve();
+  // Read here at once, as the lists show it: keeping it waits its turn after what the account
+  // does now (a send through Tor), and the number stayed that long (#254).
+  markRead(it.state, key);
+  told();
   return changeAccount(it, async () => markRead(it.state, key));
 }
 

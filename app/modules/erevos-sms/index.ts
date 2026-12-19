@@ -195,8 +195,32 @@ export function smsMessages(address: string, limit = 300): Promise<SmsMessage[]>
 }
 
 export function markSmsRead(address: string): Promise<void> {
-  if (mirror) return mirror.markRead(address);
-  return native ? native.markRead(address) : Promise.resolve();
+  const done = mirror ? mirror.markRead(address) : native ? native.markRead(address) : Promise.resolve();
+  return done.then(() => smsReadNow(address));
+}
+
+// Android says nothing when a conversation is read, as it does when an SMS comes: the lists that
+// show the unread ones (the home screen, the SMS alone) are told here once it is, so the number
+// goes as soon as the conversation was read, also when it was left before (#254). Many read at
+// once (Read all) tell once.
+const readListeners = new Set<(addresses: string[]) => void>();
+const readNow = new Set<string>();
+let readTold: ReturnType<typeof setTimeout> | null = null;
+function smsReadNow(address: string): void {
+  readNow.add(address);
+  if (readTold) return;
+  readTold = setTimeout(() => {
+    readTold = null;
+    const addresses = [...readNow];
+    readNow.clear();
+    readListeners.forEach((listener) => listener(addresses));
+  }, 30);
+}
+
+/** Called once conversations were marked read here (markSmsRead), with their addresses. */
+export function onSmsRead(listener: (addresses: string[]) => void): () => void {
+  readListeners.add(listener);
+  return () => readListeners.delete(listener);
 }
 
 /** Sends a plain, unencrypted SMS, on a SIM (-1: the phone's default). Returns its row in the

@@ -28,6 +28,7 @@ import {
   leaveRoom,
   loadEarlier,
   markRead,
+  markReadHere,
   askRoomKey,
   MatrixError,
   OWN_ROOM_NAME,
@@ -1106,7 +1107,12 @@ export function matrixSetGuard(roomId: string, change: GuardChange): Promise<voi
 
 export function matrixRead(roomId: string): Promise<void> {
   const it = need();
-  if (!it.state.rooms[roomId]?.unread) return Promise.resolve();
+  const room = it.state.rooms[roomId];
+  if (!room?.unread) return Promise.resolve();
+  // Read here at once, as the lists show it: telling the homeserver waits its turn after what the
+  // account does now (a sync taken in, a send), and the number stayed that long (#254).
+  markReadHere(it.state, roomId);
+  told();
   return changeAccount(it, () => markRead(it.state, roomId));
 }
 

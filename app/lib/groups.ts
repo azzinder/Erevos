@@ -399,6 +399,9 @@ export class Groups {
   private readonly store: (data: GroupData) => Promise<void>;
   protected readonly me: () => Promise<Me>;
   private queue: Promise<unknown> = Promise.resolve();
+  // When a group was read here, before markRead's turn in the queue comes (a send, a file going
+  // out may be ahead): the lists count it read from then (#254).
+  private readHere = new Map<string, number>();
   private readonly listeners = new Set<() => void>();
   private readonly callListeners = new Set<(group: string, from: string, signal: GroupCallSignal) => void>();
   private readonly liveListeners = new Set<(group: string, from: string, live: Live) => void>();
@@ -717,7 +720,8 @@ export class Groups {
         const asks = openAsks(g, now)
           .map(({ id, at }) => ({ id, at }))
           .sort((a, b) => a.at - b.at);
-        const unread = g.messages.filter((m) => m.from && !m.note && m.at > g.readAt).length + asks.filter((a) => a.at > g.readAt).length;
+        const readAt = Math.max(g.readAt, this.readHere.get(g.id) ?? 0);
+        const unread = g.messages.filter((m) => m.from && !m.note && m.at > readAt).length + asks.filter((a) => a.at > readAt).length;
         const wants = freshWants(g, now).map(({ id, at }) => ({ id, at }));
         return { id: g.id, name: g.name, admin: g.admin, status: g.status, last, unread, asked: g.asked, wants, asks, quiet: g.quiet ?? [], locked: !!g.pin, desc: g.desc?.text ?? '', ...(g.rules?.photos === 'admin' ? { photos: 'admin' as const } : {}), ...(g.pq ? { pq: true as const } : {}), ...(g.notify ? { notify: g.notify } : {}), ...(g.look ? { look: g.look } : {}) };
       })
@@ -872,6 +876,11 @@ export class Groups {
 
   /** Marks a group read up to now, and tells the members whose messages came since that they were read here. */
   markRead(id: string, transport?: GroupTransport): Promise<void> {
+    const group = this.find(id);
+    if (group && group.messages.some((m) => m.from && !m.note && m.at > Math.max(group.readAt, this.readHere.get(id) ?? 0))) {
+      this.readHere.set(id, Date.now());
+      this.changed();
+    }
     return this.run(async () => {
       const group = this.find(id);
       if (!group) return;
@@ -881,6 +890,7 @@ export class Groups {
       const read = new Map(group.messages.filter((m) => m.from && !m.note && m.tag && m.at > since).map((m) => [m.tag, m.from]));
       const now = Date.now();
       await this.save(this.withGroup({ ...group, readAt: now, seenAt: now }));
+      if ((this.readHere.get(id) ?? 0) <= now) this.readHere.delete(id);
       this.changed();
       const link = this.through();
       // On a linked device, read on the phone too, which tells them.

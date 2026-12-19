@@ -107,7 +107,7 @@ import { SmsLink } from '../lib/sms-link';
 import { sweepSpaceSms } from '../lib/sms-rules';
 import { homeDrew, unlockDrew } from '../lib/unlock-drawn';
 import { hiddenSign, onSignsChange, spacesSign } from '../lib/unread-signs';
-import { deleteSmsThread, onSmsEvent, smsMirrored, smsStatus, smsToolsReady } from '../modules/erevos-sms';
+import { deleteSmsThread, onSmsEvent, onSmsRead, smsMirrored, smsStatus, smsToolsReady } from '../modules/erevos-sms';
 import { NO_SMS, smsRows, type SmsList } from '../lib/sms-rows';
 import { Archive } from '../lock/archive';
 import type { ChatNotify } from '../lock/chat-notify';
@@ -822,6 +822,8 @@ function Home() {
       // And an SMS, as Erevos is the SMS app, and a change of the space's order of its SMS.
       const sms = onSmsEvent('onSms', load);
       const stopOrder = onSmsOrderChanged(load);
+      // And a conversation read: one left at once is read a moment after home shows again (#254).
+      const stopRead = onSmsRead(() => load());
       // And what comes in a group.
       let stopGroups = () => undefined as void;
       if (canGroup()) {
@@ -837,6 +839,7 @@ function Home() {
         stop();
         sms?.remove();
         stopOrder();
+        stopRead();
         stopGroups();
         stopAsk();
         stopServer();

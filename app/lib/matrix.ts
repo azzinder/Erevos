@@ -2159,6 +2159,14 @@ export function newSinceRead(state: MatrixState, room: MatrixRoom): boolean {
   return room.messages.some((m) => m.sender !== state.userId && m.ts > read);
 }
 
+/** Read here, up to its last message, before the homeserver is told (markRead): a count of its from before stays read (newSinceRead). */
+export function markReadHere(state: MatrixState, roomId: string): void {
+  const room = state.rooms[roomId];
+  if (!room) return;
+  room.unread = 0;
+  room.readTs = Math.max(room.readTs ?? 0, room.messages.at(-1)?.ts ?? Date.now());
+}
+
 /** Tells the homeserver we read the room up to its last message. */
 export async function markRead(state: MatrixState, roomId: string): Promise<void> {
   const room = state.rooms[roomId];
@@ -2166,8 +2174,7 @@ export async function markRead(state: MatrixState, roomId: string): Promise<void
   // Up to its last message the homeserver knows by its own ID: one kept only here (a call's line)
   // or not sent yet has none it would take.
   const last = room.messages.filter((m) => !m.state && m.id.startsWith('$')).at(-1);
-  room.unread = 0;
-  room.readTs = Math.max(room.readTs ?? 0, room.messages.at(-1)?.ts ?? Date.now());
+  markReadHere(state, roomId);
   if (last) await call(state, 'POST', `/rooms/${enc(roomId)}/receipt/m.read/${enc(last.id)}`, {});
 }
 

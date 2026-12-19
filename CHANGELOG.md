@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A chat opened and left at once shows read at once**: its number of unread messages in the list stayed a
+  while, until something else made the list read again. An SMS conversation now tells the list once it is read,
+  and Matrix, XMPP, Nostr and group chats count as read as soon as they open, before the network is told.
 - **One chat per person opens with a normal top again**: its name sat a quarter of the screen down, under an empty
   space, and covered the first message, as the screen drew its backdrop twice. It now draws it once, as every chat does.
 - **Two buttons at the bottom of the home screen**: **Invite** has no button of its own any more, as it is one of

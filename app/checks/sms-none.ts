@@ -25,6 +25,7 @@ export const smsStatus = () => (mirror ? { sdk: 0, phone: false, isDefault: true
 export const smsThreads = async (limit = 200) => (mirror ? mirror.threads(limit) : []);
 export const smsMessages = async (address: string, limit = 300) => (mirror ? mirror.messages(address, limit) : []);
 export const markSmsRead = async (address: string): Promise<void> => mirror?.markRead(address);
+export const onSmsRead = (_listener: (addresses: string[]) => void): (() => void) => () => undefined;
 export const contactCards = async (numbers: string[]) => (mirror ? mirror.cards(numbers) : {});
 export const blockedNumbers = async (): Promise<string[]> => [];
 export const smsReady = () => mirror !== null;

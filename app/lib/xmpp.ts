@@ -1925,12 +1925,19 @@ export async function retractXmpp(state: XmppState, connection: XmppConnection, 
 }
 
 /** Marks a chat as read here, and tells them, when their last message asked (XEP-0333). */
-export async function markXmppRead(state: XmppState, connection: XmppConnection | null, peer: string): Promise<void> {
+/** Read here, before the sender is told (markXmppRead). */
+export function markXmppReadHere(state: XmppState, peer: string): void {
   const chat = state.chats[peer];
   if (!chat) return;
   chat.unread = 0;
   // Read up to its newest message: what the archive or the group gives again from before is not new.
   chat.readAt = Math.max(chat.readAt ?? 0, chat.lastAt, ...chat.messages.map((m) => m.at));
+}
+
+export async function markXmppRead(state: XmppState, connection: XmppConnection | null, peer: string): Promise<void> {
+  const chat = state.chats[peer];
+  if (!chat) return;
+  markXmppReadHere(state, peer);
   const last = [...chat.messages].reverse().find((m) => !m.mine);
   // Nothing says it was read to one we appear offline to (lib/xmpp-rules.ts).
   if (last?.markable && connection?.isOpen && !state.unseenBy?.includes(peer.toLowerCase())) {

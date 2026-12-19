@@ -17,7 +17,7 @@ import { smsAddress, smsNumbers } from '../lib/sms-group';
 import { sameNumber } from '../lib/sms-invite';
 import { SmsLink } from '../lib/sms-link';
 import { NO_SMS, smsRows, type SmsList } from '../lib/sms-rows';
-import { onSmsEvent, smsStatus, waitingMms } from '../modules/erevos-sms';
+import { onSmsEvent, onSmsRead, smsStatus, waitingMms } from '../modules/erevos-sms';
 import { useLock } from '../lock/context';
 import { Logo } from '../lock/gate';
 import { currentSpace } from '../lock/keys';
@@ -97,10 +97,13 @@ export function SmsHome() {
       load();
       const sms = onSmsEvent('onSms', load);
       const stopOrder = onSmsOrderChanged(load);
+      // And a conversation read, also one left before it was (#254).
+      const stopRead = onSmsRead(() => load());
       return () => {
         active = false;
         sms?.remove();
         stopOrder();
+        stopRead();
       };
     }, [isApp, again]),
   );

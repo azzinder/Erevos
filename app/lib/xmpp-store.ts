@@ -34,6 +34,7 @@ import {
   heardXmpp,
   lookUpDevices,
   markXmppRead,
+  markXmppReadHere,
   pinXmpp,
   plainIn,
   prepareXmppFile,
@@ -881,7 +882,12 @@ export function xmppSetGuard(jid: string, change: GuardChange): Promise<void> {
 
 export function xmppRead(jid: string): Promise<void> {
   const it = need();
-  if (!it.state.chats[jid]?.unread) return Promise.resolve();
+  const chat = it.state.chats[jid];
+  if (!chat?.unread) return Promise.resolve();
+  // Read here at once, as the lists show it: telling the sender waits its turn after what the
+  // account does now, and the number stayed that long (#254).
+  markXmppReadHere(it.state, jid);
+  told();
   return changeAccount(it, () => markXmppRead(it.state, it.connection, jid));
 }
 

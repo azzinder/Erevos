@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { markSmsRead, onSmsEvent, sendMms, sendSms, smsMessages, smsMirrored, smsReady, type SmsMessage } from '../modules/erevos-sms';
+import { markSmsRead, onSmsEvent, onSmsRead, sendMms, sendSms, smsMessages, smsMirrored, smsReady, type SmsMessage } from '../modules/erevos-sms';
 import { handSms } from './devices';
 import { sameNumber } from './sms-invite';
 import { shownMessages, smsFolder, onSmsOrderChanged, trashOf } from './sms-folders';
@@ -66,6 +66,11 @@ function follow(): void {
   onSmsEvent('onSmsDelivered', recent);
   onSmsEvent('onSmsChanged', recent);
   onSmsOrderChanged(recent);
+  // Read here: the devices' lists lose the number too (#254).
+  onSmsRead((addresses) => {
+    for (const address of addresses) dirty.add(address);
+    tell();
+  });
 }
 
 /** The owner turned the SMS on the devices on or off, or changed what goes with them: they go at once. */
