@@ -941,7 +941,15 @@ async function keep(chats: SpaceChats, received: Received, state: State, nostr =
   let changed = received.added || received.timerChanged || received.shotsChanged || received.online > 0 || received.seen;
   const twice = received.twice || history.has(peer, tag);
   const add = async (message: Partial<Message>) => {
-    if (twice) return;
+    // A copy of one that came already is said to have come again: their phone may have started to
+    // wait on it anew, as it went again, and without this word it waits for ever.
+    if (twice) {
+      if (tag && !received.request && history.has(peer, tag)) {
+        if (hidden) await e2e.hold(identity, 'got', [tag]);
+        else receipts[peer] = [...(receipts[peer] ?? []), tag];
+      }
+      return;
+    }
     // One sent without sound that waits for its time keeps it, for its notice then (lib/background.ts).
     await history.add({ peer, text: '', mine: false, at: shows, tag: tag || newTag(), lasts: timer, ...(received.quiet && shows > at ? { quiet: true } : {}), ...(received.re ? { re: received.re } : {}), ...contentOf(received.more), ...(nostr ? { nostr: true } : route ? { route } : {}), ...message });
     // A message request hears nothing back, not even that its message came, until accepted.

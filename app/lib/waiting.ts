@@ -630,11 +630,16 @@ export async function handOverHidden(
   mark: Mark,
   waits: boolean,
   near: NearHeard | null = null,
+  startsWait = true,
 ): Promise<'relay' | 'nostr' | 'nearby' | 'spread'> {
+  // The server took one of ours they read: it waits to be heard of (lib/e2e.ts serverTook). Not
+  // one their phone said already came or was read, going again only for their other endpoints
+  // (Owed): their phone takes it as a copy of one it has, and says nothing of it again.
+  const took = startsWait ? () => e2e.serverTook(identity) : undefined;
   if (near) {
     const all = sealed.first ? [sealed.first, ...packets] : packets;
     const way = nearby.offer(identity, all, near);
-    const viaRelay = target && sealed.sender ? () => sendSealed(target, sealed, packets, sentMark(sealed, mark), () => e2e.firstSent(identity), () => e2e.serverTook(identity)) : null;
+    const viaRelay = target && sealed.sender ? () => sendSealed(target, sealed, packets, sentMark(sealed, mark), () => e2e.firstSent(identity), took) : null;
     if (way === 'direct') {
       // They have it from the link; the relay's copy is only in case it dropped.
       viaRelay?.().catch(() => undefined);
@@ -650,7 +655,7 @@ export async function handOverHidden(
   }
   let went: 'nostr' | void;
   try {
-    const send = orNostr(e2e, target, identity, sealed, packets, () => sendSealed(target, sealed, packets, sentMark(sealed, mark), () => e2e.firstSent(identity), () => e2e.serverTook(identity)));
+    const send = orNostr(e2e, target, identity, sealed, packets, () => sendSealed(target, sealed, packets, sentMark(sealed, mark), () => e2e.firstSent(identity), took));
     went = await e2e.copiesAfter(sealed.copies, send(), waits && 'full');
   } catch (error) {
     throw waits && sealed.copies > 0 && isQueueFull(error) ? new OwedError(error) : error;
@@ -683,15 +688,17 @@ export class Owed {
   /**
    * Tries again what is owed and due, through `target`, each contact's in order; one that can no
    * longer go (their queue gone, the contact deleted) is let go of. Says the tags that went.
+   * `heard`: whether their phone said one came or was read already, so it no longer waits to be
+   * heard of when it goes again (handOverHidden `startsWait`).
    */
-  retry(e2e: E2E, target: Relay | null, now = Date.now()): Promise<string[]> {
-    this.trying ??= this.tryAll(e2e, target, now).finally(() => {
+  retry(e2e: E2E, target: Relay | null, now = Date.now(), heard: (identity: string, tag: string) => boolean = () => false): Promise<string[]> {
+    this.trying ??= this.tryAll(e2e, target, now, heard).finally(() => {
       this.trying = null;
     });
     return this.trying;
   }
 
-  private async tryAll(e2e: E2E, target: Relay | null, now: number): Promise<string[]> {
+  private async tryAll(e2e: E2E, target: Relay | null, now: number, heard: (identity: string, tag: string) => boolean): Promise<string[]> {
     const went: string[] = [];
     const stuck = new Set<string>();
     for (const item of [...this.items]) {
@@ -701,7 +708,7 @@ export class Owed {
         continue;
       }
       try {
-        await handOverHidden(e2e, target, item.identity, await item.seal(), 'message', true);
+        await handOverHidden(e2e, target, item.identity, await item.seal(), 'message', true, null, !heard(item.identity, item.tag));
         this.items = this.items.filter((i) => i !== item);
         went.push(item.tag);
       } catch (error) {

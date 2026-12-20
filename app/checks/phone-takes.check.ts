@@ -8,6 +8,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { setLang } from '../lib/i18n';
@@ -117,4 +118,20 @@ test('what the row and the line say, in words', async () => {
   assert.equal(takesValue({ kind: 'no', since: new Date(2026, 11, 13, 22, 10).getTime() }, NOW), 'Όχι από χθες 22:10');
   assert.equal(takesValue({ kind: 'hidden' }, NOW), 'Δεν φαίνεται');
   await setLang('en');
+});
+
+// A copy of one their phone has already does not leave the line up for ever: one owed to their other
+// endpoints goes again without waiting anew once their phone said it came, and a phone that takes a
+// copy of words or a file it has says again that it came, both in the open chat and in the background.
+test('a copy that goes again never leaves ours waiting for ever', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const waiting = read('../lib/waiting.ts');
+  assert.match(waiting, /const took = startsWait \? \(\) => e2e\.serverTook\(identity\) : undefined;/);
+  assert.doesNotMatch(waiting.slice(waiting.indexOf('export async function handOverHidden'), waiting.indexOf('export class Owed')), /e2e\.serverTook\(identity\)\)/);
+  assert.match(waiting, /'message', true, null, !heard\(item\.identity, item\.tag\)\)/);
+  const chat = read('../app/chat.tsx');
+  assert.match(chat, /owed\.current\.retry\(e2e, relayTarget\(\), Date\.now\(\), heard\)/);
+  assert.match(chat, /if \(twice && received\.tag && \(received\.text \|\| received\.file\) && history\.current\?\.has\(peer, received\.tag\)\) receipt\(peer, 'got', \[received\.tag\]\);/);
+  const receiver = read('../lib/receiver.ts');
+  assert.match(receiver, /if \(twice\) \{\n\s+if \(tag && !received\.request && history\.has\(peer, tag\)\) \{/);
 });

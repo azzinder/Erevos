@@ -2989,6 +2989,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       addMessage(peer, received.text, false, received.tag, received.timer, undefined, undefined, 0, placed, parts);
       if (received.tag) receipt(peer, 'got', [received.tag]);
     }
+    // A copy of words or a file that came already is said to have come again: their phone may have
+    // started to wait on it anew, as it went again, and without this word it waits for ever.
+    if (twice && received.tag && (received.text || received.file) && history.current?.has(peer, received.tag)) receipt(peer, 'got', [received.tag]);
     // Marked on the screen at once. A mark the history could not keep is the old one when the chat next opens.
     if (received.got.length > 0) markMessages(peer, true, 1, received.got).catch(() => undefined);
     if (received.read.length > 0) markMessages(peer, true, 2, received.read).catch(() => undefined);
@@ -4483,7 +4486,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const kept = history.current;
     if (!e2e || !kept) return [];
     // With the relay down, hidden chats' wait, but for what goes through Nostr.
-    if (hiddenKey && relayUp) await owed.current.retry(e2e, relayTarget()).catch(() => undefined);
+    // One their phone said came or was read goes again only for their other endpoints: it does not
+    // wait to be heard of again, as their phone says nothing of a copy it has (Owed.retry `heard`).
+    const heard = (identity: string, tag: string) => kept.messages().some((m) => m.mine && m.tag === tag && m.peer === `${CONTACT_PREFIX}${identity}` && (m.mark ?? 0) >= 1);
+    if (hiddenKey && relayUp) await owed.current.retry(e2e, relayTarget(), Date.now(), heard).catch(() => undefined);
     const went = await sendWaiting({ e2e, history: kept }, waitingPlace(relayUp)).catch(() => [] as Went[]);
     await loraLaterNow.current();
     if (went.length > 0) {
