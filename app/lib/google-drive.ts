@@ -20,6 +20,7 @@ import {
   Unreached,
   type BarePlace,
   type BareSent,
+  type CheckSent,
   type CloudAnswer,
   type CloudFile,
   type CloudReuse,
@@ -595,6 +596,7 @@ export async function sendToDrive(
   keep: number,
   now = Date.now(),
   book?: Map<string, PartMade[]>,
+  check?: CheckSent<DriveBackup>,
 ): Promise<DriveBackup> {
   let start: DriveBackup;
   try {
@@ -604,7 +606,7 @@ export async function sendToDrive(
     await saveDriveBackup(failed);
     return failed;
   }
-  return sendBare(start, drivePlace(start), saveDriveBackup, make, keep, now, book);
+  return sendBare(start, drivePlace(start), saveDriveBackup, make, keep, now, book, check);
 }
 
 /**

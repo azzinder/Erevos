@@ -5,7 +5,7 @@
 import { note, noteError } from './debug-log';
 import { backupFileName, backupFileOf, earlierParts, hardBackupKey, isBackupPassword, makeBackup, newBackupHard, partFileName, sortStems, unneededFiles, type BackupKey, type MakeOptions, type PartMade } from '../lock/backup';
 
-import { cloudFiles, loadCloudBackup, saveCloudBackup, sendToCloud, type CloudBackup } from './backup-cloud';
+import { cloudFiles, loadCloudBackup, sendToCloud, type CloudBackup } from './backup-cloud';
 import { phoneCallsForBackup } from './backup-calls';
 import { drivePlace, folderPlace, loadLedger, saveLedger, serverPlace, type Book, type Ledger } from './backup-ledger';
 import { phoneSettingsForBackup } from './backup-native';
@@ -14,7 +14,7 @@ import { backupFilesIn, deleteBackupFiles, listBackupFiles, writeBackup } from '
 import { backupProgress, backupProgressEnded } from './backup-notice';
 import { beginAutoBackupShown } from './backup-making';
 import { phoneSmsForBackup } from './backup-sms';
-import { driveFiles, loadDriveBackup, saveDriveBackup, sendToDrive, type DriveBackup } from './google-drive';
+import { driveFiles, loadDriveBackup, sendToDrive, type DriveBackup } from './google-drive';
 import { t } from './i18n';
 import { panicFolderChanged } from './panic';
 import { fromBase64, isHardCost, toBase64, type HardCost } from './crypto';
@@ -343,10 +343,21 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
       }
       if (cloud && cloudDue) {
         const book = bookOf(ledger, serverPlace(cloud.url));
-        const before = cloud.last;
         show(t('Encrypting and sending…'), null);
         // The backup's own size, which the server is to list too.
         let size: number | undefined;
+        // What the server lists of it, before any older one goes (sendBare): nothing is downloaded
+        // after each one. One not whole there failed, as one that did not go, and goes again next time.
+        const checkServerSent = async (sent: string, there: CloudBackup) => {
+          let checked: Checked;
+          try {
+            checked = checkListed((await cloudFiles(there)).sizes, sent, book.get(sent) ?? [], now, size);
+          } catch (error) {
+            checked = { at: now, parts: 0, read: 0, missing: 0, damaged: 0, opened: false, error: errorText(error) };
+          }
+          await saveCheck('server', checked);
+          return checkProblem(checked);
+        };
         cloud = await sendToCloud(
           cloud,
           async (parts, reuse) => {
@@ -357,33 +368,27 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
           KEEP,
           now,
           book,
+          checkServerSent,
         );
-        const sent = cloud.names[cloud.names.length - 1];
-        if (!cloud.error && sent) {
-          // What the server lists of it: nothing is downloaded after each one.
-          let checked: Checked;
-          try {
-            checked = checkListed((await cloudFiles(cloud)).sizes, sent, book.get(sent) ?? [], now, size);
-          } catch (error) {
-            checked = { at: now, parts: 0, read: 0, missing: 0, damaged: 0, opened: false, error: errorText(error) };
-          }
-          await saveCheck('server', checked);
-          // Not whole there: failed, as one that did not go, and sent again next time.
-          const problem = checkProblem(checked);
-          if (problem) {
-            cloud = { ...cloud, last: before, error: problem };
-            await saveCloudBackup(cloud);
-          }
-        }
         note('backup', 'server', { ok: !cloud.error }, true);
       }
       if (drive && driveDue) {
         // Google Drive as the server, and checked after it the same way.
         const was = drive.folder;
         const book = bookOf(ledger, drivePlace(was));
-        const before = drive.last;
         show(t('Encrypting and sending…'), null);
         let size: number | undefined;
+        // Listed in the folder it went to, which may be one made there anew.
+        const checkDriveSent = async (sent: string, there: DriveBackup) => {
+          let checked: Checked;
+          try {
+            checked = checkListed((await driveFiles(there)).sizes, sent, book.get(sent) ?? [], now, size);
+          } catch (error) {
+            checked = { at: now, parts: 0, read: 0, missing: 0, damaged: 0, opened: false, error: errorText(error) };
+          }
+          await saveCheck('drive', checked);
+          return checkProblem(checked);
+        };
         drive = await sendToDrive(
           drive,
           async (parts, reuse) => {
@@ -394,26 +399,12 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
           KEEP,
           now,
           book,
+          checkDriveSent,
         );
         // A folder made there anew, as when the one before was deleted: the book goes with it.
         if (drive.folder !== was) {
           ledger.delete(drivePlace(was));
           ledger.set(drivePlace(drive.folder), book);
-        }
-        const sent = drive.names[drive.names.length - 1];
-        if (!drive.error && sent) {
-          let checked: Checked;
-          try {
-            checked = checkListed((await driveFiles(drive)).sizes, sent, book.get(sent) ?? [], now, size);
-          } catch (error) {
-            checked = { at: now, parts: 0, read: 0, missing: 0, damaged: 0, opened: false, error: errorText(error) };
-          }
-          await saveCheck('drive', checked);
-          const problem = checkProblem(checked);
-          if (problem) {
-            drive = { ...drive, last: before, error: problem };
-            await saveDriveBackup(drive);
-          }
         }
         note('backup', 'drive', { ok: !drive.error }, true);
       }

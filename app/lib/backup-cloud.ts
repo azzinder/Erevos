@@ -613,9 +613,16 @@ export function sendToCloud(
   keep: number,
   now = Date.now(),
   book?: Map<string, PartMade[]>,
+  check?: CheckSent<CloudBackup>,
 ): Promise<CloudBackup> {
-  return sendBare(cloud, davPlace(cloud), (value) => secureSet(CLOUD, JSON.stringify(value)), make, keep, now, book);
+  return sendBare(cloud, davPlace(cloud), (value) => secureSet(CLOUD, JSON.stringify(value)), make, keep, now, book, check);
 }
+
+/**
+ * Checks a backup just sent, by its name there and the settings it went with: what is wrong with it, or '' when it is whole. Only
+ * once it says '' do the older ones go (sendBare), so the `keep` newest there are always checked ones.
+ */
+export type CheckSent<S> = (name: string, sent: S) => Promise<string>;
 
 /**
  * Sends a bare backup to `place` as sendToCloud does to a server, from what went there before
@@ -630,6 +637,7 @@ export async function sendBare<S extends BareSent>(
   keep: number,
   now = Date.now(),
   book?: Map<string, PartMade[]>,
+  check?: CheckSent<S>,
 ): Promise<S> {
   let next = start;
   const save = async (value: S) => {
@@ -711,6 +719,32 @@ export async function sendBare<S extends BareSent>(
       last: now,
       error: '',
     });
+    // Checked there before any older one goes: one not whole is deleted with its own parts (now, or
+    // next time), counts for none of the `keep`, and the older ones stay as they were.
+    let problem = '';
+    if (check) {
+      try {
+        problem = await check(name, next);
+      } catch (error) {
+        problem = error instanceof Error ? error.message : String(error);
+      }
+    }
+    if (problem) {
+      book?.delete(name);
+      const parts = { ...next.parts };
+      delete parts[name];
+      const gone = await place.gone(name);
+      const partsLeft = count > 0 && !(await partsGone(place, { seed, count }));
+      await save({
+        ...next,
+        names: next.names.filter((kept) => kept !== name),
+        parts,
+        locked: gone ? next.locked : [...next.locked, name],
+        unfinished: partsLeft ? [...next.unfinished, { seed, count }] : next.unfinished,
+        last: start.last,
+      });
+      throw new Error(problem);
+    }
     // Then the older ones, and the names kept locked for it.
     next = await tidy(place, next, keep, book);
   } catch (error) {
