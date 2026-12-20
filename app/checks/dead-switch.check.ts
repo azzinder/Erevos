@@ -77,7 +77,9 @@ test('this phone wipes itself only after the hours set unopened, put off as the 
   // Looked at: put off a day from then.
   await deadWipeLooked(20 * HOUR);
   assert.equal(await deadWipeDue(30 * HOUR), false);
-  assert.equal(await deadWipeDue(44 * HOUR), true);
+  // The hours set at the least, with the ten minutes it is put off at most so often.
+  assert.equal(await deadWipeDue(44 * HOUR), false);
+  assert.equal(await deadWipeDue(44 * HOUR + 10 * 60_000), true);
   await setDeadWipe(0);
   assert.equal(await deadWipeHours(), 0);
   assert.equal(await deadWipeDue(1e15), false);
@@ -91,8 +93,8 @@ test('put off as the owner touches the screen past the password, with no server 
   assert.equal(await deadWipeDue(24 * HOUR), true);
   // Looking: put off a day from the touch, with no send round and no server at all.
   await deadWipeTouched(20 * HOUR, () => true);
-  assert.equal(await deadWipeDue(43 * HOUR), false);
-  assert.equal(await deadWipeDue(44 * HOUR), true);
+  assert.equal(await deadWipeDue(44 * HOUR), false);
+  assert.equal(await deadWipeDue(44 * HOUR + 10 * 60_000), true);
   // Read at most once a minute.
   assert.equal(deadWipeTouched(20 * HOUR + 30_000, () => true), null);
   // A touch, as the app's screen gives it, reaches it: Erevos shown, past its password.
@@ -100,13 +102,38 @@ test('put off as the owner touches the screen past the password, with no server 
   ownerTouched(30 * HOUR);
   setShownCheck(() => false);
   await new Promise((resolve) => setTimeout(resolve, 20));
-  assert.equal(await deadWipeDue(53 * HOUR), false);
-  assert.equal(await deadWipeDue(54 * HOUR), true);
+  assert.equal(await deadWipeDue(54 * HOUR), false);
+  assert.equal(await deadWipeDue(54 * HOUR + 10 * 60_000), true);
   // The clock went back a day: its time, further than the hours set, is set anew from now.
   await deadWipeLooked(5 * HOUR);
-  assert.equal(await deadWipeDue(28 * HOUR), false);
-  assert.equal(await deadWipeDue(29 * HOUR), true);
+  assert.equal(await deadWipeDue(29 * HOUR), false);
+  assert.equal(await deadWipeDue(29 * HOUR + 10 * 60_000), true);
   await setDeadWipe(0);
+});
+
+// #4 of the 12-20 review: a look ten minutes after the last time it was put off never leaves less
+// than the hours set; and Off stays off, whatever putting off was under way.
+test('the wipe never comes sooner than the hours set after the last look, and Off is not undone', async () => {
+  await setDeadWipe(24, 0);
+  await deadWipeLooked(10 * 60_000);
+  for (const after of [1, 5, 9, 10, 11]) {
+    const look = 10 * 60_000 + after * 60_000;
+    await deadWipeLooked(look);
+    assert.equal(await deadWipeDue(look + 24 * HOUR - 1), false, `look ${after} min later`);
+  }
+  // A look and Off at once: the look read the time before; Off is what stays.
+  await setDeadWipe(24, 0);
+  const looking = deadWipeLooked(2 * HOUR);
+  const off = setDeadWipe(0);
+  await Promise.all([looking, off]);
+  assert.equal(await deadWipeHours(), 0);
+  assert.equal(await deadWipeDue(1e15), false);
+  // And the other way round.
+  await setDeadWipe(24, 0);
+  const off2 = setDeadWipe(0);
+  await deadWipeLooked(2 * HOUR);
+  await off2;
+  assert.equal(await deadWipeHours(), 0);
 });
 
 test('checked as Erevos starts, before any password; put off in every space as its owner looks; in no backup', () => {

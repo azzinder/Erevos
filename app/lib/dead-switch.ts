@@ -78,20 +78,34 @@ export async function deadWipeHours(): Promise<number> {
   return (await readWipe())?.hours ?? 0;
 }
 
+// Each change of the wipe's time, one after the other: a putting off that read the time before the
+// owner turned it off cannot write it back after (#4 of the 12-20 review).
+let changes: Promise<unknown> = Promise.resolve();
+function inTurn<T>(change: () => Promise<T>): Promise<T> {
+  const next = changes.then(change, change);
+  changes = next.catch(() => undefined);
+  return next;
+}
+
 /** Sets after how many hours unopened this phone wipes itself, from `now`; 0 turns it off. */
-export async function setDeadWipe(hours: number, now = Date.now()): Promise<void> {
-  if (hours && !(DEAD_WIPE_HOURS as readonly number[]).includes(hours)) throw new Error('hours');
-  await secureSet(DEAD_WIPE_KEY, hours ? JSON.stringify({ at: now + hours * HOUR, hours }) : '');
+export function setDeadWipe(hours: number, now = Date.now()): Promise<void> {
+  if (hours && !(DEAD_WIPE_HOURS as readonly number[]).includes(hours)) return Promise.reject(new Error('hours'));
+  return inTurn(() => secureSet(DEAD_WIPE_KEY, hours ? JSON.stringify({ at: now + hours * HOUR, hours }) : ''));
 }
 
 /** The owner looks (lib/safety.ts ownerLooks), in whichever space: the wipe is put off as many hours again from `now`. */
-export async function deadWipeLooked(now = Date.now()): Promise<void> {
-  const wipe = await readWipe();
-  if (!wipe) return;
-  const left = wipe.at - now;
-  // Put off at most every REWRITE_AFTER; and at once when its time is further than the hours set,
-  // the phone's clock having gone back.
-  if (left < wipe.hours * HOUR - REWRITE_AFTER || left > wipe.hours * HOUR) await secureSet(DEAD_WIPE_KEY, JSON.stringify({ at: now + wipe.hours * HOUR, hours: wipe.hours }));
+export function deadWipeLooked(now = Date.now()): Promise<void> {
+  return inTurn(async () => {
+    const wipe = await readWipe();
+    if (!wipe) return;
+    const left = wipe.at - now;
+    // Put off at most every REWRITE_AFTER, so by that much more each time: the hours set are the
+    // least before a wipe, counted from the owner's last look, never less (#4 of the 12-20
+    // review). At once when less than the hours set are left, and when its time is further than
+    // they and REWRITE_AFTER, the phone's clock having gone back.
+    if (left < wipe.hours * HOUR || left > wipe.hours * HOUR + REWRITE_AFTER)
+      await secureSet(DEAD_WIPE_KEY, JSON.stringify({ at: now + wipe.hours * HOUR + REWRITE_AFTER, hours: wipe.hours }));
+  });
 }
 
 // Put off at most this often: not with every look.
@@ -111,6 +125,7 @@ export function deadWipeTouched(now: number, looks: (now: number) => boolean = o
 onOwnerTouched((now) => void deadWipeTouched(now));
 
 /** Whether this phone is to wipe itself now: Erevos was not opened for the hours set. */
+// It only reads, so it waits for no change under way: storage that hangs never holds Erevos's start.
 export async function deadWipeDue(now = Date.now()): Promise<boolean> {
   const wipe = await readWipe();
   return !!wipe && now >= wipe.at;
