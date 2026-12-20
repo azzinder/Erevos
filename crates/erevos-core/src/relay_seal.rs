@@ -137,6 +137,10 @@ impl RelayKey {
             Some(&VERSION) if sealed.len() >= OVERHEAD => {
                 let ephemeral: [u8; 32] = sealed[1..33].try_into().map_err(|_| Error::Malformed)?;
                 let shared = self.secret.diffie_hellman(&PublicKey::from(ephemeral));
+                // A low-order key gives a secret anyone can work out: refused, as seal does.
+                if !shared.was_contributory() {
+                    return Err(Error::Malformed);
+                }
                 (33, cipher(shared.as_bytes(), &ephemeral, &self.public())?)
             }
             Some(&VERSION_PQ) if sealed.len() >= OVERHEAD_PQ => {
@@ -145,6 +149,9 @@ impl RelayKey {
                 let ciphertext = &sealed[33..33 + PQ_CIPHERTEXT_LEN];
                 let pq_shared = pq.decapsulate(ciphertext)?;
                 let shared = self.secret.diffie_hellman(&PublicKey::from(ephemeral));
+                if !shared.was_contributory() {
+                    return Err(Error::Malformed);
+                }
                 let key = pq.public();
                 let made = cipher_pq(shared.as_bytes(), &pq_shared[..], &ephemeral, &self.public(), &key, ciphertext);
                 (33 + PQ_CIPHERTEXT_LEN, made?)
@@ -294,6 +301,27 @@ mod tests {
         let (sender, message) = relay.open(&sealed).unwrap();
         assert_eq!(sender, [7; 24]);
         assert_eq!(message, b"hello");
+    }
+
+    #[test]
+    fn a_request_sealed_with_a_low_order_key_is_refused() {
+        let relay = RelayKey::generate();
+        let mut one = [0u8; 32];
+        one[0] = 1;
+        for ephemeral in [[0u8; 32], one] {
+            // What a sender would make with it: the all-zero secret, which anyone can work out.
+            let made = cipher(&[0u8; 32], &ephemeral, &relay.public()).unwrap();
+            let mut sealed = vec![VERSION];
+            sealed.extend_from_slice(&ephemeral);
+            let body = made.encrypt(&[0u8; 12].into(), Payload { msg: &[9u8; SENDER_ID_LEN + 2], aad: &sealed }).unwrap();
+            sealed.extend_from_slice(&body);
+            assert!(matches!(relay.open(&sealed), Err(Error::Malformed)));
+        }
+        // The same for the post-quantum version.
+        let relay = RelayKey::generate();
+        let mut sealed = seal_pq(&relay.public(), &relay.pq_public().unwrap(), &[7; 24], b"hello").unwrap();
+        sealed[1..33].copy_from_slice(&[0u8; 32]);
+        assert!(matches!(relay.open(&sealed), Err(Error::Malformed)));
     }
 
     #[test]
