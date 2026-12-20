@@ -152,6 +152,18 @@ test('the old phone said lost: a space a backup put back moves every queue it kn
     await markRestore();
     await alice.reopen();
     assert.ok(alice.at.e2e.putBackAt() > 0);
+    // Her conversation with Bob put back seals nothing more (12-20 review): her newest prekeys go to
+    // him outside it, as the receiver gives them, his phone starts a new conversation with them, and
+    // hers takes it with the next look.
+    for (const offer of await alice.at.e2e.keysOffers()) {
+      await sendMessage(relay, fromHex(offer.sender), offer.packet, 'quiet');
+      await alice.at.e2e.keysOffered(offer.identity);
+    }
+    await read();
+    const [anew] = bob.pending();
+    assert.equal(anew.identity, aliceId);
+    await sendMessage(relay, fromHex(anew.sender), anew.first);
+    await bob.firstSent(aliceId);
     await alice.look();
     q = await alice.queues.load();
     const before = { own: await alice.own(), link: q.link!.queue, group: q.group!.queue, public: q.public!.queue, spare: (await alice.data.load()).spare.queue!, mine: alice.at.e2e.record(bobId)!.mine! };

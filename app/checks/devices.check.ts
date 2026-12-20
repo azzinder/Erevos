@@ -56,7 +56,7 @@ import { bytesSource, dropFile, FileGoneError, keepFile, offerRef, readFile, sen
 import { addToCollection, deleteItems, loadCollection, setCollectionOption } from '../lock/collection-data';
 import { bodyOf, fillerKey, FIRST_LIST_AFTER, nextList, readPass, signList, signListPq, signPass, verifyList, type Body } from '../lib/device-list';
 import { forgetLinks, GroupsHeldError, handAccounts, handChunks, handSms, Links, type AccountsWho, type HistoryChoice } from '../lib/devices';
-import { BlockedContactError, E2E, fromBase64Url, toBase64Url, type Received, type Where } from '../lib/e2e';
+import { BlockedContactError, E2E, fromBase64Url, RESTART_AGAIN, toBase64Url, type Received, type Where } from '../lib/e2e';
 import { sendCopies } from '../lib/fanout';
 import { sendGroupFile, takeGroupFile } from '../lib/group-media';
 import type { GroupSignal } from '../lib/group-signal';
@@ -2366,6 +2366,23 @@ async function takeKept(relay: Relay, { chats, queue: own, links }: Phone): Prom
 // the receiver gives it, and the copies of it for the endpoints of theirs.
 // Gives each contact what is due them, again while some is: the post-quantum half of a list
 // (#228) goes in a message of its own, after the one with the list.
+// A phone put back from a backup seals nothing more in the conversations put back (12-20 review):
+// its newest prekeys go to a contact outside them, as the receiver gives them, theirs starts a new
+// conversation with them, and it takes that, handed over as the relay would from the queue it goes to.
+async function startAgainWith(relay: Relay, take: (p: Phone) => Promise<unknown>, p: Phone, them: Phone): Promise<void> {
+  for (const offer of await p.chats.e2e.keysOffers()) {
+    await sendMessage(relay, fromHex(offer.sender), offer.packet, 'quiet');
+    await p.chats.e2e.keysOffered(offer.identity);
+  }
+  await take(them);
+  const firsts = them.chats.e2e.pending();
+  assert.ok(firsts.length > 0);
+  for (const first of firsts) {
+    await p.chats.e2e.receive(first.first);
+    await them.chats.e2e.firstSent(first.identity);
+  }
+}
+
 async function giveKeys(relay: Relay, where: Where, phone: Phone): Promise<string[]> {
   const given = await giveKeysOnce(relay, where, phone);
   for (let round = 0; round < 2 && phone.chats.e2e.keysDue().length > 0; round++) await giveKeysOnce(relay, where, phone);
@@ -3772,6 +3789,7 @@ test('a device that says no key for contacts is listed as a place no device take
   const again = put.chats.e2e.signedList()!;
   assert.ok(again.n > both.n);
   assert.deepEqual(again.real, []);
+  await startAgainWith(relay, take, put, carol);
   const told = await tell(put);
   assert.deepEqual([told.list?.n, told.endpoints!.length, told.endpoints!.some((w) => w.id === lenovos.id)], [again.n, 4, false]);
   // Signed since it was put back: opened again, it signs nothing new.
@@ -3784,6 +3802,12 @@ test('a device that says no key for contacts is listed as a place no device take
   const bare = await phone(5, true, beforeLinking, pixel.key);
   await bare.links.settled();
   assert.equal(bare.chats.e2e.signedList(), null);
+  // Its conversation with Carol is held too, and the prekeys it gives her are the ones she started
+  // with of late: she starts nothing anew with them before RESTART_AGAIN, as here, has passed.
+  const carols = await loadE2EData('space', carol.space, carol.key);
+  await saveE2EData('space', carol.space, carol.key, { ...carols, contacts: carols.contacts.map((c) => (c.identity === account ? { ...c, restartedAt: Date.now() - RESTART_AGAIN - 1 } : c)) });
+  carol.chats.e2e = await E2E.open('space', carol.space, carol.key);
+  await startAgainWith(relay, take, bare, carol);
   await write(carol, account, 'to the phone put back');
   for (let bytes = await receiveMessage(relay, fromHex(put.queue.recipientHex)); bytes; bytes = await receiveMessage(relay, fromHex(put.queue.recipientHex))) await bare.chats.e2e.receive(bytes);
   assert.equal(bare.chats.e2e.record(carolId)?.dv, again.n);
@@ -3894,6 +3918,7 @@ test('a phone put back from a backup whose clock is behind the list signed since
     }, 20_000);
     const first = put.chats.e2e.signedList()!;
     assert.ok(first.n < both.n);
+    await startAgainWith(relay, take, put, carol);
     let held = await tell(put);
     assert.deepEqual([held.list?.n, held.endpoints!.some((w) => w.id === lenovos.id)], [both.n, true]);
     // Carol writes to it, saying the list she holds: with the next tick it signs once more, above
@@ -4622,6 +4647,7 @@ test('a phone put back from a backup asks a device of the phone it was made on t
     put.links.fromBackup().map((d) => [d.id, d.name, d.asked, d.said]),
     [[dells.id, 'DELL', 0, false]],
   );
+  await startAgainWith(relay, take, put, carol);
   // Nothing is asked until the holder says so on the phone put back.
   assert.equal(await receiveMessage(relay, fromHex(dell.queue.recipientHex)), null);
   assert.equal(dell.links.askedHere(), null);

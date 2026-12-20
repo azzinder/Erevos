@@ -1755,6 +1755,15 @@ export class E2E {
     return this.keysToOffer(contact) !== null;
   }
 
+  // A contact whose every conversation a backup put back is still held (heldRestored), with no new
+  // one come yet: theirs may have refused the prekeys given (said longer ago than KEYS_LAST once
+  // their phone had them), or never had them. They are given again, each time something is to go
+  // to them, once in RESTART_AGAIN at most (offersTo), so the chat never waits for good.
+  private async offerAgain(identity: string, now: number): Promise<void> {
+    const contact = this.find(identity);
+    if (contact && this.offersTo(contact, now)) await this.save(this.withContact({ ...contact, offer: now }));
+  }
+
   /**
    * This chat's newest prekeys for each contact they are due outside any conversation, as a packet
    * of theirs opened in none of their conversations (startAgainBroken): sealed with the key they gave
@@ -4055,7 +4064,15 @@ export class E2E {
       for (const plaintext of plaintexts) packets.push(await this.link!.wrap(contact.identity, plaintext));
     } else {
       // In the first not held (sealFirst): one a backup put back seals nothing in its old chain.
-      const sealed = await sealFirst(conversations, plaintexts);
+      // All of them held, with no new one yet: nothing moved, and this chat's prekeys go to them
+      // again where they may (offerAgain); what was to go waits, and goes once one is open.
+      const sealed = await sealFirst(conversations, plaintexts).catch(async (error: unknown) => {
+        if (core.isHeld(error) && !direct) {
+          undo();
+          await this.offerAgain(contact.identity, now);
+        }
+        throw error;
+      });
       conversations = sealed.conversations;
       for (const packet of sealed.packets) packets.push(sealTo ? sealPacket(this.keysOf(sealTo), packet) : packet);
     }

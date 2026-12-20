@@ -79,7 +79,9 @@ would help most.
    was started with the contact, or where none could be but the chat's newest prekeys can go to them
    outside any conversation (`keysOffers`), for theirs to start one with: it seals again only in a
    new chain, after the contact's next ratchet key, and meanwhile in the new one, or not at all
-   (what it sends waits). Where neither can happen (a request not accepted yet, a contact who gave
+   (what it sends waits). Should the contact's phone refuse those prekeys (they reached it after
+   `KEYS_LAST`), they go again each time something is to go to them, once an hour at most
+   (`offerAgain`, `RESTART_AGAIN`), so a held chat never waits for good. Where neither can happen (a request not accepted yet, a contact who gave
    no key for such packets, prekeys offered of late), it skips 900 sending keys (`RESTORE_SKIP`)
    and goes on, and more than 900 messages sent in one chain between backup and restore would meet
    used keys. A core that cannot hold (none built today) keeps none of the conversations put back

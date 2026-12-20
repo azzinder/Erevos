@@ -863,6 +863,44 @@ t('a phone put back from a backup with no prekeys of a contact to start anew wit
   }
 });
 
+t('a phone put back from a backup whose prekeys its contact refused gives them again, once an hour at most, as long as what it writes waits (12-20 review)', async () => {
+  const { alice, bob, aliceId, bobId } = await withPrekeys(randomBytes(32), 'hidden');
+  assert.equal(message(await alice.e2e.receive((await bob.e2e.seal(aliceId, 'hi', bob.from)).packet)).text, 'hi');
+  const backup = await loadE2EData('hidden', 1, bob.key);
+  await talkOn(alice.e2e, alice.from, bobId, bob.e2e, bob.from, aliceId);
+  await saveE2EData('hidden', 1, bob.key, backup);
+  await markRestore();
+  try {
+    const restored = await E2E.open('hidden', 1, bob.key);
+    await assert.rejects(restored.seal(aliceId, 'after the restore', bob.from), (error) => isHeld(error));
+    // The prekeys reach her phone only after KEYS_LAST: hers takes none, and starts nothing.
+    const [late] = await restored.keysOffers(Date.now() - KEYS_LAST - 60_000);
+    assert.equal(late.identity, aliceId);
+    await restored.keysOffered(aliceId);
+    assert.deepEqual(await alice.e2e.receive(late.packet), theirsUnopened);
+    assert.deepEqual(alice.e2e.pending(), []);
+    // What he writes still waits, and within RESTART_AGAIN gives nothing again.
+    await assert.rejects(restored.seal(aliceId, 'still here?', bob.from), (error) => isHeld(error));
+    assert.deepEqual(await restored.keysOffers(), []);
+    // Later, the next try gives them again; hers starts a new conversation, and both talk.
+    const kept = await loadE2EData('hidden', 1, bob.key);
+    await saveE2EData('hidden', 1, bob.key, { ...kept, contacts: kept.contacts.map((c) => ({ ...c, offeredAt: Date.now() - RESTART_AGAIN - 1 })) });
+    const again = await E2E.open('hidden', 1, bob.key);
+    await assert.rejects(again.seal(aliceId, 'still here?', bob.from), (error) => isHeld(error));
+    const [offer] = await again.keysOffers();
+    assert.equal(offer.identity, aliceId);
+    assert.deepEqual(await alice.e2e.receive(offer.packet), theirsUnopened);
+    await again.keysOffered(aliceId);
+    const [started] = alice.e2e.pending();
+    assert.equal(started.identity, bobId);
+    message(await again.receive(started.first));
+    await alice.e2e.firstSent(bobId);
+    assert.equal(message(await alice.e2e.receive((await again.seal(aliceId, 'here again', bob.from)).packet)).text, 'here again');
+  } finally {
+    store.delete('erevos.restored');
+  }
+});
+
 t('a request still waiting when a backup is put back is answered after it as before: the chat never waits for a way it has none of (12-20 review)', async () => {
   const key = randomBytes(32);
   const alice = await chat('space', 0);
