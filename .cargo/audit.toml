@@ -6,8 +6,10 @@
 # again when the crate behind it changes.
 [advisories]
 ignore = [
-    # rsa (Marvin attack, no fixed version): only Tor's code (arti) has it, which verifies relays'
-    # RSA signatures and never decrypts with RSA, where the timing leaks.
+    # rsa (Marvin attack: timing of private-key operations; fixed in 0.10.0): 0.9.10 only in Tor's
+    # code (arti), which verifies relays' RSA signatures and never uses an RSA private key. The
+    # relay's coupon key (erevos-core src/coupon.rs) signs with rsa 0.10.0, which has the fix
+    # (`cargo tree -i rsa --all-features --target all`). Taken out once arti moves to rsa 0.10.
     "RUSTSEC-2023-0071",
     # libcrux-kem 0.0.9 (panics on short seeds and keys): in Cargo.lock only as the libcrux backend
     # of hpke-rs, a feature nothing here turns on, so it is never built (`cargo tree -i libcrux-kem
