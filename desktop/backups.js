@@ -34,14 +34,28 @@ const isBackupFile = (name) => typeof name === 'string' && FILE.test(name);
  * app/lock/backup.ts staleBackups says, the older backups with their parts, and the parts of older
  * ones that never ended; those of one newer than the newest whole one, still being made, stay.
  */
+const STEM = /^(erevos-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4})(?:-([0-9]+))?$/;
+
+/** As app/lock/backup.ts compareStems: by date and minute, then the number after it by its value. */
+function compareStems(a, b) {
+  const x = STEM.exec(a);
+  const y = STEM.exec(b);
+  if (x && y && x[1] !== y[1]) return x[1] < y[1] ? -1 : 1;
+  if (x && y) {
+    const by = Number(x[2] ?? 1) - Number(y[2] ?? 1);
+    if (by) return by;
+  }
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 function staleBackups(names, keep) {
   if (!(keep > 0)) return [];
   const files = names.map((name) => ({ name, of: FILE.exec(name) })).filter((file) => file.of);
-  const whole = [...new Set(files.filter((file) => !file.of[2]).map((file) => file.of[1]))].sort();
+  const whole = [...new Set(files.filter((file) => !file.of[2]).map((file) => file.of[1]))].sort(compareStems);
   if (whole.length === 0) return [];
   const kept = new Set(whole.slice(-keep));
   const newest = whole[whole.length - 1];
-  return files.filter((file) => !kept.has(file.of[1]) && file.of[1] < newest).map((file) => file.name);
+  return files.filter((file) => !kept.has(file.of[1]) && compareStems(file.of[1], newest) < 0).map((file) => file.name);
 }
 
 /** Answers a request to /__backup; `chosen` gives the folders the owner chose for backups. */

@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { note, noteError } from './debug-log';
-import { earlierParts, hardBackupKey, isBackupPassword, makeBackup, newBackupHard, unneededFiles, type BackupKey, type MakeOptions, type PartMade } from '../lock/backup';
+import { backupFileName, backupFileOf, earlierParts, hardBackupKey, isBackupPassword, makeBackup, newBackupHard, partFileName, sortStems, unneededFiles, type BackupKey, type MakeOptions, type PartMade } from '../lock/backup';
 
 import { cloudFiles, loadCloudBackup, saveCloudBackup, sendToCloud, type CloudBackup } from './backup-cloud';
 import { phoneCallsForBackup } from './backup-calls';
@@ -203,18 +203,23 @@ async function settled(folder: string, check: (at: number) => Promise<Checked | 
 }
 
 // An automatic backup into its folder: it names again the parts of the backups there that it can,
-// whose names and sizes the folder still lists, and the folder then keeps the KEEP newest backups
-// and every part one of them names. `book` is what the ledger says of that folder, and is told of
-// what this one named and what went. Where the folder's files cannot be listed, it is whole, and
-// the folder keeps the newest by their names (lock/backup.ts staleBackups).
-async function intoFolder(folder: string, key: BackupKey, options: Omit<MakeOptions, 'parts'>, now: number, book: Book): Promise<void> {
+// whose names and sizes the folder still lists. `book` is what the ledger says of that folder, and
+// is told of what this one named. Nothing goes there yet: only once the check after it finds this
+// very backup whole does the folder keep the KEEP newest (keptOnly), and one it does not find
+// whole goes instead (dropUnchecked), so backups that failed never push out one that was good (#1
+// of the 12-20 review). Returns the backup's name, and how many parts it wrote, or null where the
+// folder's files cannot be listed: there nothing can be checked, and the folder keeps the newest
+// by their names (lock/backup.ts staleBackups) as before.
+async function intoFolder(folder: string, key: BackupKey, options: Omit<MakeOptions, 'parts'>, now: number, book: Book): Promise<{ name: string; parts: number } | null> {
   const there = await listBackupFiles(folder);
   if (!there) {
     await writeBackup(folder, (parts) => makeBackup(key, { ...options, parts }), now, KEEP);
-    return;
+    return null;
   }
-  // The backups there this phone made, the newest first: their names sort by when they were made.
-  const backups = [...there.keys()].filter((name) => book.has(name)).sort().reverse();
+  // The backups there this phone made, the newest first.
+  const backups = sortStems([...there.keys()].filter((name) => book.has(name)).map((name) => backupFileOf(name)!.stem), book.keys())
+    .reverse()
+    .map(backupFileName);
   const earlier = earlierParts(
     backups.map((name) => book.get(name)!),
     (part) => there.has(part.name) && (there.get(part.name) === -1 || there.get(part.name) === part.size),
@@ -222,11 +227,29 @@ async function intoFolder(folder: string, key: BackupKey, options: Omit<MakeOpti
   let made: PartMade[] = [];
   const written = await writeBackup(folder, (parts) => makeBackup(key, { ...options, parts, earlier, made: (named) => (made = named) }), now, 0);
   book.set(written.name, made);
-  const after = (await listBackupFiles(folder)) ?? there;
-  const gone = new Set(unneededFiles([...after.keys()], KEEP, (name) => book.get(name)?.map((part) => part.name) ?? null));
+  return { name: written.name, parts: written.parts };
+}
+
+// Once the backup `name` was found whole there: the folder keeps the KEEP newest backups this phone
+// made, by the order the book has them in, and every part one of them names; the rest goes.
+async function keptOnly(folder: string, book: Book, name: string): Promise<void> {
+  const after = await listBackupFiles(folder);
+  if (!after || !after.has(name)) return;
+  const gone = new Set(unneededFiles([...after.keys()], KEEP, (backup) => book.get(backup)?.map((part) => part.name) ?? null, book.keys()));
+  gone.delete(name);
   await deleteBackupFiles(folder, [...gone]);
   // The book keeps the backups still there.
-  for (const name of [...book.keys()]) if (!after.has(name) || gone.has(name)) book.delete(name);
+  for (const backup of [...book.keys()]) if (!after.has(backup) || gone.has(backup)) book.delete(backup);
+}
+
+// A backup the check did not find whole: its own file and the parts it wrote go, and the book
+// forgets it, so the folder is as before it and the next one is made anew. The backups before it
+// all stay.
+async function dropUnchecked(folder: string, book: Book, made: { name: string; parts: number }): Promise<void> {
+  const stem = backupFileOf(made.name)!.stem;
+  book.delete(made.name);
+  const own = [made.name, ...Array.from({ length: made.parts }, (_, i) => partFileName(stem, i + 1))];
+  await deleteBackupFiles(folder, own).catch((error) => noteError('backup', error, true));
 }
 
 // How far an automatic backup's photos, files and voice messages are, `step` saying where they go,
@@ -296,14 +319,20 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
         try {
           const book = bookOf(ledger, folderPlace(auto.folder));
           show(t('Encrypting and saving…'), null);
-          await intoFolder(auto.folder, key, { phoneSms, phoneCalls, native, skip, progress: progressOf(show, t('Encrypting and saving…')) }, now, book);
+          const made = await intoFolder(auto.folder, key, { phoneSms, phoneCalls, native, skip, progress: progressOf(show, t('Encrypting and saving…')) }, now, book);
           // One the check after it does not find whole counts as failed: it says why, and the
           // next comes as after a failed one, making again what is missing. Into another app's
-          // folder, only once that app had time to send it on (settled).
+          // folder, only once that app had time to send it on (settled). The check reads the very
+          // backup just made, by its name, not the newest it finds there (#2 of the 12-20 review);
+          // only then do older ones go.
           const folder = auto.folder;
           show(t('Checking the backup…'), null);
-          const checked = await settled(folder, (at) => checkFolder(folder, key, book, AUTO_SAMPLE, at), now);
+          const checked = await settled(folder, (at) => checkFolder(folder, key, book, AUTO_SAMPLE, at, {}, made?.name), now);
           const problem = checked ? checkProblem(checked) : '';
+          if (made) {
+            if (problem) await dropUnchecked(folder, book, made);
+            else await keptOnly(folder, book, made.name);
+          }
           auto = problem ? { ...auto, error: problem } : { ...auto, last: now, error: '' };
         } catch (error) {
           noteError('backup', error, true);
@@ -407,12 +436,13 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
 
 // Checks the newest backup in the folder (lib/backup-check.ts), reading `sample` of its parts
 // whole, and keeps what it found. A check that fails says so there, not as the backup's error.
-async function checkFolder(folder: string, key: BackupKey, book: Book | undefined, sample: number | 'all', now: number, how: CheckProgress = {}): Promise<Checked | null> {
+async function checkFolder(folder: string, key: BackupKey, book: Book | undefined, sample: number | 'all', now: number, how: CheckProgress = {}, exact?: string): Promise<Checked | null> {
   try {
     // Where the folder's files cannot be listed (Sailfish OS, a browser), nothing is checked.
     const files = await backupFilesIn(folder);
     if (!files) return null;
-    const name = newestIn(files.sizes.keys(), book);
+    // `exact`, the backup just made, else the newest there.
+    const name = exact ?? newestIn(files.sizes.keys(), book);
     const checked = name ? await checkBackup(files, name, key, sample, now, Math.random, how) : { at: now, parts: 0, read: 0, missing: 0, damaged: 0, opened: false, error: t('There is no backup there.') };
     await saveCheck('folder', checked);
     return checked;

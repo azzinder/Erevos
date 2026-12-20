@@ -1109,20 +1109,56 @@ export function freeStem(stem: string, names: string[]): string {
   return free;
 }
 
+// A backup's stem: its date and minute, then -2, -3… for a second one in the same minute
+// (freeStem), or its seconds and milliseconds where the folder cannot be listed (uniqueStem).
+const STEM = /^(erevos-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4})(?:-([0-9]+))?$/;
+
+/** Compares two backups' stems by when they were made: by their date and minute, then the number
+ *  after it by its value, so stem-10 comes after stem-2 and stem-2 after stem (#3 of the 12-20
+ *  review). desktop/backups.js compares them the same way. */
+export function compareStems(a: string, b: string): number {
+  const x = STEM.exec(a);
+  const y = STEM.exec(b);
+  if (x && y && x[1] !== y[1]) return x[1] < y[1] ? -1 : 1;
+  if (x && y) {
+    const by = Number(x[2] ?? 1) - Number(y[2] ?? 1);
+    if (by) return by;
+  }
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/**
+ * Backups' stems, the oldest first: by compareStems, and those this phone made (`made`, their
+ * files' names in the order it made them, as the ledger's book keeps them) in that order among
+ * themselves, which the names alone do not say where the clock went back, as at the end of
+ * summer time.
+ */
+export function sortStems(stems: Iterable<string>, made?: Iterable<string>): string[] {
+  const sorted = [...new Set(stems)].sort(compareStems);
+  const at = new Map<string, number>();
+  for (const name of made ?? []) {
+    const stem = backupFileOf(name)?.stem;
+    if (stem && !at.has(stem)) at.set(stem, at.size);
+  }
+  const ours = sorted.filter((stem) => at.has(stem)).sort((a, b) => at.get(a)! - at.get(b)!);
+  let next = 0;
+  return sorted.map((stem) => (at.has(stem) ? ours[next++] : stem));
+}
+
 /**
  * The files of a folder that go once a backup was made into it, keeping the `keep` newest: the
  * older backups with their parts, and the parts of older ones that never ended. Those of a backup
  * newer than the newest whole one, still being made, stay; with `keep` 0 nothing goes. Stems are
- * dates, so the older sort first.
+ * dates, so the older come first (compareStems).
  */
 export function staleBackups(names: string[], keep: number): string[] {
   if (keep <= 0) return [];
   const files = names.map((name) => ({ name, of: backupFileOf(name) })).filter((file) => file.of !== null);
-  const whole = [...new Set(files.filter((file) => !file.of!.part).map((file) => file.of!.stem))].sort();
+  const whole = sortStems(files.filter((file) => !file.of!.part).map((file) => file.of!.stem));
   if (whole.length === 0) return [];
   const kept = new Set(whole.slice(-keep));
   const newest = whole[whole.length - 1];
-  return files.filter((file) => !kept.has(file.of!.stem) && file.of!.stem < newest).map((file) => file.name);
+  return files.filter((file) => !kept.has(file.of!.stem) && compareStems(file.of!.stem, newest) < 0).map((file) => file.name);
 }
 
 /**
@@ -1132,15 +1168,21 @@ export function staleBackups(names: string[], keep: number): string[] {
  * names of the parts a backup names, by its file's name, or null when they are not known here, as
  * of one made by hand, or with another password: it may name any part there, so then no part goes
  * until it is no longer among the newest. The parts of a backup newer than the newest whole one,
- * still being made, stay. With `keep` 0 nothing goes.
+ * still being made, stay. With `keep` 0 nothing goes. `made` orders those this phone made, as
+ * sortStems says.
  */
-export function unneededFiles(names: string[], keep: number, named: (backup: string) => readonly string[] | null): string[] {
+export function unneededFiles(names: string[], keep: number, named: (backup: string) => readonly string[] | null, made?: Iterable<string>): string[] {
   if (keep <= 0) return [];
   const files = names.map((name) => ({ name, of: backupFileOf(name) })).filter((file) => file.of !== null);
-  const whole = [...new Set(files.filter((file) => !file.of!.part).map((file) => file.of!.stem))].sort();
+  const whole = sortStems(
+    files.filter((file) => !file.of!.part).map((file) => file.of!.stem),
+    made,
+  );
   if (whole.length === 0) return [];
   const kept = new Set(whole.slice(-keep));
-  const newest = whole[whole.length - 1];
+  const rank = new Map(whole.map((stem, i) => [stem, i]));
+  // A part whose backup's own file is not there sorts by its stem's date.
+  const older = (stem: string) => (rank.has(stem) ? rank.get(stem)! < whole.length - 1 : compareStems(stem, whole[whole.length - 1]) < 0);
   const needed = new Set<string>();
   let known = true;
   for (const stem of kept) {
@@ -1149,6 +1191,6 @@ export function unneededFiles(names: string[], keep: number, named: (backup: str
     else known = false;
   }
   return files
-    .filter(({ name, of }) => of!.stem < newest && (of!.part ? known && !needed.has(name) : !kept.has(of!.stem)))
+    .filter(({ name, of }) => older(of!.stem) && (of!.part ? known && !needed.has(name) : !kept.has(of!.stem)))
     .map((file) => file.name);
 }

@@ -3,10 +3,12 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import {
+  backupFileName,
   backupFileOf,
   checkPart,
   DamagedPartError,
   openBackupWithKey,
+  sortStems,
   WrongBackupPasswordError,
   type BackupKey,
   type PartMade,
@@ -329,16 +331,17 @@ export function checkListed(
 }
 
 /** The newest backup in a folder this phone's automatic backups made, as the ledger's book there
- *  says, else the newest there by its name; null when there is none. */
+ *  says, else the newest there by its name; null when there is none. By when each was made
+ *  (sortStems), not by the letters of its name: the second of a minute, stem-2, sorts before the
+ *  first by them (#2 of the 12-20 review). */
 export function newestIn(
   names: Iterable<string>,
   book: Book | undefined,
 ): string | null {
-  const backups = [...names]
-    .filter((name) => backupFileOf(name)?.part === false)
-    .sort();
+  const backups = [...names].filter((name) => backupFileOf(name)?.part === false);
   const made = backups.filter((name) => book?.has(name));
-  return (made.length ? made : backups).pop() ?? null;
+  const stems = sortStems((made.length ? made : backups).map((name) => backupFileOf(name)!.stem), book?.keys());
+  return stems.length ? backupFileName(stems[stems.length - 1]) : null;
 }
 
 /** Checks the newest backup sent to the server, downloading it and `sample` of its parts. */

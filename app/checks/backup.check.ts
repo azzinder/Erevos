@@ -25,6 +25,7 @@ import {
   BARE_PART,
   backupFileName,
   backupFileOf,
+  compareStems,
   backupKey,
   backupName,
   backupNative,
@@ -47,6 +48,7 @@ import {
   PART,
   partFileName,
   restoreBackup,
+  sortStems,
   staleBackups,
   uniqueStem,
   unneededFiles,
@@ -114,7 +116,7 @@ import type { XmppState } from '../lib/xmpp';
 import { cloudRequest as browserRequest } from '../lib/backup-http.web';
 import { changeAutoBackup, CHECK_MS, checkAutoBackup, checkMadeBackup, checkSentBackup, folderOfAnotherApp, isAutoBackupPassword, KEEP, loadAutoBackup, runAutoBackup, setSettleWaits, startAutoBackup, stopAutoBackup } from '../lib/backup-folder';
 import { phoneCallsEntry } from '../lib/backup-calls';
-import { checkedWhole, checkListed, loadChecks } from '../lib/backup-check';
+import { checkedWhole, checkListed, loadChecks, newestIn } from '../lib/backup-check';
 import { folderPlace, loadLedger, saveLedger, serverPlace, type Ledger } from '../lib/backup-ledger';
 import { autoBackupShown, backupMaking, beginAutoBackupShown, beginBackupMaking, clearBackupMadeNote, forgetBackupMaking, onBackupMaking } from '../lib/backup-making';
 import { backupProgressEnded, setBackupProgressPace } from '../lib/backup-notice';
@@ -3661,4 +3663,96 @@ test('nothing but its key is asked of a server over SSH whose key is not kept, w
   assert.ok(collection.includes('kept && !isSftp(kept.url) ? kept : null'));
   // Only Erevos's own names are deleted from what a sending left.
   assert.ok(core.includes('name.strip_suffix(PART).is_some_and(own)'));
+});
+
+// #3 of the 12-20 review: backups go by when they were made, not by the letters of their names.
+test('backups sort by when they were made: stem-10 after stem-2, and the book over a clock gone back', () => {
+  const stem = 'erevos-backup-2026-12-19-1200';
+  const names = [stem, ...Array.from({ length: 11 }, (_, i) => `${stem}-${i + 2}`)];
+  assert.deepEqual([...names].reverse().sort(compareStems), names);
+  assert.ok(compareStems('erevos-backup-2026-12-19-1159-9', stem) < 0);
+  // Twelve in one minute, three kept: the newest three, not -10 to -12 by their letters.
+  const files = names.map((one) => `${one}.erevos`);
+  assert.deepEqual(staleBackups(files, 3), files.slice(0, 9));
+  assert.deepEqual(unneededFiles(files, 3, () => []), files.slice(0, 9));
+  const desktop = createRequire(import.meta.url)('../../desktop/backups.js') as { staleBackups(names: string[], keep: number): string[] };
+  assert.deepEqual(desktop.staleBackups(files, 3), files.slice(0, 9));
+  // At the end of summer time 03:01 comes after 03:55: the book, in the order this phone made
+  // them, says so where the names cannot.
+  const before = 'erevos-backup-2026-10-25-0355.erevos';
+  const after = 'erevos-backup-2026-10-25-0301.erevos';
+  const older = 'erevos-backup-2026-10-24-0355.erevos';
+  const stems = (list: string[]) => list.map((name) => backupFileOf(name)!.stem);
+  assert.deepEqual(sortStems(stems([after, before, older]), [older, before, after]), stems([older, before, after]));
+  assert.deepEqual(unneededFiles([older, before, after], 2, () => [], [older, before, after]), [older]);
+  // One not in the book keeps its place by its name.
+  const hand = 'erevos-backup-2026-10-25-0200.erevos';
+  assert.deepEqual(sortStems(stems([after, before, hand]), [before, after]), stems([hand, before, after]));
+});
+
+// #2 of the 12-20 review: the second backup in a minute, stem-2, is the newer one.
+test('the newest backup of two in the same minute is the second', () => {
+  const first = 'erevos-backup-2026-12-19-1200.erevos';
+  const second = 'erevos-backup-2026-12-19-1200-2.erevos';
+  assert.equal(newestIn([first, second], undefined), second);
+  assert.equal(newestIn([second, first], new Map([[first, []], [second, []]])), second);
+});
+
+// #1 of the 12-20 review: backups that the check after them does not find whole never push out
+// the last good one, however many fail in a row; each goes again, and the next good one is kept.
+t('automatic backups that fail again and again leave the good one there', async () => {
+  await phone();
+  const uri = 'content://at.bitfire.davdroid.webdav/tree/206';
+  const folder = new Map<string, Uint8Array>();
+  folders.set(uri, folder);
+  const start = Date.UTC(2026, 11, 19, 12, 0, 0);
+  setSettleWaits([1], async () => {});
+  try {
+    await startAutoBackup(1, uri, await backupKey('auto-pass'));
+    assert.equal((await runAutoBackup(true, start)).auto?.error, '');
+    const good = [...folder.keys()].find((name) => backupFileOf(name)?.part === false)!;
+    const goodSize = folder.get(good)!.length;
+    assert.ok(goodSize > 0);
+    sending.add(uri);
+    for (let day = 1; day <= 10; day++) {
+      const run = await runAutoBackup(true, start + day * 86_400_000);
+      assert.ok(run.auto?.error, `day ${day} failed`);
+      assert.equal(run.auto?.last, start, `day ${day} keeps the good one's time`);
+      assert.equal(folder.get(good)?.length, goodSize, `day ${day} the good one is still there`);
+      // The failed one's own files went: only the good one's are there.
+      assert.deepEqual([...folder.keys()].filter((name) => backupFileOf(name)?.part === false), [good], `day ${day}`);
+    }
+    sending.delete(uri);
+    const back = await runAutoBackup(true, start + 11 * 86_400_000);
+    assert.equal(back.auto?.error, '');
+    assert.equal(back.auto?.last, start + 11 * 86_400_000);
+    assert.equal(folder.get(good)?.length, goodSize, 'still kept, as one of the KEEP newest');
+    assert.equal([...folder.keys()].filter((name) => backupFileOf(name)?.part === false).length, 2);
+  } finally {
+    sending.delete(uri);
+    setSettleWaits(null);
+  }
+});
+
+// #2 of the 12-20 review: the check after an automatic backup reads that very backup, by its
+// name, not an earlier one of the same minute that sorts after it by its letters.
+t('a second automatic backup in the same minute that stays empty is not counted as made', async () => {
+  await phone();
+  const uri = 'content://at.bitfire.davdroid.webdav/tree/207';
+  const folder = new Map<string, Uint8Array>();
+  folders.set(uri, folder);
+  const start = Date.UTC(2026, 11, 19, 12, 0, 0);
+  setSettleWaits([1], async () => {});
+  try {
+    await startAutoBackup(1, uri, await backupKey('auto-pass'));
+    assert.equal((await runAutoBackup(true, start)).auto?.error, '');
+    sending.add(uri);
+    const next = await runAutoBackup(true, start + 10_000);
+    assert.ok(next.auto?.error, 'the empty second one failed');
+    assert.equal(next.auto?.last, start);
+    assert.notEqual((await loadChecks()).folder?.error ?? '', '');
+  } finally {
+    sending.delete(uri);
+    setSettleWaits(null);
+  }
 });
