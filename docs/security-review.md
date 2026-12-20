@@ -75,11 +75,14 @@ would help most.
    taken only from inside a conversation (`PrekeyBundle::verify_signed`).
 3. **Ratchet headers in the clear** on a conversation's first packets, before the extra sealing
    for the relay starts (`app/lib/sealed-packet.ts`).
-4. **Restoring a backup** holds each conversation put back where a new one was started with the
-   contact (`Conversation::hold`): it seals again only in a new chain, after the contact's next
-   ratchet key. Where none could be started, it skips 900 sending keys (`RESTORE_SKIP`), and more
-   than 900 messages sent between backup and restore would meet used keys. A core that cannot hold
-   (none built today) keeps none of the conversations put back, only the new one (`heldRestored`).
+4. **Restoring a backup** holds every conversation put back (`Conversation::hold`): it seals again
+   only in a new chain, after the contact's next ratchet key, so no key used since the backup comes
+   round again. Where a new conversation could be started with the contact, the chat talks in it
+   meanwhile; where none could (no prekeys of theirs), what it sends waits, and its newest prekeys
+   go to the contact outside any conversation (`keysOffers`), for theirs to start one with. A
+   contact who gave no key for such packets is reached once they write in a conversation it still
+   opens. A core that cannot hold (none built today) keeps none of the conversations put back
+   (`heldRestored`).
 5. **Zero nonce** in two-hop sealing, safe only while every request uses a new X25519 key
    (`relay_seal.rs`). The sender and the relay's `RelayKey::open` both refuse a non-contributory
    X25519 result; a relay takes the latter with its next update.

@@ -1574,8 +1574,15 @@ export class E2E {
       this.data.contacts.map(async (contact) => {
         const restored = await restoredContact(contact, now);
         const started = await this.startAnew(restored, now);
-        if (started === restored) return this.waitsForSpace(restored) ? { ...restored, anewDue: now } : started;
-        return heldRestored(started, restored.conversations);
+        // The ones put back seal nothing more in their old chains, whether a new one started or not
+        // (12-20 AI-assisted security review). With none started, as with no prekeys of theirs,
+        // what this chat sends waits (lib/waiting.ts): this chat's newest prekeys go to them outside
+        // any conversation (keysOffers), for theirs to start a new one with at once (takeKeys there),
+        // and the ones put back seal again, in a new chain, once their side's next ratchet key comes.
+        const held = await heldRestored(started, restored.conversations);
+        if (started !== restored) return held;
+        const offer = this.offersTo(held, now) ? { offer: now } : {};
+        return this.waitsForSpace(restored) ? { ...held, ...offer, anewDue: now } : { ...held, ...offer };
       }),
     );
     await this.save({ ...this.data, contacts, restore, anewFor: restore, ...(made ? {} : { putBack: now }), ready: undefined, gone: withGone(this.data.gone, ready) });
