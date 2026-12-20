@@ -6,6 +6,8 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 import { checksFrom, known, makerOf, needsLook, offerFor, type Check, type CheckInput } from '../lib/permission-checks';
@@ -222,4 +224,22 @@ test('the lock screen, Do Not Disturb, the ringer and battery saver are shown, a
   // Ringing out loud, with battery saver off, they are not shown.
   const loud = await checksFrom(input({ background: NEWER }));
   assert.equal(loud.some((c) => c.id === 'ringer' || c.id === 'saver'), false);
+});
+
+// #10 of the 12-20 review: Android's own backup and device transfer take nothing of Erevos.
+test("Android's own backup and device transfer are off in every edition", () => {
+  const plugin = createRequire(import.meta.url)('../plugins/with-no-os-backup.js') as {
+    noOsBackup(manifest: { manifest: { $: Record<string, string>; application: { $: Record<string, string> }[] } }): { manifest: { $: Record<string, string>; application: { $: Record<string, string> }[] } };
+    DATA_EXTRACTION: string;
+  };
+  const { manifest } = plugin.noOsBackup({ manifest: { $: {}, application: [{ $: { 'android:name': '.MainApplication', 'android:allowBackup': 'true', 'tools:replace': 'android:label' } }] } });
+  assert.equal(manifest.$['xmlns:tools'], 'http://schemas.android.com/tools');
+  const application = manifest.application[0].$;
+  assert.equal(application['android:allowBackup'], 'false');
+  assert.equal(application['android:fullBackupContent'], 'false');
+  assert.equal(application['android:dataExtractionRules'], '@xml/erevos_no_os_backup');
+  assert.deepEqual(application['tools:replace'].split(',').sort(), ['android:allowBackup', 'android:dataExtractionRules', 'android:fullBackupContent', 'android:label']);
+  for (const part of ['cloud-backup', 'device-transfer']) assert.ok(plugin.DATA_EXTRACTION.includes(`<${part}>`), part);
+  for (const domain of ['root', 'file', 'database', 'sharedpref', 'external']) assert.ok(plugin.DATA_EXTRACTION.includes(`domain="${domain}"`), domain);
+  assert.ok(readFileSync(new URL('../app.config.js', import.meta.url), 'utf8').includes("'./plugins/with-no-os-backup'"));
 });
