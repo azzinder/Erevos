@@ -1032,10 +1032,12 @@ export async function restoredContact(contact: Contact, now: number): Promise<Co
 // put back seal nothing more in the chains they had (core.hold), however many keys they were moved
 // past, as more than RESTORE_SKIP may have been sealed with since the backup; the new one seals
 // meanwhile (sealFirst), and each put back seals again, in a new chain, once their side's next
-// ratchet key comes in it. A build without holding keeps them as moved past.
+// ratchet key comes in it. A core that cannot hold (none built today has no conversationHold)
+// keeps none of them: moved past RESTORE_SKIP keys alone, one could seal with a key used since the
+// backup, so only the new conversation stays (12-20 AI-assisted security review).
 async function heldRestored(contact: Contact, restored: string[]): Promise<Contact> {
-  if (!core.canHold()) return contact;
   const put = new Set(restored);
+  if (!core.canHold()) return { ...contact, conversations: contact.conversations.filter((c) => !put.has(c)) };
   const conversations = await Promise.all(contact.conversations.map(async (c) => (put.has(c) ? toBase64(await core.hold(fromBase64(c))) : c)));
   return { ...contact, conversations };
 }

@@ -37,14 +37,12 @@ import { store } from './secure-memory';
 
 const built = new URL('./.core/erevos_ffi.js', import.meta.url);
 const ready = existsSync(built);
+// The core as the checks use it: the WebAssembly calls return at once, the Android module's return promises.
+let realCore: Record<string, (...args: never[]) => Promise<unknown>> = {};
 if (ready) {
   const wasm = createRequire(import.meta.url)(built.pathname) as Record<string, (...args: never[]) => unknown>;
-  // The WebAssembly calls return at once. The Android module's return promises.
-  setCore(
-    Object.fromEntries(
-      Object.entries(wasm).map(([name, call]) => [name, async (...args: never[]) => call(...args)]),
-    ) as unknown as Core,
-  );
+  realCore = Object.fromEntries(Object.entries(wasm).map(([name, call]) => [name, async (...args: never[]) => call(...args)]));
+  setCore(realCore as unknown as Core);
 } else {
   console.log('Skipping the end-to-end checks: build the core first with node checks/build-core.mjs');
 }
@@ -694,6 +692,29 @@ async function talkOn(alice: E2E, aliceFrom: string, bobId: string, bob: E2E, bo
     assert.equal(message(await alice.receive((await bob.seal(aliceId, `${text} from Bob`, bobFrom)).packet)).text, `${text} from Bob`);
   }
 }
+
+t('a chat put back from a backup by a core that cannot hold keeps none of the conversations put back, only the new one (12-20 review)', async () => {
+  const key = randomBytes(32);
+  const { alice, bob, aliceId, bobId } = await withPrekeys(key);
+  const backup = await loadE2EData('space', 0, key);
+  await talkOn(alice.e2e, alice.from, bobId, bob.e2e, bob.from, aliceId);
+  await saveE2EData('space', 0, key, backup);
+  await markRestore();
+  const { conversationHold: _hold, ...noHold } = realCore;
+  setCore(noHold as unknown as Core);
+  try {
+    const restored = await E2E.open('space', 0, key);
+    const [pending] = restored.pending();
+    assert.equal(pending.identity, bobId);
+    const kept = (await loadE2EData('space', 0, key)).contacts[0].conversations;
+    assert.equal(kept.length, 1);
+    assert.ok(!backup.contacts[0].conversations.includes(kept[0]));
+    const sent = await restored.seal(bobId, 'after the restore', alice.from);
+    assert.deepEqual(sent.first, pending.first);
+  } finally {
+    setCore(realCore as unknown as Core);
+  }
+});
 
 t('a chat put back from a backup starts a new conversation with each contact, which both then talk in', async () => {
   const key = randomBytes(32);
