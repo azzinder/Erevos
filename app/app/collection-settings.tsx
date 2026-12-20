@@ -162,7 +162,7 @@ export default function CollectionSettingsScreen() {
       <Text tone="muted">{t('Photos and files, encrypted. This Collection opens only while its space or hidden place is open.')}</Text>
       {hidden === '1' && !place ? <Text tone="muted">{t('The hidden chats are closed.')}</Text> : null}
       <Card>
-        <Pressable onPress={() => void turnBackup()} disabled={backup === null} accessibilityRole="switch" accessibilityState={{ checked: backup === true, disabled: backup === null }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <Pressable onPress={() => void turnBackup()} disabled={backup === null} accessibilityRole="switch" accessibilityState={{ checked: backup === true, disabled: backup === null }} aria-checked={backup === true} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong">{t('The Collection goes into the backups')}</Text>
             <Text variant="caption" tone="muted">
@@ -305,7 +305,7 @@ export default function CollectionSettingsScreen() {
 
 function Switch({ title, text, on, disabled, onPress }: { title: string; text: string; on: boolean; disabled: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="switch" accessibilityState={{ checked: on, disabled }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, opacity: disabled ? 0.55 : 1 }}>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="switch" accessibilityState={{ checked: on, disabled }} aria-checked={on} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, opacity: disabled ? 0.55 : 1 }}>
       <View style={{ flex: 1 }}>
         <Text variant="bodyStrong">{title}</Text>
         <Text variant="caption" tone="muted">

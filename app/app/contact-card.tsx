@@ -784,7 +784,7 @@ export default function ContactCardScreen() {
         {groups.map((g) => {
           const on = card.groups.includes(g.id);
           return (
-            <Pressable key={g.id} onPress={() => void toggleGroup(g)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={({ pressed }) => [styles.pick, (pressed || on) && styles.pressed]}>
+            <Pressable key={g.id} onPress={() => void toggleGroup(g)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} style={({ pressed }) => [styles.pick, (pressed || on) && styles.pressed]}>
               <View style={styles.grow}>
                 <Text>{g.title}</Text>
                 {g.account.name ? (

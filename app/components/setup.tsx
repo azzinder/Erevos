@@ -405,7 +405,7 @@ export function Setup({ onDone }: { onDone: (choice: SetupChoice) => Promise<voi
         onPress={() => toggle(module)}
         accessibilityRole="switch"
         accessibilityLabel={title}
-        accessibilityState={{ checked: on }}
+        accessibilityState={{ checked: on }} aria-checked={on}
         style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
       >
         <Glass style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 }}>

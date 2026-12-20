@@ -200,7 +200,7 @@ export default function HomeRelay() {
               <Pressable
                 onPress={() => change(at, { tor: !line.tor })}
                 accessibilityRole="switch"
-                accessibilityState={{ checked: line.tor }}
+                accessibilityState={{ checked: line.tor }} aria-checked={line.tor}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}
               >
                 <View style={{ flex: 1 }}>
@@ -243,7 +243,7 @@ export default function HomeRelay() {
           <Pressable
             onPress={() => void switchPair()}
             accessibilityRole="switch"
-            accessibilityState={{ checked: pairOn }}
+            accessibilityState={{ checked: pairOn }} aria-checked={pairOn}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}
           >
             <View style={{ flex: 1 }}>

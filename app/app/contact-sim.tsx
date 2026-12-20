@@ -122,7 +122,7 @@ export default function ContactSim() {
       {fresh.map((card) => {
         const on = chosen.has(card.key);
         return (
-          <Pressable key={card.key} onPress={() => toggle(card.key)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={({ pressed }) => [styles.pick, (pressed || on) && styles.pressed]}>
+          <Pressable key={card.key} onPress={() => toggle(card.key)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} style={({ pressed }) => [styles.pick, (pressed || on) && styles.pressed]}>
             <View style={styles.grow}>
               <Text numberOfLines={1}>{card.name}</Text>
               <Text variant="caption" tone="muted">

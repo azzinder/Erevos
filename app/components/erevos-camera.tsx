@@ -645,7 +645,7 @@ export function ErevosCamera({
       disabled={disabled}
       accessibilityRole="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: on, disabled }}
+      accessibilityState={{ checked: on, disabled }} aria-checked={on}
       style={({ pressed }) => [styles.tile, { backgroundColor: on ? ink.accentDeep : ink.tile }, disabled && styles.dim, pressed && styles.pressed]}
     >
       <CameraGlyph name={icon} color={on ? '#FFFFFF' : ink.sign} size={24} />
@@ -936,7 +936,7 @@ export function ErevosCamera({
                   onLongPress={() => hintOf(macro ? t('Macro on') : t('Macro off'))}
                   accessibilityRole="switch"
                   accessibilityLabel={t('Macro')}
-                  accessibilityState={{ checked: macro }}
+                  accessibilityState={{ checked: macro }} aria-checked={macro}
                   hitSlop={4}
                   style={[styles.zoom, macro && [styles.zoomOn, { backgroundColor: ink.sign }]]}
                 >

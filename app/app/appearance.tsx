@@ -188,7 +188,7 @@ function ReadyCard({ name, line, tag, swatch, chosen, onPress, colors, styles }:
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ checked: chosen, selected: chosen }}
+      accessibilityState={{ checked: chosen, selected: chosen }} aria-checked={chosen}
       accessibilityLabel={name}
       accessibilityHint={`${line} ${tag}`}
       style={({ pressed }) => [styles.ready, { borderColor: chosen ? colors.primary : colors.border, borderWidth: chosen ? 3 : 1 }, pressed && { opacity: 0.8 }]}
@@ -789,7 +789,7 @@ function BubbleColour({ title, chosen, choose }: { title: string; chosen: string
               onPress={() => choose(hex)}
               accessibilityRole="radio"
               accessibilityLabel={hex}
-              accessibilityState={{ selected, checked: selected }}
+              accessibilityState={{ selected, checked: selected }} aria-checked={selected}
               style={[styles.dot, { backgroundColor: hex, borderWidth: selected ? 3 : 0, borderColor: colors.text }]}
             />
           );
@@ -851,7 +851,7 @@ const makeStyles = (colors: Colors) =>
 
 function LookSwitch({ title, text, on, onPress }: { title: string; text: string; on: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs }}>
+    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} aria-checked={on} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs }}>
       <View style={{ flex: 1 }}>
         <Text variant="bodyStrong">{title}</Text>
         <Text variant="caption" tone="muted">

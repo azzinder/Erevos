@@ -298,7 +298,7 @@ export function LauncherIcons({ titled = true }: { titled?: boolean }) {
       </Text>
       {follows && themed ? (
         <Card>
-          <Pressable onPress={followAll} accessibilityRole="switch" accessibilityState={{ checked: allFollow }} style={styles.switchRow}>
+          <Pressable onPress={followAll} accessibilityRole="switch" accessibilityState={{ checked: allFollow }} aria-checked={allFollow} style={styles.switchRow}>
             <Text variant="bodyStrong" style={styles.grow}>
               {t('Colour from the theme')}
             </Text>

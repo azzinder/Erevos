@@ -163,7 +163,7 @@ export function ShareRow({ share, note, toggle, children }: { share: ShareState;
     </View>
   );
   return toggle ? (
-    <Pressable onPress={toggle.onPress} accessibilityRole="switch" accessibilityState={{ checked: toggle.on }} accessibilityLabel={`${t(SHARE_NAMES[share.kind])}, ${share.words}`}>
+    <Pressable onPress={toggle.onPress} accessibilityRole="switch" accessibilityState={{ checked: toggle.on }} aria-checked={toggle.on} accessibilityLabel={`${t(SHARE_NAMES[share.kind])}, ${share.words}`}>
       {row}
     </Pressable>
   ) : (

@@ -583,7 +583,7 @@ function ModeCard({ mode, chosen, faint, onPress }: { mode: Mode; chosen: boolea
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ checked: chosen }}
+      accessibilityState={{ checked: chosen }} aria-checked={chosen}
       accessibilityLabel={`${name}. ${t(says.line)} ${t(says.calls)}`}
       style={({ pressed }) => ({ opacity: (faint ? 0.5 : 1) * (pressed ? 0.8 : 1) })}
     >
@@ -691,7 +691,7 @@ function BackupRow({ tile, icon, title, line, badge, chosen, onPress }: { tile: 
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ checked: chosen }}
+      accessibilityState={{ checked: chosen }} aria-checked={chosen}
       accessibilityLabel={`${title}. ${line}`}
       style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
     >

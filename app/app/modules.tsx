@@ -88,7 +88,7 @@ export default function ModulesScreen() {
             key={module}
             onPress={() => void turn(module)}
             accessibilityRole="switch"
-            accessibilityState={{ checked: on.has(module) }}
+            accessibilityState={{ checked: on.has(module) }} aria-checked={on.has(module)}
             style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
           >
             <Card>

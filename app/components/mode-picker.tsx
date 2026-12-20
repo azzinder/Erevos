@@ -111,7 +111,7 @@ function ModeRow({ mode, chosen, faint, onPress }: { mode: Mode; chosen: boolean
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ checked: chosen }}
+      accessibilityState={{ checked: chosen }} aria-checked={chosen}
       accessibilityLabel={`${name}. ${t(says.line)} ${t(says.calls)}`}
       style={({ pressed }) => ({
         flexDirection: 'row',

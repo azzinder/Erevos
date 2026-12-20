@@ -12,7 +12,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -378,4 +378,28 @@ test('the guide says how Erevos goes to another browser, in every language, and 
     // What the iPhone step held by mistake is said where it belongs.
     assert.ok(between(guide, '{#devices}', '{#iphone}').includes('45'), lang);
   }
+});
+
+// #9 of the 12-20 review: the web build (react-native-web) reads no accessibilityState, so every
+// choice that says it is checked says so as aria-checked too; the titles are headings of the first
+// level and the dots a progress bar.
+test('every checked choice says so on the web too; titles are headings, the dots a progress bar', () => {
+  const missing: string[] = [];
+  for (const dir of ['components', 'app']) {
+    for (const name of readdirSync(join(import.meta.dirname, '..', dir), { recursive: true }) as string[]) {
+      if (!name.endsWith('.tsx')) continue;
+      const text = read(join(dir, name));
+      for (const found of text.matchAll(/accessibilityState=\{\{[^}]*\bchecked\b[^}]*\}\}( aria-checked=)?/g)) {
+        // A button has no checked state in ARIA: only its own role says it on the web.
+        const before = text.slice(Math.max(0, found.index - 300), found.index);
+        const button = before.lastIndexOf('accessibilityRole="button"') > before.lastIndexOf('<');
+        if (!found[1] && !button) missing.push(`${dir}/${name}`);
+        if (found[1] && button) missing.push(`${dir}/${name} (button)`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+  const look = read('components/first-start-look.tsx');
+  assert.ok(look.includes('role="heading" aria-level={1}'));
+  assert.ok(look.includes('role="progressbar"'));
 });

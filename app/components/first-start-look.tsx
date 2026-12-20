@@ -178,7 +178,8 @@ export function Highlighted({ text, size = 27, align = 'center', style }: { text
   // Text gives each part its own body size, so the highlighted one is told the title's.
   const own = { fontSize: size, fontWeight: '800', letterSpacing: -0.6, lineHeight: Math.round(size * 1.18) } as const;
   return (
-    <Text color={look.text} accessibilityRole="header" style={[{ ...own, textAlign: align }, style]}>
+    // A heading of the first level, which the web build makes an <h1> (#9 of the 12-20 review).
+    <Text color={look.text} role="heading" aria-level={1} style={[{ ...own, textAlign: align }, style]}>
       {parts.map((part, i) => (i % 2 === 1 ? <Text key={i} color={look.highlight} style={own}>{part}</Text> : part))}
     </Text>
   );
@@ -301,6 +302,11 @@ export function Dots({ n, of }: { n: number; of: number }) {
     <View
       style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', paddingTop: 2 }}
       accessible
+      // Named as a progress bar, which screen readers say on the web too (#9 of the 12-20 review).
+      role="progressbar"
+      aria-valuemin={1}
+      aria-valuemax={of}
+      aria-valuenow={n}
       accessibilityLabel={t('Step {n} of {m}', { n, m: of })}
     >
       {Array.from({ length: of }, (_, i) => {
@@ -427,7 +433,7 @@ export function StartToggle({ on, onChange, label }: { on: boolean; onChange?: (
     );
   }
   return (
-    <Pressable onPress={() => onChange(!on)} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: on }} hitSlop={6} style={track}>
+    <Pressable onPress={() => onChange(!on)} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: on }} aria-checked={on} hitSlop={6} style={track}>
       {inside}
     </Pressable>
   );

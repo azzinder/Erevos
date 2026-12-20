@@ -400,7 +400,7 @@ export default function UpdatesScreen() {
                   void setNoticeOn(!telling).catch(() => undefined);
                 }}
                 accessibilityRole="switch"
-                accessibilityState={{ checked: telling }}
+                accessibilityState={{ checked: telling }} aria-checked={telling}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}
               >
                 <Text variant="bodyStrong" style={{ flex: 1 }}>
@@ -458,7 +458,7 @@ export default function UpdatesScreen() {
               <Pressable
                 onPress={() => choose({ beta: !channel.beta })}
                 accessibilityRole="switch"
-                accessibilityState={{ checked: channel.beta }}
+                accessibilityState={{ checked: channel.beta }} aria-checked={channel.beta}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}
               >
                 <Text variant="bodyStrong" style={{ flex: 1 }}>

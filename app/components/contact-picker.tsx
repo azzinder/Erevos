@@ -36,7 +36,7 @@ export function ContactPicker({ contacts, chosen, onToggle }: { contacts: Pick[]
             key={c.identity}
             onPress={() => onToggle(c.identity)}
             accessibilityRole="checkbox"
-            accessibilityState={{ checked: on }}
+            accessibilityState={{ checked: on }} aria-checked={on}
             style={({ pressed }) => ({
               flexDirection: 'row',
               alignItems: 'center',

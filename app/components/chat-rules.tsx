@@ -123,7 +123,7 @@ export function askDelete(count: number, here: () => void, everyone?: () => void
 export function SwitchLine({ title, on, note, onPress }: { title: string; on: boolean; note: string; onPress: () => void }) {
   return (
     <View style={{ gap: space.xs }}>
-      <Pressable accessibilityRole="switch" accessibilityState={{ checked: on }} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+      <Pressable accessibilityRole="switch" accessibilityState={{ checked: on }} aria-checked={on} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <Text variant="bodyStrong" style={{ flex: 1 }}>
           {title}
         </Text>

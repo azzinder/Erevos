@@ -49,7 +49,7 @@ export function PollCard({ poll, voters, mine, onChoose: choosing, ink, ended = 
             onPress={onChoose ? () => onChoose(i) : undefined}
             disabled={!onChoose}
             accessibilityRole={poll.m ? 'checkbox' : 'radio'}
-            accessibilityState={{ checked: chosen, disabled: !onChoose }}
+            accessibilityState={{ checked: chosen, disabled: !onChoose }} aria-checked={chosen}
             accessibilityLabel={`${option}, ${counts[i]}`}
             style={({ pressed }) => ({
               gap: 3,

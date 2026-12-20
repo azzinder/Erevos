@@ -118,7 +118,7 @@ export function VideoScreen({ visible, onClose }: { visible: boolean; onClose: (
           <Pressable
             onPress={() => void subtitlesPlaying(!state.subtitlesOn)}
             accessibilityRole="switch"
-            accessibilityState={{ checked: state.subtitlesOn === true }}
+            accessibilityState={{ checked: state.subtitlesOn === true }} aria-checked={state.subtitlesOn === true}
             accessibilityLabel={t('Subtitles')}
             hitSlop={8}
             style={[styles.subtitles, { top: Math.max(space.sm, insets.top) }, state.subtitlesOn && styles.subtitlesOn]}

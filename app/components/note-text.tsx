@@ -46,7 +46,7 @@ export function NoteText({ text, ink, onToggle }: { text: string; ink: StyleProp
               disabled={!onToggle}
               onPress={() => onToggle?.(part.line)}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: part.done }}
+              accessibilityState={{ checked: part.done }} aria-checked={part.done}
               accessibilityLabel={part.text}
               hitSlop={10}
               style={styles.row}

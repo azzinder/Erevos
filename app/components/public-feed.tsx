@@ -558,7 +558,7 @@ function PhotosSheet({ visible, images, cards, onClose, onChange }: { visible: b
             key={option.value}
             onPress={() => onChange({ images: option.value })}
             accessibilityRole="radio"
-            accessibilityState={{ checked: on }}
+            accessibilityState={{ checked: on }} aria-checked={on}
             style={[styles.option, { backgroundColor: on ? withAlpha(colors.primary, 0.16) : 'transparent' }]}
           >
             <View style={[styles.radio, { borderColor: on ? colors.primary : colors.border }]}>{on ? <View style={[styles.radioDot, { backgroundColor: colors.primary }]} /> : null}</View>
@@ -571,7 +571,7 @@ function PhotosSheet({ visible, images, cards, onClose, onChange }: { visible: b
           </Pressable>
         );
       })}
-      <Pressable onPress={() => onChange({ cards: !cards })} accessibilityRole="switch" accessibilityState={{ checked: cards }} style={[styles.option, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, borderRadius: 0 }]}>
+      <Pressable onPress={() => onChange({ cards: !cards })} accessibilityRole="switch" accessibilityState={{ checked: cards }} aria-checked={cards} style={[styles.option, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, borderRadius: 0 }]}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="bodyStrong">{t('Link previews')}</Text>
           <Text variant="caption" tone="muted">
@@ -1070,7 +1070,7 @@ function PollBox({ poll, event, atOnce }: { poll: NonNullable<FeedPost['poll']>;
             onPress={() => tap(option.id)}
             disabled={!open || busy}
             accessibilityRole={poll.multiple ? 'checkbox' : 'radio'}
-            accessibilityState={{ checked: chosen, disabled: !open || busy }}
+            accessibilityState={{ checked: chosen, disabled: !open || busy }} aria-checked={chosen}
             accessibilityLabel={n === undefined ? option.label : `${option.label}, ${n}`}
             style={({ pressed }) => ({ gap: 3, paddingVertical: 6, paddingHorizontal: space.sm, borderRadius: radius.sm, backgroundColor: withAlpha(colors.text, pressed ? 0.14 : 0.06) })}
           >

@@ -68,7 +68,7 @@ export function SayTypingSwitch({ on, server, onChange }: { on: boolean; server:
           tap();
           onChange(!on);
         }}
-        accessibilityRole="switch" accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        accessibilityRole="switch" accessibilityState={{ checked: on }} aria-checked={on} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <Text variant="bodyStrong" style={{ flex: 1 }}>
           {t('Say when I am writing')}
         </Text>
@@ -92,7 +92,7 @@ export function SayOnlineSwitch({ on, server, onChange }: { on: boolean; server:
           tap();
           onChange(!on);
         }}
-        accessibilityRole="switch" accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        accessibilityRole="switch" accessibilityState={{ checked: on }} aria-checked={on} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <Text variant="bodyStrong" style={{ flex: 1 }}>
           {t('Say when I am online')}
         </Text>

@@ -99,7 +99,7 @@ function ViewCard({ kind, label, on, onPress }: { kind: Mini; label: string; on:
         onPress();
       }}
       accessibilityRole="radio"
-      accessibilityState={{ checked: on, selected: on }}
+      accessibilityState={{ checked: on, selected: on }} aria-checked={on}
       accessibilityLabel={label}
       style={({ pressed }) => ({
         flex: 1,

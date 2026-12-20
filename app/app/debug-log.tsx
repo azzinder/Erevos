@@ -70,7 +70,7 @@ export default function DebugLog() {
     <Page>
       <Text variant="title">{t('Log for testing')}</Text>
       <Card>
-        <Pressable onPress={() => void turn()} disabled={busy} accessibilityRole="switch" accessibilityState={{ checked: on, disabled: busy }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <Pressable onPress={() => void turn()} disabled={busy} accessibilityRole="switch" accessibilityState={{ checked: on, disabled: busy }} aria-checked={on} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong">{t('Keep a log for testing')}</Text>
             <Text variant="caption" tone="muted">

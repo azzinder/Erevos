@@ -286,7 +286,7 @@ export function QuickFromComputer({
       <Text variant="heading">{t('Link {name} to this phone?', { name })}</Text>
       <Text tone="muted">{t('Link only a computer of yours, whose code you scanned just now. It gets the chats of this space and the messages chosen below.')}</Text>
       {choosing}
-      <Pressable onPress={() => setStrict((on) => !on)} disabled={busy} accessibilityRole="switch" accessibilityState={{ checked: strict }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+      <Pressable onPress={() => setStrict((on) => !on)} disabled={busy} accessibilityRole="switch" accessibilityState={{ checked: strict }} aria-checked={strict} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <View style={{ flex: 1 }}>
           <Text variant="bodyStrong">{t('Check with a safety code')}</Text>
           <Text variant="caption" tone="muted">

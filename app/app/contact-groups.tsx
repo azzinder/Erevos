@@ -256,7 +256,7 @@ function OneGroup({ id }: { id: number }) {
                 key={card.key}
                 onPress={() => toggle(card.key)}
                 accessibilityRole="checkbox"
-                accessibilityState={{ checked: on }}
+                accessibilityState={{ checked: on }} aria-checked={on}
                 style={({ pressed }) => [styles.pick, (pressed || on) && styles.pressed]}
               >
                 <Text style={styles.grow} numberOfLines={1}>

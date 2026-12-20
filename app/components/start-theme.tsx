@@ -108,7 +108,7 @@ export function ThemeStep({ dots, onBack, onContinue }: { dots: StepDots; onBack
               onPress={() => void setLook({ theme })}
               accessibilityRole="radio"
               accessibilityLabel={`${t(THEME_NAMES[theme])}, ${t(THEME_LINES[theme])}`}
-              accessibilityState={{ checked: on, disabled: own }}
+              accessibilityState={{ checked: on, disabled: own }} aria-checked={on}
               style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.8 : 1 })}
             >
               <Glass style={{ padding: 8, paddingBottom: 10, gap: 6, alignItems: 'center', borderRadius: 20, borderWidth: on ? 2 : 1, borderColor: on ? start.primary : start.line }}>
@@ -159,7 +159,7 @@ export function ThemeStep({ dots, onBack, onContinue }: { dots: StepDots; onBack
               onPress={() => pickReady(name)}
               accessibilityRole="radio"
               accessibilityLabel={label}
-              accessibilityState={{ checked: on }}
+              accessibilityState={{ checked: on }} aria-checked={on}
               // Erevos's own in a row of its own, then the nine ready-made looks three to a row (FABLE! ν1).
               style={({ pressed }) => ({ width: name === null ? '100%' : '31.5%', flexGrow: 1, opacity: pressed ? 0.8 : 1 })}
             >

@@ -98,7 +98,7 @@ export function FolderPick({ place, data, id, title, onClose }: { place: ChatLis
             <Pressable
               key={`${index}:${folder.name}`}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: inIt }}
+              accessibilityState={{ checked: inIt }} aria-checked={inIt}
               onPress={() => void putInFolder(place, index, id, !inIt).catch(() => setProblem(t('Could not change the folder.')))}
               style={({ pressed }) => [styles.row, pressed && styles.pressed]}
             >
