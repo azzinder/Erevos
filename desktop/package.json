@@ -37,6 +37,7 @@
       "unzip.js",
       "portable-update.js",
       "unlock-words.js",
+      "permissions.js",
       "unlock.html",
       "unlock.js",
       "unlock.css",
