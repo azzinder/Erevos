@@ -372,3 +372,22 @@ test('the channel follows what is installed until one is chosen', async () => {
   assert.deepEqual(channelsOf({ edition: 'erevos', beta: true }), ['erevos', 'erevos-beta']);
   assert.deepEqual(channelsOf({ edition: 'plus', beta: false }), ['plus']);
 });
+
+// #7 of the 12-20 review: signing an Erevos+ web app with --android never says its APK is Erevos's.
+test("an Erevos+ web app signed with --android has no statement of Erevos's channel", () => {
+  const dir = mkdtempSync(join(tmpdir(), 'erevos-plus-sign-'));
+  const env = { ...process.env, EREVOS_RELEASE_PASSPHRASE: 'only-for-this-check' };
+  const run = (...args: string[]) => execFileSync('node', [join(PWA, 'release.mjs'), ...args], { env, stdio: 'pipe' });
+  try {
+    run('keygen', join(dir, 'key'), join(dir, 'key.pub'));
+    writeFileSync(join(dir, 'sw.js'), `const KEY = '${readFileSync(join(dir, 'key.pub'), 'utf8').trim()}';\n`);
+    writeFileSync(join(dir, 'release.json'), JSON.stringify({ app: 'erevosplus-web', version: 1, label: '3.1.0', files: {} }));
+    run('sign', dir, join(dir, 'key'), '--android', '17', SHA);
+    assert.equal(existsSync(join(dir, 'android-update-erevos.json')), false);
+    writeFileSync(join(dir, 'release.json'), JSON.stringify({ app: 'erevos-web', version: 1, label: '3.0.0', files: {} }));
+    run('sign', dir, join(dir, 'key'), '--android', '17', SHA);
+    assert.match(readFileSync(join(dir, 'android-update-erevos.json'), 'utf8'), /channel erevos\\nname 3\.0\.0/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

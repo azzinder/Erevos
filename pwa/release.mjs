@@ -163,8 +163,13 @@ async function signRelease(dir, file, ...more) {
     const signature = sign(null, Buffer.from(android), key).toString('base64');
     fs.writeFileSync(path.join(dir, 'android-update.json'), `${JSON.stringify({ statement: android, signature })}\n`);
     console.log(`Signed the Android app of the same release: ${android.trim().split('\n').slice(1).join(', ')}.`);
-    // The same, as Erevos's own channel says it, with the release's name.
-    if (NAME.test(release.label ?? '')) writeChannel(dir, key, 'erevos', release.label, ...androidArgs);
+    // The same, as Erevos's own channel says it, with the release's name: only for Erevos's own
+    // web app. Another edition's channel (erevos-plus…) is signed with `channel`, by its name, so
+    // no Erevos+ release is ever said to be Erevos's (#7 of the 12-20 review).
+    if (NAME.test(release.label ?? '')) {
+      if ((release.app ?? 'erevos-web') === 'erevos-web') writeChannel(dir, key, 'erevos', release.label, ...androidArgs);
+      else console.log(`Not signed as Erevos's channel: this web app is ${release.app}. Sign its channel with: node pwa/release.mjs channel …`);
+    }
   }
   // The release's SHA256SUMS, signed by its name, served beside the web app: whoever downloads a
   // package by hand can check that the list of hashes is the release's own (verify-sums), not
