@@ -104,6 +104,8 @@ export const setupText: Record<string, string> = {
   'You give nothing to start.': 'Ne dajete ništa da biste počeli.',
   'Everything encrypted': 'Sve šifrirano',
   'Messages and calls for the two of you alone.': 'Poruke i pozivi samo za vas dvoje.',
+  'Erevos chats encrypted': 'Erevos razgovori šifrirani',
+  'Erevos chats and calls are for the two of you alone. Other networks have their own rules: each chat shows its label.': 'Erevos razgovori i pozivi su samo za vas dvoje. Druge mreže imaju svoja pravila: svaki razgovor pokazuje svoju oznaku.',
   'You add people by QR code or link': 'Ljude dodajete QR kodom ili linkom',
   'No one finds you unless you want.': 'Nitko vas ne može pronaći ako to ne želite.',
   'Your name (optional)': 'Vaše ime (neobavezno)',

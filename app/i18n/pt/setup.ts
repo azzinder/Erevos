@@ -106,6 +106,8 @@ export const setupText: Record<string, string> = {
   'You give nothing to start.': 'Você não precisa dar nada para começar.',
   'Everything encrypted': 'Tudo criptografado',
   'Messages and calls for the two of you alone.': 'Mensagens e chamadas só para vocês dois.',
+  'Erevos chats encrypted': 'Conversas Erevos cifradas',
+  'Erevos chats and calls are for the two of you alone. Other networks have their own rules: each chat shows its label.': 'As conversas e chamadas Erevos são só para vocês dois. As outras redes têm as suas próprias regras: cada conversa mostra a sua etiqueta.',
   'You add people by QR code or link': 'Você adiciona pessoas por código QR ou link',
   'No one finds you unless you want.': 'Ninguém encontra você se você não quiser.',
   'Your name (optional)': 'Seu nome (opcional)',

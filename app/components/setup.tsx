@@ -352,7 +352,11 @@ export function Setup({ onDone }: { onDone: (choice: SetupChoice) => Promise<voi
             {(
               [
                 ['slate', 'id', t('No number, email or account'), t('You give nothing to start.')],
-                ['teal', 'shield', t('Everything encrypted'), t('Messages and calls for the two of you alone.')],
+                // Erevos+ also opens Telegram, Messenger and others, whose chats are not all
+                // encrypted end to end: it says so before any is chosen (#8 of the 12-20 review).
+                EDITION === 'plus'
+                  ? (['teal', 'shield', t('Erevos chats encrypted'), t('Erevos chats and calls are for the two of you alone. Other networks have their own rules: each chat shows its label.')] as const)
+                  : (['teal', 'shield', t('Everything encrypted'), t('Messages and calls for the two of you alone.')] as const),
                 ['blue', 'qr', t('You add people by QR code or link'), t('No one finds you unless you want.')],
               ] as const
             ).map(([tile, icon, title, line]) => (
