@@ -1574,15 +1574,17 @@ export class E2E {
       this.data.contacts.map(async (contact) => {
         const restored = await restoredContact(contact, now);
         const started = await this.startAnew(restored, now);
-        // The ones put back seal nothing more in their old chains, whether a new one started or not
-        // (12-20 AI-assisted security review). With none started, as with no prekeys of theirs,
-        // what this chat sends waits (lib/waiting.ts): this chat's newest prekeys go to them outside
-        // any conversation (keysOffers), for theirs to start a new one with at once (takeKeys there),
-        // and the ones put back seal again, in a new chain, once their side's next ratchet key comes.
-        const held = await heldRestored(started, restored.conversations);
-        if (started !== restored) return held;
-        const offer = this.offersTo(held, now) ? { offer: now } : {};
-        return this.waitsForSpace(restored) ? { ...held, ...offer, anewDue: now } : { ...held, ...offer };
+        if (started !== restored) return heldRestored(started, restored.conversations);
+        // None started, as with no prekeys of theirs. Where this chat's newest prekeys can go to them
+        // outside any conversation (keysOffers), for theirs to start a new one with at once (takeKeys
+        // there), the ones put back are held all the same and what it sends waits meanwhile, so no key
+        // used since the backup comes round again (12-20 AI-assisted security review). Where they
+        // cannot (a request not accepted yet, no key of theirs for such packets, prekeys offered of
+        // late), it goes on in them, moved past RESTORE_SKIP keys (restoredContact): held, nothing
+        // would ever reach them, and their side could not tell.
+        const space = this.waitsForSpace(restored) ? { anewDue: now } : {};
+        if (!this.offersTo(restored, now)) return { ...restored, ...space };
+        return { ...(await heldRestored(restored, restored.conversations)), offer: now, ...space };
       }),
     );
     await this.save({ ...this.data, contacts, restore, anewFor: restore, ...(made ? {} : { putBack: now }), ready: undefined, gone: withGone(this.data.gone, ready) });

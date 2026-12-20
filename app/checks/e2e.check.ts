@@ -649,18 +649,17 @@ t('a chat put back from a backup never seals with a message key it used after th
   await saveE2EData('space', 0, key, backup);
   const unmarked = await E2E.open('space', 0, key);
   assert.equal(header((await unmarked.seal(aliceId, 'x', alice.from)).packet), after[0]);
-  // Restoring a backup marks the phone. With no prekeys of Bob's to start a new conversation with,
-  // the one put back seals nothing in the chain it had (12-20 review): what she writes waits.
+  // Restoring a backup marks the phone, and the chat moves past those keys when it opens. With no
+  // prekeys of Bob's, and no way yet to give him its own outside the conversation, it goes on in it.
   await saveE2EData('space', 0, key, backup);
   await markRestore();
   const restored = await E2E.open('space', 0, key);
-  await assert.rejects(restored.seal(aliceId, 'after the restore', alice.from), (error) => isHeld(error));
-  // Once Bob's next ratchet key comes, it seals in a new chain, under none of the keys used since.
-  const reply = await bob.e2e.seal(hello.identity, 'got it', bob.from);
-  assert.equal(message(await restored.receive(reply.packet)).text, 'got it');
+  assert.deepEqual(await restored.keysOffers(), []);
   const sent = await restored.seal(aliceId, 'after the restore', alice.from);
   assert.ok(!after.includes(header(sent.packet)));
   assert.equal(message(await bob.e2e.receive(sent.packet)).text, 'after the restore');
+  const reply = await bob.e2e.seal(hello.identity, 'got it', bob.from);
+  assert.equal(message(await restored.receive(reply.packet)).text, 'got it');
   // Once moved, opening it again moves nothing more.
   const kept = await loadE2EData('space', 0, key);
   assert.equal(kept.restore, await lastRestore());
@@ -859,6 +858,31 @@ t('a phone put back from a backup with no prekeys of a contact to start anew wit
     await alice.e2e.firstSent(bobId);
     assert.equal(message(await restored.receive(sent.packet)).text, 'are you there?');
     assert.equal(message(await alice.e2e.receive((await restored.seal(aliceId, 'here again', bob.from)).packet)).text, 'here again');
+  } finally {
+    store.delete('erevos.restored');
+  }
+});
+
+t('a request still waiting when a backup is put back is answered after it as before: the chat never waits for a way it has none of (12-20 review)', async () => {
+  const key = randomBytes(32);
+  const alice = await chat('space', 0);
+  const bob = await chat('space', 1, key);
+  const { identity: bobId } = await alice.e2e.addContact(bob.code, alice.from);
+  const aliceId = message(await bob.e2e.receive(alice.e2e.pending()[0].first)).identity;
+  await alice.e2e.firstSent(bobId);
+  await markRestore();
+  try {
+    // Put back with her request not taken yet: no prekeys of hers, and none of his may go to her
+    // before he takes it, so the conversation put back is not held.
+    const restored = await E2E.open('space', 1, key);
+    assert.deepEqual(restored.pending(), []);
+    assert.deepEqual(await restored.keysOffers(), []);
+    await restored.acceptRequest(aliceId);
+    const sent = await restored.seal(aliceId, 'yes, hello', bob.from);
+    assert.equal(message(await alice.e2e.receive(sent.packet)).text, 'yes, hello');
+    // Her messages after it open there, and his keep going.
+    for (const text of ['one', 'two', 'three']) assert.equal(message(await restored.receive((await alice.e2e.seal(bobId, text, alice.from)).packet)).text, text);
+    assert.equal(message(await alice.e2e.receive((await restored.seal(aliceId, 'here', bob.from)).packet)).text, 'here');
   } finally {
     store.delete('erevos.restored');
   }
