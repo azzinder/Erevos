@@ -513,6 +513,29 @@ mod tests {
     }
 
     #[test]
+    fn a_first_message_changed_in_a_bit_x25519_ignores_is_refused() {
+        let alice = Account::generate();
+        let bob = Account::generate();
+        let (_a, first) = start(&alice, &bob.bundle(), b"hi").unwrap();
+        let id = first_message_id(&first).unwrap();
+        // The handshake after the packet's head: its version, then the two
+        // X25519 keys; the last byte of each holds the bit X25519 ignores.
+        let (handshake, _, _) = split_first(&first).unwrap();
+        let at = handshake.as_ptr() as usize - first.as_ptr() as usize;
+        for last in [at + 32, at + 64] {
+            let mut changed = first.clone();
+            changed[last] ^= 0x80;
+            // It would open as the same message, under another id: a replay
+            // the app's list of first messages would not know.
+            assert_ne!(first_message_id(&changed).unwrap(), id);
+            let mut bob = Account::from_secret_bytes(&bob.to_secret_bytes()).unwrap();
+            assert!(matches!(accept(&mut bob, &changed), Err(Error::Malformed)));
+        }
+        let mut bob = Account::from_secret_bytes(&bob.to_secret_bytes()).unwrap();
+        assert_eq!(accept(&mut bob, &first).unwrap().1, b"hi");
+    }
+
+    #[test]
     fn a_conversation_put_back_from_a_backup_never_seals_with_a_key_twice() {
         let alice = Account::generate();
         let mut bob = Account::generate();

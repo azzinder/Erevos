@@ -57,6 +57,18 @@ impl<'a> Reader<'a> {
         Ok(out)
     }
 
+    /// An X25519 public key as `PublicKey::from` writes it: its top bit, which
+    /// X25519 ignores, clear. One with it set opens as the same key, so a
+    /// first message changed in that bit alone would open again under another
+    /// id (`conversation::first_message_id`): it is refused.
+    pub(crate) fn x25519(&mut self) -> Result<PublicKey, Error> {
+        let key = self.array::<32>()?;
+        if key[31] & 0x80 != 0 {
+            return Err(Error::Malformed);
+        }
+        Ok(PublicKey::from(key))
+    }
+
     /// Everything left, for a field that runs to the end.
     /// The next byte, left unread.
     pub(crate) fn peek(&self) -> Option<u8> {
@@ -152,8 +164,8 @@ impl InitialMessage {
 
     pub fn from_bytes(buf: &[u8]) -> Result<Self, Error> {
         let mut r = Reader::new(buf)?;
-        let identity_dh = PublicKey::from(r.array::<32>()?);
-        let ephemeral = PublicKey::from(r.array::<32>()?);
+        let identity_dh = r.x25519()?;
+        let ephemeral = r.x25519()?;
         let pq_ciphertext = r.take(PQ_CIPHERTEXT_LEN)?.to_vec();
         let one_time_id = match r.u8()? {
             0 => None,
