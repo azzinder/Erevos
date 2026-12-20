@@ -1565,6 +1565,19 @@ pub(crate) mod tests {
         out
     }
 
+    /// A push's request is seen before its answer is read, and the round
+    /// ends only after that: wait for it, for a while.
+    fn ended(p: &Push, q: &QueueId) -> bool {
+        let until = Instant::now() + Duration::from_secs(5);
+        while p.tallies().get(q).is_some() {
+            if Instant::now() > until {
+                return false;
+            }
+            thread::sleep(Duration::from_millis(10));
+        }
+        true
+    }
+
     fn push(allowed: &[&str], file: Option<PathBuf>) -> Arc<Push> {
         push_with_gap(allowed, file, PUSH_GAP)
     }
@@ -1943,7 +1956,7 @@ pub(crate) mod tests {
         let (_, body) = requests.recv_timeout(Duration::from_secs(5)).unwrap();
         let (_, again, count, _, _) = said(&secret, &keys, &body);
         assert_eq!((again, count), (next, 2));
-        assert!(p.tallies().get(&q).is_none());
+        assert!(ended(&p, &q));
 
         // A push that would say nothing new does not go: the one before said it.
         thread::sleep(gap);
@@ -2289,7 +2302,7 @@ pub(crate) mod tests {
         let (_, again, count, _, _) = said(&secret, &keys, &body);
         assert_eq!((again, count), (round, 1));
         // That ended the round: the next message starts another.
-        assert!(p.tallies().get(&q).is_none());
+        assert!(ended(&p, &q));
         p.arrived(&q, Came::Message);
         let (_, body) = requests.recv_timeout(Duration::from_secs(5)).unwrap();
         let (_, next, count, _, _) = said(&secret, &keys, &body);
@@ -2310,8 +2323,7 @@ pub(crate) mod tests {
         p.drained(&q, false);
         let (_, body) = requests.recv_timeout(Duration::from_secs(5)).unwrap();
         let (_, round, _, _, _) = said(&secret, &keys, &body);
-        thread::sleep(Duration::from_millis(50));
-        assert!(p.tallies().get(&q).is_none());
+        assert!(ended(&p, &q));
         assert!(requests.recv_timeout(Duration::from_millis(600)).is_err());
         p.arrived(&q, Came::Message);
         let (_, body) = requests.recv_timeout(Duration::from_secs(5)).unwrap();
