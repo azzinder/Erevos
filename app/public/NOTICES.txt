@@ -3320,7 +3320,7 @@ blanket 0.3.0
   Source: https://github.com/althonos/blanket
   Text: COPYING [281]
 
-blind-rsa-signatures 0.18.0
+blind-rsa-signatures 0.19.0
   Licence: MIT
   Source: https://github.com/jedisct1/rust-blind-rsa-signatures
   Text: LICENSE [282]
@@ -3625,7 +3625,7 @@ crypto-common 0.2.2
   Source: https://github.com/RustCrypto/traits
   Text: LICENSE-APACHE [238]; LICENSE-MIT [321]
 
-crypto-primes 0.7.0
+crypto-primes 0.7.2
   Licence: Apache-2.0 OR MIT
   Source: https://github.com/entropyxyz/crypto-primes
   Text: LICENSE-APACHE [53]; LICENSE-MIT [322]
@@ -5224,10 +5224,10 @@ pkcs1 0.7.5
   Source: https://github.com/RustCrypto/formats/tree/master/pkcs1
   Text: LICENSE-APACHE [238]; LICENSE-MIT [481]
 
-pkcs1 0.8.0-rc.4
+pkcs1 0.8.0
   Licence: Apache-2.0 OR MIT
   Source: https://github.com/RustCrypto/formats
-  Text: LICENSE-APACHE [238]; LICENSE-MIT [479]
+  Text: LICENSE-APACHE [238]; LICENSE-MIT [255]
 
 pkcs5 0.8.1
   Licence: Apache-2.0 OR MIT
@@ -5539,7 +5539,7 @@ rsa 0.9.10
   Source: https://github.com/RustCrypto/RSA
   Text: LICENSE-APACHE [245]; LICENSE-MIT [237]
 
-rsa 0.10.0-rc.18
+rsa 0.10.0
   Licence: MIT OR Apache-2.0
   Source: https://github.com/RustCrypto/RSA
   Text: LICENSE-APACHE [245]; LICENSE-MIT [237]
