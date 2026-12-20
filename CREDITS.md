@@ -656,7 +656,7 @@ Electron, which the computer app runs on, and the packages it needs (`desktop/pa
 | [graceful-fs](https://github.com/isaacs/node-graceful-fs) | 4.2.11 | ISC |
 | [ms](https://github.com/vercel/ms) | 2.1.3 | MIT |
 | [progress](https://github.com/visionmedia/node-progress) | 2.0.3 | MIT |
-| [semver](https://github.com/npm/node-semver) | 7.8.5 | ISC |
+| [semver](https://github.com/npm/node-semver) | 7.8.6 | ISC |
 | [sumchecker](https://github.com/malept/sumchecker) | 3.0.1 | Apache-2.0 |
 | [undici](https://github.com/nodejs/undici) | 7.30.1 | MIT |
 | [undici-types](https://github.com/nodejs/undici) | 7.24.6 | MIT |

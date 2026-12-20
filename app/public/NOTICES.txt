@@ -3045,10 +3045,10 @@ progress 2.0.3
   Source: https://github.com/visionmedia/node-progress
   Text: LICENSE [160]
 
-semver 7.8.5
+semver 7.8.6
   Licence: ISC
   Source: https://github.com/npm/node-semver
-  Text: LICENSE [120]
+  Text: ISC, standard text [55]
 
 sumchecker 3.0.1
   Licence: Apache-2.0
