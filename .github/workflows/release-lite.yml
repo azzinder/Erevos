@@ -462,7 +462,26 @@ jobs:
               gh release edit "v$EREVOS_VERSION" --repo "$LITE_RELEASES_REPO" --draft=false --latest="$LATEST" --prerelease="$([ "$CHANNEL" = lite-beta ] && echo true || echo false)"
             fi
           else
-            gh release create "v$EREVOS_VERSION" files/* --repo "$LITE_RELEASES_REPO" --title "Erevos Lite $EREVOS_VERSION" --notes-file notes.md --latest="$LATEST" $PRE
+            # The public repositories have one commit, and GitHub lists releases on the same commit by tag
+            # name ("v3.0.0" below "v3.0.0-rc.13", Erevos below Erevos+): each release is tagged on a
+            # commit of its own made there now, so the newest is listed first.
+            fresh() {
+              local branch head tree sha
+              branch=$(gh api "repos/$1" --jq .default_branch)
+              head=$(gh api "repos/$1/git/ref/heads/$branch" --jq .object.sha)
+              tree=$(gh api "repos/$1/git/commits/$head" --jq .tree.sha)
+              # Made by azzinder, as every commit of Erevos is, not by whoever the token names.
+              sha=$(gh api "repos/$1/git/commits" -f message="$2" -f tree="$tree" -f "parents[]=$head" \
+                -f "author[name]=azzinder" -f "author[email]=245667790+azzinder@users.noreply.github.com" \
+                -f "committer[name]=azzinder" -f "committer[email]=245667790+azzinder@users.noreply.github.com" --jq .sha)
+              gh api -X PATCH "repos/$1/git/refs/heads/$branch" -f sha="$sha" > /dev/null || true
+              echo "$sha"
+            }
+            target=$(fresh "$LITE_RELEASES_REPO" "Erevos Lite $EREVOS_VERSION")
+            # A call that failed writes its error, not a hash: then tagged as before, only listed out of order.
+            at=()
+            if [[ "$target" =~ ^[0-9a-f]{40}$ ]]; then at=(--target "$target"); else echo "::warning::No commit of its own made in the public repository"; fi
+            gh release create "v$EREVOS_VERSION" files/* --repo "$LITE_RELEASES_REPO" "${at[@]}" --title "Erevos Lite $EREVOS_VERSION" --notes-file notes.md --latest="$LATEST" $PRE
           fi
           # A beta: channel-beta's version.json, which Check for updates reads for the betas, now says it.
           if [ "$CHANNEL" = lite-beta ]; then

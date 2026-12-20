@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 azzinder
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+name: release-remove
+
+# Removes releases, with their tags, from a public download repository (Erevos's and Erevos+'s, or
+# Erevos Lite's): release candidates once their stable release is out, or a release no one should
+# take any more. Only by hand: Actions, release-remove, Run workflow, with the tags to remove. It
+# never removes the release GitHub shows as the latest, nor the channel that Erevos+'s Check for
+# updates reads (channel-erevos-plus).
+
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: The tags to remove, separated by spaces, e.g. v3.0.0-rc.10 v3.0.0-rc.11.
+        required: true
+      repo:
+        description: The public download repository.
+        type: choice
+        options: [erevos-releases, erevos-lite-releases]
+        default: erevos-releases
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    env:
+      RELEASES_REPO: azzinder/${{ inputs.repo }}
+      TAGS: ${{ inputs.tags }}
+    steps:
+      - name: Remove the releases
+        env:
+          GH_TOKEN: ${{ inputs.repo == 'erevos-lite-releases' && secrets.LITE_RELEASES_TOKEN || secrets.RELEASES_TOKEN }}
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::The secret for $RELEASES_REPO is missing"; exit 1; }
+          latest=$(gh release view --repo "$RELEASES_REPO" --json tagName --jq .tagName)
+          read -r -a tags <<< "$TAGS"
+          [ "${#tags[@]}" -gt 0 ] || { echo "::error::No tags given"; exit 1; }
+          # Every tag is checked before any is removed.
+          for tag in "${tags[@]}"; do
+            [[ "$tag" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[1-9][0-9]*)?|channel-[a-z-]+)$ ]] ||
+              { echo "::error::Not a release tag: $tag"; exit 1; }
+            [ "$tag" != "$latest" ] || { echo "::error::$tag is the latest release"; exit 1; }
+            [ "$tag" != channel-erevos-plus ] || { echo "::error::Erevos+'s Check for updates reads $tag"; exit 1; }
+          done
+          # One already gone (a run again after one cut short) is passed over.
+          for tag in "${tags[@]}"; do
+            if gh release view "$tag" --repo "$RELEASES_REPO" --json name --jq '"\(.name): removing"'; then
+              gh release delete "$tag" --repo "$RELEASES_REPO" --cleanup-tag --yes
+            else
+              echo "::warning::No release $tag: passed over"
+            fi
+          done
+          gh release list --repo "$RELEASES_REPO" --limit 100 --json tagName,name,isLatest

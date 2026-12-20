@@ -113,7 +113,9 @@ from 3.1.0 under `channel-erevos-plus` and `channel-erevos-plus-beta`, signed as
 `wireOf` in `app/lib/update-channel.ts`), Erevos Lite in `azzinder/erevos-lite-releases`.
 
 The Erevos+ 7.x apps are `app.erevos` and read `channel-plus` and `channel-plus-beta`, where an
-`app.erevos.plus` would install as a second, empty app. Only the bridge goes there: an Erevos+ 3.1.x
+`app.erevos.plus` would install as a second, empty app. Only the bridge went there: an Erevos+ 3.1.x
 built with `EREVOS_BRIDGE=1`, so still `app.erevos`, which a 7.x takes as an update keeping
-everything, and which then offers the move to `app.erevos.plus` (it reads `erevos-plus`). `version.json` says the
+everything, and which then offers the move to `app.erevos.plus` (it reads `erevos-plus`). The
+bridge (7.3.1) and `channel-plus` were removed after the stable 3.1.0 (2026-12-20): a 7.x now finds
+no update there. `version.json` says the
 release's Android app (`package`); for older ones `packageOf` (`app/lib/update-channel.ts`) knows it.
