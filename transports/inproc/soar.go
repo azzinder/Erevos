@@ -195,7 +195,9 @@ func listenSoar(conf string, client *soar.Client) (*soarRoad, error) {
 		return nil, err
 	}
 	road := &soarRoad{conf: conf, ln: ln, client: client, secret: hex.EncodeToString(secret)}
-	go serveSocks(ln, road.secret, client)
+	// Read once here, as the road starts: its connections never read the setting again, so one
+	// changed later (as a check puts it back) changes none under way (#14 of the 12-20 review).
+	go serveSocks(ln, road.secret, client, soarOpenWithin)
 	return road, nil
 }
 
@@ -216,7 +218,8 @@ func stopLocked() {
 }
 
 // serveSocks answers SOCKS5 on `ln`: the name soarUser and `secret` as the password, CONNECT only.
-func serveSocks(ln net.Listener, secret string, via soarDialer) {
+// Each connection may take `within` to reach its server (soarOpenWithin as the road started).
+func serveSocks(ln net.Listener, secret string, via soarDialer, within time.Duration) {
 	for {
 		conn, err := ln.Accept()
 		if err != nil {
@@ -225,7 +228,7 @@ func serveSocks(ln net.Listener, secret string, via soarDialer) {
 			}
 			return
 		}
-		go socksOne(conn, secret, via)
+		go socksOne(conn, secret, via, within)
 	}
 }
 
@@ -237,7 +240,7 @@ const (
 	socksNoAddress  = 8
 )
 
-func socksOne(conn net.Conn, secret string, via soarDialer) {
+func socksOne(conn net.Conn, secret string, via soarDialer, within time.Duration) {
 	defer conn.Close()
 	_ = conn.SetDeadline(time.Now().Add(15 * time.Second))
 	target, err := socksHandshake(conn, secret)
@@ -245,7 +248,7 @@ func socksOne(conn net.Conn, secret string, via soarDialer) {
 		return
 	}
 	_ = conn.SetDeadline(time.Time{})
-	ctx, cancel := context.WithTimeout(context.Background(), soarOpenWithin)
+	ctx, cancel := context.WithTimeout(context.Background(), within)
 	remote, err := via.DialContext(ctx, "tcp", target)
 	cancel()
 	if err != nil {
