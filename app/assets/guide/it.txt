@@ -1795,7 +1795,9 @@ sticker):
   non arriva niente in tempo, propone il luogo che il telefono ha trovato negli ultimi dieci minuti, dicendo quanto tempo
   fa, oppure dice perché non ne è stato trovato nessuno, con **Riprova** e la schermata del telefono che lo cambia. Erevos
   guarda solo quando tocchi, ti mostra il luogo prima che parta, e non ti segue dopo. Il messaggio contiene solo le
-  coordinate, crittografate end-to-end; in Erevos non viene caricata nessuna mappa. **Apri nelle mappe** passa il luogo
+  coordinate, crittografate end-to-end. **Mostra sulla mappa**, su un telefono, apre sotto la mappa di Erevos stesso,
+  quella tenuta sul telefono; se nessuna ha il luogo, propone quella mappa con la sua dimensione, e al server non si chiede
+  nulla prima che tocchi **Scarica**. **Apri nelle mappe** passa il luogo
   alla tua app di mappe, che potrebbe caricare la sua mappa da internet. Un Erevos di prima di questa funzione mostra le
   coordinate come parole.
 - **Scheda contatto:** invia un contatto tra quelli del tuo telefono come scheda, con nome, numeri e indirizzi email,

@@ -8,6 +8,7 @@ import { Image, Linking, Platform, Pressable, View, type StyleProp, type TextSty
 import { ask } from '../lib/alert';
 import { geoLink, placeText, type Place, type Preview } from '../lib/chat-parts';
 import { t } from '../lib/i18n';
+import { canKeepMaps } from '../lib/maps';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 
@@ -176,7 +177,9 @@ export function openPlace(place: Place): void {
 /**
  * A place sent once, in its bubble: where it is, how near, and Show on the map, on Erevos's own map
  * (components/offline-map.tsx), the map kept on the phone where there is one (#256), with Get under
- * it when none has the place; Open in maps still hands it to the phone's maps app, on a phone.
+ * it when none has the place; only where maps are kept (a phone; not the web or a computer). It opens
+ * closed, and closes again when the list draws the row anew. Open in maps still hands the place to the
+ * phone's maps app.
  */
 export function PlaceCard({ place, ink }: { place: Place; ink?: StyleProp<TextStyle> }) {
   const colors = useColors();
@@ -189,9 +192,11 @@ export function PlaceCard({ place, ink }: { place: Place; ink?: StyleProp<TextSt
       </Text>
       {place.acc !== undefined ? <Text style={[ink, { fontSize: 12, opacity: 0.8 }]}>{t('Within about {m} m', { m: place.acc })}</Text> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md }}>
-        <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" hitSlop={6}>
-          <Text style={[ink, { textDecorationLine: 'underline' }]}>{open ? t('Hide the map') : t('Show on the map')}</Text>
-        </Pressable>
+        {canKeepMaps() ? (
+          <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" hitSlop={6}>
+            <Text style={[ink, { textDecorationLine: 'underline' }]}>{open ? t('Hide the map') : t('Show on the map')}</Text>
+          </Pressable>
+        ) : null}
         {Platform.OS === 'android' ? (
           <Pressable onPress={() => openPlace(place)} accessibilityRole="link" hitSlop={6}>
             <Text style={[ink, { textDecorationLine: 'underline' }]}>{t('Open in maps')}</Text>

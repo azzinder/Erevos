@@ -1667,8 +1667,9 @@ stickers too):
   looking; indoors, where the satellites are hard to see, that can take up to a minute. When nothing comes in time, it
   offers the place the phone found in the last ten minutes, saying how long ago, or says why none was found, with **Try
   again** and the phone's screen that changes it. Erevos looks only when you tap, shows you the place before it goes, and
-  does not follow you after. The message holds only the coordinates, end-to-end encrypted; no map is loaded in Erevos.
-  **Open in maps** hands the place to your maps app, which may load its map from the internet. An Erevos from before this
+  does not follow you after. The message holds only the coordinates, end-to-end encrypted. **Show on the map**, on a
+  phone, opens Erevos's own map under it, the one kept on the phone; when none has the place, it offers that map with
+  its size, and nothing is asked of the server before you tap **Get**. **Open in maps** hands the place to your maps app, which may load its map from the internet. An Erevos from before this
   shows the coordinates as words.
 - **Contact card:** sends a contact from your phone's contacts as a card, with its name, numbers and email addresses,
   end-to-end encrypted. The other person sees the card with **Add to contacts**; an Erevos from before this shows it as

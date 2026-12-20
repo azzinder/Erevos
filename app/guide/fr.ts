@@ -1895,8 +1895,9 @@ stickers) :
   peut prendre jusqu’à une minute. Si rien n’arrive à temps, il propose le lieu que le téléphone a trouvé dans les dix
   dernières minutes, en disant il y a combien de temps, ou il dit pourquoi aucun n’a été trouvé, avec **Réessayer** et
   l’écran du téléphone qui change cela. Erevos ne regarde que quand tu appuies, te montre le lieu avant qu’il parte, et ne
-  te suit pas ensuite. Le message ne contient que les coordonnées, chiffrées de bout en bout ; aucune carte n’est chargée
-  dans Erevos. **Ouvrir la carte** passe le lieu à ton app de cartes, qui peut charger sa carte depuis internet. Un Erevos
+  te suit pas ensuite. Le message ne contient que les coordonnées, chiffrées de bout en bout. **Afficher sur la carte**,
+  sur un téléphone, ouvre dessous la carte d’Erevos lui-même, celle gardée sur le téléphone ; si aucune n’a le lieu, il
+  propose cette carte avec sa taille, et rien n’est demandé au serveur avant que tu appuies sur **Obtenir**. **Ouvrir la carte** passe le lieu à ton app de cartes, qui peut charger sa carte depuis internet. Un Erevos
   d’avant cela affiche les coordonnées en mots.
 - **Carte de contact :** envoie un contact de ceux de ton téléphone sous forme de carte, avec son nom, ses numéros et
   ses adresses e-mail, chiffrés de bout en bout. L’autre personne voit la carte avec **Ajouter aux contacts** ; un
