@@ -143,7 +143,19 @@ class Lan {
     const port = this.server.address()?.port;
     if (!port || !this.running) return;
     const message = Buffer.from(`EVL1 ${this.nonce} ${port}`, 'latin1');
-    for (const { address, port: to } of this.targets()) {
+    let targets;
+    try {
+      targets = this.targets();
+      this.unlisted = false;
+    } catch (error) {
+      // The computer would not say which networks it is on (not let to, or while one changes):
+      // to everyone on any of them only, said once, and asked again the next time. Erevos stays
+      // open (#11 of the 12-20 review).
+      if (!this.unlisted) this.onLog(`Same Wi-Fi: ${error.message}`);
+      this.unlisted = true;
+      targets = [{ address: '255.255.255.255', port: this.udpPort }];
+    }
+    for (const { address, port: to } of targets) {
       this.udp.send(message, to, address, () => {
         // A network that is gone, or refuses broadcasts: the others still go.
       });

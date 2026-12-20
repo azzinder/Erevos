@@ -33,6 +33,7 @@ const { Lan } = require('../../desktop/lan.js') as {
     onLink: (id: string) => void;
     onGone: (id: string) => void;
     onText: (id: string, text: string) => void;
+    onLog?: (line: string) => void;
     udpPort: number;
     tcpPort: number;
     targets: () => { address: string; port: number }[];
@@ -151,4 +152,25 @@ test('with no relay and no internet, a message goes over the same Wi-Fi, end-to-
   assert.equal(opened.filter((r) => r.kind === 'message' && r.voice).length, voice.packets.length);
   a.lan.stop();
   b.lan.stop();
+});
+
+// #11 of the 12-20 review: a computer that will not say its networks does not take Erevos down.
+test('the same Wi-Fi goes on when the computer will not list its networks', async () => {
+  const lines: string[] = [];
+  const lan = new Lan({
+    onLink: () => {},
+    onGone: () => {},
+    onText: () => {},
+    onLog: (line) => lines.push(line),
+    udpPort: await freePort(),
+    tcpPort: await freePort(),
+    targets: () => {
+      throw new Error('uv_interface_addresses returned Unknown system error 13');
+    },
+  });
+  lan.start();
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  (lan as unknown as { announce(): void }).announce();
+  lan.stop();
+  assert.equal(lines.filter((line) => line.includes('uv_interface_addresses')).length, 1);
 });
