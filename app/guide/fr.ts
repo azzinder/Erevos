@@ -860,6 +860,13 @@ téléphone.
 
 - **À récupérer :** les cartes que propose le serveur d’Erevos, faites à partir d’OpenStreetMap, avec routes, sentiers, rivières, lieux et sommets, les noms dans ta langue là où OpenStreetMap les a. **Obtenir** en télécharge une par morceaux ; si cela s’arrête, **Obtenir à nouveau** reprend là où cela
   s’est arrêté. Ce qui arrive est vérifié avec la liste, et supprimé si ce n’est pas la carte que dit la liste.
+- **Nouvelle carte :** **Nouvelle carte** ouvre les continents ; choisis-en un, puis un pays, puis une de ses régions,
+  en t’arrêtant où tu veux, ou cherche un pays, une région ou une ville et choisis jusqu’où autour. La recherche se fait
+  dans une liste sur le téléphone, donc ce que tu tapes ne le quitte jamais. Le serveur dit la taille de la carte à
+  chaque niveau de détail (**Chaque rue et chaque chemin**, **Routes et villages**, **Seulement les grandes routes et les
+  villes**), découpe celle que tu choisis dans la carte du monde quand tu la demandes, et la supprime une heure après
+  qu’elle est sur ton téléphone, ou un jour après le découpage. Le serveur sait quel lieu a été découpé ; par Tor, pas
+  par qui.
 - **Seulement une zone :** **Seulement une zone** à côté d’une carte l’affiche depuis le serveur, morceau par morceau
   : déplace-la jusqu’à ce que la croix soit là où tu vas, choisis de **25 km** à **150 km** autour, et **Combien ça
   prend** donne la taille ; **Obtenir** télécharge et garde seulement ce carré, sous le nom que tu lui donnes, pas
@@ -885,7 +892,7 @@ téléphone.
 
 **Pourquoi :** charger une carte depuis internet dit à son serveur où tu regardes. Une carte sur le téléphone marche
 sans aucun internet, et les cartes sont les mêmes pour tous, donc en récupérer une dit seulement que ce téléphone l’a
-récupérée.
+récupérée. Une carte découpée à ta demande dit seulement au serveur quel lieu, et par Tor pas par qui.
 
 ## Discuter par un serveur {#relay}
 

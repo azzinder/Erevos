@@ -126,7 +126,7 @@ export default function MapsScreen() {
     <Page>
       <Text variant="title">{t('Maps without internet')}</Text>
       <Text tone="muted">
-        {t('A map kept on the phone shows where your contacts are when there is no internet: in live location and on an outing. The maps are made from OpenStreetMap, with roads, paths, rivers and peaks, and are the same for everyone, so getting one says only that this phone fetched it.')}
+        {t('A map kept on the phone shows where your contacts are when there is no internet: in live location, on an outing, and for a place sent in a chat. The maps are made from OpenStreetMap, with roads, paths, rivers and peaks.')}
       </Text>
       <Card>
         <Text variant="bodyStrong">{t('On the phone')}</Text>
@@ -161,6 +161,8 @@ export default function MapsScreen() {
             }}
           />
         )}
+        <Button title={t('New map')} onPress={() => router.push('/map-new')} />
+        <Text variant="caption" tone="muted">{t('A continent, a country, a region, or the area around a town: the server cuts it when you ask, and learns only which place.')}</Text>
         {offers === null ? <Text tone="muted">{t('Getting the list…')}</Text> : null}
         {offers?.map((offer) => {
           const busy = fetching?.id === offer.id;
@@ -194,8 +196,7 @@ export default function MapsScreen() {
             </Card>
           );
         })}
-        {offers !== null && offers.length === 0 && !note ? <Text tone="muted">{t('The server has no maps yet.')}</Text> : null}
-        {offers !== null && note ? <Button compact kind="secondary" title={t('Try again')} onPress={list} /> : null}
+                {offers !== null && note ? <Button compact kind="secondary" title={t('Try again')} onPress={list} /> : null}
       </Card>
       )}
       {note ? <Text tone="muted">{note}</Text> : null}

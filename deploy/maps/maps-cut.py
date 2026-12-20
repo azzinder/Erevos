@@ -1,0 +1,371 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 azzinder
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+#
+# Maps cut when asked (#256): a phone names a country or a region from /maps/places.json (or a
+# circle around a point), the server cuts that shape out of the world map Protomaps builds from
+# OpenStreetMap (pmtiles extract, reading only the pieces it needs: the world is never kept here),
+# and the phone fetches the file as it fetches any map, checked against its SHA-256. A file is
+# deleted an hour after the phone says it has it, or a day after it was made, whichever is first;
+# the same ask within that time gets the same file. Nothing is written of who asked, only how many
+# asks an address made today, kept in memory, to stop one address taking all the cuts.
+#
+# Listens on 127.0.0.1 only; nginx in front (/maps/cut/ -> here) adds TLS and the address
+# (X-Real-IP). Python's standard library only. Settings in the environment (see erevos-maps-cut.service).
+#
+#   POST /plan  {"place": id} | {"around": [lat, lon, km]}      -> {"sizes": {"15": bytes, ...}, "most": bytes}
+#   POST /start {"place": id} | {"around": [...]}, "maxZoom": z -> {"job": id}
+#   GET  /job/<id>   -> {"state": "queued", "ahead": n} | {"state": "cutting"} | {"state": "failed"}
+#                       | {"state": "ready", "vector": [map]}  (map as in /maps/index.json)
+#   POST /done/<id>  -> the phone has it
+
+import hashlib
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+DIR = os.environ.get('MAPS_DIR', '/srv/erevos-maps')
+OUT = os.path.join(DIR, 'cut')
+SHAPES = os.path.join(DIR, 'places', 'shapes')
+PLACES = os.path.join(DIR, 'places.json')
+PMTILES = os.environ.get('PMTILES', '/usr/local/bin/pmtiles')
+BUILDS = os.environ.get('MAPS_BUILDS', 'https://build.protomaps.com')
+PORT = int(os.environ.get('MAPS_CUT_PORT', '8790'))
+URL_BASE = '/maps/cut/out/'
+MOST = int(os.environ.get('MAPS_CUT_MOST', str(4 * 1024 ** 3)))       # largest file cut
+KEEP_FREE = int(os.environ.get('MAPS_KEEP_FREE', str(15 * 1024 ** 3)))  # disk always left free
+PER_DAY = int(os.environ.get('MAPS_CUT_PER_DAY', '10'))                 # starts per address a day
+QUEUE_MOST = 20
+ZOOMS = [15, 14, 13, 12, 11, 10, 9, 8]
+KEEP_MADE = 24 * 3600
+KEEP_TAKEN = 3600
+CUT_TIME = 3 * 3600
+
+lock = threading.Lock()
+wake = threading.Condition(lock)
+jobs = {}        # id -> {state, ask, made, taken, size, sha256, file}
+queue = []       # ids waiting
+plans = {}       # key -> (when, sizes)
+asks = {}        # (day, address) -> count
+build = {'name': None, 'url': None, 'major': None, 'checked': 0.0}
+
+places = json.load(open(PLACES, encoding='utf-8'))
+by_id = {c['id']: c for c in places['countries']}
+by_id.update({r['id']: r for r in places['regions']})
+
+
+def log(*words):
+    print(*words, flush=True)
+
+
+# ---- the world map: the newest build Protomaps keeps (it keeps a week of them) ----
+
+def newest_build():
+    today = datetime.now(timezone.utc)
+    for back in range(8):
+        name = (today - timedelta(days=back)).strftime('%Y%m%d')
+        url = f'{BUILDS}/{name}.pmtiles'
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, method='HEAD', headers={'User-Agent': 'erevos-maps-cut'}), timeout=20) as r:
+                if r.status == 200:
+                    return name, url
+        except Exception:
+            continue
+    return None, None
+
+
+def schema_major(url):
+    """The basemap's major version, from the build's metadata: the app draws protomaps-4."""
+    try:
+        out = subprocess.run([PMTILES, 'show', url, '--metadata'], capture_output=True, text=True, timeout=120).stdout
+        version = json.loads(out).get('version', '')
+        return int(str(version).split('.')[0])
+    except Exception:
+        return None
+
+
+def world():
+    with lock:
+        fresh = build['url'] and time.time() - build['checked'] < 6 * 3600
+    if fresh:
+        return build['url']
+    name, url = newest_build()
+    if name:
+        major = schema_major(url)
+        with lock:
+            if build['name'] != name:
+                log('world map', name, 'schema', major)
+            build.update(name=name, url=url, major=major, checked=time.time())
+    return build['url']
+
+
+# ---- what is asked ----
+
+class Refused(Exception):
+    def __init__(self, code, why):
+        super().__init__(why)
+        self.code, self.why = code, why
+
+
+def area(ask):
+    """(key, bounds, shape or None, names) of an ask, checked."""
+    if isinstance(ask.get('place'), str):
+        pid = ask['place']
+        place = by_id.get(pid)
+        path = os.path.join(SHAPES, pid + '.json')
+        if not place or not re.fullmatch(r'[A-Z0-9]{3}(-\d{1,12})?', pid) or not os.path.exists(path):
+            raise Refused(404, 'no such place')
+        return f'p:{pid}', place['b'], path, place['n']
+    around = ask.get('around')
+    if isinstance(around, list) and len(around) == 3 and all(isinstance(v, (int, float)) for v in around):
+        lat, lon, km = (round(float(around[0]), 2), round(float(around[1]), 2), int(around[2]))
+        if not (-85 <= lat <= 85 and -180 <= lon <= 180 and 5 <= km <= 300):
+            raise Refused(400, 'bad circle')
+        dlat = km / 111.0
+        dlon = km / (111.0 * max(0.05, math.cos(math.radians(lat))))
+        b = [round(max(-180, lon - dlon), 4), round(max(-85, lat - dlat), 4), round(min(180, lon + dlon), 4), round(min(85, lat + dlat), 4)]
+        return f'a:{lat},{lon},{km}', b, None, {'en': f'{lat}, {lon}'}
+    raise Refused(400, 'no place')
+
+
+def extract_args(url, b, shape, zoom, out):
+    where = [f'--region={shape}'] if shape else ['--bbox=' + ','.join(str(v) for v in b)]
+    return [PMTILES, 'extract', url, out, *where, f'--maxzoom={zoom}', '--download-threads=4']
+
+
+SIZE = re.compile(r'([\d.]+)\s*(B|kB|KB|MB|GB|TB|KiB|MiB|GiB|TiB)\b')
+UNIT = {'B': 1, 'kB': 1e3, 'KB': 1e3, 'MB': 1e6, 'GB': 1e9, 'TB': 1e12, 'KiB': 1024, 'MiB': 1024 ** 2, 'GiB': 1024 ** 3, 'TiB': 1024 ** 4}
+
+
+def dry_size(url, b, shape, zoom):
+    """The bytes a cut takes, from pmtiles extract --dry-run (the transfer it reports)."""
+    run = subprocess.run(extract_args(url, b, shape, zoom, '/dev/null') + ['--dry-run'], capture_output=True, text=True, timeout=600)
+    text = run.stdout + run.stderr
+    # «Extract transferred 38 MB (overfetch 0.05) for an archive size of 36 MB»
+    found = re.search(r'archive size of\s+' + SIZE.pattern, text)
+    if not found:
+        raise RuntimeError('no size in: ' + text[-400:])
+    return int(float(found.group(1)) * UNIT[found.group(2)])
+
+
+def plan(ask):
+    key, b, shape, _ = area(ask)
+    url = world()
+    if not url:
+        raise Refused(503, 'no world map')
+    with lock:
+        held = plans.get((key, build['name']))
+    if held and time.time() - held[0] < 24 * 3600:
+        return held[1]
+    sizes = {}
+    for zoom in ZOOMS:
+        size = dry_size(url, b, shape, zoom)
+        sizes[str(zoom)] = size
+        if size <= MOST // 4:
+            break  # less detail only makes it smaller still
+    with lock:
+        plans[(key, build['name'])] = (time.time(), sizes)
+    return sizes
+
+
+def start(ask, address):
+    sizes = plan(ask)
+    zoom = ask.get('maxZoom')
+    if not isinstance(zoom, int) or str(zoom) not in sizes:
+        raise Refused(400, 'bad zoom')
+    if sizes[str(zoom)] > MOST:
+        raise Refused(413, 'too large')
+    key, b, shape, names = area(ask)
+    with lock:
+        jid = hashlib.sha256(f'{key}|{zoom}|{build["name"]}'.encode()).hexdigest()[:32]
+        job = jobs.get(jid)
+        if job and job['state'] in ('queued', 'cutting', 'ready'):
+            job['taken'] = None
+            return jid
+        day = datetime.now(timezone.utc).strftime('%Y%m%d')
+        for old in [k for k in asks if k[0] != day]:
+            del asks[old]
+        if asks.get((day, address), 0) >= PER_DAY:
+            raise Refused(429, 'enough today')
+        if len(queue) >= QUEUE_MOST:
+            raise Refused(503, 'busy')
+        asks[(day, address)] = asks.get((day, address), 0) + 1
+        jobs[jid] = {'state': 'queued', 'b': b, 'shape': shape, 'names': names, 'zoom': zoom, 'url': build['url'],
+                     'name': build['name'], 'need': sizes[str(zoom)], 'made': None, 'taken': None}
+        queue.append(jid)
+        wake.notify()
+    return jid
+
+
+def job_state(jid):
+    with lock:
+        job = jobs.get(jid)
+        if not job:
+            raise Refused(404, 'no such job')
+        if job['state'] == 'queued':
+            return {'state': 'queued', 'ahead': queue.index(jid) if jid in queue else 0}
+        if job['state'] != 'ready':
+            return {'state': job['state']}
+        return {'state': 'ready', 'vector': [{
+            'id': 'cut-' + jid[:12], 'names': job['names'], 'url': URL_BASE + jid + '.pmtiles', 'size': job['size'],
+            'sha256': job['sha256'], 'bounds': job['b'], 'minZoom': 0, 'maxZoom': job['zoom'], 'format': 'mvt',
+            'schema': f'protomaps-{build["major"]}', 'built': job['name']}]}
+
+
+def done(jid):
+    with lock:
+        job = jobs.get(jid)
+        if not job:
+            raise Refused(404, 'no such job')
+        if job['state'] == 'ready':
+            job['taken'] = time.time()
+
+
+# ---- cutting, one at a time ----
+
+def worker():
+    while True:
+        with lock:
+            while not queue:
+                wake.wait()
+            jid = queue[0]
+            job = jobs[jid]
+            job['state'] = 'cutting'
+        out = os.path.join(OUT, jid + '.pmtiles')
+        ok = False
+        try:
+            if shutil.disk_usage(OUT).free < KEEP_FREE + job['need']:
+                raise RuntimeError('disk')
+            run = subprocess.run(['nice', *extract_args(job['url'], job['b'], job['shape'], job['zoom'], out + '.part'), '--quiet'],
+                                 capture_output=True, text=True, timeout=CUT_TIME)
+            if run.returncode != 0:
+                raise RuntimeError(run.stderr[-400:])
+            h = hashlib.sha256()
+            with open(out + '.part', 'rb') as f:
+                for piece in iter(lambda: f.read(1 << 20), b''):
+                    h.update(piece)
+            os.chmod(out + '.part', 0o644)
+            os.replace(out + '.part', out)
+            with lock:
+                job.update(state='ready', size=os.path.getsize(out), sha256=h.hexdigest(), made=time.time())
+            ok = True
+            log('cut', jid[:8], job['zoom'], os.path.getsize(out))
+        except Exception as e:  # noqa: BLE001
+            log('cut failed', jid[:8], str(e)[:300])
+            try:
+                os.remove(out + '.part')
+            except OSError:
+                pass
+        with lock:
+            if not ok:
+                job['state'] = 'failed'
+                job['made'] = time.time()
+            queue.pop(0)
+
+
+def sweeper():
+    while True:
+        time.sleep(300)
+        now = time.time()
+        with lock:
+            for jid, job in list(jobs.items()):
+                gone = job['made'] and (now - job['made'] > KEEP_MADE or (job['taken'] and now - job['taken'] > KEEP_TAKEN))
+                if gone and job['state'] in ('ready', 'failed'):
+                    try:
+                        os.remove(os.path.join(OUT, jid + '.pmtiles'))
+                    except OSError:
+                        pass
+                    del jobs[jid]
+            for key in [k for k, v in plans.items() if now - v[0] > 24 * 3600]:
+                del plans[key]
+        # A file no job knows of (after a restart) is left at most a day.
+        for name in os.listdir(OUT):
+            path = os.path.join(OUT, name)
+            if now - os.path.getmtime(path) > KEEP_MADE:
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+
+
+# ---- HTTP ----
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = 'erevos-maps-cut'
+    sys_version = ''
+
+    def log_message(self, *args):
+        pass  # no addresses in the log
+
+    def answer(self, code, body):
+        data = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def body(self):
+        length = int(self.headers.get('Content-Length') or 0)
+        if length <= 0 or length > 4096:
+            raise Refused(400, 'bad body')
+        try:
+            ask = json.loads(self.rfile.read(length))
+        except ValueError:
+            raise Refused(400, 'bad body')
+        if not isinstance(ask, dict):
+            raise Refused(400, 'bad body')
+        return ask
+
+    def handle_any(self, fn):
+        try:
+            self.answer(200, fn())
+        except Refused as r:
+            self.answer(r.code, {'error': r.why})
+        except Exception as e:  # noqa: BLE001
+            log('error', str(e)[:300])
+            self.answer(500, {'error': 'failed'})
+
+    def do_POST(self):
+        address = self.headers.get('X-Real-IP') or self.client_address[0]
+        if self.path == '/plan':
+            self.handle_any(lambda: {'sizes': plan(self.body()), 'most': MOST})
+        elif self.path == '/start':
+            self.handle_any(lambda: {'job': start(self.body(), address)})
+        elif re.fullmatch(r'/done/[0-9a-f]{32}', self.path):
+            self.handle_any(lambda: done(self.path[6:]) or {})
+        else:
+            self.answer(404, {'error': 'not found'})
+
+    def do_GET(self):
+        if re.fullmatch(r'/job/[0-9a-f]{32}', self.path):
+            self.handle_any(lambda: job_state(self.path[5:]))
+        else:
+            self.answer(404, {'error': 'not found'})
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for name in os.listdir(OUT):
+        if name.endswith('.part'):
+            os.remove(os.path.join(OUT, name))
+    threading.Thread(target=worker, daemon=True).start()
+    threading.Thread(target=sweeper, daemon=True).start()
+    threading.Thread(target=world, daemon=True).start()
+    log('maps-cut on 127.0.0.1:%d, %d places' % (PORT, len(by_id)))
+    ThreadingHTTPServer(('127.0.0.1', PORT), Handler).serve_forever()
+
+
+if __name__ == '__main__':
+    sys.exit(main())

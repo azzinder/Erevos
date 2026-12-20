@@ -822,6 +822,12 @@ un’uscita. **Impostazioni** → **Server e reti** → **Mappe senza internet**
 - **Da scaricare:** le mappe che offre il server di Erevos, fatte da OpenStreetMap, con strade, sentieri, fiumi, luoghi e vette, i nomi nella tua lingua dove OpenStreetMap li ha.
   **Scarica** ne prende una a pezzi; se si ferma, **Scarica di nuovo** riprende da dove si era fermata. Ciò che arriva
   è controllato con l’elenco, e cancellato se non è la mappa che dice l’elenco.
+- **Nuova mappa:** **Nuova mappa** apre i continenti; scegline uno, poi un paese, poi una sua regione, fermandoti dove
+  vuoi, oppure cerca un paese, una regione o una città e scegli quanto intorno. La ricerca si fa in un elenco sul
+  telefono, quindi ciò che scrivi non lo lascia mai. Il server dice quanto è grande la mappa a ogni dettaglio (**Ogni
+  strada e sentiero**, **Strade e paesi**, **Solo strade principali e città**), taglia quella che scegli dalla mappa del
+  mondo quando la chiedi, e la cancella un’ora dopo che è sul tuo telefono, o un giorno dopo il taglio. Il server sa
+  quale luogo è stato tagliato; con Tor, non da chi.
 - **Solo una zona:** **Solo una zona** accanto a una mappa la mostra dal server, un pezzo alla volta: spostala finché
   la croce è dove vai, scegli da **25 km** a **150 km** intorno, e **Quanto spazio serve** dice la dimensione;
   **Scarica** scarica e tiene solo quel quadrato, con il nome che gli dai, non tutto il paese. Il server vede quale
@@ -844,7 +850,7 @@ un’uscita. **Impostazioni** → **Server e reti** → **Mappe senza internet**
   di OpenStreetMap si vede su di essa.
 
 **Perché:** caricare una mappa da internet dice al suo server dove guardi. Una mappa sul telefono funziona senza alcun
-internet, e le mappe sono uguali per tutti, quindi scaricarne una dice solo che questo telefono l’ha presa.
+internet, e le mappe sono uguali per tutti, quindi scaricarne una dice solo che questo telefono l’ha presa. Una mappa tagliata quando la chiedi dice al server solo quale luogo, e con Tor non da chi.
 
 ## Chat tramite un server {#relay}
 

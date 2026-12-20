@@ -821,6 +821,12 @@ una salida. **Ajustes** → **Servidor y redes** → **Mapas sin internet**, en 
 - **Para descargar:** los mapas que ofrece el servidor de Erevos, hechos con OpenStreetMap, con carreteras, senderos, ríos, lugares y cumbres, los nombres en tu idioma donde OpenStreetMap los tiene.
   **Obtener** descarga uno por partes; si se detiene, **Obtener otra vez** sigue desde donde paró. Lo que llega se
   comprueba con la lista, y se borra si no es el mapa que dice la lista.
+- **Nuevo mapa:** **Nuevo mapa** abre los continentes; elige uno, luego un país, luego una de sus regiones, parando
+  donde quieras, o busca un país, una región o una ciudad y elige cuánto alrededor. La búsqueda se hace en una lista en
+  el teléfono, así que lo que escribes nunca sale de él. El servidor dice qué tamaño tiene el mapa con cada detalle
+  (**Cada calle y sendero**, **Carreteras y pueblos**, **Solo carreteras principales y ciudades**), corta el que eliges
+  del mapa del mundo cuando lo pides, y lo borra una hora después de que esté en tu teléfono, o un día después de
+  cortarlo. El servidor sabe qué lugar se cortó; por Tor, no quién.
 - **Solo una zona:** **Solo una zona** junto a un mapa lo muestra desde el servidor, pieza a pieza: muévelo hasta que
   la cruz esté donde vas, elige de **25 km** a **150 km** alrededor, y **Cuánto ocupa** dice el tamaño; **Obtener**
   descarga y guarda solo ese cuadrado, con el nombre que le das, no todo el país. El servidor ve qué zona descargas; a
@@ -843,7 +849,7 @@ una salida. **Ajustes** → **Servidor y redes** → **Mapas sin internet**, en 
   OpenStreetMap se ve en él.
 
 **Por qué:** cargar un mapa de internet le dice a su servidor dónde miras. Un mapa en el teléfono funciona sin
-internet alguno, y los mapas son iguales para todos, así que obtener uno solo dice que este teléfono lo descargó.
+internet alguno, y los mapas son iguales para todos, así que obtener uno solo dice que este teléfono lo descargó. Un mapa cortado cuando lo pides solo le dice al servidor qué lugar, y por Tor no quién.
 
 ## Chatear a través de un servidor {#relay}
 
