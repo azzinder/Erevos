@@ -1916,8 +1916,9 @@ Sticker):
   gefunden hat, und sagt, wie lange das her ist, oder es sagt, warum keiner gefunden wurde, mit **Erneut versuchen** und
   dem Bildschirm des Telefons, der das ändert. Erevos sucht nur, wenn du tippst, zeigt dir den Ort, bevor er geht, und
   folgt dir danach nicht. Die Nachricht enthält nur die Koordinaten, Ende-zu-Ende-verschlüsselt. **Auf der Karte zeigen**
-  öffnet auf einem Telefon darunter Erevos' eigene Karte, die auf dem Telefon gespeicherte; hat keine den Ort, bietet es
-  diese Karte mit ihrer Größe an, und vor dem Tippen auf **Holen** wird der Server nichts gefragt. **In Karten öffnen** übergibt den Ort an deine Karten-App, die ihre Karte aus dem Internet laden kann.
+  öffnet auf einem Telefon darunter Erevos' eigene Karte, die auf dem Telefon gespeicherte; hat keine den Ort, sagt es das,
+  und vor dem Tippen auf **Karte finden** wird der Server nichts gefragt: das holt die ganze Kartenliste des Servers, nie
+  den Ort, und bietet die Karte an, die ihn hat, mit ihrer Größe; sie kommt mit **Holen**. **In Karten öffnen** übergibt den Ort an deine Karten-App, die ihre Karte aus dem Internet laden kann.
   Ein Erevos von vor dieser Funktion zeigt die Koordinaten als Worte.
 - **Kontaktkarte:** sendet einen Kontakt aus den Kontakten deines Telefons als Karte, mit Name, Nummern und
   E-Mail-Adressen, Ende-zu-Ende-verschlüsselt. Die andere Person sieht die Karte mit **Zu Kontakten hinzufügen**; ein

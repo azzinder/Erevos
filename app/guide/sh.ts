@@ -1724,7 +1724,8 @@ Pod **+** ima više za slanje od fotografija i datoteka (smajli na kraju polja z
   nijedno nije pronađeno, s **Pokušajte ponovo** i ekranom telefona koji to mijenja. Erevos gleda samo kad dodirnete,
   prikazuje vam mjesto prije nego što ode i ne prati vas nakon toga. Poruka sadrži samo koordinate, šifrirane s kraja na
   kraj. **Prikaži na karti** na telefonu otvara ispod Erevosovu vlastitu kartu, onu sačuvanu na telefonu; ako nijedna nema
-  mjesto, nudi tu kartu s njenom veličinom, a server se ništa ne pita prije nego što dodirnete **Preuzmi**. **Otvori u kartama** predaje mjesto vašoj aplikaciji za karte, koja svoju
+  mjesto, kaže to, a server se ništa ne pita prije nego što dodirnete **Pronađi kartu**: to donosi cijeli popis karata
+  servera, nikad mjesto, i nudi kartu koja ga ima, s njenom veličinom, koja stiže s **Preuzmi**. **Otvori u kartama** predaje mjesto vašoj aplikaciji za karte, koja svoju
   kartu može učitati s interneta. Erevos od prije ovoga prikazuje koordinate kao riječi.
 - **Kartica kontakta:** šalje kontakt iz kontakata vašeg telefona kao karticu, s imenom, brojevima i e-mail adresama,
   šifrirano s kraja na kraj. Druga osoba vidi karticu s **Dodaj u kontakte**; Erevos od prije ovoga je prikazuje kao

@@ -1793,8 +1793,9 @@ figurinhas):
   últimos dez minutos, dizendo há quanto tempo, ou diz por que nenhum foi encontrado, com **Tentar de novo** e a tela do
   celular que muda isso. O Erevos só olha quando você toca, mostra o lugar antes de ele ir, e não segue você depois. A
   mensagem leva só as coordenadas, criptografadas de ponta a ponta. **Mostrar no mapa**, num celular, abre embaixo o mapa do
-  próprio Erevos, o guardado no celular; se nenhum tem o lugar, oferece esse mapa com o tamanho, e nada é pedido ao
-  servidor antes de você tocar em **Baixar**. **Abrir no mapa**
+  próprio Erevos, o guardado no celular; se nenhum tem o lugar, ele diz, e nada é pedido ao servidor antes de você
+  tocar em **Encontrar um mapa**: isso traz a lista inteira de mapas do servidor, nunca o lugar, e oferece o mapa que o
+  tem, com o tamanho, que vem com **Baixar**. **Abrir no mapa**
   entrega o lugar ao seu app de mapas, que pode carregar o mapa dele da internet. Um Erevos de antes disso mostra as
   coordenadas como palavras.
 - **Cartão de contato:** envia um contato dos contatos do seu celular como cartão, com nome, números e endereços de

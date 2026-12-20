@@ -1797,8 +1797,9 @@ los stickers):
   diciendo hace cuánto, o dice por qué no se encontró ninguno, con **Volver a intentarlo** y la pantalla del teléfono que
   lo cambia. Erevos solo mira cuando tocas, te muestra el lugar antes de enviarlo, y no te sigue después. El mensaje solo
   contiene las coordenadas, cifradas de extremo a extremo. **Mostrar en el mapa**, en un
-  teléfono, abre debajo el propio mapa de Erevos, el guardado en el teléfono; si ninguno tiene el lugar, ofrece ese mapa
-  con su tamaño, y no se pide nada al servidor antes de tocar **Obtener**. **Abrir en mapas** pasa el
+  teléfono, abre debajo el propio mapa de Erevos, el guardado en el teléfono; si ninguno tiene el lugar, lo dice, y no
+  se pide nada al servidor antes de tocar **Buscar un mapa**: eso trae la lista entera de mapas del servidor, nunca el
+  lugar, y ofrece el mapa que lo tiene, con su tamaño, que llega con **Obtener**. **Abrir en mapas** pasa el
   lugar a tu app de mapas, que puede cargar su mapa de internet. Un Erevos anterior a esto muestra las coordenadas como
   palabras.
 - **Tarjeta de contacto:** envía un contacto de los contactos de tu teléfono como tarjeta, con su nombre, números y

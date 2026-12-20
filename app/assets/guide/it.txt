@@ -1796,8 +1796,9 @@ sticker):
   fa, oppure dice perché non ne è stato trovato nessuno, con **Riprova** e la schermata del telefono che lo cambia. Erevos
   guarda solo quando tocchi, ti mostra il luogo prima che parta, e non ti segue dopo. Il messaggio contiene solo le
   coordinate, crittografate end-to-end. **Mostra sulla mappa**, su un telefono, apre sotto la mappa di Erevos stesso,
-  quella tenuta sul telefono; se nessuna ha il luogo, propone quella mappa con la sua dimensione, e al server non si chiede
-  nulla prima che tocchi **Scarica**. **Apri nelle mappe** passa il luogo
+  quella tenuta sul telefono; se nessuna ha il luogo, lo dice, e al server non si chiede nulla prima che tocchi **Trova una
+  mappa**: questo prende l’intero elenco di mappe del server, mai il luogo, e propone la mappa che lo ha, con la sua
+  dimensione, che arriva con **Scarica**. **Apri nelle mappe** passa il luogo
   alla tua app di mappe, che potrebbe caricare la sua mappa da internet. Un Erevos di prima di questa funzione mostra le
   coordinate come parole.
 - **Scheda contatto:** invia un contatto tra quelli del tuo telefono come scheda, con nome, numeri e indirizzi email,
