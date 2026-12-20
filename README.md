@@ -21,7 +21,7 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 </p>
 
 <p align="center">
-  <a href="https://github.com/azzinder/erevos-releases/releases"><b>Download</b></a> ·
+  <a href="https://github.com/azzinder/erevos-releases/releases/latest"><b>Download</b></a> ·
   <a href="https://lphl.nekten.eu/erevos">Website</a> ·
   <a href="https://erevos-web.lphl.nekten.eu">Web app</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -81,9 +81,9 @@ Session, Matrix and XMPP chats in the same app? That is [Erevos+](#three-apps-on
 
 | Where | How |
 |---|---|
-| **Android** | The APK from the [releases page](https://github.com/azzinder/erevos-releases/releases). It updates itself once you allow it, and only to builds signed with the same key. |
+| **Android** | The APK from the [newest release](https://github.com/azzinder/erevos-releases/releases/latest). It updates itself once you allow it, and only to builds signed with the same key. |
 | **iPhone and any browser** | The [web app](https://erevos-web.lphl.nekten.eu), added to the home screen. Each release is signed, and the app refuses to run anything unsigned. |
-| **Linux, Windows and macOS** | The desktop app, from the releases page. |
+| **Linux, Windows and macOS** | The desktop app, from the [newest release](https://github.com/azzinder/erevos-releases/releases/latest). |
 | **On a USB stick** | `erevos-portable-x64.zip` from the releases page: unzip it onto a stick, and the same Erevos opens on Windows and on Linux, with your passphrase, and your chats and keys only on the stick, nothing of them on the computer. |
 | **Sailfish OS** | An RPM, from the releases page. |
 
@@ -110,7 +110,7 @@ The second number of the version says which one it is.
 
 | App | Package | What it has | Where |
 |---|---|---|---|
-| **Erevos Lite** (3.2.x) | `app.erevos.lite` | Erevos's own chats and calls only, with the fewest permissions | Android, from [erevos-lite-releases](https://github.com/azzinder/erevos-lite-releases/releases) |
+| **Erevos Lite** (3.2.x) | `app.erevos.lite` | Erevos's own chats and calls only, with the fewest permissions | Android, from [erevos-lite-releases](https://github.com/azzinder/erevos-lite-releases/releases/latest) |
 | **Erevos** (3.0.x) | `app.erevos` | All of the above, plus Phone, SMS, the Collection and its camera | Android, Linux, Windows, macOS, Sailfish OS, web |
 | **Erevos+** (3.1.x) | `app.erevos.plus` | All of Erevos, plus Telegram, Messenger, Signal, Session, Matrix, XMPP and Nostr | Android, Linux, Windows, macOS, web; source at [ErevosPlus](https://github.com/azzinder/ErevosPlus) |
 
