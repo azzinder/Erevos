@@ -707,18 +707,12 @@ export async function sendBare<S extends BareSent>(
       if (count && (await partsGone(place, { seed, count })) && (await place.gone(name))) next = { ...next, unfinished: without(next.unfinished) };
       throw error;
     }
-    // Kept at once, so its parts are never taken for those of one that never ended. One that names
-    // parts of others says so, even with none of its own.
+    // Until it is checked there it is not one of those kept: kept as one to delete (`locked`, with
+    // its own parts still `unfinished`), so a check cut short, as by the app closed, deletes it
+    // next time and never one of the older ones it would have counted against (tidy).
     const shared = made.length > own;
     book?.set(name, made);
-    await save({
-      ...next,
-      names: [...next.names, name],
-      parts: count || shared ? { ...next.parts, [name]: shared ? { seed, count, shared: true as const } : { seed, count } } : next.parts,
-      unfinished: without(next.unfinished),
-      last: now,
-      error: '',
-    });
+    await save({ ...next, locked: [...next.locked, name], unfinished: [...without(next.unfinished), { seed, count }] });
     // Checked there before any older one goes: one not whole is deleted with its own parts (now, or
     // next time), counts for none of the `keep`, and the older ones stay as they were.
     let problem = '';
@@ -731,20 +725,26 @@ export async function sendBare<S extends BareSent>(
     }
     if (problem) {
       book?.delete(name);
-      const parts = { ...next.parts };
-      delete parts[name];
       const gone = await place.gone(name);
-      const partsLeft = count > 0 && !(await partsGone(place, { seed, count }));
+      const partsGoneNow = !count || (await partsGone(place, { seed, count }));
       await save({
         ...next,
-        names: next.names.filter((kept) => kept !== name),
-        parts,
-        locked: gone ? next.locked : [...next.locked, name],
-        unfinished: partsLeft ? [...next.unfinished, { seed, count }] : next.unfinished,
-        last: start.last,
+        locked: gone ? next.locked.filter((kept) => kept !== name) : next.locked,
+        unfinished: partsGoneNow ? without(next.unfinished) : next.unfinished,
       });
       throw new Error(problem);
     }
+    // Whole there: now one of those kept, and its parts are never taken for those of one that
+    // never ended. One that names parts of others says so, even with none of its own.
+    await save({
+      ...next,
+      names: [...next.names, name],
+      parts: count || shared ? { ...next.parts, [name]: shared ? { seed, count, shared: true as const } : { seed, count } } : next.parts,
+      locked: next.locked.filter((kept) => kept !== name),
+      unfinished: without(next.unfinished),
+      last: now,
+      error: '',
+    });
     // Then the older ones, and the names kept locked for it.
     next = await tidy(place, next, keep, book);
   } catch (error) {
