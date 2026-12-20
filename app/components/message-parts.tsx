@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { useState } from 'react';
 import { Image, Linking, Platform, Pressable, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { ask } from '../lib/alert';
@@ -11,6 +12,8 @@ import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 
 import { openLink } from './linked-text';
+import { MapOfferLine } from './map-offer';
+import { OfflineMap } from './offline-map';
 import { Text } from './ui';
 
 // What a message shows besides its words, in a contact's chat (app/chat.tsx) and in a group
@@ -162,7 +165,7 @@ export function Pinned({ line, index, count, onPress }: { line: string; index: n
   );
 }
 
-/** Asks, then hands the place to the phone's maps app (a geo: link). Erevos itself never draws a map. */
+/** Asks, then hands the place to the phone's maps app (a geo: link); Erevos's own map is Show on the map. */
 export function openPlace(place: Place): void {
   ask(t('Open in maps?'), t('Your maps app opens at this place. It may load its map from the internet, as it does.'), [
     { text: t('Cancel'), style: 'cancel' },
@@ -170,8 +173,14 @@ export function openPlace(place: Place): void {
   ]);
 }
 
-/** A place sent once, in its bubble: where it is, how near, and Open in maps on a phone. */
+/**
+ * A place sent once, in its bubble: where it is, how near, and Show on the map, on Erevos's own map
+ * (components/offline-map.tsx), the map kept on the phone where there is one (#256), with Get under
+ * it when none has the place; Open in maps still hands it to the phone's maps app, on a phone.
+ */
 export function PlaceCard({ place, ink }: { place: Place; ink?: StyleProp<TextStyle> }) {
+  const colors = useColors();
+  const [open, setOpen] = useState(false);
   return (
     <View style={{ gap: 2 }}>
       <Text style={[ink, { fontWeight: '700' }]}>{`📍 ${t('Location')}`}</Text>
@@ -179,10 +188,21 @@ export function PlaceCard({ place, ink }: { place: Place; ink?: StyleProp<TextSt
         {placeText(place)}
       </Text>
       {place.acc !== undefined ? <Text style={[ink, { fontSize: 12, opacity: 0.8 }]}>{t('Within about {m} m', { m: place.acc })}</Text> : null}
-      {Platform.OS === 'android' ? (
-        <Pressable onPress={() => openPlace(place)} accessibilityRole="link" hitSlop={6}>
-          <Text style={[ink, { textDecorationLine: 'underline' }]}>{t('Open in maps')}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md }}>
+        <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" hitSlop={6}>
+          <Text style={[ink, { textDecorationLine: 'underline' }]}>{open ? t('Hide the map') : t('Show on the map')}</Text>
         </Pressable>
+        {Platform.OS === 'android' ? (
+          <Pressable onPress={() => openPlace(place)} accessibilityRole="link" hitSlop={6}>
+            <Text style={[ink, { textDecorationLine: 'underline' }]}>{t('Open in maps')}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {open ? (
+        <View style={{ minWidth: 240, marginTop: space.xs, gap: space.xs }}>
+          <OfflineMap points={[{ lat: place.lat, lon: place.lon, color: colors.primary }]} height={220} />
+          <MapOfferLine lat={place.lat} lon={place.lon} />
+        </View>
       ) : null}
     </View>
   );

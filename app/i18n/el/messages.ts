@@ -687,8 +687,8 @@ export const messages: Record<string, string> = {
   'Within about {m} m': 'Με ακρίβεια περίπου {m} μ.',
   '{name} gets this place once, end-to-end encrypted. Erevos does not follow where you go after.':
     'Ο/η {name} παίρνει αυτό το σημείο μία φορά, κρυπτογραφημένο από άκρη σε άκρη. Το Erevos δεν ακολουθεί πού πας μετά.',
-  'Open in maps': 'Άνοιγμα στους χάρτες',
-  'Open in maps?': 'Άνοιγμα στους χάρτες;',
+  'Open in maps': 'Άνοιγμα σε άλλη εφαρμογή',
+  'Open in maps?': 'Άνοιγμα σε άλλη εφαρμογή;',
   'Your maps app opens at this place. It may load its map from the internet, as it does.':
     'Η εφαρμογή χαρτών σου ανοίγει σε αυτό το σημείο. Μπορεί να φορτώσει τον χάρτη της από το ίντερνετ, όπως κάνει πάντα.',
   'This build of Erevos cannot send a place.': 'Αυτή η έκδοση του Erevos δεν μπορεί να στείλει τοποθεσία.',
