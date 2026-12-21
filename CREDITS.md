@@ -1420,12 +1420,12 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 
 ### Go modules for the Tor bridges
 
-The Android app's Tor bridges (lyrebird) and the DNS road of its VPN (Soar) are built from these modules (`transports/go.mod`). Licences are read from the modules themselves. 66 modules.
+The Android app's Tor bridges (lyrebird) and the DNS road of its VPN (Soar) are built from these modules (`transports/go.mod`). Licences are read from the modules themselves. 67 modules.
 
 | Module | Version | Licence |
 | --- | --- | --- |
 | [filippo.io/edwards25519](https://pkg.go.dev/filippo.io/edwards25519) | v1.2.0 | BSD-3-Clause |
-| [github.com/andybalholm/brotli](https://github.com/andybalholm/brotli) | v1.0.6 | MIT |
+| [github.com/andybalholm/brotli](https://github.com/andybalholm/brotli) | v1.2.7 | MIT |
 | [github.com/aws/aws-sdk-go-v2](https://github.com/aws/aws-sdk-go-v2) | v1.40.0 | Apache-2.0 |
 | [github.com/aws/aws-sdk-go-v2/config](https://github.com/aws/aws-sdk-go-v2) | v1.32.1 | Apache-2.0 |
 | [github.com/aws/aws-sdk-go-v2/credentials](https://github.com/aws/aws-sdk-go-v2) | v1.19.1 | Apache-2.0 |
@@ -1445,13 +1445,13 @@ The Android app's Tor bridges (lyrebird) and the DNS road of its VPN (Soar) are 
 | [github.com/getlantern/soar](https://github.com/getlantern/soar) | v0.2.6 | Apache-2.0 |
 | [github.com/golang/mock](https://github.com/golang/mock) | v1.6.0 | Apache-2.0 |
 | [github.com/google/uuid](https://github.com/google/uuid) | v1.6.0 | BSD-3-Clause |
-| [github.com/klauspost/compress](https://github.com/klauspost/compress) | v1.18.0 | BSD-3-Clause AND Apache-2.0 AND MIT |
+| [github.com/klauspost/compress](https://github.com/klauspost/compress) | v1.20.2 | BSD-3-Clause AND Apache-2.0 AND MIT |
 | [github.com/klauspost/cpuid/v2](https://github.com/klauspost/cpuid) | v2.2.6 | MIT |
 | [github.com/klauspost/reedsolomon](https://github.com/klauspost/reedsolomon) | v1.12.0 | MIT |
 | [github.com/miekg/dns](https://github.com/miekg/dns) | v1.1.65 | BSD-3-Clause |
 | [github.com/patrickmn/go-cache](https://github.com/patrickmn/go-cache) | v2.1.0+incompatible | MIT |
 | [github.com/pion/datachannel](https://github.com/pion/datachannel) | v1.6.0 | MIT |
-| [github.com/pion/dtls/v3](https://github.com/pion/dtls) | v3.1.2 | MIT |
+| [github.com/pion/dtls/v3](https://github.com/pion/dtls) | v3.1.14 | MIT |
 | [github.com/pion/ice/v4](https://github.com/pion/ice) | v4.2.0 | MIT |
 | [github.com/pion/interceptor](https://github.com/pion/interceptor) | v0.1.43 | MIT |
 | [github.com/pion/logging](https://github.com/pion/logging) | v0.2.4 | MIT |
@@ -1464,6 +1464,7 @@ The Android app's Tor bridges (lyrebird) and the DNS road of its VPN (Soar) are 
 | [github.com/pion/srtp/v3](https://github.com/pion/srtp) | v3.0.10 | MIT |
 | [github.com/pion/stun/v3](https://github.com/pion/stun) | v3.1.1 | MIT |
 | [github.com/pion/transport/v4](https://github.com/pion/transport) | v4.0.1 | MIT |
+| [github.com/pion/transport/v5](https://github.com/pion/transport) | v5.0.0 | MIT |
 | [github.com/pion/turn/v4](https://github.com/pion/turn) | v4.1.4 | MIT |
 | [github.com/pion/webrtc/v4](https://github.com/pion/webrtc) | v4.2.3-securityfix | MIT |
 | [github.com/pkg/errors](https://github.com/pkg/errors) | v0.9.1 | BSD-2-Clause |
@@ -1482,14 +1483,14 @@ The Android app's Tor bridges (lyrebird) and the DNS road of its VPN (Soar) are 
 | [gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/ptutil](https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/ptutil) | v0.0.0-20250815012447-418f76dcf315 | BSD-3-Clause |
 | [gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake/v2](https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake) | v2.14.1 | BSD-3-Clause |
 | [gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/webtunnel](https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/webtunnel) | v0.0.7 | MIT |
-| [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto) | v0.57.0 | BSD-3-Clause |
-| [golang.org/x/mod](https://pkg.go.dev/golang.org/x/mod) | v0.41.0 | BSD-3-Clause |
-| [golang.org/x/net](https://pkg.go.dev/golang.org/x/net) | v0.59.0 | BSD-3-Clause |
-| [golang.org/x/sync](https://pkg.go.dev/golang.org/x/sync) | v0.23.0 | BSD-3-Clause |
-| [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) | v0.48.0 | BSD-3-Clause |
-| [golang.org/x/text](https://pkg.go.dev/golang.org/x/text) | v0.42.0 | BSD-3-Clause |
-| [golang.org/x/time](https://pkg.go.dev/golang.org/x/time) | v0.10.0 | BSD-3-Clause |
-| [golang.org/x/tools](https://pkg.go.dev/golang.org/x/tools) | v0.49.0 | BSD-3-Clause |
+| [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto) | v0.60.0 | BSD-3-Clause |
+| [golang.org/x/mod](https://pkg.go.dev/golang.org/x/mod) | v0.42.0 | BSD-3-Clause |
+| [golang.org/x/net](https://pkg.go.dev/golang.org/x/net) | v0.64.0 | BSD-3-Clause |
+| [golang.org/x/sync](https://pkg.go.dev/golang.org/x/sync) | v0.25.0 | BSD-3-Clause |
+| [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) | v0.50.0 | BSD-3-Clause |
+| [golang.org/x/text](https://pkg.go.dev/golang.org/x/text) | v0.44.0 | BSD-3-Clause |
+| [golang.org/x/time](https://pkg.go.dev/golang.org/x/time) | v0.14.0 | BSD-3-Clause |
+| [golang.org/x/tools](https://pkg.go.dev/golang.org/x/tools) | v0.52.0 | BSD-3-Clause |
 
 ### Android libraries
 
