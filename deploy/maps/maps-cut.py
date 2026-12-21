@@ -23,6 +23,7 @@
 
 import hashlib
 import hmac
+import ipaddress
 import json
 import math
 import os
@@ -171,8 +172,18 @@ def dry_size(url, b, shape, zoom):
     return int(float(found.group(1)) * UNIT[found.group(2)])
 
 
+def who(address):
+    """An address as counted: IPv4 as it is, IPv6 by its /64, which one home or machine holds whole."""
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return address
+    return str(ipaddress.ip_network(f'{ip}/64', strict=False)) if ip.version == 6 else str(ip)
+
+
 def count(table, address, most):
     """One more ask from this address today, refused past `most`. Called with the lock held."""
+    address = who(address)
     day = datetime.now(timezone.utc).strftime('%Y%m%d')
     for old in [k for k in table if k[0] != day]:
         del table[old]
