@@ -836,6 +836,7 @@ una salida. **Ajustes** → **Servidor y redes** → **Mapas sin internet**, en 
   del propio teléfono, no con tu contraseña: quien pueda abrir Erevos los ve, pero lo que quede de ellos en el teléfono
   tras el botón de pánico nunca se abre, porque borra primero la clave. Los chats ocultos ven los mismos mapas, y nunca
   descargan ni borran ninguno.
+- **Aspecto del mapa:** **Normal**, **Para caminar** (los senderos rojos y más anchos, y desde más lejos, las cumbres con su altura antes) o **Gris sencillo** (solo grises, el agua sigue azul), para todos los mapas; también junto a un mapa que llena la pantalla. De cerca, las calles y carreteras llevan su nombre a lo largo, y una autopista sin nombre su número.
 - **Donde no hay:** bajo una ubicación en vivo, un mapa del grupo o una salida, **Buscar un mapa** pide al servidor su
   lista, solo entonces, y ofrece el mapa más pequeño que tiene el lugar, con su tamaño.
 - **Para una salida:** en cuanto entras, los mapas que eligió quien la lidera llegan solos, unos minutos después, con

@@ -11,6 +11,7 @@ import { t } from '../lib/i18n';
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { ScreenModal } from './behind-lock';
+import { MapLookChips } from './map-look';
 import { MapOfferLine } from './map-offer';
 import { OfflineMap } from './offline-map';
 import { Button, Text } from './ui';
@@ -56,6 +57,7 @@ export function PlaceMapFull({ place, onClose }: { place: Place | null; onClose:
           <View style={styles.map} onLayout={(e) => setHigh(Math.floor(e.nativeEvent.layout.height))}>
             {high > 0 ? <OfflineMap key={round} points={[{ lat: place.lat, lon: place.lon, color: colors.primary }]} height={high} /> : null}
           </View>
+          <MapLookChips />
           <Button compact kind="secondary" title={t('Back to the place')} onPress={() => setRound((n) => n + 1)} />
           <MapOfferLine lat={place.lat} lon={place.lon} />
         </View>

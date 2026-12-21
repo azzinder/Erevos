@@ -13,8 +13,18 @@ import type { Layer, Shape, Value } from './mvt';
 
 /** One drawing: a path in the tile's units; filled, or a line `width` screen points wide. */
 export type Paint = { d: string; fill?: string; stroke?: string; width?: number; dash?: string };
-/** A name: where (tile units), its words, size in screen points, colour and the halo around it. */
-export type Label = { x: number; y: number; text: string; size: number; color: string; halo: string; bold?: boolean; rank: number };
+/**
+ * A name: where (tile units), its words, size in screen points, colour and the halo around it;
+ * a street's turned along it, `angle` degrees (clockwise, never upside down).
+ */
+export type Label = { x: number; y: number; text: string; size: number; color: string; halo: string; bold?: boolean; rank: number; angle?: number };
+
+/**
+ * How the map looks, as the owner chose (#259): as it is, for walking (paths and peaks stand out,
+ * paths from further out), or plain grey, the colours left out but water's.
+ */
+export type MapLook = 'standard' | 'hiking' | 'grey';
+export const MAP_LOOKS: readonly MapLook[] = ['standard', 'hiking', 'grey'];
 export type Drawing = { ground: string; paints: Paint[]; labels: Label[] };
 
 type Palette = {
@@ -113,6 +123,48 @@ const DARK: Palette = {
   peak: '#b49a86',
 };
 
+// Plain: greys only, but the water, and the roads white over them.
+const GREY_LIGHT: Palette = {
+  ...LIGHT,
+  ground: '#ececec',
+  water: '#c4d7e0',
+  park: '#dcdcdc',
+  wood: '#d6d6d6',
+  scrub: '#e0e0e0',
+  glacier: '#f6f6f6',
+  sand: '#e8e8e8',
+  urban: '#e4e4e4',
+  farmland: '#e6e6e6',
+  barren: '#ededed',
+  hospital: '#e2e2e2',
+  industrial: '#dedede',
+  school: '#e2e2e2',
+  aerodrome: '#e0e0e0',
+  pedestrian: '#e6e6e6',
+  buildings: '#d2d2d2',
+  path: '#9a9a9a',
+  peak: '#6a6a6a',
+};
+const GREY_DARK: Palette = {
+  ...DARK,
+  water: '#2c3238',
+  park: '#222222',
+  wood: '#232323',
+  scrub: '#222222',
+  farmland: '#212121',
+  path: '#7a7a7a',
+  peak: '#9a9a9a',
+};
+// For walking: paths red and plain to see, peaks darker.
+const HIKING_LIGHT: Palette = { ...LIGHT, path: '#c0392b', peak: '#5a3a22' };
+const HIKING_DARK: Palette = { ...DARK, path: '#e5735f', peak: '#d0b49c' };
+
+function paletteOf(look: MapLook, dark: boolean): Palette {
+  if (look === 'grey') return dark ? GREY_DARK : GREY_LIGHT;
+  if (look === 'hiking') return dark ? HIKING_DARK : HIKING_LIGHT;
+  return dark ? DARK : LIGHT;
+}
+
 /** The layers drawn: the others in a tile are passed over as it is read. */
 export const DRAWN = new Set(['earth', 'landcover', 'landuse', 'water', 'buildings', 'roads', 'boundaries', 'places', 'pois']);
 
@@ -158,7 +210,9 @@ export function nameOf(props: Record<string, Value>, lang: string): string | und
 }
 
 /** How wide a road is drawn at a zoom, in screen points (0: not drawn). */
-function roadWidth(kind: string, z: number): number {
+function roadWidth(kind: string, z: number, look: MapLook = 'standard'): number {
+  // For walking, paths from a step further out, and wider.
+  if (look === 'hiking' && (kind === 'path' || kind === 'other')) return z < 11 ? 0 : z < 14 ? 1.6 : 2.2;
   if (kind === 'highway') return z < 6 ? 0 : z < 9 ? 1 : z < 12 ? 1.8 : z < 15 ? 3 : 5;
   if (kind === 'major_road') return z < 8 ? 0 : z < 11 ? 0.8 : z < 14 ? 1.8 : 3.5;
   if (kind === 'minor_road') return z < 12 ? 0 : z < 14 ? 1 : z < 16 ? 2 : 3;
@@ -168,10 +222,11 @@ function roadWidth(kind: string, z: number): number {
 
 /**
  * How tile (z) is drawn: its ground, its paints in order, and its names (only those whose place is
- * inside it, so one at an edge is not drawn twice, in two tiles). `dark` for the dark look.
+ * inside it, so one at an edge is not drawn twice, in two tiles). `dark` for the dark look, `look`
+ * as the owner chose.
  */
-export function drawTile(layers: Layer[], z: number, lang: string, dark: boolean): Drawing {
-  const p = dark ? DARK : LIGHT;
+export function drawTile(layers: Layer[], z: number, lang: string, dark: boolean, look: MapLook = 'standard'): Drawing {
+  const p = paletteOf(look, dark);
   const byName = new Map(layers.map((l) => [l.name, l]));
   const groups = new Map<string, Paint>();
   const order: string[] = [];
@@ -217,7 +272,7 @@ export function drawTile(layers: Layer[], z: number, lang: string, dark: boolean
     if (s.type !== 2) continue;
     const kind = str(s.props.kind) ?? '';
     const rail = kind === 'rail';
-    const width = rail ? (z >= 10 ? 1 : 0) : roadWidth(kind, z);
+    const width = rail ? (z >= 10 ? 1 : 0) : roadWidth(kind, z, look);
     if (width > 0) roads.push({ kind, width, d: pathOf(s), rail });
   }
   const RANK = ['path', 'other', 'minor_road', 'major_road', 'highway'];
@@ -225,7 +280,7 @@ export function drawTile(layers: Layer[], z: number, lang: string, dark: boolean
   for (const r of roads) if (!r.rail && r.kind !== 'path' && r.kind !== 'other' && r.width >= 1.5) add(`casing:${r.kind}:${r.width}`, { stroke: p.casing, width: r.width + 1.2 }, r.d);
   for (const r of roads) {
     if (r.rail) add('rail', { stroke: p.railway, width: r.width, dash: '4 3' }, r.d);
-    else if (r.kind === 'path' || r.kind === 'other') add(`path:${r.width}`, { stroke: p.path, width: r.width, dash: '3 2' }, r.d);
+    else if (r.kind === 'path' || r.kind === 'other') add(`path:${r.width}`, { stroke: p.path, width: r.width, dash: look === 'hiking' ? '5 2' : '3 2' }, r.d);
     else add(`road:${r.kind}:${r.width}`, { stroke: r.kind === 'highway' ? p.highway : r.kind === 'major_road' ? p.major : p.minor, width: r.width }, r.d);
   }
   for (const s of shapes('boundaries')) {
@@ -255,7 +310,7 @@ export function drawTile(layers: Layer[], z: number, lang: string, dark: boolean
     else if (kind === 'locality') labels.push({ x, y, text, size: rank >= 10 ? 14 : rank >= 7 ? 12.5 : 11, color: p.city, halo: p.cityHalo, bold: rank >= 9, rank: 50 + rank });
     else if ((kind === 'neighbourhood' || kind === 'macrohood') && z >= 13) labels.push({ x, y, text, size: 10, color: p.subplace, halo: p.cityHalo, rank: 20 + rank });
   }
-  if (z >= 11) {
+  if (z >= (look === 'hiking' ? 10 : 11)) {
     const poisExtent = extentOf('pois');
     for (const s of shapes('pois')) {
       if (s.type !== 1 || !s.lines[0] || str(s.props.kind) !== 'peak') continue;
@@ -264,19 +319,91 @@ export function drawTile(layers: Layer[], z: number, lang: string, dark: boolean
       const name = nameOf(s.props, lang);
       const ele = num(s.props.elevation);
       const text = [name, ele !== undefined && ele > 0 ? `${Math.round(ele)} m` : undefined].filter(Boolean).join(' ');
-      if (text) labels.push({ x, y, text: `▲ ${text}`, size: 10, color: p.peak, halo: p.cityHalo, rank: 10 + (ele ?? 0) / 1000 });
+      if (text) labels.push({ x, y, text: `▲ ${text}`, size: look === 'hiking' ? 11 : 10, color: p.peak, halo: p.cityHalo, bold: look === 'hiking', rank: (look === 'hiking' ? 40 : 10) + (ele ?? 0) / 1000 });
     }
   }
+  labels.push(...streetNames(shapes('roads'), extentOf('roads'), z, lang, p, look));
   // The larger names first, and none over another one: what is left over stays unnamed here.
   labels.sort((a, b) => b.rank - a.rank);
   const kept: Label[] = [];
   const scale = 256 / placesExtent;
+  // Half the room a name takes each way, in tile units; a turned one, the box around it.
+  const half = (l: Label) => {
+    const w = (l.text.length * l.size * 0.6) / scale / 2;
+    const h = (l.size * 0.8) / scale;
+    if (!l.angle) return { w, h };
+    const a = (l.angle * Math.PI) / 180;
+    const c = Math.abs(Math.cos(a));
+    const s = Math.abs(Math.sin(a));
+    return { w: w * c + h * s, h: w * s + h * c };
+  };
+  const room: { w: number; h: number }[] = [];
   for (const label of labels) {
-    const w = (label.text.length * label.size * 0.6) / scale / 2;
-    const h = (label.size * 0.8) / scale;
-    if (kept.some((k) => Math.abs(k.x - label.x) < w + (k.text.length * k.size * 0.6) / scale / 2 && Math.abs(k.y - label.y) < h + (k.size * 0.8) / scale)) continue;
+    const own = half(label);
+    if (kept.some((k, i) => Math.abs(k.x - label.x) < own.w + room[i].w && Math.abs(k.y - label.y) < own.h + room[i].h)) continue;
     kept.push(label);
-    if (kept.length >= 24) break;
+    room.push(own);
+    if (kept.length >= 32) break;
   }
   return { ground: p.ground, paints: order.map((key) => groups.get(key)!), labels: kept };
+}
+
+/** The kinds of road named, and from which zoom: the larger from further out. */
+const NAMED: Record<string, { from: number; size: number; rank: number }> = {
+  highway: { from: 12, size: 10, rank: 36 },
+  major_road: { from: 13, size: 10, rank: 34 },
+  minor_road: { from: 15, size: 9.5, rank: 30 },
+  path: { from: 15, size: 9, rank: 26 },
+  other: { from: 16, size: 9, rank: 24 },
+};
+
+/**
+ * The names of streets and roads in a tile (#259): each written once, along the longest stretch of
+ * it that goes on the same way (within 20°) and that its name fits on, at that piece's middle and turned with it, never upside down.
+ * A road whose pieces are all too short for its name stays unnamed. A highway with no name has its
+ * number (`ref`, as A1).
+ */
+export function streetNames(roads: Shape[], extent: number, z: number, lang: string, p: { city: string; cityHalo: string; path: string }, look: MapLook = 'standard'): Label[] {
+  const scale = 256 / extent;
+  const best = new Map<string, { label: Label; room: number }>();
+  for (const s of roads) {
+    if (s.type !== 2) continue;
+    const kind = str(s.props.kind) ?? '';
+    const named = NAMED[kind];
+    if (!named || z < named.from - (look === 'hiking' && (kind === 'path' || kind === 'other') ? 1 : 0)) continue;
+    const text = nameOf(s.props, lang) ?? (kind === 'highway' ? str(s.props.ref) : undefined);
+    if (!text) continue;
+    const wide = (text.length * named.size * 0.6) / scale;
+    for (const line of s.lines) {
+      // Runs of pieces that go on the same way, within 20°, each as one straight stretch: a
+      // street is drawn as many short pieces.
+      let start = 0;
+      while (start + 3 < line.length) {
+        const way = Math.atan2(line[start + 3] - line[start + 1], line[start + 2] - line[start]);
+        let end = start + 2;
+        while (end + 3 < line.length) {
+          const next = Math.atan2(line[end + 3] - line[end + 1], line[end + 2] - line[end]);
+          let turn = Math.abs(next - way);
+          if (turn > Math.PI) turn = 2 * Math.PI - turn;
+          if (turn > Math.PI / 9) break;
+          end += 2;
+        }
+        const [x0, y0, x1, y1] = [line[start], line[start + 1], line[end], line[end + 1]];
+        start = end;
+        const room = Math.hypot(x1 - x0, y1 - y0);
+        if (room < wide * 1.1) continue;
+        const x = (x0 + x1) / 2;
+        const y = (y0 + y1) / 2;
+        if (x < 0 || y < 0 || x >= extent || y >= extent) continue;
+        const held = best.get(text);
+        if (held && held.room >= room) continue;
+        let angle = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
+        if (angle > 90) angle -= 180;
+        else if (angle < -90) angle += 180;
+        const path = kind === 'path' || kind === 'other';
+        best.set(text, { room, label: { x, y, text, size: named.size, color: path ? p.path : p.city, halo: p.cityHalo, rank: named.rank, angle: Math.round(angle * 10) / 10 } });
+      }
+    }
+  }
+  return [...best.values()].map((b) => b.label);
 }

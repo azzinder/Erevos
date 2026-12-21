@@ -8,10 +8,10 @@ import Svg, { Path } from 'react-native-svg';
 
 import { toBase64 } from '../lib/crypto';
 import { lang, t } from '../lib/i18n';
-import { keptMaps, mapFor, onMapsChange, openMap, openMaps, type KeptMap } from '../lib/maps';
+import { keptMaps, mapFor, mapLook, onMapsChange, openMap, openMaps, type KeptMap } from '../lib/maps';
 import { readTile } from '../lib/mvt';
 import { placeOf, tileOf, type MapFile } from '../lib/pmtiles';
-import { DRAWN, drawTile, type Drawing } from '../lib/vector-draw';
+import { DRAWN, drawTile, type Drawing, type MapLook } from '../lib/vector-draw';
 import { radius, space } from '../theme/colors';
 import { useColors, useTheme } from '../theme/context';
 import { Text } from './ui';
@@ -65,18 +65,18 @@ function TileImage({ map, z, x, y, left, top }: { map: KeptMap; z: number; x: nu
 
 // Tiles of shapes drawn, the newest few held: a tile drawn nearer is a part of one, drawn again.
 const drawings = new Map<string, Promise<Drawing | null>>();
-function drawingOf(map: KeptMap, file: MapFile, z: number, x: number, y: number, dark: boolean): Promise<Drawing | null> {
-  const key = `${map.id}/${z}/${x}/${y}/${dark ? 'd' : 'l'}/${lang()}`;
+function drawingOf(map: KeptMap, file: MapFile, z: number, x: number, y: number, dark: boolean, look: MapLook): Promise<Drawing | null> {
+  const key = `${map.id}/${z}/${x}/${y}/${dark ? 'd' : 'l'}/${look}/${lang()}`;
   const held = drawings.get(key);
   if (held) return held;
-  const made = file.tile(z, x, y).then((tile) => (tile && tile.type === 'mvt' ? drawTile(readTile(tile.bytes, DRAWN), z, lang(), dark) : null));
+  const made = file.tile(z, x, y).then((tile) => (tile && tile.type === 'mvt' ? drawTile(readTile(tile.bytes, DRAWN), z, lang(), dark, look) : null));
   made.catch(() => drawings.delete(key));
   if (drawings.size >= 48) drawings.delete(drawings.keys().next().value!);
   drawings.set(key, made);
   return made;
 }
 
-function VectorTile({ map, file, z, x, y, left, top, dark }: { map: KeptMap; file: MapFile; z: number; x: number; y: number; left: number; top: number; dark: boolean }) {
+function VectorTile({ map, file, z, x, y, left, top, dark, look }: { map: KeptMap; file: MapFile; z: number; x: number; y: number; left: number; top: number; dark: boolean; look: MapLook }) {
   const [drawing, setDrawing] = useState<Drawing | null>(null);
   const n = 2 ** z;
   const wrapped = ((x % n) + n) % n;
@@ -89,7 +89,7 @@ function VectorTile({ map, file, z, x, y, left, top, dark }: { map: KeptMap; fil
     let live = true;
     setDrawing(null);
     if (y < 0 || y >= n || from < file.header.minZoom) return;
-    drawingOf(map, file, from, sx, sy, dark)
+    drawingOf(map, file, from, sx, sy, dark, look)
       .then((made) => {
         if (live) setDrawing(made);
       })
@@ -97,7 +97,7 @@ function VectorTile({ map, file, z, x, y, left, top, dark }: { map: KeptMap; fil
     return () => {
       live = false;
     };
-  }, [map.id, file, from, sx, sy, dark]);
+  }, [map.id, file, from, sx, sy, dark, look]);
   // Drawn once for its tile: moving the map moves it, never draws it again.
   const drawn = useMemo(() => {
     if (!drawing) return null;
@@ -130,7 +130,7 @@ function VectorTile({ map, file, z, x, y, left, top, dark }: { map: KeptMap; fil
         {drawing.labels
           .filter((l) => l.x >= vx && l.x < vx + size && l.y >= vy && l.y < vy + size)
           .map((l, i) => (
-            <View key={i} style={[styles.label, { left: (l.x - vx) / unit - 80, top: (l.y - vy) / unit - l.size * 0.7 }]}>
+            <View key={i} style={[styles.label, { left: (l.x - vx) / unit - 120, top: (l.y - vy) / unit - l.size * 0.7 }, l.angle ? { transform: [{ rotate: `${l.angle}deg` }] } : null]}>
               <Words numberOfLines={1} style={{ fontSize: l.size, fontWeight: l.bold ? '700' : '400', color: l.color, textShadowColor: l.halo, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } }}>
                 {l.text}
               </Words>
@@ -185,6 +185,8 @@ export function OfflineMap({ points, height = 260, given, start, onCenter, squar
     };
   }, [map?.id, mapsTick, given]);
   const dark = useTheme().scheme === 'dark';
+  // As the owner chose (#259): drawn again when it changes, as the maps do.
+  const look = mapLook();
   const most = map ? map.maxZoom + (shapes ? BEYOND : 0) : 16;
   const [zoom, setZoom] = useState<number | null>(null);
   const [center, setCenter] = useState<{ lat: number; lon: number } | null>(null);
@@ -282,7 +284,7 @@ export function OfflineMap({ points, height = 260, given, start, onCenter, squar
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       {...pan.panHandlers}
     >
-      {map && shapes && tiles.map((tile) => <VectorTile key={`${z}/${tile.x}/${tile.y}`} map={map} file={shapes} z={z} dark={dark} {...tile} />)}
+      {map && shapes && tiles.map((tile) => <VectorTile key={`${z}/${tile.x}/${tile.y}`} map={map} file={shapes} z={z} dark={dark} look={look} {...tile} />)}
       {map && !shapes && tiles.map((tile) => <TileImage key={`${z}/${tile.x}/${tile.y}`} map={map} z={z} {...tile} />)}
       {width > 0 &&
         points.map((p, n) => {
@@ -340,7 +342,7 @@ const styles = StyleSheet.create({
   letter: { color: '#FFFFFF', fontSize: 10, lineHeight: 12 },
   buttons: { position: 'absolute', right: space.sm, top: space.sm, gap: space.xs },
   button: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
-  label: { position: 'absolute', width: 160, alignItems: 'center' },
+  label: { position: 'absolute', width: 240, alignItems: 'center' },
   cross: { position: 'absolute', width: 24, height: 24 },
   credit: { position: 'absolute', left: 0, bottom: 0, paddingHorizontal: space.xs, opacity: 0.85 },
 });

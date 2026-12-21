@@ -809,6 +809,7 @@ Karta sačuvana na telefonu pokazuje gdje su vaši kontakti kad nema interneta: 
   telefona, ne vašom lozinkom: ko može otvoriti Erevos, vidi ih, ali ono što od njih ostane na telefonu nakon dugmeta za
   paniku nikad se ne otvara, jer ono prvo briše ključ. Skriveni razgovori vide iste karte, i nikad nijednu ne preuzimaju
   niti brišu.
+- **Izgled karte:** **Uobičajeno**, **Za šetnju** (staze crvene i šire, i već izdaleka, vrhovi s visinom ranije) ili **Jednostavno sivo** (samo sive boje, voda ostaje plava), za sve karte; i pored karte koja ispunjava ekran. Izbliza, ulice i ceste imaju ime uzduž sebe, a autocesta bez imena svoj broj.
 - **Gdje je nema:** ispod lokacije uživo, karte grupe ili izleta, **Pronađi kartu** traži od servera njegovu listu, tek
   tada, i nudi najmanju kartu koja ima to mjesto, s njenom veličinom.
 - **Za izlet:** čim ste u njemu, karte koje je izabrao vođa stižu same, nekoliko minuta kasnije, preko Wi-Fi mreže, do

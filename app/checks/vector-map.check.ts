@@ -10,7 +10,7 @@ import { gzipSync } from 'fflate';
 import { readOffers } from '../lib/map-list';
 import { readGeometry, readTile, TileError } from '../lib/mvt';
 import { MapFile, readHeader } from '../lib/pmtiles';
-import { drawTile, DRAWN, nameOf } from '../lib/vector-draw';
+import { drawTile, DRAWN, nameOf, streetNames } from '../lib/vector-draw';
 
 // Maps of shapes (vector tiles, lib/mvt.ts, lib/vector-draw.ts): read as the format says, drawn
 // with what Protomaps's OpenStreetMap layers say, and listed apart from the maps of pictures, so
@@ -182,6 +182,56 @@ test('a vector tile is drawn: land, sea, roads, the path dashed, names in the la
   assert.notEqual(dark.ground, near.ground);
   assert.equal(dark.paints.some((p) => p.fill === '#80deea'), false);
   assert.equal(nameOf({ name: 'x'.repeat(41) }, 'el'), undefined, 'no name longer than 40 letters');
+});
+
+test('streets are named along them, once, never upside down, only close in and where the name fits (#259)', () => {
+  const streets = tile([
+    [
+      'roads',
+      [
+        // Egnatia, in two pieces: named once, on the longer, level.
+        { type: 2, props: { kind: 'major_road', name: 'Egnatia', 'name:el': 'Εγνατία' }, lines: [[[100, 1400], [3900, 1400]]] },
+        { type: 2, props: { kind: 'major_road', name: 'Egnatia', 'name:el': 'Εγνατία' }, lines: [[[100, 3000], [600, 3000]]] },
+        // Drawn right to left and down: turned, but read left to right.
+        { type: 2, props: { kind: 'minor_road', name: 'Tsimiski' }, lines: [[[3000, 1000], [1000, 3000]]] },
+        // Too short for its name.
+        { type: 2, props: { kind: 'minor_road', name: 'A long street name here' }, lines: [[[10, 10], [60, 10]]] },
+        // A highway with only its number.
+        { type: 2, props: { kind: 'highway', ref: 'A1' }, lines: [[[0, 500], [4096, 500]]] },
+      ],
+    ],
+  ]);
+  const roads = readTile(streets, DRAWN)[0].shapes;
+  const palette = { city: '#111111', cityHalo: '#eeeeee', path: '#c0392b' };
+  const near = streetNames(roads, 4096, 15, 'el', palette);
+  const egnatia = near.filter((l) => l.text === 'Εγνατία');
+  assert.equal(egnatia.length, 1, 'one name for the street');
+  assert.equal(egnatia[0].y, 1400, 'on its longer piece');
+  assert.equal(egnatia[0].angle, 0);
+  const tsimiski = near.find((l) => l.text === 'Tsimiski');
+  assert.equal(tsimiski?.angle, -45, 'turned with the street, never upside down');
+  assert.equal(near.some((l) => l.text === 'A long street name here'), false, 'not where it does not fit');
+  assert.ok(near.some((l) => l.text === 'A1'), 'a highway by its number');
+  // Further out: the small streets are not named, then none.
+  assert.deepEqual(streetNames(roads, 4096, 13, 'el', palette).map((l) => l.text).sort(), ['A1', 'Εγνατία']);
+  assert.deepEqual(streetNames(roads, 4096, 11, 'el', palette), []);
+  // Drawn with the tile, among its other names.
+  assert.ok(drawTile(readTile(streets, DRAWN), 15, 'el', false).labels.some((l) => l.text === 'Tsimiski' && l.angle === -45));
+});
+
+test('the map looks as the owner chose: for walking, paths stand out and peaks show further out; plain grey leaves the colours out (#259)', () => {
+  const usual = drawTile(readTile(sample, DRAWN), 13, 'el', false);
+  const walking = drawTile(readTile(sample, DRAWN), 13, 'el', false, 'hiking');
+  const path = (d: typeof usual) => d.paints.find((p) => p.d === 'M100 0L100 2000L300 1900');
+  assert.notEqual(path(walking)?.stroke, path(usual)?.stroke, 'paths in their own colour');
+  assert.ok((path(walking)?.width ?? 0) > (path(usual)?.width ?? 0), 'and wider');
+  assert.equal(drawTile(readTile(sample, DRAWN), 11, 'el', false).paints.some((p) => p.d === 'M100 0L100 2000L300 1900'), false, 'no path at 11 usually');
+  assert.ok(drawTile(readTile(sample, DRAWN), 11, 'el', false, 'hiking').paints.some((p) => p.d === 'M100 0L100 2000L300 1900'), 'for walking, already at 11');
+  assert.ok(drawTile(readTile(sample, DRAWN), 10, 'el', false, 'hiking').labels.some((l) => l.text.startsWith('▲')), 'peaks from 10 for walking');
+  const grey = drawTile(readTile(sample, DRAWN), 13, 'el', false, 'grey');
+  const isGrey = (c: string) => c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7);
+  assert.ok(isGrey(grey.ground), 'grey ground');
+  assert.ok(grey.paints.filter((p) => p.fill && p.fill !== '#c4d7e0').every((p) => isGrey(p.fill!)), 'grey fills but the water');
 });
 
 test('a PMTiles file of vector tiles opens, and gives its tiles unpacked', async () => {

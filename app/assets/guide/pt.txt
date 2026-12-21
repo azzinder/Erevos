@@ -835,6 +835,7 @@ saída. **Configurações** → **Servidor e redes** → **Mapas sem internet**,
   armazenamento seguro do próprio celular, não com a sua senha: quem consegue abrir o Erevos os vê, mas o que sobra
   deles no celular depois do botão de pânico nunca abre, porque ele apaga a chave primeiro. As conversas ocultas veem os
   mesmos mapas, e nunca baixam nem apagam nenhum.
+- **Aparência do mapa:** **Habitual**, **Para caminhar** (as trilhas vermelhas e mais largas, e já de mais longe, os picos com a altitude mais cedo) ou **Cinza simples** (só cinzas, a água continua azul), para todos os mapas; também ao lado de um mapa que enche a tela. De perto, ruas e estradas têm o nome ao longo delas, e uma autoestrada sem nome, o número.
 - **Onde não há:** embaixo de uma localização ao vivo, um mapa do grupo ou uma saída, **Encontrar um mapa** pede ao
   servidor a lista dele, só então, e oferece o menor mapa que tem o lugar, com o tamanho.
 - **Para uma saída:** assim que você entra, os mapas que quem a lidera escolheu chegam sozinhos, alguns minutos depois,

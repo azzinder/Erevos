@@ -18,6 +18,7 @@ import { httpFor, type Http } from './net-http';
 import { AreaError, areaBytes, planArea, type AreaPlan } from './map-area';
 import { MapFile } from './pmtiles';
 import { secureDelete, secureGet, secureSet } from './secure';
+import type { MapLook } from './vector-draw';
 
 // Maps kept on the phone, to see where contacts are with no internet (live location, an outing):
 // one file for a country or a region, of shapes (roads, paths, water, places, peaks; older ones of
@@ -358,6 +359,15 @@ export function mapsTor(): boolean {
 
 export function setMapsTor(on: boolean): void {
   if (canKeepMaps()) store.setTor(on);
+}
+
+/** How the maps look, as the owner chose (for every space; #259). */
+export function mapLook(): MapLook {
+  return canKeepMaps() ? store.look() : 'standard';
+}
+
+export function setMapLook(look: MapLook): void {
+  if (canKeepMaps()) store.setLook(look);
 }
 
 /** Whether maps are fetched through Tor now: always in ANONYMOUS and INVISIBLE, else as the owner chose. */

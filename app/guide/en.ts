@@ -785,6 +785,7 @@ A map kept on the phone shows where your contacts are when there is no internet:
 - **Kept encrypted:** each map and the list of them are encrypted on the phone, with a key in the phone's own secure
   store, not your password: whoever can open Erevos can see them, but what is left of them on the phone after the panic
   button never opens, as it deletes the key first. Hidden chats see the same maps, and never fetch or delete one.
+- **How the map looks:** **Usual**, **For walking** (paths red and wider, and from further out, peaks with their height sooner) or **Plain grey** (only greys, the water still blue), for every map; also beside a map filling the screen. Close in, streets and roads have their names along them, and a highway with no name its number.
 - **Where there is none:** under a live card, a group map or an outing, **Find a map** asks the server for its list,
   only then, and offers the smallest map that has the place, with its size.
 - **For an outing:** once you are in, the maps its leader chose come by themselves, a few minutes later, on Wi-Fi, up to

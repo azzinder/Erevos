@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
+import { MapLookChips } from '../components/map-look';
 import { TorSwitch } from '../components/tor-switch';
 import { Button, Card, Page, Row, Text } from '../components/ui';
 import { ask } from '../lib/alert';
@@ -147,6 +148,13 @@ export default function MapsScreen() {
       <Text variant="caption" tone="muted">
         {t('The maps are kept encrypted, with a key in the phone’s own secure store, not your password: whoever can open Erevos can see them. The panic button deletes the key first, then the maps.')}
       </Text>
+      {hidden || kept.length === 0 ? null : (
+        <Card>
+          <Text variant="bodyStrong">{t('How the map looks')}</Text>
+          <MapLookChips />
+          <Text variant="caption" tone="muted">{t('Street names show close in. For walking, paths and peaks stand out; Plain grey leaves the colours out.')}</Text>
+        </Card>
+      )}
       {hidden ? null : (
       <Card>
         <Text variant="bodyStrong">{t('To get')}</Text>

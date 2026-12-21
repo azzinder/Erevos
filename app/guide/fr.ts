@@ -881,6 +881,7 @@ téléphone.
   sécurisé du téléphone lui-même, pas avec ton mot de passe : qui peut ouvrir Erevos les voit, mais ce qu’il en reste
   sur le téléphone après le bouton panique ne s’ouvre jamais, car il efface d’abord la clé. Les discussions cachées
   voient les mêmes cartes, et n’en récupèrent ni n’en effacent jamais.
+- **Aspect de la carte :** **Habituel**, **Pour marcher** (les sentiers rouges et plus larges, et dès plus loin, les sommets avec leur altitude plus tôt) ou **Gris sobre** (seulement des gris, l’eau reste bleue), pour toutes les cartes ; aussi à côté d’une carte qui remplit l’écran. De près, les rues et les routes portent leur nom le long d’elles, et une autoroute sans nom son numéro.
 - **Là où il n’y en a pas :** sous une position en direct, une carte du groupe ou une sortie, **Trouver une carte**
   demande sa liste au serveur, seulement alors, et propose la plus petite carte qui a le lieu, avec sa taille.
 - **Pour une sortie :** dès que tu en es, les cartes choisies par celui qui la mène arrivent toutes seules, quelques

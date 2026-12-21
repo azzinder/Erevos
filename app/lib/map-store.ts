@@ -10,6 +10,7 @@ import type { KeptMap, MapOffer } from './map-list';
 import { CHUNK, fileKey, HEADER, MapSealError, newHeader, plainHeld, readHeader, SealedReader, sealedSize, sealFrom } from './map-seal';
 import type { Http } from './net-http';
 import { sha256Stream } from './sha256-stream';
+import { MAP_LOOKS, type MapLook } from './vector-draw';
 
 // The maps kept on the phone, encrypted (lib/map-seal.ts), one store for the whole device that
 // every space reads, hidden places too, which never write to it. Its key is in the phone's secure
@@ -42,7 +43,7 @@ export type HeldMap = KeptMap & { file: string; used: number; picked: boolean; o
 // A download going on: of which map (its id, size and SHA-256, as offered), into which file.
 type Part = { id: string; size: number; sha256: string; file: string; picked: boolean; outing?: number };
 
-type State = { tor: boolean; maps: HeldMap[]; part: Part | null };
+type State = { tor: boolean; maps: HeldMap[]; part: Part | null; look?: MapLook };
 
 const LIST = 'maps.enc';
 /** How often a map's last use is written: once a day at most. */
@@ -70,7 +71,7 @@ function stateOf(value: unknown): State {
   const maps = v.maps.filter((m): m is HeldMap => !!m && typeof m.id === 'string' && typeof m.file === 'string' && /^[0-9a-f]{32}$/.test(m.file) && typeof m.size === 'number' && typeof m.used === 'number');
   const p = v.part;
   const part = p && typeof p.id === 'string' && typeof p.file === 'string' && /^[0-9a-f]{32}$/.test(p.file) && typeof p.size === 'number' && typeof p.sha256 === 'string' ? p : null;
-  return { tor: v.tor === true, maps, part };
+  return { tor: v.tor === true, maps, part, look: v.look && MAP_LOOKS.includes(v.look) ? v.look : undefined };
 }
 
 export class MapStore {
@@ -182,6 +183,18 @@ export class MapStore {
 
   tor(): boolean {
     return this.state.tor;
+  }
+
+  /** How the maps look, as the owner chose (#259). */
+  look(): MapLook {
+    return this.state.look ?? 'standard';
+  }
+
+  setLook(look: MapLook): void {
+    if (!this.opened || this.readOnly() || !MAP_LOOKS.includes(look)) return;
+    this.state.look = look;
+    this.save();
+    this.changed();
   }
 
   setTor(on: boolean): void {
