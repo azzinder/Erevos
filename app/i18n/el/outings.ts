@@ -316,5 +316,5 @@ export const outingsText: Record<string, string> = {
   "Continents": "Ήπειροι",
   "Back to maps": "Πίσω στους χάρτες",
   "A map kept on the phone shows where your contacts are when there is no internet: in live location, on an outing, and for a place sent in a chat. The maps are made from OpenStreetMap, with roads, paths, rivers and peaks.": "Ένας χάρτης στο κινητό δείχνει πού είναι οι επαφές σου όταν δεν υπάρχει internet: στη ζωντανή θέση, σε εκδρομή, και για μια τοποθεσία που στάλθηκε σε συνομιλία. Οι χάρτες φτιάχνονται από το OpenStreetMap, με δρόμους, μονοπάτια, ποτάμια και κορυφές.",
-  "A continent, a country, a region, or the area around a town: the server cuts it when you ask, and learns only which place.": "Ήπειρος, χώρα, περιφέρεια ή η περιοχή γύρω από μια πόλη: ο server την κόβει όταν τη ζητάς και μαθαίνει μόνο ποιο μέρος.",
+  "A continent, a country, a region, or the area around a town: the server cuts it for you. It learns which place you choose, and how much detail, as soon as you choose it; through Tor, not your address.": "Ήπειρος, χώρα, περιφέρεια ή η περιοχή γύρω από μια πόλη: ο server την κόβει για σένα. Μαθαίνει ποιο μέρος διαλέγεις, και πόση λεπτομέρεια, μόλις το διαλέξεις· μέσω Tor, όχι τη διεύθυνσή σου.",
 };

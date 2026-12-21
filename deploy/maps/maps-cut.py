@@ -9,7 +9,8 @@
 # and the phone fetches the file as it fetches any map, checked against its SHA-256. A file is
 # deleted an hour after the phone says it has it, or a day after it was made, whichever is first;
 # the same ask within that time gets the same file. Nothing is written of who asked, only how many
-# asks an address made today, kept in memory, to stop one address taking all the cuts.
+# asks an address made today, kept in memory, to stop one address taking all the cuts: 60 size
+# questions and 10 cuts a day (behind Tor, an address is an exit, which many share).
 #
 # Listens on 127.0.0.1 only; nginx in front (/maps/cut/ -> here) adds TLS and the address
 # (X-Real-IP). Python's standard library only. Settings in the environment (see erevos-maps-cut.service).
@@ -21,10 +22,12 @@
 #   POST /done/<id>  -> the phone has it
 
 import hashlib
+import hmac
 import json
 import math
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -45,6 +48,9 @@ URL_BASE = '/maps/cut/out/'
 MOST = int(os.environ.get('MAPS_CUT_MOST', str(4 * 1024 ** 3)))       # largest file cut
 KEEP_FREE = int(os.environ.get('MAPS_KEEP_FREE', str(15 * 1024 ** 3)))  # disk always left free
 PER_DAY = int(os.environ.get('MAPS_CUT_PER_DAY', '10'))                 # starts per address a day
+PLANS_PER_DAY = int(os.environ.get('MAPS_PLAN_PER_DAY', '60'))           # sizes asked per address a day
+AROUND_KM = (10, 25, 50, 100)
+DRY_TIME = 120
 QUEUE_MOST = 20
 ZOOMS = [15, 14, 13, 12, 11, 10, 9, 8]
 KEEP_MADE = 24 * 3600
@@ -56,7 +62,13 @@ wake = threading.Condition(lock)
 jobs = {}        # id -> {state, ask, made, taken, size, sha256, file}
 queue = []       # ids waiting
 plans = {}       # key -> (when, sizes)
-asks = {}        # (day, address) -> count
+asks = {}        # (day, address) -> count of starts
+plan_asks = {}   # (day, address) -> count of sizes asked
+# At most two size questions to the world map at once; others wait their turn or are told busy.
+dry_slots = threading.BoundedSemaphore(2)
+# Job ids come from what was asked and this, so the same ask gets the same file, and no one outside
+# can tell from an id what was asked, or end another's job.
+SECRET = secrets.token_bytes(32)
 build = {'name': None, 'url': None, 'major': None, 'checked': 0.0}
 
 places = json.load(open(PLACES, encoding='utf-8'))
@@ -128,8 +140,9 @@ def area(ask):
         return f'p:{pid}', place['b'], path, place['n']
     around = ask.get('around')
     if isinstance(around, list) and len(around) == 3 and all(isinstance(v, (int, float)) for v in around):
-        lat, lon, km = (round(float(around[0]), 2), round(float(around[1]), 2), int(around[2]))
-        if not (-85 <= lat <= 85 and -180 <= lon <= 180 and 5 <= km <= 300):
+        # Rounded to some 5 km and to the four widths the app offers, so the same few asks come again.
+        lat, lon, km = (round(float(around[0]) * 20) / 20, round(float(around[1]) * 20) / 20, int(around[2]))
+        if not (-85 <= lat <= 85 and -180 <= lon <= 180 and km in AROUND_KM):
             raise Refused(400, 'bad circle')
         dlat = km / 111.0
         dlon = km / (111.0 * max(0.05, math.cos(math.radians(lat))))
@@ -149,7 +162,7 @@ UNIT = {'B': 1, 'kB': 1e3, 'KB': 1e3, 'MB': 1e6, 'GB': 1e9, 'TB': 1e12, 'KiB': 1
 
 def dry_size(url, b, shape, zoom):
     """The bytes a cut takes, from pmtiles extract --dry-run (the transfer it reports)."""
-    run = subprocess.run(extract_args(url, b, shape, zoom, '/dev/null') + ['--dry-run'], capture_output=True, text=True, timeout=600)
+    run = subprocess.run(extract_args(url, b, shape, zoom, '/dev/null') + ['--dry-run'], capture_output=True, text=True, timeout=DRY_TIME)
     text = run.stdout + run.stderr
     # «Extract transferred 38 MB (overfetch 0.05) for an archive size of 36 MB»
     found = re.search(r'archive size of\s+' + SIZE.pattern, text)
@@ -158,28 +171,44 @@ def dry_size(url, b, shape, zoom):
     return int(float(found.group(1)) * UNIT[found.group(2)])
 
 
-def plan(ask):
+def count(table, address, most):
+    """One more ask from this address today, refused past `most`. Called with the lock held."""
+    day = datetime.now(timezone.utc).strftime('%Y%m%d')
+    for old in [k for k in table if k[0] != day]:
+        del table[old]
+    if table.get((day, address), 0) >= most:
+        raise Refused(429, 'enough today')
+    table[(day, address)] = table.get((day, address), 0) + 1
+
+
+def plan(ask, address):
     key, b, shape, _ = area(ask)
     url = world()
     if not url:
         raise Refused(503, 'no world map')
     with lock:
         held = plans.get((key, build['name']))
-    if held and time.time() - held[0] < 24 * 3600:
-        return held[1]
-    sizes = {}
-    for zoom in ZOOMS:
-        size = dry_size(url, b, shape, zoom)
-        sizes[str(zoom)] = size
-        if size <= MOST // 4:
-            break  # less detail only makes it smaller still
+        if held and time.time() - held[0] < 24 * 3600:
+            return held[1]
+        count(plan_asks, address, PLANS_PER_DAY)
+    if not dry_slots.acquire(timeout=30):
+        raise Refused(503, 'busy')
+    try:
+        sizes = {}
+        for zoom in ZOOMS:
+            size = dry_size(url, b, shape, zoom)
+            sizes[str(zoom)] = size
+            if size <= MOST // 4:
+                break  # less detail only makes it smaller still
+    finally:
+        dry_slots.release()
     with lock:
         plans[(key, build['name'])] = (time.time(), sizes)
     return sizes
 
 
 def start(ask, address):
-    sizes = plan(ask)
+    sizes = plan(ask, address)
     zoom = ask.get('maxZoom')
     if not isinstance(zoom, int) or str(zoom) not in sizes:
         raise Refused(400, 'bad zoom')
@@ -187,19 +216,14 @@ def start(ask, address):
         raise Refused(413, 'too large')
     key, b, shape, names = area(ask)
     with lock:
-        jid = hashlib.sha256(f'{key}|{zoom}|{build["name"]}'.encode()).hexdigest()[:32]
+        jid = hmac.new(SECRET, f'{key}|{zoom}|{build["name"]}'.encode(), hashlib.sha256).hexdigest()[:32]
         job = jobs.get(jid)
         if job and job['state'] in ('queued', 'cutting', 'ready'):
             job['taken'] = None
             return jid
-        day = datetime.now(timezone.utc).strftime('%Y%m%d')
-        for old in [k for k in asks if k[0] != day]:
-            del asks[old]
-        if asks.get((day, address), 0) >= PER_DAY:
-            raise Refused(429, 'enough today')
         if len(queue) >= QUEUE_MOST:
             raise Refused(503, 'busy')
-        asks[(day, address)] = asks.get((day, address), 0) + 1
+        count(asks, address, PER_DAY)
         jobs[jid] = {'state': 'queued', 'b': b, 'shape': shape, 'names': names, 'zoom': zoom, 'url': build['url'],
                      'name': build['name'], 'need': sizes[str(zoom)], 'made': None, 'taken': None}
         queue.append(jid)
@@ -340,7 +364,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         address = self.headers.get('X-Real-IP') or self.client_address[0]
         if self.path == '/plan':
-            self.handle_any(lambda: {'sizes': plan(self.body()), 'most': MOST})
+            self.handle_any(lambda: {'sizes': plan(self.body(), address), 'most': MOST})
         elif self.path == '/start':
             self.handle_any(lambda: {'job': start(self.body(), address)})
         elif re.fullmatch(r'/done/[0-9a-f]{32}', self.path):

@@ -316,5 +316,5 @@ export const outingsText: Record<string, string> = {
   "Continents": "Kontinenti",
   "Back to maps": "Nazad na karte",
   "A map kept on the phone shows where your contacts are when there is no internet: in live location, on an outing, and for a place sent in a chat. The maps are made from OpenStreetMap, with roads, paths, rivers and peaks.": "Karta na telefonu pokazuje gdje su vaši kontakti kad nema interneta: kod lokacije uživo, na izletu i za mjesto poslano u razgovoru. Karte su napravljene od OpenStreetMap-a, s putevima, stazama, rijekama i vrhovima.",
-  "A continent, a country, a region, or the area around a town: the server cuts it when you ask, and learns only which place.": "Kontinent, zemlja, regija ili područje oko grada: server ga izreže kad zatražite i saznaje samo koje mjesto.",
+  "A continent, a country, a region, or the area around a town: the server cuts it for you. It learns which place you choose, and how much detail, as soon as you choose it; through Tor, not your address.": "Kontinent, zemlja, regija ili područje oko grada: server ga izreže za vas. Saznaje koje mjesto birate, i koliko detalja, čim ga izaberete; kroz Tor, ne i vašu adresu.",
 };

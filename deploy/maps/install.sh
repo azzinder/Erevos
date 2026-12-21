@@ -9,7 +9,8 @@
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=/srv/erevos-maps
-NE=https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson
+# Natural Earth at a fixed commit, each file checked against its SHA-256.
+NE=https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson
 command -v pmtiles >/dev/null || { echo "ΣΤΟΠ: λείπει το pmtiles"; exit 1; }
 id erevos-maps >/dev/null 2>&1 || useradd --system --home-dir /nonexistent --shell /usr/sbin/nologin erevos-maps
 mkdir -p $W/cut /opt/erevos-maps
@@ -17,9 +18,14 @@ chown erevos-maps:erevos-maps $W/cut && chmod 0755 $W $W/cut
 install -m 0755 "$HERE/maps-cut.py" "$HERE/places-build.py" /opt/erevos-maps/
 echo "== περιοχές από το Natural Earth"
 T=$(mktemp -d)
-for f in ne_10m_admin_0_countries ne_10m_admin_1_states_provinces ne_10m_populated_places; do
+while read -r sum f; do
   curl -fsS -o "$T/$f.geojson" "$NE/$f.geojson"
-done
+  echo "$sum  $T/$f.geojson" | sha256sum -c --quiet - || { echo "ΣΤΟΠ: το $f δεν είναι αυτό που περιμέναμε"; rm -rf "$T"; exit 1; }
+done <<'SUMS'
+239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255 ne_10m_admin_0_countries
+22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5 ne_10m_admin_1_states_provinces
+9b8e3de09048ef00dfc70357dbb9fa324493f214b5e0ae4daf1aa79a8d10116b ne_10m_populated_places
+SUMS
 rm -rf "$T/out" && python3 -I /opt/erevos-maps/places-build.py "$T" "$T/out"
 rm -rf $W/places.new && mv "$T/out" $W/places.new
 chmod -R a+rX $W/places.new

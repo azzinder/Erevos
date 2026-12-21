@@ -822,7 +822,7 @@ saída. **Configurações** → **Servidor e redes** → **Mapas sem internet**,
   celular, então o que você digita nunca sai dele. O servidor diz o tamanho do mapa em cada detalhe (**Cada rua e
   trilha**, **Estradas e vilas**, **Só estradas principais e cidades**), corta o que você escolher do mapa do mundo
   quando você pede, e o apaga uma hora depois de estar no seu celular, ou um dia depois de cortado. O servidor sabe
-  qual lugar foi cortado; pelo Tor, não quem.
+  qual lugar você escolhe, e quanto detalhe, assim que escolhe, mesmo que não o baixe; pelo Tor, não o seu endereço.
 - **Só uma área:** **Só uma área** ao lado de um mapa o mostra a partir do servidor, um pedaço de cada vez: mova-o até
   a cruz estar onde você vai, escolha de **25 km** a **150 km** em volta, e **Quanto espaço ocupa** diz o tamanho;
   **Baixar** baixa e guarda só esse quadrado, com o nome que você der, não o país inteiro. O servidor vê qual área
@@ -844,7 +844,7 @@ saída. **Configurações** → **Servidor e redes** → **Mapas sem internet**,
   OpenStreetMap aparece nele.
 
 **Por quê:** carregar um mapa da internet diz ao servidor dele para onde você olha. Um mapa no celular funciona sem
-internet nenhuma, e os mapas são iguais para todos, então baixar um só diz que este celular o baixou. Um mapa cortado quando você pede diz ao servidor só qual lugar, e pelo Tor não quem.
+internet nenhuma, e os mapas são iguais para todos, então baixar um só diz que este celular o baixou. Um mapa cortado quando você pede diz ao servidor qual lugar você escolheu e quanto detalhe, e pelo Tor não o seu endereço.
 
 ## Conversar por um servidor {#relay}
 

@@ -860,8 +860,8 @@ téléphone.
   dans une liste sur le téléphone, donc ce que tu tapes ne le quitte jamais. Le serveur dit la taille de la carte à
   chaque niveau de détail (**Chaque rue et chaque chemin**, **Routes et villages**, **Seulement les grandes routes et les
   villes**), découpe celle que tu choisis dans la carte du monde quand tu la demandes, et la supprime une heure après
-  qu’elle est sur ton téléphone, ou un jour après le découpage. Le serveur sait quel lieu a été découpé ; par Tor, pas
-  par qui.
+  qu’elle est sur ton téléphone, ou un jour après le découpage. Le serveur apprend quel lieu tu choisis, et combien de
+  détails, dès que tu le choisis, même si tu ne le récupères pas ; par Tor, pas ton adresse.
 - **Seulement une zone :** **Seulement une zone** à côté d’une carte l’affiche depuis le serveur, morceau par morceau
   : déplace-la jusqu’à ce que la croix soit là où tu vas, choisis de **25 km** à **150 km** autour, et **Combien ça
   prend** donne la taille ; **Obtenir** télécharge et garde seulement ce carré, sous le nom que tu lui donnes, pas
@@ -887,7 +887,7 @@ téléphone.
 
 **Pourquoi :** charger une carte depuis internet dit à son serveur où tu regardes. Une carte sur le téléphone marche
 sans aucun internet, et les cartes sont les mêmes pour tous, donc en récupérer une dit seulement que ce téléphone l’a
-récupérée. Une carte découpée à ta demande dit seulement au serveur quel lieu, et par Tor pas par qui.
+récupérée. Une carte découpée à ta demande dit au serveur quel lieu tu as choisi et combien de détails, et par Tor pas ton adresse.
 
 ## Discuter par un serveur {#relay}
 

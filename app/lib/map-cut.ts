@@ -33,7 +33,7 @@ export type CutAsk = { place: string } | { around: [number, number, number] };
 export const placeName = (n: Names): string => n[lang()] ?? n.en ?? '';
 
 const isBox = (b: unknown): b is [number, number, number, number] => Array.isArray(b) && b.length === 4 && b.every((v) => typeof v === 'number' && Number.isFinite(v));
-const isNames = (n: unknown): n is Names => !!n && typeof n === 'object' && typeof (n as Names).en === 'string';
+const isNames = (n: unknown): n is Names => !!n && typeof n === 'object' && typeof (n as Names).en === 'string' && Object.values(n).every((v) => typeof v === 'string' && v.length <= 80);
 
 /** The list of places, those well formed. */
 export function readPlaces(text: string): Places {

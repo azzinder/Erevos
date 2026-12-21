@@ -772,8 +772,8 @@ A map kept on the phone shows where your contacts are when there is no internet:
   you like, or search for a country, a region or a town and choose how far around it. The search is done in a list on
   the phone, so what you type never leaves it. The server says how large the map is at each detail (**Every street and
   path**, **Roads and villages**, **Main roads and towns only**), cuts the one you pick out of the world map when you ask,
-  and deletes it an hour after it is on your phone, or a day after it was cut. The server learns which place was cut;
-  through Tor, not by whom.
+  and deletes it an hour after it is on your phone, or a day after it was cut. The server learns which place you choose,
+  and how much detail, as soon as you choose it, even if you do not get it; through Tor, not your address.
 - **Only an area:** **Only an area** beside a map draws it from the server, a piece at a time: move it until the cross
   is where you go, choose **25 km** to **150 km** around it, and **How much it takes** says the size; **Get** fetches
   and keeps only that square, under the name you give it, not the whole country. The server sees which area you fetch;
@@ -794,7 +794,7 @@ A map kept on the phone shows where your contacts are when there is no internet:
   contributors shows on it.
 
 **Why:** loading a map from the internet tells its server where you look. A map kept on the phone works with no
-internet at all, and the maps are the same for everyone, so getting one says only that this phone fetched it. A map cut when you ask tells the server only which place, and through Tor not by whom.
+internet at all, and the maps are the same for everyone, so getting one says only that this phone fetched it. A map cut when you ask tells the server which place you chose and how much detail, and through Tor not your address.
 
 ## Chat through a server {#relay}
 

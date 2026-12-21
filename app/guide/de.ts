@@ -873,7 +873,8 @@ Ausflug. **Einstellungen** → **Server und Netze** → **Karten ohne Internet**
   einer Liste auf dem Handy, was du tippst, verlässt es also nie. Der Server sagt, wie groß die Karte bei jedem Detail
   ist (**Jede Straße und jeder Weg**, **Straßen und Dörfer**, **Nur Hauptstraßen und Städte**), schneidet die gewählte
   aus der Weltkarte, wenn du fragst, und löscht sie eine Stunde, nachdem sie auf deinem Handy ist, oder einen Tag nach
-  dem Schneiden. Der Server erfährt, welcher Ort geschnitten wurde; über Tor nicht, von wem.
+  dem Schneiden. Der Server erfährt, welchen Ort du wählst und wie viele
+  Details, sobald du ihn wählst, auch wenn du ihn nicht holst; über Tor nicht deine Adresse.
 - **Nur ein Gebiet:** **Nur ein Gebiet** neben einer Karte zeigt sie vom Server, Stück für Stück: Verschiebe sie, bis
   das Kreuz dort ist, wohin du gehst, wähle **25 km** bis **150 km** darum herum, und **Wie viel Platz es braucht**
   sagt die Größe; **Holen** holt und behält nur dieses Quadrat, unter dem Namen, den du ihm gibst, nicht das ganze
@@ -895,7 +896,7 @@ Ausflug. **Einstellungen** → **Server und Netze** → **Karten ohne Internet**
   an die Mitwirkenden von OpenStreetMap steht darauf.
 
 **Warum:** Eine Karte aus dem Internet sagt ihrem Server, wohin du schaust. Eine Karte auf dem Handy geht ganz ohne
-Internet, und die Karten sind für alle gleich, also sagt das Holen einer nur, dass dieses Handy sie geholt hat. Eine Karte, die auf Wunsch geschnitten wird, sagt dem Server nur, welcher Ort, und über Tor nicht, von wem.
+Internet, und die Karten sind für alle gleich, also sagt das Holen einer nur, dass dieses Handy sie geholt hat. Eine Karte, die auf Wunsch geschnitten wird, sagt dem Server, welchen Ort du gewählt hast und wie viele Details, und über Tor nicht deine Adresse.
 
 ## Chat über einen Server {#relay}
 

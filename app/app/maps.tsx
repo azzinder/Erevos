@@ -162,7 +162,7 @@ export default function MapsScreen() {
           />
         )}
         <Button title={t('New map')} onPress={() => router.push('/map-new')} />
-        <Text variant="caption" tone="muted">{t('A continent, a country, a region, or the area around a town: the server cuts it when you ask, and learns only which place.')}</Text>
+        <Text variant="caption" tone="muted">{t('A continent, a country, a region, or the area around a town: the server cuts it for you. It learns which place you choose, and how much detail, as soon as you choose it; through Tor, not your address.')}</Text>
         {offers === null ? <Text tone="muted">{t('Getting the list…')}</Text> : null}
         {offers?.map((offer) => {
           const busy = fetching?.id === offer.id;

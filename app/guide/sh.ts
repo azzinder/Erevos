@@ -795,8 +795,8 @@ Karta sačuvana na telefonu pokazuje gdje su vaši kontakti kad nema interneta: 
   želite, ili pretražite zemlju, regiju ili grad i izaberite koliko okolo. Pretraga se radi u popisu na telefonu, pa ono
   što upišete nikad ne napušta telefon. Server kaže koliko je karta velika za svaki nivo detalja (**Svaka ulica i
   staza**, **Putevi i sela**, **Samo glavni putevi i gradovi**), izreže onu koju izaberete iz karte svijeta kad
-  zatražite, i briše je sat nakon što stigne na vaš telefon, ili dan nakon rezanja. Server saznaje koje je mjesto
-  izrezano; kroz Tor, ne i ko.
+  zatražite, i briše je sat nakon što stigne na vaš telefon, ili dan nakon rezanja. Server saznaje koje mjesto
+  birate, i koliko detalja, čim ga izaberete, čak i ako ga ne preuzmete; kroz Tor, ne i vašu adresu.
 - **Samo jedno područje:** **Samo jedno područje** pored karte prikazuje je sa servera, dio po dio: pomjerajte je dok
   krst ne bude tamo kuda idete, izaberite od **25 km** do **150 km** oko njega, i **Koliko prostora treba** kaže
   veličinu; **Preuzmi** preuzima i čuva samo taj kvadrat, pod imenom koje mu date, ne cijelu zemlju. Server vidi koje
@@ -818,7 +818,7 @@ Karta sačuvana na telefonu pokazuje gdje su vaši kontakti kad nema interneta: 
   saradnicima OpenStreetMapa.
 
 **Zašto:** karta učitana s interneta kaže svom serveru kuda gledate. Karta na telefonu radi bez ikakvog interneta, a
-karte su iste za sve, pa preuzimanje jedne kaže samo da ju je ovaj telefon preuzeo. Karta izrezana kad je zatražite kaže serveru samo koje mjesto, a kroz Tor ne i ko.
+karte su iste za sve, pa preuzimanje jedne kaže samo da ju je ovaj telefon preuzeo. Karta izrezana kad je zatražite kaže serveru koje ste mjesto izabrali i koliko detalja, a kroz Tor ne i vašu adresu.
 
 ## Razgovor preko servera {#relay}
 

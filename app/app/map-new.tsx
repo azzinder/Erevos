@@ -71,7 +71,8 @@ export default function MapNewScreen() {
     live.current = true;
     if (canKeepMaps() && !hidden) load();
     void freeRoom().then((f) => live.current && setFree(f));
-    if (pending) void follow(pending.chosen, pending.job);
+    // A hidden place fetches no maps: a cut asked from the space is followed only there.
+    if (pending && canKeepMaps() && !hidden) void follow(pending.chosen, pending.job);
     return () => {
       live.current = false;
     };
