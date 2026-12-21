@@ -55,9 +55,21 @@ class WatchService : Service(), RelayWait.Listener {
     return true
   }
 
+  override fun onCreate() {
+    super.onCreate()
+    running = true
+  }
+
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    // Started by an alarm (WatchAlarm) as a foreground service: it shows itself at once, as Android
+    // asks, even when it then finds it has nothing to wait on.
+    if (intent?.action == RESTART && !showSelf()) {
+      stopSelf()
+      return START_NOT_STICKY
+    }
     // Nothing more to wait on: the space locked (Watch.give).
     if (intent?.action == STOP) {
+      WatchAlarm.cancel(this)
       pause()
       stopSelf()
       return START_NOT_STICKY
@@ -72,25 +84,20 @@ class WatchService : Service(), RelayWait.Listener {
     if (bound || watching) return
     val list = Watch.load(this)
     if (list == null) {
+      WatchAlarm.cancel(this)
       stopSelf()
       return
     }
-    try {
-      val notice = Notices.receiving(this)
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-        startForeground(WATCH_ID, notice, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-      } else {
-        startForeground(WATCH_ID, notice)
-      }
-    } catch (e: Exception) {
+    if (!showSelf()) {
       // Android 12 and later let a service in the background show itself only where Erevos may run
       // in the background (it was let out of battery saving): it says it receives nothing, as before.
-      Log.i(TAG, "Android did not let the watcher wait")
       Notices.stopped(this)
       stopSelf()
       return
     }
     watching = true
+    // The nets that start it again, should Android close it (WatchAlarm).
+    WatchAlarm.every(this)
     Notices.clearStopped(this)
     told = 0
     val power = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -106,6 +113,20 @@ class WatchService : Service(), RelayWait.Listener {
         main.post { waits.forEach { it.again() } }
       }
     }.also { runCatching { connectivity.registerDefaultNetworkCallback(it) } }
+  }
+
+  // Shows the watcher's quiet notice, as a service that runs on needs; false when Android refused.
+  private fun showSelf(): Boolean = try {
+    val notice = Notices.receiving(this)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+      startForeground(WATCH_ID, notice, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+    } else {
+      startForeground(WATCH_ID, notice)
+    }
+    true
+  } catch (e: Exception) {
+    Log.i(TAG, "Android did not let the watcher wait")
+    false
   }
 
   private fun pause() {
@@ -148,8 +169,18 @@ class WatchService : Service(), RelayWait.Listener {
     }
   }
 
+  // Swiped away from the recent apps: some phones then close all of Erevos, this too. If it does, the
+  // alarm starts it again in a few seconds.
+  override fun onTaskRemoved(rootIntent: Intent?) {
+    if (Watch.has(this)) WatchAlarm.soon(this)
+    super.onTaskRemoved(rootIntent)
+  }
+
   override fun onDestroy() {
+    // Closed while it waited, not by its own stop: started again in a few seconds.
+    if (watching && Watch.has(this)) WatchAlarm.soon(this)
     pause()
+    running = false
     super.onDestroy()
   }
 
@@ -159,6 +190,11 @@ class WatchService : Service(), RelayWait.Listener {
     private const val WATCH_ID = 7107
     const val STOP = "expo.modules.erevoscall.WATCH_STOP"
     const val HOLD = "expo.modules.erevoscall.WATCH_HOLD"
+    const val RESTART = "expo.modules.erevoscall.WATCH_RESTART"
+
+    /** Whether the watcher runs in this process (WatchAlarm, in the same one). */
+    @Volatile var running = false
+      private set
   }
 }
 

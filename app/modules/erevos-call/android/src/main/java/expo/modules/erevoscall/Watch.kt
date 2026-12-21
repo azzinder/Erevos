@@ -72,12 +72,15 @@ object Watch {
   @Synchronized
   fun release(context: Context) {
     file(context).delete()
+    WatchAlarm.cancel(context)
     // Waiting already, as the app was closed meanwhile: it stops.
     runCatching { context.applicationContext.startService(Intent(context.applicationContext, WatchService::class.java).setAction(WatchService.STOP)) }
   }
 
   private fun store(context: Context, json: String) {
     val at = file(context)
+    // Should Android close all of Erevos at once, the alarm starts the watcher again (WatchAlarm).
+    WatchAlarm.every(context)
     runCatching {
       val cipher = Cipher.getInstance(TRANSFORM).apply { init(Cipher.ENCRYPT_MODE, key()) }
       val sealed = cipher.doFinal(json.toByteArray(Charsets.UTF_8))
@@ -109,6 +112,7 @@ object Watch {
   /** No space is open any more: the phone turned on, or Erevos was updated. */
   fun forget(context: Context) {
     file(context).delete()
+    WatchAlarm.cancel(context)
   }
 
   private var held: ServiceConnection? = null

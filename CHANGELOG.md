@@ -17,8 +17,9 @@ and 0.1.15 never came out.
   the contact's phone last asked, never who you are or what you wrote.
 - **Told of messages after Android closes Erevos** (Android): a small watcher of its own, which Android leaves
   running long after it closes the app, asks the open space's server whether messages came and says only how many,
-  or that a call rings; the messages still come when you open Erevos. Not for a space or chat that goes through
-  Tor, nor for hidden chats.
+  or that a call rings; the messages still come when you open Erevos. Should the phone close the watcher too, or
+  all of Erevos as it is swiped away, it starts again by itself within seconds, or at most 15 minutes. Not for a
+  space or chat that goes through Tor, nor for hidden chats.
 
 ### Under the hood
 
