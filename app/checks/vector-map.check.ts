@@ -10,7 +10,7 @@ import { gzipSync } from 'fflate';
 import { readOffers } from '../lib/map-list';
 import { readGeometry, readTile, TileError } from '../lib/mvt';
 import { MapFile, readHeader } from '../lib/pmtiles';
-import { drawTile, DRAWN, nameOf, streetNames } from '../lib/vector-draw';
+import { drawTile, DRAWN, nameOf, streetNames, TERRAIN, zoomedIn } from '../lib/vector-draw';
 
 // Maps of shapes (vector tiles, lib/mvt.ts, lib/vector-draw.ts): read as the format says, drawn
 // with what Protomaps's OpenStreetMap layers say, and listed apart from the maps of pictures, so
@@ -232,6 +232,55 @@ test('the map looks as the owner chose: for walking, paths stand out and peaks s
   const isGrey = (c: string) => c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7);
   assert.ok(isGrey(grey.ground), 'grey ground');
   assert.ok(grey.paints.filter((p) => p.fill && p.fill !== '#c4d7e0').every((p) => isGrey(p.fill!)), 'grey fills but the water');
+  const greyDark = drawTile(readTile(sample, DRAWN), 13, 'el', true, 'grey');
+  assert.ok(isGrey(greyDark.ground) && greyDark.paints.filter((p) => p.fill && p.fill !== '#2c3238').every((p) => isGrey(p.fill!)), 'and in the dark look');
+});
+
+test('the lie of the land is drawn into the map: shaded slopes, lines by zoom, heights on every fifth (#259)', () => {
+  const across = (y: number): [number, number][] => [[0, y], [1000, y + 40], [2000, y], [3000, y + 40], [4096, y]];
+  const land = tile([
+    ['shade', [{ type: 3, props: { kind: 'darker' }, lines: [square(0, 0, 2048, 2048)] }, { type: 3, props: { kind: 'light' }, lines: [square(2048, 2048, 4096, 4096)] }]],
+    [
+      'contour',
+      [
+        { type: 2, props: { ele: 1480, index: 0 }, lines: [across(800)] },
+        { type: 2, props: { ele: 1500, index: 1 }, lines: [across(1600)] },
+        { type: 2, props: { ele: 1600, index: 0 }, lines: [across(2400)] },
+      ],
+    ],
+  ]);
+  const layers = [...readTile(sample, DRAWN), ...readTile(land, TERRAIN)];
+  const near = drawTile(layers, 14, 'el', false);
+  assert.ok(near.paints.some((p) => p.fill === '#000000' && p.opacity! > 0), 'the dark slope shaded');
+  assert.ok(near.paints.some((p) => p.fill === '#ffffff' && p.opacity! > 0), 'the lit one lighter');
+  const contourPaths = near.paints.filter((p) => p.stroke === '#b8916c');
+  assert.equal(contourPaths.map((p) => p.d.split('M').length - 1).reduce((a, b) => a + b, 0), 3, 'from 14, every line');
+  assert.ok(near.labels.some((l) => l.text === '1500 m') && near.labels.some((l) => l.text === '1600 m'), 'the heights on every fifth, each 100 m');
+  assert.equal(near.labels.some((l) => l.text === '1480 m'), false);
+  const mid = drawTile(layers, 12, 'el', false);
+  assert.equal(mid.paints.filter((p) => p.stroke === '#b8916c').map((p) => p.d.split('M').length - 1).reduce((a, b) => a + b, 0), 2, 'at 12, every 100 m');
+  // The shade under the roads: drawn before them.
+  assert.ok(near.paints.findIndex((p) => p.fill === '#000000') < near.paints.findIndex((p) => p.stroke === '#ffffff'));
+});
+
+test('a tile of the lie of the land, further in, is the part of it that falls in the tile, cut to it (#259)', () => {
+  const land = readTile(
+    tile([
+      ['shade', [{ type: 3, props: { kind: 'dark' }, lines: [square(0, 0, 4096, 4096)] }, { type: 3, props: { kind: 'dark' }, lines: [square(3000, 3000, 3500, 3500)] }]],
+      ['contour', [{ type: 2, props: { ele: 100 }, lines: [[[0, 1000], [4096, 1000]]] }, { type: 2, props: { ele: 200 }, lines: [[[0, 3000], [4096, 3000]]] }]],
+    ]),
+    TERRAIN,
+  );
+  // Two zooms in, the second across and first down of the four by four.
+  const part = zoomedIn(land, 2, 1, 0);
+  const shade = part.find((l) => l.name === 'shade')!;
+  assert.equal(shade.shapes.length, 1, 'the area far off is left out');
+  const ring = shade.shapes[0].lines[0];
+  assert.ok(Math.min(...ring) >= -256 && Math.max(...ring) <= 4096 + 256, 'cut to the tile, a little beyond');
+  const contour = part.find((l) => l.name === 'contour')!;
+  assert.equal(contour.shapes.length, 1, 'only the line that crosses the tile');
+  assert.equal(contour.shapes[0].lines[0][1], 1000 * 4, 'scaled four times');
+  assert.deepEqual(zoomedIn(land, 0, 0, 0), land, 'at its own zoom, as it is');
 });
 
 test('a PMTiles file of vector tiles opens, and gives its tiles unpacked', async () => {

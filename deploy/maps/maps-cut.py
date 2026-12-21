@@ -20,6 +20,11 @@
 #   GET  /job/<id>   -> {"state": "queued", "ahead": n} | {"state": "cutting"} | {"state": "failed"}
 #                       | {"state": "ready", "vector": [map]}  (map as in /maps/index.json)
 #   POST /done/<id>  -> the phone has it
+#
+# The lie of the land (#259): the same asks with "terrain": true (and a box, {"bounds": [w, s, e, n]},
+# for a map the phone already has) cut the heights Mapterhorn gathers from open sources to zoom 12
+# instead, and terrain.py makes of them a vector map of contour lines and shaded slopes. Its plan
+# has one size, {"12": about}, and the map it gives has "terrain": true.
 
 import hashlib
 import hmac
@@ -44,6 +49,17 @@ SHAPES = os.path.join(DIR, 'places', 'shapes')
 PLACES = os.path.join(DIR, 'places.json')
 PMTILES = os.environ.get('PMTILES', '/usr/local/bin/pmtiles')
 BUILDS = os.environ.get('MAPS_BUILDS', 'https://build.protomaps.com')
+HEIGHTS = os.environ.get('MAPS_HEIGHTS', 'https://download.mapterhorn.com/planet.pmtiles')
+TERRAIN_PY = os.environ.get('MAPS_TERRAIN_PY', '/opt/erevos-maps/terrain.py')
+# The lie of the land made from the heights is about this much of their size (measured: 0.18 on
+# Olympus, a mountain; flatter land gives less).
+TERRAIN_SHARE = 0.25
+TERRAIN_ZOOM = 12
+BOX_MOST = 15.0
+# The lie of the land takes far more work than a cut: fewer a day from one address, and heights
+# of at most this much (Greece is 0.72 GB).
+TERRAIN_PER_DAY = int(os.environ.get('MAPS_TERRAIN_PER_DAY', '3'))
+HEIGHTS_MOST = int(os.environ.get('MAPS_HEIGHTS_MOST', str(int(1.5 * 1024 ** 3))))
 PORT = int(os.environ.get('MAPS_CUT_PORT', '8790'))
 URL_BASE = '/maps/cut/out/'
 MOST = int(os.environ.get('MAPS_CUT_MOST', str(4 * 1024 ** 3)))       # largest file cut
@@ -64,6 +80,7 @@ jobs = {}        # id -> {state, ask, made, taken, size, sha256, file}
 queue = []       # ids waiting
 plans = {}       # key -> (when, sizes)
 asks = {}        # (day, address) -> count of starts
+terrain_asks = {}  # (day, address) -> count of lie-of-the-land starts
 plan_asks = {}   # (day, address) -> count of sizes asked
 # At most two size questions to the world map at once; others wait their turn or are told busy.
 dry_slots = threading.BoundedSemaphore(2)
@@ -149,6 +166,15 @@ def area(ask):
         dlon = km / (111.0 * max(0.05, math.cos(math.radians(lat))))
         b = [round(max(-180, lon - dlon), 4), round(max(-85, lat - dlat), 4), round(min(180, lon + dlon), 4), round(min(85, lat + dlat), 4)]
         return f'a:{lat},{lon},{km}', b, None, {'en': f'{lat}, {lon}'}
+    box = ask.get('bounds')
+    if isinstance(box, list) and len(box) == 4 and all(isinstance(v, (int, float)) for v in box):
+        # A map the phone has, by its box: rounded to some 5 km, at most 15° each way.
+        w, so, e, n = (round(float(v) * 20) / 20 for v in box)
+        w, e = max(-180.0, w), min(180.0, e)
+        so, n = max(-85.0, so), min(85.0, n)
+        if not (w < e and so < n and e - w <= BOX_MOST and n - so <= BOX_MOST):
+            raise Refused(400, 'bad box')
+        return f'b:{w},{so},{e},{n}', [w, so, e, n], None, {'en': f'{so}, {w}'}
     raise Refused(400, 'no place')
 
 
@@ -196,9 +222,12 @@ def count(table, address, most):
 
 def plan(ask, address):
     key, b, shape, _ = area(ask)
-    url = world()
+    terrain = ask.get('terrain') is True
+    url = HEIGHTS if terrain else world()
     if not url:
         raise Refused(503, 'no world map')
+    if terrain:
+        key = 't|' + key
     with lock:
         held = plans.get((key, build['name']))
         if held and time.time() - held[0] < 24 * 3600:
@@ -208,11 +237,17 @@ def plan(ask, address):
         raise Refused(503, 'busy')
     try:
         sizes = {}
-        for zoom in ZOOMS:
-            size = dry_size(url, b, shape, zoom)
-            sizes[str(zoom)] = size
-            if size <= MOST // 4:
-                break  # less detail only makes it smaller still
+        if terrain:
+            # What is fetched is the heights; what the phone gets, the lines and shade made of them.
+            heights = dry_size(url, b, shape, TERRAIN_ZOOM)
+            sizes[str(TERRAIN_ZOOM)] = max(1, int(heights * TERRAIN_SHARE))
+            sizes['heights'] = heights
+        else:
+            for zoom in ZOOMS:
+                size = dry_size(url, b, shape, zoom)
+                sizes[str(zoom)] = size
+                if size <= MOST // 4:
+                    break  # less detail only makes it smaller still
     finally:
         dry_slots.release()
     with lock:
@@ -223,22 +258,28 @@ def plan(ask, address):
 def start(ask, address):
     sizes = plan(ask, address)
     zoom = ask.get('maxZoom')
+    if ask.get('terrain') is True:
+        zoom = TERRAIN_ZOOM
     if not isinstance(zoom, int) or str(zoom) not in sizes:
         raise Refused(400, 'bad zoom')
-    if sizes[str(zoom)] > MOST:
+    if sizes[str(zoom)] > MOST or (ask.get('terrain') is True and sizes.get('heights', 0) > HEIGHTS_MOST):
         raise Refused(413, 'too large')
     key, b, shape, names = area(ask)
+    terrain = ask.get('terrain') is True
     with lock:
-        jid = hmac.new(SECRET, f'{key}|{zoom}|{build["name"]}'.encode(), hashlib.sha256).hexdigest()[:32]
+        jid = hmac.new(SECRET, f'{"t|" if terrain else ""}{key}|{zoom}|{build["name"]}'.encode(), hashlib.sha256).hexdigest()[:32]
         job = jobs.get(jid)
         if job and job['state'] in ('queued', 'cutting', 'ready'):
             job['taken'] = None
             return jid
         if len(queue) >= QUEUE_MOST:
             raise Refused(503, 'busy')
+        if terrain:
+            count(terrain_asks, address, TERRAIN_PER_DAY)
         count(asks, address, PER_DAY)
-        jobs[jid] = {'state': 'queued', 'b': b, 'shape': shape, 'names': names, 'zoom': zoom, 'url': build['url'],
-                     'name': build['name'], 'need': sizes[str(zoom)], 'made': None, 'taken': None}
+        jobs[jid] = {'state': 'queued', 'b': b, 'shape': shape, 'names': names, 'zoom': zoom, 'url': HEIGHTS if terrain else build['url'],
+                     'name': build['name'], 'need': sizes['heights'] * 2 if terrain else sizes[str(zoom)], 'made': None, 'taken': None,
+                     'terrain': terrain}
         queue.append(jid)
         wake.notify()
     return jid
@@ -253,6 +294,11 @@ def job_state(jid):
             return {'state': 'queued', 'ahead': queue.index(jid) if jid in queue else 0}
         if job['state'] != 'ready':
             return {'state': job['state']}
+        if job.get('terrain'):
+            return {'state': 'ready', 'vector': [{
+                'id': 'terrain-' + jid[:12], 'names': job['names'], 'url': URL_BASE + jid + '.pmtiles', 'size': job['size'],
+                'sha256': job['sha256'], 'bounds': job['b'], 'minZoom': 8, 'maxZoom': TERRAIN_ZOOM, 'format': 'mvt',
+                'schema': 'erevos-terrain-1', 'terrain': True, 'built': 'mapterhorn'}]}
         return {'state': 'ready', 'vector': [{
             'id': 'cut-' + jid[:12], 'names': job['names'], 'url': URL_BASE + jid + '.pmtiles', 'size': job['size'],
             'sha256': job['sha256'], 'bounds': job['b'], 'minZoom': 0, 'maxZoom': job['zoom'], 'format': 'mvt',
@@ -283,10 +329,13 @@ def worker():
         try:
             if shutil.disk_usage(OUT).free < KEEP_FREE + job['need']:
                 raise RuntimeError('disk')
-            run = subprocess.run(['nice', *extract_args(job['url'], job['b'], job['shape'], job['zoom'], out + '.part'), '--quiet'],
-                                 capture_output=True, text=True, timeout=CUT_TIME)
-            if run.returncode != 0:
-                raise RuntimeError(run.stderr[-400:])
+            if job.get('terrain'):
+                make_terrain(job, out + '.part')
+            else:
+                run = subprocess.run(['nice', *extract_args(job['url'], job['b'], job['shape'], job['zoom'], out + '.part')],
+                                     capture_output=True, text=True, timeout=CUT_TIME)
+                if run.returncode != 0:
+                    raise RuntimeError(run.stderr[-400:])
             h = hashlib.sha256()
             with open(out + '.part', 'rb') as f:
                 for piece in iter(lambda: f.read(1 << 20), b''):
@@ -299,15 +348,38 @@ def worker():
             log('cut', jid[:8], job['zoom'], os.path.getsize(out))
         except Exception as e:  # noqa: BLE001
             log('cut failed', jid[:8], str(e)[:300])
-            try:
-                os.remove(out + '.part')
-            except OSError:
-                pass
+            for left in (out + '.part', out + '.heights', out + '.mbtiles'):
+                try:
+                    os.remove(left)
+                except OSError:
+                    pass
         with lock:
             if not ok:
                 job['state'] = 'failed'
                 job['made'] = time.time()
             queue.pop(0)
+
+
+def make_terrain(job, part):
+    """The heights cut, the lines and shade made of them (terrain.py), into one PMTiles file."""
+    heights = part.replace('.part', '.heights')
+    mbtiles = part.replace('.part', '.mbtiles')
+    try:
+        steps = [
+            ['nice', *extract_args(job['url'], job['b'], job['shape'], TERRAIN_ZOOM, heights)],
+            ['nice', sys.executable, '-I', TERRAIN_PY, heights, mbtiles],
+            ['nice', PMTILES, 'convert', mbtiles, part],
+        ]
+        for step in steps:
+            run = subprocess.run(step, capture_output=True, text=True, timeout=CUT_TIME)
+            if run.returncode != 0:
+                raise RuntimeError(run.stderr[-400:])
+    finally:
+        for left in (heights, mbtiles):
+            try:
+                os.remove(left)
+            except OSError:
+                pass
 
 
 def sweeper():

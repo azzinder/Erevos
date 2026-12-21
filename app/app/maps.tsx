@@ -136,8 +136,12 @@ export default function MapsScreen() {
           <Row key={map.id}>
             {/* Name and size only: the maps are the phone's, and what another space did with them is not for this one to see. */}
             <Text style={{ flex: 1 }}>
-              {mapName(map)} · {fileSize(map.size)}
+              {map.terrain ? t('Lie of the land: {map}', { map: mapName(map) }) : mapName(map)} · {fileSize(map.size)}
             </Text>
+            {/* A map with no lie of the land over it yet offers it (#259), cut for the map's box. */}
+            {hidden || map.terrain || kept.some((m) => m.terrain && m.bounds[0] <= map.bounds[0] + 0.05 && m.bounds[1] <= map.bounds[1] + 0.05 && m.bounds[2] >= map.bounds[2] - 0.05 && m.bounds[3] >= map.bounds[3] - 0.05) ? null : (
+              <Button compact kind="secondary" title={t('Lie of the land')} onPress={() => router.push({ pathname: '/map-new', params: { land: map.id } })} />
+            )}
             {hidden ? null : <Button compact kind="secondary" title={t('Delete')} onPress={() => remove(map)} />}
           </Row>
         ))}

@@ -12,7 +12,7 @@ import type { Layer, Shape, Value } from './mvt';
 // dozen drawings, not thousands.
 
 /** One drawing: a path in the tile's units; filled, or a line `width` screen points wide. */
-export type Paint = { d: string; fill?: string; stroke?: string; width?: number; dash?: string };
+export type Paint = { d: string; fill?: string; stroke?: string; width?: number; dash?: string; opacity?: number };
 /**
  * A name: where (tile units), its words, size in screen points, colour and the halo around it;
  * a street's turned along it, `angle` degrees (clockwise, never upside down).
@@ -57,6 +57,8 @@ type Palette = {
   state: string;
   country: string;
   peak: string;
+  contour: string;
+  contourText: string;
 };
 
 const LIGHT: Palette = {
@@ -89,6 +91,8 @@ const LIGHT: Palette = {
   state: '#9f9f9f',
   country: '#8a8a8a',
   peak: '#6b4f3a',
+  contour: '#b8916c',
+  contourText: '#8a6646',
 };
 
 const DARK: Palette = {
@@ -121,6 +125,8 @@ const DARK: Palette = {
   state: '#5a5a5a',
   country: '#7a7a7a',
   peak: '#b49a86',
+  contour: '#6e5a48',
+  contourText: '#a08670',
 };
 
 // Plain: greys only, but the water, and the roads white over them.
@@ -144,9 +150,16 @@ const GREY_LIGHT: Palette = {
   buildings: '#d2d2d2',
   path: '#9a9a9a',
   peak: '#6a6a6a',
+  contour: '#b4b4b4',
+  contourText: '#7a7a7a',
 };
 const GREY_DARK: Palette = {
   ...DARK,
+  sand: '#222222',
+  barren: '#252525',
+  school: '#252525',
+  hospital: '#242424',
+  boundaries: '#5e5e5e',
   water: '#2c3238',
   park: '#222222',
   wood: '#232323',
@@ -154,10 +167,12 @@ const GREY_DARK: Palette = {
   farmland: '#212121',
   path: '#7a7a7a',
   peak: '#9a9a9a',
+  contour: '#4a4a4a',
+  contourText: '#8a8a8a',
 };
 // For walking: paths red and plain to see, peaks darker.
-const HIKING_LIGHT: Palette = { ...LIGHT, path: '#c0392b', peak: '#5a3a22' };
-const HIKING_DARK: Palette = { ...DARK, path: '#e5735f', peak: '#d0b49c' };
+const HIKING_LIGHT: Palette = { ...LIGHT, path: '#c0392b', peak: '#5a3a22', contour: '#a87a52' };
+const HIKING_DARK: Palette = { ...DARK, path: '#e5735f', peak: '#d0b49c', contour: '#8a6e56' };
 
 function paletteOf(look: MapLook, dark: boolean): Palette {
   if (look === 'grey') return dark ? GREY_DARK : GREY_LIGHT;
@@ -167,6 +182,8 @@ function paletteOf(look: MapLook, dark: boolean): Palette {
 
 /** The layers drawn: the others in a tile are passed over as it is read. */
 export const DRAWN = new Set(['earth', 'landcover', 'landuse', 'water', 'buildings', 'roads', 'boundaries', 'places', 'pois']);
+/** The layers of a map of the lie of the land (#259; deploy/maps/terrain.py). */
+export const TERRAIN = new Set(['shade', 'contour']);
 
 const PARK = new Set(['national_park', 'park', 'cemetery', 'protected_area', 'nature_reserve', 'forest', 'golf_course']);
 const LANDUSE: Record<string, keyof Palette> = {
@@ -264,6 +281,23 @@ export function drawTile(layers: Layer[], z: number, lang: string, dark: boolean
       if (width > 0) add(`water:${width}`, { stroke: p.water, width }, pathOf(s));
     }
   }
+  // The lie of the land, when a map of it is kept (#259): slopes shaded, then lines of one height.
+  const SHADE: Record<string, { fill: string; opacity: number }> = dark
+    ? { darker: { fill: '#000000', opacity: 0.28 }, dark: { fill: '#000000', opacity: 0.13 }, light: { fill: '#ffffff', opacity: 0.04 } }
+    : { darker: { fill: '#000000', opacity: 0.13 }, dark: { fill: '#000000', opacity: 0.06 }, light: { fill: '#ffffff', opacity: 0.16 } };
+  for (const s of shapes('shade')) {
+    const kind = str(s.props.kind) ?? '';
+    if (s.type === 3 && SHADE[kind]) add(`shade:${kind}`, SHADE[kind], pathOf(s));
+  }
+  // From zoom 14 every line (20 m apart); at 12 and 13 every 100 m; further out the tile's own.
+  const every = z >= 14 ? 20 : z >= 12 ? 100 : 0;
+  const contours = shapes('contour').filter((s) => s.type === 2 && (every === 0 || (num(s.props.ele) ?? 1) % every === 0));
+  const indexed = (s: Shape) => (num(s.props.ele) ?? 1) % (every === 0 ? 1000 : every * 5) === 0;
+  for (const s of contours) {
+    const index = indexed(s);
+    const strong = look === 'hiking' ? 1.3 : 1;
+    add(`contour:${index ? 1 : 0}`, { stroke: p.contour, width: (index ? 0.9 : 0.45) * strong, opacity: index ? 0.9 : 0.7 }, pathOf(s));
+  }
   if (z >= 14) for (const s of shapes('buildings')) if (s.type === 3) fill('buildings', pathOf(s));
 
   // Roads: the outlines of the larger ones first, then all of them, the larger over the smaller.
@@ -323,6 +357,7 @@ export function drawTile(layers: Layer[], z: number, lang: string, dark: boolean
     }
   }
   labels.push(...streetNames(shapes('roads'), extentOf('roads'), z, lang, p, look));
+  if (z >= 12) labels.push(...heightNames(contours.filter(indexed), extentOf('contour'), p));
   // The larger names first, and none over another one: what is left over stays unnamed here.
   labels.sort((a, b) => b.rank - a.rank);
   const kept: Label[] = [];
@@ -355,6 +390,8 @@ const NAMED: Record<string, { from: number; size: number; rank: number }> = {
   minor_road: { from: 15, size: 9.5, rank: 30 },
   path: { from: 15, size: 9, rank: 26 },
   other: { from: 16, size: 9, rank: 24 },
+  // Heights on the lines of the lie of the land (heightNames).
+  contour: { from: 0, size: 8.5, rank: 15 },
 };
 
 /**
@@ -363,7 +400,7 @@ const NAMED: Record<string, { from: number; size: number; rank: number }> = {
  * A road whose pieces are all too short for its name stays unnamed. A highway with no name has its
  * number (`ref`, as A1).
  */
-export function streetNames(roads: Shape[], extent: number, z: number, lang: string, p: { city: string; cityHalo: string; path: string }, look: MapLook = 'standard'): Label[] {
+export function streetNames(roads: Shape[], extent: number, z: number, lang: string, p: { city: string; cityHalo: string; path: string }, look: MapLook = 'standard', turnMost = 20): Label[] {
   const scale = 256 / extent;
   const best = new Map<string, { label: Label; room: number }>();
   for (const s of roads) {
@@ -385,7 +422,7 @@ export function streetNames(roads: Shape[], extent: number, z: number, lang: str
           const next = Math.atan2(line[end + 3] - line[end + 1], line[end + 2] - line[end]);
           let turn = Math.abs(next - way);
           if (turn > Math.PI) turn = 2 * Math.PI - turn;
-          if (turn > Math.PI / 9) break;
+          if (turn > (turnMost * Math.PI) / 180) break;
           end += 2;
         }
         const [x0, y0, x1, y1] = [line[start], line[start + 1], line[end], line[end + 1]];
@@ -406,4 +443,91 @@ export function streetNames(roads: Shape[], extent: number, z: number, lang: str
     }
   }
   return [...best.values()].map((b) => b.label);
+}
+
+/**
+ * The heights written on the lines given (those that carry them, every fifth), once per height in a
+ * tile, along the longest stretch of the line that goes on one way, within 35° (#259).
+ */
+export function heightNames(lines: Shape[], extent: number, p: { contourText: string; cityHalo: string }): Label[] {
+  const named = lines
+    .filter((s) => s.type === 2 && typeof num(s.props.ele) === 'number')
+    .map((s) => ({ ...s, props: { ...s.props, kind: 'contour', name: `${Math.round(num(s.props.ele)!)} m` } }));
+  return streetNames(named, extent, 99, 'xx', { city: p.contourText, cityHalo: p.cityHalo, path: p.contourText }, 'standard', 35);
+}
+
+/**
+ * A tile of another map (the lie of the land, kept to zoom 12) put in the place of a tile `k` zooms
+ * further in, the `ox`-th across and `oy`-th down inside it: every place scaled by 2^k and moved,
+ * and only what reaches into that tile kept, lines cut where they leave it and areas cut to it.
+ */
+export function zoomedIn(layers: Layer[], k: number, ox: number, oy: number): Layer[] {
+  if (k === 0) return layers;
+  const f = 2 ** k;
+  return layers.map((layer) => {
+    const e = layer.extent;
+    const m = e / 16;
+    const lo = -m;
+    const hi = e + m;
+    const move = (line: number[]) => line.map((v, i) => v * f - (i % 2 === 0 ? ox : oy) * e);
+    const shapes: Shape[] = [];
+    for (const shape of layer.shapes) {
+      const lines: number[][] = [];
+      for (const raw of shape.lines) {
+        const line = move(raw);
+        if (shape.type === 3) {
+          const cut = clipRing(line, lo, hi);
+          if (cut.length >= 6) lines.push(cut);
+        } else if (shape.type === 2) lines.push(...clipLine(line, lo, hi));
+        else if (line[0] >= lo && line[0] <= hi && line[1] >= lo && line[1] <= hi) lines.push(line);
+      }
+      if (lines.length > 0) shapes.push({ ...shape, lines });
+    }
+    return { ...layer, shapes };
+  });
+}
+
+/** The pieces of a line that reach into the square lo..hi, each kept whole (the drawing cuts them). */
+function clipLine(line: number[], lo: number, hi: number): number[][] {
+  const reaches = (i: number) =>
+    Math.max(line[i], line[i + 2]) >= lo && Math.min(line[i], line[i + 2]) <= hi && Math.max(line[i + 1], line[i + 3]) >= lo && Math.min(line[i + 1], line[i + 3]) <= hi;
+  const out: number[][] = [];
+  let run: number[] = [];
+  for (let i = 0; i + 3 < line.length; i += 2) {
+    if (reaches(i)) {
+      if (run.length === 0) run.push(line[i], line[i + 1]);
+      run.push(line[i + 2], line[i + 3]);
+    } else if (run.length > 0) {
+      out.push(run);
+      run = [];
+    }
+  }
+  if (run.length >= 4) out.push(run);
+  return out.filter((r) => r.length >= 4);
+}
+
+/** An area's ring cut to the square lo..hi (Sutherland-Hodgman, one side at a time). */
+function clipRing(ring: number[], lo: number, hi: number): number[] {
+  let pts: [number, number][] = [];
+  for (let i = 0; i + 1 < ring.length; i += 2) pts.push([ring[i], ring[i + 1]]);
+  const sides: [(p: [number, number]) => boolean, (a: [number, number], b: [number, number]) => [number, number]][] = [
+    [(p) => p[0] >= lo, (a, b) => [lo, a[1] + ((b[1] - a[1]) * (lo - a[0])) / (b[0] - a[0])]],
+    [(p) => p[0] <= hi, (a, b) => [hi, a[1] + ((b[1] - a[1]) * (hi - a[0])) / (b[0] - a[0])]],
+    [(p) => p[1] >= lo, (a, b) => [a[0] + ((b[0] - a[0]) * (lo - a[1])) / (b[1] - a[1]), lo]],
+    [(p) => p[1] <= hi, (a, b) => [a[0] + ((b[0] - a[0]) * (hi - a[1])) / (b[1] - a[1]), hi]],
+  ];
+  for (const [isIn, cross] of sides) {
+    if (pts.length === 0) break;
+    const next: [number, number][] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const cur = pts[i];
+      const prev = pts[(i + pts.length - 1) % pts.length];
+      if (isIn(cur)) {
+        if (!isIn(prev)) next.push(cross(prev, cur));
+        next.push(cur);
+      } else if (isIn(prev)) next.push(cross(prev, cur));
+    }
+    pts = next;
+  }
+  return pts.flatMap(([x, y]) => [Math.round(x), Math.round(y)]);
 }

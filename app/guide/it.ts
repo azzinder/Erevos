@@ -842,6 +842,7 @@ un’uscita. **Impostazioni** → **Server e reti** → **Mappe senza internet**
   pulsante antipanico non si apre mai, perché cancella prima la chiave. Le chat nascoste vedono le stesse mappe, e non
   ne scaricano né cancellano mai.
 - **Aspetto della mappa:** **Solito**, **Per camminare** (i sentieri rossi e più larghi, e già da più lontano, le cime con la loro altezza prima) o **Grigio semplice** (solo grigi, l’acqua resta blu), per tutte le mappe; anche accanto a una mappa che riempie lo schermo. Da vicino, vie e strade hanno il loro nome lungo di esse, e un’autostrada senza nome il suo numero.
+- **Rilievo:** curve di livello e pendii ombreggiati, disegnati nella mappa. In **Nuova mappa**, sotto le dimensioni, **Quanto spazio serve** chiede quanto è grande per il posto scelto, e **Scarica** lo prende; accanto a una mappa tenuta, **Rilievo** lo chiede per l’area di quella mappa. È tenuto a parte, nell’elenco come **Rilievo:** e il posto, e disegnato in ogni mappa del posto: linee ogni 100 m, ogni 20 m da vicino, l’altezza scritta su una ogni cinque. Il server lo fa dalle altezze che Mapterhorn raccoglie da fonti aperte, e sa il posto come per una nuova mappa; con Tor, non il tuo indirizzo.
 - **Dove non c’è:** sotto una posizione dal vivo, una mappa del gruppo o un’uscita, **Trova una mappa** chiede al server
   il suo elenco, solo allora, e offre la mappa più piccola che ha il posto, con la sua dimensione.
 - **Per un’uscita:** appena ci sei, le mappe scelte da chi la guida arrivano da sole, qualche minuto dopo, con il Wi-Fi,

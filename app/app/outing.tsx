@@ -77,11 +77,12 @@ function NewOuting({ onMade }: { onMade: (id: string) => void }) {
   const [minutes, setMinutes] = useState(8 * 60);
   const [who, setWho] = useState<string[]>([]);
   // Every map kept, but not an area: its name says where its middle is (home, say), so it goes to the invited only when chosen.
-  const [maps, setMaps] = useState<string[]>(() => keptMaps().filter((m) => !isAreaId(m.id)).map((m) => m.id));
+  // The lie of the land is not a map of its own (#259): not offered.
+  const [maps, setMaps] = useState<string[]>(() => keptMaps().filter((m) => !isAreaId(m.id) && !m.terrain).map((m) => m.id));
   const [far, setFar] = useState(1000);
   const [busy, setBusy] = useState(false);
   const contacts = contactsNow();
-  const kept = keptMaps();
+  const kept = keptMaps().filter((m) => !m.terrain);
   const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
   return (
     <Card>

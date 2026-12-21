@@ -8,10 +8,10 @@ import Svg, { Path } from 'react-native-svg';
 
 import { toBase64 } from '../lib/crypto';
 import { lang, t } from '../lib/i18n';
-import { keptMaps, mapFor, mapLook, onMapsChange, openMap, openMaps, type KeptMap } from '../lib/maps';
+import { keptMaps, mapFor, mapLook, onMapsChange, openMap, openMaps, terrainFor, type KeptMap } from '../lib/maps';
 import { readTile } from '../lib/mvt';
 import { placeOf, tileOf, type MapFile } from '../lib/pmtiles';
-import { DRAWN, drawTile, type Drawing, type MapLook } from '../lib/vector-draw';
+import { DRAWN, drawTile, TERRAIN, zoomedIn, type Drawing, type MapLook } from '../lib/vector-draw';
 import { radius, space } from '../theme/colors';
 import { useColors, useTheme } from '../theme/context';
 import { Text } from './ui';
@@ -65,18 +65,41 @@ function TileImage({ map, z, x, y, left, top }: { map: KeptMap; z: number; x: nu
 
 // Tiles of shapes drawn, the newest few held: a tile drawn nearer is a part of one, drawn again.
 const drawings = new Map<string, Promise<Drawing | null>>();
-function drawingOf(map: KeptMap, file: MapFile, z: number, x: number, y: number, dark: boolean, look: MapLook): Promise<Drawing | null> {
-  const key = `${map.id}/${z}/${x}/${y}/${dark ? 'd' : 'l'}/${look}/${lang()}`;
+function drawingOf(map: KeptMap, file: MapFile, z: number, x: number, y: number, dark: boolean, look: MapLook, land: Land | null): Promise<Drawing | null> {
+  const key = `${map.id}/${land?.id ?? ''}/${z}/${x}/${y}/${dark ? 'd' : 'l'}/${look}/${lang()}`;
   const held = drawings.get(key);
   if (held) return held;
-  const made = file.tile(z, x, y).then((tile) => (tile && tile.type === 'mvt' ? drawTile(readTile(tile.bytes, DRAWN), z, lang(), dark, look) : null));
+  const made = Promise.all([file.tile(z, x, y), landOf(land, z, x, y)]).then(([tile, more]) => (tile && tile.type === 'mvt' ? drawTile([...readTile(tile.bytes, DRAWN), ...more], z, lang(), dark, look) : null));
   made.catch(() => drawings.delete(key));
   if (drawings.size >= 48) drawings.delete(drawings.keys().next().value!);
   drawings.set(key, made);
   return made;
 }
 
-function VectorTile({ map, file, z, x, y, left, top, dark, look }: { map: KeptMap; file: MapFile; z: number; x: number; y: number; left: number; top: number; dark: boolean; look: MapLook }) {
+/** A kept lie of the land (#259), opened: its id, and its file. */
+type Land = { id: string; file: MapFile };
+
+/**
+ * The lie of the land under a tile of the map: its own tile at that zoom, or, nearer in than it
+ * goes (zoom 12), the part of its nearest tile, made the tile's size. None further out than zoom 8,
+ * or when it cannot be read: the map is drawn without it.
+ */
+async function landOf(land: Land | null, z: number, x: number, y: number) {
+  if (!land) return [];
+  const top = land.file.header.maxZoom;
+  if (z < land.file.header.minZoom) return [];
+  const from = Math.min(z, top);
+  const k = z - from;
+  try {
+    const tile = await land.file.tile(from, x >> k, y >> k);
+    if (!tile || tile.type !== 'mvt') return [];
+    return zoomedIn(readTile(tile.bytes, TERRAIN), k, x - ((x >> k) << k), y - ((y >> k) << k));
+  } catch {
+    return [];
+  }
+}
+
+function VectorTile({ map, file, z, x, y, left, top, dark, look, land }: { map: KeptMap; file: MapFile; z: number; x: number; y: number; left: number; top: number; dark: boolean; look: MapLook; land: Land | null }) {
   const [drawing, setDrawing] = useState<Drawing | null>(null);
   const n = 2 ** z;
   const wrapped = ((x % n) + n) % n;
@@ -89,7 +112,7 @@ function VectorTile({ map, file, z, x, y, left, top, dark, look }: { map: KeptMa
     let live = true;
     setDrawing(null);
     if (y < 0 || y >= n || from < file.header.minZoom) return;
-    drawingOf(map, file, from, sx, sy, dark, look)
+    drawingOf(map, file, from, sx, sy, dark, look, land)
       .then((made) => {
         if (live) setDrawing(made);
       })
@@ -97,7 +120,7 @@ function VectorTile({ map, file, z, x, y, left, top, dark, look }: { map: KeptMa
     return () => {
       live = false;
     };
-  }, [map.id, file, from, sx, sy, dark, look]);
+  }, [map.id, file, from, sx, sy, dark, look, land]);
   // Drawn once for its tile: moving the map moves it, never draws it again.
   const drawn = useMemo(() => {
     if (!drawing) return null;
@@ -184,6 +207,22 @@ export function OfflineMap({ points, height = 260, given, start, onCenter, squar
       live = false;
     };
   }, [map?.id, mapsTick, given]);
+  // The lie of the land kept for here (#259), opened, drawn into the map's tiles when there is one.
+  const landMap = useMemo(() => (middle && !given ? terrainFor(middle.lat, middle.lon, keptMaps()) : null), [middle?.lat, middle?.lon, mapsTick, given]);
+  const [land, setLand] = useState<Land | null>(null);
+  useEffect(() => {
+    let live = true;
+    setLand(null);
+    if (landMap)
+      openMap(landMap.id)
+        .then((file) => {
+          if (live && file.header.type === 'mvt') setLand({ id: landMap.id, file });
+        })
+        .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [landMap?.id, mapsTick]);
   const dark = useTheme().scheme === 'dark';
   // As the owner chose (#259): drawn again when it changes, as the maps do.
   const look = mapLook();
@@ -284,7 +323,7 @@ export function OfflineMap({ points, height = 260, given, start, onCenter, squar
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       {...pan.panHandlers}
     >
-      {map && shapes && tiles.map((tile) => <VectorTile key={`${z}/${tile.x}/${tile.y}`} map={map} file={shapes} z={z} dark={dark} look={look} {...tile} />)}
+      {map && shapes && tiles.map((tile) => <VectorTile key={`${z}/${tile.x}/${tile.y}`} map={map} file={shapes} z={z} dark={dark} look={look} land={land} {...tile} />)}
       {map && !shapes && tiles.map((tile) => <TileImage key={`${z}/${tile.x}/${tile.y}`} map={map} z={z} {...tile} />)}
       {width > 0 &&
         points.map((p, n) => {
@@ -329,7 +368,7 @@ export function OfflineMap({ points, height = 260, given, start, onCenter, squar
       </View>
       <View style={[styles.credit, { backgroundColor: colors.surface }]} pointerEvents="none">
         <Text variant="caption" tone="muted">
-          {map ? (shapes ? '© OpenStreetMap, Protomaps' : '© OpenStreetMap') : t('No map kept for here: places only, north up.')}
+          {map ? (shapes ? `© OpenStreetMap, Protomaps${land ? ', Mapterhorn' : ''}` : '© OpenStreetMap') : t('No map kept for here: places only, north up.')}
         </Text>
       </View>
     </View>

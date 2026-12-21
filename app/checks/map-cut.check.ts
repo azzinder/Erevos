@@ -7,6 +7,7 @@ import { test } from 'node:test';
 
 import { utf8Decode, utf8Encode } from '../lib/crypto';
 import { CutError, cutState, fold, planCut, readPlaces, search, startCut } from '../lib/map-cut';
+import { mapFor, terrainFor } from '../lib/map-list';
 import type { Http } from '../lib/net-http';
 
 // Maps cut when asked (#256, lib/map-cut.ts): the list of places read as it should be, searched on
@@ -71,4 +72,27 @@ test('a cut made is a map like any on the server, and only from Erevos’s serve
   const elsewhere = await cutState(job, false, fake({ [`GET /maps/cut/job/${job}`]: { status: 200, body: { state: 'ready', vector: [{ ...map, url: 'https://elsewhere.example/x.pmtiles' }] } } }));
   assert.equal(elsewhere.state, 'failed');
   assert.deepEqual(await cutState(job, false, fake({ [`GET /maps/cut/job/${job}`]: { status: 200, body: { state: 'queued', ahead: 2 } } })), { state: 'queued', ahead: 2 });
+});
+
+test('the lie of the land is asked apart, and kept apart: never taken for the map of a place (#259)', async () => {
+  const seen: { method: string; url: string; body?: string }[] = [];
+  const http = fake({ 'POST /maps/cut/plan': { status: 200, body: { sizes: { '12': 120, heights: 480 }, most: 4000 } }, 'POST /maps/cut/start': { status: 200, body: { job: 'c'.repeat(32) } } }, seen);
+  const plan = await planCut({ bounds: [19.6, 34.8, 28.2, 41.7] }, false, http, true);
+  assert.deepEqual(plan.sizes, [{ zoom: 12, size: 120 }], 'one size; the heights fetched are not a size of it');
+  assert.equal(seen[0].body, '{"bounds":[19.6,34.8,28.2,41.7],"terrain":true}');
+  await startCut({ place: 'GRC' }, 12, false, http, true);
+  assert.equal(seen[1].body, '{"place":"GRC","maxZoom":12,"terrain":true}');
+  // As the server gives it: marked, and so never the map for a place.
+  const job = 'd'.repeat(32);
+  const land = { id: 'terrain-dddddddddddd', names: { en: 'Greece' }, url: `/maps/cut/out/${job}.pmtiles`, size: 120, sha256: 'e'.repeat(64), bounds: [19.6, 34.8, 28.2, 41.7], minZoom: 8, maxZoom: 12, format: 'mvt', terrain: true };
+  const ready = await cutState(job, false, fake({ [`GET /maps/cut/job/${job}`]: { status: 200, body: { state: 'ready', vector: [land] } } }));
+  assert.ok(ready.state === 'ready' && ready.map.terrain === true);
+  if (ready.state !== 'ready') return;
+  const { url: _url, ...kept } = ready.map;
+  const held = { ...kept, file: 'f'.repeat(32), used: 0, picked: true };
+  const map = { ...held, id: 'greece', terrain: undefined, maxZoom: 15 };
+  assert.equal(mapFor(38, 23, [held]), null, 'the lie of the land alone is no map');
+  assert.equal(mapFor(38, 23, [held, map])?.id, 'greece');
+  assert.equal(terrainFor(38, 23, [held, map])?.id, 'terrain-dddddddddddd');
+  assert.equal(terrainFor(50, 23, [held, map]), null);
 });

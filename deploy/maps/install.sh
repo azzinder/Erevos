@@ -5,17 +5,22 @@
 #
 # Installs the maps cut when asked (#256) on the Erevos server, as root, from this folder:
 # the list of places (made here from Natural Earth), the service, its nginx part. Run again to
-# update; it keeps the maps already there. Needs python3, nginx, and pmtiles in /usr/local/bin.
+# update; it keeps the maps already there. Needs python3, nginx, and pmtiles in /usr/local/bin;
+# for the lie of the land (#259) it adds numpy, Pillow and contourpy from Debian.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=/srv/erevos-maps
 # Natural Earth at a fixed commit, each file checked against its SHA-256.
 NE=https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson
 command -v pmtiles >/dev/null || { echo "ΣΤΟΠ: λείπει το pmtiles"; exit 1; }
+echo "== πακέτα για το ανάγλυφο"
+apt-get update -q >/dev/null
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q python3-numpy python3-pil python3-contourpy >/dev/null
+python3 -I -c 'import contourpy, numpy; from PIL import features; assert features.check("webp")' || { echo "ΣΤΟΠ: λείπουν τα πακέτα του ανάγλυφου"; exit 1; }
 id erevos-maps >/dev/null 2>&1 || useradd --system --home-dir /nonexistent --shell /usr/sbin/nologin erevos-maps
 mkdir -p $W/cut /opt/erevos-maps
 chown erevos-maps:erevos-maps $W/cut && chmod 0755 $W $W/cut
-install -m 0755 "$HERE/maps-cut.py" "$HERE/places-build.py" /opt/erevos-maps/
+install -m 0755 "$HERE/maps-cut.py" "$HERE/places-build.py" "$HERE/terrain.py" /opt/erevos-maps/
 echo "== περιοχές από το Natural Earth"
 T=$(mktemp -d)
 while read -r sum f; do

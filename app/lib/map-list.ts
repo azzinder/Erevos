@@ -10,7 +10,9 @@
 export const MAPS_LIST = 'https://erevos.lphl.nekten.eu/maps/index.json';
 
 /** A map the server has: its name in each language (en at least), its file, size, SHA-256, where it is and how near it goes. */
-export type MapOffer = { id: string; names: Record<string, string>; url: string; size: number; sha256: string; bounds: [number, number, number, number]; maxZoom: number; contours: boolean };
+export type MapOffer = { id: string; names: Record<string, string>; url: string; size: number; sha256: string; bounds: [number, number, number, number]; maxZoom: number; contours: boolean; terrain?: true };
+// `terrain`: not a map of its own but the lie of the land over one (#259): lines of one height and
+// shaded slopes, drawn on any map of the place (lib/vector-draw.ts).
 
 /** A map kept on the phone. */
 export type KeptMap = Omit<MapOffer, 'url'>;
@@ -34,7 +36,7 @@ export function readOffers(text: string, list = MAPS_LIST): MapOffer[] {
   const seen = new Set<string>();
   for (const m of maps as Record<string, unknown>[]) {
     if (!m || typeof m !== 'object') continue;
-    const { id, names, url, size, sha256: hash, bounds, maxZoom, contours } = m;
+    const { id, names, url, size, sha256: hash, bounds, maxZoom, contours, terrain } = m;
     if (typeof id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(id) || seen.has(id)) continue;
     if (!names || typeof names !== 'object' || typeof (names as Record<string, unknown>).en !== 'string') continue;
     if (typeof url !== 'string') continue;
@@ -51,7 +53,28 @@ export function readOffers(text: string, list = MAPS_LIST): MapOffer[] {
     const clean: Record<string, string> = {};
     for (const [l, name] of Object.entries(names as Record<string, unknown>)) if (typeof name === 'string' && name.length <= 80) clean[l] = name;
     seen.add(id);
-    offers.push({ id, names: clean, url: at.href, size, sha256: hash, bounds, maxZoom, contours: contours === true });
+    offers.push({ id, names: clean, url: at.href, size, sha256: hash, bounds, maxZoom, contours: contours === true, ...(terrain === true ? { terrain: true as const } : {}) });
   }
   return offers;
+}
+
+/** Whether a place is in a map's bounds. */
+export function covers(map: Pick<MapOffer, 'bounds'>, lat: number, lon: number): boolean {
+  const [west, south, east, north] = map.bounds;
+  return lon >= west && lon <= east && lat >= south && lat <= north;
+}
+
+/** Of maps kept, the one that has a place, the most detailed of those that do; null if none. */
+export function mapFor<T extends KeptMap>(lat: number, lon: number, kept: T[]): T | null {
+  return kept.filter((m) => !m.terrain && covers(m, lat, lon)).sort((a, b) => b.maxZoom - a.maxZoom)[0] ?? null;
+}
+
+/** Of maps kept, the lie of the land for a place (#259), the smallest that has it; null if none. */
+export function terrainFor<T extends KeptMap>(lat: number, lon: number, kept: T[]): T | null {
+  return kept.filter((m) => m.terrain && covers(m, lat, lon)).sort((a, b) => a.size - b.size)[0] ?? null;
+}
+
+/** The offered map that has a place, the smallest of those that do; null if none. */
+export function offerFor(lat: number, lon: number, offers: MapOffer[]): MapOffer | null {
+  return offers.filter((m) => !m.terrain && covers(m, lat, lon)).sort((a, b) => a.size - b.size)[0] ?? null;
 }

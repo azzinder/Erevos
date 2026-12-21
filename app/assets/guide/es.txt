@@ -837,6 +837,7 @@ una salida. **Ajustes** → **Servidor y redes** → **Mapas sin internet**, en 
   tras el botón de pánico nunca se abre, porque borra primero la clave. Los chats ocultos ven los mismos mapas, y nunca
   descargan ni borran ninguno.
 - **Aspecto del mapa:** **Normal**, **Para caminar** (los senderos rojos y más anchos, y desde más lejos, las cumbres con su altura antes) o **Gris sencillo** (solo grises, el agua sigue azul), para todos los mapas; también junto a un mapa que llena la pantalla. De cerca, las calles y carreteras llevan su nombre a lo largo, y una autopista sin nombre su número.
+- **Relieve:** curvas de nivel y laderas sombreadas, dibujadas en el mapa. En **Nuevo mapa**, bajo los tamaños, **Cuánto ocupa** pregunta su tamaño para el lugar elegido, y **Obtener** lo trae; junto a un mapa guardado, **Relieve** lo pide para la zona de ese mapa. Se guarda aparte, en la lista como **Relieve:** y el lugar, y se dibuja en todo mapa del lugar: líneas cada 100 m, cada 20 m de cerca, con la altura escrita en una de cada cinco. El servidor lo hace con las alturas que Mapterhorn reúne de fuentes abiertas, y sabe el lugar como con un mapa nuevo; por Tor, no tu dirección.
 - **Donde no hay:** bajo una ubicación en vivo, un mapa del grupo o una salida, **Buscar un mapa** pide al servidor su
   lista, solo entonces, y ofrece el mapa más pequeño que tiene el lugar, con su tamaño.
 - **Para una salida:** en cuanto entras, los mapas que eligió quien la lidera llegan solos, unos minutos después, con

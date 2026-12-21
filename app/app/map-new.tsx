@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -13,7 +13,7 @@ import { freeRoom } from '../lib/files';
 import { useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { t } from '../lib/i18n';
 import { CutError, cutState, cutTaken, placeName, places as loadPlaces, planCut, search, startCut, type Country, type CutAsk, type CutPlan, type Found, type Names, type Places, type Region, type Town } from '../lib/map-cut';
-import { canKeepMaps, fetchMap, MapCheckError, mapsThroughTor } from '../lib/maps';
+import { canKeepMaps, fetchMap, keptMaps, MapCheckError, mapName, mapsThroughTor } from '../lib/maps';
 import { callAudio } from '../modules/erevos-call';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
@@ -23,12 +23,14 @@ import { useColors } from '../theme/context';
 // list on the phone; for a town, the area around it. The server says how large it is at each detail,
 // cuts it when asked (lib/map-cut.ts), and the phone fetches it as any map. A cut being made goes on
 // on the server when this screen closes, and is followed again as it opens.
+// The lie of the land (#259): lines of one height and shaded slopes, cut for the same place on its
+// own ask, after the map's sizes; or, opened from a kept map (`land`: its id), for that map's box.
 
-type Chosen = { ask: CutAsk; names: Names; title: string };
+type Chosen = { ask: CutAsk; names: Names; title: string; terrain?: boolean };
 type Step =
   | { kind: 'pick' }
   | { kind: 'planning'; chosen: Chosen }
-  | { kind: 'planned'; chosen: Chosen; plan: CutPlan }
+  | { kind: 'planned'; chosen: Chosen; plan: CutPlan; land?: number | 'asking' | 'failed' }
   | { kind: 'cutting'; chosen: Chosen; job: string; ahead?: number }
   | { kind: 'fetching'; chosen: Chosen; got: number; of: number; checked?: number };
 
@@ -46,6 +48,7 @@ function detail(zoom: number): string {
 
 export default function MapNewScreen() {
   const colors = useColors();
+  const params = useLocalSearchParams<{ land?: string }>();
   const hidden = useOpenHiddenPlace() !== null;
   const [all, setAll] = useState<Places | null>(null);
   const [failed, setFailed] = useState(false);
@@ -73,6 +76,10 @@ export default function MapNewScreen() {
     void freeRoom().then((f) => live.current && setFree(f));
     // A hidden place fetches no maps: a cut asked from the space is followed only there.
     if (pending && canKeepMaps() && !hidden) void follow(pending.chosen, pending.job);
+    else if (params.land && canKeepMaps() && !hidden) {
+      const kept = keptMaps().find((m) => m.id === params.land && !m.terrain);
+      if (kept) choose({ ask: { bounds: kept.bounds }, names: kept.names, title: mapName(kept), terrain: true });
+    }
     return () => {
       live.current = false;
     };
@@ -90,7 +97,7 @@ export default function MapNewScreen() {
   const choose = (chosen: Chosen) => {
     setNote('');
     setStep({ kind: 'planning', chosen });
-    planCut(chosen.ask, tor).then(
+    planCut(chosen.ask, tor, undefined, chosen.terrain).then(
       (plan) => live.current && setStep({ kind: 'planned', chosen, plan }),
       (e) => {
         if (!live.current) return;
@@ -143,7 +150,7 @@ export default function MapNewScreen() {
         void cutTaken(job, tor);
         if (live.current) {
           setStep({ kind: 'pick' });
-          setNote(t('{map} is kept on the phone.', { map: chosen.title }));
+          setNote(chosen.terrain ? t('The lie of the land for {map} is kept on the phone.', { map: chosen.title }) : t('{map} is kept on the phone.', { map: chosen.title }));
         }
         return;
       }
@@ -162,7 +169,7 @@ export default function MapNewScreen() {
     }
     const go = () => {
       setNote('');
-      startCut(chosen.ask, zoom, tor).then(
+      startCut(chosen.ask, zoom, tor, undefined, chosen.terrain).then(
         (job) => void follow(chosen, job),
         (e) => {
           if (!live.current) return;
@@ -177,6 +184,34 @@ export default function MapNewScreen() {
         { text: t('Fetch now'), onPress: go },
       ]);
     } else go();
+  };
+
+  // The lie of the land for the place chosen, asked for only when wanted (one more size question).
+  const askLand = (planned: Extract<Step, { kind: 'planned' }>) => {
+    setStep({ ...planned, land: 'asking' });
+    planCut(planned.chosen.ask, tor, undefined, true).then(
+      (plan) => live.current && setStep((now) => (now.kind === 'planned' && now.chosen === planned.chosen ? { ...now, land: plan.sizes[0]?.size ?? 0 } : now)),
+      () => live.current && setStep((now) => (now.kind === 'planned' && now.chosen === planned.chosen ? { ...now, land: 'failed' } : now)),
+    );
+  };
+  const landLine = (planned: Extract<Step, { kind: 'planned' }>) => {
+    const land = planned.land;
+    const size = typeof land === 'number' && land > 0 ? land : null;
+    return (
+      <Row wrap>
+        <View style={{ flex: 1 }}>
+          <Text>{t('Lie of the land: contour lines and shaded slopes')}</Text>
+          <Text variant="caption" tone="muted">
+            {land === 'asking' ? t('Asking the server how large it is…') : land === 'failed' ? t('The server did not answer. Try again later.') : size ? t('About {size}, kept apart from the map', { size: fileSize(size) }) : t('Kept apart from the map, drawn over it')}
+          </Text>
+        </View>
+        {size ? (
+          <Button compact disabled={size > planned.plan.most} title={t('Get')} onPress={() => start({ ...planned.chosen, terrain: true }, 12, size)} />
+        ) : (
+          <Button compact kind="secondary" disabled={land === 'asking'} title={t('How much it takes')} onPress={() => askLand(planned)} />
+        )}
+      </Row>
+    );
   };
 
   const line = (key: string, title: string, sub: string | null, onPress: () => void) => (
@@ -199,21 +234,22 @@ export default function MapNewScreen() {
         {step.kind === 'planning' ? <Text tone="muted">{t('Asking the server how large it is…')}</Text> : null}
         {step.kind === 'planned' ? (
           <Card>
-            <Text variant="bodyStrong">{t('How much detail?')}</Text>
+            {chosen.terrain ? null : <Text variant="bodyStrong">{t('How much detail?')}</Text>}
             {step.plan.sizes.map(({ zoom, size }) => {
               const large = size > step.plan.most;
               return (
                 <Row key={zoom} wrap>
                   <View style={{ flex: 1 }}>
-                    <Text>{detail(zoom)}</Text>
+                    <Text>{chosen.terrain ? t('Lie of the land: contour lines and shaded slopes') : detail(zoom)}</Text>
                     <Text variant="caption" tone="muted">
-                      {large ? t('{size}, too large', { size: fileSize(size) }) : fileSize(size)}
+                      {large ? t('{size}, too large', { size: fileSize(size) }) : chosen.terrain ? t('About {size}', { size: fileSize(size) }) : fileSize(size)}
                     </Text>
                   </View>
                   <Button compact disabled={large} title={t('Get')} onPress={() => start(chosen, zoom, size)} />
                 </Row>
               );
             })}
+            {chosen.terrain ? null : landLine(step)}
             <TextButton title={t('Cancel')} onPress={() => setStep({ kind: 'pick' })} />
           </Card>
         ) : null}

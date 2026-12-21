@@ -10,7 +10,7 @@ import { noteError, noteJob } from './debug-log';
 import { utf8Decode } from './crypto';
 import { openHiddenPlace } from './hidden-contacts';
 import { lang } from './i18n';
-import { MAPS_LIST, readOffers, type KeptMap, type MapOffer } from './map-list';
+import { MAPS_LIST, mapFor as mapForIn, readOffers, terrainFor as terrainForIn, type KeptMap, type MapOffer } from './map-list';
 import { MapSealError } from './map-seal';
 import { MapStore, type HeldMap, type MapDisk, type MapProgress } from './map-store';
 import { modeNow } from './modes';
@@ -33,7 +33,7 @@ import type { MapLook } from './vector-draw';
 const LIST_MOST = 256 * 1024;
 const KEY = 'erevos.maps.key';
 
-export { MAPS_LIST, readOffers, type KeptMap, type MapOffer } from './map-list';
+export { covers, MAPS_LIST, offerFor, readOffers, type KeptMap, type MapOffer } from './map-list';
 export { MapCheckError } from './map-store';
 export type { HeldMap } from './map-store';
 
@@ -336,20 +336,14 @@ export function openMap(id: string): Promise<MapFile> {
   return map;
 }
 
-/** Whether a place is in a map's bounds. */
-export function covers(map: Pick<MapOffer, 'bounds'>, lat: number, lon: number): boolean {
-  const [west, south, east, north] = map.bounds;
-  return lon >= west && lon <= east && lat >= south && lat <= north;
-}
-
 /** The kept map that has a place, the most detailed of those that do; null if none. */
 export function mapFor(lat: number, lon: number, kept = keptMaps()): HeldMap | null {
-  return kept.filter((m) => covers(m, lat, lon)).sort((a, b) => b.maxZoom - a.maxZoom)[0] ?? null;
+  return mapForIn(lat, lon, kept);
 }
 
-/** The offered map that has a place, the smallest of those that do; null if none. */
-export function offerFor(lat: number, lon: number, offers: MapOffer[]): MapOffer | null {
-  return offers.filter((m) => covers(m, lat, lon)).sort((a, b) => a.size - b.size)[0] ?? null;
+/** The kept lie of the land for a place (#259), the smallest that has it; null if none. */
+export function terrainFor(lat: number, lon: number, kept = keptMaps()): HeldMap | null {
+  return terrainForIn(lat, lon, kept);
 }
 
 /** Whether maps are fetched only through Tor, as the owner chose (for every space). */

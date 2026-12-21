@@ -27,7 +27,8 @@ export type Town = { p: string; n: Names; at: [number, number] };
 export type Places = { continents: Continent[]; countries: Country[]; regions: Region[]; towns: Town[] };
 
 /** What is asked to be cut: a country or a region by its id, or the square around a point. */
-export type CutAsk = { place: string } | { around: [number, number, number] };
+export type CutAsk = { place: string } | { around: [number, number, number] } | { bounds: [number, number, number, number] };
+// `bounds`: a map the phone already has, by its box, for its lie of the land (#259).
 
 /** A name in the app's language, else English. */
 export const placeName = (n: Names): string => n[lang()] ?? n.en ?? '';
@@ -131,9 +132,12 @@ export class CutError extends Error {
 
 const refusal = (status: number) => new CutError(status === 429 ? 'today' : status === 503 ? 'busy' : status === 413 ? 'large' : 'failed');
 
-/** Asks how large the place is at each detail; nothing is cut yet. */
-export async function planCut(ask: CutAsk, tor: boolean, http: Http = httpFor(tor)): Promise<CutPlan> {
-  const { status, json } = await post(http, '/plan', ask);
+/**
+ * Asks how large the place is at each detail; nothing is cut yet. `terrain`: its lie of the land
+ * instead (#259), one size, about what it will be.
+ */
+export async function planCut(ask: CutAsk, tor: boolean, http: Http = httpFor(tor), terrain = false): Promise<CutPlan> {
+  const { status, json } = await post(http, '/plan', terrain ? { ...ask, terrain: true } : ask);
   if (status !== 200) throw refusal(status);
   const sizes = Object.entries((json.sizes ?? {}) as Record<string, unknown>)
     .map(([z, s]) => ({ zoom: Number(z), size: Number(s) }))
@@ -143,9 +147,9 @@ export async function planCut(ask: CutAsk, tor: boolean, http: Http = httpFor(to
   return { sizes, most: Number.isSafeInteger(most) && most > 0 ? most : 4 * 1024 ** 3 };
 }
 
-/** Asks the server to cut it; the job to follow. */
-export async function startCut(ask: CutAsk, zoom: number, tor: boolean, http: Http = httpFor(tor)): Promise<string> {
-  const { status, json } = await post(http, '/start', { ...ask, maxZoom: zoom });
+/** Asks the server to cut it (or its lie of the land, `terrain`); the job to follow. */
+export async function startCut(ask: CutAsk, zoom: number, tor: boolean, http: Http = httpFor(tor), terrain = false): Promise<string> {
+  const { status, json } = await post(http, '/start', { ...ask, maxZoom: zoom, ...(terrain ? { terrain: true } : {}) });
   if (status !== 200 || typeof json.job !== 'string' || !/^[0-9a-f]{32}$/.test(json.job)) throw refusal(status);
   return json.job;
 }

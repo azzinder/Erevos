@@ -882,6 +882,7 @@ téléphone.
   sur le téléphone après le bouton panique ne s’ouvre jamais, car il efface d’abord la clé. Les discussions cachées
   voient les mêmes cartes, et n’en récupèrent ni n’en effacent jamais.
 - **Aspect de la carte :** **Habituel**, **Pour marcher** (les sentiers rouges et plus larges, et dès plus loin, les sommets avec leur altitude plus tôt) ou **Gris sobre** (seulement des gris, l’eau reste bleue), pour toutes les cartes ; aussi à côté d’une carte qui remplit l’écran. De près, les rues et les routes portent leur nom le long d’elles, et une autoroute sans nom son numéro.
+- **Relief :** courbes de niveau et pentes ombrées, dessinées dans la carte. Dans **Nouvelle carte**, sous les tailles, **Combien ça prend** demande sa taille pour le lieu choisi, et **Obtenir** le récupère ; à côté d’une carte gardée, **Relief** le demande pour la zone de cette carte. Il est gardé à part, dans la liste comme **Relief :** et le lieu, et dessiné dans toute carte du lieu : des lignes tous les 100 m, tous les 20 m de près, l’altitude écrite sur une sur cinq. Le serveur le fait à partir des altitudes que Mapterhorn rassemble de sources ouvertes, et apprend le lieu comme pour une nouvelle carte ; par Tor, pas ton adresse.
 - **Là où il n’y en a pas :** sous une position en direct, une carte du groupe ou une sortie, **Trouver une carte**
   demande sa liste au serveur, seulement alors, et propose la plus petite carte qui a le lieu, avec sa taille.
 - **Pour une sortie :** dès que tu en es, les cartes choisies par celui qui la mène arrivent toutes seules, quelques

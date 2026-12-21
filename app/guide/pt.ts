@@ -841,6 +841,7 @@ saída. **Configurações** → **Servidor e redes** → **Mapas sem internet**,
   deles no celular depois do botão de pânico nunca abre, porque ele apaga a chave primeiro. As conversas ocultas veem os
   mesmos mapas, e nunca baixam nem apagam nenhum.
 - **Aparência do mapa:** **Habitual**, **Para caminhar** (as trilhas vermelhas e mais largas, e já de mais longe, os picos com a altitude mais cedo) ou **Cinza simples** (só cinzas, a água continua azul), para todos os mapas; também ao lado de um mapa que enche a tela. De perto, ruas e estradas têm o nome ao longo delas, e uma autoestrada sem nome, o número.
+- **Relevo:** curvas de nível e encostas sombreadas, desenhadas no mapa. Em **Novo mapa**, sob os tamanhos, **Quanto espaço ocupa** pergunta o tamanho para o lugar escolhido, e **Baixar** o traz; ao lado de um mapa guardado, **Relevo** o pede para a área desse mapa. Fica à parte, na lista como **Relevo:** e o lugar, e é desenhado em todo mapa do lugar: linhas a cada 100 m, a cada 20 m de perto, com a altitude escrita em uma a cada cinco. O servidor o faz com as altitudes que o Mapterhorn reúne de fontes abertas, e sabe o lugar como num mapa novo; pelo Tor, não o seu endereço.
 - **Onde não há:** embaixo de uma localização ao vivo, um mapa do grupo ou uma saída, **Encontrar um mapa** pede ao
   servidor a lista dele, só então, e oferece o menor mapa que tem o lugar, com o tamanho.
 - **Para uma saída:** assim que você entra, os mapas que quem a lidera escolheu chegam sozinhos, alguns minutos depois,

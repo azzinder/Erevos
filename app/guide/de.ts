@@ -888,6 +888,7 @@ Ausflug. **Einstellungen** → **Server und Netze** → **Karten ohne Internet**
   von ihnen auf dem Handy bleibt, öffnet sich nie, weil er zuerst den Schlüssel löscht. Versteckte Chats sehen dieselben
   Karten und holen oder löschen nie eine.
 - **Aussehen der Karte:** **Normal**, **Zum Wandern** (Wege rot und breiter, und schon von weiter weg, Gipfel mit ihrer Höhe früher) oder **Schlicht grau** (nur Grautöne, das Wasser bleibt blau), für alle Karten; auch neben einer Karte, die den Bildschirm füllt. Aus der Nähe stehen die Namen der Straßen an ihnen entlang, bei einer Autobahn ohne Namen ihre Nummer.
+- **Gelände:** Höhenlinien und schattierte Hänge, in die Karte gezeichnet. In **Neue Karte** fragt unter den Größen **Wie viel Platz es braucht**, wie groß es für den gewählten Ort ist, und **Holen** holt es; neben einer gespeicherten Karte fragt **Gelände** danach für das Gebiet dieser Karte. Es wird getrennt gehalten, in der Liste als **Gelände:** und der Ort, und in jede Karte des Ortes gezeichnet: Linien alle 100 m, aus der Nähe alle 20 m, die Höhe auf jeder fünften. Der Server macht es aus den Höhen, die Mapterhorn aus offenen Quellen sammelt, und erfährt den Ort wie bei einer neuen Karte; über Tor nicht deine Adresse.
 - **Wo keine ist:** Unter einer Live-Karte, einer Gruppenkarte oder einem Ausflug fragt **Karte finden** den Server nach
   seiner Liste, erst dann, und bietet die kleinste Karte an, die den Ort hat, mit ihrer Größe.
 - **Für einen Ausflug:** Sobald du dabei bist, kommen die Karten, die der Leiter gewählt hat, von selbst, ein paar

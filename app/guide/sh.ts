@@ -810,6 +810,7 @@ Karta sačuvana na telefonu pokazuje gdje su vaši kontakti kad nema interneta: 
   paniku nikad se ne otvara, jer ono prvo briše ključ. Skriveni razgovori vide iste karte, i nikad nijednu ne preuzimaju
   niti brišu.
 - **Izgled karte:** **Uobičajeno**, **Za šetnju** (staze crvene i šire, i već izdaleka, vrhovi s visinom ranije) ili **Jednostavno sivo** (samo sive boje, voda ostaje plava), za sve karte; i pored karte koja ispunjava ekran. Izbliza, ulice i ceste imaju ime uzduž sebe, a autocesta bez imena svoj broj.
+- **Reljef:** izohipse i osjenčane padine, ucrtane u kartu. U **Nova karta**, ispod veličina, **Koliko prostora treba** pita koliko je velik za izabrano mjesto, a **Preuzmi** ga donosi; pored sačuvane karte, **Reljef** ga traži za područje te karte. Čuva se odvojeno, na popisu kao **Reljef:** i mjesto, i ucrtava se u svaku kartu tog mjesta: linije svakih 100 m, izbliza svakih 20 m, s visinom napisanom na svakoj petoj. Server ga pravi od visina koje Mapterhorn skuplja iz otvorenih izvora, i saznaje mjesto kao i za novu kartu; preko Tora ne vašu adresu.
 - **Gdje je nema:** ispod lokacije uživo, karte grupe ili izleta, **Pronađi kartu** traži od servera njegovu listu, tek
   tada, i nudi najmanju kartu koja ima to mjesto, s njenom veličinom.
 - **Za izlet:** čim ste u njemu, karte koje je izabrao vođa stižu same, nekoliko minuta kasnije, preko Wi-Fi mreže, do
