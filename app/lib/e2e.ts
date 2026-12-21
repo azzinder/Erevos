@@ -492,6 +492,10 @@ export type Extra = {
   /** With `small`: the most bytes the chat's first packet that goes along may have; one larger (a
    *  chat started again, which says more) is refused the same way, before anything is sealed. */
   firstMost?: number;
+  /** When the owner wrote it (ms, this clock), for one that waited here and is sealed only now
+   *  (lib/waiting.ts): it says that as when it was sent (`st`), so their phone shows it in its
+   *  place, not as new. Absent: now. */
+  sent?: number;
 };
 
 /** Where a chat's own queue is: its relay and that relay's key for sealed sends (base64url). */
@@ -1103,7 +1107,8 @@ type Slot = { contact: Contact; way: Way | null };
 /**
  * What a sealing gives: the packets, in order, where they go, the first packet of the conversation
  * if the relay has not taken it yet, the number the copies for the endpoints of their account
- * wait under until those went (E2E.copiesAfter), 0 for none, and whether they were sealed for the
+ * wait under until those went (E2E.copiesAfter), 0 for none (below 0: none, but what it took of
+ * what was held to say waits there all the same, E2E.heldTaken), and whether they were sealed for the
  * account's phone, on a linked device, which passes them on (`through`), or for the contact. For
  * a chat that goes only through Tor (Contact.tor), the name of its own circuits (`torChat`,
  * lib/tor-chats.ts circuitOf), which they go on wherever they go: to the phone too.
@@ -1382,6 +1387,11 @@ export class E2E {
   // the seal's number, not sealed yet. Only in memory: lost, those endpoints miss them.
   private readonly heldCopies = new Map<number, Held>();
   private nextPending = 1;
+  // What a seal took of what was held to say to a contact (`hold`: their messages that came here,
+  // or were read), by the seal's number as `copiesAfter` gets it: the seal no longer keeps it held,
+  // so, should what it sealed not go, it is held again (`copiesAfter`), for the next that goes. Only
+  // in memory: a seal never handed on in PENDING_LASTS, or past MAX_PENDING, keeps nothing.
+  private readonly heldTaken = new Map<number, { c: string; got: string[]; read: string[]; at: number }>();
   // What went to each endpoint of contacts' accounts (`copiesGo`), by contact, endpoint and what it
   // is (ToCopy.key; `got` and `read` with a tag): of a voice message, how many of its parts; 1 for
   // all else. The last MAX_COPIED, only in memory.
@@ -3735,7 +3745,7 @@ export class E2E {
     identity: string,
     text: string,
     from: string,
-    { erase = null, lasts = 0, got = [], read = [], at = { relay: '', relayKey: '' }, on = 0, ask = false, call = null, group = null, tag: given, quiet = false, due = 0, re = '', react = null, more = {}, keys = false, rf, leaving = false, small = false, firstMost = Infinity }: Extra = {},
+    { erase = null, lasts = 0, got = [], read = [], at = { relay: '', relayKey: '' }, on = 0, ask = false, call = null, group = null, tag: given, quiet = false, due = 0, re = '', react = null, more = {}, keys = false, rf, leaving = false, small = false, firstMost = Infinity, sent = 0 }: Extra = {},
   ): Promise<{ sender: string; relay: string; relayKey: string; spare: Spare | null; first: Uint8Array | null; packet: Uint8Array; tag: string; timer: number; copies: number; through: boolean; nostr: NostrTo | null; torChat?: string }> {
     return this.run(async () => {
       let contact = this.find(identity);
@@ -3786,6 +3796,7 @@ export class E2E {
         ...(qk ? { qk } : {}),
         ...smallSaid(contact),
         rf,
+        ...(text && isTime(sent) && sent > 0 ? { st: sent } : {}),
       };
       // Writing, reacting, pinning or calling accepts a request; telling them only what came or was read never does.
       const sealed = await this.sealFor(contact, [message], !!text || !!message.react || acts(message.more) || signal?.kind === 'offer', leaving, small ? firstMost : null);
@@ -3831,7 +3842,7 @@ export class E2E {
     audio: Uint8Array,
     ms: number,
     from: string,
-    { lasts = 0, at = { relay: '', relayKey: '' }, talk = false, tag: given, due = 0, re = '', forwarded = false }: { lasts?: number; at?: Where; talk?: boolean; tag?: string; due?: number; re?: string; forwarded?: boolean } = {},
+    { lasts = 0, at = { relay: '', relayKey: '' }, talk = false, tag: given, due = 0, re = '', forwarded = false, sent = 0 }: { lasts?: number; at?: Where; talk?: boolean; tag?: string; due?: number; re?: string; forwarded?: boolean; sent?: number } = {},
   ): Promise<{ sender: string; relay: string; relayKey: string; spare: Spare | null; first: Uint8Array | null; packets: Uint8Array[]; tag: string; timer: number; copies: number; through: boolean; nostr: NostrTo | null; torChat?: string }> {
     return this.run(async () => {
       const contact = this.find(identity);
@@ -3857,6 +3868,7 @@ export class E2E {
         due,
         re: isTag(re) ? re : '',
         more: forwarded ? { forwarded: true as const } : {},
+        ...(isTime(sent) && sent > 0 ? { st: sent } : {}),
       }));
       const { packets, sender, relay, relayKey, spare, first, copies, through, torChat } = await this.sealFor(contact, messages, true);
       // Through Nostr only with no relay between the two: with one, a voice message is too large
@@ -3874,7 +3886,7 @@ export class E2E {
     identity: string,
     offer: FileOffer,
     from: string,
-    { lasts = 0, at = { relay: '', relayKey: '' }, tag: given, due = 0, re = '', forwarded = false }: { lasts?: number; at?: Where; tag?: string; due?: number; re?: string; forwarded?: boolean } = {},
+    { lasts = 0, at = { relay: '', relayKey: '' }, tag: given, due = 0, re = '', forwarded = false, sent = 0 }: { lasts?: number; at?: Where; tag?: string; due?: number; re?: string; forwarded?: boolean; sent?: number } = {},
   ): Promise<{ sender: string; relay: string; relayKey: string; spare: Spare | null; first: Uint8Array | null; packet: Uint8Array; tag: string; timer: number; copies: number; through: boolean; nostr: NostrTo | null; torChat?: string }> {
     return this.run(async () => {
       const contact = this.find(identity);
@@ -3882,7 +3894,7 @@ export class E2E {
       if (!isTimer(lasts)) throw new Error(t('Not a time Erevos keeps messages for.'));
       const tag = isTag(given) ? given : newTag();
       const { timer, timerAt } = contact;
-      const message = { from, ...at, text: '', tag, erase: null, timer, timerAt, lasts, got: [], read: [], voice: null, file: offer, ...shotsSaid(contact), ...SAYS_NOTHING, call: null, group: null, due, re: isTag(re) ? re : '', more: forwarded ? { forwarded: true as const } : {} };
+      const message = { from, ...at, text: '', tag, erase: null, timer, timerAt, lasts, got: [], read: [], voice: null, file: offer, ...shotsSaid(contact), ...SAYS_NOTHING, call: null, group: null, due, re: isTag(re) ? re : '', more: forwarded ? { forwarded: true as const } : {}, ...(isTime(sent) && sent > 0 ? { st: sent } : {}) };
       const { packets: [packet], sender, relay, relayKey, spare, first, copies, through, torChat } = await this.sealFor(contact, [message], true);
       // Pieces of a file that go through Nostr tell where they are in the same way (lib/nostr-files-own.ts).
       const nostr = this.nostrWay(contact, from, sender, first, [packet], through, offer.via !== undefined, due);
@@ -4089,7 +4101,7 @@ export class E2E {
     if (said.some((message) => message.on > 0)) this.told.set(contact.identity, now);
     if (!through) for (const plaintext of plaintexts) this.link?.sealed(contact.identity, plaintext);
     const to = direct ?? contact;
-    const copies = this.holdCopies({ c: contact.identity, ways, like: said[0], packetKey, leaving, at: now });
+    const copies = this.holdCopies({ c: contact.identity, ways, like: said[0], packetKey, leaving, at: now }, release ? this.heldOf(contact) : null);
     // A way this device started itself (startBound) sends its first packet first, as the account's does.
     const first = direct ? direct.first : contact.first;
     const torChat = contact.tor === true ? { torChat: circuitOf(contact.identity) } : {};
@@ -4197,13 +4209,30 @@ export class E2E {
   // Keeps what a sealing is to copy until what it sealed for the account went (`copiesAfter`): the
   // number it waits under, 0 for none. What waited too long, or the oldest past MAX_PENDING, goes
   // unsent, and so never sealed.
-  private holdCopies(held: Held): number {
+  // `taken`: what was held to say to the contact that this seal says, and no longer keeps held
+  // (`heldTaken`): kept under the same number, so it is held again should what it sealed not go.
+  private holdCopies(held: Held, taken: { got: string[]; read: string[] } | null = null): number {
     for (const [n, h] of this.heldCopies) if (held.at - h.at >= PENDING_LASTS) this.heldCopies.delete(n);
-    if (held.ways.length === 0) return 0;
-    while (this.heldCopies.size >= MAX_PENDING) this.heldCopies.delete(this.heldCopies.keys().next().value!);
-    const n = this.nextPending++;
-    this.heldCopies.set(n, held);
+    for (const [n, h] of this.heldTaken) if (held.at - h.at >= PENDING_LASTS) this.heldTaken.delete(n);
+    const takes = !!taken && (taken.got.length > 0 || taken.read.length > 0);
+    if (held.ways.length === 0 && !takes) return 0;
+    // With nothing to copy, below 0: what goes on as `copies` still says none (OwedError).
+    const n = held.ways.length > 0 ? this.nextPending++ : -this.nextPending++;
+    if (held.ways.length > 0) {
+      while (this.heldCopies.size >= MAX_PENDING) this.heldCopies.delete(this.heldCopies.keys().next().value!);
+      this.heldCopies.set(n, held);
+    }
+    if (takes) {
+      while (this.heldTaken.size >= MAX_PENDING) this.heldTaken.delete(this.heldTaken.keys().next().value!);
+      this.heldTaken.set(n, { c: held.c, got: taken!.got, read: taken!.read, at: held.at });
+    }
     return n;
+  }
+
+  // What is held to say to a contact (`hold`), as a seal that releases it says it: their messages
+  // read, and those that came and are not read.
+  private heldOf(contact: Pick<Contact, 'heldGot' | 'heldRead'>): { got: string[]; read: string[] } {
+    return { got: contact.heldGot.filter((tag) => !contact.heldRead.includes(tag)), read: [...contact.heldRead] };
   }
 
   // How many copies wait for each endpoint of a contact's: for the relay, and for what went to the account.
@@ -4271,9 +4300,18 @@ export class E2E {
    */
   async copiesAfter<T>(copies: number, going: Promise<T>, waits: boolean | 'full' = false): Promise<T> {
     let went: T;
+    const taken = this.heldTaken.get(copies);
+    this.heldTaken.delete(copies);
     try {
       went = await going;
     } catch (error) {
+      // What it said of theirs that came or was read did not go with it: held again, so the next
+      // that goes to them says it (#257). Whatever is sealed again later is sealed anew, and the
+      // same tag said twice marks nothing twice.
+      if (taken) {
+        await this.hold(taken.c, 'got', taken.got).catch(() => undefined);
+        await this.hold(taken.c, 'read', taken.read).catch(() => undefined);
+      }
       const later = canTryLater(error) || (error instanceof TooLargeForSlowWayError && canTryLater(error.relayError));
       if (waits === 'full' ? isQueueFull(error) : waits && later) await this.copiesGo(copies).catch(() => undefined);
       else this.heldCopies.delete(copies);

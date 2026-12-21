@@ -536,7 +536,9 @@ function throughRelay(place: SendPlace, queue: { sender: string; relay: string; 
 // A text only LoRa could take, but too much for it with its link's preview, is sealed again
 // without the preview, for LoRa. Returns how long it lasts once read, and whether it went so (`bare`).
 async function sendOne(e2e: E2E, place: SendPlace, identity: string, message: Message): Promise<{ lasts: number; bare: boolean }> {
-  const options = { at: place.here, tag: message.tag, lasts: message.lasts ?? 0, re: message.re, forwarded: message.forwarded };
+  // It says when it was written, as it shows here (`sent`): sealed only now, it would show on their
+  // phone as new, after what came since (#257).
+  const options = { at: place.here, tag: message.tag, lasts: message.lasts ?? 0, re: message.re, forwarded: message.forwarded, sent: message.at };
   let sealed: { sender: string; relay: string; relayKey: string; spare: Spare | null; first: Uint8Array | null; tag: string; timer: number; copies: number; through: boolean } & ForNostr;
   let packets: Uint8Array[];
   let worthCarrying = true;

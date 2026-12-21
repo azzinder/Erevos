@@ -182,6 +182,38 @@ test('one that fails waits longer before the next try, and holds the ones after 
   }
 });
 
+test('what one that failed said of theirs is said again by the next that goes, and one that waited says when it was written (#257)', { skip: !coreReady }, async () => {
+  const { bob, alice, peer, toAlice, link, done } = await twoPhones();
+  try {
+    const aliceId = peer.slice('contact:'.length);
+    // Alice's "hi" read on Bob's phone: held to go with what Bob writes next.
+    const hi = 'eeeeeeeeeeee';
+    await bob.e2e.hold(aliceId, 'read', [hi]);
+    const written = Date.now() - 8 * 60 * 60_000;
+    await bob.history.add({ peer, text: 'good night', mine: true, at: written, tag: 'ffffffffffff', mark: WAITING });
+    // Heard nearby, but the link drops as it goes: sealed, saying it read hers, and not gone.
+    link(true);
+    link(false);
+    const start = Date.now();
+    assert.deepEqual(await sendWaiting(bob, nowhere, start), []);
+    assert.equal(toAlice.length, 0);
+    // What it said is held again, not lost with it.
+    assert.deepEqual(bob.e2e.heldRead(aliceId), [hi]);
+    // Sealed anew as it goes later: it still says it, and when it was written, not when it went.
+    link(true);
+    const went = await sendWaiting(bob, nowhere, start + 31_000);
+    assert.deepEqual(went.map((w) => w.tag), ['ffffffffffff']);
+    assert.deepEqual(bob.e2e.heldRead(aliceId), []);
+    const came = (await alice.receive(toAlice[toAlice.length - 1])) as Extract<Received, { kind: 'message' }>;
+    assert.equal(came.text, 'good night');
+    assert.deepEqual(came.read, [hi]);
+    assert.equal(came.sent, written);
+    assert.equal(cameAt(came.due, came.sent), written);
+  } finally {
+    done();
+  }
+});
+
 test('one sent for later goes only once its time came, and holds back none of the others meanwhile', { skip: !coreReady }, async () => {
   const { bob, alice, peer, toAlice, link, done } = await twoPhones();
   try {
