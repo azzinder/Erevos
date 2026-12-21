@@ -205,9 +205,10 @@ export function OfflineMap({ points, height = 260, given, start, onCenter, squar
   const pan = useMemo(
     () =>
       PanResponder.create({
-        // A map that opens on a tap takes the finger as it comes down, so a tap reaches it; any
-        // other takes it once it moves, or as a second finger comes.
-        onStartShouldSetPanResponder: () => !!state.current.onPress,
+        // Taken as the finger comes down, so a tap reaches a map that opens on one, and a map
+        // filling a screen over the rest (components/place-map-full.tsx) moves at all: there, on a
+        // Pixel, a map that waited for the finger to move neither moved nor pinched (#258).
+        onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: (e, g) => e.nativeEvent.touches.length >= 2 || Math.abs(g.dx) + Math.abs(g.dy) > 6,
         // Held while the finger is on it: a swipe across the map moves the map, not the screen back.
         onPanResponderTerminationRequest: () => false,
