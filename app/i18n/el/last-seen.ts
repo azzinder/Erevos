@@ -106,6 +106,6 @@ export const lastSeen: Record<string, string> = {
     "Το κινητό τους",
   "Delivery check code":
     "Κωδικός ελέγχου παράδοσης",
-  "If your messages reach the server but come late, give this code to whoever runs the server: they see only how this chat’s messages wait there and when their phone last asked, never who you are or what you wrote.":
-    "Αν τα μηνύματά σου φτάνουν στον server αλλά αργούν να έρθουν, δώσε αυτόν τον κωδικό σε όποιον έχει τον server: βλέπει μόνο πώς περιμένουν εκεί τα μηνύματα αυτής της συνομιλίας και πότε ρώτησε τελευταία το κινητό της επαφής, ποτέ ποιος είσαι ή τι έγραψες.",
+  "If your messages reach the server but come late, give this code to whoever runs the server: they see how this chat’s messages wait there and when their phone last asked, even if they hide when they were last seen, never what you wrote. They will know the code came from you.":
+    "Αν τα μηνύματά σου φτάνουν στον server αλλά αργούν να έρθουν, δώσε αυτόν τον κωδικό σε όποιον έχει τον server: βλέπει πώς περιμένουν εκεί τα μηνύματα αυτής της συνομιλίας και πότε ρώτησε τελευταία το κινητό της επαφής, ακόμα κι αν κρύβει πότε ήταν τελευταία συνδεδεμένη, ποτέ τι έγραψες. Θα ξέρει ότι τον κωδικό τον έδωσες εσύ.",
 };

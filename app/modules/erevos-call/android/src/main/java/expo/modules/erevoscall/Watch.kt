@@ -146,8 +146,15 @@ object Watch {
 }
 
 /** The queues the watcher waits on, by relay: up to 64 at one relay to each request (MAX_ANY). */
-class WatchList(val waits: List<Wait>) {
+class WatchList(val waits: List<Wait>, val awake: Boolean = true, val quietFrom: Int = -1, val quietTo: Int = -1) {
   class Wait(val url: String, val key: ByteArray?, val queues: List<ByteArray>)
+
+  /** Whether `minute` of the day (0 to 1439) is in the owner's quiet hours (app/lib/quiet-hours.ts inQuietHours). */
+  fun quietAt(minute: Int): Boolean = when {
+    quietFrom < 0 || quietTo < 0 || quietFrom == quietTo -> false
+    quietFrom < quietTo -> minute >= quietFrom && minute < quietTo
+    else -> minute >= quietFrom || minute < quietTo
+  }
 
   companion object {
     private const val MOST_WAITS = 32
@@ -157,9 +164,10 @@ class WatchList(val waits: List<Wait>) {
 
     private fun bytesOf(hex: String): ByteArray = ByteArray(hex.length / 2) { i -> hex.substring(2 * i, 2 * i + 2).toInt(16).toByte() }
 
-    /** The list in `json` ({"waits": [{"url", "key", "queues"}]}), or null when it is not one, or names no queue. */
+    /** The list in `json` ({"waits": [{"url", "key", "queues"}], "awake", "quiet": {"from", "to"}}), or null when it is not one, or names no queue. */
     fun parse(json: String): WatchList? = runCatching {
-      val waits = JSONObject(json).getJSONArray("waits")
+      val all = JSONObject(json)
+      val waits = all.getJSONArray("waits")
       if (waits.length() == 0 || waits.length() > MOST_WAITS) return null
       val list = (0 until waits.length()).map { i ->
         val one = waits.getJSONObject(i)
@@ -180,7 +188,11 @@ class WatchList(val waits: List<Wait>) {
           },
         )
       }
-      WatchList(list)
+      val quiet = all.optJSONObject("quiet")
+      val from = quiet?.optInt("from", -1) ?: -1
+      val to = quiet?.optInt("to", -1) ?: -1
+      val minute = { n: Int -> if (n in 0 until 24 * 60) n else -1 }
+      WatchList(list, all.optBoolean("awake", true), minute(from), minute(to))
     }.getOrNull()
   }
 }

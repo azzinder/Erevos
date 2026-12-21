@@ -33,6 +33,8 @@ class WatchService : Service(), RelayWait.Listener {
   private var awake: PowerManager.WakeLock? = null
   private var network: ConnectivityManager.NetworkCallback? = null
   private var bound = false
+  // The list it waits on, for its quiet hours.
+  private var quiet: WatchList? = null
   private var watching = false
   // The messages told of since the app was last open.
   private var told = 0L
@@ -99,12 +101,17 @@ class WatchService : Service(), RelayWait.Listener {
     // The nets that start it again, should Android close it (WatchAlarm).
     WatchAlarm.every(this)
     Notices.clearStopped(this)
-    told = 0
-    val power = getSystemService(Context.POWER_SERVICE) as PowerManager
-    awake = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "erevos:watch").also {
-      it.setReferenceCounted(false)
-      it.acquire()
+    quiet = list
+    // Awake all the while only in the battery modes that keep the phone awake (Only the waste, And
+    // nearby phones); in the others the phone may sleep, and what comes may wake it, or wait.
+    if (list.awake) {
+      val power = getSystemService(Context.POWER_SERVICE) as PowerManager
+      awake = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "erevos:watch").also {
+        it.setReferenceCounted(false)
+        it.acquire()
+      }
     }
+    told = heard.getLong(TOLD, 0)
     list.waits.forEach { wait -> waits += RelayWait(wait, this).also { it.start() } }
     // The network changed: each connection is made again on it.
     val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -130,6 +137,9 @@ class WatchService : Service(), RelayWait.Listener {
   }
 
   private fun pause() {
+    // The app receives (or stopped by its choice): it reads what came, so nothing heard is kept.
+    heard.edit().clear().apply()
+    told = 0
     if (!watching) return
     watching = false
     waits.forEach { it.halt() }
@@ -150,10 +160,27 @@ class WatchService : Service(), RelayWait.Listener {
       if (ringing) Notices.pushedCall(this, ringing = true)
       if (count > 0) {
         told += count
-        Notices.pushedMessages(this, told)
+        heard.edit().putLong(TOLD, told).apply()
+        val now = java.util.Calendar.getInstance()
+        val minute = now.get(java.util.Calendar.HOUR_OF_DAY) * 60 + now.get(java.util.Calendar.MINUTE)
+        Notices.pushedMessages(this, told, silent = quiet?.quietAt(minute) == true)
       }
     }
   }
+
+  // What each queue's relay said last, kept so that a watcher Android started again tells nothing
+  // twice; by a hash of the queue, never its id, and gone as the app receives again (it reads it all).
+  private val heard by lazy { getSharedPreferences(HEARD, Context.MODE_PRIVATE) }
+
+  override fun heardOf(id: ByteArray): LongArray? =
+    heard.getString(keyOf(id), null)?.split(',')?.mapNotNull { it.toLongOrNull() }?.takeIf { it.size == 4 }?.toLongArray()
+
+  override fun hear(id: ByteArray, news: LongArray) {
+    heard.edit().putString(keyOf(id), news.joinToString(",")).apply()
+  }
+
+  private fun keyOf(id: ByteArray): String =
+    java.security.MessageDigest.getInstance("SHA-256").digest(id).copyOf(8).joinToString("") { "%02x".format(it) }
 
   override fun failed(why: String?) {
     Log.i(TAG, "A connection to a relay failed ($why)")
@@ -188,6 +215,8 @@ class WatchService : Service(), RelayWait.Listener {
     private const val TAG = "ErevosWatch"
     // Its own notice, beside the app's (Notices.RECEIVING_ID): the two never show at once.
     private const val WATCH_ID = 7107
+    private const val HEARD = "erevos-watch-heard"
+    private const val TOLD = "told"
     const val STOP = "expo.modules.erevoscall.WATCH_STOP"
     const val HOLD = "expo.modules.erevoscall.WATCH_HOLD"
     const val RESTART = "expo.modules.erevoscall.WATCH_RESTART"
@@ -210,6 +239,10 @@ class RelayWait(private val wait: WatchList.Wait, private val service: Listener)
     fun failed(why: String?)
     /** None of its queues is left at the relay. */
     fun done(wait: RelayWait)
+    /** What the relay said of the queue last, kept from before this watcher started; null for nothing. */
+    fun heardOf(id: ByteArray): LongArray? = null
+    /** Keeps what the relay said of the queue now. */
+    fun hear(id: ByteArray, news: LongArray) = Unit
   }
 
   private class Queue(val id: ByteArray) {
@@ -217,7 +250,7 @@ class RelayWait(private val wait: WatchList.Wait, private val service: Listener)
     val heard = LongArray(4)
   }
 
-  private val queues = wait.queues.map { Queue(it) }.toMutableList()
+  private val queues = wait.queues.map { id -> Queue(id).also { q -> service.heardOf(id)?.copyInto(q.heard) } }.toMutableList()
   @Volatile private var on = true
   @Volatile private var line: WatchLine? = null
   // Whether the relay answered post-quantum: from then on a classic answer is someone in between.
@@ -304,6 +337,7 @@ class RelayWait(private val wait: WatchList.Wait, private val service: Listener)
       val before = if (queue.heard[0] == now[0]) queue.heard else LongArray(4)
       for (j in 1..3) count += maxOf(0L, now[j] - before[j])
       ringing = ringing || (live && now[3] > before[3])
+      if (!now.contentEquals(queue.heard)) service.hear(queue.id, now)
       now.copyInto(queue.heard)
       kept += queue
     }

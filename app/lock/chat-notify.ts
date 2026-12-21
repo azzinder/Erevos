@@ -23,6 +23,21 @@ export const tellsThrough = (notify: ChatNotify | null | undefined, named: boole
 /** `until` for a chat muted for good: the last time a Date can hold. */
 export const ALWAYS = 8_640_000_000_000_000;
 
+const notifyListeners = new Set<() => void>();
+
+/** A chat's notifications changed (lib/e2e.ts setNotify): those listening hear it. */
+export function chatNotifyChanged(): void {
+  notifyListeners.forEach((listener) => listener());
+}
+
+/** Calls `listener` each time a chat's notifications change (the Android watcher leaves a muted chat out). Returns how to stop. */
+export function onChatNotifyChanged(listener: () => void): () => void {
+  notifyListeners.add(listener);
+  return () => {
+    notifyListeners.delete(listener);
+  };
+}
+
 /** Whether the chat is muted at `now`. */
 export const mutedNow = (notify: ChatNotify | null | undefined, now = Date.now()): boolean => !!notify?.until && notify.until > now;
 

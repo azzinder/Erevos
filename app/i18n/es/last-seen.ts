@@ -107,6 +107,6 @@ export const lastSeen: Record<string, string> = {
     "Su teléfono",
   "Delivery check code":
     "Código de comprobación de entrega",
-  "If your messages reach the server but come late, give this code to whoever runs the server: they see only how this chat’s messages wait there and when their phone last asked, never who you are or what you wrote.":
-    "Si tus mensajes llegan al servidor pero tardan en llegar, da este código a quien administra el servidor: solo ve cómo esperan allí los mensajes de este chat y cuándo preguntó por última vez el teléfono de tu contacto, nunca quién eres ni qué escribiste.",
+  "If your messages reach the server but come late, give this code to whoever runs the server: they see how this chat’s messages wait there and when their phone last asked, even if they hide when they were last seen, never what you wrote. They will know the code came from you.":
+    "Si tus mensajes llegan al servidor pero tardan en llegar, da este código a quien administra el servidor: ve cómo esperan allí los mensajes de este chat y cuándo preguntó por última vez el teléfono de tu contacto, aunque oculte cuándo estuvo en línea, nunca qué escribiste. Sabrá que el código vino de ti.",
 };

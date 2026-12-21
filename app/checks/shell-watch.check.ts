@@ -9,6 +9,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import type { Door } from '../lock/doors';
@@ -70,4 +71,35 @@ test('the Android watcher gets the same queues, no words, no token, and nothing 
   assert.ok(list.waits.every((w) => w.queues.length <= 64));
   assert.equal(list.waits.find((w) => w.url.startsWith('wss://other'))?.key, '');
   assert.equal(androidWatchListOf({ tor: 'off', queues: [] }, keyOf, () => false), null);
+});
+
+test('the Android watcher keeps to what the owner chose: muted chats, quiet hours, battery', () => {
+  const keyOf = (url: string) => (url.includes('relay.example') ? key : null);
+  const said = androidWatchListOf(door('off', 10), keyOf, () => false, {
+    muted: new Set([id(101), id(105)]),
+    quiet: { from: 22 * 60, to: 7 * 60 },
+    awake: false,
+  });
+  assert.ok(said);
+  const list = JSON.parse(said) as { awake: boolean; quiet?: { from: number; to: number }; waits: { queues: string[] }[] };
+  const all = list.waits.flatMap((w) => w.queues);
+  assert.ok(!all.includes(id(101)) && !all.includes(id(105)));
+  assert.equal(all.length, 2 + 8);
+  assert.equal(list.awake, false);
+  assert.deepEqual(list.quiet, { from: 22 * 60, to: 7 * 60 });
+  // As before when nothing is chosen: awake, no quiet hours.
+  const plain = JSON.parse(androidWatchListOf(door('off', 1), keyOf, () => false)!) as { awake: boolean; quiet?: unknown };
+  assert.equal(plain.awake, true);
+  assert.equal(plain.quiet, undefined);
+});
+
+test('the Android watcher gets nothing while the app’s VPN is on or message notices are off, and is told again as they change', () => {
+  const source = readFileSync(new URL('../lib/shell-watch.ts', import.meta.url), 'utf8');
+  assert.match(source, /if \(vpnOn\(\) \|\| !\(await loadMessageNotices\(\)\)\) return null;/);
+  for (const on of ['onVpnNow(give)', 'onBackgroundChoices(give)', 'onBatteryMode(', 'onChatNotifyChanged(give)']) assert.ok(source.includes(on), on);
+  const kotlin = readFileSync(new URL('../modules/erevos-call/android/src/main/java/expo/modules/erevoscall/WatchService.kt', import.meta.url), 'utf8');
+  // Awake all the while only when the list says so; a restarted watcher starts from what it heard.
+  assert.match(kotlin, /if \(list\.awake\) \{\s*val power/);
+  assert.match(kotlin, /Queue\(id\)\.also \{ q -> service\.heardOf\(id\)/);
+  assert.match(kotlin, /silent = quiet\?\.quietAt\(minute\) == true/);
 });

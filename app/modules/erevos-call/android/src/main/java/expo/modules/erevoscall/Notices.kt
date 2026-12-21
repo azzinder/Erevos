@@ -358,18 +358,20 @@ object Notices {
 
   // A push through the UnifiedPush app said messages came (PushNotices): how many since a space
   // was last open, as the open space's own notice says them, never from whom, nor in which space.
-  fun pushedMessages(context: Context, count: Long) = runCatching {
+  fun pushedMessages(context: Context, count: Long, silent: Boolean = false) = runCatching {
     channels(context)
+    // In the quiet hours, the watcher's (WatchService) shows without sound, as the app's own then.
+    val channel = if (silent) QUIET_CHANNEL else MESSAGES_CHANNEL
     val n = count.coerceIn(1, 9999).toInt()
     val text = if (n == 1) say(context, "New message", "Νέο μήνυμα") else say(context, "{0} new messages", "{0} νέα μηνύματα", n.toString())
     @Suppress("DEPRECATION")
-    val locked = builder(context, MESSAGES_CHANNEL)
+    val locked = builder(context, channel)
       .setSmallIcon(R.drawable.erevos_call_notice)
       .setContentTitle("Erevos")
       .setShowWhen(false)
       .build()
     @Suppress("DEPRECATION")
-    val notification = builder(context, MESSAGES_CHANNEL)
+    val notification = builder(context, channel)
       .setSmallIcon(R.drawable.erevos_call_notice)
       .setContentTitle("Erevos")
       .setContentText(text)

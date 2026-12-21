@@ -107,6 +107,6 @@ export const lastSeen: Record<string, string> = {
     "Telefon kontakta",
   "Delivery check code":
     "Kod za provjeru isporuke",
-  "If your messages reach the server but come late, give this code to whoever runs the server: they see only how this chat’s messages wait there and when their phone last asked, never who you are or what you wrote.":
-    "Ako tvoje poruke stignu do servera, ali kasne, daj ovaj kod onome ko vodi server: vidi samo kako poruke ovog razgovora tamo čekaju i kada je telefon tvog kontakta posljednji put pitao, nikad ko si ni šta si napisao.",
+  "If your messages reach the server but come late, give this code to whoever runs the server: they see how this chat’s messages wait there and when their phone last asked, even if they hide when they were last seen, never what you wrote. They will know the code came from you.":
+    "Ako tvoje poruke stignu do servera, ali kasne, daj ovaj kod onome ko vodi server: vidi kako poruke ovog razgovora tamo čekaju i kada je telefon tvog kontakta posljednji put pitao, čak i ako kontakt krije kada je zadnji put bio na mreži, nikad šta si napisao. Znaće da je kod od tebe.",
 };

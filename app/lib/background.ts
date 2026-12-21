@@ -5,7 +5,8 @@
 import { AppRegistry, AppState, PermissionsAndroid, Platform } from 'react-native';
 
 import { soundsInQuiet, tellsThrough } from '../lock/chat-notify';
-import { inQuietHours, readQuietHours, type QuietHours } from './quiet-hours';
+import { inQuietHours } from './quiet-hours';
+import { keepMessageNotices, loadMessageNotices, loadQuietHours, onBackgroundChoices, quietHoursKnown, saveQuietHours } from './background-choices';
 import { inAppWanted, noticeInApp } from './in-app-notice';
 import { loadBatteryMode, onBatteryMode, type BatteryMode } from './battery-mode';
 import { openDoors } from '../lock/doors';
@@ -64,7 +65,6 @@ import { spaceUnreadAt } from './unread';
 // Erevos leaves the screen with the password asked: it receives nothing until it is open again.
 
 const KEY = 'erevos.ring-background';
-const NOTICES_KEY = 'erevos.message-notices';
 
 /** Whether this phone can ring in the background at all: Android, in a build with the call module. */
 export const canRingInBackground = Platform.OS === 'android' && !!callAudio?.startReceiving;
@@ -124,29 +124,11 @@ function wantBootStart(wanted: boolean): void {
   }
 }
 
-/** Whether a notice says that messages came, while Erevos shows too: on unless turned off. */
-export async function loadMessageNotices(): Promise<boolean> {
-  const kept = await secureGet(NOTICES_KEY).catch(() => null);
-  return kept !== 'off';
-}
+export { loadMessageNotices, loadQuietHours, onBackgroundChoices, saveQuietHours };
 
 export async function saveMessageNotices(on: boolean): Promise<void> {
-  await secureSet(NOTICES_KEY, on ? 'on' : 'off');
+  await keepMessageNotices(on);
   changes.forEach((change) => change());
-}
-
-// The quiet hours (lib/quiet-hours.ts), as last read or set here: what tells of a message cannot wait for them.
-const QUIET_KEY = 'erevos.quiet-hours';
-let quietHours: QuietHours | null = null;
-
-export async function loadQuietHours(): Promise<QuietHours | null> {
-  quietHours = readQuietHours(await secureGet(QUIET_KEY).catch(() => null));
-  return quietHours;
-}
-
-export async function saveQuietHours(hours: QuietHours | null): Promise<void> {
-  quietHours = hours;
-  await secureSet(QUIET_KEY, hours ? `${hours.from}-${hours.to}` : 'off');
 }
 
 // While the messages notice is on, how many messages came, by where they show (a chat, a group,
@@ -191,6 +173,7 @@ export function messageCame(quiet = false, where = '', chat = where, times = 1, 
   const sound = pocket === undefined ? notify?.sound : undefined;
   // The chat's level (#145 Ο), but in hidden chats, where it would tell which chat it is, as a sound of their own would.
   const level = pocket === undefined ? notify?.level : undefined;
+  const quietHours = quietHoursKnown();
   const hush = inQuietHours(quietHours, new Date()) && !(pocket === undefined && soundsInQuiet(notify));
   const silent = quiet || sound === '' || level === 'quiet' || hush;
   wantNotices();

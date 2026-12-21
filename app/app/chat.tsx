@@ -7741,7 +7741,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                       }}
                     />
                     <Text variant="caption" tone="muted" style={{ paddingBottom: 6 }}>
-                      {t('If your messages reach the server but come late, give this code to whoever runs the server: they see only how this chat’s messages wait there and when their phone last asked, never who you are or what you wrote.')}
+                      {t('If your messages reach the server but come late, give this code to whoever runs the server: they see how this chat’s messages wait there and when their phone last asked, even if they hide when they were last seen, never what you wrote. They will know the code came from you.')}
                     </Text>
                   </>
                 ) : null}
