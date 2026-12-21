@@ -4,14 +4,15 @@
 
 // What Erevos on Sailfish OS gives its helper to wait on while it is not in front (lib/shell-watch.ts,
 // sailfish/watch/src/watcher.h): each relay's queues, at most 64 to a request, the relay's key only
-// once it proved it, and the notice's words.
+// once it proved it, and the notice's words. On Android, the watcher (modules/erevos-call
+// WatchService) is given the same, without the words, and nothing that goes through Tor.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Door } from '../lock/doors';
-import { watchListOf } from '../lib/shell-watch';
+import { androidWatchListOf, watchListOf } from '../lib/shell-watch';
 
 const id = (n: number) => n.toString(16).padStart(48, '0');
 const key = new Uint8Array(32).fill(0xab);
@@ -50,4 +51,23 @@ test('each relay its queues, 64 to a request, its key only once proven, and neve
 
 test('a space with no queue gives nothing to wait on', () => {
   assert.equal(watchListOf({ tor: 'off', queues: [] }, () => null), null);
+});
+
+test('the Android watcher gets the same queues, no words, no token, and nothing that goes through Tor', () => {
+  const keyOf = (url: string) => (url.includes('relay.example') ? key : null);
+  // A space that goes through Tor, either way: the watcher goes straight, so it gets nothing.
+  assert.equal(androidWatchListOf(door('messages', 3), keyOf, () => false), null);
+  assert.equal(androidWatchListOf(door('all', 3), keyOf, () => false), null);
+  const said = androidWatchListOf(door('off', 100), keyOf, (r) => r === id(100) || r === id(150));
+  assert.ok(said);
+  assert.ok(!said.includes('secret'));
+  const list = JSON.parse(said) as { words?: unknown; waits: { url: string; key: string; queues: string[] }[] };
+  assert.equal(list.words, undefined);
+  const all = list.waits.flatMap((w) => w.queues);
+  // The chats that go only through Tor are left out; the rest are there, as watchListOf gives them.
+  assert.ok(!all.includes(id(100)) && !all.includes(id(150)));
+  assert.equal(all.length, 2 + 98);
+  assert.ok(list.waits.every((w) => w.queues.length <= 64));
+  assert.equal(list.waits.find((w) => w.url.startsWith('wss://other'))?.key, '');
+  assert.equal(androidWatchListOf({ tor: 'off', queues: [] }, keyOf, () => false), null);
 });

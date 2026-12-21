@@ -54,7 +54,8 @@ test('the phone starts unless the owner chose not to, and only where Erevos rece
   assert.match(kotlin, /fun want\(context: Context, wanted: Boolean\) \{\s+prefs\(context\)\.edit\(\)\.putBoolean\(WANTED, wanted\)\.apply\(\)\s+\}/);
   // As the phone turns on, and after an update, by that alone.
   const receiver = kotlin.slice(kotlin.indexOf('class BootReceiver'));
-  assert.match(receiver, /ACTION_BOOT_COMPLETED && intent\.action != Intent\.ACTION_MY_PACKAGE_REPLACED\) return\s+if \(!BootStart\.on\(context\)\) return\s+runCatching \{ ReceiveService\.startAtBoot\(context\) \}/);
+  // The watcher forgets what it waited on, whatever the choice: no space is open now (Watch.kt).
+  assert.match(receiver, /ACTION_BOOT_COMPLETED && intent\.action != Intent\.ACTION_MY_PACKAGE_REPLACED\) return\s+(?:\/\/[^\n]*\s+)?Watch\.forget\(context\)\s+if \(!BootStart\.on\(context\)\) return\s+runCatching \{ ReceiveService\.startAtBoot\(context\) \}/);
 
   const module = read(...KOTLIN, 'ErevosCallModule.kt');
   assert.match(module, /Function\("bootStart"\) \{\s+context\?\.let \{ BootStart\.shown\(it\) \} \?: false/);

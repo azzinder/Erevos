@@ -47,6 +47,17 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
         android:value="Keeps a private messenger with no push service connected to the user's own relay and to phones nearby, so calls ring and messages arrive while it is in the background." />
     </service>
+    <!-- The watcher (WatchService.kt), in a process of its own: once Android closed Erevos, it asks
+         the open space's relays what came, and says only how many messages, or that a call rings. -->
+    <service
+      android:name="expo.modules.erevoscall.WatchService"
+      android:exported="false"
+      android:process=":watch"
+      android:foregroundServiceType="specialUse">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="After the system closed a private messenger with no push service, asks the user's own relay only whether messages came, so the user is told they did." />
+    </service>
     <!-- Erevos starts by itself as the phone turns on, or after it is updated, when the owner chose
          it (BootStart.kt). -->
     <receiver android:name="expo.modules.erevoscall.BootReceiver" android:exported="false">

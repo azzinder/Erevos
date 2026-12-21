@@ -299,9 +299,21 @@ class ErevosCallModule : Module() {
       null
     }
 
+    // What the watcher (WatchService) waits on once Android closed Erevos: the open space's queues
+    // at its relays (app/lib/shell-watch.ts), or nothing (null), as its space locks.
+    Function("watchGive") { json: String? ->
+      context?.let { Watch.give(it, json) }
+      null
+    }
+
     Function("stopReceiving") {
       keepTimers(false)
-      context?.let { ReceiveService.stop(it) }
+      // Stopped by its own choice (its space locked, receiving in the background turned off): the
+      // watcher does not take over.
+      context?.let {
+        Watch.release(it)
+        ReceiveService.stop(it)
+      }
       null
     }
 

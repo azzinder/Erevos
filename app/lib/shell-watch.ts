@@ -8,7 +8,8 @@ import { doorOf } from './closed-notices';
 import { onContactQueuesChanged } from './contact-queues';
 import { onLangChange, plural, t } from './i18n';
 import { onSpaceMoved } from './queue-move';
-import { onRelayKey, provenRelayKey, relayHome } from './relay';
+import { onChatTor, onRelayKey, onTorWay, provenRelayKey, readsThroughTor, relayHome } from './relay';
+import { callAudio } from '../modules/erevos-call';
 import { SHELL, shellFetch } from './shell';
 import { editionName } from './edition';
 
@@ -21,6 +22,13 @@ import { editionName } from './edition';
 // it), and the words in the app's language. No key of the space, no token, no name. As they change
 // it gives them again; as the space closes it takes them back. Here, as the app's own requests do,
 // the helper goes straight, without Tor, whatever the space's Tor way.
+
+//
+// On Android the same list goes to the watcher (modules/erevos-call WatchService), a small service in
+// a process of its own that waits only once Android closed Erevos, as it closes the app's own process
+// long before that one: then it asks what came, and says only how many messages, or that a call
+// rings. Never for a space that goes through Tor, as it goes straight; never for hidden chats, which
+// no door names; and with no words, as it has its own (Notices.kt).
 
 // The most contacts' queues given, and how many to one request (crates/erevos-relay MAX_ANY).
 const MOST_CONTACTS = 1024;
@@ -61,9 +69,24 @@ export function watchListOf(door: Door, keyOf: (url: string) => Uint8Array | nul
   return JSON.stringify({ words, waits });
 }
 
-/** Gives the helper the open space's queues, and again as they change, until the function it returns is called. Only on Sailfish OS. */
+/**
+ * What the Android watcher is given for the queues `door` names: as watchListOf, with no words;
+ * nothing for a space that goes through Tor, and no queue of a chat that goes only through Tor
+ * (`throughTor`, lib/tor-chats.ts), as the watcher goes straight.
+ */
+export function androidWatchListOf(door: Door, keyOf: (url: string) => Uint8Array | null, throughTor: (recipient: string) => boolean = readsThroughTor): string | null {
+  if (door.tor !== 'off') return null;
+  const contacts = door.contacts && { url: door.contacts.url, queues: door.contacts.queues.filter((q) => !throughTor(q.r)) };
+  const list = watchListOf({ ...door, contacts }, keyOf);
+  return list ? JSON.stringify({ waits: (JSON.parse(list) as { waits: unknown[] }).waits }) : null;
+}
+
+// Whether this build has the Android watcher.
+const androidWatch = (): boolean => SHELL === null && typeof callAudio?.watchGive === 'function';
+
+/** Gives the helper the open space's queues, and again as they change, until the function it returns is called. On Sailfish OS, and to the watcher on Android. */
 export function startShellWatch(): () => void {
-  if (SHELL !== 'sailfish') return () => undefined;
+  if (SHELL !== 'sailfish' && !androidWatch()) return () => undefined;
   let open: { space: number; key: Uint8Array };
   try {
     open = currentSpace();
@@ -73,11 +96,24 @@ export function startShellWatch(): () => void {
   let stopped = false;
   // One at a time, in order: the last given is what the helper has.
   let giving = Promise.resolve();
-  const send = (init: RequestInit) => shellFetch('/__watch', init).then(() => undefined, () => undefined);
+  const toWatcher = (list: string | null) => {
+    try {
+      callAudio!.watchGive!(list);
+    } catch {
+      // Refused: nothing waits once Android closes Erevos, as before the watcher.
+    }
+  };
+  const send = (init: RequestInit) =>
+    androidWatch() ? Promise.resolve(toWatcher(init.method === 'PUT' ? (init.body as string) : null)) : shellFetch('/__watch', init).then(() => undefined, () => undefined);
+  const listOf = async () => {
+    if (!androidWatch()) return watchList(open.space, open.key);
+    const door = await doorOf(open.space, open.key, MOST_CONTACTS);
+    return door ? androidWatchListOf(door, provenRelayKey) : null;
+  };
   const give = () => {
     giving = giving.then(async () => {
       if (stopped) return;
-      const list = await watchList(open.space, open.key).catch(() => null);
+      const list = await listOf().catch(() => null);
       if (stopped) return;
       await send(list ? { method: 'PUT', body: list } : { method: 'DELETE' });
     });
@@ -87,6 +123,9 @@ export function startShellWatch(): () => void {
     onSpaceMoved(async () => give()),
     onContactQueuesChanged(give),
     onLangChange(give),
+    // The space or a chat now goes through Tor, or no longer: the watcher, which goes straight, waits on it no more, or again.
+    onTorWay(give),
+    onChatTor(give),
     // A relay proved its key: from now on the helper goes to it only in a channel.
     onRelayKey(() => give()),
   ];

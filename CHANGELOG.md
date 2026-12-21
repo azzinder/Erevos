@@ -15,6 +15,10 @@ and 0.1.15 never came out.
 - **Delivery check code** in a chat's details, under **Their phone**: if your messages reach the server but come
   late, give it to whoever runs the server, who then sees only how that one chat's messages wait there and when
   the contact's phone last asked, never who you are or what you wrote.
+- **Told of messages after Android closes Erevos** (Android): a small watcher of its own, which Android leaves
+  running long after it closes the app, asks the open space's server whether messages came and says only how many,
+  or that a call rings; the messages still come when you open Erevos. Not for a space or chat that goes through
+  Tor, nor for hidden chats.
 
 ### Under the hood
 

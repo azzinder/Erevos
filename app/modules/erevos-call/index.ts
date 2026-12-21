@@ -96,6 +96,9 @@ type CallAudio = {
   setLookEvery?(seconds: number): void;
   /** While `on`, a quiet notice says Erevos is locked and receives nothing until it is open again. */
   setLocked?(on: boolean): void;
+  /** What the watcher (WatchService.kt) waits on once Android closed Erevos: the open space's queues
+   *  (lib/shell-watch.ts androidWatchListOf), or nothing (null). Missing in a build before it. */
+  watchGive?(list: string | null): void;
   /** Plays the phone's ringtone, or `tone` (a sound's address; '' for none); with `notice`, also
    *  shows the call notice, over the lock screen. */
   ring?(video: boolean, notice: boolean, tone?: string | null): void;

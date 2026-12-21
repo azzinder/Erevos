@@ -33,7 +33,8 @@ class ReceiveService : Service() {
       if (receiving) return START_STICKY
       // A call that rang in the closed one can no longer be answered.
       Notices.stopRinging(this)
-      Notices.stopped(this)
+      // The watcher (WatchService) waits in its stead, where it has the open space's queues; else nothing does.
+      if (!Watch.has(this)) Notices.stopped(this)
       stopSelf(startId)
       return START_NOT_STICKY
     }
@@ -62,6 +63,8 @@ class ReceiveService : Service() {
     instance = this
     waiting = boot
     holdPower()
+    // While it receives itself, the watcher waits on nothing; once Android closes Erevos, it waits.
+    if (!boot) Watch.hold(this)
     if (boot) BootStart.startTask(this)
     // Started again by Android if it closes Erevos, only to say so (above): the keys are in the
     // app's memory only, so a service started again alone could open nothing.
@@ -88,6 +91,7 @@ class ReceiveService : Service() {
   }
 
   override fun onDestroy() {
+    Watch.letGo(this)
     awake?.let { if (it.isHeld) it.release() }
     awake = null
     SleepWake.cancel(this)

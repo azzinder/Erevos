@@ -87,6 +87,8 @@ object BootStart {
 class BootReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+    // No space is open any more: the watcher has nothing to wait on (Watch).
+    Watch.forget(context)
     if (!BootStart.on(context)) return
     runCatching { ReceiveService.startAtBoot(context) }.onFailure { Log.i("ErevosBoot", "Android did not let it start") }
   }

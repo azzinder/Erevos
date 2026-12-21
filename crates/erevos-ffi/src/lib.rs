@@ -514,6 +514,26 @@ pub fn relay_channel_keys(relay_key: &[u8], secret: &[u8], answer: &[u8]) -> Res
     Ok([to_relay, to_phone].concat())
 }
 
+/// One message of a channel to a relay, sealed (`seal` is `[1]`) or opened
+/// (`[0]`) under one way's 32-byte `key` from `relay_channel_keys`, its nonce
+/// `count`, the 8-byte little-endian count of the messages before it that way
+/// (erevos_core::relay_channel). For the Android app's watcher
+/// (modules/erevos-call WatchService), which keeps the counts itself. Fails
+/// when what is opened was changed, out of turn or not the relay's.
+pub fn channel_crypt(key: &[u8], count: &[u8], seal: &[u8], data: &[u8]) -> Result<Vec<u8>> {
+    use chacha20poly1305::aead::Aead;
+    use chacha20poly1305::KeyInit;
+    let cipher = chacha20poly1305::ChaCha20Poly1305::new_from_slice(key).map_err(|_| "a channel key is 32 bytes".to_string())?;
+    let count = <[u8; 8]>::try_from(count).map_err(|_| "a count is 8 bytes".to_string())?;
+    let mut nonce = [0u8; 12];
+    nonce[..8].copy_from_slice(&count);
+    match seal {
+        [1] => cipher.encrypt(&nonce.into(), data).map_err(|_| "the message could not be sealed".to_string()),
+        [0] => cipher.decrypt(&nonce.into(), data).map_err(|_| "the relay sent what its channel does not hold".to_string()),
+        _ => Err("seal is one byte, 1 or 0".to_string()),
+    }
+}
+
 /// Whether `signature` is the Ed25519 signature of `message` by the public
 /// key `key`: one byte, 1 or 0. Keys and signatures of the wrong size fail.
 pub fn signature_verify(key: &[u8], message: &[u8], signature: &[u8]) -> Result<Vec<u8>> {
@@ -1442,6 +1462,28 @@ mod tests {
         assert_eq!(seal_open(&secret, &sealed).unwrap(), [[3u8; 24].as_slice(), b"hi"].concat());
         assert!(seal_open(&[8; 32], &sealed).is_err());
         assert!(seal_public(&[1; 31]).is_err());
+    }
+
+    #[test]
+    fn a_channel_message_sealed_by_count_is_what_the_relay_opens_and_seals() {
+        let relay = erevos_core::relay_seal::RelayKey::generate();
+        let secret = [7u8; 32];
+        let hello = [&[erevos_core::relay_channel::HELLO][..], &seal_public(&secret).unwrap()].concat();
+        let (answer, mut theirs) = erevos_core::relay_channel::accept(&relay, &hello).unwrap();
+        let keys = relay_channel_keys(&relay.public(), &secret, &answer).unwrap();
+        assert_eq!(keys.len(), 64);
+        for count in 0u64..3 {
+            let sealed = channel_crypt(&keys[..32], &count.to_le_bytes(), &[1], b"ask").unwrap();
+            assert_eq!(theirs.open(&sealed).unwrap(), b"ask");
+            let back = theirs.seal(b"news").unwrap();
+            assert_eq!(channel_crypt(&keys[32..64], &count.to_le_bytes(), &[0], &back).unwrap(), b"news");
+            // Out of turn, or with the other way's key, it does not open.
+            assert!(channel_crypt(&keys[32..64], &(count + 1).to_le_bytes(), &[0], &back).is_err());
+            assert!(channel_crypt(&keys[..32], &count.to_le_bytes(), &[0], &back).is_err());
+        }
+        assert!(channel_crypt(&keys[..31], &[0; 8], &[1], b"x").is_err());
+        assert!(channel_crypt(&keys[..32], &[0; 7], &[1], b"x").is_err());
+        assert!(channel_crypt(&keys[..32], &[0; 8], &[2], b"x").is_err());
     }
 
     #[test]
