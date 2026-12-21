@@ -1463,8 +1463,8 @@ The Android app's Tor bridges (lyrebird) and the DNS road of its VPN (Soar) are 
 | [github.com/pion/sctp](https://github.com/pion/sctp) | v1.9.2 | MIT |
 | [github.com/pion/sdp/v3](https://github.com/pion/sdp) | v3.0.17 | MIT |
 | [github.com/pion/srtp/v3](https://github.com/pion/srtp) | v3.0.10 | MIT |
-| [github.com/pion/stun/v3](https://github.com/pion/stun) | v3.1.1 | MIT |
-| [github.com/pion/transport/v4](https://github.com/pion/transport) | v4.0.1 | MIT |
+| [github.com/pion/stun/v3](https://github.com/pion/stun) | v3.1.7 | MIT |
+| [github.com/pion/transport/v4](https://github.com/pion/transport) | v4.1.0 | MIT |
 | [github.com/pion/transport/v5](https://github.com/pion/transport) | v5.0.0 | MIT |
 | [github.com/pion/turn/v4](https://github.com/pion/turn) | v4.1.4 | MIT |
 | [github.com/pion/webrtc/v4](https://github.com/pion/webrtc) | v4.2.3-securityfix | MIT |
