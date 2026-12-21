@@ -105,4 +105,8 @@ export const lastSeen: Record<string, string> = {
     "Vaš telefon to sam zaključuje, iz oznaka da su poruke stigle, koje ionako dolaze. Ništa novo se ne šalje, ni kontaktu ni serveru. Prikazuje se samo dok oboje imate uključeno „Posljednji put viđen“.",
   "Their phone":
     "Telefon kontakta",
+  "Delivery check code":
+    "Kod za provjeru isporuke",
+  "If your messages reach the server but come late, give this code to whoever runs the server: they see only how this chat’s messages wait there and when their phone last asked, never who you are or what you wrote.":
+    "Ako tvoje poruke stignu do servera, ali kasne, daj ovaj kod onome ko vodi server: vidi samo kako poruke ovog razgovora tamo čekaju i kada je telefon tvog kontakta posljednji put pitao, nikad ko si ni šta si napisao.",
 };

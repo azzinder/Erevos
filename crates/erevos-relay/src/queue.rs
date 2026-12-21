@@ -57,6 +57,12 @@
 //! back without the oldest messages past it, so the relay starts rather than
 //! running out of memory at every start.
 //!
+//! For the operator's panel only, each queue also keeps in memory, never on
+//! disk: the second each waiting message came (unknown for those read back
+//! from the journal), when its recipient last asked of it, and until when a
+//! phone waits at it. From them come totals (`delivery`), and the answer
+//! about the one queue a check code names (`check`, see `check_code`).
+//!
 //! A phone that keeps what it takes (`take`) is handed the oldest message
 //! with its number and the message stays, handed over again at each take,
 //! until the phone says it has it (`ack`). So a message whose reply was lost
@@ -150,6 +156,14 @@ struct Queue {
     /// front were emptied to keep under `max_bytes`. They keep their places,
     /// so the records that take them later take the right ones.
     dropped: usize,
+    /// In memory only, one for each of `messages`: the second it came, 0 for
+    /// one read back from the journal.
+    came: VecDeque<u64>,
+    /// In memory only: when its recipient last asked of it, 0 not since the
+    /// relay started.
+    looked: u64,
+    /// In memory only: until when a phone waits at it for a message.
+    wait_until: u64,
 }
 
 impl Queue {
@@ -163,6 +177,9 @@ impl Queue {
             owner,
             open,
             dropped: 0,
+            came: VecDeque::new(),
+            looked: 0,
+            wait_until: 0,
         }
     }
 
@@ -219,16 +236,18 @@ impl Usage {
     }
 }
 
-/// Takes the oldest message out of `q`, and what it counted out of `usage`.
-fn pop(usage: &mut Usage, q: &mut Queue) -> Option<Vec<u8>> {
+/// Takes the oldest message out of `q`, and what it counted out of `usage`,
+/// with the second it came (0: not known).
+fn pop(usage: &mut Usage, q: &mut Queue) -> Option<(Vec<u8>, u64)> {
     let (_, msg) = q.messages.pop_front()?;
+    let came = q.came.pop_front().unwrap_or(0);
     q.first = q.first.wrapping_add(1);
     if q.dropped > 0 {
         q.dropped -= 1;
     } else {
         usage.sub(q.owner, q.open, cost(msg.len()));
     }
-    Some(msg)
+    Some((msg, came))
 }
 
 /// Every message not emptied yet, by the hour it came, for `drop_oldest`.
@@ -378,6 +397,88 @@ fn take_news(journal: &Path) -> Vec<(QueueId, News)> {
         .collect()
 }
 
+/// A message that waits this long, seconds, while its phone waits at the
+/// queue or asked of it lately, is said in the panel as late.
+pub const LATE: u64 = 2 * 60;
+
+/// How old the waiting messages are, in `AGES` steps: under 5 minutes, under
+/// an hour, under a day, more.
+pub const AGES: usize = 4;
+const AGE_STEPS: [u64; AGES - 1] = [5 * 60, HOUR, DAY];
+
+fn bucket(age: u64) -> usize {
+    AGE_STEPS.iter().position(|step| age < *step).unwrap_or(AGES - 1)
+}
+
+/// How long ago a message came, seconds: from its second when the relay
+/// knows it, else from the hour it came.
+fn age(hour: u64, came: u64, now: u64) -> u64 {
+    now.saturating_sub(if came > 0 { came } else { hour })
+}
+
+/// How the waiting messages fare now, totals only (see `Store::delivery`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Delivery {
+    /// Waiting messages by age (see `AGES`).
+    pub ages: [usize; AGES],
+    /// Messages waiting `LATE` or more though a phone waits at their queue
+    /// now: these should be none, as a waiting phone is told at once.
+    pub while_phone_waits: usize,
+    /// Messages waiting `LATE` or more whose queue's phone asked of it
+    /// within `LATE`, and does not wait there now.
+    pub though_looked: usize,
+    /// Queues a phone waits at now.
+    pub phones_waiting: usize,
+    /// Queues their phone asked of in the last hour.
+    pub looked_hour: usize,
+}
+
+/// What the panel may know of one queue (see `Store::check`). Seconds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Checked {
+    pub recipient_id: QueueId,
+    pub waiting: usize,
+    pub ages: [usize; AGES],
+    pub oldest: Option<u64>,
+    /// How long ago its phone last asked of it; none: not since the relay started.
+    pub looked: Option<u64>,
+    pub waiting_now: bool,
+    /// Days since its phone last used it, as the journal keeps it.
+    pub used_days: u64,
+}
+
+/// The code that names a queue in the panel's check: 8 letters and digits
+/// from the SHA-256 of its sender id, which the phones that write to it
+/// have. It names the queue and nothing more: it cannot send to it, read
+/// it, or be turned back into its ids. Crockford's base 32, in capitals.
+pub fn check_code(sender_id: &QueueId) -> String {
+    const LETTERS: &[u8; 32] = b"0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+    let mut hash = Sha256::new();
+    hash.update(b"erevos-check-1");
+    hash.update(sender_id);
+    let digest = hash.finalize();
+    let bits = digest[..5].iter().fold(0u64, |n, b| (n << 8) | u64::from(*b));
+    (0..8)
+        .map(|i| LETTERS[((bits >> (35 - 5 * i)) & 31) as usize] as char)
+        .collect()
+}
+
+/// A code as a person typed it, as `check_code` writes it: capitals, no
+/// spaces or dashes, O as 0 and I or L as 1. None when it cannot be one.
+pub fn read_check_code(typed: &str) -> Option<String> {
+    let code: String = typed
+        .chars()
+        .filter(|c| !matches!(c, ' ' | '-'))
+        .map(|c| match c.to_ascii_uppercase() {
+            'O' => '0',
+            'I' | 'L' => '1',
+            c => c,
+        })
+        .collect();
+    (code.len() == 8 && code.bytes().all(|b| b"0123456789ABCDEFGHJKMNPQRSTVWXYZ".contains(&b)))
+        .then_some(code)
+}
+
 pub struct Store {
     queues: HashMap<QueueId, Queue>,
     by_sender: HashMap<QueueId, QueueId>,
@@ -508,6 +609,7 @@ impl Store {
         }
         for q in store.queues.values_mut() {
             q.messages.drain(..q.dropped);
+            q.came.drain(..q.dropped.min(q.came.len()));
             q.dropped = 0;
         }
         store.oldest = None;
@@ -581,9 +683,11 @@ impl Store {
     /// missing after a restart only lets the queue expire a little sooner.
     fn touch(&mut self, recipient_id: &QueueId) {
         let today = self.today();
+        let now = (self.clock)();
         let Some(q) = self.queues.get_mut(recipient_id) else {
             return;
         };
+        q.looked = now;
         if q.used >= today {
             return;
         }
@@ -641,6 +745,8 @@ impl Store {
                 }
                 keep
             });
+            // Read back from the journal: none of them has its second.
+            q.came = std::iter::repeat_n(0, q.messages.len()).collect();
         }
     }
 
@@ -676,6 +782,71 @@ impl Store {
             .map(|q| q.messages.len().saturating_sub(q.dropped))
             .sum();
         (self.queues.len(), waiting, self.usage.total, self.max_queues, self.max_bytes)
+    }
+
+    /// Notes that a phone waits at each of `recipient_ids` until `until`
+    /// (Unix seconds), for the panel's totals: in memory only. 0: the wait
+    /// is over (another one at the same queue then counts no more either).
+    pub fn waits(&mut self, recipient_ids: &[QueueId], until: u64) {
+        for id in recipient_ids {
+            if let Some(q) = self.queues.get_mut(id) {
+                q.wait_until = if until == 0 { 0 } else { q.wait_until.max(until) };
+            }
+        }
+    }
+
+    /// How the waiting messages fare now, totals only, for the panel.
+    pub fn delivery(&self) -> Delivery {
+        let now = (self.clock)();
+        let mut out = Delivery::default();
+        for q in self.queues.values() {
+            let waiting_now = q.wait_until > now;
+            if waiting_now {
+                out.phones_waiting += 1;
+            }
+            if q.looked > 0 && q.looked + HOUR > now {
+                out.looked_hour += 1;
+            }
+            let looked_lately = q.looked > 0 && q.looked + LATE > now;
+            for (i, (at, _)) in q.messages.iter().enumerate().skip(q.dropped) {
+                let age = age(*at, q.came.get(i).copied().unwrap_or(0), now);
+                out.ages[bucket(age)] += 1;
+                if age >= LATE {
+                    if waiting_now {
+                        out.while_phone_waits += 1;
+                    } else if looked_lately {
+                        out.though_looked += 1;
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// What the panel may know of the one queue whose sender id `code` names
+    /// (see `check_code`): none when no queue here has it.
+    pub fn check(&self, code: &str) -> Option<Checked> {
+        let now = (self.clock)();
+        let (rid, q) = self
+            .queues
+            .iter()
+            .find(|(_, q)| check_code(&q.sender_id) == code)?;
+        let mut ages = [0usize; AGES];
+        let mut oldest = None;
+        for (i, (at, _)) in q.messages.iter().enumerate().skip(q.dropped) {
+            let age = age(*at, q.came.get(i).copied().unwrap_or(0), now);
+            ages[bucket(age)] += 1;
+            oldest = Some(oldest.map_or(age, |o: u64| o.max(age)));
+        }
+        Some(Checked {
+            recipient_id: *rid,
+            waiting: ages.iter().sum(),
+            ages,
+            oldest,
+            looked: (q.looked > 0).then(|| now.saturating_sub(q.looked)),
+            waiting_now: q.wait_until > now,
+            used_days: now.saturating_sub(q.used) / DAY,
+        })
     }
 
     /// Removes every expired message. The relay calls this now and then, so
@@ -725,6 +896,7 @@ impl Store {
                 let at = if at == 0 { self.hour() } else { at };
                 if let Some(q) = self.queues.get_mut(&recipient_id) {
                     q.messages.push_back((at, message.to_vec()));
+                    q.came.push_back(0);
                     self.usage.add(q.owner, q.open, cost(message.len()));
                     if let Some(hours) = &mut self.oldest {
                         hours.entry(at).or_default().push(recipient_id);
@@ -871,6 +1043,7 @@ impl Store {
             },
         )?;
         q.messages.push_back((at, msg));
+        q.came.push_back((self.clock)());
         self.usage.add(q.owner, q.open, cost);
         q.news.came(said);
         self.tidy();
@@ -910,7 +1083,10 @@ impl Store {
                 recipient_id: *recipient_id,
             },
         )?;
-        let msg = pop(&mut self.usage, q);
+        let msg = pop(&mut self.usage, q).map(|(msg, came)| {
+            crate::status::delivered(came, (self.clock)());
+            msg
+        });
         self.tidy();
         Ok(msg)
     }
@@ -961,8 +1137,8 @@ impl Store {
                 recipient_id: *recipient_id,
             },
         )?;
-        if let Some(q) = self.queues.get_mut(recipient_id) {
-            pop(&mut self.usage, q);
+        if let Some((_, came)) = self.queues.get_mut(recipient_id).and_then(|q| pop(&mut self.usage, q)) {
+            crate::status::delivered(came, (self.clock)());
         }
         self.tidy();
         Ok(())
@@ -1972,5 +2148,71 @@ mod tests {
         drop(Store::open(&path.0).unwrap());
         let mode = std::fs::metadata(&path.0).unwrap().permissions().mode();
         assert_eq!(mode & 0o777, 0o600);
+    }
+
+    // One test moves this clock, so all of them that use it run in this one.
+    static PANEL_NOW: AtomicU64 = AtomicU64::new(1_800_000_000);
+    fn panel_now() -> u64 {
+        PANEL_NOW.load(Ordering::SeqCst)
+    }
+
+    #[test]
+    fn the_panel_sees_how_messages_fare_and_one_queue_by_its_code() {
+        let mut s = Store {
+            clock: panel_now,
+            ..Store::default()
+        };
+        let a = s.create().unwrap();
+        let b = s.create().unwrap();
+        s.send(&a.sender_id, b"one".to_vec()).unwrap();
+        s.send(&b.sender_id, b"two".to_vec()).unwrap();
+        // Nobody asked yet: nothing is late, nobody looked.
+        let d = s.delivery();
+        assert_eq!(d.ages, [2, 0, 0, 0]);
+        assert_eq!((d.while_phone_waits, d.though_looked, d.phones_waiting, d.looked_hour), (0, 0, 0, 0));
+
+        // a's phone asks and waits; b's asks only.
+        assert!(s.has_waiting(&a.recipient_id).unwrap());
+        s.waits(&[a.recipient_id], panel_now() + 60 * 60);
+        assert!(s.has_waiting(&b.recipient_id).unwrap());
+        PANEL_NOW.fetch_add(LATE, Ordering::SeqCst);
+        assert!(s.has_waiting(&b.recipient_id).unwrap());
+        let d = s.delivery();
+        assert_eq!(d.ages, [2, 0, 0, 0]);
+        assert_eq!(d.while_phone_waits, 1);
+        assert_eq!(d.though_looked, 1);
+        assert_eq!(d.phones_waiting, 1);
+        assert_eq!(d.looked_hour, 2);
+
+        // The one queue its code names, and no other.
+        let code = check_code(&b.sender_id);
+        assert_eq!(code.len(), 8);
+        assert_ne!(code, check_code(&a.sender_id));
+        let c = s.check(&code).unwrap();
+        assert_eq!(c.recipient_id, b.recipient_id);
+        assert_eq!((c.waiting, c.oldest, c.looked, c.waiting_now), (1, Some(LATE), Some(0), false));
+        assert_eq!(c.ages, [1, 0, 0, 0]);
+        let other = format!("{}{}", if code.starts_with('Z') { 'Y' } else { 'Z' }, &code[1..]);
+        assert!(s.check(&other).is_none_or(|c| c.recipient_id == a.recipient_id));
+
+        // The same as the app's (app/lib/check-code.ts, checks/check-code.check.ts).
+        let counting: QueueId = core::array::from_fn(|i| i as u8);
+        assert_eq!(check_code(&counting), "CS86CXF9");
+        assert_eq!(check_code(&[0xff; 24]), "SCCZ2WB7");
+
+        // Typed by hand, with a dash, small letters, O for 0 and I for 1.
+        let typed = format!("{}-{}", &code[..4], &code[4..]).to_lowercase().replace('0', "o").replace('1', "i");
+        assert_eq!(read_check_code(&typed).as_deref(), Some(code.as_str()));
+        assert_eq!(read_check_code("ABC"), None);
+        assert_eq!(read_check_code("ABCDEFGU"), None);
+
+        // Taken: it waited LATE, and the wait is over.
+        PANEL_NOW.fetch_add(2 * HOUR, Ordering::SeqCst);
+        assert_eq!(s.delivery().ages, [0, 0, 2, 0]);
+        assert_eq!(s.receive(&a.recipient_id).unwrap().unwrap(), b"one");
+        s.waits(&[a.recipient_id], 0);
+        let d = s.delivery();
+        assert_eq!((d.phones_waiting, d.while_phone_waits), (0, 0));
+        assert_eq!(s.check(&check_code(&a.sender_id)).unwrap().waiting, 0);
     }
 }

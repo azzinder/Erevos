@@ -133,6 +133,7 @@ import { CAN_PLACE } from '../lib/place';
 import { keepAsSticker, stickerMeta } from '../lib/own-stickers';
 import { stickerOf } from '../lib/stickers';
 import { CAN_COPY, copyText } from '../lib/clipboard';
+import { checkCode } from '../lib/check-code';
 import { searchMessages, type Findable } from '../lib/message-search';
 import { chatLines, isSmsLine, plainSmsHref, smsFailed, smsLineId, smsFindables } from '../lib/sms-chat';
 import { canForward, forwardedTo, forwardToGroup, takeForward, voiceCopy, type Forwardable } from '../lib/forward';
@@ -7159,6 +7160,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // What this phone knows of whether their phone takes this chat's messages (#227, lib/phone-takes.ts):
   // none of a chat that appears offline, or of a message request.
   const selectedTakes = selectedIdentity && e2e ? e2e.takesOf(selectedIdentity) : null;
+  // The code a server's administrator checks this chat's queue at the server by (lib/check-code.ts):
+  // only once they said where to write to them.
+  const selectedCheck = selectedIdentity && e2e ? checkCode(e2e.queueOf(selectedIdentity)?.sender) : null;
   const subtitle = selectedContact
     ? selectedTyping
       ? t('typing…')
@@ -7718,13 +7722,29 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               </Row>
             </View>
           ) : null}
-          {selectedTakes ? (
+          {selectedTakes || selectedCheck ? (
             <>
               <Text variant="overline" tone="muted" style={styles.groupTitle}>
                 {t('Their phone')}
               </Text>
               <View style={styles.group}>
-                <TakesDetails facts={selectedTakes} rule={<View style={styles.rule} />} online={selectedOnline} />
+                {selectedTakes ? <TakesDetails facts={selectedTakes} rule={<View style={styles.rule} />} online={selectedOnline} /> : null}
+                {selectedTakes && selectedCheck ? <View style={styles.rule} /> : null}
+                {selectedCheck ? (
+                  <>
+                    <DetailRow
+                      title={t('Delivery check code')}
+                      value={selectedCheck}
+                      onPress={() => {
+                        if (!CAN_COPY) return;
+                        void copyText(selectedCheck).then((copied) => setNote(copied ? t('Copied. Any app that reads the clipboard can read it now.') : t('Not copied.')));
+                      }}
+                    />
+                    <Text variant="caption" tone="muted" style={{ paddingBottom: 6 }}>
+                      {t('If your messages reach the server but come late, give this code to whoever runs the server: they see only how this chat’s messages wait there and when their phone last asked, never who you are or what you wrote.')}
+                    </Text>
+                  </>
+                ) : null}
               </View>
             </>
           ) : null}

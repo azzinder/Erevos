@@ -37,6 +37,13 @@
 #                                   (checksum, and "pq" if it speaks post-quantum)
 #   version next|back               run the prepared one, or the one before,
 #                                   and go back by itself if it fails
+#   check CODE                      what the relay knows now of the one
+#                                   queue a check code names (8 letters and
+#                                   digits a phone shows in a chat): how many
+#                                   messages wait there and how old, when its
+#                                   phone last asked, whether it waits now,
+#                                   what push it has; no ids (a relay from
+#                                   21/12/2026 on)
 #
 # Anything else is refused. It never prints a token already given, a secret,
 # a key or an address. Each change goes to the system log.
@@ -377,6 +384,29 @@ version)
         ;;
     *) refuse "version [next|back]" ;;
     esac
+    ;;
+check)
+    [ $# -eq 1 ] || refuse "check CODE"
+    code=$(printf '%s' "$1" | tr 'a-z' 'A-Z' | tr -d -- '-')
+    printf '%s' "$code" | grep -Eq '^[0-9A-Z]{8}$' || refuse "a check code is 8 letters and digits"
+    systemctl is-active --quiet "$RELAY_UNIT" || fail "the relay does not run"
+    nonce=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
+    ask=$STATUS_FILE.ask; answer=$STATUS_FILE.answer
+    rm -f "$answer"
+    # Readable by the relay, which takes it within a second and answers beside it.
+    (umask 022; printf '%s %s\n' "$code" "$nonce" > "$ask.new") && mv -f "$ask.new" "$ask"
+    i=0
+    while [ $i -lt 30 ]; do
+        sleep 0.2
+        if [ -r "$answer" ] && grep -q "\"nonce\":\"$nonce\"" "$answer"; then
+            cat "$answer"
+            log "a check of one queue"
+            exit 0
+        fi
+        i=$((i + 1))
+    done
+    rm -f "$ask"
+    fail "the relay did not answer: one from before the checks, or busy"
     ;;
 *) refuse "not something the panel may do" ;;
 esac

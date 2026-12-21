@@ -104,4 +104,8 @@ export const lastSeen: Record<string, string> = {
     "Το κινητό σου το βγάζει μόνο του, από τις ενδείξεις ότι ήρθαν τα μηνύματα, που έρχονται έτσι κι αλλιώς. Τίποτα νέο δεν στέλνεται, ούτε στην επαφή ούτε στον server. Φαίνεται μόνο όσο έχετε και οι δύο ανοικτό το «Τελευταία φορά ενεργός».",
   "Their phone":
     "Το κινητό τους",
+  "Delivery check code":
+    "Κωδικός ελέγχου παράδοσης",
+  "If your messages reach the server but come late, give this code to whoever runs the server: they see only how this chat’s messages wait there and when their phone last asked, never who you are or what you wrote.":
+    "Αν τα μηνύματά σου φτάνουν στον server αλλά αργούν να έρθουν, δώσε αυτόν τον κωδικό σε όποιον έχει τον server: βλέπει μόνο πώς περιμένουν εκεί τα μηνύματα αυτής της συνομιλίας και πότε ρώτησε τελευταία το κινητό της επαφής, ποτέ ποιος είσαι ή τι έγραψες.",
 };

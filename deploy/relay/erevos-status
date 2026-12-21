@@ -710,6 +710,12 @@ else
     echo "Τηλέφωνα με θέση: $(n phones tokens)   Ανοιχτές θέσεις: $(n open places) από $(n open places_max), σήμερα νέες $(n open made_today)"
     echo "Ουρές: $(n queues count)   Μηνύματα σε αναμονή: $(n waiting messages) ($(awk -v b="$(n waiting bytes)" 'BEGIN { printf "%.1f", b / 1048576 }') MB)   Για αργότερα: $(n later)"
     echo "Σήμερα: μηνύματα $(n today messages), αρνήσεις $(n today refused), άλλα servers (24 ώρες): $(n other_relays_24h)"
+    if [ -n "$(n delivery phones_waiting)" ]; then
+        echo "Αναμονή κατά ηλικία: ως 5 λεπτά $(n delivery under_5m), ως 1 ώρα $(n delivery under_1h), ως 1 μέρα $(n delivery under_1d), παλιότερα $(n delivery more)"
+        echo "Αργούν (2+ λεπτά): ενώ το κινητό περιμένει $(n delivery late_while_phone_waits) (πρέπει 0), ενώ το κινητό ρώτησε πρόσφατα $(n delivery late_though_looked)"
+        echo "Κινητά που περιμένουν τώρα: $(n delivery phones_waiting)   Ουρές που κοίταξε το κινητό τους την τελευταία ώρα: $(n delivery queues_looked_hour)"
+        echo "Παραδόθηκαν σήμερα: ως 10″ $(n today took_10s), ως 1′ $(n today took_1m), ως 5′ $(n today took_5m), ως 1 ώρα $(n today took_1h), αργότερα $(n today took_later), άγνωστο $(n today took_unknown)"
+    fi
 fi
 echo "Κλήσεις σήμερα ως τώρα: έξω $(gb "$today_out") GB, μέσα $(gb "$today_in") GB"
 echo "Δίσκος: ${disk_pct}% γεμάτος (${disk_free} GB ελεύθερα)   Μνήμη: ${mem_pct}%   Φόρτος: $load"

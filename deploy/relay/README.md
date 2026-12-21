@@ -532,6 +532,29 @@ and it answers `429` too.
   the relay stops. Each UTC day's counts are added as one line to
   `queues.journal.status.days`, 90 days kept.
   `EREVOS_RELAY_STATUS` puts it elsewhere, or with `off` writes none.
+  It also says how the messages fare, as totals: how old those that wait are
+  (under 5 minutes, an hour, a day, more), how many have waited 2 minutes or
+  more though a phone waits at their queue now (these should be none: a
+  waiting phone is told at once) or though their phone asked of it in the
+  last 2 minutes (most often hidden chats left closed, or a locked space), how
+  many queues a phone waits at now and how many their phone asked of in the
+  last hour, and today's messages taken within 10 seconds, a minute, 5
+  minutes, an hour, later, or not known (they came before the relay last
+  started). For this, each queue keeps in memory only, never on disk, the
+  second each waiting message came, when its phone last asked of it and until
+  when a phone waits there.
+- `queues.journal.status.ask` and `queues.journal.status.answer`: the panel's
+  question about one queue and the relay's answer (`erevos-panel check CODE`).
+  A phone shows, in a chat's details, that chat's **Delivery check code**: 8
+  letters and digits from the SHA-256 of the sender id it writes to. Someone
+  whose messages reach the relay but come late gives it to you; the panel
+  writes `CODE NONCE` to the question file, and within a second the relay
+  removes it and writes, readable by itself only, what it knows now of the
+  queue with that code, if it holds one: how many messages wait and how old,
+  how long ago its phone last asked of it, whether a phone waits there now,
+  what kind of push address it has, and days since its phone last used it.
+  No id, no address, nothing of the other queues of the same phone, which the
+  relay cannot tie together. The code cannot send to the queue or read it.
 - `<tokens>.open-settings`, only when the panel set one: the open places'
   settings over those of the environment (`on`, `places`, `day`,
   `per_address`, `unused_days`, `first_days`), taken by the running relay

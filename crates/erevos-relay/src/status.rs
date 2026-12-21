@@ -123,9 +123,18 @@ pub enum Event {
     CouponSigned,
     /// A coupon from another relay taken here.
     CouponTaken,
+    /// A message its phone took from its queue within 10 seconds of coming,
+    /// within a minute, 5 minutes, an hour, later, or whose second the relay
+    /// did not know (it came before the relay last started).
+    Took10s,
+    Took1m,
+    Took5m,
+    Took1h,
+    TookLater,
+    TookUnknown,
 }
 
-const EVENTS: [(Event, &str); 10] = [
+const EVENTS: [(Event, &str); 16] = [
     (Event::Message, "messages"),
     (Event::Refused, "refused"),
     (Event::ForwardOk, "forwards_ok"),
@@ -136,9 +145,15 @@ const EVENTS: [(Event, &str); 10] = [
     (Event::XmppPush, "xmpp_push"),
     (Event::CouponSigned, "coupons_signed"),
     (Event::CouponTaken, "coupons_taken"),
+    (Event::Took10s, "took_10s"),
+    (Event::Took1m, "took_1m"),
+    (Event::Took5m, "took_5m"),
+    (Event::Took1h, "took_1h"),
+    (Event::TookLater, "took_later"),
+    (Event::TookUnknown, "took_unknown"),
 ];
 
-static COUNTS: [AtomicU64; 10] = [const { AtomicU64::new(0) }; 10];
+static COUNTS: [AtomicU64; 16] = [const { AtomicU64::new(0) }; 16];
 /// The most connections open at once today.
 static PEAK: AtomicU64 = AtomicU64::new(0);
 
@@ -146,6 +161,22 @@ static PEAK: AtomicU64 = AtomicU64::new(0);
 pub fn count(event: Event) {
     let i = EVENTS.iter().position(|(e, _)| *e == event).expect("every event is listed");
     COUNTS[i].fetch_add(1, Ordering::Relaxed);
+}
+
+/// Counts a message its phone took, which came at the second `came` (0: not
+/// known), by how long it waited.
+pub fn delivered(came: u64, now: u64) {
+    count(if came == 0 {
+        Event::TookUnknown
+    } else {
+        match now.saturating_sub(came) {
+            0..10 => Event::Took10s,
+            10..60 => Event::Took1m,
+            60..300 => Event::Took5m,
+            300..3600 => Event::Took1h,
+            _ => Event::TookLater,
+        }
+    });
 }
 
 /// Notes that `now` connections are open, for today's most at once.
@@ -174,6 +205,99 @@ fn take_today(open_now: usize) -> serde_json::Map<String, Value> {
     out
 }
 
+/// The waiting messages' totals as the file holds them.
+fn delivery_json(d: &crate::queue::Delivery) -> Value {
+    json!({
+        "ages": ages_json(&d.ages),
+        "late_s": crate::queue::LATE,
+        "late_while_phone_waits": d.while_phone_waits,
+        "late_though_looked": d.though_looked,
+        "phones_waiting": d.phones_waiting,
+        "queues_looked_hour": d.looked_hour,
+    })
+}
+
+fn ages_json(ages: &[usize; crate::queue::AGES]) -> Value {
+    json!({
+        "under_5m": ages[0],
+        "under_1h": ages[1],
+        "under_1d": ages[2],
+        "more": ages[3],
+    })
+}
+
+/// Where the panel asks of one queue by its check code, and where the
+/// answer goes: beside the file of numbers.
+pub fn ask_path(path: &Path) -> PathBuf {
+    let mut p = path.as_os_str().to_owned();
+    p.push(".ask");
+    PathBuf::from(p)
+}
+
+pub fn answer_path(path: &Path) -> PathBuf {
+    let mut p = path.as_os_str().to_owned();
+    p.push(".answer");
+    PathBuf::from(p)
+}
+
+/// Most bytes of a question read.
+const ASK_MOST: u64 = 64;
+
+/// The panel's question, if it asked one: its code and the word it gave to
+/// know its answer by (16 hex digits). The file is removed once read,
+/// whatever it held.
+fn take_ask(path: &Path) -> Option<(String, String)> {
+    use std::io::Read;
+    let ask = ask_path(path);
+    let mut text = String::new();
+    let read = fs::File::open(&ask).and_then(|f| f.take(ASK_MOST).read_to_string(&mut text));
+    if read.is_err() {
+        return None;
+    }
+    let _ = fs::remove_file(&ask);
+    let mut words = text.split_whitespace();
+    let code = crate::queue::read_check_code(words.next()?)?;
+    let nonce = words.next()?;
+    if nonce.len() != 16 || !nonce.bytes().all(|b| b.is_ascii_hexdigit()) || words.next().is_some() {
+        return None;
+    }
+    Some((code, nonce.to_ascii_lowercase()))
+}
+
+/// The answer about the queue `code` names, for the panel only.
+pub fn check(shared: &Shared, code: &str, nonce: &str) -> Value {
+    let checked = shared.store().check(code);
+    let mut out = json!({
+        "v": 1,
+        "nonce": nonce,
+        "code": code,
+        "at": system_now(),
+        "started": shared.status.started,
+        "found": checked.is_some(),
+    });
+    if let Some(c) = checked {
+        let push = shared.push.get().and_then(|p| p.kind(&c.recipient_id));
+        let more = json!({
+            "waiting": c.waiting,
+            "ages": ages_json(&c.ages),
+            "oldest_s": c.oldest,
+            "looked_s": c.looked,
+            "waiting_now": c.waiting_now,
+            "used_days": c.used_days,
+            "push": push,
+        });
+        if let (Some(out), Value::Object(more)) = (out.as_object_mut(), more) {
+            out.extend(more);
+        }
+    }
+    out
+}
+
+/// Writes `text` to `path` whole, readable by the relay's user only.
+fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
+    write_mode(path, text, 0o600)
+}
+
 /// The relay's commit, if the build was told it (`EREVOS_RELAY_COMMIT` when
 /// it was built), else the crate's version.
 pub fn version() -> &'static str {
@@ -184,7 +308,11 @@ pub fn version() -> &'static str {
 /// briefly, and reads the file of tokens for the open places' counts.
 pub fn numbers(shared: &Shared) -> Value {
     let now = system_now();
-    let (queues, waiting, waiting_bytes, max_queues, max_bytes) = shared.store().totals();
+    let (queues, waiting, waiting_bytes, max_queues, max_bytes, delivery) = {
+        let store = shared.store();
+        let (queues, waiting, waiting_bytes, max_queues, max_bytes) = store.totals();
+        (queues, waiting, waiting_bytes, max_queues, max_bytes, store.delivery())
+    };
     let (files_bytes, files_max) = {
         let files = shared.files();
         (files.used(), files.cap())
@@ -256,6 +384,7 @@ pub fn numbers(shared: &Shared) -> Value {
         "push": push,
         "other_relays_24h": shared.status.others(now),
         "pair": shared.pair.get().map(|p| p.len()),
+        "delivery": delivery_json(&delivery),
         "today": today(),
     })
 }
@@ -285,6 +414,10 @@ pub fn path(status: Option<&str>, journal: Option<&str>) -> Option<PathBuf> {
 /// Writes `text` to `path` whole: beside it first, then renamed over it.
 /// Readable by all (0644): it holds only totals.
 pub fn write(path: &Path, text: &str) -> std::io::Result<()> {
+    write_mode(path, text, 0o644)
+}
+
+fn write_mode(path: &Path, text: &str, mode: u32) -> std::io::Result<()> {
     let mut tmp = path.as_os_str().to_owned();
     tmp.push(".new");
     let tmp = PathBuf::from(tmp);
@@ -294,7 +427,7 @@ pub fn write(path: &Path, text: &str) -> std::io::Result<()> {
         #[cfg(unix)]
         {
             use std::os::unix::fs::OpenOptionsExt;
-            opts.mode(0o644);
+            opts.mode(mode);
         }
         let mut file = opts.open(&tmp)?;
         file.write_all(text.as_bytes())?;
@@ -304,7 +437,7 @@ pub fn write(path: &Path, text: &str) -> std::io::Result<()> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(&tmp, fs::Permissions::from_mode(0o644))?;
+        fs::set_permissions(&tmp, fs::Permissions::from_mode(mode))?;
     }
     fs::rename(&tmp, path)
 }
@@ -332,7 +465,12 @@ pub fn add_day(path: &Path, line: &str) -> std::io::Result<()> {
     write(path, &lines[from..].join("\n"))
 }
 
+/// How often the relay looks whether the panel asked of a queue.
+const ASK_EVERY: Duration = Duration::from_secs(1);
+
 /// Writes the file now and then once every `EVERY`, until the relay stops.
+/// Every `ASK_EVERY` it answers the panel's question about one queue, if it
+/// asked one (see `take_ask`).
 /// When a UTC day ends, adds that day's counts to `<status>.days` first.
 /// Each minute it also takes the open places' settings again from their
 /// file, if they changed there (see `open.rs`).
@@ -363,7 +501,22 @@ pub fn run(shared: crate::server::SharedStore, path: PathBuf) {
             }
             Err(_) => {}
         }
-        std::thread::sleep(EVERY);
+        // Until the next write, the panel's questions.
+        let next = std::time::Instant::now() + EVERY;
+        while std::time::Instant::now() < next {
+            std::thread::sleep(ASK_EVERY);
+            answer_now(&shared, &path);
+        }
+    }
+}
+
+/// Answers the panel's question about one queue, if it asked one.
+pub fn answer_now(shared: &Shared, path: &Path) {
+    if let Some((code, nonce)) = take_ask(path) {
+        let answer = check(shared, &code, &nonce).to_string();
+        if let Err(e) = write_private(&answer_path(path), &answer) {
+            elog!("erevos-relay: cannot write the answer for the panel: {e}");
+        }
     }
 }
 
@@ -447,5 +600,28 @@ mod tests {
         let taken = take_today(3);
         assert!(taken["coupons_taken"].as_u64().unwrap() >= before + 2);
         assert_eq!(taken.len(), EVENTS.len() + 1);
+    }
+
+    #[test]
+    fn a_taken_message_counts_by_how_long_it_waited() {
+        let at = |e: Event| COUNTS[EVENTS.iter().position(|(x, _)| *x == e).unwrap()].load(Ordering::Relaxed);
+        let before: Vec<u64> = [Event::Took10s, Event::Took1m, Event::Took5m, Event::Took1h, Event::TookLater, Event::TookUnknown]
+            .into_iter()
+            .map(at)
+            .collect();
+        delivered(1000, 1009);
+        delivered(1000, 1059);
+        delivered(1000, 1299);
+        delivered(1000, 4599);
+        delivered(1000, 4600);
+        delivered(0, 4600);
+        let after: Vec<u64> = [Event::Took10s, Event::Took1m, Event::Took5m, Event::Took1h, Event::TookLater, Event::TookUnknown]
+            .into_iter()
+            .map(at)
+            .collect();
+        // Other tests may count too, at the same time: at least one each.
+        for (b, a) in before.iter().zip(&after) {
+            assert!(a > b);
+        }
     }
 }

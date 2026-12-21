@@ -1531,7 +1531,8 @@ fn respond(
             r.read_exact(&mut seconds)?;
             let until = Instant::now() + Duration::from_secs(u64::from(seconds[0].min(MAX_WAIT)));
             let mut store = shared.store();
-            loop {
+            store.waits(&[recipient], system_now() + u64::from(seconds[0].min(MAX_WAIT)));
+            let out = loop {
                 match store.has_waiting(&recipient) {
                     Ok(true) => break vec![OK, 1],
                     Ok(false) => {}
@@ -1542,7 +1543,9 @@ fn respond(
                     break vec![OK, 0];
                 }
                 store = wait_timeout(&shared.arrived, store, left, STORE_LOCK);
-            }
+            };
+            store.waits(&[recipient], 0);
+            out
         }
         NEWS => {
             let recipient = read_id(r)?;
@@ -1565,6 +1568,7 @@ fn respond(
             let recipients = read_ids(r)?;
             let until = read_until(r)?;
             let mut store = shared.store();
+            store.waits(&recipients, wait_ends(until));
             loop {
                 let mut found = Vec::with_capacity(recipients.len());
                 for recipient in &recipients {
@@ -1578,6 +1582,7 @@ fn respond(
                 if found.iter().any(|&f| f != 0) || left.is_zero() {
                     let mut out = vec![OK];
                     out.extend_from_slice(&found);
+                    store.waits(&recipients, 0);
                     break out;
                 }
                 store = wait_timeout(&shared.arrived, store, left, STORE_LOCK);
@@ -2527,6 +2532,12 @@ fn read_ids(r: &mut impl Read) -> io::Result<Vec<QueueId>> {
 }
 
 /// When a wait of the seconds asked, at most `MAX_WAIT`, is up.
+/// When a wait that ends at `until` ends, in Unix seconds, for the panel's
+/// totals (see `Store::waits`).
+fn wait_ends(until: Instant) -> u64 {
+    system_now() + until.saturating_duration_since(Instant::now()).as_secs()
+}
+
 fn read_until(r: &mut impl Read) -> io::Result<Instant> {
     let mut seconds = [0u8; 1];
     r.read_exact(&mut seconds)?;
@@ -5740,6 +5751,64 @@ mod tests {
         assert_eq!(n["later"], 0);
         let json = n.to_string();
         assert!(!json.contains("127.0.0.1"), "{json}");
+    }
+
+    #[test]
+    fn the_panel_asks_of_one_queue_by_its_code_and_sees_totals() {
+        let shared = Shared::new(Store::default(), FileStore::default(), None, None, Limits::default());
+        let (a, b) = {
+            let mut store = shared.store();
+            (store.create().unwrap(), store.create().unwrap())
+        };
+        shared.store().send(&b.sender_id, b"hello".to_vec()).unwrap();
+        let n = crate::status::numbers(&shared);
+        assert_eq!(n["delivery"]["ages"]["under_5m"], 1);
+        assert_eq!(n["delivery"]["phones_waiting"], 0);
+
+        let dir = std::env::temp_dir().join(format!("erevos-panel-ask-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("queues.journal.status");
+        let ask = crate::status::ask_path(&path);
+        let answer = crate::status::answer_path(&path);
+        let code = crate::queue::check_code(&b.sender_id);
+        // As a person types it, with a dash and small letters.
+        let typed = format!("{}-{}", &code[..4], &code[4..]).to_lowercase();
+        std::fs::write(&ask, format!("{typed} 00112233aabbccdd\n")).unwrap();
+        crate::status::answer_now(&shared, &path);
+        assert!(!ask.exists(), "the question is taken");
+        let got: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&answer).unwrap()).unwrap();
+        assert_eq!(got["nonce"], "00112233aabbccdd");
+        assert_eq!(got["code"], code.as_str());
+        assert_eq!(got["found"], true);
+        assert_eq!(got["waiting"], 1);
+        assert_eq!(got["looked_s"], serde_json::Value::Null);
+        assert_eq!(got["push"], serde_json::Value::Null);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(std::fs::metadata(&answer).unwrap().permissions().mode() & 0o777, 0o600);
+        }
+        // Nothing in it that names the queue: neither id.
+        let text = std::fs::read_to_string(&answer).unwrap();
+        for id in [b.sender_id, b.recipient_id, a.sender_id, a.recipient_id] {
+            let hex: String = id.iter().map(|x| format!("{x:02x}")).collect();
+            assert!(!text.contains(&hex));
+        }
+
+        // A code no queue has, and a question that is not one.
+        std::fs::write(&ask, "ZZZZZZZZ 00112233aabbccde").unwrap();
+        crate::status::answer_now(&shared, &path);
+        let got: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&answer).unwrap()).unwrap();
+        if crate::queue::check_code(&a.sender_id) != "ZZZZZZZZ" {
+            assert_eq!(got["found"], false);
+        }
+        std::fs::write(&ask, "not a code at all").unwrap();
+        std::fs::remove_file(&answer).unwrap();
+        crate::status::answer_now(&shared, &path);
+        assert!(!ask.exists());
+        assert!(!answer.exists());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -518,6 +518,26 @@ impl Push {
         }
     }
 
+    /// What kind of push address `queue` has, for the panel's check of one
+    /// queue: the push service's name, `listed` for one the operator added,
+    /// `unifiedpush` for a phone's UnifiedPush app; none without one.
+    pub fn kind(&self, queue: &QueueId) -> Option<&'static str> {
+        let endpoint = self.endpoints().get(queue)?.endpoint.clone();
+        Some(if !self.listed(&endpoint) {
+            "unifiedpush"
+        } else if endpoint.starts_with("https://web.push.apple.com/") {
+            "apple"
+        } else if endpoint.starts_with("https://fcm.googleapis.com/") {
+            "google"
+        } else if endpoint.starts_with("https://updates.push.services.mozilla.com/") {
+            "mozilla"
+        } else if endpoint.starts_with("https://wns2-") {
+            "windows"
+        } else {
+            "listed"
+        })
+    }
+
     fn endpoints(&self) -> std::sync::MutexGuard<'_, HashMap<QueueId, Address>> {
         lock(&self.endpoints, PUSH_LOCK)
     }
