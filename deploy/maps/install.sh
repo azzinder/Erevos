@@ -38,6 +38,7 @@ echo "== nginx"
 B=/root/erevos-before-maps-cut-$(date +%Y%m%d%H%M%S); mkdir -p $B
 [ -f /etc/nginx/snippets/erevos-maps.conf ] && cp -a /etc/nginx/snippets/erevos-maps.conf $B/
 grep -v '^# SPDX' "$HERE/nginx-maps.conf" > /etc/nginx/snippets/erevos-maps.conf
-if nginx -t 2>/dev/null; then systemctl reload nginx && echo "nginx: φορτώθηκε"; else
+if nginx -t 2>$B/nginx-t.txt; then systemctl reload nginx && echo "nginx: φορτώθηκε"; else
+  cat $B/nginx-t.txt
   [ -f $B/erevos-maps.conf ] && cp -a $B/erevos-maps.conf /etc/nginx/snippets/; nginx -t; echo "ΣΤΟΠ: nginx -t, γύρισε πίσω"; exit 1; fi
 sleep 3; systemctl is-active erevos-maps-cut
