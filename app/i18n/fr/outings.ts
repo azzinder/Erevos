@@ -61,6 +61,8 @@ export const outingsText: Record<string, string> = {
   'The map did not come. Try again later.': 'La carte n’est pas arrivée. Réessaie plus tard.',
   'The server has no map of this place yet.': 'Le serveur n’a pas encore de carte de ce lieu.',
   'Show on the map': 'Afficher sur la carte',
+  'Tap the map to see it whole.': 'Touchez la carte pour la voir en entier.',
+  'Back to the place': 'Revenir au lieu',
   '{n} minute ago': 'il y a {n} minute',
   '{n} minutes ago': 'il y a {n} minutes',
   'Its GPS': 'Son GPS',

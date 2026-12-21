@@ -1905,7 +1905,7 @@ stickers) :
   te suit pas ensuite. Le message ne contient que les coordonnées, chiffrées de bout en bout. **Afficher sur la carte**,
   sur un téléphone, ouvre dessous la carte d’Erevos lui-même, celle gardée sur le téléphone ; si aucune n’a le lieu, il
   le dit, et rien n’est demandé au serveur avant que tu appuies sur **Trouver une carte** : cela récupère toute la liste
-  des cartes du serveur, jamais le lieu, et propose la carte qui l’a, avec sa taille, qui arrive avec **Obtenir**. **Ouvrir la carte** passe le lieu à ton app de cartes, qui peut charger sa carte depuis internet. Un Erevos
+  des cartes du serveur, jamais le lieu, et propose la carte qui l’a, avec sa taille, qui arrive avec **Obtenir**. Touche cette carte et elle remplit l’écran : un doigt la déplace, deux qui se rapprochent ou s’écartent la rapprochent ou l’éloignent, comme **+** et **−**, et **Revenir au lieu** remet le lieu au milieu. **Ouvrir la carte** passe le lieu à ton app de cartes, qui peut charger sa carte depuis internet. Un Erevos
   d’avant cela affiche les coordonnées en mots.
 - **Carte de contact :** envoie un contact de ceux de ton téléphone sous forme de carte, avec son nom, ses numéros et
   ses adresses e-mail, chiffrés de bout en bout. L’autre personne voit la carte avec **Ajouter aux contacts** ; un

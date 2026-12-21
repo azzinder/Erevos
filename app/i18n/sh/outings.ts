@@ -61,6 +61,8 @@ export const outingsText: Record<string, string> = {
   'The map did not come. Try again later.': 'Karta nije stigla. Pokušajte kasnije.',
   'The server has no map of this place yet.': 'Server još nema kartu ovog mjesta.',
   'Show on the map': 'Prikaži na karti',
+  'Tap the map to see it whole.': 'Dodirni kartu da je vidiš cijelu.',
+  'Back to the place': 'Natrag na mjesto',
   '{n} minute ago': 'prije {n} minute',
   '{n} minutes ago': 'prije {n} minute | prije {n} minute | prije {n} minuta',
   'Its GPS': 'Njegov GPS',

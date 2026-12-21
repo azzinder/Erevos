@@ -15,6 +15,7 @@ import { useColors } from '../theme/context';
 import { openLink } from './linked-text';
 import { MapOfferLine } from './map-offer';
 import { OfflineMap } from './offline-map';
+import { PlaceMapFull } from './place-map-full';
 import { Text } from './ui';
 
 // What a message shows besides its words, in a contact's chat (app/chat.tsx) and in a group
@@ -184,6 +185,7 @@ export function openPlace(place: Place): void {
 export function PlaceCard({ place, ink }: { place: Place; ink?: StyleProp<TextStyle> }) {
   const colors = useColors();
   const [open, setOpen] = useState(false);
+  const [whole, setWhole] = useState(false);
   return (
     <View style={{ gap: 2 }}>
       <Text style={[ink, { fontWeight: '700' }]}>{`📍 ${t('Location')}`}</Text>
@@ -205,10 +207,13 @@ export function PlaceCard({ place, ink }: { place: Place; ink?: StyleProp<TextSt
       </View>
       {open ? (
         <View style={{ minWidth: 240, marginTop: space.xs, gap: space.xs }}>
-          <OfflineMap points={[{ lat: place.lat, lon: place.lon, color: colors.primary }]} height={220} />
+          {/* Tapped, it opens filling the screen, to move about in (#258). */}
+          <OfflineMap points={[{ lat: place.lat, lon: place.lon, color: colors.primary }]} height={220} onPress={() => setWhole(true)} />
+          <Text style={[ink, { fontSize: 12, opacity: 0.8 }]}>{t('Tap the map to see it whole.')}</Text>
           <MapOfferLine lat={place.lat} lon={place.lon} />
         </View>
       ) : null}
+      {whole ? <PlaceMapFull place={place} onClose={() => setWhole(false)} /> : null}
     </View>
   );
 }

@@ -1796,7 +1796,7 @@ figurinhas):
   mensagem leva só as coordenadas, criptografadas de ponta a ponta. **Mostrar no mapa**, num celular, abre embaixo o mapa do
   próprio Erevos, o guardado no celular; se nenhum tem o lugar, ele diz, e nada é pedido ao servidor antes de você
   tocar em **Encontrar um mapa**: isso traz a lista inteira de mapas do servidor, nunca o lugar, e oferece o mapa que o
-  tem, com o tamanho, que vem com **Baixar**. **Abrir no mapa**
+  tem, com o tamanho, que vem com **Baixar**. Toque nesse mapa e ele enche a tela: um dedo o move, dois que se juntam ou se afastam o aproximam ou afastam, como **+** e **−**, e **Voltar ao local** põe o local de novo no meio. **Abrir no mapa**
   entrega o lugar ao seu app de mapas, que pode carregar o mapa dele da internet. Um Erevos de antes disso mostra as
   coordenadas como palavras.
 - **Cartão de contato:** envia um contato dos contatos do seu celular como cartão, com nome, números e endereços de

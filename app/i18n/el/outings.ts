@@ -61,6 +61,8 @@ export const outingsText: Record<string, string> = {
   'The map did not come. Try again later.': 'Ο χάρτης δεν ήρθε. Δοκίμασε ξανά αργότερα.',
   'The server has no map of this place yet.': 'Ο server δεν έχει ακόμα χάρτη γι\' αυτό το μέρος.',
   'Show on the map': 'Δείξε στον χάρτη',
+  'Tap the map to see it whole.': 'Πάτησε τον χάρτη για να τον δεις ολόκληρο.',
+  'Back to the place': 'Πίσω στο σημείο',
   '{n} minute ago': 'πριν {n} λεπτό',
   '{n} minutes ago': 'πριν {n} λεπτά',
   'Its GPS': 'Το GPS του',

@@ -1804,7 +1804,7 @@ sticker):
   coordinate, crittografate end-to-end. **Mostra sulla mappa**, su un telefono, apre sotto la mappa di Erevos stesso,
   quella tenuta sul telefono; se nessuna ha il luogo, lo dice, e al server non si chiede nulla prima che tocchi **Trova una
   mappa**: questo prende l’intero elenco di mappe del server, mai il luogo, e propone la mappa che lo ha, con la sua
-  dimensione, che arriva con **Scarica**. **Apri nelle mappe** passa il luogo
+  dimensione, che arriva con **Scarica**. Tocca quella mappa e riempie lo schermo: un dito la sposta, due che si avvicinano o si allontanano la portano più vicino o più lontano, come **+** e **−**, e **Torna al luogo** rimette il luogo al centro. **Apri nelle mappe** passa il luogo
   alla tua app di mappe, che potrebbe caricare la sua mappa da internet. Un Erevos di prima di questa funzione mostra le
   coordinate come parole.
 - **Scheda contatto:** invia un contatto tra quelli del tuo telefono come scheda, con nome, numeri e indirizzi email,

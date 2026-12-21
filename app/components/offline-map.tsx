@@ -151,8 +151,10 @@ function VectorTile({ map, file, z, x, y, left, top, dark }: { map: KeptMap; fil
  * `given`: a map to draw instead of the one kept for there, as a map on the server read a piece at a
  * time to choose an area of it (app/map-area.tsx), from `start`; `onCenter` is told where the middle
  * is as the map moves, marked with a cross; `square` is drawn, as west, south, east, north.
+ * `onPress`: a tap on the map, not a move of it, as a place's map in a chat opens whole (#258).
+ * Moved by one finger, nearer or further by two (pinched or spread) or by its + and −.
  */
-export function OfflineMap({ points, height = 260, given, start, onCenter, square }: { points: MapPoint[]; height?: number; given?: { map: KeptMap; file: MapFile }; start?: { lat: number; lon: number; zoom: number }; onCenter?: (at: { lat: number; lon: number }) => void; square?: [number, number, number, number] }) {
+export function OfflineMap({ points, height = 260, given, start, onCenter, square, onPress }: { points: MapPoint[]; height?: number; given?: { map: KeptMap; file: MapFile }; start?: { lat: number; lon: number; zoom: number }; onCenter?: (at: { lat: number; lon: number }) => void; square?: [number, number, number, number]; onPress?: () => void }) {
   const colors = useColors();
   const [width, setWidth] = useState(0);
   const main = points.filter((p) => !p.faint);
@@ -192,24 +194,66 @@ export function OfflineMap({ points, height = 260, given, start, onCenter, squar
     onCenter?.(at);
   }, [at.lat, at.lon]);
   const mid = tileOf(at.lat, at.lon, z);
-  // Where the finger started moving the map: the middle then, in tiles.
+  // Where the finger started moving the map: the middle then, in tiles. Two fingers: how far apart
+  // they were when the zoom last changed, each doubling or halving of it one step nearer or further.
   const moving = useRef<{ x: number; y: number } | null>(null);
-  const state = useRef({ mid, z });
-  state.current = { mid, z };
+  const pinch = useRef<{ apart: number } | null>(null);
+  // Whether two fingers were on it since this touch began: then letting go is no tap.
+  const two = useRef(false);
+  const state = useRef({ mid, z, most, onPress });
+  state.current = { mid, z, most, onPress };
   const pan = useMemo(
     () =>
       PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) + Math.abs(g.dy) > 6,
+        // A map that opens on a tap takes the finger as it comes down, so a tap reaches it; any
+        // other takes it once it moves, or as a second finger comes.
+        onStartShouldSetPanResponder: () => !!state.current.onPress,
+        onMoveShouldSetPanResponder: (e, g) => e.nativeEvent.touches.length >= 2 || Math.abs(g.dx) + Math.abs(g.dy) > 6,
+        // Held while the finger is on it: a swipe across the map moves the map, not the screen back.
+        onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => {
           moving.current = { ...state.current.mid };
+          pinch.current = null;
+          two.current = false;
         },
-        onPanResponderMove: (_, g) => {
+        onPanResponderMove: (e, g) => {
+          const touches = e.nativeEvent.touches;
+          if (touches.length >= 2) {
+            two.current = true;
+            const apart = Math.hypot(touches[0].pageX - touches[1].pageX, touches[0].pageY - touches[1].pageY);
+            if (!pinch.current || pinch.current.apart <= 0) {
+              pinch.current = { apart };
+              return;
+            }
+            const ratio = apart / pinch.current.apart;
+            const step = ratio >= 1.6 ? 1 : ratio <= 0.62 ? -1 : 0;
+            const { z: now, most: top } = state.current;
+            const next = Math.max(MIN_ZOOM, Math.min(top, now + step));
+            if (step !== 0 && next !== now) {
+              setCenter(placeOf(state.current.mid.x, state.current.mid.y, now));
+              setZoom(next);
+            }
+            if (step !== 0) pinch.current = { apart };
+            return;
+          }
+          // Back to one finger after two: it moves the map from where it is now.
+          if (pinch.current) {
+            pinch.current = null;
+            moving.current = { x: state.current.mid.x + g.dx / TILE, y: state.current.mid.y + g.dy / TILE };
+          }
           const from = moving.current;
           if (!from) return;
           setCenter(placeOf(from.x - g.dx / TILE, from.y - g.dy / TILE, state.current.z));
         },
-        onPanResponderRelease: () => {
+        onPanResponderRelease: (_, g) => {
+          const tapped = !two.current && Math.abs(g.dx) + Math.abs(g.dy) <= 6;
           moving.current = null;
+          pinch.current = null;
+          if (tapped) state.current.onPress?.();
+        },
+        onPanResponderTerminate: () => {
+          moving.current = null;
+          pinch.current = null;
         },
       }),
     [],
