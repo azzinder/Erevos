@@ -231,10 +231,10 @@ async function intoFolder(folder: string, key: BackupKey, options: Omit<MakeOpti
     ? async (part: PartMade) => {
         if (!part.sha) return false;
         if (files.sha) {
-          const [sum] = await files.sha([part.name]);
+          const [sum] = await files.sha([part.name]).catch(() => [null]);
           return !!sum && sum.size === part.size && sum.sha === part.sha;
         }
-        const bytes = await files.read(part.name);
+        const bytes = await files.read(part.name).catch(() => null);
         return !!bytes && bytes.length === part.size && toHex(sha256Bytes(bytes)) === part.sha;
       }
     : undefined;

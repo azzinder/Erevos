@@ -4117,30 +4117,30 @@ pokretanju. Ručno napravljena rezervna kopija ga takođe završava.
    za taj server, također ih zaustavlja.
 3. **I na server:** rezervna kopija može ići i u folder na serveru koji izaberete i koji govori WebDAV, kao vaš
    vlastiti Nextcloud. **Dodaj server** pod **I na server**, ili **Na server (WebDAV)** pod **Napravi rezervnu
-   kopiju**, traži adresu foldera, korisničko ime i, najbolje, lozinku aplikacije samo za Erevos: dodirnite
-   **Poveži**, i prva kopija ide tamo. S uključenim automatskim rezervnim kopijama, na Androidu i u aplikaciji za
-   računar, svaka ide i tamo: server čuva 3 najnovije, sa svakom datotekom koja im treba, a svaka šalje samo ono što
-   je novo. Bez njih, i u web aplikaciji, koja ne pravi rezervne kopije sama, jedna ide tamo kad je pošaljete, s
-   lozinkom koju upisujete svaki put: **Pošalji rezervnu kopiju sada**, pod **I na server**. Pod **Napravi rezervnu
-   kopiju** dugme tada kaže **Na** i ime servera, i odmah šalje jednu; s uključenim automatskim kopijama šalje jednu
-   od njih, s njihovom lozinkom, i nijednu u folder. Erevos je zatim provjeri na serveru (vidi **Provjera rezervnih
-   kopija** niže) i kaže kolika je ukupno i kad je počela i završila. Kopija poslana s vlastitom lozinkom ide cijela
-   svaki put, sa svakom fotografijom i datotekom, a server čuva 3 najnovije cijele: Erevos to kaže dok traži lozinku,
-   a na Androidu i koliko je to otprilike. Isključivanje automatskih kopija zadržava server, za kopije koje šaljete;
-   **Prestani slati** ga zaboravlja, a one koje su tamo ostaju. Svaki server ima prekidač **Preko Tora**, na svojoj
-   kartici i u obrascu koji ga dodaje, isključen dok ga ne uključite (vidi **Na serveru** niže).
-   Na Androidu obrazac ima i **SSH (SFTP)**, za svaki server na koji se prijavljujete putem SSH-a, bez instaliranja
-   ičega drugog tamo: upišite **Server**, **Port** ako nije 22, **Korisničko ime** i **Folder**, koji već mora
-   postojati, i **Lozinku**, ili je ostavite praznom i dodajte red ispod **Ključ ovog telefona** u
-   \`.ssh/authorized_keys\` tog korisnika na serveru. Prije prve prijave Erevos pokazuje otisak ključa servera i pita
-   **Je li ovo vaš server?**; čuva taj ključ i nikad ne šalje ništa, ni lozinku ni rezervnu kopiju, serveru koji
-   pokaže drugi. Tamo ide isto što ide i preko WebDAV-a: rezervne kopije šifrirane na telefonu, pod nasumičnim
-   imenima.
-   Da uporedite otisak, pokrenite na serveru \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\`; ključ koji
-   Erevos vidi može biti i ecdsa ili rsa, u datotekama pored te. Ako se prijavljujete samo ključem telefona, imajte
-   na umu da novi telefon ima novi ključ: dijelovi rezervne kopije dati prijateljima vraćaju server i njegov
-   otisak, ali ništa čime se prijavljuje, pa Erevos tada pokazuje red novog telefona, koji prvo treba dodati na
-   serveru.
+   kopiju**, traži adresu foldera, korisničko ime i, najbolje, lozinku aplikacije samo za Erevos: dodirnite **Poveži**,
+   i prva kopija ide tamo. S uključenim automatskim rezervnim kopijama, na Androidu i u aplikaciji za računar, svaka
+   ide i tamo: server čuva 3 najnovije, sa svakom datotekom koja im treba, a svaka šalje samo ono što je novo. Prije
+   nego što ponovo iskoristi fotografiju ili datoteku koju je prethodna kopija već poslala, svaka je pročita nazad sa
+   servera da provjeri je li još onakva kakva je poslana, pa preuzima i njih: s mnogo fotografija to je mnogo podataka,
+   i preko mobilnih podataka ili Tora. Bez njih, i u web aplikaciji, koja ne pravi rezervne kopije sama, jedna ide tamo
+   kad je pošaljete, s lozinkom koju upisujete svaki put: **Pošalji rezervnu kopiju sada**, pod **I na server**. Pod
+   **Napravi rezervnu kopiju** dugme tada kaže **Na** i ime servera, i odmah šalje jednu; s uključenim automatskim
+   kopijama šalje jednu od njih, s njihovom lozinkom, i nijednu u folder. Erevos je zatim provjeri na serveru (vidi
+   **Provjera rezervnih kopija** niže) i kaže kolika je ukupno i kad je počela i završila. Kopija poslana s vlastitom
+   lozinkom ide cijela svaki put, sa svakom fotografijom i datotekom, a server čuva 3 najnovije cijele: Erevos to kaže
+   dok traži lozinku, a na Androidu i koliko je to otprilike. Isključivanje automatskih kopija zadržava server, za
+   kopije koje šaljete; **Prestani slati** ga zaboravlja, a one koje su tamo ostaju. Svaki server ima prekidač **Preko
+   Tora**, na svojoj kartici i u obrascu koji ga dodaje, isključen dok ga ne uključite (vidi **Na serveru** niže). Na
+   Androidu obrazac ima i **SSH (SFTP)**, za svaki server na koji se prijavljujete putem SSH-a, bez instaliranja ičega
+   drugog tamo: upišite **Server**, **Port** ako nije 22, **Korisničko ime** i **Folder**, koji već mora postojati, i
+   **Lozinku**, ili je ostavite praznom i dodajte red ispod **Ključ ovog telefona** u \`.ssh/authorized_keys\` tog
+   korisnika na serveru. Prije prve prijave Erevos pokazuje otisak ključa servera i pita **Je li ovo vaš server?**;
+   čuva taj ključ i nikad ne šalje ništa, ni lozinku ni rezervnu kopiju, serveru koji pokaže drugi. Tamo ide isto što
+   ide i preko WebDAV-a: rezervne kopije šifrirane na telefonu, pod nasumičnim imenima. Da uporedite otisak, pokrenite
+   na serveru \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\`; ključ koji Erevos vidi može biti i ecdsa ili rsa, u
+   datotekama pored te. Ako se prijavljujete samo ključem telefona, imajte na umu da novi telefon ima novi ključ:
+   dijelovi rezervne kopije dati prijateljima vraćaju server i njegov otisak, ali ništa čime se prijavljuje, pa Erevos
+   tada pokazuje red novog telefona, koji prvo treba dodati na serveru.
 4. **I na Google Drive:** na Androidu, automatske rezervne kopije mogu ići i na vaš Google Drive, u folder po imenu
    {=Erevos} koji Erevos tamo napravi, ili samo tamo. **Prijavite se na Google**, pod **I na Google Drive**, prvo kaže što
    Google tada zna, kao **Google Drive** pri prvom pokretanju: kopije odlaze šifrirane i Google ih ne može pročitati,

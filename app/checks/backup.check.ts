@@ -1335,6 +1335,19 @@ t('an earlier part emptied or changed there at the same size is never named agai
     assert.equal(toHex(sha256Bytes(files.get(part.name)!)), part.sha);
   }
 
+  // One the place will not give back, as a server that refuses it: made anew, and the backup goes.
+  const refused = third[0].name;
+  const refusing: BarePlace = {
+    ...memoryPlace(files, true, true),
+    read: async (name) => {
+      if (name === refused) throw new Error('refused');
+      return files.get(name) ?? null;
+    },
+  };
+  sent = await sendBare(sent, refusing, write, make, 3, 4, book);
+  assert.equal(sent.error, '');
+  assert.ok(!book.get(sent.names.at(-1)!)!.some((part) => part.name === refused));
+
   // The backup itself, changed there once sent at the same size, fails; the three before it stay.
   const kept = [...sent.names];
   let itself: Uint8Array | null = null;

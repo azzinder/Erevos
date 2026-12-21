@@ -3996,19 +3996,21 @@ backup again (one tap opens Backups). **Not now** says it again at the next star
    reads **Only to** and the server's name, with **Choose a folder** for one more copy close at hand. **Stop sending**,
    for that server, stops them too.
 3. **To a server too:** a backup can also go to a folder on a server you choose that speaks WebDAV, such as your own
-   Nextcloud. **Add a server** under **To a server too**, or **To a server (WebDAV)** under **Make a backup**, asks
-   for the folder's address, a user name and, best, an app password made for Erevos alone: tap **Connect**, and the
-   first backup goes there. With automatic backups on, on Android and in the desktop app, each one goes there too: the
-   server keeps the 3 newest, with every file they need, and each one sends only what is new. Without them, and in the
-   web app, which makes no backups by itself, one goes there when you send it, with a password you type each time:
-   **Send a backup now**, under **To a server too**. Under **Make a backup**, the button then reads **To** and the
-   server's name and sends one now; with automatic backups on, it sends one of them, with their password, and none
-   into the folder. Erevos then checks it on the server (see **Check the backups** below) and says how big it is in
-   all and when it began and ended. One sent with a password of its own goes whole each time, with every photo and
-   file, and the server keeps the 3 newest whole: Erevos says so as it asks for the password, with about how much that
-   is on Android. Turning automatic backups off keeps the server, for the backups you send; **Stop sending** forgets
-   it, and those there stay. Each server has a **Through Tor** switch, in its card and in the form that adds one, off
-   unless you turn it on (see **On a server** below).
+   Nextcloud. **Add a server** under **To a server too**, or **To a server (WebDAV)** under **Make a backup**, asks for
+   the folder's address, a user name and, best, an app password made for Erevos alone: tap **Connect**, and the first
+   backup goes there. With automatic backups on, on Android and in the desktop app, each one goes there too: the server
+   keeps the 3 newest, with every file they need, and each one sends only what is new. Before naming again a photo or
+   file an earlier backup already sent, each one reads it back from the server to make sure it is still as it was sent,
+   so each one also downloads those: with many photos that is a lot of data, on mobile data or through Tor too. Without
+   them, and in the web app, which makes no backups by itself, one goes there when you send it, with a password you
+   type each time: **Send a backup now**, under **To a server too**. Under **Make a backup**, the button then reads
+   **To** and the server's name and sends one now; with automatic backups on, it sends one of them, with their
+   password, and none into the folder. Erevos then checks it on the server (see **Check the backups** below) and says
+   how big it is in all and when it began and ended. One sent with a password of its own goes whole each time, with
+   every photo and file, and the server keeps the 3 newest whole: Erevos says so as it asks for the password, with
+   about how much that is on Android. Turning automatic backups off keeps the server, for the backups you send; **Stop
+   sending** forgets it, and those there stay. Each server has a **Through Tor** switch, in its card and in the form
+   that adds one, off unless you turn it on (see **On a server** below).
    On Android the form also has **SSH (SFTP)**, for any server you sign in to with SSH, with nothing more to
    install there: type the **Server**, the **Port** if it is not 22, the **User name** and the **Folder**, which
    must be there already, and a **Password**, or leave it empty and add the line under **This phone's key** to that

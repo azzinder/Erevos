@@ -4295,28 +4295,29 @@ terminou**: restaure o mesmo backup de novo (um toque abre Backups). **Agora nã
    servidor (WebDAV)** em **Fazer um backup**, pede o endereço da pasta, um nome de usuário e, melhor, uma senha de
    aplicativo só para o Erevos: toque em **Conectar**, e o primeiro backup vai para lá. Com os backups automáticos
    ligados, no Android e no app para computador, cada um vai para lá também: o servidor guarda os 3 mais recentes, com
-   todos os arquivos de que eles precisam, e cada um envia só o que é novo. Sem eles, e no web app, que não faz
-   backups sozinho, um vai para lá quando você o envia, com uma senha que você digita a cada vez: **Enviar um backup
-   agora**, em **Também para um servidor**. Em **Fazer um backup**, o botão diz então **Para** e o nome do servidor, e
-   envia um na hora; com os backups automáticos ligados, envia um deles, com a senha deles, e nenhum para a pasta.
-   Depois o Erevos o verifica no servidor (veja **Verificar as cópias** mais abaixo) e diz o tamanho total e quando
-   começou e terminou. Um enviado com senha própria vai inteiro a cada vez, com cada foto e arquivo, e o servidor
-   guarda inteiros os 3 mais recentes: o Erevos diz isso ao pedir a senha, e no Android também quanto é, mais ou
-   menos. Desligar os backups automáticos mantém o servidor, para os backups que você envia; **Parar de enviar** o
-   esquece, e os que estão lá ficam. Cada servidor tem uma chave **Pelo Tor**, no seu cartão e no formulário que
-   adiciona um, desligada a menos que você a ligue (veja **Num servidor** mais abaixo).
-   No Android o formulário também tem **SSH (SFTP)**, para qualquer servidor em que você entra com SSH, sem
-   instalar mais nada lá: digite **Servidor**, **Porta** se não for a 22, **Nome de usuário** e **Pasta**, que já
-   precisa existir, e uma **Senha**, ou deixe-a vazia e adicione a linha em **A chave deste celular** ao
-   \`.ssh/authorized_keys\` desse usuário no servidor. Antes de entrar pela primeira vez, o Erevos mostra a impressão
-   digital da chave do servidor e pergunta **Este é o seu servidor?**; ele guarda essa chave e nunca envia nada,
-   nem senha nem backup, a um servidor que mostre outra. Vai para lá o mesmo que vai por WebDAV: backups
-   criptografados no celular, com nomes aleatórios.
-   Para comparar a impressão digital, rode no servidor \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\`; a
-   chave que o Erevos vê também pode ser a ecdsa ou a rsa, nos arquivos ao lado. Se você entra só com a chave do
-   celular, lembre que um celular novo tem uma chave nova: os pedaços do backup dados a amigos trazem de volta o
-   servidor e a impressão digital dele, mas nada que entre, então o Erevos mostra a linha do celular novo, para
-   adicionar antes no servidor.
+   todos os arquivos de que eles precisam, e cada um envia só o que é novo. Antes de reutilizar uma foto ou um arquivo
+   que um backup anterior já enviou, cada um o lê de volta do servidor para ter certeza de que continua como foi
+   enviado, então também baixa esses: com muitas fotos são muitos dados, também em dados móveis ou pelo Tor. Sem eles,
+   e no web app, que não faz backups sozinho, um vai para lá quando você o envia, com uma senha que você digita a cada
+   vez: **Enviar um backup agora**, em **Também para um servidor**. Em **Fazer um backup**, o botão diz então **Para**
+   e o nome do servidor, e envia um na hora; com os backups automáticos ligados, envia um deles, com a senha deles, e
+   nenhum para a pasta. Depois o Erevos o verifica no servidor (veja **Verificar as cópias** mais abaixo) e diz o
+   tamanho total e quando começou e terminou. Um enviado com senha própria vai inteiro a cada vez, com cada foto e
+   arquivo, e o servidor guarda inteiros os 3 mais recentes: o Erevos diz isso ao pedir a senha, e no Android também
+   quanto é, mais ou menos. Desligar os backups automáticos mantém o servidor, para os backups que você envia; **Parar
+   de enviar** o esquece, e os que estão lá ficam. Cada servidor tem uma chave **Pelo Tor**, no seu cartão e no
+   formulário que adiciona um, desligada a menos que você a ligue (veja **Num servidor** mais abaixo). No Android o
+   formulário também tem **SSH (SFTP)**, para qualquer servidor em que você entra com SSH, sem instalar mais nada lá:
+   digite **Servidor**, **Porta** se não for a 22, **Nome de usuário** e **Pasta**, que já precisa existir, e uma
+   **Senha**, ou deixe-a vazia e adicione a linha em **A chave deste celular** ao \`.ssh/authorized_keys\` desse
+   usuário no servidor. Antes de entrar pela primeira vez, o Erevos mostra a impressão digital da chave do servidor e
+   pergunta **Este é o seu servidor?**; ele guarda essa chave e nunca envia nada, nem senha nem backup, a um servidor
+   que mostre outra. Vai para lá o mesmo que vai por WebDAV: backups criptografados no celular, com nomes aleatórios.
+   Para comparar a impressão digital, rode no servidor \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\`; a chave
+   que o Erevos vê também pode ser a ecdsa ou a rsa, nos arquivos ao lado. Se você entra só com a chave do celular,
+   lembre que um celular novo tem uma chave nova: os pedaços do backup dados a amigos trazem de volta o servidor e a
+   impressão digital dele, mas nada que entre, então o Erevos mostra a linha do celular novo, para adicionar antes no
+   servidor.
 4. **Também para o Google Drive:** no Android, os backups automáticos também podem ir para o seu Google Drive, numa
    pasta chamada {=Erevos} que o Erevos cria lá, ou só para lá. **Entrar com o Google**, em **Também para o Google Drive**,
    diz primeiro o que o Google passa a saber, como o **Google Drive** do primeiro início: os backups saem criptografados

@@ -4535,30 +4535,31 @@ jours. Pas sur un appareil lié.
    (WebDAV)** sous **Créer une sauvegarde**, demande l’adresse du dossier, un nom d’utilisateur et, mieux, un mot de
    passe d’application rien que pour Erevos : appuie sur **Connecter**, et la première sauvegarde y va. Avec les
    sauvegardes automatiques activées, sur Android et dans l’app de bureau, chacune y va aussi : le serveur garde les 3
-   plus récentes, avec tous les fichiers dont elles ont besoin, et chacune n’envoie que ce qui est nouveau. Sans
-   elles, et dans l’app web, qui ne fait pas de sauvegardes d’elle-même, une sauvegarde y va quand tu l’envoies, avec
-   un mot de passe que tu tapes à chaque fois : **Envoyer une sauvegarde maintenant**, sous **Aussi vers un serveur**.
-   Sous **Créer une sauvegarde**, le bouton dit alors **Vers** et le nom du serveur, et en envoie une tout de suite ;
-   avec les sauvegardes automatiques activées, il envoie l’une d’elles, avec leur mot de passe, et aucune dans le
-   dossier. Erevos la vérifie ensuite sur le serveur (voir **Vérifier les sauvegardes** plus bas) et dit sa taille en
-   tout et quand elle a commencé et fini. Une sauvegarde envoyée avec son propre mot de passe part en entier à chaque
-   fois, avec chaque photo et fichier, et le serveur garde en entier les 3 plus récentes : Erevos le dit en demandant
-   le mot de passe, et sur Android à peu près combien cela fait. Désactiver les sauvegardes automatiques garde le
-   serveur, pour les sauvegardes que tu envoies ; **Ne plus envoyer** l’oublie, et celles qui y sont restent. Chaque
-   serveur a un interrupteur **Par Tor**, dans sa carte et dans le formulaire qui en ajoute un, désactivé tant que tu
-   ne l’actives pas (voir **Sur un serveur** plus bas).
-   Sur Android, le formulaire a aussi **SSH (SFTP)**, pour tout serveur où tu te connectes en SSH, sans rien
-   installer de plus là-bas : saisis **Serveur**, **Port** s’il n’est pas 22, **Nom d’utilisateur** et **Dossier**,
-   qui doit déjà exister, et un **Mot de passe**, ou laisse-le vide et ajoute la ligne sous **La clé de ce
+   plus récentes, avec tous les fichiers dont elles ont besoin, et chacune n’envoie que ce qui est nouveau. Avant de
+   reprendre une photo ou un fichier qu’une sauvegarde précédente a déjà envoyé, chacune le relit depuis le serveur
+   pour s’assurer qu’il est toujours tel qu’il a été envoyé, et les télécharge donc aussi : avec beaucoup de photos,
+   cela fait beaucoup de données, aussi en données mobiles ou par Tor. Sans elles, et dans l’app web, qui ne fait pas
+   de sauvegardes d’elle-même, une sauvegarde y va quand tu l’envoies, avec un mot de passe que tu tapes à chaque fois
+   : **Envoyer une sauvegarde maintenant**, sous **Aussi vers un serveur**. Sous **Créer une sauvegarde**, le bouton
+   dit alors **Vers** et le nom du serveur, et en envoie une tout de suite ; avec les sauvegardes automatiques
+   activées, il envoie l’une d’elles, avec leur mot de passe, et aucune dans le dossier. Erevos la vérifie ensuite sur
+   le serveur (voir **Vérifier les sauvegardes** plus bas) et dit sa taille en tout et quand elle a commencé et fini.
+   Une sauvegarde envoyée avec son propre mot de passe part en entier à chaque fois, avec chaque photo et fichier, et
+   le serveur garde en entier les 3 plus récentes : Erevos le dit en demandant le mot de passe, et sur Android à peu
+   près combien cela fait. Désactiver les sauvegardes automatiques garde le serveur, pour les sauvegardes que tu
+   envoies ; **Ne plus envoyer** l’oublie, et celles qui y sont restent. Chaque serveur a un interrupteur **Par Tor**,
+   dans sa carte et dans le formulaire qui en ajoute un, désactivé tant que tu ne l’actives pas (voir **Sur un
+   serveur** plus bas). Sur Android, le formulaire a aussi **SSH (SFTP)**, pour tout serveur où tu te connectes en SSH,
+   sans rien installer de plus là-bas : saisis **Serveur**, **Port** s’il n’est pas 22, **Nom d’utilisateur** et
+   **Dossier**, qui doit déjà exister, et un **Mot de passe**, ou laisse-le vide et ajoute la ligne sous **La clé de ce
    téléphone** au `.ssh/authorized_keys` de cet utilisateur sur le serveur. Avant de se connecter la première fois,
    Erevos montre l’empreinte de la clé du serveur et demande **Est-ce bien ton serveur ?** ; il garde cette clé et
    n’envoie jamais rien, ni mot de passe ni sauvegarde, à un serveur qui en montre une autre. Il y va ce qui va par
-   WebDAV : des sauvegardes chiffrées sur le téléphone, sous des noms aléatoires.
-   Pour comparer l’empreinte, lance sur le serveur `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` ; la clé
-   que voit Erevos peut aussi être la clé ecdsa ou rsa, dans les fichiers d’à côté. Si tu te connectes avec la
-   seule clé du téléphone, retiens qu’un nouveau téléphone a une nouvelle clé : les morceaux de sauvegarde donnés à
-   des amis rendent le serveur et son empreinte, mais rien qui se connecte, donc Erevos montre alors la ligne du
-   nouveau téléphone, à ajouter d’abord sur le serveur.
+   WebDAV : des sauvegardes chiffrées sur le téléphone, sous des noms aléatoires. Pour comparer l’empreinte, lance sur
+   le serveur `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` ; la clé que voit Erevos peut aussi être la clé
+   ecdsa ou rsa, dans les fichiers d’à côté. Si tu te connectes avec la seule clé du téléphone, retiens qu’un nouveau
+   téléphone a une nouvelle clé : les morceaux de sauvegarde donnés à des amis rendent le serveur et son empreinte,
+   mais rien qui se connecte, donc Erevos montre alors la ligne du nouveau téléphone, à ajouter d’abord sur le serveur.
 4. **Aussi vers Google Drive :** sur Android, les sauvegardes automatiques peuvent aussi aller vers ton Google Drive,
    dans un dossier nommé {=Erevos} qu’Erevos y crée, ou seulement là. **Se connecter avec Google**, sous **Aussi vers
    Google Drive**, dit d’abord ce que Google sait alors, comme le **Google Drive** du premier démarrage : les

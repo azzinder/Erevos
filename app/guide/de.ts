@@ -4573,30 +4573,31 @@ Startbildschirm **Die Wiederherstellung wurde nicht fertig**: Stelle dasselbe Ba
    Server (WebDAV)** unter **Backup erstellen**, fragt nach der Adresse des Ordners, einem Benutzernamen und am besten
    einem App-Passwort nur für Erevos: Tippe auf **Verbinden**, und das erste Backup geht dorthin. Mit eingeschalteten
    automatischen Backups, auf Android und in der Desktop-App, geht jedes davon auch dorthin: Der Server behält die 3
-   neuesten, mit jeder Datei, die sie brauchen, und jedes schickt nur, was neu ist. Ohne sie, und in der Web-App, die
-   keine Backups von selbst macht, geht eines dorthin, wenn du es schickst, mit einem Passwort, das du jedes Mal
-   eingibst: **Jetzt ein Backup senden**, unter **Auch auf einen Server**. Unter **Backup erstellen** heißt die Taste
-   dann **An** und der Name des Servers und schickt sofort eines; mit eingeschalteten automatischen Backups schickt
-   sie eines davon, mit ihrem Passwort, und keines in den Ordner. Danach prüft Erevos es auf dem Server (siehe
-   **Backups prüfen** unten) und sagt, wie groß es insgesamt ist und wann es begann und endete. Eines, das mit eigenem
-   Passwort gesendet wird, geht jedes Mal ganz, mit jedem Foto und jeder Datei, und der Server behält die 3 neuesten
-   ganz: Erevos sagt es dort, wo es nach dem Passwort fragt, auf Android auch, wie viel das ungefähr ist. Schaltest du
-   die automatischen Backups aus, bleibt der Server, für die Backups, die du schickst; **Nicht mehr senden** vergisst
-   ihn, und die dort bleiben. Jeder Server hat einen Schalter **Über Tor**, in seiner Karte und im Formular, das einen
-   hinzufügt, aus, solange du ihn nicht einschaltest (siehe **Auf einem Server** unten).
-   Auf Android hat das Formular auch **SSH (SFTP)**, für jeden Server, bei dem du dich mit SSH anmeldest, ohne dort
-   etwas zu installieren: Gib **Server**, **Port**, wenn er nicht 22 ist, **Benutzername** und **Ordner** ein, den
-   es schon geben muss, und ein **Passwort**, oder lass es leer und füge die Zeile unter **Der Schlüssel dieses
-   Telefons** in \`.ssh/authorized_keys\` dieses Benutzers auf dem Server ein. Vor der ersten Anmeldung zeigt Erevos
-   den Fingerabdruck des Serverschlüssels und fragt **Ist das dein Server?**; es behält diesen Schlüssel und sendet
-   nie etwas, weder Passwort noch Backup, an einen Server, der einen anderen zeigt. Dorthin geht, was über WebDAV
-   geht: auf dem Telefon verschlüsselte Backups unter zufälligen Namen.
-   Um den Fingerabdruck zu vergleichen, führe auf dem Server \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\`
-   aus; der Schlüssel, den Erevos sieht, kann auch der ecdsa- oder der rsa-Schlüssel sein, in den Dateien daneben.
-   Wenn du dich nur mit dem Schlüssel des Telefons anmeldest, bedenke, dass ein neues Telefon einen neuen Schlüssel
-   hat: Backup-Teile, die du Freunden gegeben hast, bringen den Server und seinen Fingerabdruck zurück, aber
-   nichts, was sich anmeldet, also zeigt Erevos dann die Zeile des neuen Telefons, die zuerst auf dem Server
-   einzutragen ist.
+   neuesten, mit jeder Datei, die sie brauchen, und jedes schickt nur, was neu ist. Bevor es ein Foto oder eine Datei,
+   die ein früheres Backup schon gesendet hat, wieder nennt, liest jedes sie vom Server zurück, um sicherzugehen, dass
+   sie noch so ist, wie sie gesendet wurde, lädt diese also auch herunter: Bei vielen Fotos sind das viele Daten, auch
+   über mobile Daten oder Tor. Ohne sie, und in der Web-App, die keine Backups von selbst macht, geht eines dorthin,
+   wenn du es schickst, mit einem Passwort, das du jedes Mal eingibst: **Jetzt ein Backup senden**, unter **Auch auf
+   einen Server**. Unter **Backup erstellen** heißt die Taste dann **An** und der Name des Servers und schickt sofort
+   eines; mit eingeschalteten automatischen Backups schickt sie eines davon, mit ihrem Passwort, und keines in den
+   Ordner. Danach prüft Erevos es auf dem Server (siehe **Backups prüfen** unten) und sagt, wie groß es insgesamt ist
+   und wann es begann und endete. Eines, das mit eigenem Passwort gesendet wird, geht jedes Mal ganz, mit jedem Foto
+   und jeder Datei, und der Server behält die 3 neuesten ganz: Erevos sagt es dort, wo es nach dem Passwort fragt, auf
+   Android auch, wie viel das ungefähr ist. Schaltest du die automatischen Backups aus, bleibt der Server, für die
+   Backups, die du schickst; **Nicht mehr senden** vergisst ihn, und die dort bleiben. Jeder Server hat einen Schalter
+   **Über Tor**, in seiner Karte und im Formular, das einen hinzufügt, aus, solange du ihn nicht einschaltest (siehe
+   **Auf einem Server** unten). Auf Android hat das Formular auch **SSH (SFTP)**, für jeden Server, bei dem du dich mit
+   SSH anmeldest, ohne dort etwas zu installieren: Gib **Server**, **Port**, wenn er nicht 22 ist, **Benutzername** und
+   **Ordner** ein, den es schon geben muss, und ein **Passwort**, oder lass es leer und füge die Zeile unter **Der
+   Schlüssel dieses Telefons** in \`.ssh/authorized_keys\` dieses Benutzers auf dem Server ein. Vor der ersten
+   Anmeldung zeigt Erevos den Fingerabdruck des Serverschlüssels und fragt **Ist das dein Server?**; es behält diesen
+   Schlüssel und sendet nie etwas, weder Passwort noch Backup, an einen Server, der einen anderen zeigt. Dorthin geht,
+   was über WebDAV geht: auf dem Telefon verschlüsselte Backups unter zufälligen Namen. Um den Fingerabdruck zu
+   vergleichen, führe auf dem Server \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\` aus; der Schlüssel, den
+   Erevos sieht, kann auch der ecdsa- oder der rsa-Schlüssel sein, in den Dateien daneben. Wenn du dich nur mit dem
+   Schlüssel des Telefons anmeldest, bedenke, dass ein neues Telefon einen neuen Schlüssel hat: Backup-Teile, die du
+   Freunden gegeben hast, bringen den Server und seinen Fingerabdruck zurück, aber nichts, was sich anmeldet, also
+   zeigt Erevos dann die Zeile des neuen Telefons, die zuerst auf dem Server einzutragen ist.
 4. **Auch an Google Drive:** Auf Android können automatische Backups auch an dein Google Drive gehen, in einen Ordner
    namens {=Erevos}, den Erevos dort anlegt, oder nur dorthin. **Mit Google anmelden** unter **Auch an Google Drive** sagt
    zuerst, was Google dann weiß, wie das **Google Drive** des ersten Starts: Die Backups gehen verschlüsselt weg und

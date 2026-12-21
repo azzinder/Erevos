@@ -4325,32 +4325,32 @@ all’avvio successivo. Anche un backup fatto a mano lo chiude.
    ogni giorno, e la loro scheda dice allora **Solo a** e il nome del server, con **Scegli una cartella** per un’altra
    copia a portata di mano. **Smetti di inviare**, per quel server, li ferma anch’esso.
 3. **Anche su un server:** un backup può andare anche in una cartella su un server che scegli tu e che parla WebDAV,
-   come il tuo Nextcloud. **Aggiungi un server** sotto **Anche su un server**, o **Su un server (WebDAV)** sotto
-   **Crea un backup**, chiede l’indirizzo della cartella, un nome utente e, meglio, una password per app solo per
-   Erevos: tocca **Connetti**, e il primo backup va lì. Con i backup automatici attivi, su Android e nell’app per
-   computer, ognuno va anche lì: il server tiene i 3 più recenti, con ogni file di cui hanno bisogno, e ognuno invia
-   solo ciò che è nuovo. Senza di essi, e nella web app, che non fa backup da sé, uno va lì quando lo invii, con una
-   password che scrivi ogni volta: **Invia un backup ora**, sotto **Anche su un server**. Sotto **Crea un backup**, il
-   pulsante dice allora **A** e il nome del server, e ne invia uno subito; con i backup automatici attivi, invia uno
-   di essi, con la loro password, e nessuno nella cartella. Poi Erevos lo controlla sul server (vedi **Controlla i
-   backup** più sotto) e dice quanto è grande in tutto e quando è iniziato e finito. Uno inviato con una password sua
-   parte intero ogni volta, con ogni foto e file, e il server tiene interi i 3 più recenti: Erevos lo dice quando
-   chiede la password, e su Android anche quanto è all’incirca. Spegnere i backup automatici lascia il server, per i
-   backup che invii; **Smetti di inviare** lo dimentica, e quelli che ci sono restano. Ogni server ha un interruttore
-   **Tramite Tor**, nella sua scheda e nel modulo che ne aggiunge uno, disattivato finché non lo attivi (vedi **Su un
-   server** più sotto).
-   Su Android il modulo ha anche **SSH (SFTP)**, per qualsiasi server a cui accedi con SSH, senza installarvi
-   altro: scrivi **Server**, **Porta** se non è la 22, **Nome utente** e **Cartella**, che deve già esserci, e una
-   **Password**, oppure lasciala vuota e aggiungi la riga sotto **La chiave di questo telefono** al
-   `.ssh/authorized_keys` di quell’utente sul server. Prima di accedere la prima volta, Erevos mostra l’impronta
-   della chiave del server e chiede **È questo il tuo server?**; conserva quella chiave e non invia mai nulla, né
-   password né backup, a un server che ne mostra un’altra. Lì va ciò che va via WebDAV: backup cifrati sul
-   telefono, con nomi casuali.
-   Per confrontare l’impronta, esegui sul server `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`; la chiave
-   che Erevos vede può anche essere quella ecdsa o rsa, nei file accanto. Se accedi con la sola chiave del
-   telefono, ricorda che un telefono nuovo ha una chiave nuova: i pezzi del backup dati agli amici restituiscono il
-   server e la sua impronta, ma nulla che acceda, quindi Erevos mostra allora la riga del telefono nuovo, da
-   aggiungere prima sul server.
+   come il tuo Nextcloud. **Aggiungi un server** sotto **Anche su un server**, o **Su un server (WebDAV)** sotto **Crea
+   un backup**, chiede l’indirizzo della cartella, un nome utente e, meglio, una password per app solo per Erevos:
+   tocca **Connetti**, e il primo backup va lì. Con i backup automatici attivi, su Android e nell’app per computer,
+   ognuno va anche lì: il server tiene i 3 più recenti, con ogni file di cui hanno bisogno, e ognuno invia solo ciò che
+   è nuovo. Prima di riusare una foto o un file che un backup precedente ha già inviato, ognuno lo rilegge dal server
+   per essere sicuro che sia ancora come è stato inviato, quindi scarica anche quelli: con molte foto sono molti dati,
+   anche su rete mobile o tramite Tor. Senza di essi, e nella web app, che non fa backup da sé, uno va lì quando lo
+   invii, con una password che scrivi ogni volta: **Invia un backup ora**, sotto **Anche su un server**. Sotto **Crea
+   un backup**, il pulsante dice allora **A** e il nome del server, e ne invia uno subito; con i backup automatici
+   attivi, invia uno di essi, con la loro password, e nessuno nella cartella. Poi Erevos lo controlla sul server (vedi
+   **Controlla i backup** più sotto) e dice quanto è grande in tutto e quando è iniziato e finito. Uno inviato con una
+   password sua parte intero ogni volta, con ogni foto e file, e il server tiene interi i 3 più recenti: Erevos lo dice
+   quando chiede la password, e su Android anche quanto è all’incirca. Spegnere i backup automatici lascia il server,
+   per i backup che invii; **Smetti di inviare** lo dimentica, e quelli che ci sono restano. Ogni server ha un
+   interruttore **Tramite Tor**, nella sua scheda e nel modulo che ne aggiunge uno, disattivato finché non lo attivi
+   (vedi **Su un server** più sotto). Su Android il modulo ha anche **SSH (SFTP)**, per qualsiasi server a cui accedi
+   con SSH, senza installarvi altro: scrivi **Server**, **Porta** se non è la 22, **Nome utente** e **Cartella**, che
+   deve già esserci, e una **Password**, oppure lasciala vuota e aggiungi la riga sotto **La chiave di questo
+   telefono** al `.ssh/authorized_keys` di quell’utente sul server. Prima di accedere la prima volta, Erevos mostra
+   l’impronta della chiave del server e chiede **È questo il tuo server?**; conserva quella chiave e non invia mai
+   nulla, né password né backup, a un server che ne mostra un’altra. Lì va ciò che va via WebDAV: backup cifrati sul
+   telefono, con nomi casuali. Per confrontare l’impronta, esegui sul server `ssh-keygen -lf
+   /etc/ssh/ssh_host_ed25519_key.pub`; la chiave che Erevos vede può anche essere quella ecdsa o rsa, nei file
+   accanto. Se accedi con la sola chiave del telefono, ricorda che un telefono nuovo ha una chiave nuova: i pezzi del
+   backup dati agli amici restituiscono il server e la sua impronta, ma nulla che acceda, quindi Erevos mostra allora
+   la riga del telefono nuovo, da aggiungere prima sul server.
 4. **Anche su Google Drive:** su Android, i backup automatici possono andare anche sul tuo Google Drive, in una cartella
    chiamata {=Erevos} che Erevos crea lì, o solo lì. **Accedi con Google**, sotto **Anche su Google Drive**, dice prima che
    cosa Google sa allora, come il **Google Drive** del primo avvio: i backup partono con crittografia e Google non può

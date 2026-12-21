@@ -4313,31 +4313,31 @@ vuelve a decir en el siguiente inicio. Una copia hecha a mano también lo termin
 3. **También a un servidor:** una copia puede ir también a una carpeta en un servidor que elijas y que hable WebDAV,
    como tu propio Nextcloud. **Añadir un servidor** en **También a un servidor**, o **A un servidor (WebDAV)** en
    **Hacer una copia de seguridad**, pide la dirección de la carpeta, un nombre de usuario y, mejor, una contraseña de
-   aplicación solo para Erevos: toca **Conectar**, y la primera copia va allí. Con las copias automáticas activadas,
-   en Android y en la app de escritorio, cada una va también allí: el servidor guarda las 3 más recientes, con todos
-   los archivos que necesitan, y cada una envía solo lo nuevo. Sin ellas, y en la web app, que no hace copias por sí
-   sola, una va allí cuando la envías, con una contraseña que escribes cada vez: **Enviar una copia ahora**, en
-   **También a un servidor**. En **Hacer una copia de seguridad**, el botón dice entonces **A** y el nombre del
-   servidor, y envía una al instante; con las copias automáticas activadas, envía una de ellas, con su contraseña, y
-   ninguna a la carpeta. Luego Erevos la comprueba en el servidor (mira **Comprobar las copias** más abajo) y dice
-   cuánto ocupa en total y cuándo empezó y terminó. Una enviada con contraseña propia va entera cada vez, con cada
-   foto y archivo, y el servidor guarda enteras las 3 más recientes: Erevos lo dice al pedir la contraseña, y en
-   Android también cuánto es aproximadamente. Si desactivas las copias automáticas, el servidor se queda, para las
-   copias que envías; **Dejar de enviar** lo olvida, y las que hay allí se quedan. Cada servidor tiene un interruptor
-   **Por Tor**, en su tarjeta y en el formulario que lo añade, desactivado salvo que lo actives (mira **En un
-   servidor** más abajo).
-   En Android el formulario tiene también **SSH (SFTP)**, para cualquier servidor en el que inicias sesión con SSH,
-   sin instalar nada más allí: escribe **Servidor**, **Puerto** si no es el 22, **Nombre de usuario** y
-   **Carpeta**, que ya debe existir, y una **Contraseña**, o déjala vacía y añade la línea bajo **La clave de este
-   teléfono** al `.ssh/authorized_keys` de ese usuario en el servidor. Antes de iniciar sesión la primera vez,
-   Erevos muestra la huella de la clave del servidor y pregunta **¿Es este tu servidor?**; guarda esa clave y nunca
-   envía nada, ni contraseña ni copia, a un servidor que muestre otra. Allí va lo mismo que por WebDAV: copias
-   cifradas en el teléfono, con nombres aleatorios.
-   Para comparar la huella, ejecuta en el servidor `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`; la clave
-   que ve Erevos también puede ser la ecdsa o la rsa, en los archivos de al lado. Si inicias sesión solo con la
-   clave del teléfono, ten en cuenta que un teléfono nuevo tiene una clave nueva: las partes de la copia dadas a
-   amigos devuelven el servidor y su huella, pero nada que inicie sesión, así que Erevos muestra entonces la línea
-   del teléfono nuevo, para añadirla antes en el servidor.
+   aplicación solo para Erevos: toca **Conectar**, y la primera copia va allí. Con las copias automáticas activadas, en
+   Android y en la app de escritorio, cada una va también allí: el servidor guarda las 3 más recientes, con todos los
+   archivos que necesitan, y cada una envía solo lo nuevo. Antes de volver a usar una foto o un archivo que una copia
+   anterior ya envió, cada una lo lee de vuelta del servidor para asegurarse de que sigue como se envió, así que
+   también los descarga: con muchas fotos son muchos datos, también con datos móviles o por Tor. Sin ellas, y en la web
+   app, que no hace copias por sí sola, una va allí cuando la envías, con una contraseña que escribes cada vez:
+   **Enviar una copia ahora**, en **También a un servidor**. En **Hacer una copia de seguridad**, el botón dice
+   entonces **A** y el nombre del servidor, y envía una al instante; con las copias automáticas activadas, envía una de
+   ellas, con su contraseña, y ninguna a la carpeta. Luego Erevos la comprueba en el servidor (mira **Comprobar las
+   copias** más abajo) y dice cuánto ocupa en total y cuándo empezó y terminó. Una enviada con contraseña propia va
+   entera cada vez, con cada foto y archivo, y el servidor guarda enteras las 3 más recientes: Erevos lo dice al pedir
+   la contraseña, y en Android también cuánto es aproximadamente. Si desactivas las copias automáticas, el servidor se
+   queda, para las copias que envías; **Dejar de enviar** lo olvida, y las que hay allí se quedan. Cada servidor tiene
+   un interruptor **Por Tor**, en su tarjeta y en el formulario que lo añade, desactivado salvo que lo actives (mira
+   **En un servidor** más abajo). En Android el formulario tiene también **SSH (SFTP)**, para cualquier servidor en el
+   que inicias sesión con SSH, sin instalar nada más allí: escribe **Servidor**, **Puerto** si no es el 22, **Nombre de
+   usuario** y **Carpeta**, que ya debe existir, y una **Contraseña**, o déjala vacía y añade la línea bajo **La clave
+   de este teléfono** al `.ssh/authorized_keys` de ese usuario en el servidor. Antes de iniciar sesión la primera
+   vez, Erevos muestra la huella de la clave del servidor y pregunta **¿Es este tu servidor?**; guarda esa clave y
+   nunca envía nada, ni contraseña ni copia, a un servidor que muestre otra. Allí va lo mismo que por WebDAV: copias
+   cifradas en el teléfono, con nombres aleatorios. Para comparar la huella, ejecuta en el servidor `ssh-keygen -lf
+   /etc/ssh/ssh_host_ed25519_key.pub`; la clave que ve Erevos también puede ser la ecdsa o la rsa, en los archivos de
+   al lado. Si inicias sesión solo con la clave del teléfono, ten en cuenta que un teléfono nuevo tiene una clave
+   nueva: las partes de la copia dadas a amigos devuelven el servidor y su huella, pero nada que inicie sesión, así que
+   Erevos muestra entonces la línea del teléfono nuevo, para añadirla antes en el servidor.
 4. **También a Google Drive:** en Android, las copias automáticas pueden ir también a tu Google Drive, a una carpeta
    llamada {=Erevos} que Erevos crea allí, o solo allí. **Iniciar sesión con Google**, bajo **También a Google Drive**,
    dice primero lo que Google sabe entonces, como el **Google Drive** del primer inicio: las copias salen cifradas y

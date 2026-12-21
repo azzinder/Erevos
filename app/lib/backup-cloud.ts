@@ -530,10 +530,12 @@ export type BarePlace = {
   read?(name: string): Promise<Uint8Array | null>;
 };
 
-/** Whether the earlier part `part` reads back there as it was made: its size and SHA-256. */
+/** Whether the earlier part `part` reads back there as it was made: its size and SHA-256. False
+ *  where it cannot be read, whatever the reason. */
 export async function readsBack(place: Required<Pick<BarePlace, 'read'>>, part: PartMade): Promise<boolean> {
   if (!part.sha) return false;
-  const bytes = await place.read(part.name);
+  // One the place will not give back is taken as not whole: it goes anew, and never stops a backup.
+  const bytes = await place.read(part.name).catch(() => null);
   return !!bytes && bytes.length === part.size && toHex(sha256Bytes(bytes)) === part.sha;
 }
 
