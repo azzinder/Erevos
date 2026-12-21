@@ -822,8 +822,9 @@ test('a listing is read tag by tag: any prefix, empty and commented fields, the 
     '<d:Response><d:href>/f/dir/</d:href><d:href>/f/second</d:href></d:Response></D:multistatus>';
   assert.deepEqual(listed(xml, () => true), [
     { name: 'a b', size: 12, when: Date.parse('Wed, 09 Dec 2026 10:00:00 GMT') },
-    { name: 'c', size: 0, when: 0 },
-    { name: 'dir', size: 0, when: 0 },
+    // No length said: size not known (12-21 review), never taken as empty.
+    { name: 'c', size: 0, when: 0, unsized: true },
+    { name: 'dir', size: 0, when: 0, unsized: true },
   ]);
   const lib = readSource('lib/backup-cloud.ts');
   assert.doesNotMatch(lib, /new RegExp\(`<\(\?:\[\\\\w\.-\]\+:\)\?\$\{name\}/);

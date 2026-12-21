@@ -253,6 +253,9 @@ export const cloudBackup: Record<string, string> = {
     "Same rezervne kopije nema.",
   "The backup itself is still empty there.":
     "Sama rezervna kopija tamo je još prazna.",
+  "The backup could not be checked there.":
+    "Rezervna kopija tamo nije mogla biti provjerena.",
+  "The backup there does not read back as it was sent.": "Rezervna kopija tamo se ne čita onako kako je poslana.",
   "It is not made with the automatic backups’ password, so it cannot be checked here.":
     "Nije napravljena lozinkom automatskih kopija, pa se ovdje ne može provjeriti.",
   "The backup itself is damaged: {error}":

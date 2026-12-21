@@ -92,6 +92,7 @@ import {
   checkFolderFully,
   checkMadeBackup,
   checkSentBackup,
+  checkSentNamed,
   folderOfAnotherApp,
   runAutoBackup,
   startAutoBackup,
@@ -110,6 +111,7 @@ import {
 } from "../lib/backup-calls";
 import {
   checkedWhole,
+  checkProblem,
   loadChecks,
   loadRestoreTest,
   readBackSince,
@@ -1413,6 +1415,10 @@ export default function Backups() {
             return bytes;
           },
           KEEP,
+          Date.now(),
+          undefined,
+          // Checked there before any older one goes, as automatic ones are.
+          async (name, there) => checkProblem(await checkSentNamed(there, name, named, size)),
         );
         setCloud(sent);
         if (sent.error) {

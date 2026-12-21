@@ -130,7 +130,13 @@ const FOLDER = 'https://cloud.example/dav/Backups/';
 
 test('backups to a server with their switch on go only through Tor, which is kept with the server', async () => {
   const straight = straightSpy();
-  const asked = torCore(({ method }) => ({ status: method === 'PROPFIND' ? 207 : method === 'PUT' ? 201 : 404 }));
+  // What went there, read back as it went (12-21 review).
+  const kept = new Map<string, Uint8Array>();
+  const asked = torCore(({ method, url }, body) => {
+    if (method === 'PUT') return kept.set(url, body.slice()), { status: 201 };
+    if (method === 'GET' && kept.has(url)) return { status: 200, bytes: kept.get(url) };
+    return { status: method === 'PROPFIND' ? 207 : 404 };
+  });
   try {
     let cloud = await startCloudBackup(FOLDER, 'me', 'app-pass', true);
     assert.equal(cloud.tor, true);
@@ -139,11 +145,11 @@ test('backups to a server with their switch on go only through Tor, which is kep
     assert.equal(cloud.error, '');
     assert.deepEqual(
       asked.map((one) => one.method),
-      ['PROPFIND', 'PUT'],
+      ['PROPFIND', 'PUT', 'GET'],
     );
     // A server typed in to restore from takes the switch as the screen shows it.
     assert.deepEqual(await listCloud(cloudServer(FOLDER, 'me', 'app-pass', true)), []);
-    assert.equal(asked.length, 3);
+    assert.equal(asked.length, 4);
     assert.deepEqual(straight, []);
     assert.ok(started >= 3);
 
@@ -153,7 +159,7 @@ test('backups to a server with their switch on go only through Tor, which is kep
     assert.equal('tor' in (await loadCloudBackup())!, false);
     await listCloud(cloud);
     assert.deepEqual(straight, [FOLDER]);
-    assert.equal(asked.length, 3);
+    assert.equal(asked.length, 4);
 
     // A build without Tor, the switch on: nothing goes, and it says why.
     setCore(null);

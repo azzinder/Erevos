@@ -77,12 +77,15 @@ import {
   partName,
   runsOf,
   runsText,
+  sendBare,
   sendToCloud,
   setCloudHttp,
   setCloudRetry,
   setCloudTorWait,
   startCloudBackup,
   stopCloudBackup,
+  type BarePlace,
+  type BareSent,
   type CloudBackup,
   type CloudReuse,
 } from '../lib/backup-cloud';
@@ -114,9 +117,9 @@ import type { MatrixState } from '../lib/matrix';
 import { newNostrDm, type NostrDmState } from '../lib/nostr-dm';
 import type { XmppState } from '../lib/xmpp';
 import { cloudRequest as browserRequest } from '../lib/backup-http.web';
-import { changeAutoBackup, CHECK_MS, checkAutoBackup, checkMadeBackup, checkSentBackup, folderOfAnotherApp, isAutoBackupPassword, KEEP, loadAutoBackup, runAutoBackup, setSettleWaits, startAutoBackup, stopAutoBackup } from '../lib/backup-folder';
+import { changeAutoBackup, CHECK_MS, checkAutoBackup, checkMadeBackup, checkSentBackup, checkSentNamed, folderOfAnotherApp, isAutoBackupPassword, KEEP, loadAutoBackup, runAutoBackup, setSettleWaits, startAutoBackup, stopAutoBackup } from '../lib/backup-folder';
 import { phoneCallsEntry } from '../lib/backup-calls';
-import { checkedWhole, checkListed, loadChecks, newestIn } from '../lib/backup-check';
+import { checkedWhole, checkListed, checkProblem, loadChecks, newestIn } from '../lib/backup-check';
 import { folderPlace, loadLedger, saveLedger, serverPlace, type Ledger } from '../lib/backup-ledger';
 import { autoBackupShown, backupMaking, beginAutoBackupShown, beginBackupMaking, clearBackupMadeNote, forgetBackupMaking, onBackupMaking } from '../lib/backup-making';
 import { backupProgressEnded, setBackupProgressPace } from '../lib/backup-notice';
@@ -1283,6 +1286,182 @@ t('a backup whose check was cut short, as by the app closed, is deleted next tim
   }
 });
 
+// A place in memory, as sendBare sends to one, that lists what it holds (BarePlace.backups) unless
+// `lists` is false.
+function memoryPlace(files: Map<string, Uint8Array>, lists = true, reads = false): BarePlace {
+  const sizes = async () => new Map([...files].map(([name, bytes]) => [name, bytes.length]));
+  return {
+    put: async (name, bytes) => void files.set(name, bytes),
+    gone: async (name) => (files.delete(name), true),
+    parts: sizes,
+    ...(lists ? { backups: sizes } : {}),
+    ...(reads ? { read: async (name: string) => files.get(name) ?? null } : {}),
+  };
+}
+const nothingSent = (): BareSent => ({ names: [], parts: {}, held: [], unfinished: [], locked: [], last: 0, error: '' });
+const bytesOf = (n: number) => async () => new Uint8Array(100 + n).fill(n);
+
+t('an earlier part emptied or changed there at the same size is never named again, and a backup that does not read back as sent is not kept (12-21 review)', async () => {
+  await phone();
+  for (let i = 0; i < 4; i++) addPhoto();
+  const key = await backupKey('auto-pass');
+  const make = (sink: PartSink, reuse?: CloudReuse) => makeBackup(key, { parts: sink, bare: true, ...reuse });
+  const write = async () => {};
+  const files = new Map<string, Uint8Array>();
+  const book = new Map<string, PartMade[]>();
+  let sent = await sendBare(nothingSent(), memoryPlace(files, true, true), write, make, 3, 1, book);
+  assert.equal(sent.error, '');
+  const first = book.get(sent.names[0])!;
+  assert.ok(first.length >= 2);
+  // As they read back, the next one names them all again.
+  sent = await sendBare(sent, memoryPlace(files, true, true), write, make, 3, 2, book);
+  assert.equal(sent.error, '');
+  assert.deepEqual(book.get(sent.names[1])!.map((part) => part.name), first.map((part) => part.name));
+  // One emptied there, one changed, both at their size: the listing cannot tell, reading back does.
+  const [emptied, changed] = [first[0].name, first[1].name];
+  files.set(emptied, new Uint8Array(files.get(emptied)!.length));
+  const flipped = files.get(changed)!.slice();
+  flipped[flipped.length >> 1] ^= 1;
+  files.set(changed, flipped);
+  sent = await sendBare(sent, memoryPlace(files, true, true), write, make, 3, 3, book);
+  assert.equal(sent.error, '');
+  const third = book.get(sent.names[2])!;
+  assert.ok(!third.some((part) => part.name === emptied || part.name === changed));
+  // Their files went again, in parts of the third's own, so it opens whole.
+  assert.deepEqual(third.flatMap((part) => part.files).sort(), first.flatMap((part) => part.files).sort());
+  const opened = await openBackup(files.get(sent.names[2])!, 'auto-pass');
+  for (const [n, part] of third.entries()) {
+    assert.equal(opened.parts!.names[n], part.name);
+    assert.equal(toHex(sha256Bytes(files.get(part.name)!)), part.sha);
+  }
+
+  // The backup itself, changed there once sent at the same size, fails; the three before it stay.
+  const kept = [...sent.names];
+  let itself: Uint8Array | null = null;
+  const changing: BarePlace = {
+    ...memoryPlace(files, true, true),
+    put: async (name, bytes) => {
+      const copy = bytes.slice();
+      if (bytes === itself) copy[0] ^= 1;
+      files.set(name, copy);
+    },
+  };
+  const making = async (sink: PartSink, reuse?: CloudReuse) => (itself = await make(sink, reuse));
+  const failed = await sendBare(sent, changing, write, making, 3, 5, book);
+  assert.match(failed.error, /does not read back as it was sent/);
+  assert.deepEqual(failed.names, kept);
+  for (const name of kept) assert.ok(files.has(name));
+});
+
+t('a backup the server lists as empty fails its check, sent by hand or not, and the three before it all stay (12-21 review)', async () => {
+  // Empty there is never whole; a size the server does not say is not known to be wrong.
+  assert.match(checkListed(new Map([['n', 0]]), 'n', [], 1, 100).error, /still empty/);
+  assert.match(checkListed(new Map([['n', 0]]), 'n', [], 1).error, /still empty/);
+  assert.equal(checkListed(new Map([['n', -1]]), 'n', [], 1, 100).error, '');
+  assert.equal(checkListed(new Map([['n', 100], ['p', 0]]), 'n', [{ name: 'p', size: 9 } as PartMade], 1, 100).damaged, 1);
+  const there = new Map<string, Uint8Array>();
+  const server = davServer(there, () => 'app-pass', []);
+  setCloudHttp(async (method, url, headers, body) => server(method, url, headers, body));
+  try {
+    let cloud = await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    await phone();
+    const key = await backupKey('backup-pass');
+    // Sent as the backup screen sends one by hand: checked there by what the server lists.
+    let size = 0;
+    const made = (parts: PartSink) => toServer(key)(parts).then((bytes) => ((size = bytes.length), bytes));
+    const byHand = async (name: string, sent: CloudBackup) => checkProblem(await checkSentNamed(sent, name, [], size));
+    for (let i = 1; i <= 3; i++) cloud = await sendToCloud(cloud, made, 3, i, undefined, byHand);
+    assert.equal(cloud.error, '');
+    const kept = [...cloud.names];
+    // The fourth is empty there by the time the server lists it.
+    const emptied = await sendToCloud(cloud, made, 3, 4, undefined, async (name, sent) => {
+      there.set(name, new Uint8Array(0));
+      return byHand(name, sent);
+    });
+    assert.match(emptied.error, /still empty/);
+    assert.deepEqual(emptied.names, kept);
+    assert.ok(kept.every((older) => there.has(older)));
+  } finally {
+    setCloudHttp(null);
+    await stopCloudBackup();
+  }
+});
+
+t('older backups go only for those the place lists, so a list that names one never there costs none of the three that are (12-21 review)', async () => {
+  const files = new Map<string, Uint8Array>();
+  let sent = nothingSent();
+  const write = async () => undefined;
+  for (let i = 1; i <= 3; i++) sent = await sendBare(sent, memoryPlace(files), write, bytesOf(i), 3, i, undefined, async () => '');
+  const kept = [...sent.names];
+  // As an Erevos from before the check of each wrote down: a fourth name, never there.
+  const stale = { ...sent, names: [...kept, 'f'.repeat(24)] };
+  const failed = await sendBare(stale, memoryPlace(files), write, async () => {
+    throw new Error('Could not make it.');
+  }, 3, 4, undefined, async () => '');
+  assert.equal(failed.error, 'Could not make it.');
+  assert.ok(kept.every((older) => files.has(older)));
+  // The next one checked whole: three are there to restore from after it, the newest three.
+  const next = await sendBare(failed, memoryPlace(files), write, bytesOf(5), 3, 5, undefined, async () => '');
+  assert.equal(next.error, '');
+  const whole = next.names.filter((name) => files.has(name));
+  assert.equal(whole.length, 3);
+  assert.deepEqual(whole, [...kept.slice(1), next.names[next.names.length - 1]]);
+  // A place that cannot list now deletes none.
+  const blind: BarePlace = { ...memoryPlace(files), backups: async () => Promise.reject(new Error('no list')) };
+  const more = await sendBare(next, blind, write, bytesOf(6), 3, 6, undefined, async () => '');
+  assert.ok(whole.every((name) => files.has(name)));
+  assert.equal(more.names.filter((name) => files.has(name)).length, 4);
+});
+
+t('a check that throws with no words fails, and a write that fails keeps the backups as they were (12-21 review)', async () => {
+  const files = new Map<string, Uint8Array>();
+  let sent = nothingSent();
+  let written = nothingSent();
+  const write = async (value: BareSent) => void (written = value);
+  for (let i = 1; i <= 3; i++) sent = await sendBare(sent, memoryPlace(files), write, bytesOf(i), 3, i, undefined, async () => '');
+  const kept = [...sent.names];
+  const silent = await sendBare(sent, memoryPlace(files), write, bytesOf(4), 3, 4, undefined, async () => {
+    throw new Error('');
+  });
+  assert.match(silent.error, /could not be checked/);
+  assert.deepEqual(silent.names, kept);
+  assert.ok(kept.every((older) => files.has(older)));
+  // The write that would take the new one among those kept fails: nothing older goes, and what
+  // is kept says it as it was, with why.
+  const failing = async (value: BareSent) => {
+    if (value.names.length > kept.length) throw new Error('The keystore is full.');
+    written = value;
+  };
+  const unwritten = await sendBare(silent, memoryPlace(files), failing, bytesOf(5), 3, 5, undefined, async () => '');
+  assert.equal(unwritten.error, 'The keystore is full.');
+  assert.deepEqual(unwritten.names, kept);
+  assert.deepEqual(written.names, kept);
+  assert.ok(kept.every((older) => files.has(older)));
+});
+
+t('the name a backup itself goes under is kept to delete before it is written, so an app closed then leaves nothing unknown there (12-21 review)', async () => {
+  const files = new Map<string, Uint8Array>();
+  let saved = nothingSent();
+  const place = memoryPlace(files);
+  let putting = '';
+  const watched: BarePlace = {
+    ...place,
+    put: async (name, bytes) => {
+      // The backup itself, the last to go: its name already kept.
+      if (bytes.length === 104) {
+        putting = name;
+        assert.ok(saved.locked.includes(name));
+      }
+      return place.put(name, bytes);
+    },
+  };
+  const sent = await sendBare(nothingSent(), watched, async (value) => void (saved = value), bytesOf(4), 3, 1, undefined, async () => '');
+  assert.equal(sent.error, '');
+  assert.ok(putting);
+  assert.deepEqual(sent.names, [putting]);
+  assert.deepEqual(sent.locked, []);
+});
+
 t('sends automatic backups to a folder over SSH (SFTP) as to a WebDAV one, signs in with the phone’s key and the server’s key kept, and tells a server with another key nothing', async () => {
   const there = new Map<string, Uint8Array>();
   const asked: { op: string; tor: boolean; pin: string; key: string }[] = [];
@@ -1615,10 +1794,13 @@ test('reads the backups out of WebDAV listings, whatever the prefix of their nam
   // A backup's parts, of names as long as its own, are left out by their size.
   assert.deepEqual(backupsListed(xml), [
     { name: 'a'.repeat(24), size: padme(5_000_000), when: Date.UTC(2026, 9, 30, 10) },
-    { name: 'fedcba9876543210', size: 0, when: Date.UTC(2026, 9, 29, 10) },
+    // One whose size the server does not say: 0, and said to be unsized, so no check takes it for empty, nor for whole.
+    { name: 'fedcba9876543210', size: 0, when: Date.UTC(2026, 9, 29, 10), unsized: true },
     { name: '0123456789abcdef', size: 4096, when: Date.UTC(2026, 9, 28, 10) },
   ]);
-  assert.deepEqual(backupsListed('<response><href>/x/0123456789abcdef</href></response>'), [{ name: '0123456789abcdef', size: 0, when: 0 }]);
+  assert.deepEqual(backupsListed('<response><href>/x/0123456789abcdef</href></response>'), [{ name: '0123456789abcdef', size: 0, when: 0, unsized: true }]);
+  // One the server says is empty stays 0, and is not unsized.
+  assert.deepEqual(backupsListed('<response><href>/x/0123456789abcdef</href><getcontentlength>0</getcontentlength></response>'), [{ name: '0123456789abcdef', size: 0, when: 0 }]);
 });
 
 t("sends backups to a server through Tor as the space's Tor way says, waiting for Tor a while", async () => {
@@ -1634,10 +1816,14 @@ t("sends backups to a server through Tor as the space's Tor way says, waiting fo
       return new Uint8Array([status >> 8, status & 0xff, ...bytes]);
     },
   } as unknown as Core);
+  // What went straight, the backups' own PUTs counted: the read back of one, empty here, then
+  // fails it, and its DELETEs go the same way (12-21 review).
+  const straightAll: string[] = [];
   const straight: string[] = [];
   const realFetch = globalThis.fetch;
-  globalThis.fetch = (async (url: string) => {
-    straight.push(String(url));
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    straightAll.push(`${init?.method ?? 'GET'} ${String(url)}`);
+    if ((init?.method ?? 'GET') === 'PUT') straight.push(String(url));
     return new Response(null, { status: 201 });
   }) as typeof fetch;
   setCloudTorWait(50);
@@ -1650,11 +1836,11 @@ t("sends backups to a server through Tor as the space's Tor way says, waiting fo
     const key = await backupKey('backup-pass');
     cloud = await sendToCloud(cloud, toServer(key), 3, 1);
     assert.equal(cloud.error, '');
-    // The voice message's part, then the backup.
+    // The voice message's part, then the backup, read back through Tor as well (12-21 review).
     assert.equal(there.size, 2);
     assert.deepEqual(
       heads.map((head) => head.method),
-      ['PROPFIND', 'PUT', 'PUT'],
+      ['PROPFIND', 'PUT', 'PUT', 'GET'],
     );
     assert.deepEqual(straight, []);
 
@@ -1663,12 +1849,15 @@ t("sends backups to a server through Tor as the space's Tor way says, waiting fo
     assert.equal(cloudThroughTor(), false);
     cloud = await sendToCloud(cloud, toServer(key), 3, 2);
     assert.equal(straight.length, 2);
+    // Read back straight too, never through Tor.
+    assert.ok(straightAll.some((asked) => asked.startsWith('GET ')));
+    assert.equal(heads.at(-1)?.method, 'GET');
     setCloudTorWait(5_000);
     setTimeout(() => setTorReady(true), 20);
     cloud = await sendToCloud(cloud, toServer(key), 3, 3);
     assert.equal(cloud.error, '');
     assert.equal(straight.length, 2);
-    assert.equal(heads.at(-1)?.method, 'PUT');
+    assert.deepEqual(heads.slice(-2).map((head) => head.method), ['PUT', 'GET']);
     assert.ok(cloudThroughTor());
 
     // Nothing: straight.
@@ -3654,8 +3843,9 @@ t('a backup sent to the server by hand says before it starts that all of it goes
   const [one, two] = [await backupKey('the same password', undefined, 1000, null), await backupKey('the same password', undefined, 1000, null)];
   assert.notDeepEqual(one.key, two.key);
   const screen = readFileSync(join(import.meta.dirname, '..', 'app', 'backup.tsx'), 'utf8');
-  // So it is sent with no book of earlier parts, as automatic backups have (lib/backup-folder.ts).
-  assert.match(screen, /const sent = await sendToCloud\(\n\s+cloud,\n\s+async \(parts\) => \{[\s\S]{0,500}?\n\s+\},\n\s+KEEP,\n\s+\);/);
+  // So it is sent with no book of earlier parts, as automatic backups have (lib/backup-folder.ts),
+  // and checked there before any older one goes, as they are (12-21 review).
+  assert.match(screen, /const sent = await sendToCloud\(\n\s+cloud,\n\s+async \(parts\) => \{[\s\S]{0,500}?\n\s+\},\n\s+KEEP,\n\s+Date\.now\(\),\n\s+undefined,\n[^\n]*\n\s+async \(name, there\) => checkProblem\(await checkSentNamed\(there, name, named, size\)\),\n\s+\);/);
   // Its password sheet says it, with about how much where the phone measures it, and how many the server keeps.
   assert.match(screen, /sheet\?\.kind === "cloud"\n\s+\? \[\n\s+byHandText\(whole\),\n\s+t\("The server keeps the \{n\} newest whole\.", \{ n: KEEP \}\),/);
   assert.match(screen, /if \(askingKind !== "cloud"\) return;[\s\S]{0,200}wholeBackupAtMost\(\)/);

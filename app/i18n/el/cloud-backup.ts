@@ -255,6 +255,9 @@ export const cloudBackup: Record<string, string> = {
     "Το ίδιο το αντίγραφο δεν είναι εκεί.",
   "The backup itself is still empty there.":
     "Το ίδιο το αντίγραφο είναι ακόμα άδειο εκεί.",
+  "The backup could not be checked there.":
+    "Το αντίγραφο δεν μπόρεσε να ελεγχθεί εκεί.",
+  "The backup there does not read back as it was sent.": "Το αντίγραφο εκεί δεν διαβάζεται όπως στάλθηκε.",
   "It is not made with the automatic backups’ password, so it cannot be checked here.":
     "Δεν έγινε με τον κωδικό των αυτόματων αντιγράφων, οπότε δεν ελέγχεται εδώ.",
   "The backup itself is damaged: {error}":

@@ -17,7 +17,7 @@ import { phoneSmsForBackup } from './backup-sms';
 import { driveFiles, loadDriveBackup, sendToDrive, type DriveBackup } from './google-drive';
 import { t } from './i18n';
 import { panicFolderChanged } from './panic';
-import { fromBase64, isHardCost, toBase64, type HardCost } from './crypto';
+import { fromBase64, isHardCost, sha256Bytes, toBase64, toHex, type HardCost } from './crypto';
 import { secureDelete, secureGet, secureSet } from './secure';
 import { checkedCollectionSkips } from './collection-webdav';
 
@@ -224,8 +224,22 @@ async function intoFolder(folder: string, key: BackupKey, options: Omit<MakeOpti
     backups.map((name) => book.get(name)!),
     (part) => there.has(part.name) && (there.get(part.name) === -1 || there.get(part.name) === part.size),
   );
+  // Each one read through before it is named again, on Android's side where it can: one emptied or
+  // changed there, even at the same size, is made anew (12-21 AI-assisted security review).
+  const files = earlier.length ? await backupFilesIn(folder) : null;
+  const sound = files
+    ? async (part: PartMade) => {
+        if (!part.sha) return false;
+        if (files.sha) {
+          const [sum] = await files.sha([part.name]);
+          return !!sum && sum.size === part.size && sum.sha === part.sha;
+        }
+        const bytes = await files.read(part.name);
+        return !!bytes && bytes.length === part.size && toHex(sha256Bytes(bytes)) === part.sha;
+      }
+    : undefined;
   let made: PartMade[] = [];
-  const written = await writeBackup(folder, (parts) => makeBackup(key, { ...options, parts, earlier, made: (named) => (made = named) }), now, 0);
+  const written = await writeBackup(folder, (parts) => makeBackup(key, { ...options, parts, earlier, sound, made: (named) => (made = named) }), now, 0);
   book.set(written.name, made);
   return { name: written.name, parts: written.parts };
 }
@@ -524,10 +538,19 @@ async function checkMadeOnce(folder: string, name: string, key: Pick<BackupKey, 
 export async function checkSentBackup(cloud: CloudBackup, made: readonly PartMade[], size: number, now = Date.now()): Promise<Checked | null> {
   const sent = cloud.names[cloud.names.length - 1];
   if (cloud.error || !sent) return null;
+  return checkSentNamed(cloud, sent, made, size, now);
+}
+
+/**
+ * Checks the backup `sent` by hand to the server, as checkSentBackup does, by its name: given to
+ * sendToCloud (its `check`, with checkProblem), so no older one goes before it is known whole
+ * there, as for automatic ones (12-21 AI-assisted security review).
+ */
+export async function checkSentNamed(cloud: CloudBackup, sent: string, made: readonly PartMade[], size: number, now = Date.now()): Promise<Checked> {
   try {
     return checkListed((await cloudFiles(cloud)).sizes, sent, made, now, size);
   } catch (error) {
-    return { at: now, parts: made.length, read: 0, missing: 0, damaged: 0, opened: false, error: errorText(error) };
+    return { at: now, parts: made.length, read: 0, missing: 0, damaged: 0, opened: false, error: errorText(error) || t('The backup could not be checked there.') };
   }
 }
 

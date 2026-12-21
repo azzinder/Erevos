@@ -5,7 +5,7 @@
 import { BARE_PART, earlierParts, type PartMade, type PartReader, type PartSink } from '../lock/backup';
 
 import { canTorHttp } from './core';
-import { fromHex, randomBytes, sha256Bytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
+import { fromHex, randomBytes, sameBytes, sha256Bytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
 import { t } from './i18n';
 import { cloudRequest } from './backup-http';
 import { isSftp, sftpAsk, sftpLabel, sftpListed, SftpNotSent, sftpPlace, sftpStatusText, type SftpOp } from './backup-sftp';
@@ -86,8 +86,14 @@ const sftpMore = (value: SftpMore): SftpMore => ({
   ...(typeof value.pin === 'string' && value.pin ? { pin: value.pin } : {}),
 });
 
-/** A backup on the server: its name, its size in bytes and when it came, milliseconds, 0 if the server does not say. */
-export type CloudFile = { name: string; size: number; when: number };
+/** A backup on the server: its name, its size in bytes and when it came, milliseconds, 0 if the server does not say. A
+ *  size the server does not say is 0 too, and `unsized`: an empty one is 0 alone, never taken for whole. */
+export type CloudFile = { name: string; size: number; when: number; unsized?: true };
+
+/** A file's size as a check takes it: -1 where the place does not say it, 0 for one empty there. */
+export function listedSize(file: Pick<CloudFile, 'size' | 'unsized'>): number {
+  return file.unsized ? -1 : file.size;
+}
 
 // The names Erevos gives backups on a server, and their parts: of one length. A backup sent by an
 // Erevos from before parts has a shorter one.
@@ -514,16 +520,37 @@ export type BarePlace = {
   put(name: string, bytes: Uint8Array): Promise<void>;
   /** Deletes `name` there: whether it is gone now, as one already gone is. */
   gone(name: string): Promise<boolean>;
-  /** The parts there, each with its size, 0 where the place does not say it. Throws CloudError with why not. */
+  /** The parts there, each with its size, -1 where the place does not say it. Throws CloudError with why not. */
   parts(): Promise<Map<string, number>>;
+  /** The files there of the names backups and their parts take, each with its size as parts gives
+   *  it: which backups sent are there to restore from, before older ones go (tidy). */
+  backups?(): Promise<Map<string, number>>;
+  /** The bytes of `name` there, null where it is not there: to read back an earlier part before it
+   *  is named again, and the backup itself once sent. Throws CloudError with why not. */
+  read?(name: string): Promise<Uint8Array | null>;
 };
+
+/** Whether the earlier part `part` reads back there as it was made: its size and SHA-256. */
+export async function readsBack(place: Required<Pick<BarePlace, 'read'>>, part: PartMade): Promise<boolean> {
+  if (!part.sha) return false;
+  const bytes = await place.read(part.name);
+  return !!bytes && bytes.length === part.size && toHex(sha256Bytes(bytes)) === part.sha;
+}
 
 // The server's folder, as sendBare sends to it.
 function davPlace(cloud: CloudBackup): BarePlace {
   return {
     put: (name, bytes) => put(cloud, name, bytes),
     gone: (name) => gone(cloud, name),
-    parts: async () => new Map((await filesIn(cloud, (file) => PART_NAME.test(file))).map((file) => [file.name, file.size])),
+    parts: async () => new Map((await filesIn(cloud, (file) => PART_NAME.test(file))).map((file) => [file.name, listedSize(file)])),
+    backups: async () => new Map((await filesIn(cloud, isBackupName)).map((file) => [file.name, listedSize(file)])),
+    read: async (name) => {
+      const answer = await reach(cloud, 'GET', name, { most: CLOUD_RESTORE_MOST });
+      if (answer.status === 404) return null;
+      const why = said(cloud, answer.status);
+      if (why) throw new CloudError(why);
+      return answer.bytes;
+    },
   };
 }
 
@@ -554,7 +581,7 @@ const LOCKED_NAMES = 3;
 // again next time. `book` (lib/backup-ledger.ts) says
 // which parts each automatic backup there names, and loses those that go.
 async function tidy<S extends BareSent>(place: BarePlace, next: S, keep: number, book?: Map<string, PartMade[]>): Promise<S> {
-  const old = next.names.slice(0, Math.max(0, next.names.length - keep));
+  const old = await olderThanKept(place, next.names, keep);
   const left: string[] = [];
   const parts = { ...next.parts };
   const held = [...next.held];
@@ -591,9 +618,28 @@ async function tidy<S extends BareSent>(place: BarePlace, next: S, keep: number,
   return { ...next, names, parts, held: still, unfinished, locked: await lockedLeft(place, next.locked) };
 }
 
+// The backups sent that go: those older than the `keep` newest the place lists, not empty, as
+// one an Erevos from before the check of each wrote down may never have ended there. While fewer
+// than `keep` are there, or the place cannot list them now, none goes (12-21 AI-assisted security
+// review). A place that cannot list its backups at all keeps by the names alone.
+async function olderThanKept(place: BarePlace, names: readonly string[], keep: number): Promise<string[]> {
+  if (names.length <= keep) return [];
+  if (!place.backups) return names.slice(0, names.length - keep);
+  const there = await place.backups().catch(() => null);
+  if (!there) return [];
+  let kept = 0;
+  let from = names.length;
+  while (from > 0 && kept < keep) {
+    from--;
+    const size = there.get(names[from]);
+    if (size !== undefined && size !== 0) kept++;
+  }
+  return kept < keep ? [] : names.slice(0, from);
+}
+
 /** What an automatic backup sent to a server is given to name again earlier parts there, and told
  *  what it named (MakeOptions.earlier and made, lock/backup.ts). */
-export type CloudReuse = { earlier: PartMade[]; made: (parts: PartMade[]) => void };
+export type CloudReuse = { earlier: PartMade[]; made: (parts: PartMade[]) => void; sound?: (part: PartMade) => Promise<boolean> };
 
 /**
  * Sends a bare backup (lock/backup.ts) to the server: first deletes there what a backup that never
@@ -640,9 +686,11 @@ export async function sendBare<S extends BareSent>(
   check?: CheckSent<S>,
 ): Promise<S> {
   let next = start;
+  // Taken as it is only once written: a write that fails leaves it as it was, which is what the
+  // end writes again, with why.
   const save = async (value: S) => {
-    next = value;
     await write(value);
+    next = value;
   };
   const seed = toHex(randomBytes(SEED_BYTES));
   const without = (list: CloudParts[]) => list.filter((of) => of.seed !== seed);
@@ -659,15 +707,19 @@ export async function sendBare<S extends BareSent>(
       if (backups.some((parts) => parts.length > 0)) {
         // Only those the place lists, of their size: one deleted there, or cut short, goes again.
         const there = await place.parts();
-        earlier = earlierParts(backups, (part) => there.has(part.name) && (!there.get(part.name) || there.get(part.name) === part.size));
+        earlier = earlierParts(backups, (part) => there.has(part.name) && ((there.get(part.name) ?? -1) < 0 || there.get(part.name) === part.size));
       }
-      reuse = { earlier, made: (parts) => (made = parts) };
+      // Each one read back there before it is named again: one emptied or changed, even at the same
+      // size, goes anew (12-21 AI-assisted security review).
+      const { read } = place;
+      reuse = { earlier, made: (parts) => (made = parts), sound: read ? (part) => readsBack({ read }, part) : undefined };
     }
     // The names of its parts taken (partName), and of them those its parts went under: a name the
     // place kept locked is taken, and not gone under.
     let count = 0;
     let own = 0;
     let name = toHex(randomBytes(12));
+    let sent: Uint8Array = new Uint8Array(0);
     try {
       const bytes = await make(async (part) => {
         // One the place keeps locked, as a server may for up to an hour after it cut its upload off
@@ -687,16 +739,19 @@ export async function sendBare<S extends BareSent>(
           }
         }
       }, reuse);
+      sent = bytes;
       // The backup itself the same way, under another random name. A name kept locked may yet hold
       // it whole, should the server end that upload after all: kept before another is taken, and
       // deleted, so only the one kept stays; one the server would not delete yet goes next time.
+      // Each name is kept to delete before it is written to, so an app closed while it goes leaves
+      // nothing there it does not know of.
       for (let tries = 1; ; tries++) {
+        if (!next.locked.includes(name)) await save({ ...next, locked: [...next.locked, name] });
         try {
           await place.put(name, bytes);
           break;
         } catch (error) {
           if (!(error instanceof Locked)) throw error;
-          await save({ ...next, locked: [...next.locked, name] });
           if (tries >= LOCKED_NAMES) throw error;
           name = toHex(randomBytes(12));
         }
@@ -712,15 +767,26 @@ export async function sendBare<S extends BareSent>(
     // next time and never one of the older ones it would have counted against (tidy).
     const shared = made.length > own;
     book?.set(name, made);
-    await save({ ...next, locked: [...next.locked, name], unfinished: [...without(next.unfinished), { seed, count }] });
+    await save({ ...next, locked: next.locked.includes(name) ? next.locked : [...next.locked, name], unfinished: [...without(next.unfinished), { seed, count }] });
     // Checked there before any older one goes: one not whole is deleted with its own parts (now, or
     // next time), counts for none of the `keep`, and the older ones stay as they were.
     let problem = '';
-    if (check) {
+    // Read back first where the place can: the backup itself is small, and one not as it was sent
+    // is not whole, whatever the listing says of its size.
+    if (place.read) {
+      try {
+        const there = await place.read(name);
+        if (!there || !sameBytes(there, sent)) problem = t('The backup there does not read back as it was sent.');
+      } catch (error) {
+        problem = (error instanceof Error ? error.message : String(error)) || t('The backup could not be checked there.');
+      }
+    }
+    if (check && !problem) {
       try {
         problem = await check(name, next);
       } catch (error) {
-        problem = error instanceof Error ? error.message : String(error);
+        // A check that fails says so, even with no words of why.
+        problem = (error instanceof Error ? error.message : String(error)) || t('The backup could not be checked there.');
       }
     }
     if (problem) {
@@ -868,7 +934,7 @@ export async function cloudParts(server: CloudServer): Promise<{ missing(names: 
  * backup there is whole (lib/backup-check.ts). Throws CloudError with why not.
  */
 export async function cloudFiles(server: CloudServer): Promise<{ sizes: Map<string, number>; read: PartReader }> {
-  const sizes = new Map((await filesIn(server, isBackupName)).map((file) => [file.name, file.size || -1]));
+  const sizes = new Map((await filesIn(server, isBackupName)).map((file) => [file.name, listedSize(file)]));
   return {
     sizes,
     read: async (name) => {
@@ -956,7 +1022,8 @@ function listedFile(response: ListedResponse, kind: (name: string) => boolean): 
     return null;
   }
   if (!kind(name)) return null;
-  return { name, size: Number(response.length) || 0, when: Date.parse(response.modified ?? '') || 0 };
+  const size = response.length === null || response.length === '' ? NaN : Number(response.length);
+  return { name, size: Number.isFinite(size) ? size : 0, when: Date.parse(response.modified ?? '') || 0, ...(Number.isFinite(size) ? {} : { unsized: true as const }) };
 }
 
 /** The backups a WebDAV listing (a PROPFIND's multistatus) names, newest first: only names Erevos

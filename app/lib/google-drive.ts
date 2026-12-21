@@ -12,6 +12,7 @@ import {
   CLOUD_RESTORE_MOST,
   isBackupName,
   isPartName,
+  listedSize,
   passing,
   sendBare,
   sentOf,
@@ -477,7 +478,9 @@ async function filesIn(account: DriveAccount): Promise<Map<string, DriveFile[]>>
       const id = textOf(each?.id);
       const name = textOf(each?.name);
       if (!ID.test(id) || !isBackupName(name)) continue;
-      const file = { id, name, size: Number(textOf(each.size)) || 0, when: Date.parse(textOf(each.createdTime)) || 0 };
+      const said = textOf(each.size);
+      const size = said === '' ? NaN : Number(said);
+      const file = { id, name, size: Number.isFinite(size) ? size : 0, when: Date.parse(textOf(each.createdTime)) || 0, ...(Number.isFinite(size) ? {} : { unsized: true as const }) };
       found.set(name, [...(found.get(name) ?? []), file]);
     }
     page = textOf(listed.nextPageToken);
@@ -581,7 +584,12 @@ function drivePlace(account: DriveAccount): BarePlace {
       }
       return true;
     },
-    parts: async () => new Map([...(await there())].filter(([name]) => isPartName(name)).map(([name, files]) => [name, files[0].size])),
+    parts: async () => new Map([...(await there())].filter(([name]) => isPartName(name)).map(([name, files]) => [name, listedSize(files[0])])),
+    backups: async () => new Map([...(await there())].map(([name, files]) => [name, listedSize(files[0])])),
+    read: async (name) => {
+      const file = (await there()).get(name)?.[0];
+      return file ? download(account, file, CLOUD_RESTORE_MOST) : null;
+    },
   };
 }
 
@@ -617,7 +625,7 @@ export async function sendToDrive(
 export async function driveFiles(account: DriveAccount): Promise<{ sizes: Map<string, number>; read: PartReader }> {
   const there = await filesIn(account);
   return {
-    sizes: new Map([...there].map(([name, files]) => [name, files[0].size || -1])),
+    sizes: new Map([...there].map(([name, files]) => [name, listedSize(files[0])])),
     read: async (name) => {
       const file = there.get(name)?.[0];
       return file ? download(account, file, CLOUD_RESTORE_MOST) : null;

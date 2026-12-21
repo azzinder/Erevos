@@ -254,6 +254,9 @@ export const cloudBackup: Record<string, string> = {
     "La copia en sí no está.",
   "The backup itself is still empty there.":
     "La copia en sí sigue vacía ahí.",
+  "The backup could not be checked there.":
+    "No se pudo comprobar la copia ahí.",
+  "The backup there does not read back as it was sent.": "La copia de ahí no se lee tal como se envió.",
   "It is not made with the automatic backups’ password, so it cannot be checked here.":
     "No está hecha con la contraseña de las copias automáticas, así que no se puede comprobar aquí.",
   "The backup itself is damaged: {error}":

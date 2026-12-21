@@ -320,6 +320,9 @@ export function checkListed(
   if (!sizes.has(name))
     return { ...checked, error: t("The backup itself is not there.") };
   const listed = sizes.get(name) ?? -1;
+  // Empty there is never whole, whatever size it was sent with (-1: the place does not say).
+  if (listed === 0)
+    return { ...checked, error: t("The backup itself is still empty there.") };
   if (size !== undefined && listed >= 0 && listed !== size)
     return { ...checked, error: t("The backup itself is there, but not of the size it was sent with.") };
   for (const part of made) {

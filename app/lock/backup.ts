@@ -647,7 +647,7 @@ async function makeParts(
   key: Uint8Array,
   id: Uint8Array,
   sink: PartSink,
-  { bare, progress, skip, earlier }: { bare: boolean; progress?: (done: number, all: number) => void; skip?: ReadonlySet<string>; earlier?: readonly PartMade[] },
+  { bare, progress, skip, earlier, sound }: { bare: boolean; progress?: (done: number, all: number) => void; skip?: ReadonlySet<string>; earlier?: readonly PartMade[]; sound?: (part: PartMade) => Promise<boolean> },
 ): Promise<PartMade[]> {
   const attachments = (await listFiles(ATTACHMENT)).filter(fileName);
   const voices = (await listFiles(VOICE)).filter(fileName);
@@ -661,6 +661,8 @@ async function makeParts(
     if (!part.files.every((file, i) => !!part.stamps[i] && stamps.get(file) === part.stamps[i] && !skip?.has(file))) continue;
     const out = part.files.flatMap((file, i) => (covered.has(file) ? [i] : []));
     if (out.length === part.files.length) continue;
+    // Read back first where the place can: one not as it was made goes anew, its files in new parts.
+    if (sound && !(await sound(part))) continue;
     part.files.forEach((file, i) => !out.includes(i) && covered.add(file));
     made.push({ ...part, out });
   }
@@ -717,6 +719,10 @@ export type MakeOptions = {
    *  the same key, the newest first (earlierParts), to name again where it can. Given, even empty,
    *  the backup says what binds each of its parts (PartRecord), and makes a new one take its SHA-256. */
   earlier?: readonly PartMade[];
+  /** For an automatic backup: whether an earlier part, about to be named again, still reads there
+   *  as it was made (its size and SHA-256). One that does not is made anew, so a part emptied or
+   *  changed there, even at the same size, is never named again (12-21 AI-assisted security review). */
+  sound?: (part: PartMade) => Promise<boolean>;
   /** Told what each part the backup names is, in their order, once they are all made: what the next
    *  automatic backup there may take as `earlier`. */
   made?: (parts: PartMade[]) => void;
@@ -727,7 +733,7 @@ const recordJson = ({ size, sha, id, n, files, out }: PartRecord) => (out.length
 
 /** A backup of everything on the phone, sealed with `key`: its parts go to `parts` first, one at a
  *  time, then the bytes of the backup itself, which names them, are given back. */
-export async function makeBackup({ key, salt, iter, hard }: BackupKey, { parts, phoneSms = null, phoneCalls = null, native = null, bare = false, progress, skip, earlier, made }: MakeOptions): Promise<Uint8Array> {
+export async function makeBackup({ key, salt, iter, hard }: BackupKey, { parts, phoneSms = null, phoneCalls = null, native = null, bare = false, progress, skip, earlier, sound, made }: MakeOptions): Promise<Uint8Array> {
   // Every backup made has Argon2id: a key without it is only for opening old ones.
   if (!hard) throw new Error('a backup is made with Argon2id');
   // The backup itself is read first, then the parts: a photo its messages show is on the phone then.
@@ -738,7 +744,7 @@ export async function makeBackup({ key, salt, iter, hard }: BackupKey, { parts, 
   if (native) entries.push({ kind: KIND_NATIVE, name: NATIVE, data: native });
   const id = randomBytes(ID);
   const phone = await phoneId();
-  const named = await makeParts(partKey(key), id, parts, { bare, progress, skip, earlier });
+  const named = await makeParts(partKey(key), id, parts, { bare, progress, skip, earlier, sound });
   const names = named.map((part) => part.name);
   // One that names a part of an earlier backup is of a kind an Erevos from before refuses.
   const shared = named.some((part) => part.id !== toHex(id));
