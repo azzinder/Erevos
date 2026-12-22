@@ -6,6 +6,7 @@ import { checkedAvatar, checkedBlocked, checkedSpare, cleanName, isNostrRelay, i
 import { MAX_GROUP_MESSAGES, type Group, type GroupMarks, type GroupMessage, type GroupParts } from '../lock/group-data';
 import { isIdList } from '../lock/attachment-files';
 import { isReactionEmoji, isTag, type Mark, type Parts as ChatParts } from '../lock/history';
+import { readSpan, type Span } from '../lock/spans';
 import { checkedLook, type Look } from '../theme/look';
 import { isPacked } from './drawing';
 import { checkedNotePin, type NotePin } from './note-pin';
@@ -92,7 +93,8 @@ export type Envelope =
   | { k: 'erased'; e: Record<string, string[]>; a: Record<string, number> }
   | { k: 'unblock'; c: string }
   | { k: 'set'; c: string; change: Partial<Omit<Synced, 'identity' | 'at'>>; remove?: boolean; when?: number; added?: true; del?: Deleted }
-  | { k: 'history'; offer: FileOffer; last: boolean }
+  // A pack of the history: the times it covers (`span`), of all that is brought this time (`whole`). An Erevos from before says neither.
+  | { k: 'history'; offer: FileOffer; last: boolean; span?: Span; whole?: Span }
   | { k: 'took'; ids: string[] }
   | { k: 'call'; id: string; done: 'answered' | 'declined' }
   | { k: 'groups'; list: GroupMirror[]; gone: string[]; entries: GroupEntry[]; all?: true }
@@ -527,7 +529,10 @@ function checkedEnvelope(v: Json): Envelope | null {
     }
     case 'history': {
       const offer = readOffer(v.offer);
-      return offer ? { k: 'history', offer, last: v.last === true } : null;
+      if (!offer) return null;
+      const [span, whole] = [readSpan(v.span), readSpan(v.whole)];
+      const within = span && whole && span[0] >= whole[0] && span[1] <= whole[1];
+      return { k: 'history', offer, last: v.last === true, ...(within ? { span, whole } : {}) };
     }
     case 'took': {
       const ids = Array.isArray(v.ids) ? v.ids.filter((i): i is string => isText(i) && isIdList(i)).slice(0, MAX_TOOK) : [];
@@ -1078,6 +1083,16 @@ export function chatPartsOf(v: Json): ChatParts {
 /** A pack of messages, with those of groups, as it goes to the relay's file store. */
 export function writePack(entries: PackEntry[], groups: GroupEntry[] = []): Uint8Array {
   return utf8Encode(JSON.stringify({ v: 1, m: entries, ...(groups.length > 0 ? { g: groups } : {}) }));
+}
+
+/** Whether `bytes` read as a pack at all: one that does not holds nothing here, which is not a pack with nothing in it. */
+export function isPack(bytes: Uint8Array): boolean {
+  try {
+    const value: unknown = JSON.parse(utf8Decode(bytes));
+    return isObject(value) && value.v === 1 && Array.isArray(value.m);
+  } catch {
+    return false;
+  }
 }
 
 /** The groups' messages of a pack, each checked. */

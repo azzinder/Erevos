@@ -4,10 +4,12 @@
 
 import { deleteChunks, type FileRef } from '../lock/attachment-files';
 import { loadNotes, mergeNotes, notesSince, onNotesWritten, setNoteFile, stampOf as noteStamp, type Note, type NoteCame, type NotesChanges, type NotesPlace } from '../lock/myself-data';
-import { keepDevicesFile, loadDevicesData, MAX_ASKS_SEEN, MAX_LEFT, MAX_OUTBOX, saveDevicesData, type Answer, type Asked, type Asking, type Brought, type DevicesData, type Left, type OutMark, type Peer, type Told } from '../lock/devices-data';
+import { keepDevicesFile, loadDevicesData, MAX_ASKS_SEEN, MAX_LEFT, MAX_OUTBOX, saveDevicesData, type Answer, type Asked, type Asking, type Brought, type Came, type DevicesData, type Job, type Left, type OutMark, type Peer, type Told } from '../lock/devices-data';
 import { againAfter, MAX_BACK, type Blocked, type Contact, type OldFiller, type OwnList, type Relink, type Relinks, type Route } from '../lock/e2e-data';
 import { checkedGroupData, MAX_HELD_GROUPS, type Group, type GroupMessage } from '../lock/group-data';
 import { isReactionEmoji, isTag, WAITING, type Mark, type Message } from '../lock/history';
+import type { Span } from '../lock/spans';
+import { packSaid, packTaken } from './history-gaps';
 import { currentSpace } from '../lock/keys';
 import { keepSyncFile, loadSyncData, saveSyncData } from '../lock/sync-data';
 import { placeQueues, spaceQueues } from '../lock/queues-data';
@@ -78,6 +80,7 @@ import {
   onlyCame,
   Parts,
   readGroupEntries,
+  isPack,
   readPack,
   syncedOf,
   tellsTheirs,
@@ -832,10 +835,11 @@ export class Links implements Link, TakenFiles {
 
   /** On the primary its devices, linked or still being linked; on a linked device the phone. */
   /** On a linked device (#135): the messages of the history brought in so far, and whether all are
-   *  here (the phone's last pack said and taken); null on the phone, or before any came. */
-  coming(): { n: number; done: boolean } | null {
+   *  here (the phone's last pack said and taken), and whether some did not come (`lost`), as a
+   *  pack of them was gone or damaged; null on the phone, or before any came. */
+  coming(): { n: number; done: boolean; lost: boolean } | null {
     if (!this.data.primary || !this.data.came) return null;
-    return { n: this.data.came.n, done: this.data.came.last && this.data.packs.length === 0 };
+    return { n: this.data.came.n, done: this.data.came.last && this.data.packs.length === 0, lost: (this.data.came.lost?.length ?? 0) > 0 };
   }
 
   /** On the primary (#137): the devices unlinked lately, newest first, to show that they were. */
@@ -1430,8 +1434,9 @@ export class Links implements Link, TakenFiles {
         break;
       case 'history': {
         // A pack after the last one starts the count anew: the phone brings some again.
-        const came = this.data.came && !this.data.came.last ? this.data.came : { n: 0, last: false };
-        await this.save({ ...this.data, packs: [...this.data.packs, said.offer], came: { ...came, last: said.last } });
+        // What did not come before is still missing, until a pack that covers it is taken.
+        const came: Came = this.data.came && !this.data.came.last ? this.data.came : { n: 0, last: false, ...(said.span && this.data.came?.lost ? { lost: this.data.came.lost } : {}), ...(this.data.came?.spans ? { spans: this.data.came.spans } : {}) };
+        await this.save({ ...this.data, packs: [...this.data.packs, said.offer], came: { ...packSaid(came, said), last: said.last } });
         this.act(() => this.takePacks());
         break;
       }
@@ -2449,7 +2454,7 @@ export class Links implements Link, TakenFiles {
   async bringAgain(id: string, history: HistoryChoice): Promise<void> {
     await this.run(async () => {
       const now = Date.now();
-      const devices = this.data.devices.map((d) => (d.id === id && d.linked ? { ...d, history: { since: history.since ?? now, files: history.files, upTo: now, done: 0 } } : d));
+      const devices = this.data.devices.map((d) => (d.id === id && d.linked ? { ...d, history: { since: history.since ?? now, files: history.files, upTo: now, done: 0, again: true as const } } : d));
       await this.save({ ...this.data, devices });
     });
     this.act(() => this.bringHistory(id));
@@ -3968,7 +3973,9 @@ export class Links implements Link, TakenFiles {
         // What was erased meanwhile, before the history from then, which says nothing of it.
         const erased = missed ? await this.seal(contacts, { k: 'erased', e: missed.e, a: missed.a }) : contacts;
         const said = await this.groupsTo(await this.seal(erased, { k: 'blocked', list: [...this.chats.e2e.blocked()] }), true);
-        const history = { since: now.behind, files: now.files, upTo: Date.now(), done: 0 };
+        // With what of the history had still to go to it then.
+        const rest = now.history ? (now.history.from ?? now.history.since) : now.behind;
+        const history: Job = { since: Math.min(now.behind, rest), files: now.history?.files ?? now.files, upTo: Date.now(), done: 0 };
         await this.keepPeer({ ...said, history });
       });
       // The contacts go with this flush; what was done in the groups meanwhile, after the history.
@@ -4982,7 +4989,8 @@ export class Links implements Link, TakenFiles {
     for (;;) {
       const peer = this.data.devices.find((d) => d.id === id);
       const job = peer?.linked ? peer.history : null;
-      if (!job || this.closed) return;
+      // One it has no room for is told of nothing now: the rest goes once it is caught up on (catchUp).
+      if (!job || peer?.behind || this.closed) return;
       const here = await this.here();
       if (!here) return;
       const { e2e, history } = this.chats;
@@ -4997,6 +5005,8 @@ export class Links implements Link, TakenFiles {
             .filter((g) => shared.shared(g.id))
             .flatMap((g) => g.messages.filter((m) => m.at >= job.since && m.at <= job.upTo).map((m) => ({ at: m.at, group: { id: g.id, m } })))
         : [];
+      // What this pack covers starts where the last one sent ended, past what had nothing to send.
+      const from = Math.min(job.from ?? job.since, job.upTo);
       const all: { at: number; chat?: Message; group?: { id: string; m: GroupMessage } }[] = [...chats.map((m) => ({ at: m.at, chat: m })), ...inGroups].sort((a, b) => a.at - b.at);
       const entries: PackEntry[] = [];
       const groupEntries: GroupEntry[] = [];
@@ -5022,19 +5032,24 @@ export class Links implements Link, TakenFiles {
       }
       const last = used >= all.length;
       const done = entries.length + groupEntries.length;
-      if (done > 0) {
+      // The last goes though nothing is in it, or the device would wait for it for good.
+      const goes = done > 0 || (last && job.since < job.upTo && (job.done > 0 || job.again === true));
+      if (goes) {
         const { ref, offer } = await sendFile(here.own, bytesSource(writePack(entries, groupEntries)), { name: 'history.json', mime: 'application/json', kind: 'file' });
         await deleteChunks(ref.id, ref.count).catch(() => undefined);
-        await this.say({ k: 'history', offer, last }, id, files);
+        const span: Span = [from, last ? job.upTo : Math.max(from, all[used].at - 1)];
+        const told = await this.say({ k: 'history', offer, last, span, whole: [Math.min(job.start ?? job.since, from), job.upTo] }, id, files);
+        // Not told, as it had no room for it: this pack goes again with the rest.
+        if (!told.includes(id)) return;
       }
       await this.run(async () => {
         const devices = this.data.devices.map((d) =>
-          d.id === id && d.history ? { ...d, history: last ? null : { ...d.history, since: all[used].at, done: d.history.done + done } } : d,
+          // Begun anew meanwhile (bringAgain): that one goes on.
+          d.id === id && d.history && d.history.upTo === job.upTo ? { ...d, history: last ? null : { ...d.history, since: all[used].at, start: job.start ?? job.since, from: goes ? all[used].at : from, done: d.history.done + done } } : d,
         );
         await this.save({ ...this.data, devices });
       });
       this.announce();
-      if (last) return;
     }
   }
 
@@ -5164,10 +5179,13 @@ export class Links implements Link, TakenFiles {
       if (!here) return;
       let entries: PackEntry[] = [];
       let groupEntries: GroupEntry[] = [];
+      let whole = true;
       try {
         const ref = await takeFile(here.own, offerRef(offer), undefined, false);
         const bytes = await readFile(ref);
         await deleteChunks(ref.id, ref.count).catch(() => undefined);
+        whole = !!bytes && isPack(bytes);
+        if (!whole) logNote('devices', 'pack-unread', {});
         try {
           entries = bytes ? readPack(bytes) : [];
           groupEntries = bytes ? readGroupEntries(bytes) : [];
@@ -5175,19 +5193,23 @@ export class Links implements Link, TakenFiles {
           // A pack that does not read: let go like a damaged one, below.
           entries = [];
           groupEntries = [];
+          whole = false;
           logNote('devices', 'pack-unread', {});
         }
       } catch (error) {
         // A pack damaged on its way is let go like one that is gone, or it would stay first for
         // good and none after it would ever come (12-21 AI-assisted security review).
         if (!(error instanceof FileGoneError) && !(error instanceof FileDamagedError)) throw error;
+        whole = false;
         if (error instanceof FileDamagedError) logNote('devices', 'pack-damaged', {});
       }
       const took = await this.putIn(entries);
-      if (took > 0) await this.run(async () => this.save({ ...this.data, came: { n: (this.data.came?.n ?? 0) + took, last: this.data.came?.last ?? false } }));
+      if (took > 0) await this.run(async () => this.save({ ...this.data, came: { ...this.data.came, n: (this.data.came?.n ?? 0) + took, last: this.data.came?.last ?? false } }));
       if (groupEntries.length > 0) await this.mirrorFrom({ list: [], gone: [], entries: groupEntries }, true);
       await this.run(async () => {
-        await this.save({ ...this.data, packs: this.data.packs.filter((p) => p !== offer && p.ids !== offer.ids) });
+        // Let go of, or taken: with it in one save, what of the history is missing for it, or no longer.
+        const came = packTaken(this.data.came ?? { n: 0, last: false }, offer.ids, whole);
+        await this.save({ ...this.data, packs: this.data.packs.filter((p) => p !== offer && p.ids !== offer.ids), came });
       });
     }
   }

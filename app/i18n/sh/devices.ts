@@ -234,6 +234,8 @@ export const devices: Record<string, string> = {
   "{name} seems to be off": "{name} izgleda isključen",
   "Last heard from {last}. Contacts on this version of Erevos still write to you here, and you to them. Contacts on older versions, public groups and linking a new device wait until it is on.": "Posljednji put {last}. Kontakti s ovom verzijom Erevosa ti i dalje pišu ovdje, i ti njima. Kontakti sa starijim verzijama, javne grupe i povezivanje novog uređaja čekaju da se uključi.",
   "Your messages are here": "Tvoje poruke su ovdje",
+  "Some older messages did not come": "Neke starije poruke nisu stigle",
+  "{n} messages came from the phone. Others were lost on the way, and are still on the phone. To bring them, open there {devices} → this device → {security} → {advanced} → {again}, and choose «{all}». What is here already is not kept twice.": "Stiglo je {n} poruka s telefona. Druge su se izgubile na putu i još su na telefonu. Da ih doneseš, otvori tamo {devices} → ovaj uređaj → {security} → {advanced} → {again} i izaberi «{all}». Ono što je već ovdje ne čuva se dvaput.",
   "Bringing over your messages…": "Donosim tvoje poruke…",
   "{n} messages came from the phone. From now on everything comes here as it does there.": "Stiglo je {n} poruka s telefona. Od sada sve stiže ovdje kao i tamo.",
   "{n} so far. You can use Erevos meanwhile: what is new comes at once, the older messages follow.": "{n} do sada. U međuvremenu možeš koristiti Erevos: novo stiže odmah, starije poruke slijede.",

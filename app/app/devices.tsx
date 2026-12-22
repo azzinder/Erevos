@@ -883,6 +883,8 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
     const sameHere = (kind: ShareKind): ShareState =>
       coming && !coming.done && kind === 'chats'
         ? { kind, tone: 'coming', words: t('Coming · {n} so far', { n: coming.n }) }
+        : coming?.lost && kind === 'chats'
+          ? { kind, tone: 'warn', words: t('Some older messages did not come') }
         : phone && phone.same > 0
           ? { kind, tone: 'ok', words: t('The same · {time}', { time: clockOf(phone.same) }) }
           : { kind, tone: 'waits', words: t('Waiting for the phone to confirm') };
@@ -907,9 +909,11 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
         ) : null}
         {coming ? (
           <Card>
-            <Text variant="heading">{coming.done ? t('Your messages are here') : t('Bringing over your messages…')}</Text>
+            <Text variant="heading">{coming.done ? (coming.lost ? t('Some older messages did not come') : t('Your messages are here')) : t('Bringing over your messages…')}</Text>
             <Text tone="muted">
-              {coming.done
+              {coming.done && coming.lost
+                ? t('{n} messages came from the phone. Others were lost on the way, and are still on the phone. To bring them, open there {devices} → this device → {security} → {advanced} → {again}, and choose «{all}». What is here already is not kept twice.', { n: coming.n, devices: t('My devices'), security: t('Security and advanced'), advanced: t('Advanced options'), again: t('Bring over messages again'), all: t('All of it') })
+                : coming.done
                 ? t('{n} messages came from the phone. From now on everything comes here as it does there.', { n: coming.n })
                 : t('{n} so far. You can use Erevos meanwhile: what is new comes at once, the older messages follow.', { n: coming.n })}
             </Text>

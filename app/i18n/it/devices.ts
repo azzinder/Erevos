@@ -230,6 +230,8 @@ export const devices: Record<string, string> = {
   "{name} seems to be off": "{name} sembra spento",
   "Last heard from {last}. Contacts on this version of Erevos still write to you here, and you to them. Contacts on older versions, public groups and linking a new device wait until it is on.": "Ultimo segnale {last}. I contatti con questa versione di Erevos ti scrivono ancora qui, e tu a loro. I contatti con versioni precedenti, i gruppi pubblici e il collegamento di un nuovo dispositivo aspettano che sia acceso.",
   "Your messages are here": "I tuoi messaggi sono qui",
+  "Some older messages did not come": "Alcuni messaggi più vecchi non sono arrivati",
+  "{n} messages came from the phone. Others were lost on the way, and are still on the phone. To bring them, open there {devices} → this device → {security} → {advanced} → {again}, and choose «{all}». What is here already is not kept twice.": "Sono arrivati {n} messaggi dal telefono. Altri si sono persi per strada e sono ancora sul telefono. Per portarli qui, apri lì {devices} → questo dispositivo → {security} → {advanced} → {again} e scegli «{all}». Ciò che è già qui non viene tenuto due volte.",
   "Bringing over your messages…": "Sto portando i tuoi messaggi…",
   "{n} messages came from the phone. From now on everything comes here as it does there.": "Sono arrivati {n} messaggi dal telefono. D’ora in poi tutto arriva qui come lì.",
   "{n} so far. You can use Erevos meanwhile: what is new comes at once, the older messages follow.": "{n} finora. Puoi usare Erevos nel frattempo: il nuovo arriva subito, i messaggi più vecchi seguono.",

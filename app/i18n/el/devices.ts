@@ -230,6 +230,8 @@ export const devices: Record<string, string> = {
   "{name} seems to be off": "Το {name} μοιάζει κλειστό",
   "Last heard from {last}. Contacts on this version of Erevos still write to you here, and you to them. Contacts on older versions, public groups and linking a new device wait until it is on.": "Τελευταία φορά {last}. Οι επαφές με αυτή την έκδοση του Erevos σού γράφουν κανονικά εδώ, κι εσύ σε αυτές. Οι επαφές με παλαιότερη έκδοση, οι δημόσιες ομάδες και η σύνδεση νέας συσκευής περιμένουν να ανοίξει.",
   "Your messages are here": "Τα μηνύματά σου είναι εδώ",
+  "Some older messages did not come": "Κάποια παλιότερα μηνύματα δεν ήρθαν",
+  "{n} messages came from the phone. Others were lost on the way, and are still on the phone. To bring them, open there {devices} → this device → {security} → {advanced} → {again}, and choose «{all}». What is here already is not kept twice.": "Ήρθαν {n} μηνύματα από το κινητό. Κάποια άλλα χάθηκαν στον δρόμο, και είναι ακόμη στο κινητό. Για να έρθουν, άνοιξε εκεί {devices} → αυτή τη συσκευή → {security} → {advanced} → {again}, και διάλεξε «{all}». Όσα είναι ήδη εδώ δεν μπαίνουν δεύτερη φορά.",
   "Bringing over your messages…": "Φέρνω τα μηνύματά σου…",
   "{n} messages came from the phone. From now on everything comes here as it does there.": "Ήρθαν {n} μηνύματα από το κινητό. Από εδώ και πέρα όλα έρχονται εδώ όπως και εκεί.",
   "{n} so far. You can use Erevos meanwhile: what is new comes at once, the older messages follow.": "{n} μέχρι τώρα. Μπορείς να χρησιμοποιείς το Erevos στο μεταξύ: τα νέα έρχονται αμέσως, τα παλιότερα ακολουθούν.",

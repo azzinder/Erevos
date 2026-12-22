@@ -657,6 +657,66 @@ test('a computer linked to the phone: codes, history, messages both ways, contac
   for (const p of [pixel, dell]) p.links.close();
 });
 
+test('a part of the history gone or damaged on its way is said missing on the computer, over a restart too, and comes once brought again, nothing twice', { skip: !coreReady || !relayReady, timeout: 90_000 }, async () => {
+  const { relay, url, where, phone, take, write, linkUp, reopen } = await setup();
+  const pixel = await phone(0);
+  const carol = await phone(2, false);
+  const { identity: account } = await carol.chats.e2e.addContact({ senderHex: pixel.queue.senderHex, key: toBase64Url(pixel.chats.e2e.bundle), relayUrl: url }, carol.queue.senderHex, where);
+  await write(carol, account, 'the first');
+  await take(pixel);
+  await pixel.chats.e2e.acceptRequest(carol.chats.e2e.identityHex());
+  const peer = `contact:${carol.chats.e2e.identityHex()}`;
+  // Over 3 MB of messages, which go in four packs.
+  const from = Date.now() - 10_000_000;
+  const all = Array.from({ length: 220 }, (_, i) => ({ peer, text: `${i} ${'x'.repeat(15_000)}`, mine: i % 2 === 0, at: from + i * 1000, tag: i.toString(16).padStart(12, '0') }));
+  await pixel.chats.history.putIn(all);
+  type Say = (envelope: Envelope, ...more: unknown[]) => Promise<string[]>;
+  // Each pack as the phone says it, with what this check does to it on the relay first.
+  let onPack = async (_n: number, _said: Extract<Envelope, { k: 'history' }>): Promise<void> => undefined;
+  let n = 0;
+  const lastOf: boolean[] = [];
+  const links = pixel.links as unknown as { say: Say };
+  const say = links.say.bind(pixel.links);
+  links.say = async (envelope, ...more) => {
+    if (typeof envelope !== 'function' && envelope.k === 'history') {
+      lastOf.push(envelope.last);
+      await onPack(n++, envelope);
+    }
+    return say(envelope, ...more);
+  };
+  const texts = (p: Phone) => p.chats.history.messages().map((m) => m.text);
+  for (const [space, gone, damaged] of [[1, 1, 2], [3, 3, -1]]) {
+    const dell = await phone(space);
+    n = 0;
+    lastOf.length = 0;
+    onPack = async (i, said) => {
+      if (i === gone) await dropFile(relay, said.offer);
+      // Another key than it was sealed with: what comes does not open, as when it was changed.
+      if (i === damaged) said.offer.key = 'ab'.repeat(32);
+    };
+    await linkUp(pixel, dell);
+    await pixel.links.settled();
+    await take(dell);
+    await until(async () => (await take(dell), dell.links.coming()?.done === true));
+    assert.deepEqual(lastOf, [false, false, false, true]);
+    assert.equal(dell.links.coming()!.lost, true);
+    const had = texts(dell).length;
+    assert.ok(had > 0 && had < all.length, String(had));
+    await reopen(dell);
+    assert.deepEqual(dell.links.coming(), { n: had, done: true, lost: true });
+    // Brought again from the phone, all of it: said whole only once that came.
+    onPack = async () => undefined;
+    await pixel.links.bringAgain(pixel.links.devices().find((d) => d.linked)!.id, { since: 0, files: true });
+    await pixel.links.settled();
+    await until(async () => (await take(dell), dell.links.coming()?.done === true && dell.links.coming()?.lost === false));
+    assert.deepEqual(texts(dell), texts(pixel));
+    await reopen(dell);
+    assert.equal(dell.links.coming()!.lost, false);
+    await pixel.links.unlink(pixel.links.devices().find((d) => d.linked)!.id);
+    await take(dell);
+  }
+});
+
 test('a linked computer\'s own backup, restored: read, not written in, said once, and linked again', { skip: !coreReady || !relayReady, timeout: 90_000 }, async () => {
   const { url, where, phone, take, write, linkUp } = await setup();
   const pixel = await phone(0);

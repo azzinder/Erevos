@@ -9,6 +9,7 @@ import type { GoneBye, GoneDevice } from '../lib/lost-device';
 import { checkedErased, checkedMissed, checkedRemoved, checkedSiblings, type Missed, type Siblings } from '../lib/siblings';
 
 import { isIdList } from './attachment-files';
+import { readSpan, readSpans, type Span } from './spans';
 import { isRelayKey, MAX_BACK, type Endpoint } from './e2e-data';
 import { sealedFile, type Holder } from './sealed-file';
 
@@ -26,8 +27,8 @@ import { sealedFile, type Holder } from './sealed-file';
 // needs to ask each device to link again, and never a key of a link's conversation, the backup
 // carries with the chat (lock/e2e-data.ts Relinks), and the devices are linked again from that.
 
-/** What of the history still goes to a device: from `since` (milliseconds, 0 for all of it) up to `upTo`, photos and files too or not, and how many of those messages went. */
-export type Job = { since: number; files: boolean; upTo: number; done: number };
+/** What of the history still goes to a device: from `since` (milliseconds, 0 for all of it) up to `upTo`, photos and files too or not, and how many of those messages went. `start`: where it began, once some went; `from`: where the last pack sent ended; `again`: brought again by the owner. */
+export type Job = { since: number; files: boolean; upTo: number; done: number; start?: number; from?: number; again?: true };
 
 /**
  * On the primary: what a device was last told of a group: a mark of what it said of it
@@ -193,8 +194,11 @@ export type DevicesData = {
   given?: GivenAccounts;
   brought?: Brought;
   /** On a linked device (#135): the messages of the history taken in so far (`n`), and whether the
-   *  phone said its last pack (`last`), for the screen that shows them coming. Missing before any. */
-  came?: { n: number; last: boolean };
+   *  phone said its last pack (`last`), for the screen that shows them coming. `lost`: the times
+   *  whose messages did not come, as a pack was gone, damaged or never said, until they are brought
+   *  again. `whole` and `to`: what is brought this time, and up to where its packs were said;
+   *  `spans`: what each pack still to take covers, by its offer's ids. Missing before any. */
+  came?: Came;
   /** On the primary (#137): the devices unlinked lately, by id, name and when, newest last, only to
    *  show in Linked devices that they were (lib/lost-device.ts, MAX_GONE). Missing before any. */
   gone?: GoneDevice[];
@@ -225,6 +229,29 @@ export type DevicesData = {
   marked?: true;
 };
 
+/** What came of the history to a linked device (DevicesData.came). */
+export type Came = { n: number; last: boolean; lost?: Span[]; whole?: Span; to?: number; spans?: Record<string, Span> };
+
+function checkedCame(value: unknown): Came | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as Record<keyof Came, unknown>;
+  if (!Number.isSafeInteger(v.n) || (v.n as number) < 0) return null;
+  const lost = readSpans(v.lost);
+  const whole = readSpan(v.whole);
+  const spans = Object.entries(v.spans && typeof v.spans === 'object' ? v.spans : {}).flatMap(([ids, one]): [string, Span][] => {
+    const span = readSpan(one);
+    return span ? [[ids, span]] : [];
+  });
+  return {
+    n: v.n as number,
+    last: v.last === true,
+    ...(lost.length > 0 ? { lost } : {}),
+    ...(whole ? { whole } : {}),
+    ...(whole && Number.isSafeInteger(v.to) ? { to: v.to as number } : {}),
+    ...(spans.length > 0 ? { spans: Object.fromEntries(spans) } : {}),
+  };
+}
+
 export const EMPTY_DEVICES: DevicesData = { devices: [], primary: null, account: '', link: '', offer: null, answer: null, synced: {}, packs: [], left: [], members: {}, copySaid: false, marked: true };
 
 export const FILE = 'erevos-devices';
@@ -242,7 +269,7 @@ const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFi
 function checkedJob(value: unknown): Job | null {
   const v = value as Partial<Record<keyof Job, unknown>> | null;
   if (!v || typeof v !== 'object' || !isTime(v.since) || !isTime(v.upTo) || !isTime(v.done)) return null;
-  return { since: v.since, files: v.files === true, upTo: v.upTo, done: v.done };
+  return { since: v.since, files: v.files === true, upTo: v.upTo, done: v.done, ...(isTime(v.start) ? { start: v.start } : {}), ...(isTime(v.from) ? { from: v.from } : {}), ...(v.again === true ? { again: true as const } : {}) };
 }
 
 function checkedLeft(value: unknown): Left | null {
@@ -449,9 +476,7 @@ function checked(value: unknown): DevicesData {
     ...(isTime(v.moving) && v.moving > 0 ? { moving: v.moving } : {}),
     ...(Object.keys(given).length > 0 ? { given } : {}),
     ...(brought ? { brought } : {}),
-    ...(v.came && typeof v.came === 'object' && Number.isSafeInteger((v.came as { n?: unknown }).n) && ((v.came as { n: number }).n >= 0)
-      ? { came: { n: (v.came as { n: number }).n, last: (v.came as { last?: unknown }).last === true } }
-      : {}),
+    ...(checkedCame(v.came) ? { came: checkedCame(v.came)! } : {}),
     ...(checkedGone(v.gone).length > 0 ? { gone: checkedGone(v.gone) } : {}),
     ...(isText(v.holder) && /^[0-9a-f]{1,64}$/.test(v.holder) ? { holder: v.holder } : {}),
     ...(isText(v.moveTo) && /^[0-9a-f]{0,64}$/.test(v.moveTo) ? { moveTo: v.moveTo } : {}),

@@ -56,13 +56,17 @@ test('a hidden place on the computer gets its own queue as it links, with nothin
 });
 
 test('the computer shows the messages coming and a phone gone quiet', () => {
+  const screen0 = read('app/devices.tsx');
   const devices = read('lib/devices.ts');
   const coming = devices.slice(devices.indexOf('  coming(): '), devices.indexOf('  devices(): DeviceInfo[]'));
   assert.ok(coming.includes('if (!this.data.primary || !this.data.came) return null;'));
   assert.ok(coming.includes('this.data.came.last && this.data.packs.length === 0'));
   // Counted as the packs are taken; a pack after the last starts anew; gone when unlinked.
   assert.match(devices, /const took = await this\.putIn\(entries\);/);
-  assert.match(devices, /const came = this\.data\.came && !this\.data\.came\.last \? this\.data\.came : \{ n: 0, last: false \};/);
+  assert.match(devices, /const came: Came = this\.data\.came && !this\.data\.came\.last \? this\.data\.came : \{ n: 0, last: false,/);
+  // What did not come is said, with how to bring it again (checks/history-gaps.check.ts).
+  assert.ok(coming.includes('lost: (this.data.came.lost?.length ?? 0) > 0'));
+  assert.match(screen0, /t\('Some older messages did not come'\)/);
   assert.match(devices, /brought: undefined, came: undefined,/);
   // The phone answers each beat, and the device's screen hears it (FABLE! φ2); the card waits longer than a beat.
   const beat = devices.slice(devices.indexOf("      case 'beat': {"), devices.indexOf("      case 'can': {"));
