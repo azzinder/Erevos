@@ -346,4 +346,6 @@ export const collectionText: Record<string, string> = {
   "Sound of the shutter": "Ήχος κλείστρου",
   "Hold the code inside the frame. It is read as soon as it is seen; no photo is taken.": "Κράτα τον κωδικό μέσα στο πλαίσιο. Διαβάζεται μόλις φανεί· δεν βγαίνει καμία φωτογραφία.",
   "{have} of {count} codes read. Now hold the next one inside the frame.": "Διαβάστηκαν {have} από {count} κωδικούς. Τώρα κράτα τον επόμενο μέσα στο πλαίσιο.",
+  "While this is on, someone who examines the phone closely can tell that photos wait, and which space was opened last. If you count on a second password to show another space, turn it off.":
+    "Όσο είναι ανοιχτό, όποιος εξετάσει προσεκτικά το κινητό μπορεί να καταλάβει ότι περιμένουν φωτογραφίες και ποιος χώρος άνοιξε τελευταίος. Αν βασίζεσαι σε δεύτερο κωδικό για να δείξεις άλλον χώρο, κλείσε το.",
 };

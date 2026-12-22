@@ -511,4 +511,8 @@ export const chat: Record<string, string> = {
   "This build of Erevos cannot open these chats. Update it.": "Αυτή η έκδοση του Erevos δεν ανοίγει αυτές τις συνομιλίες. Ενημέρωσέ την.",
   "A new PIN needs {n} characters at least: someone who often holds your phone open could guess a shorter one in a few weeks.":
     "Το νέο PIN θέλει τουλάχιστον {n} χαρακτήρες: όποιος κρατά συχνά το τηλέφωνό σου ξεκλείδωτο θα μπορούσε να μαντέψει ένα πιο σύντομο μέσα σε λίγες εβδομάδες.",
+  "The list of blocked people holds {most}: the oldest in it, {old}, is no longer blocked and can ask to write to you again.":
+    "Η λίστα αποκλεισμένων χωρά {most}: ο παλαιότερος, {old}, δεν είναι πια αποκλεισμένος και μπορεί να ζητήσει ξανά να σου γράψει.",
+  "someone without a name":
+    "κάποιος χωρίς όνομα",
 };

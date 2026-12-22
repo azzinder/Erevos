@@ -510,4 +510,8 @@ export const chat: Record<string, string> = {
   "This build of Erevos cannot open these chats. Update it.": "Diese Version von Erevos kann diese Chats nicht öffnen. Aktualisiere sie.",
   "A new PIN needs {n} characters at least: someone who often holds your phone open could guess a shorter one in a few weeks.":
     "Eine neue PIN braucht mindestens {n} Zeichen: Wer dein Telefon oft entsperrt in der Hand hat, könnte eine kürzere in wenigen Wochen erraten.",
+  "The list of blocked people holds {most}: the oldest in it, {old}, is no longer blocked and can ask to write to you again.":
+    "Die Liste der Blockierten fasst {most}: Der älteste Eintrag, {old}, ist nicht mehr blockiert und kann wieder anfragen, dir zu schreiben.",
+  "someone without a name":
+    "jemand ohne Namen",
 };

@@ -7,7 +7,7 @@ import { fromHex, randomBytes, toHex } from '../lib/crypto';
 import { forgetFoundPlace } from '../lib/place-last';
 import { reachAnew } from '../lib/road-reach';
 
-import { clearSlot, getSlot, setSlot, type SlotStore } from './slots';
+import { changeSlots, clearSlot, getSlot, setSlot, type SlotStore } from './slots';
 
 // Every space has its own random 256-bit key, which seals what that space keeps on the phone
 // (space-data.ts). A space that opens without a password keeps its key in the OS keystore.
@@ -47,6 +47,11 @@ export async function saveOpenKey(space: number, key: Uint8Array): Promise<void>
 /** The key leaves the keystore (it is now only sealed in its password slot): a random one takes its place. */
 export async function deleteOpenKey(space: number): Promise<void> {
   await clearSlot(STORE, space);
+}
+
+/** No space opens without a password: every key leaves the keystore, whichever was left there. */
+export async function deleteOpenKeys(): Promise<void> {
+  await changeSlots(STORE, async () => STORE.fake());
 }
 
 let current: { space: number; key: Uint8Array } | null = null;

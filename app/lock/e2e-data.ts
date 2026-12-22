@@ -155,6 +155,10 @@ export type Contact = {
    *  none of their conversations (ms, lib/e2e.ts startAgainBroken): another starts only RESTART_AGAIN
    *  later. Missing while none was. */
   restartedAt?: number;
+  /** How many times in a row a conversation was started again for packets of theirs that opened in
+   *  none (lib/e2e.ts startAgainBroken), with less than RESTART_QUIET between: each waits twice as
+   *  long as the one before, so packets a server gives again and again start little. */
+  restartedN?: number;
   /** When the server took the oldest of this chat's messages to them (ms) of those it took since they
    *  last said one came or was read (lib/e2e.ts serverTook): while it is UNHEARD_AFTER old, what goes to them says so (`un`,
    *  lib/e2e.ts), so a phone that no longer reads where they write learns it. Missing while none waits. */
@@ -950,6 +954,7 @@ function checkedContact(value: unknown): Contact | null {
     ...(isCount(v.pqListGiven) && v.pqListGiven > 0 ? { pqListGiven: v.pqListGiven } : {}),
     ...(isBase64(v.renew) && v.renew ? { renew: v.renew } : {}),
     ...(isTime(v.restartedAt) && v.restartedAt > 0 ? { restartedAt: v.restartedAt } : {}),
+    ...(isTime(v.restartedAt) && v.restartedAt > 0 && Number.isInteger(v.restartedN) && (v.restartedN as number) > 0 && (v.restartedN as number) < 1000 ? { restartedN: v.restartedN as number } : {}),
     ...(isTime(v.unheard) && v.unheard > 0 ? { unheard: v.unheard } : {}),
     ...(isTime(v.renewedUnheard) && v.renewedUnheard > 0 ? { renewedUnheard: v.renewedUnheard } : {}),
     ...(isTime(v.gotAt) && v.gotAt > 0 ? { gotAt: v.gotAt } : {}),

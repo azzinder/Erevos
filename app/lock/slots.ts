@@ -53,10 +53,21 @@ export async function getSlot<T>(store: SlotStore<T>, index: number): Promise<T>
   return values[index] ?? store.fake();
 }
 
-export async function setSlot<T>(store: SlotStore<T>, index: number, value: T): Promise<void> {
-  const values = padded(store, await load(store), index + 1);
-  values[index] = value;
-  await secureSet(store.key, JSON.stringify(values));
+// Changes to one entry run one after another: each reads the whole list, changes one value and
+// writes the whole list, so two at once would lose one of them (12-21 AI-assisted security review).
+const lines = new Map<string, Promise<unknown>>();
+function inLine<R>(key: string, run: () => Promise<R>): Promise<R> {
+  const next = (lines.get(key) ?? Promise.resolve()).catch(() => undefined).then(run);
+  lines.set(key, next);
+  return next;
+}
+
+export function setSlot<T>(store: SlotStore<T>, index: number, value: T): Promise<void> {
+  return inLine(store.key, async () => {
+    const values = padded(store, await load(store), index + 1);
+    values[index] = value;
+    await secureSet(store.key, JSON.stringify(values));
+  });
 }
 
 /** Removes a slot's value: a fresh random one takes its place. */
@@ -66,15 +77,19 @@ export async function clearSlot<T>(store: SlotStore<T>, index: number): Promise<
 
 /** Puts every value through `change`, one after another, and keeps them all in one write if any
  *  came back different. */
-export async function changeSlots<T>(store: SlotStore<T>, change: (value: T) => Promise<T>): Promise<void> {
-  const values = await load(store);
-  const next: T[] = [];
-  for (const value of values) next.push(await change(value));
-  if (next.some((value, i) => value !== values[i])) await secureSet(store.key, JSON.stringify(next));
+export function changeSlots<T>(store: SlotStore<T>, change: (value: T) => Promise<T>): Promise<void> {
+  return inLine(store.key, async () => {
+    const values = await load(store);
+    const next: T[] = [];
+    for (const value of values) next.push(await change(value));
+    if (next.some((value, i) => value !== values[i])) await secureSet(store.key, JSON.stringify(next));
+  });
 }
 
 /** Makes sure the entry holds at least `count` values (and SLOTS). */
-export async function fillSlots<T>(store: SlotStore<T>, count: number): Promise<void> {
-  const values = await load(store);
-  if (values.length < count) await secureSet(store.key, JSON.stringify(padded(store, values, count)));
+export function fillSlots<T>(store: SlotStore<T>, count: number): Promise<void> {
+  return inLine(store.key, async () => {
+    const values = await load(store);
+    if (values.length < count) await secureSet(store.key, JSON.stringify(padded(store, values, count)));
+  });
 }

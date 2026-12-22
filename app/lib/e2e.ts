@@ -142,6 +142,10 @@ const KEPT_FOR = (MAX_PREKEYS - 1) * PREKEYS_EVERY;
 // theirs (E2E.startAgainBroken) another may start, should one of theirs still not open: their late
 // copies of what they sent before it, or a start their phone could not take.
 export const RESTART_AGAIN = 60 * 60 * 1000;
+/** With this long since the last one, starting again for packets that open nowhere counts from one again. */
+export const RESTART_QUIET = 48 * 60 * 60 * 1000;
+/** The longest wait between two such starts: RESTART_AGAIN, doubled this many times. */
+export const RESTART_DOUBLES = 5;
 /** How old the oldest of this chat's messages to a contact, with no word of having come, is before what goes to them says so (Contact.unheard, `un`). */
 export const UNHEARD_AFTER = 30 * 60 * 1000;
 /** How long after their word that this chat's messages do not reach them (`un`) made it read somewhere new for them before another may (Contact.renewedUnheard). */
@@ -421,7 +425,17 @@ type Shots = { on: boolean; at: number };
 function checkedShots(value: unknown): Shots | null {
   const v = value as { on?: unknown; at?: unknown } | null;
   if (!v || typeof v !== 'object' || typeof v.on !== 'boolean' || typeof v.at !== 'number' || !Number.isFinite(v.at) || v.at <= 0) return null;
-  return { on: v.on, at: v.at };
+  return { on: v.on, at: notFarAhead(v.at) };
+}
+
+/** How far ahead of this phone's clock a time a contact says may be: a clock set wrong, not more. */
+export const SAID_AHEAD = 2 * 24 * 3600_000;
+
+// A time a contact says for a setting of the chat (how long messages last, screenshots), as kept:
+// one far ahead of this phone's clock counts as now, so that no one sets it once for good, where a
+// change made here could never come after it (12-21 AI-assisted security review).
+function notFarAhead(at: number, now = Date.now()): number {
+  return at > now + SAID_AHEAD ? now : at;
 }
 
 /** What a message says of a contact's screenshot setting: nothing until either phone set it. */
@@ -726,7 +740,7 @@ function decodeMessage(bytes: Uint8Array): Message {
       tag: isTag(value.tag) ? value.tag : '',
       erase: decodeErase(value.erase),
       timer: isTimer(value.timer) ? value.timer : null,
-      timerAt: typeof value.timerAt === 'number' && Number.isFinite(value.timerAt) && value.timerAt >= 0 ? value.timerAt : 0,
+      timerAt: typeof value.timerAt === 'number' && Number.isFinite(value.timerAt) && value.timerAt >= 0 ? notFarAhead(value.timerAt) : 0,
       lasts: isTimer(value.lasts) ? value.lasts : 0,
       got: tags(value.got),
       read: tags(value.read),
@@ -1677,8 +1691,14 @@ export class E2E {
     if (!contact || this.link?.through) return;
     const offer = this.offersTo(contact, now) ? { offer: now } : {};
     const at = contact.restartedAt ?? 0;
-    const started = at > 0 && at <= now && now - at < RESTART_AGAIN ? contact : await this.startAnew(contact, now, true);
-    if (started !== contact) await this.save(this.withContact({ ...started, ...offer, restartedAt: now, sendAgain: againSince(contact, now) }));
+    // Each such start in a row waits twice as long as the one before, up to RESTART_DOUBLES times:
+    // a server that gives very old packets again and again starts little (12-21 AI-assisted
+    // security review). The second still comes after RESTART_AGAIN, as two phones put back from
+    // backups need.
+    const row = at > 0 && at <= now && now - at < RESTART_QUIET ? (contact.restartedN ?? 0) : 0;
+    const wait = RESTART_AGAIN * 2 ** Math.min(Math.max(row - 1, 0), RESTART_DOUBLES);
+    const started = at > 0 && at <= now && now - at < wait ? contact : await this.startAnew(contact, now, true);
+    if (started !== contact) await this.save(this.withContact({ ...started, ...offer, restartedAt: now, restartedN: row + 1, sendAgain: againSince(contact, now) }));
     else if (offer.offer !== undefined) await this.save(this.withContact({ ...contact, ...offer }));
   }
 
@@ -4414,6 +4434,22 @@ export class E2E {
     return ways;
   }
 
+  // Whether the copies as they are now could not be written, as with a full disk.
+  private copiesOwed = false;
+
+  // Keeps the copies that wait. Not written, they stay in memory and go while Erevos is open; the
+  // next change, or the next look over them (dropStale), writes them again, and the log says so
+  // (12-21 AI-assisted security review).
+  private async keepCopies(): Promise<void> {
+    try {
+      await this.keepFanout(this.fanout);
+      this.copiesOwed = false;
+    } catch {
+      if (!this.copiesOwed) note('files', 'copies-unsaved', {});
+      this.copiesOwed = true;
+    }
+  }
+
   // Puts copies after those that wait for the relay, once the conversations they were sealed in
   // are kept, and says there are more. Not kept, they are lost: those endpoints miss them. Those
   // for an endpoint their list no longer names go.
@@ -4423,7 +4459,7 @@ export class E2E {
     const added = copies.filter((c) => ways.has(`${c.c}|${c.w}`)).map((c) => ({ ...c, n: next++ }));
     if (added.length === 0) return;
     this.fanout = { copies: [...this.fanout.copies, ...added], next };
-    await this.keepFanout(this.fanout).catch(() => undefined);
+    await this.keepCopies();
     this.copyListeners.forEach((listener) => listener());
   }
 
@@ -4431,13 +4467,14 @@ export class E2E {
   private async dropCopies(gone: (copy: Copy) => boolean): Promise<void> {
     if (!this.fanout.copies.some(gone)) return;
     this.fanout = { ...this.fanout, copies: this.fanout.copies.filter((c) => !gone(c)) };
-    await this.keepFanout(this.fanout).catch(() => undefined);
+    await this.keepCopies();
   }
 
   // Lets go of the copies older than the relay keeps a message, and of those for an endpoint no
   // list of their contact's names now, so one unlinked meanwhile gets nothing more, or whose
   // conversations were let go.
   private async dropStale(now = Date.now()): Promise<void> {
+    if (this.copiesOwed) await this.keepCopies();
     if (this.fanout.copies.length === 0) return;
     const ways = this.waysNow();
     await this.dropCopies((c) => !ways.get(`${c.c}|${c.w}`)?.conversations.length || now - c.at >= COPIES_LAST);
@@ -5168,6 +5205,7 @@ export class E2E {
       // on, and when this chat last started one anew with them (startAgainBroken).
       ...(known?.chains ? { chains: known.chains } : {}),
       ...(known?.restartedAt ? { restartedAt: known.restartedAt } : {}),
+      ...(known?.restartedAt && known.restartedN ? { restartedN: known.restartedN } : {}),
       // What of this chat's waits unheard by them, unless this one says something came or was read.
       ...(known?.unheard && message.got.length + message.read.length === 0
         ? { unheard: known.unheard, ...(known.unheardPut === known.unheard ? { unheardPut: known.unheardPut } : {}) }

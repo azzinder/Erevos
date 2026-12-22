@@ -243,6 +243,9 @@ export default function CollectionSettingsScreen() {
             disabled={cameraOpen === null}
             onPress={() => void turnCamera()}
           />
+          <Text variant="caption" tone="muted">
+            {t('While this is on, someone who examines the phone closely can tell that photos wait, and which space was opened last. If you count on a second password to show another space, turn it off.')}
+          </Text>
         </Card>
       ) : null}
       <Card>

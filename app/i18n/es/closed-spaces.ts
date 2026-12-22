@@ -33,4 +33,6 @@ export const closedSpaces: Record<string, string> = {
   'Closed, this space receives nothing: its messages wait at its server and come when it opens.': 'Cerrado, este espacio no recibe nada: sus mensajes esperan en su servidor y llegan cuando se abre.',
   'This space has no queue at a server yet: it can say nothing while closed.': 'Este espacio aún no tiene una cola en un servidor: cerrado no puede decir nada.',
   'Tor is not ready.': 'Tor no está listo.',
+  "In plain words: someone who examines this phone closely can tell that this space is there. If no one must know of it, choose \"This space only while open\".":
+    "En pocas palabras: quien examine este teléfono a fondo puede saber que este espacio existe. Si nadie debe saberlo, elige «Este espacio solo mientras está abierto».",
 };

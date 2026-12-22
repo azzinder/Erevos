@@ -196,7 +196,7 @@ import { checkMove, moveChat } from '../lock/move-chat';
 import { ownSpaceKey, SamePasswordError } from '../lock/config';
 import { useLock } from '../lock/context';
 import { LockedOutError, lockedOutMessage } from '../lock/tries';
-import { cleanName, MAX_NAME, type Avatar, type Blocked, type Spare } from '../lock/e2e-data';
+import { cleanName, MAX_BLOCKED, MAX_NAME, type Avatar, type Blocked, type Spare } from '../lock/e2e-data';
 import { loadDevicesData } from '../lock/devices-data';
 import { placeQueues, type QueueKind } from '../lock/queues-data';
 import { onContactsCame } from '../lib/contact-queues';
@@ -4715,6 +4715,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // or with a later look.
     const kept = history.current;
     const held = kept ? heldFor(kept, identity) : [];
+    // The list of those blocked is full: the oldest leaves it, and its owner is told (12-21 review).
+    const before = e2e.blocked();
+    const leaves = block && before.length >= MAX_BLOCKED && !before.some((b) => b.identity === identity) ? before[0] : null;
     try {
       await e2e.deleteContact(identity, { block, held });
     } catch (error) {
@@ -4754,6 +4757,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } catch {
         said = t('The server could not be reached, so your queue changes as soon as it can. Until then {name} can still write to it, but nothing they send shows.', { name });
       }
+    }
+    if (leaves) {
+      said += `${said ? ' ' : ''}${t('The list of blocked people holds {most}: the oldest in it, {old}, is no longer blocked and can ask to write to you again.', { most: MAX_BLOCKED, old: leaves.name || t('someone without a name') })}`;
     }
     if (shared > 0) {
       said += `${said ? ' ' : ''}${plural(

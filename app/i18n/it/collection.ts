@@ -346,4 +346,6 @@ export const collectionText: Record<string, string> = {
   "Sound of the shutter": "Suono dello scatto",
   "Hold the code inside the frame. It is read as soon as it is seen; no photo is taken.": "Tieni il codice dentro la cornice. Viene letto appena si vede; non si scatta nessuna foto.",
   "{have} of {count} codes read. Now hold the next one inside the frame.": "Letti {have} codici su {count}. Ora tieni il prossimo dentro la cornice.",
+  "While this is on, someone who examines the phone closely can tell that photos wait, and which space was opened last. If you count on a second password to show another space, turn it off.":
+    "Finché è attivo, chi esamina a fondo il telefono può capire che ci sono foto in attesa e quale spazio è stato aperto per ultimo. Se conti su una seconda password per mostrare un altro spazio, disattivalo.",
 };

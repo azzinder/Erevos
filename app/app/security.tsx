@@ -672,6 +672,9 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
           </Text>
           {door ? (
             <>
+              <Text variant="caption" style={hint}>
+                {t('In plain words: someone who examines this phone closely can tell that this space is there. If no one must know of it, choose "This space only while open".')}
+              </Text>
               <Row wrap>
                 <Chip label={t('Dot in the other spaces')} selected={sign} onPress={() => chooseSign(true)} />
                 <Chip label={t('No dot')} selected={!sign} onPress={() => chooseSign(false)} />
