@@ -37,6 +37,7 @@ dependencies = [
  "cfg-if",
  "cipher 0.4.4",
  "cpufeatures 0.2.17",
+ "zeroize",
 ]
 
 [[package]]
@@ -1986,8 +1987,10 @@ dependencies = [
 name = "erevos-ffi"
 version = "0.0.1"
 dependencies = [
+ "aes 0.8.4",
  "aes-gcm 0.10.3",
  "argon2 0.5.3",
+ "base64 0.22.1",
  "chacha20poly1305 0.10.1",
  "erevos-core",
  "erevos-group",
@@ -2002,6 +2005,7 @@ dependencies = [
  "getrandom 0.4.3",
  "hmac 0.12.1",
  "jni",
+ "polyval 0.6.2",
  "serde_json",
  "sha2 0.10.9",
  "wasm-bindgen",
@@ -4848,6 +4852,7 @@ dependencies = [
  "cpufeatures 0.2.17",
  "opaque-debug",
  "universal-hash 0.5.1",
+ "zeroize",
 ]
 
 [[package]]

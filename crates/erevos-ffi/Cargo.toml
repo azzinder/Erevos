@@ -42,8 +42,13 @@ argon2 = { version = "0.5", default-features = false, features = ["alloc"] }
 hmac = "0.12"
 sha2 = "0.10"
 jni = { version = "0.21", default-features = false, optional = true }
-# A call's frames encrypted again with the key agreed in the chat (src/call_frames.rs).
+# A call's frames encrypted again with the key agreed in the chat (src/call_frames.rs), and what the
+# app keeps, sealed with the storage keys (src/file_keys.rs).
 aes-gcm = "0.10"
+base64 = "0.22"
+# Only so that what AES-GCM makes of a key is wiped after each use.
+aes = { version = "0.8", features = ["zeroize"] }
+polyval = { version = "0.6", features = ["zeroize"] }
 # The vault's sealed states (src/vault.rs), and wiping what it held.
 chacha20poly1305 = "0.10"
 zeroize = "1"

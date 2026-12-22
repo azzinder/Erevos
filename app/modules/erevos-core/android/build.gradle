@@ -99,7 +99,9 @@ def buildRustCore = tasks.register('buildRustCore', Exec) {
     // Paths of this computer are left out of the core (panic messages, and C that build scripts
     // compile), so the same commit builds the same library anywhere: docs/reproducible-builds.md.
     def maps = [(cargoHome): '/cargo', (repoRoot.canonicalPath): '/erevos', (android.ndkDirectory.path): '/ndk']
-    environment 'CARGO_ENCODED_RUSTFLAGS', maps.collect { from, to -> "--remap-path-prefix=${from}=${to}" }.join('\u001f')
+    // The two --cfg have AES-GCM (the app's files, crates/erevos-ffi/src/file_keys.rs) use the CPU's own
+    // AES where a 64-bit ARM phone has it, asked as it runs: without them those crates never ask.
+    environment 'CARGO_ENCODED_RUSTFLAGS', (maps.collect { from, to -> "--remap-path-prefix=${from}=${to}" } + ['--cfg=aes_armv8', '--cfg=polyval_armv8']).join('\u001f')
     environment 'CFLAGS', ([System.getenv('CFLAGS') ?: ''] + maps.collect { from, to -> "-ffile-prefix-map=${from}=${to}" }).join(' ').trim()
     // Build scripts run on this computer. A ~/.cargo/config that names a linker which is not
     // installed would stop them, so they use the system's own unless one is set here.

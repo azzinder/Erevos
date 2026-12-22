@@ -6,12 +6,14 @@
 //! (app/modules/erevos-core). Each one converts the byte arrays, calls the
 //! function of the same name in lib.rs, and turns an error, or a panic, into
 //! an IllegalArgumentException, which reaches JavaScript as a rejected promise.
+//! What passes through here is wiped after the call: it may be a key.
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use jni::objects::{JByteArray, JClass};
 use jni::sys::{jbyteArray, jint, jstring};
 use jni::JNIEnv;
+use zeroize::Zeroizing;
 
 fn guarded<T>(call: impl FnOnce() -> crate::Result<T>) -> crate::Result<T> {
     catch_unwind(AssertUnwindSafe(call)).unwrap_or_else(|_| Err("the Erevos core failed".to_string()))
@@ -22,7 +24,7 @@ fn throw(env: &mut JNIEnv, message: String) {
 }
 
 fn hand_back(env: &mut JNIEnv, result: crate::Result<Vec<u8>>) -> jbyteArray {
-    match result.and_then(|bytes| env.byte_array_from_slice(&bytes).map_err(|e| e.to_string())) {
+    match result.map(Zeroizing::new).and_then(|bytes| env.byte_array_from_slice(&bytes).map_err(|e| e.to_string())) {
         Ok(array) => array.into_raw(),
         Err(message) => {
             throw(env, message);
@@ -36,7 +38,7 @@ macro_rules! bytes_call {
         #[no_mangle]
         pub extern "system" fn $java<'a>(mut env: JNIEnv<'a>, _class: JClass<'a>, $($arg: JByteArray<'a>),*) -> jbyteArray {
             let result = guarded(|| {
-                $(let $arg = env.convert_byte_array(&$arg).map_err(|e| e.to_string())?;)*
+                $(let $arg = Zeroizing::new(env.convert_byte_array(&$arg).map_err(|e| e.to_string())?);)*
                 $call($(&$arg),*)
             });
             hand_back(&mut env, result)
@@ -77,8 +79,25 @@ bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_conversationRestored =
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_conversationHold => crate::conversation_hold, conversation);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_conversationEnablePq => crate::conversation_enable_pq, conversation);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_conversationPq => crate::conversation_pq, conversation);
+// The storage keys (src/file_keys.rs): what the app's files are sealed with, kept in the core.
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeyAdd => crate::file_key_add, key);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeyNew => crate::file_key_new, nothing);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeyOut => crate::file_key_out, number);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeyKeep => crate::file_key_keep, number);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeySeal => crate::file_key_seal, number, data);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeyOpen => crate::file_key_open, number, sealed);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeyHash => crate::file_key_hash, number, label);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeyFrom => crate::file_key_from, number, label);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeyHkdf => crate::file_key_hkdf, number, info);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeySlotOpen => crate::file_key_slot_open, k, salt, cost, check, sealed);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeySlotSeal => crate::file_key_slot_seal, number, k, salt, cost);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeyListOpen => crate::file_key_list_open, number, sealed, count);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeyListSeal => crate::file_key_list_seal, number, numbers);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeysClose => crate::file_keys_close, nothing);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_fileKeysWipe => crate::file_keys_wipe, nothing);
 // The vault (src/vault.rs): secret keys kept in the core while a space is open.
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultOpen => crate::vault_open, storage_key);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultOpenKept => crate::vault_open_kept, number);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultClose => crate::vault_close, vault);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultCloseAll => crate::vault_close_all, nothing);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vaultForget => crate::vault_forget, handle);

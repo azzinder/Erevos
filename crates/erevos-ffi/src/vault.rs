@@ -198,6 +198,11 @@ pub fn vault_open(storage_key: &[u8]) -> Result<Vec<u8>> {
     Ok(handle_bytes(id).to_vec())
 }
 
+/// Opens a vault with a storage key kept here (src/file_keys.rs), by its number.
+pub fn vault_open_kept(number: &[u8]) -> Result<Vec<u8>> {
+    vault_open(&*crate::file_keys::storage_key(number)?)
+}
+
 /// Closes a vault: its key and everything its handles held are wiped, and the handles are gone.
 /// Closing one already closed does nothing.
 pub fn vault_close(vault: &[u8]) -> Result<Vec<u8>> {
@@ -762,6 +767,7 @@ mod tests {
         assert!(vault_account_bundle(&[0, 0, 0, 0]).is_err());
         assert!(vault_account_bundle(&[1, 2, 3]).is_err());
         assert!(vault_open(&[0; 31]).is_err());
+        assert!(vault_open_kept(&[0; 4]).is_err());
         vault_forget(&a[0]).unwrap();
         assert!(vault_account_bundle(&a[0]).is_err());
         vault_close(&v).unwrap();

@@ -433,11 +433,99 @@ pub fn group_rejoin(state: &[u8], id: &[u8], welcome: &[u8]) -> Result<Vec<u8>, 
     js(crate::group_rejoin(state, id, welcome))
 }
 
+// The storage keys (src/file_keys.rs). The web app keeps its keys itself, as the core's memory is in
+// the page there too: these are for the checks, which run what Android runs.
+
+#[wasm_bindgen(js_name = fileKeyAdd)]
+pub fn file_key_add(key: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_add(key))
+}
+
+#[wasm_bindgen(js_name = fileKeyNew)]
+pub fn file_key_new(nothing: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_new(nothing))
+}
+
+#[wasm_bindgen(js_name = fileKeyOut)]
+pub fn file_key_out(number: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_out(number))
+}
+
+#[wasm_bindgen(js_name = fileKeyKeep)]
+pub fn file_key_keep(number: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_keep(number))
+}
+
+#[wasm_bindgen(js_name = fileKeySeal)]
+pub fn file_key_seal(number: &[u8], data: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_seal(number, data))
+}
+
+#[wasm_bindgen(js_name = fileKeyOpen)]
+pub fn file_key_open(number: &[u8], sealed: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_open(number, sealed))
+}
+
+#[wasm_bindgen(js_name = fileKeyHash)]
+pub fn file_key_hash(number: &[u8], label: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_hash(number, label))
+}
+
+#[wasm_bindgen(js_name = fileKeyFrom)]
+pub fn file_key_from(number: &[u8], label: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_from(number, label))
+}
+
+#[wasm_bindgen(js_name = fileKeyHkdf)]
+pub fn file_key_hkdf(number: &[u8], info: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_hkdf(number, info))
+}
+
+#[wasm_bindgen(js_name = fileKeySlotOpen)]
+pub fn file_key_slot_open(k: &[u8], salt: &[u8], cost: &[u8], check: &[u8], sealed: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_slot_open(k, salt, cost, check, sealed))
+}
+
+#[wasm_bindgen(js_name = fileKeySlotSeal)]
+pub fn file_key_slot_seal(number: &[u8], k: &[u8], salt: &[u8], cost: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_slot_seal(number, k, salt, cost))
+}
+
+#[wasm_bindgen(js_name = fileKeyListOpen)]
+pub fn file_key_list_open(number: &[u8], sealed: &[u8], count: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_list_open(number, sealed, count))
+}
+
+#[wasm_bindgen(js_name = fileKeyListSeal)]
+pub fn file_key_list_seal(number: &[u8], numbers: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_key_list_seal(number, numbers))
+}
+
+#[wasm_bindgen(js_name = fileKeysClose)]
+pub fn file_keys_close(nothing: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_keys_close(nothing))
+}
+
+#[wasm_bindgen(js_name = fileKeysSweep)]
+pub fn file_keys_sweep(nothing: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_keys_sweep(nothing))
+}
+
+#[wasm_bindgen(js_name = fileKeysWipe)]
+pub fn file_keys_wipe(nothing: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::file_keys_wipe(nothing))
+}
+
 // The vault (src/vault.rs): secret keys kept in the core while a space is open.
 
 #[wasm_bindgen(js_name = vaultOpen)]
 pub fn vault_open(storage_key: &[u8]) -> Result<Vec<u8>, JsError> {
     js(crate::vault_open(storage_key))
+}
+
+#[wasm_bindgen(js_name = vaultOpenKept)]
+pub fn vault_open_kept(number: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::vault_open_kept(number))
 }
 
 #[wasm_bindgen(js_name = vaultClose)]

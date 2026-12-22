@@ -23,6 +23,7 @@ class ErevosCoreModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ErevosCore")
     accountFunctions()
+    storageKeyFunctions()
     cryptoFunctions()
     groupFunctions()
     torFunctions()
@@ -99,6 +100,7 @@ class ErevosCoreModule : Module() {
     AsyncFunction("conversationPq") { conversation: ByteArray -> ErevosCoreNative.conversationPq(conversation) }
     // The vault (crates/erevos-ffi/src/vault.rs): secret keys kept in the core while a space is open.
     AsyncFunction("vaultOpen") { storageKey: ByteArray -> ErevosCoreNative.vaultOpen(storageKey) }
+    AsyncFunction("vaultOpenKept") { number: ByteArray -> ErevosCoreNative.vaultOpenKept(number) }
     AsyncFunction("vaultClose") { vault: ByteArray -> ErevosCoreNative.vaultClose(vault) }
     AsyncFunction("vaultCloseAll") { nothing: ByteArray -> ErevosCoreNative.vaultCloseAll(nothing) }
     AsyncFunction("vaultForget") { handle: ByteArray -> ErevosCoreNative.vaultForget(handle) }
@@ -156,6 +158,26 @@ class ErevosCoreModule : Module() {
       withContext(speechThread) { ErevosCoreNative.translateText(path, from, to, text) }
     }
     AsyncFunction("translateLetGo") Coroutine { nothing: ByteArray -> withContext(speechThread) { ErevosCoreNative.translateLetGo(nothing) } }
+  }
+
+  // The storage keys (crates/erevos-ffi/src/file_keys.rs), kept in the core: files are sealed and
+  // opened at once on the JavaScript thread, as with gcmSeal; what makes a password's key is not.
+  private fun ModuleDefinitionBuilder.storageKeyFunctions() {
+    Function("fileKeyAdd") { key: ByteArray -> ErevosCoreNative.fileKeyAdd(key) }
+    Function("fileKeyNew") { nothing: ByteArray -> ErevosCoreNative.fileKeyNew(nothing) }
+    Function("fileKeyOut") { number: ByteArray -> ErevosCoreNative.fileKeyOut(number) }
+    Function("fileKeyKeep") { number: ByteArray -> ErevosCoreNative.fileKeyKeep(number) }
+    Function("fileKeySeal") { number: ByteArray, data: ByteArray -> ErevosCoreNative.fileKeySeal(number, data) }
+    Function("fileKeyOpen") { number: ByteArray, sealed: ByteArray -> ErevosCoreNative.fileKeyOpen(number, sealed) }
+    Function("fileKeyHash") { number: ByteArray, label: ByteArray -> ErevosCoreNative.fileKeyHash(number, label) }
+    Function("fileKeyFrom") { number: ByteArray, label: ByteArray -> ErevosCoreNative.fileKeyFrom(number, label) }
+    Function("fileKeyHkdf") { number: ByteArray, info: ByteArray -> ErevosCoreNative.fileKeyHkdf(number, info) }
+    AsyncFunction("fileKeySlotOpen") { k: ByteArray, salt: ByteArray, cost: ByteArray, check: ByteArray, sealed: ByteArray -> ErevosCoreNative.fileKeySlotOpen(k, salt, cost, check, sealed) }
+    AsyncFunction("fileKeySlotSeal") { number: ByteArray, k: ByteArray, salt: ByteArray, cost: ByteArray -> ErevosCoreNative.fileKeySlotSeal(number, k, salt, cost) }
+    Function("fileKeyListOpen") { number: ByteArray, sealed: ByteArray, count: ByteArray -> ErevosCoreNative.fileKeyListOpen(number, sealed, count) }
+    Function("fileKeyListSeal") { number: ByteArray, numbers: ByteArray -> ErevosCoreNative.fileKeyListSeal(number, numbers) }
+    Function("fileKeysClose") { nothing: ByteArray -> ErevosCoreNative.fileKeysClose(nothing) }
+    Function("fileKeysWipe") { nothing: ByteArray -> ErevosCoreNative.fileKeysWipe(nothing) }
   }
 
   // Sealing, keys from passwords, AES-GCM and SHA-256.
@@ -475,8 +497,25 @@ internal object ErevosCoreNative {
   @JvmStatic external fun conversationHold(conversation: ByteArray): ByteArray
   @JvmStatic external fun conversationEnablePq(conversation: ByteArray): ByteArray
   @JvmStatic external fun conversationPq(conversation: ByteArray): ByteArray
+  // The storage keys (crates/erevos-ffi/src/file_keys.rs).
+  @JvmStatic external fun fileKeyAdd(key: ByteArray): ByteArray
+  @JvmStatic external fun fileKeyNew(nothing: ByteArray): ByteArray
+  @JvmStatic external fun fileKeyOut(number: ByteArray): ByteArray
+  @JvmStatic external fun fileKeyKeep(number: ByteArray): ByteArray
+  @JvmStatic external fun fileKeySeal(number: ByteArray, data: ByteArray): ByteArray
+  @JvmStatic external fun fileKeyOpen(number: ByteArray, sealed: ByteArray): ByteArray
+  @JvmStatic external fun fileKeyHash(number: ByteArray, label: ByteArray): ByteArray
+  @JvmStatic external fun fileKeyFrom(number: ByteArray, label: ByteArray): ByteArray
+  @JvmStatic external fun fileKeyHkdf(number: ByteArray, info: ByteArray): ByteArray
+  @JvmStatic external fun fileKeySlotOpen(k: ByteArray, salt: ByteArray, cost: ByteArray, check: ByteArray, sealed: ByteArray): ByteArray
+  @JvmStatic external fun fileKeySlotSeal(number: ByteArray, k: ByteArray, salt: ByteArray, cost: ByteArray): ByteArray
+  @JvmStatic external fun fileKeyListOpen(number: ByteArray, sealed: ByteArray, count: ByteArray): ByteArray
+  @JvmStatic external fun fileKeyListSeal(number: ByteArray, numbers: ByteArray): ByteArray
+  @JvmStatic external fun fileKeysClose(nothing: ByteArray): ByteArray
+  @JvmStatic external fun fileKeysWipe(nothing: ByteArray): ByteArray
   // The vault (crates/erevos-ffi/src/vault.rs).
   @JvmStatic external fun vaultOpen(storageKey: ByteArray): ByteArray
+  @JvmStatic external fun vaultOpenKept(number: ByteArray): ByteArray
   @JvmStatic external fun vaultClose(vault: ByteArray): ByteArray
   @JvmStatic external fun vaultCloseAll(nothing: ByteArray): ByteArray
   @JvmStatic external fun vaultForget(handle: ByteArray): ByteArray
