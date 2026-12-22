@@ -325,6 +325,10 @@ export type Contact = {
   /** Their number is linked as the one they gave (`phoneHeard`), by the owner's tap: it changes or
    *  goes with what they say only then. Absent for a number linked by hand, or none. */
   phoneLinked?: true;
+  /** `phone` was linked through an SMS invite, on the word of the SMS alone, and their code has not
+   *  been compared since: the number an SMS says it comes from can be faked, so their chat says so
+   *  until it is checked (12-21 AI-assisted security review). Goes with the link, or once checked. */
+  phoneBySms?: true;
   /** A number they gave that the owner chose not to link, not offered again. */
   phoneNo?: string;
 };
@@ -996,6 +1000,7 @@ function checkedContact(value: unknown): Contact | null {
     ...(isText(v.phoneSaid) && v.phoneSaid.length <= 32 ? { phoneSaid: v.phoneSaid } : {}),
     ...(checkedPhoneSaid(v.phoneHeard)?.n ? { phoneHeard: checkedPhoneSaid(v.phoneHeard)! } : {}),
     ...(v.phoneLinked === true ? { phoneLinked: true as const } : {}),
+    ...(v.phoneBySms === true && typeof v.phone === 'string' && v.phone ? { phoneBySms: true as const } : {}),
     ...(isPhoneNumber(v.phoneNo) ? { phoneNo: v.phoneNo } : {}),
   };
 }

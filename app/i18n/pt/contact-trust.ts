@@ -47,4 +47,6 @@ export const contactTrust: Record<string, string> = {
   "Verified in person, so it is surely them. What you write to each other is end-to-end encrypted.": "Verificado pessoalmente, então é mesmo essa pessoa. O que vocês escrevem um ao outro é criptografado de ponta a ponta.",
   "Contact added and verified: you both saw the same pictures. Messages to it are end-to-end encrypted.": "Contato adicionado e verificado: vocês dois viram as mesmas imagens. As mensagens para ele são criptografadas de ponta a ponta.",
   "The other phone gives this name. The pictures are the proof.": "Este nome é dado pelo outro celular. A prova são as imagens.",
+  "Their number was linked by an SMS invite. The number an SMS says it comes from can be faked: compare the code before you trust that this is them.":
+    "O número foi vinculado por um convite por SMS. O número de onde um SMS diz vir pode ser falsificado: compare o código antes de confiar que é essa pessoa.",
 };

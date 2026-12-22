@@ -258,8 +258,15 @@ test('linking a number sends its SMS conversation to the chat, and unlinking it 
   await alice.linkPhone(identity, '+306900000001');
   assert.equal(await opens('6900000001'), identity);
   assert.equal(await opens('6900000001', true), null);
+  assert.equal(alice.phoneBySms(identity), false, 'linked by hand');
   await alice.linkPhone(identity, '');
   assert.equal(await opens('6900000001'), null);
+  // Linked on the word of an SMS invite: said so until their code is compared (12-21 review).
+  await alice.linkPhone(identity, '+306900000001', 'sms');
+  assert.equal(alice.phoneBySms(identity), true);
+  assert.equal((await loadE2EData('space', 0, key)).contacts.find((c) => c.identity === identity)?.phoneBySms, true, 'kept');
+  await alice.linkPhone(identity, '');
+  assert.equal(alice.phoneBySms(identity), false, 'gone with the link');
 });
 
 test('with SMS invites turned off, an invite the owner took by hand is still answered, and one that came by SMS waits', () => {

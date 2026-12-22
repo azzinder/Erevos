@@ -8112,6 +8112,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                       : t('Checked in person on {day}, by the code on their phone.', { day: dayText(safety.verified) })
                     : t('Not checked in person yet.')}
                 </Text>
+                {!safety.verified && e2e?.phoneBySms(safety.peer.slice(CONTACT_PREFIX.length)) ? (
+                  <Text variant="caption">
+                    {t('Their number was linked by an SMS invite. The number an SMS says it comes from can be faked: compare the code before you trust that this is them.')}
+                  </Text>
+                ) : null}
                 <Text variant="caption" tone="muted">
                   {t('Or check it with codes, side by side: take a photo of the code on their phone, and let them take one of this. Each phone marks the other once it matches; nothing is sent.')}
                 </Text>

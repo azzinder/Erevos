@@ -1253,7 +1253,7 @@ export function randomLineName(): string {
 
 // A contact with no number linked, and so none linked as the one they gave.
 function withoutLink(contact: Contact): Contact {
-  const { phoneLinked: _linked, ...rest } = contact;
+  const { phoneLinked: _linked, phoneBySms: _sms, ...rest } = contact;
   return { ...rest, phone: '' };
 }
 
@@ -2932,14 +2932,21 @@ export class E2E {
     return this.data.contacts.filter((c) => c.phone).map(({ identity, phone }) => ({ identity, phone }));
   }
 
-  /** Links a phone number to a contact, or unlinks it with ''. A number is linked to one contact only. */
-  linkPhone(identity: string, phone: string): Promise<void> {
+  /** Whether a contact's number was linked on the word of an SMS invite, and their code has not been compared since. */
+  phoneBySms(identity: string): boolean {
+    const contact = this.find(identity);
+    return !!contact?.phone && contact.phoneBySms === true && !contact.verified;
+  }
+
+  /** Links a phone number to a contact, or unlinks it with ''. A number is linked to one contact only.
+   *  `by` 'sms': through an SMS invite, which the contact's chat says until their code is compared. */
+  linkPhone(identity: string, phone: string, by?: 'sms'): Promise<void> {
     return this.run(async () => {
       if (phone && !/^\+?\d{3,20}$/.test(phone)) throw new Error(t('That is not a phone number.'));
       if (!this.find(identity)) return;
       // Linked by hand: it stays whatever they say of their own (`phoneLinked`).
       const contacts = this.data.contacts.map((c) =>
-        c.identity === identity ? { ...withoutLink(c), phone } : phone && c.phone && sameNumber(c.phone, phone) ? withoutLink(c) : c,
+        c.identity === identity ? { ...withoutLink(c), phone, ...(by === 'sms' && phone && !c.verified ? { phoneBySms: true as const } : {}) } : phone && c.phone && sameNumber(c.phone, phone) ? withoutLink(c) : c,
       );
       await this.save({ ...this.data, contacts });
     });
@@ -5205,6 +5212,7 @@ export class E2E {
       // So the number they gave, and the one this chat gave them, as the name.
       ...(known?.phoneHeard ? { phoneHeard: known.phoneHeard } : {}),
       ...(known?.phoneLinked ? { phoneLinked: true as const } : {}),
+      ...(known?.phoneBySms && known.phone ? { phoneBySms: true as const } : {}),
       ...(known?.phoneNo ? { phoneNo: known.phoneNo } : {}),
       ...(known?.phoneSaid !== undefined && stale ? { phoneSaid: known.phoneSaid } : {}),
     };

@@ -589,3 +589,32 @@ t('a message erased before it came is never shown, nor a copy of it that comes a
   await history.add({ peer, text: 'long after', mine: false, at: 4, tag: late });
   assert.deepEqual(history.messages().map((m) => m.text), ['other chat', 'long after']);
 });
+
+t('a page that cannot be read stays in the list and gives its messages back once it reads again; one whose writing failed goes with the next write (12-21 review)', async () => {
+  const key = randomBytes(32);
+  const history = await History.open('space', 0, key);
+  await history.add({ peer: 'contact:aa', text: 'kept', mine: true, at: 1, tag: newTag() });
+  const [name] = [...blobs.keys()].filter((n) => n.startsWith(PAGE_PREFIX));
+  const good = blobs.get(name)!;
+  // The page is there and unreadable, as half written when the power went.
+  blobs.set(name, good.slice(0, good.length - 7));
+  const without = await History.open('space', 0, key);
+  assert.deepEqual(without.messages(), []);
+  await without.add({ peer: 'contact:aa', text: 'later', mine: true, at: 2, tag: newTag() });
+  assert.equal(blobs.get(name)!.length, good.length - 7, 'left as it is');
+  // Readable again, as put back: its messages are there, with what came since.
+  blobs.set(name, good);
+  assert.deepEqual((await History.open('space', 0, key)).messages().map((m) => m.text), ['kept', 'later']);
+
+  // A full disk: the write fails, and the next one takes the page and the list along.
+  const again = await History.open('space', 0, key);
+  const real = blobs.set.bind(blobs);
+  blobs.set = () => {
+    throw new Error('no room');
+  };
+  const big = 'x'.repeat(PAGE);
+  await assert.rejects(again.add({ peer: 'contact:bb', text: big, mine: true, at: 3, tag: newTag() }));
+  blobs.set = real;
+  await again.add({ peer: 'contact:cc', text: 'after', mine: true, at: 4, tag: newTag() });
+  assert.deepEqual((await History.open('space', 0, key)).messages().map((m) => m.text.slice(0, 5)), ['kept', 'later', 'xxxxx', 'after']);
+});

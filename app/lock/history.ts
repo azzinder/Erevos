@@ -10,6 +10,7 @@ import { isRelayAddress, type HeldAt } from '../lib/relay';
 import { isSafetyHours } from '../lib/safety';
 
 import { deleteChunks, isFileRef, type FileRef } from './attachment-files';
+import { fileDamaged, fileSound } from './damaged-files';
 import { letGoOfPages, PAGE, PAGE_PREFIX, sealedFile, sealedSize, type Holder } from './sealed-file';
 import { deleteClip, isVoiceRef, type VoiceRef } from './voice-clips';
 
@@ -561,12 +562,21 @@ export class History {
   private pages: { id: string; entries: Entry[] }[];
   // Writes run one after another, each with the pages as they were when it was asked for.
   private writes: Promise<void> = Promise.resolve();
+  // Pages that are there and could not be read when this opened: they stay in the list of pages,
+  // untouched, and are tried again the next time, so that a file unreadable for a while, or put
+  // back from a backup, gives its messages back (12-21 AI-assisted security review).
+  private readonly unread: string[];
+  // Pages whose writing failed, as with a full disk, and whether the list of pages' did: the next
+  // write takes them along, so nothing kept in memory only stays out of the files for good.
+  private readonly owed = new Set<string>();
+  private indexOwed = false;
 
   private readonly holder: Holder;
   private readonly space: number;
   private readonly key: Uint8Array;
 
-  private constructor(holder: Holder, space: number, key: Uint8Array, pages: { id: string; entries: Entry[] }[]) {
+  private constructor(holder: Holder, space: number, key: Uint8Array, pages: { id: string; entries: Entry[] }[], unread: string[] = []) {
+    this.unread = unread;
     this.holder = holder;
     this.space = space;
     this.key = key;
@@ -581,18 +591,24 @@ export class History {
   static async open(holder: Holder, space: number, key: Uint8Array): Promise<History> {
     const stored = await store.load(holder, space, key);
     const pages: { id: string; entries: Entry[] }[] = [];
+    const unread: string[] = [];
     for (const id of stored.pages) {
       const sealed = await readBytes(PAGE_PREFIX + id);
+      // A page that is not there is gone: set aside by its owner, or never written.
       if (!sealed) continue;
       try {
         pages.push({ id, entries: checkedPage(JSON.parse(utf8Decode(decryptBytes(key, sealed)))) });
+        fileSound(PAGE_PREFIX + id);
       } catch {
-        // A damaged page: its messages are lost, the others stay.
+        // A damaged page: the others stay, and this one is said (damaged-files.ts), left as it is
+        // and tried again the next time, never dropped from the list by itself.
+        unread.push(id);
+        fileDamaged(PAGE_PREFIX + id, true);
       }
     }
-    const history = new History(holder, space, key, pages);
+    const history = new History(holder, space, key, pages, unread);
     // Messages kept before there were pages go into them, and leave FILE.
-    if (Object.keys(stored.chats).length > 0 || pages.length !== stored.pages.length) {
+    if (Object.keys(stored.chats).length > 0 || pages.length + unread.length !== stored.pages.length) {
       const chats = { ...history.data.chats };
       for (const [peer, list] of Object.entries(stored.chats)) chats[peer] = [...list, ...(chats[peer] ?? [])].sort((a, b) => a[0] - b[0]);
       await history.persist({ chats }, true);
@@ -691,15 +707,30 @@ export class History {
         dirty.add(id);
       }
     }
-    const index = kept.map((page) => page.id);
-    const reindex = indexChanged || gone.length > 0 || index.length !== this.pages.length || index.some((id, i) => id !== this.pages[i].id);
+    const ids = kept.map((page) => page.id);
+    const reindex = indexChanged || this.indexOwed || gone.length > 0 || ids.length !== this.pages.length || ids.some((id, i) => id !== this.pages[i].id);
+    const index = [...this.unread, ...ids];
     this.pages = kept;
+    // What an earlier write could not put in its file goes with this one.
+    for (const id of this.owed) dirty.add(id);
     const writes = kept.filter((page) => dirty.has(page.id)).map((page) => ({ id: page.id, sealed: sealPage(this.key, page.entries) }));
     const run = this.writes
       .catch(() => undefined)
       .then(async () => {
-        for (const { id, sealed } of writes) await writeBytes(PAGE_PREFIX + id, sealed);
-        if (reindex) await store.save(this.holder, this.space, this.key, { pages: index, chats: {} });
+        try {
+          for (const { id, sealed } of writes) {
+            await writeBytes(PAGE_PREFIX + id, sealed);
+            this.owed.delete(id);
+          }
+          if (reindex) {
+            await store.save(this.holder, this.space, this.key, { pages: index, chats: {} });
+            this.indexOwed = false;
+          }
+        } catch (error) {
+          for (const { id } of writes) this.owed.add(id);
+          if (reindex) this.indexOwed = true;
+          throw error;
+        }
         await letGoOfPages(gone);
       });
     this.writes = run;
