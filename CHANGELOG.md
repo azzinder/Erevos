@@ -31,6 +31,9 @@ and 0.1.15 never came out.
 - Web addresses in a message are found one character at a time, with no repeating pattern (`lib/links.ts`
   `splitLinks`), as in Erevos+: a very long run of names, dots or dashes with no space keeps its links, where it
   showed as words only; and words that cannot be read for links and marks show as they came, never closing Erevos.
+- Moving to another edition (**Updates**) downloads and checks the other app first, and only then hands everything
+  over; this Erevos shows the move before Android's installer, not after it. A download that fails leaves
+  everything as it was.
 
 ## 3.2.0 (2026-12-19)
 

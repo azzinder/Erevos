@@ -141,4 +141,11 @@ test('a move taken is told to the edition moved from at the next start, should i
   assert.match(layout, /void tellMoveTaken\(\)/);
   // Nothing is received while a move is taken before the lock.
   assert.match(readFileSync('components/moved-out.tsx', 'utf8'), /holdReceiver\(\)\.then/);
+  // The other edition's package is downloaded and checked before anything is handed over, and this
+  // app moves out before Android's installer shows.
+  const updates = readFileSync('app/updates.tsx', 'utf8');
+  const mv = updates.slice(updates.indexOf('async function move('), updates.indexOf('async function fromNearby'));
+  assert.ok(mv.indexOf('install(release, true)') > 0 && mv.indexOf('install(release, true)') < mv.indexOf('prepareMove('));
+  assert.ok(mv.indexOf('prepareMove(') < mv.indexOf('announceMovedOut()') && mv.indexOf('announceMovedOut()') < mv.indexOf('await install(release);'));
+  assert.match(readFileSync('lib/install-update.ts', 'utf8'), /if \(onlyDownload\) return;\n  await startActivityAsync/);
 });
