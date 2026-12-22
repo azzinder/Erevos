@@ -63,3 +63,15 @@ test('the window asks and checks through that one rule, and the package carries 
   const files = (JSON.parse(readFileSync(new URL('../../desktop/package.json', import.meta.url), 'utf8')) as { build: { files: string[] } }).build.files;
   assert.ok(files.includes('permissions.js'));
 });
+
+test('the spell checker fetches no dictionary from Google: it has no language before anything else', () => {
+  const main = readFileSync(new URL('../../desktop/main.js', import.meta.url), 'utf8');
+  const start = main.slice(main.indexOf('app.whenReady().then('));
+  const none = start.indexOf('session.defaultSession.setSpellCheckerLanguages([])');
+  assert.ok(none > 0);
+  assert.ok(none < start.indexOf('vpnAtStart()'));
+  assert.ok(none < start.indexOf('session.defaultSession.setPermissionRequestHandler'));
+  // No other session, and nothing that gives it a language back.
+  assert.equal(main.match(/setSpellChecker/g)?.length, 1);
+  assert.doesNotMatch(main, /session\.from(Partition|Path)|partition:/);
+});

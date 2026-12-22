@@ -1494,6 +1494,10 @@ if (!app.requestSingleInstanceLock()) {
     vaultKey?.fill(0);
   });
   app.whenReady().then(async () => {
+    // First of all: Chromium's spell checker fetches its dictionary from Google as soon as the pages'
+    // session is there (Linux and Windows; macOS has its own), past what is held back below, and
+    // turning the checker off does not stop it. With no language it fetches nothing.
+    session.defaultSession.setSpellCheckerLanguages([]);
     // Before anything is fetched: a VPN that was on holds everything back until the page has set it again.
     await vpnAtStart();
     // What the pages may use, by where it is asked from (desktop/permissions.js); anything else is
