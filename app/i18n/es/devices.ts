@@ -329,4 +329,8 @@ export const devices: Record<string, string> = {
     "Esa no es la contraseña de este espacio. No se ha vinculado nada.",
   "Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.":
     "Vincular da al otro dispositivo los chats de este espacio y todo lo que llegue a partir de ahora. Vincula solo un ordenador tuyo, en el que tú mismo acabas de abrir Erevos. Nadie necesita esto de ti: ni para entrar en un grupo ni para ayudarte.",
+  "Erevos could not read whether it has a password lock, so nothing was linked. Close Erevos, open it and try again.":
+    "Erevos no pudo leer si tiene bloqueo con contraseña, así que no se ha vinculado nada. Cierra Erevos, ábrelo y prueba otra vez.",
+  "This space’s Matrix, XMPP and Nostr accounts go to it too, always, and it signs in to them.":
+    "Las cuentas de Matrix, XMPP y Nostr de este espacio también van siempre a él, e inicia sesión en ellas.",
 };

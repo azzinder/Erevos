@@ -333,4 +333,8 @@ export const devices: Record<string, string> = {
     "To nije lozinka ovog prostora. Ništa nije povezano.",
   "Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.":
     "Povezivanje daje drugom uređaju razgovore ovog prostora i sve što stigne od sada. Povežite samo svoj računar, na kojem ste upravo sami otvorili Erevos. Ovo od vas nikome ne treba: ni da uđete u grupu, ni da vam pomogne.",
+  "Erevos could not read whether it has a password lock, so nothing was linked. Close Erevos, open it and try again.":
+    "Erevos nije mogao pročitati ima li zaključavanje lozinkom, pa ništa nije povezano. Zatvorite Erevos, otvorite ga i pokušajte ponovo.",
+  "This space’s Matrix, XMPP and Nostr accounts go to it too, always, and it signs in to them.":
+    "Uvijek mu idu i Matrix, XMPP i Nostr računi ovog prostora, i on se na njih prijavljuje.",
 };

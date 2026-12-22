@@ -158,18 +158,36 @@ export const isSlot = (v: unknown): v is Slot => {
 };
 
 export async function loadLockConfig(): Promise<LockConfig> {
-  const raw = await secureGet(KEY);
+  return lockOf(await secureGet(KEY)) ?? EMPTY;
+}
+
+/**
+ * Whether Erevos has a password lock, for what is not to go on when that cannot be told
+ * (components/owner-check.tsx): 'unread' where the keystore does not answer, or what is kept of the
+ * lock is damaged, which loadLockConfig reads as none.
+ */
+export async function lockNow(): Promise<'password' | 'none' | 'unread'> {
+  try {
+    const config = lockOf(await secureGet(KEY));
+    return !config ? 'unread' : isPasswordLocked(config) ? 'password' : 'none';
+  } catch {
+    return 'unread';
+  }
+}
+
+// The lock as kept: none when nothing is, null when it is damaged.
+function lockOf(raw: string | null): LockConfig | null {
   if (!raw) return EMPTY;
   try {
     const data = JSON.parse(raw) as Partial<LockConfig>;
-    if (!Array.isArray(data.slots) || !data.slots.every(isSlot)) return EMPTY;
+    if (!Array.isArray(data.slots) || !data.slots.every(isSlot)) return null;
     return {
       slots: data.slots,
       direct: typeof data.direct === 'number' ? data.direct : null,
       iter: typeof data.iter === 'number' ? data.iter : ITER,
     };
   } catch {
-    return EMPTY;
+    return null;
   }
 }
 

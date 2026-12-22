@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 
 import { t } from '../lib/i18n';
-import { isPasswordLocked, loadLockConfig, ownSpaceKey } from '../lock/config';
+import { lockNow, ownSpaceKey } from '../lock/config';
 import { currentSpace } from '../lock/keys';
 import { useTheme } from '../theme/context';
 import { Field, Input, Text } from './ui';
@@ -15,7 +15,8 @@ import { Field, Input, Text } from './ui';
 // someone shows, opens that screen with the code read, and one tap on Link was then enough: now
 // whoever taps must also know the password (12-21 AI-assisted security review). A wrong one counts
 // as a wrong try at the lock does. Without a password lock nothing is asked: the phone is open to
-// whoever holds it anyway.
+// whoever holds it anyway. Whether there is one is read as Link is tapped too: when it cannot be
+// read, nothing is linked, and that is said.
 
 /** The field to show, null when nothing is asked, and whether what is typed in it is the open space's password. */
 export function useOwnerCheck(): { field: React.ReactNode; passes: () => Promise<boolean> } {
@@ -23,19 +24,22 @@ export function useOwnerCheck(): { field: React.ReactNode; passes: () => Promise
   const [locked, setLocked] = useState(false);
   const [password, setPassword] = useState('');
   const [wrong, setWrong] = useState(false);
+  const [unread, setUnread] = useState(false);
   useEffect(() => {
     let live = true;
-    void loadLockConfig()
-      .then((config) => {
-        if (live) setLocked(isPasswordLocked(config));
-      })
-      .catch(() => undefined);
+    void lockNow().then((lock) => {
+      if (live) setLocked(lock === 'password');
+    });
     return () => {
       live = false;
     };
   }, []);
   const passes = async () => {
-    if (!locked) return true;
+    const lock = await lockNow();
+    setUnread(lock === 'unread');
+    // The field shows from here on, should it not have before.
+    if (lock !== 'unread') setLocked(lock === 'password');
+    if (lock !== 'password') return lock === 'none';
     const ok = password.length > 0 && (await ownSpaceKey(currentSpace().space, password).catch(() => null)) !== null;
     setWrong(!ok);
     if (ok) setPassword('');
@@ -60,5 +64,10 @@ export function useOwnerCheck(): { field: React.ReactNode; passes: () => Promise
       ) : null}
     </Field>
   ) : null;
-  return { field, passes };
+  const note = unread ? (
+    <Text variant="caption" color={colors.danger}>
+      {t('Erevos could not read whether it has a password lock, so nothing was linked. Close Erevos, open it and try again.')}
+    </Text>
+  ) : null;
+  return { field: field || note ? <>{field}{note}</> : null, passes };
 }

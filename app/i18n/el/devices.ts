@@ -329,4 +329,8 @@ export const devices: Record<string, string> = {
     "Αυτός δεν είναι ο κωδικός αυτού του χώρου. Δεν συνδέθηκε τίποτα.",
   "Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.":
     "Η σύνδεση δίνει στην άλλη συσκευή τις συνομιλίες αυτού του χώρου και ό,τι έρθει από εδώ και πέρα. Σύνδεσε μόνο δικό σου υπολογιστή, στον οποίο άνοιξες εσύ ο ίδιος το Erevos μόλις τώρα. Κανείς δεν το χρειάζεται αυτό από εσένα: ούτε για να μπεις σε ομάδα, ούτε για να σε βοηθήσει.",
+  "Erevos could not read whether it has a password lock, so nothing was linked. Close Erevos, open it and try again.":
+    "Το Erevos δεν μπόρεσε να διαβάσει αν έχει κλείδωμα με κωδικό, γι’ αυτό δεν συνδέθηκε τίποτα. Κλείσε το Erevos, άνοιξέ το και δοκίμασε ξανά.",
+  "This space’s Matrix, XMPP and Nostr accounts go to it too, always, and it signs in to them.":
+    "Πηγαίνουν πάντα σε αυτήν και οι λογαριασμοί Matrix, XMPP και Nostr αυτού του χώρου, και συνδέεται σε αυτούς.",
 };

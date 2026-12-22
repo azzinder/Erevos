@@ -549,6 +549,17 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
       if (links) await links.notAgain();
     });
 
+  // What one device was brought is never the start of the next one's choice: from now on again
+  // (`period`) once a link or «Bring over messages again» is over, done or cancelled, and as a new
+  // link is read, which closes the other.
+  useEffect(() => {
+    if (!again) setPeriod('none');
+  }, [again]);
+  useEffect(() => {
+    setAgain(null);
+    setPeriod('none');
+  }, [asked, quick]);
+
   const bringAgain = (id: string) =>
     run(async () => {
       if (!links) return;
@@ -587,6 +598,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
   // Said wherever a code was read, as a link from anyone opens this screen with one read.
   const linkWarning = (
     <Text variant="caption" color={colors.danger}>
+      {EDITION === 'plus' && !place ? `${t('This space’s Matrix, XMPP and Nostr accounts go to it too, always, and it signs in to them.')} ` : ''}
       {t('Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.')}
     </Text>
   );
