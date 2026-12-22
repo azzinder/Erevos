@@ -34,13 +34,18 @@ import org.xmlpull.v1.XmlPullParserFactory
  * file DECRYPTED, over the Wi-Fi, which the screen says before. The TV is told "Erevos" as the
  * title, never the file's name. Everything here is plain sockets, as Android's HTTP clients refuse
  * plain HTTP to apps that do not allow it, and only addresses of a network nearby are spoken to.
+ *
+ * A station or a channel is passed on by this phone too (CastLive.kt, #260), as one stream of a
+ * kind every such TV plays; a video a TV may not play (HEVC, HDR, not MP4) is first made into
+ * H.264 and AAC (CastConvert.kt, #260). Each is told to the TV with DLNA's words for it
+ * (protocolInfo and contentFeatures), which many TVs need to play anything.
  */
 object Cast {
   /** A TV found: its id here, its name, and where its AVTransport is told what to do. */
   data class Tv(val id: String, val name: String, val host: String, val port: Int, val control: String)
 
   private val found = Collections.synchronizedMap(LinkedHashMap<String, Tv>())
-  @Volatile private var server: CastServer? = null
+  @Volatile private var server: TvServer? = null
   @Volatile private var playing: Tv? = null
 
   private const val SSDP = "239.255.255.250"
@@ -129,36 +134,75 @@ object Cast {
    * no way to it, "refused" the TV said no). The file's key stays only while it is given.
    */
   @Synchronized
-  fun start(folder: File, file: SealedFile, mime: String, id: String): String? {
+  fun start(folder: File, file: SealedFile, mime: String, id: String, gone: () -> Unit = {}, wanted: () -> Boolean = { true }): String? {
     stop()
-    val tv = found[id] ?: return "gone".also { file.close() }
-    val mine = try {
-      DatagramSocket().use { s ->
-        s.connect(InetAddress.getByName(tv.host), tv.port)
-        s.localAddress as? Inet4Address
-      }
-    } catch (_: Exception) {
-      null
-    } ?: return "network".also { file.close() }
-    val token = hex(ByteArray(16).also { SecureRandom().nextBytes(it) })
+    // Cancelled meanwhile (locked, the sheet closed): not given.
+    if (!wanted()) return "cancelled".also { file.close(); gone() }
+    val tv = found[id] ?: return "gone".also { file.close(); gone() }
+    val mine = addressTo(tv) ?: return "network".also { file.close(); gone() }
+    val token = newToken()
     // Its key zeroed even when no server could open (a port refused).
     val given = try {
-      CastServer(folder, file, mime, token, InetAddress.getByName(tv.host), mine)
+      CastServer(folder, file, mime, token, InetAddress.getByName(tv.host), mine, gone)
     } catch (_: Exception) {
       file.close()
+      gone()
       return "network"
     }
-    given.start()
-    server = given
-    val link = "http://${mine.hostAddress}:${given.port}/$token/media${extension(mime)}"
     val kind = when {
       mime.startsWith("video/") -> "object.item.videoItem"
       mime.startsWith("audio/") -> "object.item.audioItem.musicTrack"
       else -> "object.item.imageItem.photo"
     }
+    // A photo as before, which TVs showed: its DLNA words only in the answer's head.
+    return give(tv, given, mime, kind, if (mime.startsWith("image/")) "*" else FILE_FLAGS)
+  }
+
+  /**
+   * Has the TV `id` play the station or channel at `link` (#244, #260), passed on by this phone
+   * (CastLive.kt): `mime` as the app knows it (HLS or not), `video` for a channel. Only http and
+   * https links. Null, or why not ("refused" too when the TV could not play it at all).
+   */
+  fun startLink(link: String, mime: String, video: Boolean, id: String, wanted: () -> Boolean = { true }): String? {
+    stop()
+    if (!Regex("^https?://[^\\s<>\"]+$").matches(link)) return "refused"
+    if (found[id] == null) return "gone"
+    // Over the network, before the lock, so a Stop meanwhile is not kept waiting.
+    val live = CastLive(link, mime.lowercase().contains("mpegurl"))
+    try {
+      live.prepare()
+    } catch (_: CastLive.Unplayable) {
+      return "refused"
+    } catch (_: Exception) {
+      return "station"
+    }
+    return startLive(live, video, id, wanted)
+  }
+
+  @Synchronized
+  private fun startLive(live: CastLive, video: Boolean, id: String, wanted: () -> Boolean): String? {
+    stop()
+    // Cancelled while it was looked at (locked, the sheet closed): not given.
+    if (!wanted()) return "cancelled"
+    val tv = found[id] ?: return "gone"
+    val mine = addressTo(tv) ?: return "network"
+    val given = try {
+      LiveServer(live, newToken(), InetAddress.getByName(tv.host), mine)
+    } catch (_: Exception) {
+      return "network"
+    }
+    val kind = if (video) "object.item.videoItem.videoBroadcast" else "object.item.audioItem.audioBroadcast"
+    return give(tv, given, live.mime, kind, LIVE_FLAGS)
+  }
+
+  // Starts `given`, and tells the TV to play it: null, or why not (and all of it stopped).
+  private fun give(tv: Tv, given: TvServer, mime: String, kind: String, flags: String): String? {
+    given.start()
+    server = given
+    val link = "http://${given.bound.hostAddress}:${given.port}/${given.token}/media${extension(mime)}"
     val meta = "<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" " +
       "xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\"><item id=\"0\" parentID=\"-1\" restricted=\"1\"><dc:title>Erevos</dc:title>" +
-      "<upnp:class>$kind</upnp:class><res protocolInfo=\"http-get:*:${escape(mime)}:*\">${escape(link)}</res></item></DIDL-Lite>"
+      "<upnp:class>$kind</upnp:class><res protocolInfo=\"http-get:*:${escape(mime)}:$flags\">${escape(link)}</res></item></DIDL-Lite>"
     val set = soap(tv, "SetAVTransportURI", "<CurrentURI>${escape(link)}</CurrentURI><CurrentURIMetaData>${escape(meta)}</CurrentURIMetaData>")
     if (set != null) {
       stop()
@@ -168,23 +212,23 @@ object Cast {
     return soap(tv, "Play", "<Speed>1</Speed>")?.also { stop() }
   }
 
-  /**
-   * Has the TV `id` play `link` itself (a station or a channel, #244): the TV fetches it straight
-   * from its address; nothing goes through this phone. Only http and https links. Null, or why not.
-   */
-  @Synchronized
-  fun startLink(link: String, mime: String, id: String): String? {
-    stop()
-    if (!Regex("^https?://[^\\s<>\"]+$").matches(link)) return "refused"
-    val tv = found[id] ?: return "gone"
-    val kind = if (mime.startsWith("video/")) "object.item.videoItem" else "object.item.audioItem.audioBroadcast"
-    val meta = "<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" " +
-      "xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\"><item id=\"0\" parentID=\"-1\" restricted=\"1\"><dc:title>Erevos</dc:title>" +
-      "<upnp:class>$kind</upnp:class><res protocolInfo=\"http-get:*:${escape(mime)}:*\">${escape(link)}</res></item></DIDL-Lite>"
-    soap(tv, "SetAVTransportURI", "<CurrentURI>${escape(link)}</CurrentURI><CurrentURIMetaData>${escape(meta)}</CurrentURIMetaData>")?.let { return it }
-    playing = tv
-    return soap(tv, "Play", "<Speed>1</Speed>")?.also { stop() }
+  // This phone's address on the way to `tv`; null when there is none.
+  private fun addressTo(tv: Tv): Inet4Address? = try {
+    DatagramSocket().use { s ->
+      s.connect(InetAddress.getByName(tv.host), tv.port)
+      s.localAddress as? Inet4Address
+    }
+  } catch (_: Exception) {
+    null
   }
+
+  private fun newToken(): String = hex(ByteArray(16).also { SecureRandom().nextBytes(it) })
+
+  // DLNA's words for what is given (DLNA.ORG_OP: 01 seeks by bytes, 00 not at all; the flags: it
+  // streams, and is DLNA 1.5), which many TVs need before they play anything.
+  internal const val FILE_FLAGS = "DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000"
+  internal const val FILE_FLAGS_PHOTO = "DLNA.ORG_OP=01;DLNA.ORG_CI=0"
+  internal const val LIVE_FLAGS = "DLNA.ORG_OP=00;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000"
 
   /** Pauses or plays on the TV; null, or why not. */
   @Synchronized
@@ -276,6 +320,7 @@ object Cast {
     "video/webm" -> ".webm"
     "video/x-matroska" -> ".mkv"
     "video/quicktime" -> ".mov"
+    "video/mpeg" -> ".ts"
     "audio/mpeg" -> ".mp3"
     "audio/mp4", "audio/aac" -> ".m4a"
     "audio/flac" -> ".flac"
@@ -318,23 +363,15 @@ object Cast {
 }
 
 /**
- * The file for the TV: GET and HEAD of `/<token>/media…` only, with byte ranges (a TV seeks by
- * them), only from the TV's own address, four at a time; anything else is refused and counted,
- * and after 30 refusals it stops. Each answer reads with a reader of its own, which it zeroes
- * after; stop() closes the file, which zeroes its key.
+ * What a TV is given, over plain HTTP: GET and HEAD of `/<token>/media…` only, only from the TV's
+ * own address, four at a time; anything else is refused and counted, and after 30 refusals it
+ * stops. A file (CastServer) or a station or channel (LiveServer) answers each request.
  */
-internal class CastServer(
-  private val folder: File,
-  private val file: SealedFile,
-  private val mime: String,
-  private val token: String,
-  private val tv: InetAddress,
-  bind: InetAddress,
-) {
+internal abstract class TvServer(val token: String, private val tv: InetAddress, val bound: InetAddress) {
   private val server = ServerSocket().apply {
     reuseAddress = true
     soTimeout = 1000
-    bind(InetSocketAddress(bind, 0), 8)
+    bind(InetSocketAddress(bound, 0), 8)
   }
   private val open = Collections.synchronizedSet(HashSet<Socket>())
   private val busy = AtomicInteger(0)
@@ -355,8 +392,14 @@ internal class CastServer(
     running = false
     runCatching { server.close() }
     synchronized(open) { open.toList() }.forEach { runCatching { it.close() } }
-    file.close()
+    stopped()
   }
+
+  /** What is let go once it stops (a file's key). */
+  protected open fun stopped() {}
+
+  /** Answers a GET (or a HEAD, `head`) of the media, with the Range it asked, if any. */
+  protected abstract fun answer(out: OutputStream, head: Boolean, range: String?)
 
   private fun acceptAll() {
     try {
@@ -419,10 +462,30 @@ internal class CastServer(
       out.flush()
       return refuse()
     }
-    send(out, head, range)
+    answer(out, head, range)
+  }
+}
+
+/**
+ * The file for the TV, with byte ranges (a TV seeks by them). Each answer reads with a reader of
+ * its own, which it zeroes after; stop() closes the file, which zeroes its key, and tells `gone`
+ * (a made-over copy is deleted then, CastConvert.kt).
+ */
+internal class CastServer(
+  private val folder: File,
+  private val file: SealedFile,
+  private val mime: String,
+  token: String,
+  tv: InetAddress,
+  bind: InetAddress,
+  private val gone: () -> Unit = {},
+) : TvServer(token, tv, bind) {
+  override fun stopped() {
+    file.close()
+    gone()
   }
 
-  private fun send(out: OutputStream, head: Boolean, range: String?) {
+  override fun answer(out: OutputStream, head: Boolean, range: String?) {
     val size = file.size
     var from = 0L
     var to = size - 1
@@ -445,7 +508,7 @@ internal class CastServer(
     val headers = "HTTP/1.1 $status\r\nContent-Type: $mime\r\nContent-Length: $length\r\nAccept-Ranges: bytes\r\n" +
       (if (asked != null) "Content-Range: bytes $from-$to/$size\r\n" else "") +
       "transferMode.dlna.org: ${if (mime.startsWith("image/")) "Interactive" else "Streaming"}\r\n" +
-      "contentFeatures.dlna.org: DLNA.ORG_OP=01;DLNA.ORG_CI=0\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
+      "contentFeatures.dlna.org: ${if (mime.startsWith("image/")) Cast.FILE_FLAGS_PHOTO else Cast.FILE_FLAGS}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
     out.write(headers.toByteArray(Charsets.US_ASCII))
     if (head) return out.flush()
     val reader = file.reader(folder)
@@ -463,5 +526,20 @@ internal class CastServer(
     } finally {
       reader.close()
     }
+  }
+}
+
+/**
+ * A station or a channel for the TV (CastLive.kt): one stream with no length and no seeking, from
+ * the live end, for each GET; a HEAD is told only what it is.
+ */
+internal class LiveServer(private val live: CastLive, token: String, tv: InetAddress, bind: InetAddress) : TvServer(token, tv, bind) {
+  override fun answer(out: OutputStream, head: Boolean, range: String?) {
+    val headers = "HTTP/1.1 200 OK\r\nContent-Type: ${live.mime}\r\ntransferMode.dlna.org: Streaming\r\n" +
+      "contentFeatures.dlna.org: ${Cast.LIVE_FLAGS}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
+    out.write(headers.toByteArray(Charsets.US_ASCII))
+    out.flush()
+    if (head) return
+    live.send(out) { running }
   }
 }

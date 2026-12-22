@@ -14,7 +14,9 @@ import { t } from './i18n';
 // (components/cast-sheet.tsx). Only that TV's address is answered, under a random path; the TV is
 // told "Erevos" as the title, never the file's name; it stops at Stop, as the sheet closes, and as
 // the space locks or closes or the panic button is pressed (Cast.stop, which zeroes the key).
-// Android only.
+// A video a TV may not play (HEVC, HDR, not MP4) is first made into H.264 and AAC on the phone
+// (CastConvert.kt, #260); a station or channel is passed on by the phone as one plain stream
+// (CastLive.kt, #260), as most TVs play neither HLS nor https. Android only.
 
 /** Whether this build of Erevos can give a file to a TV. */
 export function canCast(): boolean {
@@ -35,6 +37,9 @@ export async function findTvs(): Promise<Tv[]> {
 /** What a word of Cast.kt means, for the owner. */
 export function castWhy(word: string): string {
   if (word === 'gone') return t('That TV is no longer found. Look for TVs again.');
+  if (word === 'cancelled') return '';
+  if (word === 'convert') return t('This video could not be made ready for the TV.');
+  if (word === 'station') return t('The station or channel did not answer. Try again in a while.');
   if (word === 'network') return t('The TV did not answer. Check that it is on, on the same Wi-Fi as this phone.');
   return t('The TV did not take it. It may not play this kind of file.');
 }
@@ -51,15 +56,26 @@ export async function castTo(item: CollectionItem, tv: Tv): Promise<string | nul
   return word ? castWhy(word) : null;
 }
 
+/** How far a video being made ready for a TV is, 0 to 100; -1 when none is. */
+export function castProgress(): number {
+  return collectionNative?.castProgress?.() ?? -1;
+}
+
+/** Stops making a video ready for a TV (castTo then gives ''). */
+export function castCancel(): void {
+  collectionNative?.castCancel?.();
+}
+
 /**
- * Gives `tv` the link of a station or channel that plays straight (collection-play castableAt):
- * the TV fetches it itself from the internet, straight, not through Tor or the VPN of Erevos, so
- * the station sees this Wi-Fi's IP address. Only http(s) links (Cast.startLink). Null, or why not.
+ * Gives `tv` a station or channel that plays straight (collection-play castableAt), `video` for a
+ * channel: this phone fetches it from the internet, straight, not through Tor or the VPN of
+ * Erevos, so the station sees this Wi-Fi's IP address, and passes it on to the TV over the Wi-Fi
+ * (Cast.startLink). Only http(s) links. Null, or why not.
  */
-export async function castLinkTo(link: string, mime: string, tv: Tv): Promise<string | null> {
+export async function castLinkTo(link: string, mime: string, video: boolean, tv: Tv): Promise<string | null> {
   const native = collectionNative;
   if (!native?.castLink) return old();
-  const word = await native.castLink(link, mime, tv.id);
+  const word = await native.castLink(link, mime, video, tv.id);
   return word ? castWhy(word) : null;
 }
 

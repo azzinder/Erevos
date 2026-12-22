@@ -54,7 +54,7 @@ export const collectionTv: Record<string, string> = {
   "Only https links: Erevos opens no plain http. The list (.m3u) is read once, now, through Tor, and each channel in it with an https link is added, with its group and logo. The list’s server does not see this device’s IP address.": "Liens https uniquement : Erevos n’ouvre pas de http simple. La liste (.m3u) est lue une fois, maintenant, par Tor, et chacune de ses chaînes avec un lien https est ajoutée, avec son groupe et son logo. Le serveur de la liste ne voit pas l’adresse IP de cet appareil.",
   "On a TV": "Sur une télé",
   "The TV gets this file decrypted, over this Wi-Fi: whoever uses the TV, or can see this network, may see it. Erevos gives it only to the TV you choose, and only until you stop.": "La télé reçoit ce fichier déchiffré, par ce Wi-Fi : qui utilise la télé, ou peut voir ce réseau, peut le voir. Erevos ne le donne qu’à la télé que tu choisis, et seulement jusqu’à ce que tu arrêtes.",
-  "The TV fetches this station or channel itself, straight from the internet: the station sees the IP address of this Wi-Fi. Erevos tells it only the link, which anyone on this Wi-Fi can read, with any user name or password in it.": "Le téléviseur récupère lui-même cette station ou cette chaîne, directement sur internet : la station voit l’adresse IP de ce Wi-Fi. Erevos ne lui donne que le lien, que toute personne sur ce Wi-Fi peut lire, avec tout nom d’utilisateur ou mot de passe qu’il contient.",
+  "This phone fetches this station or channel straight from the internet and passes it on to the TV: the station sees the IP address of this Wi-Fi. The TV is never told its link.": "Ce téléphone récupère la station ou la chaîne directement sur internet et la transmet à la télé : la station voit l’adresse IP de ce wifi. La télé ne reçoit jamais son lien.",
   "This file is not all on this phone yet. Open it in the Collection first, then try again.": "Ce fichier n’est pas encore entièrement sur ce téléphone. Ouvre-le d’abord dans la Collection, puis réessaie.",
   "It goes straight over the Wi-Fi, not through Tor or the VPN of Erevos. It stops when Erevos locks, and Android may stop it while Erevos is in the background.": "Cela passe directement par le Wi-Fi, pas par Tor ni par le VPN d’Erevos. Cela s’arrête quand Erevos se verrouille, et Android peut l’arrêter quand Erevos est en arrière-plan.",
   "On {name}": "Sur {name}",
@@ -63,4 +63,7 @@ export const collectionTv: Record<string, string> = {
   "That TV is no longer found. Look for TVs again.": "Cette télé n’est plus trouvée. Cherche à nouveau des télés.",
   "The TV did not answer. Check that it is on, on the same Wi-Fi as this phone.": "La télé n’a pas répondu. Vérifie qu’elle est allumée, sur le même Wi-Fi que ce téléphone.",
   "The TV did not take it. It may not play this kind of file.": "La télé ne l’a pas pris. Elle ne lit peut-être pas ce type de fichier.",
+  "This video could not be made ready for the TV.": "Cette vidéo n’a pas pu être préparée pour la télé.",
+  "The station or channel did not answer. Try again in a while.": "La station ou la chaîne n’a pas répondu. Réessaie dans un moment.",
+  "Making this video ready for the TV: {n}%. It takes a while, and Erevos must stay open.": "Préparation de la vidéo pour la télé : {n} %. Cela prend un moment, et Erevos doit rester ouvert.",
 };

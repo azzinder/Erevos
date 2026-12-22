@@ -25,6 +25,10 @@ dependencies {
   implementation 'androidx.media3:media3-ui:1.8.0'
   // Internet radio that comes as HLS (.m3u8), found by DefaultMediaSourceFactory when it is here.
   implementation 'androidx.media3:media3-exoplayer-hls:1.8.0'
+  // A video made into one every TV plays, H.264 and AAC, before it goes to a TV (CastConvert.kt,
+  // #260): Media3's Transformer, with the phone's own encoder, and its effects (size, HDR toned down).
+  implementation 'androidx.media3:media3-transformer:1.8.0'
+  implementation 'androidx.media3:media3-effect:1.8.0'
   // Erevos's own camera (CameraPreview.kt): AndroidX CameraX, Google's open-source camera
   // library, with its Extensions, which use the night, HDR and portrait the phone's maker put in
   // its system, where there are any (nothing of them is in Erevos).

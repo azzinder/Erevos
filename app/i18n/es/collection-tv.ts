@@ -54,7 +54,7 @@ export const collectionTv: Record<string, string> = {
   "Only https links: Erevos opens no plain http. The list (.m3u) is read once, now, through Tor, and each channel in it with an https link is added, with its group and logo. The list’s server does not see this device’s IP address.": "Solo enlaces https: Erevos no abre http sin cifrar. La lista (.m3u) se lee una vez, ahora, por Tor, y se añade cada canal suyo con enlace https, con su grupo y su logotipo. El servidor de la lista no ve la dirección IP de este dispositivo.",
   "On a TV": "En una tele",
   "The TV gets this file decrypted, over this Wi-Fi: whoever uses the TV, or can see this network, may see it. Erevos gives it only to the TV you choose, and only until you stop.": "La tele recibe este archivo descifrado, por esta red Wi-Fi: quien use la tele, o pueda ver esta red, puede verlo. Erevos lo da solo a la tele que elijas, y solo hasta que pares.",
-  "The TV fetches this station or channel itself, straight from the internet: the station sees the IP address of this Wi-Fi. Erevos tells it only the link, which anyone on this Wi-Fi can read, with any user name or password in it.": "El televisor obtiene esta emisora o canal por sí mismo, directamente de internet: la emisora ve la dirección IP de esta wifi. Erevos solo le dice el enlace, que cualquiera en esta wifi puede leer, con cualquier usuario o contraseña que lleve.",
+  "This phone fetches this station or channel straight from the internet and passes it on to the TV: the station sees the IP address of this Wi-Fi. The TV is never told its link.": "Este teléfono trae la emisora o el canal directamente de internet y se lo pasa a la tele: la emisora ve la dirección IP de esta wifi. La tele nunca recibe su enlace.",
   "This file is not all on this phone yet. Open it in the Collection first, then try again.": "Este archivo aún no está entero en este teléfono. Ábrelo primero en la Colección y vuelve a intentarlo.",
   "It goes straight over the Wi-Fi, not through Tor or the VPN of Erevos. It stops when Erevos locks, and Android may stop it while Erevos is in the background.": "Va directo por la wifi, no por Tor ni por la VPN de Erevos. Se detiene cuando Erevos se bloquea, y Android puede detenerlo mientras Erevos está en segundo plano.",
   "On {name}": "En {name}",
@@ -63,4 +63,7 @@ export const collectionTv: Record<string, string> = {
   "That TV is no longer found. Look for TVs again.": "Esa tele ya no se encuentra. Busca teles de nuevo.",
   "The TV did not answer. Check that it is on, on the same Wi-Fi as this phone.": "La tele no respondió. Comprueba que esté encendida, en la misma red Wi-Fi que este teléfono.",
   "The TV did not take it. It may not play this kind of file.": "La tele no lo aceptó. Puede que no reproduzca este tipo de archivo.",
+  "This video could not be made ready for the TV.": "No se pudo preparar este vídeo para la tele.",
+  "The station or channel did not answer. Try again in a while.": "La emisora o el canal no respondió. Inténtalo de nuevo dentro de un rato.",
+  "Making this video ready for the TV: {n}%. It takes a while, and Erevos must stay open.": "Preparando el vídeo para la tele: {n} %. Tarda un rato y Erevos debe seguir abierto.",
 };

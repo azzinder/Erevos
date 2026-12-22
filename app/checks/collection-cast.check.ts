@@ -45,8 +45,9 @@ test('the viewer offers it on Android only, and the sheet says first that the TV
   const sheet = read('components/cast-sheet.tsx');
   assert.match(sheet, /t\('The TV gets this file decrypted, over this Wi-Fi/);
   // Closing the sheet, or it going (the viewer closes, Erevos locks), stops it.
-  assert.match(sheet, /function close\(\) \{\n\s+if \(playing\.current\) void stop\(\);/);
-  assert.match(sheet, /return \(\) => \{\n\s+if \(playing\.current\) \{\n\s+playing\.current = false;\n\s+void castStop\(\);/);
+  // A video being made ready for the TV is cancelled too (#260).
+  assert.match(sheet, /function close\(\) \{\n\s+castCancel\(\);\n\s+if \(playing\.current\) void stop\(\);/);
+  assert.match(sheet, /return \(\) => \{\n\s+castCancel\(\);\n\s+if \(playing\.current\) \{\n\s+playing\.current = false;\n\s+void castStop\(\);/);
   // Its chunks all here before the TV is given it.
   assert.match(sheet, /if \(what\.kind === 'file' && whenHere && !\(await whenHere\(what\.item\)\)\) return;/);
   // It says it goes straight, not through Tor or the VPN, and when it stops.
@@ -56,7 +57,7 @@ test('the viewer offers it on Android only, and the sheet says first that the TV
 test('only the TV chosen is answered, under a random path, told Erevos as the title; locking and panic stop it', () => {
   const cast = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/Cast.kt');
   assert.match(cast, /if \(socket\.inetAddress != tv \|\| busy\.get\(\) >= 4\)/);
-  assert.match(cast, /val token = hex\(ByteArray\(16\)\.also \{ SecureRandom\(\)\.nextBytes\(it\) \}\)/);
+  assert.match(cast, /private fun newToken\(\): String = hex\(ByteArray\(16\)\.also \{ SecureRandom\(\)\.nextBytes\(it\) \}\)/);
   assert.match(cast, /<dc:title>Erevos<\/dc:title>/);
   // Pause and Play: no TV playing is "gone", else the TV's own answer, a success kept as one.
   for (const name of ['pause', 'resume']) {
@@ -64,13 +65,16 @@ test('only the TV chosen is answered, under a random path, told Erevos as the ti
   }
   assert.doesNotMatch(cast, /soap\([^\n]*\} \?: "gone"/);
   // A file whose server could not open is closed, its key zeroed.
-  assert.match(cast, /\} catch \(_: Exception\) \{\n\s+file\.close\(\)\n\s+return "network"/);
+  assert.match(cast, /\} catch \(_: Exception\) \{\n\s+file\.close\(\)\n\s+gone\(\)\n\s+return "network"/);
   assert.match(cast, /MessageDigest\.isEqual\(path\[1\]\.toByteArray\(\), token\.toByteArray\(\)\)/);
   // Plain sockets, only to addresses of a network nearby.
   assert.match(cast, /if \(!isNearbyHost\(host\) \|\| port !in 1\.\.65535\) throw/);
   assert.doesNotMatch(cast, /HttpURLConnection|OkHttp|com\.google|gms/);
-  // stop() closes the file, which zeroes its key.
-  assert.match(cast, /synchronized\(open\) \{ open\.toList\(\) \}\.forEach \{ runCatching \{ it\.close\(\) \} \}\n\s+file\.close\(\)/);
+  // stop() closes the file, which zeroes its key (and a made-over copy is deleted, #260).
+  assert.match(cast, /synchronized\(open\) \{ open\.toList\(\) \}\.forEach \{ runCatching \{ it\.close\(\) \} \}\n\s+stopped\(\)/);
+  assert.match(cast, /override fun stopped\(\) \{\n\s+file\.close\(\)\n\s+gone\(\)/);
+  // DLNA's words for it, which many TVs need (#260).
+  assert.match(cast, /protocolInfo=\\"http-get:\*:\$\{escape\(mime\)\}:\$flags\\"/);
   const module = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/ErevosCollectionModule.kt');
   assert.equal(module.match(/^ {4}castStop\(\)$/gm)?.length, 1, 'on lock');
   assert.equal(module.match(/^ {6}castStop\(\)$/gm)?.length, 2, 'on forgetAll and panic');
@@ -83,9 +87,9 @@ test('a station, channel or the list playing goes to a TV only straight, never t
   // Locking and panic drop the files' keys kept for a TV.
   assert.equal(play.match(/\n\s+listItems = \[\];\n\s+liveLink = null;\n/g)?.length, 2);
   const sheet = read('components/cast-sheet.tsx');
-  assert.match(sheet, /t\('The TV fetches this station or channel itself, straight from the internet/);
-  // The link goes to the TV in the clear: the sheet says so, with any account in it.
-  assert.match(sheet, /Erevos tells it only the link, which anyone on this Wi-Fi can read, with any user name or password in it\./);
+  // Passed on by this phone (#260, CastLive.kt): the TV is never told the link.
+  assert.match(sheet, /t\('This phone fetches this station or channel straight from the internet and passes it on to the TV: the station sees the IP address of this Wi-Fi\. The TV is never told its link\.'\)/);
+  assert.match(sheet, /await castLinkTo\(what\.url, what\.mime, what\.video, tv\)/);
   // From a player screen a file is given only when it is all here.
   assert.match(sheet, /if \(what\.kind === 'file' && !whenHere && \(await itemsWhole\(\[what\.item\]\)\.catch\(\(\) => \[\]\)\)\.length === 0\) \{/);
   for (const screen of ['components/collection-now-playing.tsx', 'components/collection-player.tsx']) {
@@ -121,3 +125,46 @@ test('the guide says it in every language, with the warning', () => {
   ];
   for (const [lang, words] of straight) assert.ok(read(`guide/${lang}.ts`).includes(words), lang);
 });
+
+test('a station or channel is passed on by the phone, as TVs play it, and as the phone asks for it (#260)', () => {
+  const cast = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/Cast.kt');
+  // Looked at over the network before the lock; then a server of its own, of the live kind.
+  assert.match(cast, /val live = CastLive\(link, mime\.lowercase\(\)\.contains\("mpegurl"\)\)\n\s+try \{\n\s+live\.prepare\(\)/);
+  assert.match(cast, /LiveServer\(live, newToken\(\), InetAddress\.getByName\(tv\.host\), mine\)/);
+  assert.match(cast, /if \(video\) "object\.item\.videoItem\.videoBroadcast" else "object\.item\.audioItem\.audioBroadcast"/);
+  const live = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/CastLive.kt');
+  // As Playing.kt asks: only "Erevos", no redirect from https to http.
+  assert.match(live, /\.setUserAgent\("Erevos"\)\n\s+\.setAllowCrossProtocolRedirects\(false\)/);
+  // No DRM, no SAMPLE-AES; sound in a list of its own is not taken.
+  assert.match(live, /if \(media\.protectionSchemes != null \|\| media\.segments\.any \{ it\.drmInitData != null \}\) throw Unplayable\(\)/);
+  assert.match(live, /it\.audioGroupId == null \|\| it\.audioGroupId !in separate/);
+  // Everything it fetches has a limit.
+  assert.match(live, /if \(out\.size\(\) \+ n > most\) throw IOException\("Too large"\)/);
+});
+
+test('a video a TV may not play is made over first, encrypted at once, and deleted (#260)', () => {
+  const convert = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/CastConvert.kt');
+  assert.match(convert, /\.setVideoMimeType\(MimeTypes\.VIDEO_H264\)\n\s+\.setAudioMimeType\(MimeTypes\.AUDIO_AAC\)/);
+  assert.match(convert, /\.setHdrMode\(Composition\.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL\)/);
+  // The plain copy: encrypted with a new key as soon as it is whole, then deleted, whatever happened.
+  assert.match(convert, /Sealer\(chunks\(context\)\)\.seal\(input, plain\.length\(\), cancelled = cancelled\)/);
+  assert.match(convert, /\} finally \{\n\s+plain\.delete\(\)/);
+  const module = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/ErevosCollectionModule.kt');
+  assert.match(module, /return Cast\.start\(CastConvert\.chunks\(app\), made, "video\/mp4", id, gone = \{ CastConvert\.clean\(app\) \}, wanted = wanted\)/);
+  // Locking and panic stop it too, and no cancel is lost between the steps: a ticket taken as the
+  // give begins, asked before it is made over, while it is, and before the TV is given anything.
+  assert.match(module, /private fun castStop\(\) \{\n\s+CastConvert\.cancel\(\)/);
+  assert.match(module, /AsyncFunction\("castStart"\) \{ file: Map<String, Any\?>, mime: String, id: String ->\n\s+val ticket = CastConvert\.ticket\(\)/);
+  assert.match(module, /AsyncFunction\("castLink"\) \{[^\n]*->\n\s+val ticket = CastConvert\.ticket\(\)\n\s+Cast\.startLink\(link, mime, video, id\) \{ CastConvert\.stillWanted\(ticket\) \}/);
+  assert.doesNotMatch(convert, /cancelled = false/);
+  assert.match(convert, /val cancelled = \{ !stillWanted\(ticket\) \}\n\s+if \(cancelled\(\)\) return null/);
+  const cast = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/Cast.kt');
+  assert.match(cast, /stop\(\)\n\s+\/\/ Cancelled meanwhile \(locked, the sheet closed\): not given\.\n\s+if \(!wanted\(\)\) return "cancelled"\.also \{ file\.close\(\); gone\(\) \}/);
+  assert.match(cast, /if \(!wanted\(\)\) return "cancelled"\n/);
+  // The guide says the whole video is unencrypted in the cache while it is made.
+  assert.ok(read('guide/en.ts').includes("the whole video is unencrypted in Erevos's own cache"));
+  assert.ok(read('guide/el.ts').includes('ολόκληρο το βίντεο βρίσκεται ακρυπτογράφητο'));
+  // What is left goes as Erevos starts.
+  assert.match(read('lib/camera-cache.ts'), /new Directory\(Paths\.cache, CAST_FOLDER\)/);
+});
+

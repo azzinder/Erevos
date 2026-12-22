@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { castLinkTo, castPlay, castStop, castTo, findTvs, type Tv } from '../lib/collection-cast';
+import { castCancel, castLinkTo, castPlay, castProgress, castStop, castTo, findTvs, type Tv } from '../lib/collection-cast';
 import type { Castable } from '../lib/collection-play';
 import { t } from '../lib/i18n';
 import { itemsWhole, type CollectionItem } from '../lock/collection-data';
@@ -14,7 +14,8 @@ import { Button, Sheet, Text } from './ui';
 // On a TV (#244, lib/collection-cast.ts): says first that the TV gets the file decrypted (or, for
 // a station or channel, fetches it itself), and that it goes straight over the Wi-Fi, not through
 // Tor or the VPN; then Look for TVs, the TVs that answer, and once one plays, Pause or Play and
-// Stop. Closing the sheet stops it, as does the screen under it closing or Erevos locking.
+// Stop. Closing the sheet stops it, as does the screen under it closing or Erevos locking. A
+// video a TV may not play is made ready for it first (#260): how far, with Cancel.
 // `onPlays`, when the TV plays: the player screens pause this phone's own.
 export function CastSheet({ what, onClose, whenHere, onPlays }: { what: Castable | null; onClose: () => void; whenHere?: (item: CollectionItem) => Promise<boolean>; onPlays?: () => void }) {
   const colors = useColors();
@@ -24,7 +25,22 @@ export function CastSheet({ what, onClose, whenHere, onPlays }: { what: Castable
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  // How far a video being made ready for the TV is (0-100), or null.
+  const [ready, setReady] = useState<number | null>(null);
   const playing = useRef(false);
+
+  // While a video is made ready for the TV: how far, every half second.
+  useEffect(() => {
+    if (!busy || what?.kind !== 'file') return;
+    const timer = setInterval(() => {
+      const done = castProgress();
+      setReady(done >= 0 ? done : null);
+    }, 500);
+    return () => {
+      clearInterval(timer);
+      setReady(null);
+    };
+  }, [busy, what?.kind]);
 
   // Another file, or the sheet gone: the TV is told to stop.
   useEffect(() => {
@@ -33,6 +49,7 @@ export function CastSheet({ what, onClose, whenHere, onPlays }: { what: Castable
     setPaused(false);
     setNote('');
     return () => {
+      castCancel();
       if (playing.current) {
         playing.current = false;
         void castStop();
@@ -63,8 +80,9 @@ export function CastSheet({ what, onClose, whenHere, onPlays }: { what: Castable
         setNote(t('This file is not all on this phone yet. Open it in the Collection first, then try again.'));
         return;
       }
-      const why = what.kind === 'file' ? await castTo(what.item, tv) : await castLinkTo(what.url, what.mime, tv);
-      if (why) setNote(why);
+      const why = what.kind === 'file' ? await castTo(what.item, tv) : await castLinkTo(what.url, what.mime, what.video, tv);
+      // '' when it was cancelled: nothing to say.
+      if (why !== null) setNote(why);
       else {
         playing.current = true;
         setOn(tv);
@@ -91,6 +109,7 @@ export function CastSheet({ what, onClose, whenHere, onPlays }: { what: Castable
   }
 
   function close() {
+    castCancel();
     if (playing.current) void stop();
     onClose();
   }
@@ -99,7 +118,7 @@ export function CastSheet({ what, onClose, whenHere, onPlays }: { what: Castable
     <Sheet visible={what !== null} onClose={close} title={t('On a TV')}>
       <Text tone="muted">
         {what?.kind === 'link'
-          ? t('The TV fetches this station or channel itself, straight from the internet: the station sees the IP address of this Wi-Fi. Erevos tells it only the link, which anyone on this Wi-Fi can read, with any user name or password in it.')
+          ? t('This phone fetches this station or channel straight from the internet and passes it on to the TV: the station sees the IP address of this Wi-Fi. The TV is never told its link.')
           : t('The TV gets this file decrypted, over this Wi-Fi: whoever uses the TV, or can see this network, may see it. Erevos gives it only to the TV you choose, and only until you stop.')}
       </Text>
       <Text tone="muted">{t('It goes straight over the Wi-Fi, not through Tor or the VPN of Erevos. It stops when Erevos locks, and Android may stop it while Erevos is in the background.')}</Text>
@@ -116,6 +135,12 @@ export function CastSheet({ what, onClose, whenHere, onPlays }: { what: Castable
           {(tvs ?? []).map((tv) => (
             <Button key={tv.id} title={tv.name} kind="secondary" loading={busy} onPress={() => void give(tv)} />
           ))}
+          {ready !== null ? (
+            <>
+              <Text tone="muted">{t('Making this video ready for the TV: {n}%. It takes a while, and Erevos must stay open.', { n: ready })}</Text>
+              <Button title={t('Cancel')} kind="secondary" onPress={() => castCancel()} />
+            </>
+          ) : null}
         </>
       )}
       {note ? <Text color={colors.danger}>{note}</Text> : null}

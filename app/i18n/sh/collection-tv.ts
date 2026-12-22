@@ -54,7 +54,7 @@ export const collectionTv: Record<string, string> = {
   "Only https links: Erevos opens no plain http. The list (.m3u) is read once, now, through Tor, and each channel in it with an https link is added, with its group and logo. The list’s server does not see this device’s IP address.": "Samo https linkovi: Erevos ne otvara obični http. Lista (.m3u) se čita jednom, sada, preko Tora, i dodaje se svaki njen kanal s https linkom, s grupom i logotipom. Server liste ne vidi IP adresu ovog uređaja.",
   "On a TV": "Na televizoru",
   "The TV gets this file decrypted, over this Wi-Fi: whoever uses the TV, or can see this network, may see it. Erevos gives it only to the TV you choose, and only until you stop.": "Televizor dobija ovu datoteku nešifrovanu, preko ove Wi-Fi mreže: ko god koristi televizor ili može da vidi ovu mrežu može je vidjeti. Erevos je daje samo televizoru koji izaberete, i samo dok ne zaustavite.",
-  "The TV fetches this station or channel itself, straight from the internet: the station sees the IP address of this Wi-Fi. Erevos tells it only the link, which anyone on this Wi-Fi can read, with any user name or password in it.": "Televizor sam preuzima ovu stanicu ili kanal, direktno sa interneta: stanica vidi IP adresu ove Wi-Fi mreže. Erevos mu kaže samo link, koji svako na ovoj Wi-Fi mreži može pročitati, sa bilo kojim korisničkim imenom ili lozinkom u njemu.",
+  "This phone fetches this station or channel straight from the internet and passes it on to the TV: the station sees the IP address of this Wi-Fi. The TV is never told its link.": "Ovaj telefon preuzima stanicu ili kanal direktno s interneta i prosljeđuje ga televizoru: stanica vidi IP adresu ovog Wi-Fija. Televizor nikad ne dobija njegov link.",
   "This file is not all on this phone yet. Open it in the Collection first, then try again.": "Ova datoteka još nije cijela na ovom telefonu. Prvo je otvorite u Kolekciji, pa pokušajte ponovo.",
   "It goes straight over the Wi-Fi, not through Tor or the VPN of Erevos. It stops when Erevos locks, and Android may stop it while Erevos is in the background.": "Ide direktno preko Wi-Fi mreže, ne preko Tora niti VPN-a Erevosa. Zaustavlja se kada se Erevos zaključa, a Android ga može zaustaviti dok je Erevos u pozadini.",
   "On {name}": "Na {name}",
@@ -63,4 +63,7 @@ export const collectionTv: Record<string, string> = {
   "That TV is no longer found. Look for TVs again.": "Taj televizor se više ne nalazi. Ponovo potražite televizore.",
   "The TV did not answer. Check that it is on, on the same Wi-Fi as this phone.": "Televizor nije odgovorio. Provjerite da je upaljen, na istoj Wi-Fi mreži kao ovaj telefon.",
   "The TV did not take it. It may not play this kind of file.": "Televizor ga nije prihvatio. Možda ne pušta ovu vrstu datoteke.",
+  "This video could not be made ready for the TV.": "Ovaj video nije mogao biti pripremljen za televizor.",
+  "The station or channel did not answer. Try again in a while.": "Stanica ili kanal nije odgovorio. Pokušaj ponovo malo kasnije.",
+  "Making this video ready for the TV: {n}%. It takes a while, and Erevos must stay open.": "Video se priprema za televizor: {n}%. Potrajat će, a Erevos mora ostati otvoren.",
 };

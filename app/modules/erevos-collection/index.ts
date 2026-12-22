@@ -86,9 +86,16 @@ type Native = {
   panic(): void;
   /** The TVs of the same Wi-Fi that answer within `ms` (Cast.kt, #244); not in builds before it. */
   castFind?(ms: number): Promise<{ id: string; name: string }[]>;
-  /** Gives the file to the TV `id`, decrypted, and has it play: null, or why not ("gone", "network", "refused"). */
+  /**
+   * Gives the file to the TV `id`, decrypted, and has it play: null, or why not ("gone", "network",
+   * "refused", "convert" a video could not be made over for the TV, "cancelled"). A video a TV may
+   * not play is made over first (CastConvert.kt, #260): castProgress says how far (0-100, -1 none).
+   */
   castStart?(file: SealedRef, mime: string, id: string): Promise<string | null>;
-  castLink?(link: string, mime: string, id: string): Promise<string | null>;
+  castProgress?(): number;
+  castCancel?(): void;
+  /** A station or channel, passed on to the TV `id` by this phone (CastLive.kt, #260); "station" too: it did not answer. */
+  castLink?(link: string, mime: string, video: boolean, id: string): Promise<string | null>;
   castPause?(): Promise<string | null>;
   castResume?(): Promise<string | null>;
   castStop?(): Promise<void>;

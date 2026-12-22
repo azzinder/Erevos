@@ -406,13 +406,21 @@ class ErevosCollectionModule : Module() {
 
     // A photo, video or song on a TV of the same Wi-Fi, with no Google (Cast.kt, #244): the TVs
     // that answer, by name; one given the file, decrypted, from this phone only to that TV; its
-    // pause, play and stop. Each says why not as a word, or null.
+    // pause, play and stop. Each says why not as a word, or null. A video a TV may not play is
+    // first made over (CastConvert.kt, #260): how far, and its cancel, as plain functions, so they
+    // answer while it is made; a station or channel is passed on by this phone (CastLive.kt).
     AsyncFunction("castFind") { ms: Int -> Cast.find(ms) }
     AsyncFunction("castStart") { file: Map<String, Any?>, mime: String, id: String ->
+      val ticket = CastConvert.ticket()
       val app = context ?: throw IllegalStateException("No app")
-      Cast.start(app.filesDir, sealed(file), mime, id)
+      castFile(app, sealed(file), mime, id, ticket)
     }
-    AsyncFunction("castLink") { link: String, mime: String, id: String -> Cast.startLink(link, mime, id) }
+    Function("castProgress") { CastConvert.progress() }
+    Function("castCancel") { CastConvert.cancel() }
+    AsyncFunction("castLink") { link: String, mime: String, video: Boolean, id: String ->
+      val ticket = CastConvert.ticket()
+      Cast.startLink(link, mime, video, id) { CastConvert.stillWanted(ticket) }
+    }
     AsyncFunction("castPause") { Cast.pause() }
     AsyncFunction("castResume") { Cast.resume() }
     AsyncFunction("castStop") { Cast.stop() }
@@ -422,9 +430,36 @@ class ErevosCollectionModule : Module() {
     View(PassLight::class) {}
   }
 
-  // Off the main thread: telling the TV to stop is a question over the network.
+  // Off the main thread: telling the TV to stop is a question over the network. A video being
+  // made over for a TV stops too.
   private fun castStop() {
+    CastConvert.cancel()
     Thread({ Cast.stop() }, "erevos-cast-stop").start()
+  }
+
+  // `file` to the TV `id`, made over first when the TV may not play it (#260): null, or why not
+  // (as Cast.start, or "convert" it could not be made over, "cancelled"). `ticket`, taken as it
+  // began: a lock, the panic button or the sheet closed since then (CastConvert.cancel) means
+  // nothing is made over or given, at any step.
+  private fun castFile(app: Context, file: SealedFile, mime: String, id: String, ticket: Int): String? {
+    val wanted = { CastConvert.stillWanted(ticket) }
+    if (!mime.startsWith("video/")) return Cast.start(app.filesDir, file, mime, id, wanted = wanted)
+    val look = CastConvert.look(app.filesDir, file, mime)
+    if (!look.convert) return Cast.start(app.filesDir, file, mime, id, wanted = wanted)
+    Cast.stop()
+    val made = try {
+      CastConvert.convert(app, app.filesDir, file, look, ticket)
+    } catch (_: Exception) {
+      CastConvert.clean(app)
+      return "convert"
+    } finally {
+      file.close()
+    }
+    if (made == null) {
+      CastConvert.clean(app)
+      return "cancelled"
+    }
+    return Cast.start(CastConvert.chunks(app), made, "video/mp4", id, gone = { CastConvert.clean(app) }, wanted = wanted)
   }
 
   // A file as JavaScript gives it: checked, with its key copied into bytes of its own.
