@@ -34,7 +34,9 @@ import { changedRelaySettings, EMPTY_SPACE, firstSpaceKey, loadHiddenData, loadS
 import { POCKETS } from '../lock/sealed-file';
 import { assertNotLockedOut, countedCheck, FREE_TRIES, KEY_TRIES, LockedOutError, recordRightPassword, recordWrongPassword, RUN, SEARCH_TRIES, searchFailsLeft, setUptimeForChecks, type Uptime } from '../lock/tries';
 import { store } from './secure-memory';
-import { useWasmCore } from './wasm-core';
+import { keepKeysInCore, useWasmCore } from './wasm-core';
+import { keyHex } from './key-hex';
+import { keepsKeys, sameKey, type StoreKey } from '../lib/store-key';
 
 const core = useWasmCore();
 // Argon2id at a small cost, so the many unlocks here run quick; its full cost has its own check.
@@ -50,8 +52,14 @@ Date.now = () => (clock += 2 * 3600_000);
 const shape = () => (store.get('erevos.lock') ?? '').replace(/"[^"]{16,}"/g, '"…"');
 const opened = async (password: string) => {
   const r = await unlock(await loadLockConfig(), password);
-  return r && { space: r.space, key: toHex(r.key) };
+  return r && { space: r.space, key: keyHex(r.key) };
 };
+// A space's key in the keystore, as hex, wherever the core or the app keeps it (lib/store-key.ts).
+const openKeyHex = async (space: number) => {
+  const key = await loadOpenKey(space);
+  return key && keyHex(key);
+};
+const hiddenHex = (place: { key: StoreKey; pocket: number } | null) => place && { ...place, key: keyHex(place.key) };
 const real = randomBytes(32);
 const decoy = randomBytes(32);
 
@@ -74,10 +82,14 @@ const hardCalls = async (fn: () => Promise<unknown>) => {
   }
   let calls = 0;
   setCore({ ...core, hardKey: (...args) => { calls++; return core.hardKey!(...args); } });
+  // With the storage keys in the core, a slot is tried there whole (EREVOS_KEYS=core).
+  const inCore = keepsKeys();
+  if (inCore) keepKeysInCore(() => calls++);
   try {
     await fn();
   } finally {
     setCore(core);
+    if (inCore) keepKeysInCore();
   }
   return calls;
 };
@@ -168,13 +180,13 @@ t('hidden chats from before Argon2id get it in every place of every space, and o
   for (const name of ['erevos.hidden-lock', 'erevos.hidden-lock.2', 'erevos.hidden-lock.3']) {
     store.set(name, JSON.stringify(await Promise.all(Array.from({ length: SLOTS }, () => oldSlot(null)))));
   }
-  assert.deepEqual(await searchHidden(0, 'pin-1111'), { key, pocket: 1 });
+  assert.deepEqual(hiddenHex(await searchHidden(0, 'pin-1111')), { key: toHex(key), pocket: 1 });
   assert.equal(await searchHidden(1, 'pin-1111'), null);
   for (const name of ['erevos.hidden-lock', 'erevos.hidden-lock.1', 'erevos.hidden-lock.2', 'erevos.hidden-lock.3']) {
     const values = JSON.parse(store.get(name)!) as { hard?: { m: number } }[];
     assert.ok(values.length >= SLOTS && values.every((value) => value.hard?.m === hardCost().m), name);
   }
-  assert.deepEqual(await openHidden(0, 'pin-1111'), { key, pocket: 1 });
+  assert.deepEqual(hiddenHex(await openHidden(0, 'pin-1111')), { key: toHex(key), pocket: 1 });
 });
 
 t('refuses a password another space already uses', async () => {
@@ -206,7 +218,7 @@ t('removes the second password (and any set beyond it) or the whole lock', async
   const c = await loadLockConfig();
   assert.equal(isPasswordLocked(c), false);
   assert.deepEqual(c.slots, []);
-  assert.deepEqual(await loadOpenKey(0), real);
+  assert.equal(await openKeyHex(0), toHex(real));
 });
 
 t('a password that stops opening its space takes that space\'s speed dial with Erevos locked away, and leaves the open space\'s', async () => {
@@ -255,19 +267,19 @@ t('turned off in the second space, opens that space and keeps the real one locke
   let c = await loadLockConfig();
   assert.equal(c.direct, 1);
   assert.equal(isPasswordLocked(c), false);
-  assert.deepEqual(await loadOpenKey(1), decoy);
-  assert.notDeepEqual(await loadOpenKey(0), real);
+  assert.equal(await openKeyHex(1), toHex(decoy));
+  assert.notEqual(await openKeyHex(0), toHex(real));
 
   assert.equal(await lockWithPassword(1, 'new-3333', decoy), null);
   c = await loadLockConfig();
   assert.equal(isPasswordLocked(c), true);
-  assert.notDeepEqual(await loadOpenKey(1), decoy);
+  assert.notEqual(await openKeyHex(1), toHex(decoy));
   assert.deepEqual(await opened('new-3333'), { space: 1, key: toHex(decoy) });
   assert.equal(await opened('decoy-2222'), null);
 
   await removePasswordLock(1, decoy);
   const back = await lockWithPassword(1, 'real-1111', decoy);
-  assert.deepEqual(back && { space: back.space, key: toHex(back.key) }, { space: 0, key: toHex(real) });
+  assert.deepEqual(back && { space: back.space, key: keyHex(back.key) }, { space: 0, key: toHex(real) });
   c = await loadLockConfig();
   assert.equal(isPasswordLocked(c), true);
   assert.deepEqual(await opened('new-3333'), { space: 1, key: toHex(decoy) });
@@ -278,7 +290,7 @@ t('first turns the lock on from the real space, moving its key out of the keysto
   assert.equal(await lockWithPassword(0, 'real-1111', real), null);
   assert.equal((await loadLockConfig()).slots.length, SLOTS);
   assert.deepEqual(await opened('real-1111'), { space: 0, key: toHex(real) });
-  assert.notDeepEqual(await loadOpenKey(0), real);
+  assert.notEqual(await openKeyHex(0), toHex(real));
 });
 
 t('seals every slot with the same iteration count', async () => {
@@ -323,7 +335,7 @@ t('the panic password wipes from the lock screen, opens nothing, and its entry l
   assert.equal(shapeOf(), unset, 'set, it is shaped as when it was not');
   const c = await loadLockConfig();
   // Typed, it gives the key its entry holds, which opens what the spaces sealed for it (lock/panic-sends.ts).
-  await assert.rejects(unlock(c, 'panic-9999'), (error: unknown) => error instanceof PanicPasswordError && Buffer.from(error.key).equals(Buffer.from(panicKey)));
+  await assert.rejects(unlock(c, 'panic-9999'), (error: unknown) => error instanceof PanicPasswordError && sameKey(error.key, panicKey));
   assert.equal((await unlock(c, 'real-1111'))?.space, 0);
   assert.equal((await unlock(c, 'decoy-2222'))?.space, 1);
   assert.equal(await unlock(c, 'wrong-0000'), null);
@@ -732,7 +744,7 @@ t('another space opens from a search with its password; the open one\'s own, or 
   await prepareHidden();
   const key = await setHiddenPassword(0, 2, 'pin-0', null);
   await setPanicPassword('panic-9999');
-  const hex = (found: Awaited<ReturnType<typeof searchOpens>>) => (found && 'space' in found ? { space: found.space.space, key: toHex(found.space.key) } : found);
+  const hex = (found: Awaited<ReturnType<typeof searchOpens>>) => (found && 'space' in found ? { space: found.space.space, key: keyHex(found.space.key) } : found);
   assert.deepEqual(hex(await searchOpens(0, 'decoy-2222')), { space: 1, key: toHex(decoy) });
   assert.deepEqual(hex(await searchOpens(1, 'real-1111')), { space: 0, key: toHex(real) });
   assert.deepEqual(await searchOpens(0, 'pin-0'), { place: { key, pocket: 2 } });

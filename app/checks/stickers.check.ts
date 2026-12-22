@@ -201,7 +201,7 @@ t('a sticker keeps only the picture of its photo, and only a small JPEG or PNG i
   await assert.rejects(fitSticker(async () => jpeg(MAX_STICKER)), NotStickerError);
 });
 
-const place = (holder: StickerPlace['holder'] = 'space', space = 0, key = randomBytes(32)): StickerPlace => ({ holder, space, key });
+const place = (holder: StickerPlace['holder'] = 'space', space = 0, key: StickerPlace['key'] = randomBytes(32)): StickerPlace => ({ holder, space, key });
 const pictures = () => [...blobs.keys()].filter((name) => name.startsWith(PHOTO));
 
 t("a space's stickers and its hidden chats' are each their own, sealed, and show nowhere else", async () => {

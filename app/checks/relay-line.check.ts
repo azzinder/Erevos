@@ -75,6 +75,6 @@ test('home starts from what is known, reads the relay alone, and draws nothing b
 
   // Nothing of it stays as the space closes.
   const layout = read('app', '_layout.tsx');
-  const close = layout.slice(layout.indexOf('function closeSpace(): void {'), layout.indexOf('function openKey()'));
+  const close = layout.slice(layout.indexOf('function closeSpace(): void {'), layout.indexOf('function isOpenKey('));
   assert.match(close, /forgetRelayLine\(\);\s+forgetWays\(\);/);
 });

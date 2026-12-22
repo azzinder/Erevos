@@ -11,13 +11,14 @@ import { randomBytes, toHex } from '../lib/crypto';
 import { hardenLock, loadLockConfig } from '../lock/config';
 import { loadOpenKey, saveOpenKey } from '../lock/keys';
 import { phone, wipe } from './review-1221-common';
+import { keyHex } from './key-hex';
 
 test('two keys saved at once are both kept', async () => {
   wipe();
   const [a, b] = [randomBytes(32), randomBytes(32)];
   await Promise.all([saveOpenKey(0, a), saveOpenKey(1, b)]);
-  assert.equal(toHex(await loadOpenKey(0)), toHex(a));
-  assert.equal(toHex(await loadOpenKey(1)), toHex(b));
+  assert.equal(keyHex(await loadOpenKey(0)), toHex(a));
+  assert.equal(keyHex(await loadOpenKey(1)), toHex(b));
 });
 
 test('with the password lock on, a key left in the keystore goes at the next start', async () => {
@@ -29,5 +30,5 @@ test('with the password lock on, a key left in the keystore goes at the next sta
   const left = randomBytes(32);
   await saveOpenKey(0, left);
   await hardenLock();
-  assert.notEqual(toHex(await loadOpenKey(0)), toHex(left));
+  assert.notEqual(keyHex(await loadOpenKey(0)), toHex(left));
 });

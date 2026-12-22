@@ -36,6 +36,8 @@ import { EMPTY_SPACE, prepareSpaces, saveSpaceData } from '../lock/space-data';
 import { LOCKED_MOST, lockedNotesWaiting, noteWhileLocked } from '../lib/debug-log';
 import { store } from './secure-memory';
 import { useWasmCore } from './wasm-core';
+import { keyHex } from './key-hex';
+import type { StoreKey } from '../lib/store-key';
 
 useWasmCore();
 // Argon2id at a small cost, so the many unlocks here run quick; its full cost has its own check.
@@ -116,7 +118,7 @@ async function locked() {
 }
 
 const fails = () => (JSON.parse(store.get('erevos.lock-tries') ?? '{"fails":0}') as { fails: number }).fails;
-const opened = (r: { space: number; key: Uint8Array } | null) => r && { space: r.space, key: toHex(r.key) };
+const opened = (r: { space: number; key: StoreKey } | null) => r && { space: r.space, key: keyHex(r.key) };
 
 test("off unless turned on, and turned on only with the space's own password", async () => {
   await locked();

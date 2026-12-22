@@ -101,7 +101,7 @@ test('how many times the home screen is drawn after a fast unlock is counted for
   homeDrew(10);
   assert.deepEqual(homeDraws(), { draws: 0, ms: 0 });
   const layout = read('app/_layout.tsx');
-  const fast = layout.slice(layout.indexOf('if (behind !== undefined && behind === space && spaceGated() && sameKey(openKey(), key)) {'), layout.indexOf('// Another space, or this one opened anew'));
+  const fast = layout.slice(layout.indexOf('if (behind !== undefined && behind === space && spaceGated() && isOpenKey(key)) {'), layout.indexOf('// Another space, or this one opened anew'));
   // Counted from before anything is told that the space shows again.
   assert.ok(fast.indexOf('const round = unlockCounts(began);') > 0 && fast.indexOf('const round = unlockCounts(began);') < fast.indexOf('setPhase('));
   assert.match(fast, /requestAnimationFrame\(\(\) => requestAnimationFrame\(\(\) => note\('lock', 'unlock-drawn', \{ ms: Date\.now\(\) - began, \.\.\.unlockCount\(\) \}\)\)\);/);
@@ -117,7 +117,7 @@ test('how many times the home screen is drawn after a fast unlock is counted for
 
 test('the password screen goes first, and what the space does as it shows again comes once its screens are drawn', () => {
   const layout = read('app/_layout.tsx');
-  const fast = layout.slice(layout.indexOf('if (behind !== undefined && behind === space && spaceGated() && sameKey(openKey(), key)) {'), layout.indexOf('// Another space, or this one opened anew'));
+  const fast = layout.slice(layout.indexOf('if (behind !== undefined && behind === space && spaceGated() && isOpenKey(key)) {'), layout.indexOf('// Another space, or this one opened anew'));
   const order = ['setPhase({ kind: \'open\', space, passwordLock: true, only });', 'const rest = () => {', 'setSpaceGated(false);', 'forgetKnownNamesAfter(-1);', 'void refreshKnownNames();', 'collectionJobsAfterOpen();', 'cameraFollows(true);', 'requestAnimationFrame(() => requestAnimationFrame(rest));', 'setTimeout(rest, UNLOCK_REST_MS);'];
   const at = order.map((line) => fast.indexOf(line));
   assert.ok(at.every((where) => where > 0), JSON.stringify(at));
@@ -128,7 +128,7 @@ test('the password screen goes first, and what the space does as it shows again 
   assert.match(fast, /let owed = true;\n\s+const rest = \(\) => \{\n\s+if \(!owed\) return;\n\s+owed = false;\n/);
   // And only while this unlock is the latest thing the lock did, the space still counts as behind
   // the password screen and its key is the one open: locked again or closed meanwhile, nothing of it.
-  assert.match(fast, /owed = false;\n\s+\/\/[^\n]*\n\s+if \(unlockRun\.current !== run \|\| !spaceGated\(\) \|\| !sameKey\(openKey\(\), key\)\) return;\n\s+const waited = Date\.now\(\) - began;\n\s+const at = Date\.now\(\);\n\s+setSpaceGated\(false\);/);
+  assert.match(fast, /owed = false;\n\s+\/\/[^\n]*\n\s+if \(unlockRun\.current !== run \|\| !spaceGated\(\) \|\| !isOpenKey\(key\)\) return;\n\s+const waited = Date\.now\(\) - began;\n\s+const at = Date\.now\(\);\n\s+setSpaceGated\(false\);/);
   assert.match(fast, /const run = \+\+unlockRun\.current;/);
   // A lock and a start each end what an unlock before them left to do, before anything else of theirs.
   assert.match(layout, /gating\.current = true;\n\s+\/\/[^\n]*\n\s+unlockRun\.current \+= 1;\n\s+const run = \+\+gateRun\.current;/);

@@ -136,10 +136,14 @@ import { clearPhone, phone as phoneModule } from './phone-memory';
 import { ready as relayReady, startRelay } from './real-relay';
 import { store } from './secure-memory';
 import { useWasmCore } from './wasm-core';
+import { keyHex } from './key-hex';
 
 const wasmCore = useWasmCore();
 // Argon2id at a small cost, so the many unlocks here run quick; its full cost has its own check.
 setHardCost({ m: 64, t: 1 });
+// A part the server misses is sent again as many times as the app does, without its waits (nine minutes in all).
+const QUICK_RETRY = [1, 1, 1, 1, 1, 1];
+setCloudRetry(QUICK_RETRY);
 
 setPbkdf2(webCryptoPbkdf2()!);
 // AES-GCM native, as the app has it on a phone (lib/crypto.ts setGcm): the many MB sealed here go quick.
@@ -764,7 +768,7 @@ t('puts everything back: the lock opens the same space, with its relay, messages
   assert.equal(blobs.has('erevos-avatar-ffffffffffffffffffffffffffffffff'), false);
 
   const opened = await unlock(await loadLockConfig(), 'real-1111');
-  assert.equal(opened && toHex(opened.key), toHex(key));
+  assert.equal(opened && keyHex(opened.key), toHex(key));
   assert.equal((await loadSpaceData(0, key)).url, 'wss://relay.example');
   const history = await History.open('space', 0, key);
   assert.deepEqual(history.messages().map((m) => m.text), ['γεια σου']);
@@ -1703,7 +1707,7 @@ t('a part the server misses for a moment, busy (503), slow (408) or out of reach
     assert.match((await sendToCloud(cloud, toServer(key), 3, 3)).error, /did not take/);
     assert.equal(asked.filter((method) => method === 'PUT').length, 1);
   } finally {
-    setCloudRetry([2_000, 10_000, 30_000, 60_000, 120_000, 300_000]);
+    setCloudRetry(QUICK_RETRY);
     setCloudHttp(null);
     await stopCloudBackup();
   }
@@ -1816,7 +1820,7 @@ t('a piece the server keeps locked (423), as Nextcloud does for an hour after it
     assert.match(cloudStatusText(423)!, /^The server keeps a file there, or the folder, locked \(423\)/);
     assert.equal(cloudStatusText(502), 'The server answered 502.');
   } finally {
-    setCloudRetry([2_000, 10_000, 30_000, 60_000, 120_000, 300_000]);
+    setCloudRetry(QUICK_RETRY);
     setCloudHttp(null);
     await stopCloudBackup();
   }
@@ -2158,7 +2162,7 @@ t('with a part missing or damaged, the owner may restore all the rest without su
   assert.deepEqual(blobs.get(ownVoice), new Uint8Array([8]));
   // The rest is the backup's: its space opens with its password, as it was.
   const unlocked = await unlock(await loadLockConfig(), 'real-1111');
-  assert.equal(unlocked && toHex(unlocked.key), toHex(key));
+  assert.equal(unlocked && keyHex(unlocked.key), toHex(key));
   assert.equal((await loadSpaceData(0, key)).url, 'wss://relay.example');
 });
 

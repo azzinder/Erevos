@@ -55,6 +55,7 @@ import { blobs, files } from './files-memory';
 import { ready as relayReady, relayNote, startRelay } from './real-relay';
 import { reminders } from './device-memory';
 import { slow, store } from './secure-memory';
+import { keyHex } from './key-hex';
 
 const built = new URL('./.core/erevos_ffi.js', import.meta.url);
 const coreReady = existsSync(built);
@@ -103,7 +104,7 @@ test('every space keeps four keys of one size, the real one only where a place r
     // Only the place's own entry tells its key from the random ones of the other pockets.
     const found = await keptPlaces(0, spaceKey);
     assert.deepEqual(
-      found.map((place) => [place.pocket, toHex(place.key)]),
+      found.map((place) => [place.pocket, keyHex(place.key)]),
       [[2, toHex(placeKey)]],
     );
     // Another key opens nothing; the other spaces keep nothing of it.
