@@ -28,7 +28,7 @@ test('the lock, its cover, the Collection and the names read the time chosen, ea
   assert.match(layout, /const lockAfterNow = \(\) => \(relockAfter\(\) === 0 && \(isPicking\(\) \|\| leftPicking\) \? RELOCK_DEFAULT : relockAfter\(\)\);/);
   // How it left counts on its return too: a pick may settle before Erevos is in front again. Kept
   // at the module's own listener, made before any screen's, so it is set before they ask.
-  assert.match(layout, /let leftPicking = false;\nAppState\.addEventListener\('change', \(state\) => \{\n\s+if \(state === 'background'\) leftPicking = isPicking\(\);\n\}\);/);
+  assert.match(layout, /let leftPicking = false;\nAppState\.addEventListener\('change', \(state\) => \{\n\s+if \(state === 'background'\) leftPicking = isPicking\(\);\n[^]*?\n\}\);/);
   assert.ok(layout.indexOf('let leftPicking') < layout.indexOf('export default'));
   assert.match(layout, /const onlyOutOfSight = \(\) => lockAfterNow\(\) === 0 && Platform\.OS === 'android' && hasCurtain\(\);/);
   assert.equal(layout.match(/lockAfterNow\(\)/g)?.length, 7);

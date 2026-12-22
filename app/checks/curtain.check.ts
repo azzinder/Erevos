@@ -142,8 +142,8 @@ test('locking covers first, and every screen that is not a space\'s ends the cov
   const shell = layout.slice(layout.indexOf('function Shell('), layout.indexOf('function CurtainEnd('));
   const open = shell.indexOf('<LockContext.Provider');
   const branches = shell.slice(0, open).split('<ScreenBackdrop>').slice(1);
-  // Could not open, loading, moved, a move found, the first setup, locked.
-  assert.equal(branches.length, 6);
+  // Could not open, loading, moved, the keys lost (12-21 review), a move found, the first setup, locked.
+  assert.equal(branches.length, 7);
   for (const branch of branches) assert.match(branch, /<CurtainEnd \/>/);
   // The space's own screens never carry the mark: the cover would go over them. Only the password
   // screen in front of them, while they stay behind it unseen (#220), does.

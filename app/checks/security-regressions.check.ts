@@ -77,7 +77,7 @@ test('lockout survives a new tab module instance', async () => {
 });
 
 // A cancelled/failed operation must still consume a try; an authenticated check clears it.
-test('interrupted checks are counted and a successful check clears the shared counter', async () => {
+test('interrupted checks are counted, and a successful check takes back only its own count', async () => {
   const tries = await tab('interrupted');
   store.clear();
   try {
@@ -88,7 +88,9 @@ test('interrupted checks are counted and a successful check clears the shared co
     );
     assert.equal(JSON.parse(store.get(tries.KEY_TRIES)!).fails, 1);
     assert.equal(await tries.countedCheck(tries.KEY_TRIES, now, async () => true, (result) => result), true);
-    assert.equal(JSON.parse(store.get(tries.KEY_TRIES)!).fails, 0);
+    // The wrong one before it stays, to be let go of with time (12-21 review: cleared by any right
+    // password, whoever knew one password guessed at the other with no wait).
+    assert.equal(JSON.parse(store.get(tries.KEY_TRIES)!).fails, 1);
   } finally {
     store.clear();
   }

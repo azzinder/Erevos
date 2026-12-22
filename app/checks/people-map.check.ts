@@ -191,7 +191,7 @@ test('the screens: Clear view keeps its own; the map only on the home, from what
   // The card of the face picked stands above the bar, over the list, wherever the map is scrolled.
   assert.match(home, /mapPickedRow \? \(\s*<View style=\{\[styles\.mapCard, \{ bottom: insets\.bottom \+ barRoom/);
   assert.match(read('components/people-map.tsx'), /row\.verified \? `✓ \$\{t\('Verified contact'\)\}`/);
-  assert.match(read('app/appearance.tsx'), /appWide && !look\.clear \? <ViewChoices/);
+  assert.match(read('app/appearance.tsx'), /appWide && !look\.clear && more \? <ViewChoices/);
   assert.match(read('components/thread-row.tsx'), /look\.chatView === 'thread' && !look\.clear/);
   // One Svg for the rings and the line, no blur per face (#173).
   const map = read('components/people-map.tsx');

@@ -56,7 +56,7 @@ test('#190 every activity takes the flag as it is made and comes to the front, a
   assert.match(module, /SecureScreens\.register\(/);
   // The app's own activity takes it as it is made, before the app's code runs (FABLE! ν3).
   assert.match(read(`${dir}ErevosDevicePackage.kt`), /class ErevosDevicePackage : Package \{[\s\S]*createReactActivityLifecycleListeners[\s\S]*listOf\(FirstScreen\)/);
-  assert.match(read(`${dir}ErevosDevicePackage.kt`), /override fun onCreate\(activity: Activity\?, savedInstanceState: Bundle\?\) \{\s*activity\?\.let \{ SecureScreens\.made\(it\) \}/);
+  assert.match(read(`${dir}ErevosDevicePackage.kt`), /override fun onCreate\(activity: Activity\?, savedInstanceState: Bundle\?\) \{\s*activity\?\.let \{\s*SecureScreens\.made\(it\)/);
   assert.match(secure, /fun made\(activity: Activity\) \{\s*register\(activity\.application\)\s*live\[activity\] = true\s*apply\(activity\)/);
   assert.match(module, /Function\("setSecure"\)[\s\S]{0,200}SecureScreens\.ask\(on, activity\)/);
   assert.match(module, /Function\("setSecureAlways"\)/);

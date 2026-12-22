@@ -136,7 +136,7 @@ test("the import keeps a file's contacts only in Erevos as it starts, and each o
   // Those past the most kept only in Erevos are said to be left out.
   assert.match(screen, /if \(into && outcome\.failed > 0 && \(await loadPlace\(into\)\)\.contacts\.length >= MAX_SEALED\) setNote\(t\('Erevos keeps \{n\} contacts of its own at most\.', \{ n: MAX_SEALED \}\)\);/);
   assert.match(screen, /\{space \? <Chip label=\{t\('Only in Erevos'\)\} selected=\{sealed\} onPress=\{\(\) => setSealed\(true\)\} \/> : null\}/);
-  assert.match(screen, /t\("Sealed in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with\."\)/);
+  assert.match(screen, /t\("Encrypted in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with\."\)/);
   assert.equal(screen.match(/every app allowed to read contacts sees them\./g)?.length, 2);
   // Compared with all the space's contacts, the phone's and those only in Erevos, wherever they go.
   assert.match(screen, /const \[phone, own\] = await Promise\.all\(\[phoneHere \? phoneCards\(\) : \[\], space \? sealedCards\(space\) : \[\]\]\);\s*return \[\.\.\.phone, \.\.\.own\];/);

@@ -44,7 +44,8 @@ test('on a computer and on Sailfish OS the shell wipes: only by the page with it
   assert.match(wipe, /'secrets\.json', 'files'/);
   assert.match(wipe, /clearStorageData\(\)/);
   // The portable AppImage starts again from its file, not from the folder it ran from (gone as it quits).
-  assert.match(wipe, /app\.relaunch\(process\.env\.APPIMAGE \? \{ execPath: process\.env\.APPIMAGE, args: \[\] \} : undefined\)/);
+  // The one started deletes once more what this one still held open (12-21 review).
+  assert.match(wipe, /app\.relaunch\(process\.env\.APPIMAGE \? \{ execPath: process\.env\.APPIMAGE, args: \[WIPED\] \} : \{ args \}\)/);
 
   const sailfish = read(ROOT, '..', 'sailfish', 'src', 'shellserver.cpp');
   assert.match(sailfish, /path == "\/__wipe"\) wipe\(socket, request, query\)/);

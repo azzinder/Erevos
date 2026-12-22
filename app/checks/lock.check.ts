@@ -289,7 +289,7 @@ t('seals every slot with the same iteration count', async () => {
   assert.deepEqual(c.slots.map((s) => s.iter), Array(SLOTS).fill(200_000));
 });
 
-t('makes wrong passwords wait, longer each time, and a right one ends the wait', async () => {
+t('makes wrong passwords wait, longer each time; a right one ends the wait but not the count', async () => {
   await setLockPassword(0, 'real-1111', real);
   // Setting a password that opens no space counted as a miss too (it is compared with every slot).
   store.delete('erevos.lock-tries');
@@ -302,8 +302,11 @@ t('makes wrong passwords wait, longer each time, and a right one ends the wait',
   await assert.rejects(unlock(c, 'real-1111', now + 31_000 + 59_000), LockedOutError);
   assert.equal((await unlock(c, 'real-1111', now + 31_000 + 61_000))?.space, 0);
   assert.equal(await unlock(c, 'wrong', now + 31_000 + 62_000), null);
-  // The count started over, so this one is free again.
-  assert.equal((await unlock(c, 'real-1111', now + 31_000 + 63_000))?.space, 0);
+  // The count did not start over with the right password (12-21 review: whoever knows one password
+  // would guess at the other with no wait): the next wrong one waits again, longer.
+  await assert.rejects(unlock(c, 'real-1111', now + 31_000 + 63_000), LockedOutError);
+  await assert.rejects(unlock(c, 'real-1111', now + 31_000 + 62_000 + 61_000), LockedOutError);
+  assert.equal((await unlock(c, 'real-1111', now + 31_000 + 62_000 + 3_601_000))?.space, 0);
 });
 
 t('the panic password wipes from the lock screen, opens nothing, and its entry looks the same set or not', async () => {
