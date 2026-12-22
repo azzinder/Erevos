@@ -24,9 +24,13 @@ app from a store is installed once and changes only when updated.
   so not even the first start runs the app's code straight from the server.
 - **Updates must be signed and newer.** The worker looks for a new release every 6 hours (and
   under Settings → Privacy and security → This web app → Look for an update). It takes one only if
-  it is signed with the same key and has a higher version; it starts the next time the app opens.
-  An unsigned one, a second different one with the same version, or an older one (with faults
-  fixed since) is refused, and the app says so.
+  it is signed with the release key or the spare and has a higher version; it starts the next time
+  the app opens. An unsigned one, a second different one with the same version, or an older one
+  (with faults fixed since) is refused, and the app says so.
+  The newest version used is kept in IndexedDB too, apart from the releases, so an older one is
+  refused also after the browser emptied its cache. What that leaves: 3.0.0 and older have a worker
+  that keeps no such number. A server that goes back to one of those, worker and all, is not refused
+  by a browser whose cache was emptied.
 - **The worker itself is watched.** The browser fetches `sw.js` by itself, at least once a day,
   and installs a different one without asking the worker in charge. When it does, `boot.js`
   hashes the new `sw.js` and asks the worker whether a signed release lists it. If not, the app

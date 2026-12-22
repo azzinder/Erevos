@@ -426,6 +426,9 @@ self.addEventListener('activate', (event) => {
     (async () => {
       state = null;
       await promote();
+      // A worker from before the floor may have named the release in use: kept from now, not from the next.
+      const { current } = await readState();
+      if (current) await floorSet(current.version);
       await self.clients.claim();
     })(),
   );
@@ -433,8 +436,8 @@ self.addEventListener('activate', (event) => {
 
 /** A file of the release in use, from its cache, or fetched again and checked if the browser lost it. */
 async function serve(path) {
-  const { current } = await readState();
-  if (!current) return new Response('Erevos is not installed yet.', { status: 503 });
+  const { current, error, refused } = await readState();
+  if (!current) return new Response(`Erevos is not installed yet. ${error || (refused[0]?.reason ?? '')}`.trim(), { status: 503 });
   const hash = current.files[path];
   if (!hash || path === LOADER || !servedHere(path)) return new Response('Not part of this Erevos release.', { status: 404 });
   const cache = await caches.open(cacheName(current.version));
@@ -460,6 +463,8 @@ function pageOf(pathname, release) {
 async function open(event) {
   // A new release waits for the app to open again in its only window.
   const now = await readState();
+  // None in use: the browser emptied its cache. Asked for now, so Erevos opens, not at the next try.
+  if (!now.current && !now.pending) await check().catch(() => undefined);
   if (now.pending) {
     const windows = await self.clients.matchAll({ type: 'window' });
     if (windows.length <= 1) await promote();

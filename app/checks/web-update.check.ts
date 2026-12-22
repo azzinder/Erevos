@@ -32,11 +32,31 @@ type Release = ReturnType<typeof release>;
 const OLD = release(9, { '/index.html': 'page 9', '/app.js': 'app 9', '/sw.js': 'worker', '/chunk.js': 'chunk 9' });
 const NEW = release(10, { '/index.html': 'page 10', '/app.js': 'app 10', '/sw.js': 'worker', '/chunk.js': 'chunk 10' });
 
+/** What a browser keeps for the web app: Cache Storage, and the floor's IndexedDB (null: a worker from before it). */
+const disk = () => ({ caches: new Map<string, Map<string, Response>>(), floor: new Map<string, unknown>() as Map<string, unknown> | null });
+
+/** As much of IndexedDB as the worker uses, over `kept`. */
+function indexedDBOf(kept: Map<string, unknown>) {
+  const later = <T extends object>(request: T, ...events: string[]) => {
+    setTimeout(() => events.forEach((event) => (request as Record<string, (() => void) | undefined>)[event]?.()));
+    return request;
+  };
+  const transaction = () => {
+    const now = {};
+    const store = {
+      transaction: now,
+      get: (key: string) => later({ result: kept.get(key) }, 'onsuccess'),
+      put: (value: unknown, key: string) => (kept.set(key, value), later(now, 'oncomplete'), {}),
+    };
+    return { objectStore: () => store };
+  };
+  return { open: () => later({ result: { createObjectStore: () => undefined, close: () => undefined, transaction } }, 'onupgradeneeded', 'onsuccess') };
+}
+
 // The worker installed by a browser, its server offering `offered`, which a test may change, or
 // make wait (`held`) before it answers for the release.
-function browser(first: Release, app = 'erevos-web', spare = '') {
+function browser(first: Release, app = 'erevos-web', spare = '', { caches, floor } = disk()) {
   const server = { offered: first, held: null as Promise<void> | null };
-  const caches = new Map<string, Map<string, Response>>();
   const open = async (name: string) => {
     if (!caches.has(name)) caches.set(name, new Map());
     const store = caches.get(name)!;
@@ -60,7 +80,7 @@ function browser(first: Release, app = 'erevos-web', spare = '') {
     location: { origin: APP },
   };
   const worker = WORKER.replace('__EREVOS_PUBLIC_KEY__', KEY).replace('__EREVOS_SPARE_KEY__', spare || '__EREVOS_SPARE_KEY__').replace('__EREVOS_WEB_APP__', app).replace('__EREVOS_APP_ORIGIN__', '').replace('__EREVOS_CALL_ORIGIN__', '');
-  vm.runInNewContext(worker, { self, caches: { open, keys: async () => [...caches.keys()], delete: async (name: string) => caches.delete(name) }, Response, URL, crypto, TextEncoder, TextDecoder, DOMException, setTimeout, fetch, atob });
+  vm.runInNewContext(worker, { self, caches: { open, keys: async () => [...caches.keys()], delete: async (name: string) => caches.delete(name) }, Response, URL, crypto, TextEncoder, TextDecoder, DOMException, setTimeout, fetch, atob, ...(floor ? { indexedDB: indexedDBOf(floor) } : {}) });
   const fire = async (type: string) => {
     let work: Promise<unknown> = Promise.resolve();
     listeners[type]({ waitUntil: (promise: Promise<unknown>) => (work = promise) });
@@ -164,4 +184,41 @@ test('a release signed with the spare key is taken where the worker knows the sp
   const refused = await without.ask('check');
   assert.equal(refused.pending, null);
   assert.equal(refused.current?.version, 9);
+});
+
+test('an older release is refused even once the browser emptied the cache, from the first day of a worker that keeps the floor', async () => {
+  // The worker from before the floor took release 10, and kept no floor.
+  const kept = disk();
+  const before = browser(NEW, 'erevos-web', '', { ...kept, floor: null });
+  await before.fire('install');
+  await before.fire('activate');
+  assert.equal(await before.open('/'), '200 page 10');
+  assert.equal(kept.floor?.size, 0);
+  // The new worker of the same release: nothing left for it to name, the floor kept all the same.
+  const after = browser(NEW, 'erevos-web', '', kept);
+  await after.fire('install');
+  await after.fire('activate');
+  assert.equal(kept.floor?.get('version'), 10);
+  // The browser empties its cache, and the server offers release 9, signed with the key.
+  kept.caches.clear();
+  const emptied = browser(OLD, 'erevos-web', '', kept);
+  assert.match(await emptied.open('/'), /^503 Erevos is not installed yet\. The server offered release 9, older than 10/);
+  assert.equal((await emptied.ask('status')).current, null);
+  // The right one is back: Erevos opens at once, with no wait for the next time it would ask.
+  emptied.server.offered = NEW;
+  assert.equal(await emptied.open('/'), '200 page 10');
+});
+
+test('with its cache emptied, Erevos opens the first time, not the second; with no server it says why', async () => {
+  const kept = disk();
+  const b = browser(NEW, 'erevos-web', '', kept);
+  await b.fire('install');
+  await b.fire('activate');
+  kept.caches.clear();
+  const again = browser(NEW, 'erevos-web', '', kept);
+  assert.equal(await again.open('/'), '200 page 10');
+  kept.caches.clear();
+  const alone = browser(NEW, 'erevos-web', '', kept);
+  alone.server.held = Promise.reject(new Error('no network'));
+  assert.equal(await alone.open('/'), '503 Erevos is not installed yet. Could not reach the server: no network');
 });
