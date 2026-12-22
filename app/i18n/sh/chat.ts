@@ -515,4 +515,8 @@ export const chat: Record<string, string> = {
     "Popis blokiranih prima {most}: najstariji na njemu, {old}, više nije blokiran i može ponovno zatražiti da ti piše.",
   "someone without a name":
     "netko bez imena",
+  "sending…":
+    "šalje se…",
+  "may not have gone":
+    "možda nije poslano",
 };

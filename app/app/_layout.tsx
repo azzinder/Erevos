@@ -372,7 +372,10 @@ export default function RootLayout() {
       setPhase({ kind: 'open', space, passwordLock, only });
       // Where opening after the password or the fingerprint waited (#220): reading the space, its look.
       note('lock', 'space-open', { read: loaded - began, look: Date.now() - loaded });
-      saveLockScreenLook(kept).catch(() => undefined);
+      // The password screen takes only the first space's look, as the launcher icons do: with the
+      // look of the space opened last, it would tell that another one was opened since (12-21
+      // AI-assisted security review).
+      if (space === 0) saveLockScreenLook(kept).catch(() => undefined);
       setTimeout(() => void runAutoBackup().catch(() => undefined), BACKUP_AFTER_MS);
       // The Collection copied to its server, when it has one (lib/collection-webdav.ts), and what
       // the camera took sent to its Immich server, when it has one (lib/collection-immich.ts), and
@@ -895,6 +898,12 @@ export default function RootLayout() {
     start().catch(fail);
   }, [start, fail]);
 
+  // The look for the password screen: the first space's only (see where a space opens).
+  const lockLookFrom = useCallback(async (next: Look) => {
+    const phase = phaseRef.current;
+    if (phase.kind === 'open' && phase.space === 0) await saveLockScreenLook(next);
+  }, []);
+
   // A look changed on the Appearance screen: kept in the open space, and copied for the password screen.
   const keepLook = useCallback(async (next: Look) => {
     setLook(next);
@@ -907,7 +916,7 @@ export default function RootLayout() {
     if (phaseRef.current.kind !== 'open') return;
     // To the account's other devices too, as they share the settings (lib/sync/settings.ts).
     settingChanged('look', lookToShare(next));
-    await Promise.all([updateCurrentSpaceData({ look: next }), saveLockScreenLook(next)]);
+    await Promise.all([updateCurrentSpaceData({ look: next }), lockLookFrom(next)]);
   }, []);
 
   // The settings the account's devices share: the language, and the open space's look, which a
@@ -922,7 +931,7 @@ export default function RootLayout() {
       const next = lookFrom(value, lookRef.current);
       if (!next || JSON.stringify(next) === JSON.stringify(lookRef.current)) return;
       await show(next);
-      await Promise.all([updateCurrentSpaceData({ look: next }), saveLockScreenLook(next)]);
+      await Promise.all([updateCurrentSpaceData({ look: next }), lockLookFrom(next)]);
     });
     return () => {
       stopLanguage();

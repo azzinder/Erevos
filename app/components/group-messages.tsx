@@ -97,6 +97,9 @@ type Asked = 'search' | 'export';
 let askedOf: { id: string; what: Asked } | null = null;
 
 /** Has group `id`'s thread, as it shows next, open its search or write the group out. */
+/** How long one of ours kept as being sent says so; after it, that it may not have gone. */
+const SENDING_SHOWS = 2 * 60_000;
+
 export function askThread(id: string, what: Asked): void {
   askedOf = { id, what };
 }
@@ -209,6 +212,9 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
   // With «Where the message is, live» on (#139), where it is in words beside the marks.
   const markOf = (m: GroupMessage) => {
     if (m.from || !m.tag || m.unsent || others === null) return '';
+    // Kept before it goes: said as being sent, or, should Erevos have stopped meanwhile, as one
+    // that may not have gone.
+    if (m.sending) return Date.now() - m.sending < SENDING_SHOWS ? t('sending…') : t('may not have gone');
     const seen = seenMark(m, meantFor(m));
     if (threadView) return firstUp(groupWord(seen));
     return liveWhere ? `${MARKS[seen]} ${groupWord(seen)}` : MARKS[seen];

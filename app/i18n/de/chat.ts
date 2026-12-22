@@ -514,4 +514,8 @@ export const chat: Record<string, string> = {
     "Die Liste der Blockierten fasst {most}: Der älteste Eintrag, {old}, ist nicht mehr blockiert und kann wieder anfragen, dir zu schreiben.",
   "someone without a name":
     "jemand ohne Namen",
+  "sending…":
+    "wird gesendet…",
+  "may not have gone":
+    "vielleicht nicht gesendet",
 };

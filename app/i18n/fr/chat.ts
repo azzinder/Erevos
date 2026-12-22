@@ -514,4 +514,8 @@ export const chat: Record<string, string> = {
     "La liste des personnes bloquées en contient {most} : la plus ancienne, {old}, n’est plus bloquée et peut à nouveau demander à t’écrire.",
   "someone without a name":
     "quelqu’un sans nom",
+  "sending…":
+    "envoi…",
+  "may not have gone":
+    "peut-être pas envoyé",
 };

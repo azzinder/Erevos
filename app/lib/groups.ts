@@ -1040,11 +1040,29 @@ export class Groups {
       if (!said) return;
       const carried = groupPartsOf(parts, true);
       const link = this.through();
-      if (link) await link.ask(id, { t: 'text', text: said, tag, ...(Object.keys(carried).length > 0 ? { parts: carried } : {}) });
-      else await this.broadcast(id, encodeSaid({ t: 'text', text: said, tag, ...carried }), transport, 'message');
-      const now = this.find(id)!;
-      await this.save(this.withGroup({ ...now, messages: this.trimmed([...now.messages, { at: Date.now(), from: '', text: said, tag, ...carried }]), readAt: Date.now() }));
+      // Kept first, as being sent, and shown at once: it used to be kept only after it went, so
+      // one that went while Erevos stopped, or whose keeping failed, was with the members and not
+      // here (12-21 AI-assisted security review). A linked device's is kept by the phone's answer.
+      const began = Date.now();
+      await this.save(this.withGroup({ ...group, messages: this.trimmed([...group.messages, { at: began, from: '', text: said, tag, ...carried, sending: began }]), readAt: began }));
       this.changed();
+      // The message as it is kept now, with `change` made to it; gone when `change` is null.
+      const settle = async (change: ((m: GroupMessage) => GroupMessage) | null) => {
+        const now = this.find(id);
+        if (!now) return;
+        const messages = now.messages.flatMap((m) => (!m.from && !m.note && m.tag === tag && m.sending ? (change ? [change(m)] : []) : [m]));
+        await this.save(this.withGroup({ ...now, messages }));
+        this.changed();
+      };
+      try {
+        if (link) await link.ask(id, { t: 'text', text: said, tag, ...(Object.keys(carried).length > 0 ? { parts: carried } : {}) });
+        else await this.broadcast(id, encodeSaid({ t: 'text', text: said, tag, ...carried }), transport, 'message');
+      } catch (error) {
+        // It did not go: taken back out, and the chat says why, as before.
+        await settle(null).catch(() => undefined);
+        throw error;
+      }
+      await settle(({ sending: _sending, ...sent }) => sent);
     });
   }
 
