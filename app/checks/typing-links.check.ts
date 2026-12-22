@@ -102,7 +102,11 @@ function pair() {
   return sides as { A: Side; B: Side };
 }
 
-const turn = (ms = 60) => new Promise((resolve) => setTimeout(resolve, ms));
+// In short steps, not in one wait: what is sent back and forth goes one timer after another, and on a
+// busy computer that stalls once, one long wait may end before the second of them had its turn.
+async function turn(ms = 60) {
+  for (let left = ms; left > 0; left -= 5) await new Promise((resolve) => setTimeout(resolve, 5));
+}
 
 // The two channels of the links now: joined, and open on both sides.
 function join(a: Side, b: Side) {
