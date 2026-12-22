@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { note } from './debug-log';
 import { Vibration } from 'react-native';
 
 import { currentSpace } from '../lock/keys';
@@ -146,7 +147,11 @@ export function startLiveRun(): () => void {
   });
   outings.keep = (all) => {
     if (stopped) return;
-    void ready.then(() => saveExtra('outings', space, key, all.length === 0 ? null : JSON.stringify(all))).catch(() => undefined);
+    void ready
+      .then(() => saveExtra('outings', space, key, all.length === 0 ? null : JSON.stringify(all)))
+      // Not kept: the count on the phone is behind what went out, which the next start skips well
+      // past (lib/outing.ts COUNT_SKIP); said in the log.
+      .catch(() => note('outing', 'not-kept', {}));
   };
   void ready
     .then(() => loadExtra('outings', space, key))

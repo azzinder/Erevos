@@ -139,9 +139,13 @@ function withHeader(marker: number, data: Uint8Array): Uint8Array {
   return out;
 }
 
-const PNG_DROPPED = new Set(['tEXt', 'zTXt', 'iTXt', 'eXIf', 'tIME']);
+// The PNG chunks that make the picture, its colours and its frames: only these stay. Anything else
+// goes, known or not: text, EXIF, time, and what says which program or device made it (C2PA's
+// caBX, makers' private chunks), which a list of what to drop let through (12-21 AI-assisted
+// security review).
+const PNG_KEPT = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'cICP', 'pHYs', 'sBIT', 'bKGD', 'acTL', 'fcTL', 'fdAT']);
 
-/** A PNG without its text, EXIF and time chunks. Throws NotCleanError if it cannot be read. */
+/** A PNG with only the chunks of its picture. Throws NotCleanError if it cannot be read. */
 export function cleanPng(bytes: Uint8Array): Uint8Array {
   if (!isPng(bytes)) throw new NotCleanError();
   const kept: Uint8Array[] = [bytes.subarray(0, 8)];
@@ -153,7 +157,7 @@ export function cleanPng(bytes: Uint8Array): Uint8Array {
     const end = at + 12 + length;
     if (end > bytes.length) throw new NotCleanError();
     const type = String.fromCharCode(...bytes.subarray(at + 4, at + 8));
-    if (!PNG_DROPPED.has(type)) kept.push(bytes.subarray(at, end));
+    if (PNG_KEPT.has(type)) kept.push(bytes.subarray(at, end));
     at = end;
     if (type === 'IEND') break;
   }
@@ -266,8 +270,8 @@ export function cleanGif(bytes: Uint8Array): Uint8Array {
   return joined(kept);
 }
 
-// WebP chunks that say something besides the picture.
-const WEBP_DROPPED = new Set(['EXIF', 'XMP ']);
+// The WebP chunks that make the picture, its colours and its frames: only these stay (as PNG_KEPT).
+const WEBP_KEPT = new Set(['VP8 ', 'VP8L', 'VP8X', 'ALPH', 'ANIM', 'ANMF', 'ICCP']);
 
 /**
  * A WebP without its EXIF and XMP chunks (where and when it was taken, the phone), its colour
@@ -290,7 +294,7 @@ export function cleanWebp(bytes: Uint8Array): Uint8Array {
       const chunk = bytes.slice(at, Math.min(next, end));
       chunk[8] &= ~0x0c;
       kept.push(chunk);
-    } else if (!WEBP_DROPPED.has(type)) kept.push(bytes.subarray(at, Math.min(next, end)));
+    } else if (WEBP_KEPT.has(type)) kept.push(bytes.subarray(at, Math.min(next, end)));
     at = next;
   }
   const body = joined(kept);

@@ -168,7 +168,8 @@ settings)
             key=${pair%%=*}
             printf '%s' "$key" | grep -Eq '^EREVOS_(RELAY|TURN)_[A-Z0-9_]{1,40}$' || { rm -f "$new"; refuse "$key: not a setting"; }
             if secret "$key" || fixed "$key"; then rm -f "$new"; refuse "$key: the panel may not change it"; fi
-            grep -v "^$key=" "$new" > "$new.x" || true; cat "$new.x" > "$new"; rm -f "$new.x"
+            # The copy holds every setting, the secrets too: readable by root only, like the file.
+            (umask 077; grep -v "^$key=" "$new" > "$new.x" || true); cat "$new.x" > "$new"; rm -f "$new.x"
             if [ "$sub" = set ]; then
                 case $pair in *=*) ;; *) rm -f "$new"; refuse "$pair is not NAME=value" ;; esac
                 val=${pair#*=}

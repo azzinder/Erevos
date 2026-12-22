@@ -34,6 +34,19 @@ export function ask(title: string, message: string, buttons: AlertButton[]): voi
 }
 
 /** Asks whether to go on with `action`, a destructive one. True if the owner chose it. */
+/**
+ * Before a contact is checked by a photo chosen from the photos: only one its owner took of the
+ * other phone's screen counts. The code is made of public things, so whoever is in between could
+ * make its picture and send it (12-21 AI-assisted security review).
+ */
+export function ownPhotoOfCode(): Promise<boolean> {
+  return confirm(
+    t('Did you take this photo yourself?'),
+    t('Choose only a photo you took yourself of the code on their phone’s screen. A picture of a code that someone sent you proves nothing: whoever is in between could have made it.'),
+    t('I took it myself'),
+  );
+}
+
 export function confirm(title: string, message: string, action = title): Promise<boolean> {
   return new Promise((resolve) => {
     ask(title, message, [

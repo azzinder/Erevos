@@ -176,6 +176,9 @@ test('a PNG loses its text, EXIF and time chunks', () => {
     ...chunk('tEXt', [...'Author\0me'].map((c) => c.charCodeAt(0))),
     ...idat,
     ...chunk('tIME', [7, 234, 10, 18, 9, 0, 0]),
+    // What says which program made it, and a maker's own chunk: gone too, known or not (12-21 review).
+    ...chunk('caBX', [1, 2, 3]),
+    ...chunk('prVt', [4, 5]),
     ...iend,
     1,
     2,
@@ -209,7 +212,7 @@ test('a WebP goes without its EXIF and XMP chunks, and its header no longer says
   const vp8x = (flags: number) => chunk('VP8X', [flags, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   const iccp = chunk('ICCP', [1, 2, 3]);
   const picture = chunk('VP8 ', [7, 7, 7, 7]);
-  const bytes = riff([...vp8x(0x2c), ...iccp, ...picture, ...chunk('EXIF', ascii('MM\0*gps')), ...chunk('XMP ', ascii('<x/>'))]);
+  const bytes = riff([...vp8x(0x2c), ...iccp, ...picture, ...chunk('EXIF', ascii('MM\0*gps')), ...chunk('XMP ', ascii('<x/>')), ...chunk('C2PA', ascii('made by'))]);
   const clean = cleanWebp(bytes);
   assert.deepEqual([...clean], [...riff([...vp8x(0x20), ...iccp, ...picture])]);
   assert.deepEqual(cleanWebp(clean), clean, 'cleaning twice changes nothing');

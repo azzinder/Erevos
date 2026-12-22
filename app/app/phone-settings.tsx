@@ -343,6 +343,9 @@ function Blocking({ screens }: { screens: boolean }) {
         <Text tone="muted">
           {t("A blocked call does not ring and leaves no notice; it shows under Blocked in the calls. The telemarketing ranges and your prefixes never block a number in the phone's contacts. What is blocked is the same in every space, and keeps no names.")}
         </Text>
+        <Text variant="caption" tone="muted">
+          {t('Someone who is a contact only inside Erevos, not in the phone’s contacts, is known only while Erevos is open: with Erevos locked, a prefix may block their call. To be sure they always ring, add them to the phone’s contacts too.')}
+        </Text>
         <Button
           title={rules.telemarketing ? t('Stop blocking telemarketing') : t('Block telemarketing')}
           kind={rules.telemarketing ? 'secondary' : 'primary'}

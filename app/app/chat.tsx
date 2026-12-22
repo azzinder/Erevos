@@ -142,7 +142,7 @@ import { messageLine } from '../lib/message-line';
 import { cameAt, canPick, laterLabel, showsAt } from '../lib/later';
 import { inTurn, SAFETY_HOURS, safetyDue, stopSafety } from '../lib/safety';
 import { devicesTold, whereNow, whereSaysWay, type Protection } from '../lib/protection';
-import { ask, choose, confirm } from '../lib/alert';
+import { ask, choose, confirm, ownPhotoOfCode } from '../lib/alert';
 import { fasouliPaidLink, payAmount, takePay, type Pay } from '../lib/pay';
 import { contactLink, contactLinkName, offerFor, onContactOffered, parseContact, type ContactCode, type NostrCode, type Offer } from '../lib/contact-code';
 import { onInviteOffered, parseInvite, type Invite } from '../lib/relay-invite';
@@ -4558,6 +4558,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const say = (note: string, verified = e2e.verifiedAt(identity)) =>
       setSafety((now) => (now?.peer === peer ? { ...now, note, verified } : now));
     try {
+      if (from === 'photos' && !(await ownPhotoOfCode())) return;
       const text = await readQrPhoto(from);
       if (text === null) return;
       if (!text) {

@@ -350,9 +350,14 @@ function onInvite(state: XmppState, connection: XmppConnection, message: XmlElem
   const groupchat = message.attrs.type === 'groupchat';
   let sender = bare(from);
   let mine = sender === state.jid;
+  // In a room anyone may enter, anyone in it could make this phone ring, again and again: only a
+  // private group's invitation rings, as only there a call is started from here (`start`); in any
+  // other it leaves a line of a missed call (12-21 AI-assisted security review).
+  let rings = true;
   if (groupchat) {
     const room = roomOf(state, from);
     if (!room) return;
+    rings = room.private === true;
     const nick = from.slice(from.indexOf('/') + 1);
     sender = room.occupants[nick] || bare(child(child(message, 'x', NS_MUC_USER), 'item')?.attrs.jid ?? '');
     mine = sender ? sender === state.jid : nick === room.nick;
@@ -371,7 +376,7 @@ function onInvite(state: XmppState, connection: XmppConnection, message: XmlElem
       const video = node.attrs.video === 'true';
       lastIn.set(group, id);
       const fresh = how.live && Date.now() - how.at < OFFER_FRESH_MS;
-      if (!fresh || !rtcNow || (!groupchat && !space.mayRing(state, sender))) {
+      if (!fresh || !rtcNow || !rings || (!groupchat && !space.mayRing(state, sender))) {
         void space.line(place, group, false, `${CALL_LINE}Missed ${video ? 'group video call' : 'group call'}`, `call-${id}`, how.at).catch(() => undefined);
         return;
       }

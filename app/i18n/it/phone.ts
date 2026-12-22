@@ -231,4 +231,6 @@ export const phone: Record<string, string> = {
   "Speed dial works with Erevos locked.": "La chiamata rapida funziona con Erevos bloccato.",
   "Keep speed dial behind the password": "Chiamata rapida solo con la password",
   "Let speed dial work with Erevos locked": "Chiamata rapida anche con Erevos bloccato",
+  "Someone who is a contact only inside Erevos, not in the phone’s contacts, is known only while Erevos is open: with Erevos locked, a prefix may block their call. To be sure they always ring, add them to the phone’s contacts too.":
+    "Chi è un contatto solo dentro Erevos, non nei contatti del telefono, è noto solo finché Erevos è aperto: con Erevos bloccato, un prefisso può bloccare la sua chiamata. Perché squilli sempre, aggiungilo anche ai contatti del telefono.",
 };

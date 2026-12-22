@@ -248,6 +248,9 @@ export function fitBytes(text: string): string {
 }
 
 /** The outings of the space open. One for the app (`outings`), more in the checks. */
+/** How far past the kept count an outing's small packets go on when Erevos starts: more than it seals while what it keeps may be behind. */
+export const COUNT_SKIP = 4096;
+
 export class Outings {
   private readonly all = new Map<string, Outing>();
   private readonly heard = new Map<string, Map<number, Heard>>();
@@ -325,8 +328,9 @@ export class Outings {
     for (const outing of saved ?? []) {
       if (!outing || !isId(outing.id)) continue;
       // The count goes on well past what was kept, so no number is ever sealed twice under the key,
-      // should Erevos have stopped after sealing and before keeping.
-      if (outing.state !== 'ended' && outing.until + OUTING_AFTER > now) this.all.set(outing.id, { ...outing, count: outing.count + 64 });
+      // should Erevos have stopped after sealing and before keeping, or the keeping have failed for
+      // a while, as with a full disk (COUNT_SKIP; 12-21 AI-assisted security review).
+      if (outing.state !== 'ended' && outing.until + OUTING_AFTER > now) this.all.set(outing.id, { ...outing, count: outing.count + COUNT_SKIP });
     }
     this.changed();
   }

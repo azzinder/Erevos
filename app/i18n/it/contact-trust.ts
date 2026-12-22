@@ -49,4 +49,10 @@ export const contactTrust: Record<string, string> = {
   "The other phone gives this name. The pictures are the proof.": "Questo nome lo dà l’altro telefono. La prova sono le immagini.",
   "Their number was linked by an SMS invite. The number an SMS says it comes from can be faked: compare the code before you trust that this is them.":
     "Il suo numero è stato collegato da un invito via SMS. Il numero da cui un SMS dice di arrivare si può falsificare: confronta il codice prima di fidarti che sia questa persona.",
+  "Did you take this photo yourself?":
+    "Hai scattato tu questa foto?",
+  "Choose only a photo you took yourself of the code on their phone’s screen. A picture of a code that someone sent you proves nothing: whoever is in between could have made it.":
+    "Scegli solo una foto che hai scattato tu al codice sullo schermo del suo telefono. Un’immagine di un codice che qualcuno ti ha inviato non prova nulla: chi sta in mezzo avrebbe potuto crearla.",
+  "I took it myself":
+    "L’ho scattata io",
 };

@@ -433,6 +433,16 @@ void ShellServer::backup(QTcpSocket *socket, const Request &request, const QUrlQ
         respond(socket, failedWrite(dir.filePath(name), request.body.size()), "The backup could not be written.");
         return;
     }
+    // Read back as it lies there before anything older goes: a backup the disk did not keep whole
+    // must not push the good ones out (12-21 AI-assisted security review). The folder cannot be
+    // listed for the page here, so the page's own check of a new backup does not run on Sailfish OS.
+    if (keep > 0) {
+        QFile written(dir.filePath(name));
+        if (!written.open(QIODevice::ReadOnly) || written.readAll() != request.body) {
+            respond(socket, 500, "The backup did not read back as written.");
+            return;
+        }
+    }
     // As app/lock/backup.ts staleBackups says: the older backups go with their parts, and the parts
     // of older ones that never ended; those of one newer than the newest whole one stay.
     if (keep > 0) {

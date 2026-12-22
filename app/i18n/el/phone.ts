@@ -230,4 +230,6 @@ export const phone: Record<string, string> = {
   "Speed dial works with Erevos locked.": "Η γρήγορη κλήση δουλεύει με το Erevos κλειδωμένο.",
   "Keep speed dial behind the password": "Γρήγορη κλήση μόνο με κωδικό",
   "Let speed dial work with Erevos locked": "Γρήγορη κλήση και με κλειδωμένο Erevos",
+  "Someone who is a contact only inside Erevos, not in the phone’s contacts, is known only while Erevos is open: with Erevos locked, a prefix may block their call. To be sure they always ring, add them to the phone’s contacts too.":
+    "Όποιος είναι επαφή μόνο μέσα στο Erevos, όχι στις επαφές του κινητού, είναι γνωστός μόνο όσο το Erevos είναι ανοιχτό: με το Erevos κλειδωμένο, ένα πρόθεμα μπορεί να κόψει την κλήση του. Για να χτυπά πάντα, πρόσθεσέ τον και στις επαφές του κινητού.",
 };
