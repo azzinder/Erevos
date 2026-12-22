@@ -203,6 +203,9 @@ export const MAX_LATER = 100;
 export const MAX_OUTBOX = 200;
 export const MAX_ORPHANS = 50;
 export const MAX_GIVEN = 50;
+/** The most of them one contact may hold: past it their asks are let go, and no one else's (12-21
+ *  AI-assisted security review: one contact could fill the list and no one could add this phone). */
+export const MAX_GIVEN_EACH = 8;
 /** The most members a group keeps asked for their contact link, and who asked for this phone's. */
 export const MAX_CONTACT_ASKS = 100;
 /** Most members kept as not to suggest as contacts in one group (Group.quiet). */

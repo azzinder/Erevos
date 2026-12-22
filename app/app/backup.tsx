@@ -157,7 +157,7 @@ import {
   type PartMade,
 } from "../lock/backup";
 import { openCollectionsLeftOut } from "../lock/collection-data";
-import { checkedCollectionSkips } from "../lib/collection-webdav";
+import { checkedCollectionSkips, collectionServerSilent } from "../lib/collection-webdav";
 import { useLock } from "../lock/context";
 import { phoneStatus } from "../modules/erevos-phone";
 import { lostAt, markLost, restoredFromOther } from "../lock/restored";
@@ -1241,6 +1241,9 @@ export default function Backups() {
       t("Not in it: Erevos itself, and what it keeps only for a while, such as its cache and Tor’s files."),
       out.onServer
         ? t("Nor the Collection’s files that are whole on its WebDAV server: a restore fetches them from there.")
+        : "",
+      out.onServer && collectionServerSilent()
+        ? t("Its server did not answer just now, so this goes by what it held when last asked. To be sure, make the backup again when the server answers.")
         : "",
       out.byChoice ? t("Nor the Collection you keep out of backups.") : "",
     ]

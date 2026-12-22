@@ -50,8 +50,9 @@
 //! `EREVOS_RELAY_OIDC_GROUP` set, whether the account is in that group. A
 //! refresh the provider refuses (`invalid_grant`: the account closed,
 //! disabled or deleted, its tokens revoked, the refresh token expired), an
-//! access token that is not active, a userinfo that refuses it, names another
-//! account or leaves out the group, all take the line out, and the phone is
+//! access token that is not active, a userinfo that refuses it at two checks
+//! in a row (one refusal alone may come from something in front of the
+//! provider), names another account or leaves out the group, all take the line out, and the phone is
 //! refused at once, on connections open too; the phones it invited keep their
 //! lines (see `invites.rs`). A provider that cannot be asked,
 //! for whatever reason (down, a wrong client secret, discovery failing), keeps
@@ -77,7 +78,7 @@
 //!
 //! Not audited.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::{self, ErrorKind, Read, Write};
 use std::net::{IpAddr, Ipv6Addr, SocketAddr, TcpStream};
@@ -263,6 +264,9 @@ pub struct SignIn {
     key: [u8; 32],
     path: Option<PathBuf>,
     state: Mutex<State>,
+    /// The lines whose userinfo answered 401 or 403 at the last check, once:
+    /// only a second such answer, at the next check, cuts the line.
+    denied: Mutex<HashSet<[u8; 32]>>,
 }
 
 /// How far the provider's clock may be ahead of or behind the relay's, for `exp`.
@@ -326,6 +330,7 @@ impl SignIn {
                 records,
                 ..State::default()
             }),
+            denied: Mutex::new(HashSet::new()),
         })
     }
 
@@ -836,7 +841,16 @@ impl SignIn {
             return true;
         }
         match self.verify(line, &record, &refresh) {
-            Ok(()) => {
+            Ok(false) => {
+                elog!(
+                    "erevos-relay: {} refused userinfo for the line {} once; the line stays, and goes if the next check hears the same",
+                    self.name(),
+                    short(line)
+                );
+                self.update(line, |r| r.checked = now);
+                true
+            }
+            Ok(true) => {
                 self.update(line, |r| {
                     r.checked = now;
                     r.verified = now;
@@ -885,7 +899,10 @@ impl SignIn {
     /// Asks the provider whether the account of `record` may still sign in:
     /// a refresh, whose new refresh token is kept at once, then
     /// introspection, when the provider has it, and userinfo.
-    fn verify(&self, line: &[u8; 32], record: &Record, refresh: &str) -> Result<(), Failure> {
+    ///
+    /// `Ok(false)`: userinfo refused it, for the first time in a row; the
+    /// line stays until the next check.
+    fn verify(&self, line: &[u8; 32], record: &Record, refresh: &str) -> Result<bool, Failure> {
         let got = self.provider.refresh(refresh)?;
         // The new refresh token first: the provider takes no other from now on.
         if let Some(new) = got.refresh.as_deref().filter(|new| *new != refresh) {
@@ -899,7 +916,25 @@ impl SignIn {
         if self.provider.active(&got.access)? == Some(false) {
             return Err(Failure::Refused("its token is not active".into()));
         }
-        let info = self.provider.userinfo(&got.access)?;
+        // A 401 or 403 from userinfo alone, the refresh having just passed, may
+        // come from something in front of the provider (a proxy, a filter,
+        // maintenance): it cuts the line only when the next check, an hour
+        // later, hears it again, so one such answer does not sign every phone
+        // out (12-21 AI-assisted security review).
+        let info = match self.provider.userinfo(&got.access) {
+            Ok(info) => {
+                lock(&self.denied, "sign-in refusals").remove(line);
+                info
+            }
+            Err(Failure::Refused(why)) => {
+                if lock(&self.denied, "sign-in refusals").insert(*line) {
+                    return Ok(false);
+                }
+                lock(&self.denied, "sign-in refusals").remove(line);
+                return Err(Failure::Refused(format!("{why}, twice in a row")));
+            }
+            Err(other) => return Err(other),
+        };
         if info["sub"].as_str() != Some(&record.sub) {
             return Err(Failure::Refused("userinfo names another account".into()));
         }
@@ -909,7 +944,7 @@ impl SignIn {
                 self.provider.config.group.as_deref().unwrap_or_default()
             )));
         }
-        Ok(())
+        Ok(true)
     }
 
     fn record(&self, line: &[u8; 32]) -> Option<Record> {
@@ -2746,7 +2781,10 @@ pub mod tests {
         tokens.remove(&line_of("c")).unwrap();
         fake.state.lock().unwrap().userinfo_status = Some(401);
         signin.check(&tokens, NOW + CHECK_EVERY);
-        // Userinfo refusing takes a and b out.
+        // Userinfo refusing once takes no one out: it may be something in front of the provider.
+        assert!(tokens.has("a") && tokens.has("b"));
+        // Refusing again at the next check takes a and b out.
+        signin.check(&tokens, NOW + 2 * CHECK_EVERY);
         assert!(!tokens.has("a") && !tokens.has("b"));
         assert_eq!(signin.len(), 0);
         assert_eq!(fake.state.lock().unwrap().revoked.len(), 1);

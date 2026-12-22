@@ -154,6 +154,9 @@ async function send(space: number, key: Uint8Array, ask: { id: string; address: 
   const now = Date.now();
   if (ask.at < now - ASK_LASTS || ask.at > now + ASK_LASTS) return 'old';
   const link = await SmsLink.open(space, key);
+  // The phone's own switch, as it is now: turned off since the device asked, nothing more goes for
+  // it, whatever the log still says (12-21 AI-assisted security review).
+  if (!link.devices) return 'failed';
   const was = link.deviceAsk(ask.id);
   if (was === 'sent') return 'sent';
   // Taken before and what came of it unknown (Erevos stopped meanwhile): it may have gone, so it does not go again.

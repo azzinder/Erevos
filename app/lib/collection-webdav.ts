@@ -277,8 +277,20 @@ async function listedWhole(collection: Collection): Promise<boolean | null> {
  * Collection kept out of backups goes into it whole, and one on a server is left out only once its
  * folder, listed now, has every chunk it names.
  */
+// Whether, the last time it was asked, a Collection was left out on the word kept from before,
+// its server not answering now.
+let serverSilent = false;
+
+/** Whether the last checkedCollectionSkips left a Collection out without its server answering: the
+ *  backup's result says so, as the files then rest on what the server held when last asked (12-21
+ *  AI-assisted security review). */
+export function collectionServerSilent(): boolean {
+  return serverSilent;
+}
+
 export async function checkedCollectionSkips({ move = false }: { move?: boolean } = {}): Promise<Set<string>> {
   const skip = new Set<string>();
+  serverSilent = false;
   for (const place of openPlaces()) {
     let collection: Collection;
     try {
@@ -298,7 +310,10 @@ export async function checkedCollectionSkips({ move = false }: { move?: boolean 
     if (!serverHoldsAll(place, collection)) continue;
     const whole = await listedWhole(collection);
     if (whole === false) await forgetServerWhole(place, collection.server!.folder).catch(() => undefined);
-    else if (whole || !move) all();
+    else if (whole || !move) {
+      if (!whole) serverSilent = true;
+      all();
+    }
   }
   return skip;
 }

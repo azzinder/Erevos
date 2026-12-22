@@ -14,6 +14,7 @@ import {
   MAX_QUIET,
   MAX_CONTACT_KEY,
   MAX_GIVEN,
+  MAX_GIVEN_EACH,
   MAX_GROUP_DESC,
   MAX_GROUP_MESSAGES,
   MAX_HELD_GROUPS,
@@ -2040,7 +2041,10 @@ export class Groups {
         // a classic one went for it from before this phone could (#228).
         const pq = signal.pq === true && core.canPqGroups();
         const given = `${signal.group}:${identity}${pq ? ':pq' : ''}`;
-        if (this.find(signal.group) || this.data.given.includes(given) || this.data.given.length >= MAX_GIVEN) return;
+        // Each contact has a few of their own, so no one fills the list for the others; full all
+        // the same, its oldest goes (the slice below), never the new ask.
+        const theirs = this.data.given.filter((g) => g.endsWith(`:${identity}`) || g.endsWith(`:${identity}:pq`)).length;
+        if (this.find(signal.group) || this.data.given.includes(given) || theirs >= MAX_GIVEN_EACH) return;
         const made = pq ? await core.pqGroup.keyPackage(await this.state()) : await core.group.keyPackage(await this.state());
         await this.save({ ...this.data, state: toBase64(made.state), given: [...this.data.given, given].slice(-MAX_GIVEN) });
         await transport.signal(identity, { group: signal.group, kind: 'keys', data: made.keyPackage, ...(pq ? { pq: true as const } : {}) });

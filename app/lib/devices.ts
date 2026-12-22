@@ -39,6 +39,7 @@ import { carriedOf } from './chat-parts';
 import { contactLink, type ContactCode } from './contact-code';
 import * as core from './core';
 import { fromBase64, fromHex as hexBytes, randomBytes, sha256Bytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
+import { note as logNote } from './debug-log';
 import { unpacked } from './packing';
 import { bodyOf, fillerKey, flagsHold, MAX_LISTED, nextList, PASS_LASTS, PASS_RENEW, PQ_KEY_BYTES, signList, signListPq, signPass, verifyList, verifyPass, type DeviceList } from './device-list';
 import { fromBase64Url, OwnCodeError, toBase64Url, type Link, type Where } from './e2e';
@@ -5167,10 +5168,20 @@ export class Links implements Link, TakenFiles {
         const ref = await takeFile(here.own, offerRef(offer), undefined, false);
         const bytes = await readFile(ref);
         await deleteChunks(ref.id, ref.count).catch(() => undefined);
-        entries = bytes ? readPack(bytes) : [];
-        groupEntries = bytes ? readGroupEntries(bytes) : [];
+        try {
+          entries = bytes ? readPack(bytes) : [];
+          groupEntries = bytes ? readGroupEntries(bytes) : [];
+        } catch {
+          // A pack that does not read: let go like a damaged one, below.
+          entries = [];
+          groupEntries = [];
+          logNote('devices', 'pack-unread', {});
+        }
       } catch (error) {
-        if (!(error instanceof FileGoneError)) throw error;
+        // A pack damaged on its way is let go like one that is gone, or it would stay first for
+        // good and none after it would ever come (12-21 AI-assisted security review).
+        if (!(error instanceof FileGoneError) && !(error instanceof FileDamagedError)) throw error;
+        if (error instanceof FileDamagedError) logNote('devices', 'pack-damaged', {});
       }
       const took = await this.putIn(entries);
       if (took > 0) await this.run(async () => this.save({ ...this.data, came: { n: (this.data.came?.n ?? 0) + took, last: this.data.came?.last ?? false } }));
