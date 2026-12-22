@@ -4851,7 +4851,8 @@ Tastaturom, **Tab** prelazi s dugmeta na dugme i s polja na polje, ovdje i u pre
   Windows naloga). Na Linux sistemu bez privjeska za ključeve (KWallet ili GNOME Keyring), ili s onim koji Erevos ne
   pronalazi, Erevos se otvara s napomenom i ne čuva ništa: pokrenite privjesak za ključeve ili Erevosu dajte
   \`--password-store=gnome-libsecret\`. Pokrenut s \`--plain-secrets\`, svoje spremište ključeva čuva tamo onakvo kakvo
-  jeste, čitljivo vašem korisniku: tada postavite zaključavanje lozinkom.
+  jeste, čitljivo vašem korisniku: tada postavite zaključavanje lozinkom. Čim Erevos nađe privjezak za ključeve, sljedeće
+  pokretanje njime zapečati ono što je tako čuvano.
 - **Prenosiva aplikacija, za Windows i Linux** čuva sve u folderu \`data\` pored sebe, i ništa na računaru: nosite cijeli folder Erevos na USB sticku. U njemu je \`Erevos.exe\` za Windows i \`Erevos.AppImage\` za Linux, nad istim folderom \`data\`: na bilo kojem od ta dva sistema to je isti Erevos, s istim razgovorima i istim povezanim uređajem. Svoje spremište ključeva ne šifruje ključem vašeg naloga na računaru, koji se otvara samo na jednom računaru, nego pristupnom frazom koju birate prvi put i upisujete svaki put kad se otvori. Niko je ne može poništiti, čak ni tvorci Erevosa: bez nje samo rezervna kopija vraća vaše razgovore. Da prenesete razgovore iz instaliranog Erevosa, napravite tamo rezervnu kopiju i vratite je u prenosivu. Ostavite datoteku \`PORTABLE.txt\` u folderu: bez nje (i, na Windowsu, bez foldera \`data\`) radi kao instalirana aplikacija. Stariji Erevos ne otvara folder \`data\` koji je otvorio noviji, da ga ne bi pokvario: kaže to i ništa ne mijenja. Za Linux stick mora biti formatiran kao exFAT ili NTFS, koje čita i Windows: na FAT32, s kojim dolazi većina stickova, Linux ne pokreće nijedan program sa sticka. Formatiranje briše stick, pa prvo kopirajte folder Erevos negdje drugdje i poslije ga vratite. Linuxu za AppImage treba i FUSE 2 (paket \`libfuse2\`, na nekim sistemima \`fuse2\` ili \`libfuse2t64\`); bez njega ga pokrenite u terminalu sa \`./Erevos.AppImage --appimage-extract-and-run\`, koji raspakuje program, ne vaše podatke, u privremeni folder računara dok radi. Sam sistem i dalje može zabilježiti da je program radio, kao za svaki program, a Windows zadržava pravilo zaštitnog zida ako ste ga dozvolili; ništa od vaših razgovora ni ključeva.
 
 **Zašto:** bez privjeska za ključeve, spremište ključeva ležalo bi na disku onakvo kakvo jeste, čitljivo vašem
@@ -5017,7 +5018,8 @@ Dok se čitaju **Povezani uređaji** ili podešavanja privatnosti i sigurnosti, 
   uređaja, da je otišao u skrivene razgovore. Prostor koji otvara druga lozinka povezuje se samo iznutra, s vlastitim
   uređajima.
 - **Ponovo prenesi poruke**, na telefonu, ponovo šalje dio historije, s njegovim reakcijama, prikvačenim porukama,
-  glasovima i zvjezdicama; ono što računar već ima ne čuva se dvaput.
+  glasovima i zvjezdicama; ono što računar već ima ne čuva se dvaput. Kad se dio historije izgubi na putu,
+  računar kaže **Neke starije poruke nisu stigle**, i kako da ih prenesete.
 - [+] **Matrix, XMPP i Nostr**: dobija ih svaki povezani uređaj, i prate promjene na telefonu: račun iz kojeg se tamo odjavi, ili zamijenjen drugim, nestaje i s uređaja. Računar se prijavljuje na Matrix i
   XMPP račune ovog prostora i uzima ključ njegovih Nostr razgovora, svaki kao novi uređaj za sebe: telefon zadržava
   svoj. Za računar koji je već povezan dodirnite na telefonu **Pošalji račune** ispod njega. XMPP i Nostr stižu sami.

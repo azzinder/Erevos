@@ -4697,7 +4697,8 @@ With the keyboard, **Tab** moves from button to button and field to field, here 
   sealed with the system's keyring (on a Mac the Keychain, on Windows the key of your Windows account). On a Linux
   system without a keyring (KWallet or GNOME Keyring), or one Erevos does not find, Erevos opens with a note and keeps
   nothing: start the keyring, or give Erevos \`--password-store=gnome-libsecret\`. Started with \`--plain-secrets\`, it
-  keeps its keystore there as it is, readable by your user: then set a password lock.
+  keeps its keystore there as it is, readable by your user: then set a password lock. Once Erevos finds a keyring, its next start seals
+  with it what was kept so.
 - **The portable app, for Windows and Linux** keeps everything in the folder \`data\` beside it, and nothing on the computer: carry the whole folder Erevos on a USB stick. In it, \`Erevos.exe\` is for Windows and \`Erevos.AppImage\` for Linux, over the one folder \`data\`: on either system it is the same Erevos, with the same chats and the same linked device. It does not seal its keystore with the key of your account on the computer, which opens on one computer only, but with a passphrase you choose the first time and type each time it opens. Nobody can reset it, not even the makers of Erevos: without it, only a backup brings your chats back. To bring your chats from an installed Erevos, make a backup there and restore it in the portable one. Keep the file \`PORTABLE.txt\` in the folder: without it (and, on Windows, without the folder \`data\`), it works as the installed app. An older Erevos does not open a folder \`data\` that a newer one opened, so that it cannot spoil it: it says so and changes nothing. For Linux the stick must be formatted as exFAT or NTFS, which Windows reads too: on FAT32, which most sticks come with, Linux runs no program from the stick. Formatting erases the stick, so copy the folder Erevos off it first and back after. Linux also needs FUSE 2 for an AppImage (the package \`libfuse2\`, on some systems \`fuse2\` or \`libfuse2t64\`); without it, start it in a terminal with \`./Erevos.AppImage --appimage-extract-and-run\`, which unpacks the program, not your data, into the computer's temporary folder while it runs. The system itself may still note that a program ran, as for any program, and Windows keeps the firewall rule if you allowed one; nothing of your chats or keys.
 
 **Why:** without a keyring, the keystore would lie on the disk as it is, readable by your user, so Erevos keeps nothing
@@ -4856,7 +4857,8 @@ again**, and never the error's own words, which could name a file or a setting.
   chat stopped knowing of linked devices: if it gave them the list of your devices, that it went into hidden chats. A
   space a second password opens links only from inside it, to devices of its own.
 - **Bring over messages again**, on the phone, sends a period of the history again, with its reactions, pins, votes
-  and stars; what the computer has already is not kept twice.
+  and stars; what the computer has already is not kept twice. When some of the history did not come, as a part of it was lost on the way, the
+  computer says **Some older messages did not come**, with how to bring them.
 - [+] **Matrix, XMPP and Nostr**: every device linked gets them, and they follow as they change on the phone: an account signed out of there, or another in its place, goes from the devices too. The computer signs in to
   this space's Matrix and XMPP accounts and takes the key of its Nostr chats, each as a new device of its own: the
   phone keeps its own. For a computer linked already, tap **Send the accounts** under it on the phone. XMPP and Nostr

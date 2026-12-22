@@ -5371,7 +5371,8 @@ Mit der Tastatur springt **Tab** von Schaltfläche zu Schaltfläche und von Feld
   Schlüssel deines Windows-Kontos). Auf einem Linux-System ohne Schlüsselbund (KWallet oder GNOME Keyring), oder mit
   einem, den Erevos nicht findet, öffnet sich Erevos mit einem Hinweis und bewahrt nichts auf: Starte den Schlüsselbund
   oder gib Erevos \`--password-store=gnome-libsecret\` mit. Mit \`--plain-secrets\` gestartet, bewahrt es seinen
-  Schlüsselspeicher dort auf, wie er ist, lesbar für deinen Benutzer: Lege dann eine Passwortsperre fest.
+  Schlüsselspeicher dort auf, wie er ist, lesbar für deinen Benutzer: Lege dann eine Passwortsperre fest. Sobald Erevos
+  einen Schlüsselbund findet, versiegelt der nächste Start damit, was so aufbewahrt wurde.
 - **Die portable App, für Windows und Linux** bewahrt alles im Ordner \`data\` neben sich auf, und nichts auf dem Computer: nimm den ganzen Ordner Erevos auf einem USB-Stick mit. Darin ist \`Erevos.exe\` für Windows und \`Erevos.AppImage\` für Linux, über demselben Ordner \`data\`: auf beiden Systemen ist es dasselbe Erevos, mit denselben Chats und demselben verknüpften Gerät. Ihren Schlüsselspeicher verschlüsselt sie nicht mit dem Schlüssel deines Kontos auf dem Computer, der sich nur auf einem Computer öffnet, sondern mit einer Passphrase, die du beim ersten Mal wählst und bei jedem Öffnen eingibst. Niemand kann sie zurücksetzen, nicht einmal die Macher von Erevos: ohne sie bringt nur eine Sicherung deine Chats zurück. Um deine Chats aus einem installierten Erevos mitzunehmen, mache dort eine Sicherung und stelle sie in der portablen wieder her. Lass die Datei \`PORTABLE.txt\` im Ordner: ohne sie (und unter Windows ohne den Ordner \`data\`) arbeitet sie wie die installierte App. Ein älteres Erevos öffnet keinen Ordner \`data\`, den ein neueres geöffnet hat, damit es ihn nicht verdirbt: es sagt das und ändert nichts. Für Linux muss der Stick mit exFAT oder NTFS formatiert sein, die auch Windows liest: Auf FAT32, womit die meisten Sticks kommen, startet Linux kein Programm vom Stick. Formatieren löscht den Stick, also kopiere den Ordner Erevos vorher woandershin und danach zurück. Linux braucht für ein AppImage außerdem FUSE 2 (das Paket \`libfuse2\`, auf manchen Systemen \`fuse2\` oder \`libfuse2t64\`); ohne es starte sie in einem Terminal mit \`./Erevos.AppImage --appimage-extract-and-run\`, das das Programm, nicht deine Daten, für die Laufzeit in den temporären Ordner des Computers entpackt. Das System selbst kann trotzdem vermerken, dass ein Programm lief, wie bei jedem Programm, und Windows behält die Firewall-Regel, wenn du eine erlaubt hast; nichts von deinen Chats oder Schlüsseln.
 
 **Warum:** Ohne Schlüsselbund läge der Schlüsselspeicher so, wie er ist, auf der Festplatte, lesbar für deinen
@@ -5558,7 +5559,9 @@ nennen könnten.
   Chat aufgehört hat, von verknüpften Geräten zu wissen: wenn er ihm die Liste deiner Geräte gegeben hat, dass er in
   versteckte Chats ging. Ein Bereich, den ein zweites Passwort öffnet, verknüpft nur von innen, mit eigenen Geräten.
 - **Nachrichten erneut übertragen**, auf dem Telefon, sendet einen Zeitraum des Verlaufs erneut, mit seinen Reaktionen,
-  Anheftungen, Stimmen und Sternen; was der Computer schon hat, wird nicht doppelt aufbewahrt.
+  Anheftungen, Stimmen und Sternen; was der Computer schon hat, wird nicht doppelt aufbewahrt. Ging
+  ein Teil des Verlaufs unterwegs verloren, sagt der Computer **Einige ältere Nachrichten sind nicht angekommen**, und
+  wie du sie holst.
 - [+] **Matrix, XMPP und Nostr**: Jedes verknüpfte Gerät bekommt sie, und sie folgen den Änderungen auf dem Telefon: ein Konto, von dem es sich dort abmeldet oder das durch ein anderes ersetzt wird, geht auch von den Geräten. Der Computer meldet sich bei
   den Matrix- und XMPP-Konten dieses Bereichs an und übernimmt den Schlüssel seiner Nostr-Chats, jeweils als neues
   Gerät mit eigenen Schlüsseln: Das Telefon behält seine. Bei einem Computer, der schon verknüpft ist, tippe auf dem

@@ -5044,7 +5044,7 @@ Com o teclado, **Tab** passa de botão em botão e de campo em campo, aqui e no 
   Linux sem chaveiro (KWallet ou GNOME Keyring), ou com um que o Erevos não encontra, o Erevos abre com uma nota e não
   guarda nada: inicie o chaveiro, ou passe ao Erevos `--password-store=gnome-libsecret`. Iniciado com
   `--plain-secrets`, ele guarda o keystore ali como está, legível pelo seu usuário: então defina um bloqueio com
-  senha.
+  senha. Assim que o Erevos encontra um chaveiro, o próximo início sela com ele o que foi guardado assim.
 - **O app portátil, para Windows e Linux** guarda tudo na pasta `data` ao lado dele, e nada no computador: leve a pasta Erevos inteira num pendrive. Nela, `Erevos.exe` é para Windows e `Erevos.AppImage` para Linux, sobre a mesma pasta `data`: em qualquer dos dois sistemas é o mesmo Erevos, com as mesmas conversas e o mesmo dispositivo vinculado. Ele não criptografa o cofre de chaves com a chave da sua conta no computador, que só abre em um computador, mas com uma frase de acesso que você escolhe na primeira vez e digita sempre que ele abre. Ninguém pode redefini-la, nem os criadores do Erevos: sem ela, só um backup traz suas conversas de volta. Para trazer suas conversas de um Erevos instalado, faça um backup lá e restaure-o no portátil. Deixe o arquivo `PORTABLE.txt` na pasta: sem ele (e, no Windows, sem a pasta `data`), ele funciona como o app instalado. Um Erevos mais antigo não abre uma pasta `data` que um mais novo abriu, para não estragá-la: ele avisa e não muda nada. Para Linux o pendrive precisa estar formatado em exFAT ou NTFS, que o Windows também lê: em FAT32, como vem a maioria dos pendrives, o Linux não roda nenhum programa a partir do pendrive. Formatar apaga o pendrive, então copie antes a pasta Erevos para outro lugar e coloque-a de volta depois. O Linux também precisa do FUSE 2 para um AppImage (o pacote `libfuse2`, em alguns sistemas `fuse2` ou `libfuse2t64`); sem ele, abra-o num terminal com `./Erevos.AppImage --appimage-extract-and-run`, que descompacta o programa, não os seus dados, na pasta temporária do computador enquanto ele roda. O próprio sistema ainda pode anotar que um programa rodou, como com qualquer programa, e o Windows guarda a regra do firewall se você permitiu uma; nada das suas conversas nem das suas chaves.
 
 **Por quê:** sem chaveiro, o keystore ficaria no disco como está, legível pelo seu usuário, então o Erevos não guarda
@@ -5218,7 +5218,8 @@ diz, com **Tentar de novo**, e nunca as palavras do próprio erro, que poderiam 
   conversa deixou de saber de dispositivos conectados: se ela lhe deu a lista dos seus dispositivos, que ela foi para as
   conversas ocultas. Um espaço que uma segunda senha abre só conecta de dentro dele, a dispositivos próprios.
 - **Trazer as mensagens de novo**, no celular, envia de novo um período do histórico, com as reações, fixações, votos
-  e estrelas dele; o que o computador já tem não é guardado duas vezes.
+  e estrelas dele; o que o computador já tem não é guardado duas vezes. Quando uma parte do
+  histórico se perde no caminho, o computador diz **Algumas mensagens mais antigas não chegaram**, e como trazê-las.
 - [+] **Matrix, XMPP e Nostr**: todos os dispositivos conectados as recebem, e elas seguem as mudanças no celular: uma conta da qual se sai lá, ou trocada por outra, sai também dos dispositivos. O computador entra nas
   contas Matrix e XMPP deste espaço e leva a chave das conversas Nostr dele, cada uma como um novo dispositivo
   próprio: o celular fica com o seu. Para um computador já conectado, toque em **Enviar as contas** embaixo dele no

@@ -5095,7 +5095,8 @@ Con la tastiera, **Tab** passa da pulsante a pulsante e da campo a campo, qui e 
   account Windows). Su un sistema Linux senza portachiavi (KWallet o GNOME Keyring), o con uno che Erevos non trova,
   Erevos si apre con un avviso e non conserva nulla: avvia il portachiavi, o dai a Erevos
   \`--password-store=gnome-libsecret\`. Avviato con \`--plain-secrets\`, conserva lì il suo archivio di chiavi così
-  com’è, leggibile dal tuo utente: allora imposta un blocco con password.
+  com’è, leggibile dal tuo utente: allora imposta un blocco con password. Appena Erevos trova un portachiavi, l’avvio
+  successivo sigilla con esso ciò che era stato conservato così.
 - **L’app portatile, per Windows e Linux** conserva tutto nella cartella \`data\` accanto a sé, e nulla sul computer: porta l’intera cartella Erevos su una chiavetta USB. Dentro, \`Erevos.exe\` è per Windows e \`Erevos.AppImage\` per Linux, sulla stessa cartella \`data\`: su entrambi i sistemi è lo stesso Erevos, con le stesse chat e lo stesso dispositivo collegato. Non cifra il suo portachiavi con la chiave del tuo account sul computer, che si apre su un solo computer, ma con una frase d’accesso che scegli la prima volta e digiti a ogni apertura. Nessuno può reimpostarla, nemmeno chi ha creato Erevos: senza di essa, solo un backup riporta le tue chat. Per portare le chat da un Erevos installato, fai lì un backup e ripristinalo in quella portatile. Lascia il file \`PORTABLE.txt\` nella cartella: senza di esso (e, su Windows, senza la cartella \`data\`), funziona come l’app installata. Un Erevos più vecchio non apre una cartella \`data\` aperta da uno più nuovo, per non rovinarla: lo dice e non cambia nulla. Per Linux la chiavetta deve essere formattata in exFAT o NTFS, che legge anche Windows: in FAT32, il formato di quasi tutte le chiavette, Linux non avvia nessun programma dalla chiavetta. La formattazione cancella la chiavetta, quindi copia prima altrove la cartella Erevos e rimettila dopo. Linux ha bisogno anche di FUSE 2 per un AppImage (il pacchetto \`libfuse2\`, su alcuni sistemi \`fuse2\` o \`libfuse2t64\`); senza, avviala in un terminale con \`./Erevos.AppImage --appimage-extract-and-run\`, che estrae il programma, non i tuoi dati, nella cartella temporanea del computer mentre è in esecuzione. Il sistema stesso può comunque annotare che un programma è stato eseguito, come per ogni programma, e Windows conserva la regola del firewall se ne hai consentita una; nulla delle tue chat o delle tue chiavi.
 
 **Perché:** senza un portachiavi, l’archivio di chiavi starebbe sul disco così com’è, leggibile dal tuo utente, quindi
@@ -5277,7 +5278,8 @@ un’impostazione.
   password si collega solo dal suo interno, a dispositivi suoi.
 - **Trasferisci di nuovo i messaggi**, sul telefono, invia di nuovo un periodo della cronologia, con le sue reazioni,
   i messaggi fissati, i voti e quelli segnati come importanti; quello che il computer ha già non viene conservato due
-  volte.
+  volte. Se una parte della cronologia si è persa per strada, il computer dice **Alcuni messaggi più vecchi non sono
+  arrivati**, e come riprenderli.
 - [+] **Matrix, XMPP e Nostr**: ogni dispositivo collegato li riceve, e seguono i cambiamenti sul telefono: un account da cui si esce lì, o sostituito da un altro, se ne va anche dai dispositivi. Il computer accede agli
   account Matrix e XMPP di questo spazio e prende la chiave delle sue chat Nostr, ciascuno come nuovo dispositivo a
   sé: il telefono tiene il suo. Per un computer già collegato, tocca **Invia gli account** sotto di esso sul telefono.

@@ -5360,7 +5360,8 @@ Au clavier, **Tab** passe de bouton en bouton et de champ en champ, ici et dans 
   Windows). Sur un système Linux sans trousseau (KWallet ou GNOME Keyring), ou avec un trousseau qu’Erevos ne trouve
   pas, Erevos s’ouvre avec une note et ne garde rien : démarre le trousseau, ou donne à Erevos
   \`--password-store=gnome-libsecret\`. Lancé avec \`--plain-secrets\`, il y garde son magasin de clés tel quel, lisible
-  par ton utilisateur : configure alors un verrou par mot de passe.
+  par ton utilisateur : configure alors un verrou par mot de passe. Dès qu’Erevos trouve un trousseau, le démarrage
+  suivant scelle avec lui ce qui avait été gardé ainsi.
 - **L’appli portable, pour Windows et Linux** garde tout dans le dossier \`data\` à côté d’elle, et rien sur l’ordinateur : emporte tout le dossier Erevos sur une clé USB. Dedans, \`Erevos.exe\` est pour Windows et \`Erevos.AppImage\` pour Linux, sur le même dossier \`data\` : sur l’un ou l’autre système, c’est le même Erevos, avec les mêmes discussions et le même appareil lié. Elle ne chiffre pas son trousseau avec la clé de ton compte sur l’ordinateur, qui ne s’ouvre que sur un seul ordinateur, mais avec une phrase secrète que tu choisis la première fois et tapes à chaque ouverture. Personne ne peut la réinitialiser, pas même les créateurs d’Erevos : sans elle, seule une sauvegarde rend tes discussions. Pour reprendre tes discussions d’un Erevos installé, fais-y une sauvegarde et restaure-la dans l’appli portable. Garde le fichier \`PORTABLE.txt\` dans le dossier : sans lui (et, sous Windows, sans le dossier \`data\`), elle fonctionne comme l’appli installée. Un Erevos plus ancien n’ouvre pas un dossier \`data\` qu’un plus récent a ouvert, pour ne pas l’abîmer : il le dit et ne change rien. Pour Linux, la clé doit être formatée en exFAT ou NTFS, que Windows lit aussi : en FAT32, le format de la plupart des clés, Linux ne lance aucun programme depuis la clé. Formater efface la clé, alors copie d’abord le dossier Erevos ailleurs, puis remets-le. Linux a aussi besoin de FUSE 2 pour un AppImage (le paquet \`libfuse2\`, sur certains systèmes \`fuse2\` ou \`libfuse2t64\`) ; sans lui, lance-la dans un terminal avec \`./Erevos.AppImage --appimage-extract-and-run\`, qui décompresse le programme, pas tes données, dans le dossier temporaire de l’ordinateur pendant qu’il tourne. Le système lui-même peut encore noter qu’un programme a tourné, comme pour tout programme, et Windows garde la règle du pare-feu si tu en as autorisé une ; rien de tes discussions ni de tes clés.
 
 **Pourquoi :** sans trousseau, le magasin de clés resterait sur le disque tel quel, lisible par ton utilisateur, alors
@@ -5545,7 +5546,9 @@ dit, avec **Réessayer**, et jamais les mots de l’erreur elle-même, qui pourr
   discussions masquées. Un espace qu’ouvre un second mot de passe ne s’associe que de l’intérieur, à des appareils à
   lui.
 - **Transférer de nouveau les messages**, sur le téléphone, renvoie une période de l’historique, avec ses réactions,
-  épingles, votes et étoiles ; ce que l’ordinateur a déjà n’est pas gardé deux fois.
+  épingles, votes et étoiles ; ce que l’ordinateur a déjà n’est pas gardé deux fois. Quand une partie
+  de l’historique s’est perdue en route, l’ordinateur dit **Certains messages plus anciens ne sont pas arrivés**, et
+  comment les récupérer.
 - [+] **Matrix, XMPP et Nostr** : chaque appareil associé les reçoit, et ils suivent les changements du téléphone : un compte déconnecté là-bas, ou remplacé par un autre, part aussi des appareils. L’ordinateur se
   connecte aux comptes Matrix et XMPP de cet espace et prend la clé de ses discussions Nostr, chacun comme un nouvel
   appareil à lui : le téléphone garde le sien. Pour un ordinateur déjà associé, appuie sur **Envoyer les comptes**

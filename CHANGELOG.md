@@ -10,8 +10,21 @@ and 0.1.15 never came out.
 
 ## Unreleased
 
+### For you
+
+- **A linked device says when older messages did not come**: if a part of the history was lost or damaged on its way
+  from the phone, the computer says so, with how to bring it again. Until now it only counted what came.
+
 ### Under the hood
 
+- When a linked device has no room left for what the phone sends, the rest of its history goes to it later instead of
+  being missed; and when nothing in the last part was for it, it no longer waits for one for good.
+- On Linux, a keystore kept as it is with `--plain-secrets` is sealed with the keyring at the first start that finds
+  one, all of it or none; until now only what was written later was.
+- Before the release computer signs a release, it looks for itself: the tag and the lists of the repository the
+  release was built in, the APK's own hash, signature, app, version and build (`pwa/apk.mjs`), and, for a list signed
+  again, that nothing signed before changed.
+- Every check of a release takes the spare release key as the apps do, and says aloud when it was the spare.
 - **On a computer, no dictionary from Google**: on Linux and Windows, the spell checker built into the desktop app
   fetched one the first time Erevos started, which told Google the computer's address, though nothing of yours. It
   is off; macOS has its own.

@@ -5078,7 +5078,8 @@ Con el teclado, **Tab** pasa de botón en botón y de campo en campo, aquí y en
   con el llavero del sistema (en un Mac, el Llavero; en Windows, la clave de tu cuenta de Windows). En un sistema Linux
   sin llavero (KWallet o GNOME Keyring), o con uno que Erevos no encuentra, Erevos se abre con una nota y no guarda
   nada: inicia el llavero, o pásale a Erevos \`--password-store=gnome-libsecret\`. Iniciado con \`--plain-secrets\`,
-  guarda ahí su almacén de claves tal cual, legible por tu usuario: en ese caso pon un bloqueo con contraseña.
+  guarda ahí su almacén de claves tal cual, legible por tu usuario: en ese caso pon un bloqueo con contraseña. En cuanto
+  Erevos encuentra un llavero, el siguiente inicio sella con él lo que se guardó así.
 - **La app portátil, para Windows y Linux** guarda todo en la carpeta \`data\` junto a ella, y nada en el ordenador: lleva la carpeta Erevos entera en una memoria USB. Dentro, \`Erevos.exe\` es para Windows y \`Erevos.AppImage\` para Linux, sobre la misma carpeta \`data\`: en cualquiera de los dos sistemas es el mismo Erevos, con los mismos chats y el mismo dispositivo vinculado. No cifra su almacén de claves con la clave de tu cuenta en el ordenador, que solo se abre en un ordenador, sino con una frase de acceso que eliges la primera vez y escribes cada vez que se abre. Nadie puede restablecerla, ni siquiera los creadores de Erevos: sin ella, solo una copia de seguridad devuelve tus chats. Para traer tus chats de un Erevos instalado, haz allí una copia de seguridad y restáurala en la portátil. Deja el archivo \`PORTABLE.txt\` en la carpeta: sin él (y, en Windows, sin la carpeta \`data\`), funciona como la app instalada. Un Erevos más antiguo no abre una carpeta \`data\` que abrió uno más nuevo, para no estropearla: lo dice y no cambia nada. Para Linux la memoria debe estar formateada en exFAT o NTFS, que Windows también lee: en FAT32, con el que vienen la mayoría de memorias, Linux no ejecuta ningún programa desde la memoria. Formatear borra la memoria, así que copia antes la carpeta Erevos a otro sitio y vuelve a ponerla después. Linux necesita además FUSE 2 para un AppImage (el paquete \`libfuse2\`, en algunos sistemas \`fuse2\` o \`libfuse2t64\`); sin él, ábrela en una terminal con \`./Erevos.AppImage --appimage-extract-and-run\`, que descomprime el programa, no tus datos, en la carpeta temporal del ordenador mientras se ejecuta. El propio sistema puede anotar que se ejecutó un programa, como con cualquier programa, y Windows guarda la regla del cortafuegos si la permitiste; nada de tus chats ni de tus claves.
 
 **Por qué:** sin llavero, el almacén de claves quedaría en el disco tal cual, legible por tu usuario, así que Erevos no
@@ -5259,7 +5260,8 @@ dice, con **Volver a intentarlo**, y nunca las palabras del propio error, que po
   vinculados: si le había dado la lista de tus dispositivos, que pasó a los chats ocultos. Un espacio que abre una
   segunda contraseña solo se vincula desde dentro, a dispositivos propios.
 - **Volver a traer los mensajes**, en el teléfono, vuelve a enviar un periodo del historial, con sus reacciones,
-  mensajes fijados, votos y estrellas; lo que el ordenador ya tiene no se guarda dos veces.
+  mensajes fijados, votos y estrellas; lo que el ordenador ya tiene no se guarda dos veces. Si una parte del
+  historial se perdió por el camino, el ordenador dice **Algunos mensajes antiguos no llegaron**, y cómo traerlos.
 - [+] **Matrix, XMPP y Nostr**: todos los dispositivos vinculados las reciben, y siguen los cambios del teléfono: una cuenta cerrada allí, u otra en su lugar, se va también de los dispositivos. El ordenador
   inicia sesión en las cuentas de Matrix y XMPP de este espacio y toma la clave de sus chats de Nostr, cada una como
   un dispositivo nuevo propio: el teléfono conserva el suyo. Para un ordenador ya vinculado, toca **Enviar las
