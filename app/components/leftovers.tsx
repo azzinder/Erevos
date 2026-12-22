@@ -24,6 +24,7 @@ import { currentSpace } from "../lock/keys";
 import { hiddenHolder } from "../lock/sealed-file";
 import { useColors } from "../theme/context";
 import { Button, Field, Input, Row, Text } from "./ui";
+import { plainError } from "../lib/error-text";
 
 const hint = { fontSize: 14, lineHeight: 20 };
 
@@ -169,7 +170,7 @@ export function LeftoversCard({ onDeleted }: { onDeleted?: () => void }) {
         opened < parts.length,
       );
     } catch (error) {
-      say(error instanceof Error ? error.message : String(error), true);
+      say(plainError(error), true);
     } finally {
       setBusy(false);
     }
@@ -207,7 +208,7 @@ export function LeftoversCard({ onDeleted }: { onDeleted?: () => void }) {
       keep({ holder: "space", space: open.space, key: open.key });
       setFound(await findLeftovers(places.current));
     } catch (error) {
-      say(error instanceof Error ? error.message : String(error), true);
+      say(plainError(error), true);
     } finally {
       setBusy(false);
     }
@@ -234,7 +235,7 @@ export function LeftoversCard({ onDeleted }: { onDeleted?: () => void }) {
       say(t("{size} freed.", { size: spaceText(freed) }));
       onDeleted?.();
     } catch (error) {
-      say(error instanceof Error ? error.message : String(error), true);
+      say(plainError(error), true);
     } finally {
       setBusy(false);
     }

@@ -8,6 +8,7 @@ import { keepRunning, setKeepRunning } from '../lib/desktop';
 import { t } from '../lib/i18n';
 import { shellSystem } from '../lib/shell';
 import { Card, Chip, Row, SectionTitle, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // Settings → Notifications → In the background on a computer (lib/desktop.ts): whether Erevos
 // keeps running with its window closed, in the system tray, or quits.
@@ -23,7 +24,7 @@ export function DesktopBackground({ titled }: { titled: boolean }) {
     setSaid('');
     setKeepRunning(next).then(
       () => setKeep(next),
-      (error: unknown) => setSaid(error instanceof Error ? error.message : String(error)),
+      (error: unknown) => setSaid(plainError(error)),
     );
   }
 

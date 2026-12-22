@@ -18,6 +18,7 @@ import { onLinkEvent, sendLink } from '../lib/radio';
 import { sasEmoji } from '../lib/sas-emoji';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Near me, a page of New chat (app/chat.tsx): for someone beside you. The two phones find each
 // other by themselves on the links to phones nearby and show six pictures to compare, and two
@@ -29,7 +30,7 @@ import { useColors } from '../theme/context';
 // a tile that shows large when tapped (components/connect-cards.tsx QrTile), with what it is said
 // in the sheet it opens, and the other's code two buttons side by side at the foot.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 // A phone newly shown takes no yes for this long: a tap meant for the one before it says nothing of this one.
 const SETTLE = 1200;
 // Looking with no phone found for this long says so, with what to do next (#134).

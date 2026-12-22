@@ -94,6 +94,7 @@ import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
 import { CLEAR_TARGET } from '../theme/clear';
 import { BottomBar, useBarRoom } from '../components/bottom-bar';
+import { plainError } from '../lib/error-text';
 
 // The phone, with Erevos as Android's phone app (modules/erevos-phone): the keypad to call a
 // number, the calls (Android's call history, with filters) and the favourites (the phone's starred
@@ -121,7 +122,7 @@ const VOICEMAIL_TAB: { tab: Tab; label: string } = { tab: 'voicemail', label: ma
 
 const tabOf = (tab: unknown): Tab => (tab === 'recents' || tab === 'favourites' || tab === 'voicemail' ? tab : 'keypad');
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 // Calls deleted from Recents hide at once, and leave Android's call history once Undo has shown
 // (lib/held.ts), whatever screen shows then, or at once when Erevos goes to the background. `calls`
@@ -338,7 +339,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
       await placeCall(plain, on);
       if (on && !emergency && accounts.length >= 2) sims?.remember(plain, on).catch(() => undefined);
     } catch (error) {
-      setNote(t('Not called. {error}', { error: error instanceof Error ? error.message : String(error) }));
+      setNote(t('Not called. {error}', { error: plainError(error) }));
     }
   }
 
@@ -358,7 +359,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
       locked?.onCalled();
       await placeVideoCall(plain, account);
     } catch (error) {
-      setNote(t('Not called. {error}', { error: error instanceof Error ? error.message : String(error) }));
+      setNote(t('Not called. {error}', { error: plainError(error) }));
     }
   }
 
@@ -417,7 +418,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
       locked?.onCalled();
       await callVoicemail(account);
     } catch (error) {
-      setNote(t('Not called. {error}', { error: error instanceof Error ? error.message : String(error) }));
+      setNote(t('Not called. {error}', { error: plainError(error) }));
     }
   }
 

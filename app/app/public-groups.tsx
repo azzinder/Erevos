@@ -15,6 +15,7 @@ import { spaceGroups, spaceGroupTransport } from '../lib/space-groups';
 import { MAX_NAME } from '../lock/e2e-data';
 import type { Asking } from '../lock/public-group-data';
 import { useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Public groups (lib/public-groups.ts): make one anyone with its link can ask to join, open a
 // group's link that was pasted here, and the requests to join this phone sent, still waiting for
@@ -46,7 +47,7 @@ export default function PublicGroupsScreen() {
         setAsking(from.asking());
         stop = from.onChange(() => setAsking(from.asking()));
       })
-      .catch((error) => setNote(error instanceof Error ? error.message : String(error)));
+      .catch((error) => setNote(plainError(error)));
     return () => {
       active = false;
       stop();
@@ -70,7 +71,7 @@ export default function PublicGroupsScreen() {
       const id = await groups.createPublic(name, mine, approve, spaceGroupTransport, lasts > 0 ? Date.now() + lasts : 0);
       router.replace(`/public-group?id=${id}`);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
       setBusy(false);
     }
   }

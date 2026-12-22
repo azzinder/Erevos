@@ -8,6 +8,7 @@ import { View } from 'react-native';
 import { t } from '../lib/i18n';
 import { space } from '../theme/colors';
 import { Button, Input, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A name of one's own for a chat, from its screen: a Matrix room's (lib/matrix-store.ts
 // matrixSetOwnName), an XMPP contact's in the account's contacts (lib/xmpp.ts renameXmppContact) and
@@ -51,7 +52,7 @@ export function OwnName({ label, current, placeholder, hint, max = 64, onSave, c
       await onSave((naming ?? '').trim().slice(0, max));
       setNaming(null);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }

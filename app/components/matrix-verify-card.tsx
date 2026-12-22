@@ -15,6 +15,7 @@ import { space } from '../theme/colors';
 
 import { QrCode } from './QrCode';
 import { Button, Card, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 /** One check (lib/matrix-verify.ts) as it stands: asked, waiting, the choice of a QR code (ours to
  *  show, theirs to photograph) or emoji, the seven pictures to compare, or how it ended. `name` is
@@ -23,7 +24,7 @@ export function MatrixVerifyCard({ check, name }: { check: Verification; name: s
   const [note, setNote] = useState('');
   const act = (work: () => Promise<unknown>) => {
     setNote('');
-    work().catch((error: unknown) => setNote(error instanceof Error ? error.message : String(error)));
+    work().catch((error: unknown) => setNote(plainError(error)));
   };
   const cancel = <Button title={t('Cancel')} kind="secondary" compact onPress={() => act(() => matrixVerifyCancel(check.id))} />;
   return (

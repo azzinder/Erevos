@@ -28,6 +28,7 @@ import { useStyles, useTheme } from '../theme/context';
 import { canNotifyChats } from './chat-notify-sheet';
 import { Sheet, Text } from './ui';
 import { offerUndo } from './undo-bar';
+import { plainError } from '../lib/error-text';
 
 // What can be done to a chat from a list of chats, held down (lib/chat-list.ts): pin it at the top or
 // take the pin away, archive it or take it out of the Archive, and mute it for good or no longer, as
@@ -42,7 +43,7 @@ import { offerUndo } from './undo-bar';
 // locked with a PIN, whose messages go only once it is open. Asked for only by a tap here, never
 // by an address, which any app or web page can open.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 const notDone = (error: unknown) => ask(t('Not done'), errorText(error), [{ text: t('OK') }]);
 

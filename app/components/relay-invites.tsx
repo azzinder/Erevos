@@ -13,6 +13,7 @@ import { t } from '../lib/i18n';
 import { laterDay, laterLabel } from '../lib/later';
 import { listInvites, makeInvite, takeBackInvite, type InviteListed, type Relay } from '../lib/relay';
 import { inviteLink } from '../lib/relay-invite';
+import { plainError } from '../lib/error-text';
 
 // Invites to the relay (lib/relay.ts, crates/erevos-relay/src/invites.rs), under the token in Relay
 // and new contacts: with a token of its own on a relay that invites, this phone makes an invite for
@@ -20,7 +21,7 @@ import { inviteLink } from '../lib/relay-invite';
 // phone may invite. Nothing of the invites is kept here: the relay lists them each time, and taking
 // one back that was used cuts that phone off.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 export function RelayInvites({ relay, e2e = null, onNote }: { relay: Relay | null; e2e?: E2E | null; onNote: (note: string) => void }) {
   // This phone's invites; null when it cannot invite here.

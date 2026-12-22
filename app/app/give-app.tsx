@@ -12,6 +12,7 @@ import { t } from '../lib/i18n';
 import { grouped, nearbyLink, nearbyPage } from '../lib/nearby-link';
 import { formatSize } from '../lib/updates';
 import { useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Give Erevos to a phone nearby (Settings → General → Give Erevos to a phone nearby,
 // lib/give-app.ts): with no internet, this phone serves the Erevos it runs over its Wi-Fi or its
@@ -45,7 +46,7 @@ export default function GiveApp() {
       setGiven(now);
       setState({ on: true, given: 0 });
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(plainError(e));
     } finally {
       setStarting(false);
     }

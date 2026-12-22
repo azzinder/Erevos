@@ -18,6 +18,7 @@ import { space } from '../theme/colors';
 import { FoundRow } from './found-row';
 import type { MenuAction } from './message-menu';
 import { Button, Sheet } from './ui';
+import { plainError } from '../lib/error-text';
 
 // What keeps a message of a chat on Matrix, XMPP or Nostr, or an SMS, as an Erevos chat keeps its
 // own (app/chat.tsx): in its menu, Star (lib/stars.ts, on this device only, sealed with the
@@ -27,7 +28,7 @@ import { Button, Sheet } from './ui';
 // and opened, only then, as Save does. Starred messages, in the chat, lists the chat's starred
 // ones, each going to its message.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 // The endings of the types whose second part is not one.
 const ENDINGS: Record<string, string> = { jpeg: 'jpg', mpeg: 'mp3', 'x-m4a': 'm4a', quicktime: 'mov', 'x-vcard': 'vcf', vcard: 'vcf', plain: 'txt' };

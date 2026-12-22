@@ -20,6 +20,7 @@ import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useColors, useStyles } from '../theme/context';
 import { Button, Row, Text } from './ui';
 import { ScreenModal } from './behind-lock';
+import { plainError } from '../lib/error-text';
 
 // Photos and files in a thread, a contact's (app/chat.tsx) or a group's (components/group-chat.tsx): each in
 // its bubble, and the one looked at on its own, to save. They are sent from the panel under the
@@ -268,7 +269,7 @@ export function FileViewer({ file, uri, onSave, onOpen, onClose, once = false }:
   ) : (
     <Row wrap style={styles.viewerTools}>
       {onOpen && CAN_OPEN_FILE && file?.kind !== 'photo' ? (
-        <Button title={t('Open')} compact onPress={() => void onOpen().catch((error: unknown) => setNote(error instanceof Error ? error.message : String(error)))} />
+        <Button title={t('Open')} compact onPress={() => void onOpen().catch((error: unknown) => setNote(plainError(error)))} />
       ) : null}
       <Button title={t('Save')} compact onPress={() => onSave(false)} />
       {CAN_CHOOSE_FOLDER ? <Button title={t('Save in another folder')} kind="secondary" compact onPress={() => onSave(true)} /> : null}

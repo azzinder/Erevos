@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Page, Text } from '../components/ui';
 import { t } from '../lib/i18n';
 import { matrixSsoFinish } from '../lib/matrix-store';
+import { plainError } from '../lib/error-text';
 
 // Where the browser comes back after signing in to Matrix with single sign-on (app/matrix.tsx):
 // erevos://matrix-sso, with the mark of the sign-in Erevos started and the server's one-use login
@@ -28,7 +29,7 @@ export default function MatrixSsoScreen() {
     }
     matrixSsoFinish(sso, loginToken).then(
       () => (router.canGoBack() ? router.back() : router.replace('/matrix')),
-      (error: unknown) => setProblem(error instanceof Error ? error.message : String(error)),
+      (error: unknown) => setProblem(plainError(error)),
     );
   }, [sso, loginToken, router]);
 

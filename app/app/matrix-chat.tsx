@@ -123,6 +123,7 @@ import { space } from '../theme/colors';
 import type { ChatLook } from '../theme/chat-theme';
 import { useColors } from '../theme/context';
 import { checkedLook } from '../theme/look';
+import { plainError } from '../lib/error-text';
 
 // A message's id, for the one message list (components/network-list.tsx); and no messages.
 const messageId = (message: MatrixMessage) => message.id;
@@ -186,7 +187,7 @@ const NONE: MatrixMessage[] = [];
 // The most members Who read it names as not having read one of ours yet.
 const MOST_SHOWN = 100;
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 /** A recorded voice message as it is sent: the phone's AAC, or what the browser records in the web app and on a computer, with its waveform. */
 function voiceFile(audio: Uint8Array, ms: number, waveform: number[]): OutgoingFile {

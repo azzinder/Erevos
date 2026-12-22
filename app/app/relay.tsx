@@ -8,6 +8,7 @@ import { Button, Card, Field, Input, Page, Row, Text } from '../components/ui';
 import { t } from '../lib/i18n';
 import { createQueue, decodeEnvelope, encodeEnvelope, fromHex, receiveMessage, sendMessage, toHex } from '../lib/relay';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Messages through the relay running on a computer, over WebSocket. Phones on the same
 // Wi-Fi reach it at ws://<computer-IP>:7879. Nothing is saved, so reloading forgets the queue.
@@ -40,7 +41,7 @@ export default function Relay() {
     try {
       note(await action());
     } catch (error) {
-      note(error instanceof Error ? error.message : String(error));
+      note(plainError(error));
     }
   }
 

@@ -60,6 +60,7 @@ import { useStyles, useTheme } from '../theme/context';
 import { OtherNetworksCard, type JoinedWay } from '../components/other-networks';
 import { safestFirst } from '../lib/way-guard';
 import { cardOwner, cardOwners } from '../lib/person-links';
+import { plainError } from '../lib/error-text';
 
 // One contact, whole: its photo and name, then every number, email and address, its birthday and
 // note, and its groups. A number calls (Linking's tel: goes to the phone app) or writes an SMS in
@@ -87,7 +88,7 @@ import { cardOwner, cardOwners } from '../lib/person-links';
 // (components/connect-picker.tsx). Below, its history: its calls in the phone's call log, its SMS,
 // and its messages in Erevos.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 const PHOTO_SIDE = 720;
 // A sealed photo is kept smaller: the phone never shows it on a call.
 const SEALED_SIDE = 512;

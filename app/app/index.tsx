@@ -133,6 +133,7 @@ import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { useGlassPane } from '../components/glass-blur';
 import { useMotion, useStyles, useTheme } from '../theme/context';
 import Contacts from './contacts';
+import { plainError } from '../lib/error-text';
 
 // The home screen: the space's chats, newest first, as a messenger shows them, with a search over
 // names and last messages, and the messages found under them, the relay's state, and the rest of
@@ -574,7 +575,7 @@ function Home() {
       await writeNote({ text: text.slice(0, MAX_NOTE_TEXT), due });
       closeReminder();
     } catch (error) {
-      setReminderSaid(t('Not kept. {reason}', { reason: error instanceof Error ? error.message : String(error) }));
+      setReminderSaid(t('Not kept. {reason}', { reason: plainError(error) }));
     }
   }
   const closeMenu = () => setMenu(false);

@@ -12,13 +12,14 @@ import { matrixDevices, matrixRenameDevice, matrixSignOutDevices } from '../lib/
 
 import { openLink } from './linked-text';
 import { Button, Card, Input, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // The Matrix account's devices (lib/matrix-account.ts) in the Matrix screen: this one and the
 // others signed in, each with when it was last seen, a new name for any, and signing the others
 // out, which takes their keys: they can no longer read what comes. The Matrix server asks for the
 // password first, or a step on its own page.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 export function MatrixDevices({ userId }: { userId: string }) {
   const [devices, setDevices] = useState<AccountDevice[] | null>(null);

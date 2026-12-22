@@ -14,6 +14,7 @@ import { endSignIn, oldToken, onSignInCode, pendingSignIn, signInLink, startSign
 import { currentSpace } from '../lock/keys';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { hostOf } from '../lib/relay-host';
+import { plainError } from '../lib/error-text';
 
 // Signing in to the relay with a provider such as LPHL (lib/relay-signin.ts,
 // crates/erevos-relay/src/signin.rs): on New chat, one of the ways in for a phone with no relay yet,
@@ -23,7 +24,7 @@ import { hostOf } from '../lib/relay-host';
 // the space. Only a sign-in in this phone's own browser shows the code this phone needs, so a
 // sign-in link someone else sent, signed in with their account, gives this phone nothing.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 export function RelaySignIn({
   url,

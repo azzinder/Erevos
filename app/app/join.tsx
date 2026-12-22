@@ -12,6 +12,7 @@ import { checkJoinLink } from '../lib/public-rules';
 import { spaceGroups } from '../lib/space-groups';
 import { MAX_NAME } from '../lock/e2e-data';
 import { useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Opens from a public group's link or its scanned QR code, erevos://join?g=...&d=...&relay=...&k=...
 // (lib/public-rules.ts), or one pasted in app/public-groups.tsx. Nothing is sent until the person
@@ -53,7 +54,7 @@ export default function Join() {
       await (await spaceGroups()).ask(link, name);
       setAsked(true);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }

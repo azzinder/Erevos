@@ -32,6 +32,7 @@ import { CastSheet } from './cast-sheet';
 import { BackIcon, ChevronIcon, DownloadIcon, FileIcon, InfoIcon, PencilIcon, SendIcon, TrashIcon, TvIcon } from './icons';
 import { Button, Sheet, Text } from './ui';
 import { ScreenModal } from './behind-lock';
+import { plainError } from '../lib/error-text';
 
 // One file of the Collection looked at on its own (app/collection.tsx): a photo fills the screen,
 // to swipe to the next and to zoom (the chat's own photo zoom, components/attachment.tsx); a text
@@ -202,7 +203,7 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
       if (!done.value) setPlayNote(t('This file is not on this device. It comes from your other devices while one of them has it; a backup restored without it leaves only its name.'));
       return done.value;
     } catch (error) {
-      setPlayNote(error instanceof Error ? error.message : String(error));
+      setPlayNote(plainError(error));
       return false;
     }
   }
@@ -227,7 +228,7 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
       if (playKind(from) === 'video') setVideo(true);
       else setNowPlaying(true);
     } catch (error) {
-      setPlayNote(error instanceof Error ? error.message : String(error));
+      setPlayNote(plainError(error));
     }
   }
   const ink = photo ? '#FFFFFF' : colors.text;

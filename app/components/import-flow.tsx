@@ -11,6 +11,7 @@ import { dropExportFiles, exportFiles, ImportStoppedError, keepExportFiles, kept
 import { pickSource, TooLargeError, type PickedSource } from '../lib/pick-file';
 import type { Archive } from '../lock/archive';
 import { Button, Card, Chip, Field, Input, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // Bringing in a chat exported from Telegram, WhatsApp or Viber (lib/imports.ts): the file picked and
 // read, who the phone's owner was in it, and the chat kept sealed in the space (lock/archive.ts).
@@ -22,7 +23,7 @@ import { Button, Card, Chip, Field, Input, Row, Text } from './ui';
 const MAX_BYTES = 100 * 1024 * 1024;
 const MAX_ZIP = 8 * 1000 * 1000 * 1000;
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 type Found = { opened: OpenedExport; picked: PickedSource; people: string[] };
 

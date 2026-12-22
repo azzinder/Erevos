@@ -19,6 +19,7 @@ import { CONF_ERRORS, confName, readConf } from '../lib/vpn-conf';
 import { onVpnNow, vpnCallsCan, vpnNow, type VpnState } from '../lib/vpn-now';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { space } from '../theme/colors';
+import { plainError } from '../lib/error-text';
 
 // The VPN of the app (lib/vpn.ts, #218): what Erevos sends goes out through the person's own VPN
 // provider (a WireGuard file, or a SOCKS5 or HTTPS proxy), and the rest of the phone goes on as it
@@ -171,7 +172,7 @@ export default function VpnScreen() {
   }, []);
 
   function said(error: unknown): string {
-    const word = error instanceof Error ? error.message : String(error);
+    const word = plainError(error);
     if (word in CONF_ERRORS) return t(CONF_ERRORS[word as keyof typeof CONF_ERRORS]);
     if (word === 'socks5-auth') return t('On a computer a SOCKS5 proxy with a name and password cannot be used. Choose HTTPS, or a SOCKS5 proxy that asks for none.');
     if (word === 'no-wireguard') return t('The desktop app has no WireGuard yet: use a proxy here.');

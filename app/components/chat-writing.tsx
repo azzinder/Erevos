@@ -23,6 +23,7 @@ import { softBubble, textSized } from '../theme/bubbles';
 import { BubbleInks, useTheme } from '../theme/context';
 import { LaterPicker } from './later-picker';
 import { Sheet, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // The Matrix, XMPP and Nostr chats' drafts and messages held to go later (lib/chat-writing.ts), as
 // their screens show them (app/matrix-chat.tsx, app/xmpp-chat.tsx, app/nostr-chat.tsx); and Remind
@@ -133,7 +134,7 @@ export async function keepForLater(account: WritingAccount | null, what: Omit<He
       return made.writing;
     });
   } catch (error) {
-    say(t('Not kept. {reason}', { reason: error instanceof Error ? error.message : String(error) }));
+    say(t('Not kept. {reason}', { reason: plainError(error) }));
     return false;
   }
   if (!kept.held) {
@@ -174,7 +175,7 @@ export function HeldBubbles({ held, account, say }: { held: HeldText[]; account:
   const restored = useRestored();
   if (held.length === 0) return null;
   const act = (change: () => Promise<void> | undefined) =>
-    void (change() ?? Promise.resolve()).catch((error: unknown) => say(error instanceof Error ? error.message : String(error)));
+    void (change() ?? Promise.resolve()).catch((error: unknown) => say(plainError(error)));
   const choose = (one: HeldText) => {
     const when = laterLabel(one.at);
     const waits = waitsForOwner(one, restored);
@@ -249,7 +250,7 @@ export function RemindSheet({ of, where, onClose, say }: { of: RemindOf | null; 
       await writeNote({ text: [of.from, of.text].filter(Boolean).join('\n').slice(0, MAX_NOTE_TEXT), due: at }, place);
       say(t('Reminds you on {when}.', { when: laterLabel(at) }));
     } catch (error) {
-      say(t('Not kept. {reason}', { reason: error instanceof Error ? error.message : String(error) }));
+      say(t('Not kept. {reason}', { reason: plainError(error) }));
     }
   };
   return (

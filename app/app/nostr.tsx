@@ -13,6 +13,7 @@ import { nostrOf, nostrStates, onNostrStates, setNostr, type NostrRelayState } f
 import type { TorWay } from '../lib/relay';
 import { isNostrRelay, MAX_NOSTR_RELAYS } from '../lock/e2e-data';
 import { loadCurrentSpaceData, NOSTR_RELAYS, updateCurrentSpaceData, type NostrSetting } from '../lock/space-data';
+import { plainError } from '../lib/error-text';
 
 // Whether the space's texts go through Nostr (lib/nostr.ts), on unless changed; whether Nostr goes
 // through Tor by its own switch, off unless turned on, besides the space's Tor way; the Nostr
@@ -84,7 +85,7 @@ export default function NostrScreen() {
       setNostr(nostrOf(next), next.tor === true);
       setNote(direct ? modeSaid('anonymous') : said || t('Saved.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

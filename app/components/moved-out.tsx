@@ -18,6 +18,7 @@ import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
 
 import { Button, Card, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // Moving to another edition on the same phone (lib/edition-move.ts), as app/_layout.tsx shows it
 // in place of everything else. In the app moved from, once the move is made: it opens no space, so
@@ -73,7 +74,7 @@ export function MovedOut({ to, taken, onChanged }: { to: UpdateEdition; taken: b
       {
         text: t('Delete everything here'),
         style: 'destructive',
-        onPress: () => void wipeNow().catch((error) => setNote(error instanceof Error ? error.message : String(error))),
+        onPress: () => void wipeNow().catch((error) => setNote(plainError(error))),
       },
     ]);
 
@@ -137,7 +138,7 @@ export function MoveFound({ move, onDone, onLater }: { move: FoundMove; onDone: 
               .finally(release)
               .then(onDone, (e: unknown) => {
                 setTaking(null);
-                setError(t('It could not be brought: {error}. Backups does the same by hand: make one in {edition}, then restore it here.', { error: e instanceof Error ? e.message : String(e), edition: name }));
+                setError(t('It could not be brought: {error}. Backups does the same by hand: make one in {edition}, then restore it here.', { error: plainError(e), edition: name }));
               }),
           );
         },

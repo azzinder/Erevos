@@ -9,6 +9,7 @@ import { plural, t } from '../lib/i18n';
 import { ALWAYS, CHAT_LEVELS, chatLevel, mutedNow, withChatLevel, type ChatLevel, type ChatNotify } from '../lock/chat-notify';
 import { callAudio } from '../modules/erevos-call';
 import { Chip, Row, Sheet, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A chat's or a group's own notifications (lock/chat-notify.ts), from its details: muted for 8
 // hours, a week or for good, and its messages' sound and its calls' ringtone, the app's, none, or
@@ -105,7 +106,7 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
     saving.current += 1;
     setChosen({ notify: value });
     onChange(value)
-      .catch((error) => setNote(error instanceof Error ? error.message : String(error)))
+      .catch((error) => setNote(plainError(error)))
       .finally(() => {
         saving.current -= 1;
         if (!saving.current) setChosen(null);

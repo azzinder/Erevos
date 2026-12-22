@@ -175,6 +175,7 @@ import { device as phoneDevice } from "../modules/erevos-device";
 import { tellBackupMade, tellBackupSent } from "../lib/backup-notice";
 import { secondsLeft, stepText, type EtaTrack } from "../lib/backup-eta";
 import { beginBackupMaking, clearBackupMadeNote, useAutoBackupShown, useBackupMaking, type BackupTold, type MadeNote, type Making } from "../lib/backup-making";
+import { plainError } from "../lib/error-text";
 
 // Backups of everything Erevos keeps on the phone or computer (lock/backup.ts): made by hand into a folder the
 // owner picks, made by themselves every 6 hours, day or week (lib/backup-folder.ts), and put back. Every
@@ -231,7 +232,7 @@ const CHOICES = [
 ];
 
 const errorText = (error: unknown) =>
-  error instanceof Error ? error.message : String(error);
+  plainError(error);
 
 // What Erevos runs on here: the desktop app is the web build, and so are the Sailfish OS app and
 // the web app in a browser, on an iPhone or a computer.

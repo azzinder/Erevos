@@ -9,12 +9,13 @@ import { confirm } from '../lib/alert';
 import { forgetMe, startAgain, stoppedSince, type Count, type ForgetReport } from '../lib/forget-me';
 import { t } from '../lib/i18n';
 import { useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Delete me from everywhere (Settings → Privacy and security, lib/forget-me.ts): what the servers
 // keep for the open space is deleted, and the space stops until it is started again. The phone
 // keeps everything it has; the panic button (app/panic.tsx) is the one that wipes the phone.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 const two = (n: number) => String(n).padStart(2, '0');
 // When the space was stopped: day/month/year hour:minute.
 const whenText = (at: number) => {

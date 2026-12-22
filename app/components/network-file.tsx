@@ -18,6 +18,7 @@ import { radius, space } from '../theme/colors';
 import { OpenPhoto } from './attachment';
 import { ContactFile } from './network-carry';
 import { Button, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A photo, sound or file in a chat on XMPP or Nostr (app/xmpp-chat.tsx, app/nostr-chat.tsx):
 // fetched from its server only when asked for, then a photo shown (a tap opens it on the whole
@@ -101,7 +102,7 @@ function FileShown({ name, type, size, dim, duration, fetch, onMenu, onDuration 
       if (!(await saveBytes(name, type, got, choose))) return false;
       setNote(t('Saved.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     return true;
   }
@@ -113,7 +114,7 @@ function FileShown({ name, type, size, dim, duration, fetch, onMenu, onDuration 
     try {
       await openFileWith(name, type, got);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -139,7 +140,7 @@ function FileShown({ name, type, size, dim, duration, fetch, onMenu, onDuration 
       );
     } catch (error) {
       setPlaying(false);
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

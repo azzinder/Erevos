@@ -14,6 +14,7 @@ import { TESTED } from '../lib/firmware-list';
 import type { DfuEvent } from '../modules/erevos-radio';
 import type { LoraChange } from '../lib/meshtastic';
 import { COMMON_REGIONS, REGIONS, suggestion } from '../lib/lora-region';
+import { plainError } from '../lib/error-text';
 
 // LoRa through a Meshtastic radio (lib/lora.ts), by Bluetooth or a USB cable, off unless a radio
 // is set here: finding one, what it means for privacy before it is on, whether the radio may say
@@ -95,7 +96,7 @@ export default function LoraScreen() {
       setRadioShown(picked);
       setFound(null);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -107,7 +108,7 @@ export default function LoraScreen() {
     setNote('');
     setRepeater(on)
       .then(() => setRadioShown({ ...radio, repeater: on || undefined }))
-      .catch((error: unknown) => setNote(error instanceof Error ? error.message : String(error)));
+      .catch((error: unknown) => setNote(plainError(error)));
   }
 
   function share(on: boolean) {
@@ -116,7 +117,7 @@ export default function LoraScreen() {
       setNote('');
       setSharing(on)
         .then(() => setRadioShown({ ...radio, shares: on }))
-        .catch((error: unknown) => setNote(error instanceof Error ? error.message : String(error)));
+        .catch((error: unknown) => setNote(plainError(error)));
     };
     if (!on) {
       change();
@@ -176,7 +177,7 @@ export default function LoraScreen() {
       await setRadio(null);
       setRadioShown(null);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

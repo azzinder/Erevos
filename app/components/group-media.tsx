@@ -28,6 +28,7 @@ import { SketchSheet } from './sketch-sheet';
 import { PhotoSticker } from './stickers';
 import { Text } from './ui';
 import { SKETCH_PICTURE, sketchName } from '../lib/sketch';
+import { plainError } from '../lib/error-text';
 
 // Photos, files and voice messages in a group's thread (components/group-chat.tsx, lib/group-media.ts): the
 // panel "+" opens under its message bar (components/composer.tsx), the bar's microphone, each
@@ -42,7 +43,7 @@ const SAID_SHOWN = 8000;
 // A voice message: with its length, or, to hear once, a sound file marked once, which says none.
 const isVoice = (m: { ms?: number }, file: FileRef) => m.ms !== undefined || isHearOnce(file);
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 type Picked = { name: string; mime: string; source: Source; w?: number; h?: number; hidden?: true; once?: true; close?: () => void };
 

@@ -11,6 +11,7 @@ import { t } from '../lib/i18n';
 import { nextcloudBase, nextcloudFolder, SignInCancelled, startLoginFlow, waitForLogin, type NextcloudFolder } from '../lib/nextcloud-login';
 import { useColors } from '../theme/context';
 import { Button, Field, Input, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 /**
  * Sign in with Nextcloud, as LPHL's, as Fasouli does (lib/nextcloud-login.ts): fills a server form
@@ -44,7 +45,7 @@ export function NextcloudSignIn({ folder, disabled, tor = false, onSigned }: { f
       setNote(t('Signed in as {user}. Erevos keeps it in its own folder there, {folder}. Tap Connect.', { user: login.user, folder: server.url.replace(/^.*\/remote\.php\/dav\/files\/[^/]+\//, '').replace(/\/$/, '') }));
     } catch (error) {
       if (!(error instanceof SignInCancelled)) {
-        setNote(error instanceof Error ? error.message : String(error));
+        setNote(plainError(error));
         setFailed(true);
       }
     } finally {

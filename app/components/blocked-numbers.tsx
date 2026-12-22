@@ -11,6 +11,7 @@ import { onSmsOrderChanged, smsOrderChanged } from '../lib/sms-folders';
 import { smsNumbers } from '../lib/sms-group';
 import { blockedNumbers, blockNumber, canBlockNumbers, unblockNumber } from '../modules/erevos-sms';
 import { Button, Chip, Input, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // Android's own list of blocked numbers (modules/erevos-sms): Android rejects their calls, SMS and
 // MMS itself. The SMS settings and the phone settings show the same list, with a number to block
@@ -48,7 +49,7 @@ export function BlockedNumbers({ cannot }: { cannot: string }) {
       setBlocked(await blockedNumbers());
       smsOrderChanged();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -63,7 +64,7 @@ export function BlockedNumbers({ cannot }: { cannot: string }) {
               setBlocked(await blockedNumbers());
               smsOrderChanged();
             })
-            .catch((error) => setNote(error instanceof Error ? error.message : String(error))),
+            .catch((error) => setNote(plainError(error))),
       },
     ]);
   }

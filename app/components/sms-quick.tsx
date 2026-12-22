@@ -8,6 +8,7 @@ import { mark, t } from '../lib/i18n';
 import type { SmsLink } from '../lib/sms-link';
 import { MAX_QUICK, QUICK_TEXT } from '../lock/sms-data';
 import { Button, Chip, Input, Row, Sheet, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // Quick texts for an SMS conversation (app/sms.tsx): short words written often, put in the field
 // with a tap. The app's own until the owner adds or removes one; then theirs, kept encrypted with
@@ -33,7 +34,7 @@ export function QuickTexts({ visible, link, onPick, onClose }: { visible: boolea
       await link.setQuick(next);
       setList(link.quick);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

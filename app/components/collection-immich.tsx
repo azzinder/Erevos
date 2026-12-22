@@ -21,6 +21,7 @@ import { VideoScreen } from './collection-player';
 import { BackIcon, FolderIcon, PhotoIcon, VideoIcon } from './icons';
 import { Button, Chip, Input, Text } from './ui';
 import { ScreenModal } from './behind-lock';
+import { plainError } from '../lib/error-text';
 
 // The Collection's Immich tab (Collection settings, Show Immich in the Collection;
 // lib/collection-immich.ts): the photos and videos on the owner's Immich server, newest first, a
@@ -234,7 +235,7 @@ export function ImmichList({
           setUnlocked(false);
           setAssets([]);
           setNote(e.message);
-        } else if (mine === run.current) setError((e instanceof Error ? e.message : String(e)).split('\n')[0]);
+        } else if (mine === run.current) setError(plainError(e));
       } finally {
         if (mine === run.current) setLoading(false);
       }
@@ -294,7 +295,7 @@ export function ImmichList({
     try {
       await signInWithPassword(server, tor, email, password);
     } catch (e) {
-      setNote((e instanceof Error ? e.message : String(e)).split('\n')[0]);
+      setNote(plainError(e));
     } finally {
       setPassword('');
       setSigning(false);
@@ -316,7 +317,7 @@ export function ImmichList({
     try {
       await Linking.openURL(await beginImmichSignIn(server, tor, false));
     } catch (e) {
-      setNote((e instanceof Error ? e.message : String(e)).split('\n')[0]);
+      setNote(plainError(e));
     } finally {
       setSigning(false);
     }
@@ -334,7 +335,7 @@ export function ImmichList({
       setUnlocked(true);
     } catch (e) {
       if (e instanceof ImmichSignedOut) endImmichSession(server.url);
-      setNote((e instanceof Error ? e.message : String(e)).split('\n')[0]);
+      setNote(plainError(e));
     } finally {
       setPin('');
       setSigning(false);
@@ -388,7 +389,7 @@ export function ImmichList({
       await playImmichVideo(who, tor, asset, options);
       setWatching(true);
     } catch (e) {
-      setNote((e instanceof Error ? e.message : String(e)).split('\n')[0]);
+      setNote(plainError(e));
     }
   }
 
@@ -655,7 +656,7 @@ function Shown({ immich, tor, asset, onClose }: { immich: ImmichWho; tor: boolea
         picture.bytes.fill(0);
         if (active) setUri(made);
       })
-      .catch((e: unknown) => active && setError((e instanceof Error ? e.message : String(e)).split('\n')[0]));
+      .catch((e: unknown) => active && setError(plainError(e)));
     return () => {
       active = false;
       if (made) releaseMemoryUri(made);

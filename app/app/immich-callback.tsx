@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Page, Text } from '../components/ui';
 import { t } from '../lib/i18n';
 import { CAN_IMMICH_LOCKED, finishImmichSignIn, immichReturned } from '../lib/immich-session';
+import { plainError } from '../lib/error-text';
 
 // Where the browser comes back after signing in to Immich for the photos it keeps locked
 // (lib/immich-session.ts): <package>:/immich-callback, with the mark of the sign-in Erevos started
@@ -47,7 +48,7 @@ export default function ImmichCallbackScreen() {
         immichReturned(url);
         toCollection();
       },
-      (error: unknown) => setProblem(error instanceof Error ? error.message : String(error)),
+      (error: unknown) => setProblem(plainError(error)),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

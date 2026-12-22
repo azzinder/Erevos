@@ -12,6 +12,7 @@ import { findPlace, PlaceError, stopPlace, type Found } from '../lib/place';
 import { useColors } from '../theme/context';
 import { openPlace } from './message-parts';
 import { Button, Chip, Row, Sheet, Text, TextButton } from './ui';
+import { plainError } from '../lib/error-text';
 
 // "Send where you are?" (lib/place.ts), of a chat and of a group: it opens at once and says it is
 // looking, then shows the place before it goes, or why none was found, with the phone's screen
@@ -124,7 +125,7 @@ type Trouble = { text: string; open?: { title: string; go: () => void } };
 // What went wrong, said, and the phone's screen that changes it: Erevos's App info for its
 // permission, the location settings when the location is off.
 function troubleOf(error: unknown): Trouble {
-  const text = (error instanceof Error ? error.message : String(error)).split('\n')[0];
+  const text = plainError(error);
   if (!(error instanceof PlaceError)) return { text };
   if (error.trouble === 'permission' || error.trouble === 'approximate') {
     return { text, open: { title: t("Open Erevos's App info"), go: () => void Linking.openSettings().catch(() => undefined) } };

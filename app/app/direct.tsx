@@ -14,6 +14,7 @@ import { MODE_NAMES } from '../lib/modes';
 import { useModules } from '../lib/modules';
 import { rtc } from '../lib/webrtc';
 import { loadCurrentSpaceData, STUN_MOST, updateCurrentSpaceData } from '../lock/space-data';
+import { plainError } from '../lib/error-text';
 
 // How visible are you? The three modes (lib/modes.ts) and what each changes in plain words: who sees
 // this phone's internet address, and how calls go; what none of them changes; and, with SPEED, the
@@ -59,7 +60,7 @@ export default function DirectScreen() {
       setKept({ url: kept.url, ...(stun === undefined ? {} : { stun }) });
       setNote(t('Saved.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

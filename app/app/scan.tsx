@@ -26,6 +26,7 @@ import { MAX_NOTE_TEXT } from '../lock/myself-data';
 import { canJoinWifi, joinWifi } from '../modules/erevos-collection';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Scan, on its own (#238, #243): what the Quick Settings tile «Scan» opens, and erevos://scan, which
 // any app or page may open. The scanner opens at once (lib/read-qr.ts: Erevos's own, live, where it
@@ -63,7 +64,7 @@ export default function Scan() {
       }
       setText(read);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -100,7 +101,7 @@ export default function Scan() {
       await writeNote({ text: wordsToSend(text).slice(0, MAX_NOTE_TEXT) }, myself);
       router.replace('/myself');
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
       setBusy(false);
     }
   }
@@ -116,7 +117,7 @@ export default function Scan() {
       else if (done === 'bad') setNote(t("Android does not take this Wi-Fi's name or password. Add it in the phone's Wi-Fi settings."));
       else if (done === 'missing') setNote(t("This phone has no screen to add a Wi-Fi from a code. Add it in the phone's Wi-Fi settings with the password above."));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

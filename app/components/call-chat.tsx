@@ -10,6 +10,7 @@ import { t } from '../lib/i18n';
 import { space } from '../theme/colors';
 import { CloseIcon, SendIcon } from './icons';
 import { Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // The chat over a video call with a contact (#145 Ξ, lib/call-chat.ts): see-through over their
 // picture, dragged by its top, made bigger or smaller by its corner. Its latest words, and a line
@@ -68,7 +69,7 @@ export function CallChatPanel({ peer, top, bottom, onClose }: { peer: string; to
       await chat.send(peer, words);
     } catch (error) {
       setText(words);
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

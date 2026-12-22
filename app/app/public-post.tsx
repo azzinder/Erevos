@@ -12,6 +12,7 @@ import { nostrDmPostTalk, onNostrDmChange, runNostrDm, type PostTalk } from '../
 import type { FeedPost } from '../lib/nostr-feed';
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // One post of the Public tab (components/public-feed.tsx) on its own: the post, how many liked it
 // and shared it again, its reactions, each tapped to add the same or take ours back, and the
@@ -40,7 +41,7 @@ export default function PublicPostScreen() {
       setTalk(found);
       if (!found.answered) setSaid(t('No server answered. Try again in a while.'));
     } catch (error) {
-      setSaid(error instanceof Error ? error.message : String(error));
+      setSaid(plainError(error));
     } finally {
       setLooking(false);
     }

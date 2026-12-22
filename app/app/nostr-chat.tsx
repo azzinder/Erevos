@@ -100,6 +100,7 @@ import { softBubble, textSized } from '../theme/bubbles';
 import type { ChatLook } from '../theme/chat-theme';
 import { BubbleInks, useColors, useTheme } from '../theme/context';
 import { checkedLook } from '../theme/look';
+import { plainError } from '../lib/error-text';
 
 // One chat with someone on another Nostr app, or a group of them (lib/nostr-dm-store.ts): its
 // messages, oldest first, and a field to write in. It is marked as not anonymous. Opening it, with
@@ -286,7 +287,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     for (const person of members ?? [key]) nostrDmFreshen(person);
   }, [key, !!chat, members?.join()]);
 
-  const fail = (error: unknown) => setNote(error instanceof Error ? error.message : String(error));
+  const fail = (error: unknown) => setNote(plainError(error));
 
   // "+" opens its panel under the field: the keyboard goes first, or the panel would open behind
   // it, and the thread is read at its end, so the panel comes into view as it is laid out.

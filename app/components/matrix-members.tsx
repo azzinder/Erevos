@@ -15,6 +15,7 @@ import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
 
 import { Button, Input, Row, SectionTitle, Sheet, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A Matrix group's own sheet (app/matrix-chat.tsx): its name and what it is about (its topic), which
 // whoever may changes here, and who is in it, as its homeserver has them when the sheet opens, each
@@ -25,7 +26,7 @@ import { Button, Input, Row, SectionTitle, Sheet, Text } from './ui';
 // The most members the sheet lists.
 const MOST_SHOWN = 200;
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 export function MatrixRoomInfo({ visible, onClose, room, me }: { visible: boolean; onClose: () => void; room: MatrixRoom; me: string }) {
   const colors = useColors();

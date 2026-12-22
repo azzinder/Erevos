@@ -14,6 +14,7 @@ import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { LaterPicker } from './later-picker';
 import { Button, Field, Input, Row, Sheet, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // The events of a calendar file (lib/ics.ts) as reminders (#115): each shown with when, and added
 // to Chat with myself only on the owner's tap, one by one or all; one already past is not offered.
@@ -32,7 +33,7 @@ export function IcsSheet({ events, at, onClose, say }: { events: IcsEvent[] | nu
       }
       say(list.length === 1 ? t('Reminds you on {when}.', { when: laterLabel(list[0].due) }) : t('Added to your reminders.'));
     } catch (error) {
-      say(t('Not kept. {reason}', { reason: error instanceof Error ? error.message : String(error) }));
+      say(t('Not kept. {reason}', { reason: plainError(error) }));
     }
   };
   // Its alarm, or its start once the alarm has gone by.

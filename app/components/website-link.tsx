@@ -8,12 +8,13 @@ import { Platform, Share } from 'react-native';
 import { Button, Field, Input, Row, Sheet, Text, TextButton } from './ui';
 import { contactPageLink } from '../lib/contact-code';
 import { t } from '../lib/i18n';
+import { plainError } from '../lib/error-text';
 
 // Link for a website (lib/contact-code.ts, contactPageLink): this phone's contact link as a link to
 // a page anyone may open, as on a contact page. It lasts as long as the contact link does, has no
 // place on the relay in it, and whoever adds it writes a message request first.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 export function WebsiteLink({ visible, onClose, contactLink, name: given, onNote }: {
   visible: boolean;

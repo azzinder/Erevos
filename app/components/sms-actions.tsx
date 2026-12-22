@@ -21,6 +21,7 @@ import { useStyles, useTheme } from '../theme/context';
 import { OwnName } from './own-name';
 import { Sheet, Text } from './ui';
 import { offerUndo } from './undo-bar';
+import { plainError } from '../lib/error-text';
 
 // What can be done to an SMS conversation, from the list (held down), a folder, or the conversation
 // itself (⋮): add its number to the contacts when it is none, give a group's a name of its own here,
@@ -34,7 +35,7 @@ export type SmsTarget = { address: string; name: string; at: number; folder: Sms
 
 type State = { link: SmsLink; blocked: boolean | null; known: boolean | null };
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 /** Does something to the space's SMS, tells the screens to read their order again, and offers to
  *  undo it; or says why it could not be done. */

@@ -36,6 +36,7 @@ import { loadInboxCache } from '../lock/inbox-cache';
 import { currentSpace } from '../lock/keys';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Send to: what another app shared with Erevos from its Share (lib/share-in.ts), opened once a
 // space is open. The chats, groups and SMS conversations the home screen showed last come first, in
@@ -221,7 +222,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
         for (const item of sending) copies.push(await copyToSend(item));
         handShared(target.to, copies);
       } catch (error) {
-        setNote(error instanceof Error ? error.message : String(error));
+        setNote(plainError(error));
         setBusy(false);
         return;
       }
@@ -253,7 +254,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
         read.close();
       }
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }
@@ -289,7 +290,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
       }
       router.replace('/myself');
     } catch (error) {
-      setNote(t('Not kept. {reason}', { reason: error instanceof Error ? error.message : String(error) }));
+      setNote(t('Not kept. {reason}', { reason: plainError(error) }));
       setBusy(false);
     }
   }
@@ -326,7 +327,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
       }
       router.replace('/collection');
     } catch (error) {
-      setNote(t('Not added. {error}', { error: error instanceof Error ? error.message : String(error) }));
+      setNote(t('Not added. {error}', { error: plainError(error) }));
       setBusy(false);
     }
   }
@@ -338,7 +339,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
       const made = await addFolder(spaceCollection(), name);
       await keepIn(made.id);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

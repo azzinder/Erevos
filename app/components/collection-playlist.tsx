@@ -17,6 +17,7 @@ import { useColors } from '../theme/context';
 import { BackIcon, ChevronIcon, CloseIcon, MusicIcon, PencilIcon, PlusIcon, TrashIcon } from './icons';
 import { Button, Input, Sheet, Text } from './ui';
 import { ScreenModal } from './behind-lock';
+import { plainError } from '../lib/error-text';
 
 // A playlist of the Collection's music (lock/collection-data.ts playlists), kept sealed in the
 // place's catalogue: its files in the order the owner chose, played in that order (or shuffled)
@@ -54,7 +55,7 @@ export function PlaylistScreen({
     try {
       await job();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     onChanged();
   }
@@ -76,7 +77,7 @@ export function PlaylistScreen({
       if (CAN_SHUFFLE) await shufflePlaying(shuffle);
       onPlaying();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

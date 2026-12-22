@@ -26,13 +26,14 @@ import {
 } from '../modules/erevos-contacts';
 import { radius, space, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // The groups (labels) of the phone's contacts: Family, Work, and whatever the owner makes. They
 // are Android's own groups, in the account they are kept in, so other apps (and the account's
 // sync) see them too; a contact joins one in its raw contact of that account. Without `id`, every
 // group and a new one; with it, that group: who is in it, adding and taking out, its name.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 const PHONE: ContactAccount = { type: '', name: '' };
 
 export default function ContactGroups() {

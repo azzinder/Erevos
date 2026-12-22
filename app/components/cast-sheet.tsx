@@ -10,6 +10,7 @@ import { t } from '../lib/i18n';
 import { itemsWhole, type CollectionItem } from '../lock/collection-data';
 import { useColors } from '../theme/context';
 import { Button, Sheet, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // On a TV (#244, lib/collection-cast.ts): says first that the TV gets the file decrypted (or, for
 // a station or channel, fetches it itself), and that it goes straight over the Wi-Fi, not through
@@ -63,7 +64,7 @@ export function CastSheet({ what, onClose, whenHere, onPlays }: { what: Castable
     try {
       setTvs(await findTvs());
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setLooking(false);
     }
@@ -90,7 +91,7 @@ export function CastSheet({ what, onClose, whenHere, onPlays }: { what: Castable
         onPlays?.();
       }
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }

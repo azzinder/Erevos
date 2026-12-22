@@ -11,6 +11,7 @@ import { useTheme } from '../theme/context';
 import { ContactPicker, groupableContacts, type Pick } from './contact-picker';
 import { useGroupsWhere } from './groups-at';
 import { Button, Card, Field, Input, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A new group: its name, and the contacts asked to join, of the space or of a hidden place
 // (components/groups-at.tsx). Whoever makes it is its admin (lib/groups.ts); each contact's phone
@@ -48,7 +49,7 @@ export function NewGroupForm({ onMade }: { onMade: (id: string) => void }) {
       const groups = await at.groups();
       onMade(await groups.create(name, [...chosen], at.transport));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
       setBusy(false);
     }
   }

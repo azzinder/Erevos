@@ -17,6 +17,7 @@ import { currentSpace } from '../lock/keys';
 import { ChatPinGate } from './chat-pin-gate';
 import { PasswordSheet } from './PasswordSheet';
 import { Button } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A chat on Matrix, XMPP or Nostr, or an SMS conversation, locked with a PIN of its own and its
 // screenshots blocked as a space's own chat is (lib/chat-protect.ts, app/chat.tsx): it shows only
@@ -125,7 +126,7 @@ export function useChatProtect({ id, name, pin, shots, lockable, save, say, onBa
   function changeShots(on: boolean) {
     save({ shots: on })
       .then(() => say(on ? t('Screenshots of this chat are now blocked here. The others are not told, and their apps can still take them.') : t('Screenshots of this chat are allowed again.')))
-      .catch((error: unknown) => say(error instanceof Error ? error.message : String(error)));
+      .catch((error: unknown) => say(plainError(error)));
   }
 
   const gate = gated ? <ChatPinGate name={name} active={focused && active} open={open} forgot={lock.passwordLock ? forgot : undefined} onBack={onBack} /> : null;

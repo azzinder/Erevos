@@ -10,6 +10,7 @@ import { xmppRegister } from '../lib/xmpp-store';
 
 import { openLink } from './linked-text';
 import { Button, Card, Field, Input, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A new XMPP account, from the sign-in screen (app/xmpp.tsx), made on its server by in-band
 // registration (XEP-0077): an address and a password. A server that asks for a captcha, or makes
@@ -32,7 +33,7 @@ export function XmppRegister() {
       await xmppRegister(jid.trim().toLowerCase(), password, server);
       setPassword('');
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
       if (error instanceof XmppRegisterError && error.page) setPage(error.page);
     } finally {
       setBusy(false);

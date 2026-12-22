@@ -31,6 +31,7 @@ import { PollCard } from './poll';
 import { chosenStyle } from './select-bar';
 import { STICKER_SIZE } from './stickers';
 import { Button, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A message in a Matrix chat (app/matrix-chat.tsx): its bubble with what it answers, its words, photo,
 // file or voice message, when it was written and changed, whether its key's sender is not known for
@@ -277,7 +278,7 @@ function FilePart({ file, onMenu }: { file: MatrixFile; onMenu?: () => void }) {
       if (!(await saveBytes(file.name, file.mime, got, choose))) return false;
       setNote(t('Saved.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     return true;
   }
@@ -289,7 +290,7 @@ function FilePart({ file, onMenu }: { file: MatrixFile; onMenu?: () => void }) {
     try {
       await openFileWith(file.name, file.mime, got);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

@@ -16,6 +16,7 @@ import { modeOf, modeSaid } from '../lib/modes';
 import type { TorWay } from '../lib/relay';
 import { applyTor, autoState, NoBridgesError, onAutoState, retryAuto, torStatus, type AutoState, type TorStatus } from '../lib/tor';
 import { loadCurrentSpaceData, updateCurrentSpaceData } from '../lock/space-data';
+import { plainError } from '../lib/error-text';
 
 // What of the space goes through Tor (lib/tor.ts): nothing unless changed, its messages, or
 // everything, asked first when Tor goes on, as it makes messages slower; how far Tor is, and the
@@ -95,7 +96,7 @@ export default function TorScreen() {
         ? t('None of these is a bridge Erevos can use, so Tor stays off and messages go straight.')
         : t('None of these is a bridge Erevos can use, so Tor stays off and messages wait.');
     }
-    return error instanceof Error ? error.message : String(error);
+    return plainError(error);
   }
 
   async function choose(next: TorWay) {

@@ -14,6 +14,7 @@ import { space } from '../theme/colors';
 
 import { lineOf } from './matrix-message';
 import { Button, Card, Chip, Input, Row, SectionTitle, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // Finding rooms and words in the Matrix screen (app/matrix.tsx): the public rooms our Matrix server
 // lists, or another server's; the rooms in the spaces we are in; and the words in the messages this
@@ -22,7 +23,7 @@ import { Button, Card, Chip, Input, Row, SectionTitle, Text } from './ui';
 // someone by their Matrix ID, or found by name in the Matrix server's user directory
 // (lib/matrix-members.ts searchPeople), which learns so who was looked for.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 type Page = { rooms: FoundRoom[]; next?: string };
 

@@ -28,6 +28,7 @@ import { LanguageSheet, languageTitle } from './settings-list';
 import { KeepStep, ModeStep, PermissionsStep } from './start-steps';
 import { ThemeStep } from './start-theme';
 import type { Tile as TileColour } from '../lib/first-start';
+import { plainError } from '../lib/error-text';
 
 // Erevos's very first start (app/_layout.tsx), all of it before its first space opens, in the
 // first start's look (components/first-start-look.tsx, lib/first-start.ts): the welcome, with what
@@ -197,7 +198,7 @@ export function Setup({ onDone }: { onDone: (choice: SetupChoice) => Promise<voi
       });
     } catch (error) {
       // Nothing of the setup is lost: it says why, and Done tries again.
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }

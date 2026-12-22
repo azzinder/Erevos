@@ -12,6 +12,7 @@ import { clearDebugLog, debugLogEntries, debugLogOn, debugLogText, setDebugLog, 
 import { plural, t } from '../lib/i18n';
 import { saveText } from '../lib/save-file';
 import { space } from '../theme/colors';
+import { plainError } from '../lib/error-text';
 
 // Settings → For testing → Log for testing (lib/debug-log.ts): the open space's log turned on or
 // off, what it noted, and sending it on with Share, as the owner chooses.
@@ -41,7 +42,7 @@ export default function DebugLog() {
     try {
       await setDebugLog(!on);
     } catch (error) {
-      setTrouble(error instanceof Error ? error.message : String(error));
+      setTrouble(plainError(error));
     } finally {
       setBusy(false);
     }
@@ -56,7 +57,7 @@ export default function DebugLog() {
       if (Platform.OS === 'web') await saveText('erevos-log.txt', text);
       else await Share.share({ message: text });
     } catch (error) {
-      setTrouble(error instanceof Error ? error.message : String(error));
+      setTrouble(plainError(error));
     }
   }
 

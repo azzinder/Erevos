@@ -17,6 +17,7 @@ import { useColors } from '../theme/context';
 
 import { PhotoSticker, StickerPicker } from './stickers';
 import { Button, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // The stickers a Nostr chat sends (app/nostr-chat.tsx): Erevos's own sets, in the picker the
 // Erevos chats have (components/stickers.tsx), each as its picture made on this device
@@ -90,7 +91,7 @@ export function NostrStickers({ place, onPick, onBuiltIn }: {
       if (!picture) throw new Error(t("This sticker's picture is gone."));
       onPick(picture);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -105,7 +106,7 @@ export function NostrStickers({ place, onPick, onBuiltIn }: {
       if (picture) onBuiltIn(picture);
       else setNote(t('This sticker could not be made into a picture. Try again.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       drawing.current = false;
     }
@@ -127,7 +128,7 @@ export function NostrStickers({ place, onPick, onBuiltIn }: {
       setOwn((list) => [...list, made]);
       setNote('');
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setMaking(false);
     }

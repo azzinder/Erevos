@@ -14,6 +14,7 @@ import { space } from '../theme/colors';
 import { ChatMedia, DayCalendar } from './chat-media';
 import { SearchStep } from './chat-thread-lines';
 import { Button, Input, Row, Text, TextButton } from './ui';
+import { plainError } from '../lib/error-text';
 
 // Search in this chat, Media, links and files, Go to a day and Export chat, for a chat on Matrix,
 // XMPP, Nostr or SMS, as an Erevos chat has them (app/chat.tsx), over the messages the phone keeps
@@ -71,7 +72,7 @@ export function HistoryButtons({ tools, onRun }: { tools: HistoryTools; /** Call
 const STEP_MS = 150;
 const TRIES = 30;
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 export function ChatHistory({ tools, name, messages, kept, goTo, drawMore, earlier, hidden = false, shown = true, say }: {
   tools: HistoryTools;

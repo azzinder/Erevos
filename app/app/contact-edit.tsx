@@ -17,6 +17,7 @@ import { linkPhoneContact, linkSealed, loadPlace, placeOf, saveSealed, spacePlac
 import { contactAccounts, contactsReady, phoneContact, savePhoneContact, type ContactAccount, type PhoneContact } from '../modules/erevos-contacts';
 import { radius, space, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // A contact being written: a new one, or one of the phone's to change. A new one is kept in
 // Android's contacts on this phone only, or in an account the phone syncs contacts with, as the
@@ -33,7 +34,7 @@ import { useStyles, useTheme } from '../theme/context';
 
 type ListName = 'phones' | 'emails' | 'addresses';
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 /** A birthday as typed here: day/month/year, or day/month. */
 function typedBirthday(text: string): string {

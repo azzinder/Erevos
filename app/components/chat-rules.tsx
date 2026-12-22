@@ -14,6 +14,7 @@ import { CAN_TAKE_PHOTOS } from '../lib/pick-photo';
 import { readQrPhoto } from '../lib/read-qr';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // The rules of a chat with another service, as its screen shows them (lib/chat-rules.ts): its timer
 // for disappearing messages, one message to disappear, deleting here or for everyone, a switch, the
@@ -175,7 +176,7 @@ export function CheckInPerson({ checked, code, about, check, onUncheck }: {
       if (text === null) return;
       setNote(text ? await check(text) : t('No QR code was found in the photo. Take it again closer, with all of the code in it.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

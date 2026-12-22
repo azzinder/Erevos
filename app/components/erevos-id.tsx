@@ -7,6 +7,7 @@ import { t } from '../lib/i18n';
 import { CAN_TAKE_PHOTOS } from '../lib/pick-photo';
 import { readQrPhoto } from '../lib/read-qr';
 import { Button, Input, Row } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A contact's Erevos ID (app/contact-card.tsx, app/contact-edit.tsx): the contact link their Erevos
 // shows under Copy my contact link, or as their QR code, which adds them to the space's Erevos
@@ -33,7 +34,7 @@ export function ErevosIdInput({ value, onChange, onNote }: { value: string; onCh
       if (readErevosId(text)) onChange(text);
       else onNote(text ? t('That QR code holds no Erevos ID.') : t('No QR code was found in the photo. Take it again closer, with all of the code in it.'));
     } catch (error) {
-      onNote(error instanceof Error ? error.message : String(error));
+      onNote(plainError(error));
     }
   }
   return (

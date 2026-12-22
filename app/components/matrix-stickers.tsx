@@ -18,6 +18,7 @@ import { useColors } from '../theme/context';
 
 import { PhotoSticker, StickerPicker } from './stickers';
 import { Button, Row, Sheet, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // The stickers a Matrix chat sends (app/matrix-chat.tsx), each as Matrix sends a sticker
 // (lib/matrix-media.ts sendSticker), encrypted where the room is. Erevos's own sets, in the picker
@@ -90,7 +91,7 @@ export function MatrixStickers({ visible, place, onClose, onPick }: {
       const { mime, w, h } = stickerMeta(bytes);
       onPick({ bytes, mime, ...(w && h ? { w, h } : {}) });
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -105,7 +106,7 @@ export function MatrixStickers({ visible, place, onClose, onPick }: {
       if (picture) onPick(picture);
       else setNote(t('This sticker could not be made into a picture. Try again.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       drawing.current = false;
     }
@@ -127,7 +128,7 @@ export function MatrixStickers({ visible, place, onClose, onPick }: {
       setOwn((list) => [...list, made]);
       setNote('');
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setMaking(false);
     }

@@ -14,6 +14,7 @@ import { useColors } from '../theme/context';
 import { radius, space, withAlpha } from '../theme/colors';
 import { Button, Row, Text } from './ui';
 import { ScreenModal } from './behind-lock';
+import { plainError } from '../lib/error-text';
 
 // A drawing kept as a note (#231 phase Δ, lib/drawing.ts): a white page to draw on with a finger or
 // a pen, four pens (the finest for handwriting), the inks of the sketch (#189), an eraser that takes
@@ -172,7 +173,7 @@ export function DrawingSheet({ visible, from, onClose, onKeep }: { visible: bool
     try {
       await onKeep(packDrawing(strokes));
     } catch (error) {
-      setFailed((error instanceof Error ? error.message : String(error)).split('\n')[0]);
+      setFailed(plainError(error));
     }
     setKeeping(false);
   }

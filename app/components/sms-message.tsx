@@ -43,12 +43,13 @@ import {
 import { useStyles } from '../theme/context';
 import { Button, Chip, Input, Row, Sheet, Text } from './ui';
 import { offerUndo, UNDO_SHOWS } from './undo-bar';
+import { plainError } from '../lib/error-text';
 
 // One SMS or MMS, held down, in its conversation (app/sms.tsx) or in a contact's Erevos chat among
 // its messages (app/chat.tsx, lib/sms-chat.ts): passed on, sent again when it did not go, or deleted
 // from the phone with Undo; and the chat's own reading of the SMS with the contact's number.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 // What waits to be deleted is deleted at once when Erevos goes to the background (lib/held.ts),
 // whichever screen it was deleted on.

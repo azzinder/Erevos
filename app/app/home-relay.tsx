@@ -14,6 +14,7 @@ import { sameRelay } from '../lib/relay';
 import { forgetSpare, homeRelays, readySpare, setSpareRelays, spaceSpare } from '../lib/spare';
 import { loadCurrentSpaceData, MORE_SPARES, updateCurrentSpaceData, type SpareRelay } from '../lock/space-data';
 import { space } from '../theme/colors';
+import { plainError } from '../lib/error-text';
 
 // The space's home relays (lib/spare.ts): a second relay with a queue of its own, which contacts
 // write to while the main relay cannot be reached, and up to MORE_SPARES more, tried in order. On
@@ -76,7 +77,7 @@ export default function HomeRelay() {
       }
       setNote(
         t('Saved, but the home server could not be reached: {reason}. It is tried again with each look.', {
-          reason: error instanceof Error ? error.message : String(error),
+          reason: plainError(error),
         }),
       );
     }
@@ -148,7 +149,7 @@ export default function HomeRelay() {
     } catch (error) {
       setNote(
         t('Saved, but the home server could not be reached: {reason}. It is tried again with each look.', {
-          reason: error instanceof Error ? error.message : String(error),
+          reason: plainError(error),
         }),
       );
       return;

@@ -56,6 +56,7 @@ import { EMPTY_SPACE, loadCurrentSpaceData, prepareSpaces, saveSpaceData, update
 import { biometricSealer } from '../modules/erevos-biometric';
 import { useTheme } from '../theme/context';
 import { ScreenState } from '../components/screen-state';
+import { plainError } from '../lib/error-text';
 
 // What the password sheet sets: this space's own password, its second password, or the
 // password of its hidden chats. Or it asks for this space's password, to turn on unlocking with
@@ -590,7 +591,7 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
     setDoorSaid('');
     setDoorOpen(next).then(
       () => setDoor(next),
-      (error: unknown) => setDoorSaid(error instanceof Error ? error.message : String(error)),
+      (error: unknown) => setDoorSaid(plainError(error)),
     );
   }
 
@@ -602,7 +603,7 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
       .then(() => followDoor(space, key))
       .catch((error: unknown) => {
         setSign(!next);
-        setDoorSaid(error instanceof Error ? error.message : String(error));
+        setDoorSaid(plainError(error));
       });
   }
 

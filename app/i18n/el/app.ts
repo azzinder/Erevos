@@ -13,4 +13,10 @@ export const app: Record<string, string> = {
   "Nothing was changed. Try again; if it goes on, restart Erevos.": "Δεν άλλαξε τίποτα. Δοκίμασε ξανά· αν συνεχίζει, ξεκίνα ξανά το Erevos.",
   "Reading the security settings…": "Διαβάζονται οι ρυθμίσεις ασφαλείας…",
   "Reading the linked devices…": "Διαβάζονται οι συνδεδεμένες συσκευές…",
+  "Something went wrong. Try again.":
+    "Κάτι πήγε στραβά. Δοκίμασε ξανά.",
+  "No connection, or the other side did not answer. Check the internet and try again.":
+    "Δεν υπάρχει σύνδεση ή η άλλη πλευρά δεν απάντησε. Έλεγξε το internet και δοκίμασε ξανά.",
+  "It took too long and stopped. Try again.":
+    "Άργησε πολύ και σταμάτησε. Δοκίμασε ξανά.",
 };

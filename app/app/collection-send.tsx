@@ -16,6 +16,7 @@ import { t } from '../lib/i18n';
 import { handShared, type SharedFile } from '../lib/share-in';
 import { loadCollection, type CollectionItem } from '../lock/collection-data';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Send to, for a hidden place's Collection: Send to… (app/share.tsx) never reaches hidden chats,
 // so the files chosen in the Collection of the hidden place open now (app/collection.tsx with
@@ -87,7 +88,7 @@ export default function CollectionSendScreen() {
       for (const item of sending) copies.push(await copyToSend(item));
       handShared(target.to, copies);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
       setBusy(false);
       return;
     }

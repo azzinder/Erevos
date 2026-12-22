@@ -94,6 +94,7 @@ import { forgetSigns } from '../lib/unread-signs';
 import { runXmpp, stopXmpp } from '../lib/xmpp-store';
 import { runNostrDm, stopNostrDm } from '../lib/nostr-dm-store';
 import { startLinkedAccounts } from '../lib/linked-accounts';
+import { plainError } from '../lib/error-text';
 // Gives the phone's SMS to the space's linked devices, once turned on (lib/sms-share.ts sets its hand in lib/devices.ts).
 import '../lib/sms-share';
 // What hooks into the rest as it loads, run as Erevos starts: each other module runs when first used (metro.config.js).
@@ -331,7 +332,7 @@ export default function RootLayout() {
 
   const fail = useCallback((e: unknown) => {
     stopSpaceRunning();
-    setError(e instanceof Error ? e.message : String(e));
+    setError(plainError(e));
   }, []);
 
   // A look is shown once its style's fonts are ready, so no screen shows without them.

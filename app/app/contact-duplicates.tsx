@@ -15,13 +15,14 @@ import { mark, plural, t } from '../lib/i18n';
 import { onContactsEvent } from '../modules/erevos-contacts';
 import { space } from '../theme/colors';
 import { useStyles } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // The phone's contacts that look like the same person kept twice (lib/contacts.ts findDuplicates):
 // the same name, number or email. Merging keeps the fullest of them with everything of the others
 // (lib/contact-book.ts mergePhoneCards) and deletes the others. "Not the same" hides a set until
 // the screen is opened again.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 const WHY: Record<Same, string> = {
   name: mark('The same name'),

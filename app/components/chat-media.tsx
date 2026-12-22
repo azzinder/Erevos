@@ -26,6 +26,7 @@ import { MessageMenu, type MenuAction } from './message-menu';
 import { SwipeBack } from './swipe-back';
 import { Chip, Sheet, Text } from './ui';
 import { ScreenModal } from './behind-lock';
+import { plainError } from '../lib/error-text';
 
 // A chat's media, links and files, from its details (app/chat.tsx), each kind on its own, as
 // Telegram shows a chat's shared media (lib/chat-media.ts): the photos in a grid, the rest in
@@ -57,7 +58,7 @@ const SAID_MS = 6000;
 
 type Row = { kind: 'month'; key: string; label: string } | { kind: 'cells'; key: string; items: MediaItem[] } | { kind: 'line'; key: string; item: MediaItem };
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 function shown(at: number, options: Intl.DateTimeFormatOptions): string {
   try {

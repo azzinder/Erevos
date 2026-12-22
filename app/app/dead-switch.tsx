@@ -17,12 +17,13 @@ import { announceReceived, onReceived } from '../lib/receiver';
 import { SAFETY_HOURS } from '../lib/safety';
 import { spaceChatsNow } from '../lib/space-chats';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // The person-in-danger switch (lib/dead-switch.ts): a safety message to several contacts at once, which
 // goes by itself unless the owner opens Erevos before its time; and, if the owner wants, this phone
 // wiping itself after a time unopened. Only the space's own contacts show here, never a hidden chat's.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 export default function DeadSwitchScreen() {
   const colors = useColors();

@@ -15,6 +15,7 @@ import { useColors } from '../theme/context';
 import { FetchNote, useFetching, type Fetching } from './collection-fetch';
 import { BarcodeView } from './collection-pass';
 import { Button, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A card the owner made in the Collection (.erevoscard, lib/collection-card.ts) shown in the
 // viewer (components/collection-viewer.tsx): its name, its barcode large on white to be scanned,
@@ -39,7 +40,7 @@ type Props = {
   fetching: Fetching;
 };
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 const isPng = (b: Uint8Array) => b.length > 8 && b[0] === 0x89 && b[1] === 0x50;
 
 export function CollectionCard({ item, width, top, bottom, ink, muted, onChange, onOpenWith, fetching }: Props) {

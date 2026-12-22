@@ -82,6 +82,7 @@ import { wordsToSend } from '../lib/link-clean';
 import { IpStop } from '../lib/ip-warning';
 import { throughTor } from '../lib/relay';
 import { IpQuiet, quietLineShows } from './ip-warning';
+import { plainError } from '../lib/error-text';
 
 // A group chat (lib/groups.ts), of the space or of a hidden place (components/groups-at.tsx): its messages, each of others' with the sender's name, notes of who
 // joined and left, and the message bar to write in (components/composer.tsx). Its members sheet,
@@ -424,7 +425,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           }
         });
       })
-      .catch((error) => setNote(error instanceof Error ? error.message : String(error)));
+      .catch((error) => setNote(plainError(error)));
     return () => {
       active = false;
       stop();
@@ -441,7 +442,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
     } catch (error) {
       draft.set(text);
       // Not sent at the owner's own Cancel (components/ip-warning.tsx): the words stay, and nothing is said.
-      if (!(error instanceof IpStop)) setNote(error instanceof Error ? error.message : String(error));
+      if (!(error instanceof IpStop)) setNote(plainError(error));
     }
   }
 
@@ -454,7 +455,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
       if (send) await groups.answerContact(id, member, groupsAt.transport);
       else await groups.declineContact(id, member);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setAnswering(false);
     }
@@ -492,7 +493,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
       if (going) await joinGroupCall(groupsAt.calls, id, relay, rtc);
       else await startGroupCall(groupsAt.calls, id, video, relay, rtc);
     } catch (error) {
-      setNote(t('Could not call. {reason}', { reason: error instanceof Error ? error.message : String(error) }));
+      setNote(t('Could not call. {reason}', { reason: plainError(error) }));
     }
   }
 
@@ -864,7 +865,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
         }}
         onExport={parts.exportGroup}
         onVideo={() => void call(true)}
-        onLevel={canNotifyChats ? (level) => void groupsAt.groups().then((groups) => groups.setNotify(id, withNotifyLevel(info.notify, level))).catch((error) => setNote(error instanceof Error ? error.message : String(error))) : undefined}
+        onLevel={canNotifyChats ? (level) => void groupsAt.groups().then((groups) => groups.setNotify(id, withNotifyLevel(info.notify, level))).catch((error) => setNote(plainError(error))) : undefined}
         onNotify={
           canNotifyChats
             ? () => {
@@ -1032,7 +1033,7 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
     try {
       await action();
     } catch (error) {
-      onNote(error instanceof Error ? error.message : String(error));
+      onNote(plainError(error));
     } finally {
       setBusy(false);
     }

@@ -22,6 +22,7 @@ import { loadE2EData } from '../lock/e2e-data';
 import { currentSpace } from '../lock/keys';
 import { type Colors, radius, space, timeInk } from '../theme/colors';
 import { useStyles } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Chats brought in from Telegram, WhatsApp and Viber exports (lib/imports.ts), kept sealed in this space
 // (lock/archive.ts). They are only to read: Erevos cannot show who really wrote them, and they
@@ -35,7 +36,7 @@ type Contact = { identity: string; name: string; locked?: boolean };
 const contactLabel = (identity: string, contacts: Contact[]) =>
   contacts.find((contact) => contact.identity === identity)?.name || t('contact {id}', { id: identity.slice(0, 8) });
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 const day = (at: number) => shownTime(at).slice(0, 10);
 

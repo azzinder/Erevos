@@ -34,6 +34,7 @@ import { useLock } from '../lock/context';
 import { currentSpace } from '../lock/keys';
 import { loadCurrentSpaceData, prepareSpaces } from '../lock/space-data';
 import { biometricSealer } from '../modules/erevos-biometric';
+import { plainError } from '../lib/error-text';
 
 // The web app in a browser, where Erevos may come from another browser as well as from a phone; the
 // Sailfish OS app is the web build too, and a phone.
@@ -61,7 +62,7 @@ function hostOf(url: string): string {
   }
 }
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 // How long LPHL's server waits for Tor, still starting as the space has just opened in INVISIBLE,
 // as a backup to a server waits (lib/backup-cloud.ts): then it is asked all the same, through Tor.
@@ -196,7 +197,7 @@ export default function FirstSteps() {
     try {
       await takeMove(found, (done, all) => setTaking(Math.floor((done * 100) / Math.max(1, all))));
     } catch (error) {
-      setMoveError(t('It could not be brought: {error}. Backups does the same by hand: make one in {edition}, then restore it here.', { error: error instanceof Error ? error.message : String(error), edition: updateEditionName(found.from) }));
+      setMoveError(t('It could not be brought: {error}. Backups does the same by hand: make one in {edition}, then restore it here.', { error: plainError(error), edition: updateEditionName(found.from) }));
       return;
     } finally {
       setTaking(null);
@@ -406,7 +407,7 @@ export default function FirstSteps() {
     try {
       if (choice !== mode) await chooseMode(choice);
     } catch (error) {
-      setModeNote(error instanceof Error ? error.message : String(error));
+      setModeNote(plainError(error));
       setBusy(false);
       return;
     }
@@ -440,14 +441,14 @@ export default function FirstSteps() {
           if (!(e instanceof BiometricError && e.reason === 'cancelled')) {
             // The lock stays on: the error is shown, and Done goes on from here.
             setWarning(true);
-            return setError(e instanceof Error ? e.message : String(e));
+            return setError(plainError(e));
           }
         }
       }
       if (chosen) await onward(chosen.server, backup);
       else await finish(backup ? `/backup?start=${backup}` : undefined);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(plainError(e));
     } finally {
       setBusy(false);
     }

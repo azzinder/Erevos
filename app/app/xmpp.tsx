@@ -31,6 +31,7 @@ import { fingerprint } from '../lib/xmpp-omemo';
 import { onXmppChange, runXmpp, xmppAddContact, xmppBlock, xmppCreateGroup, xmppDecline, xmppDeclineInvite, xmppJoinGroup, xmppNow, xmppPushOn, xmppSetAvatar, xmppSetPush, xmppSetSayTyping, xmppSignIn, xmppSignOut } from '../lib/xmpp-store';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // The space's XMPP account (lib/xmpp-store.ts, docs/xmpp.md), under Settings → Relay and networks
 // → XMPP: signing in, then the people who asked to add the account and the groups that invited it,
@@ -82,7 +83,7 @@ export default function XmppScreen() {
     try {
       await work();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }

@@ -39,6 +39,7 @@ import { liveTor, playLine, sendLinkToChat, turnOnPlayTor } from './collection-r
 import { VideoScreen } from './collection-player';
 import { MoreIcon, PencilIcon, SendIcon, TrashIcon, TvIcon } from './icons';
 import { Button, Input, Sheet, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // The Collection's TV tab (app/collection.tsx), the Radio tab's sibling: TV channels, each by its
 // https link, kept sealed in the place's catalogue (lock/collection-data.ts channels), from IPTV
@@ -119,7 +120,7 @@ export function ChannelsList({
       await playChannel(c, { ...options, tor });
       setWatching(true);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -127,7 +128,7 @@ export function ChannelsList({
     try {
       await job();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     onChanged();
   }
@@ -385,7 +386,7 @@ export function AddChannelsSheet({ visible, place, tor = false, playTor = false,
       else await addOne(got.one.url, got.one.mime, '');
       setList('');
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     setBusy(false);
   }
@@ -408,7 +409,7 @@ export function AddChannelsSheet({ visible, place, tor = false, playTor = false,
       setLink('');
       setName('');
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     setBusy(false);
   }
@@ -427,7 +428,7 @@ export function AddChannelsSheet({ visible, place, tor = false, playTor = false,
         await addMany(channels, plain);
       }
     } catch (error) {
-      setNote(error instanceof TooLargeError ? t('This file is too large for a list.') : error instanceof Error ? error.message : String(error));
+      setNote(error instanceof TooLargeError ? t('This file is too large for a list.') : plainError(error));
     }
     setBusy(false);
   }

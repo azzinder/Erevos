@@ -26,6 +26,7 @@ import { currentSpace } from '../lock/keys';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Invite someone (lib/welcome.ts): one QR code or link, for one person, for 7 days. Their phone
 // opens it in Erevos and joins: it takes access of its own to this phone's relay (an invite to it,
@@ -40,7 +41,7 @@ import { useColors } from '../theme/context';
 // either opens. The relay lets a phone make only a few invites a day, so one opened again soon
 // after, for the same one still waiting, shows that one again; Invite someone else makes another.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 /** How long the invite last made shows again when it opens, while no one took it. */
 const SHOWN_AGAIN_MS = 15 * 60_000;

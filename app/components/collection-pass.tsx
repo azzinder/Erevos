@@ -17,6 +17,7 @@ import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { FetchNote, useFetching, type Fetching } from './collection-fetch';
 import { Button, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A pass of the Collection (.pkpass, lib/pkpass.ts) shown as Apple Wallet and FossWallet show one
 // (components/collection-viewer.tsx): its colours, logo and pictures, its lines, its barcode large
@@ -42,7 +43,7 @@ type Props = {
 
 type Inner = { name: string; bytes: Uint8Array; pass: Pass };
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 const pictureUri = (png: Uint8Array) => `data:image/png;base64,${toBase64(png)}`;
 
 // A PNG's size in pixels, from its header.

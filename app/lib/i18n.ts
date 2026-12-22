@@ -236,6 +236,19 @@ export function tFor(edition: Edition, text: string, vars?: Record<string, strin
   return vars ? fill(shown, vars) : shown;
 }
 
+// Every text of the language shown now, and its English: made once for each language.
+let ownTexts: { of: Lang; all: Set<string> } | null = null;
+
+/** Whether `text` is, word for word, one of Erevos's own texts in the language shown now or in
+ *  English: what it says itself, as against what a system or a library says (lib/error-text.ts). */
+export function isOwnText(text: string): boolean {
+  if (ownTexts?.of !== current) {
+    const list = current === 'en' ? {} : WORDS[current];
+    ownTexts = { of: current, all: new Set([...Object.keys(WORDS.el ?? {}), ...Object.keys(list), ...Object.values(list)]) };
+  }
+  return ownTexts.all.has(text);
+}
+
 /** Marks English kept in a constant and translated where it is shown, with t(value). */
 export function mark<T extends string>(text: T): T {
   return text;

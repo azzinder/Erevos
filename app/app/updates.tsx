@@ -29,6 +29,7 @@ import { buildNumber, channelPage, fetchChannelRelease, fetchLatestRelease, form
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Updates (Settings → General → Updates), as in LPHL FASOULI: the installed version and Check for updates.
 // Only this button asks GitHub (lib/updates.ts); by itself, on Android, Erevos asks LPHL's server once
@@ -124,7 +125,7 @@ export default function UpdatesScreen() {
       if (!onlyDownload) setNote(t('Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.'));
       return true;
     } catch (error) {
-      if (!controller.signal.aborted) setNote(error instanceof Error ? error.message : String(error));
+      if (!controller.signal.aborted) setNote(plainError(error));
       return false;
     } finally {
       abort.current = null;
@@ -141,7 +142,7 @@ export default function UpdatesScreen() {
     try {
       await prepareStick(release.version, (shown) => setProgress(shown), controller.signal);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
       return;
     } finally {
       abort.current = null;
@@ -152,7 +153,7 @@ export default function UpdatesScreen() {
       t('Erevos {version} is downloaded and checked against the release key. Erevos now closes, puts it in place for Windows and Linux together and opens again: the data folder, with your chats, is not touched.', { version: release.version }),
       [
         { text: t('Not now'), style: 'cancel', onPress: () => void dropStick() },
-        { text: t('Restart now'), onPress: () => void applyStick().catch((error: unknown) => setNote(error instanceof Error ? error.message : String(error))) },
+        { text: t('Restart now'), onPress: () => void applyStick().catch((error: unknown) => setNote(plainError(error))) },
       ],
     );
   }
@@ -170,7 +171,7 @@ export default function UpdatesScreen() {
     try {
       await prepareMove(edition, (done, all) => setMoving(Math.floor((done * 100) / Math.max(1, all))));
     } catch (error) {
-      setNote(t('The move to {edition} could not be made ready: {error}', { edition: name, error: error instanceof Error ? error.message : String(error) }));
+      setNote(t('The move to {edition} could not be made ready: {error}', { edition: name, error: plainError(error) }));
       return;
     } finally {
       setMoving(null);
@@ -197,7 +198,7 @@ export default function UpdatesScreen() {
     try {
       text = await readQrPhoto('camera');
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
       return;
     }
     if (text === null) return;
@@ -213,7 +214,7 @@ export default function UpdatesScreen() {
       const version = await takeFromNearby(link, (received, total) => setProgress({ received, total }), controller.signal);
       setNote(t('Erevos {version} came whole and is signed as this one is. Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.', { version }));
     } catch (error) {
-      if (!controller.signal.aborted) setNote(error instanceof Error ? error.message : String(error));
+      if (!controller.signal.aborted) setNote(plainError(error));
     } finally {
       abort.current = null;
       setProgress(null);
@@ -228,7 +229,7 @@ export default function UpdatesScreen() {
     try {
       told = channel ? await latestToldIn(torGet, channel) : null;
     } catch (error) {
-      setNote(t("The web app's server could not be reached through Tor ({error}). Tor may still be starting: try again in a while.", { error: error instanceof Error ? error.message : String(error) }));
+      setNote(t("The web app's server could not be reached through Tor ({error}). Tor may still be starting: try again in a while.", { error: plainError(error) }));
       return;
     } finally {
       setChecking(false);
@@ -306,7 +307,7 @@ export default function UpdatesScreen() {
         setNote(
           tFor(releaseEdition(channel), "Erevos {version} is out, but the web app's server, which holds the release computer's signature of it, could not be reached ({error}), so it does not install. Check the internet connection and try again.", {
             version: found.version,
-            error: error instanceof Error ? error.message : String(error),
+            error: plainError(error),
           }),
         );
         return;

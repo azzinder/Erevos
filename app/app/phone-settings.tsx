@@ -66,6 +66,7 @@ import { netThroughTor } from '../lib/net-http';
 import { downloadSpamList, setSpamWeekly, spamAddress, spamWithoutTor } from '../lib/spam-list';
 import { space } from '../theme/colors';
 import { useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Erevos as the phone's phone app (modules/erevos-phone): then a call, made or come, shows on
 // Erevos's own call screen, over the lock screen and with Erevos locked, and tel: links and the
@@ -166,7 +167,7 @@ export default function PhoneSettings() {
     try {
       requestDefaultPhone();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     if (Number(Platform.Version) >= 33) await PermissionsAndroid.request('android.permission.POST_NOTIFICATIONS').catch(() => undefined);
   }
@@ -260,7 +261,7 @@ function OpenLocked({ on, onChange }: { on: boolean | null; onChange: (on: boole
       await setPhoneOpensLocked(next);
       onChange(next);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -321,7 +322,7 @@ function Blocking({ screens }: { screens: boolean }) {
     try {
       requestScreening();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -462,7 +463,7 @@ function CallSettings() {
     try {
       await placeCall(code, chosen);
     } catch (error) {
-      setNote(t('Not called. {error}', { error: error instanceof Error ? error.message : String(error) }));
+      setNote(t('Not called. {error}', { error: plainError(error) }));
     }
   }
 
@@ -543,7 +544,7 @@ function SpeedDials({ opensLocked }: { opensLocked: boolean }) {
     sims
       .setFeedsLocked(next)
       .then(() => sims.feedsLocked())
-      .then(setWhenLocked, (error) => setNote(error instanceof Error ? error.message : String(error)));
+      .then(setWhenLocked, (error) => setNote(plainError(error)));
   }
 
   function pick(number: string, name: string) {
@@ -555,7 +556,7 @@ function SpeedDials({ opensLocked }: { opensLocked: boolean }) {
         setNote('');
         setShown((n) => n + 1);
       },
-      (error) => setNote(error instanceof Error ? error.message : String(error)),
+      (error) => setNote(plainError(error)),
     );
   }
 
@@ -625,7 +626,7 @@ function SpamList({ screens }: { screens: boolean }) {
       try {
         requestScreening();
       } catch (error) {
-        setNote(error instanceof Error ? error.message : String(error));
+        setNote(plainError(error));
       }
     }
   }
@@ -665,7 +666,7 @@ function SpamList({ screens }: { screens: boolean }) {
       const count = await downloadSpamList(from);
       setNote(plural(count, 'The list holds {n} number.', 'The list holds {n} numbers.'));
     } catch (error) {
-      setNote(t('The list did not come. {error}', { error: error instanceof Error ? error.message : String(error) }));
+      setNote(t('The list did not come. {error}', { error: plainError(error) }));
     } finally {
       setBusy(false);
       look();

@@ -14,13 +14,14 @@ import { loadSos, saveSos } from '../lib/sos-run';
 import { spaceChatsNow } from '../lib/space-chats';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // SOS (Settings → Privacy and security → SOS, lib/sos.ts): the contacts it goes to, its words,
 // whether where the phone is goes with it, and how long the count before it goes is; and the SOS
 // button itself. Pressed, it counts down, with Cancel, while the phone looks for where it is; then
 // it goes. Only the space's own contacts show here, never a hidden chat's.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 export default function SosScreen() {
   const colors = useColors();

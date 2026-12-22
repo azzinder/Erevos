@@ -64,6 +64,7 @@ import { SelectBar, selectAction, useSelection } from './select-bar';
 import { PLAYS_LAST, StickerPicker, StickerView } from './stickers';
 import { Button, Input, Row, Sheet, Text, TextButton } from './ui';
 import { WhoRead } from './who-read';
+import { plainError } from '../lib/error-text';
 
 // What a group's messages do beyond words and files (lib/group-parts.ts), in its thread
 // (components/group-chat.tsx), as in a contact's chat: a message held down opens its menu (react, reply,
@@ -88,7 +89,7 @@ const GOAL_AFTER_MS = 400;
 // A message outside the thread shown alone is gone to this long after the thread closes (ms), as its top line does.
 const THREAD_CLOSE_MS = 350;
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 type Asked = 'search' | 'export';
 

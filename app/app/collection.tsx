@@ -64,6 +64,7 @@ import { isPasswordLocked, loadLockConfig } from '../lock/config';
 import { space, radius, withAlpha, type Colors } from '../theme/colors';
 import { useColors, useStyles } from '../theme/context';
 import { BottomBar, useBarRoom } from '../components/bottom-bar';
+import { plainError } from '../lib/error-text';
 
 // The Collection: the open space's own photos, files and folders, or a hidden place's own (`hidden`),
 // kept encrypted apart from the chats (lock/collection-data.ts). Tabs across the top: Photos as a
@@ -113,7 +114,7 @@ const IMMICH_HERE = Platform.OS !== 'web';
 // A new playlist's `id` is 'add' when it takes the files being added to a playlist (listing).
 type Naming = { what: 'folder' | 'rename-folder' | 'rename-file' | 'playlist'; id: string; text: string } | null;
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 // What the camera's row in + says: where its photos and videos go, as the Collection's settings say (lib/camera-copies.ts).
 function cameraLine(gallery: boolean, immich: boolean): string {

@@ -24,6 +24,7 @@ import { SeesMark, seesColor } from './sees-mark';
 import { Card, Text, TextButton } from './ui';
 import { useVpnNow } from './vpn-banner';
 import { vpnCallsCan } from '../lib/vpn-now';
+import { plainError } from '../lib/error-text';
 
 // The three modes (lib/modes.ts): how much of this phone's internet address the open space shows,
 // as Settings shows them at its top and their screen (app/direct.tsx) does, in the words of the
@@ -182,7 +183,7 @@ export function ModePicker({ more }: { more?: () => void }) {
     try {
       await chooseMode(next);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }

@@ -22,6 +22,7 @@ import { publicName } from '../lib/public-rules';
 import { spaceGroups, spaceGroupTransport } from '../lib/space-groups';
 import type { GroupMessage } from '../lock/group-data';
 import { useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // A public group's link and moderation (lib/public-groups.ts, docs/public-groups.md): the link and
 // its QR code for anyone to join by, who asks and waits, the members with who owns the group and
@@ -69,7 +70,7 @@ export default function PublicGroupScreen() {
         void load(from);
         stop = from.onChange(() => void load(from));
       })
-      .catch((error) => setNote(error instanceof Error ? error.message : String(error)));
+      .catch((error) => setNote(plainError(error)));
     return () => {
       active = false;
       stop();
@@ -84,7 +85,7 @@ export default function PublicGroupScreen() {
       await action(groups);
       setNote(done);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }

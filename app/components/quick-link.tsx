@@ -19,6 +19,7 @@ import { createQueue, makeInvite, redeemInvite, toHex } from '../lib/relay';
 import { oldToken, ownToken } from '../lib/relay-signin';
 import { loadCurrentSpaceData, updateCurrentSpaceData } from '../lock/space-data';
 import { space } from '../theme/colors';
+import { plainError } from '../lib/error-text';
 
 // Linking a computer with the short code (lib/link-quick.ts, lib/link-nostr.ts), the space's only,
 // never hidden chats'. On the computer (QuickToPhone): the code at once, nothing typed; the phone
@@ -30,7 +31,7 @@ import { space } from '../theme/colors';
 // on both screens, as with the full code: the computer is linked only once They match is tapped on
 // it, so a computer that photographed another's code is not linked unseen.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 // How long the phone waits for the computer's answer.
 const ANSWER_WAIT = 2 * 60_000;

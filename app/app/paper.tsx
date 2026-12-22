@@ -19,6 +19,7 @@ import { saveBytes } from '../lib/save-file';
 import { spaceChatsNow } from '../lib/space-chats';
 import { newTag } from '../lock/history';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // A message on paper (lib/paper.ts). With a contact (`contact`, from their chat's "+"): a text to
 // them, end-to-end encrypted, made into one QR code, or the same in 2-4 smaller ones (#235), to
@@ -29,7 +30,7 @@ import { useColors } from '../theme/context';
 // On a linked device what is written goes through the phone, sealed for it: a code would hold what the contact cannot open.
 const PHONE_ONLY = () => t('A message on paper is made on the phone this device is linked to: from here it would go encrypted for the phone, not for them. Nothing was sent.');
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 export default function PaperScreen() {
   const { contact } = useLocalSearchParams<{ contact?: string }>();

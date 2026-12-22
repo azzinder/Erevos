@@ -17,6 +17,7 @@ import { Backdrop, useBackdropSpec } from './backdrop';
 import { BackIcon, LockIcon } from './icons';
 import { PasswordSheet } from './PasswordSheet';
 import { Button, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // What the Collection shows before it opens, where the space has a password (the owner's word,
 // 2026-11-16): the password that opens this space, or a fingerprint or face where that unlocks
@@ -66,7 +67,7 @@ export function CollectionGate({ onOpen, onBack }: { onOpen: () => void; onBack:
       setError(t('Type the password that opens this space.'));
       setAsking(true);
     } catch (e) {
-      if (!(e instanceof BiometricError && e.reason === 'cancelled')) setError(e instanceof Error ? e.message : String(e));
+      if (!(e instanceof BiometricError && e.reason === 'cancelled')) setError(plainError(e));
     }
   }
 

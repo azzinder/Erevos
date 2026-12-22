@@ -24,6 +24,7 @@ import { TRASH_DAYS, type SmsTitle, type Trashed } from '../lock/sms-data';
 import { blockedNumbers, contactNames, deleteSmsThread, smsStatus, smsThreads, smsToolsReady } from '../modules/erevos-sms';
 import { radius, space, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // One of the space's SMS folders (lib/sms-folders.ts): the Archive, Spam or the Trash. Archived and
 // spam conversations open as they do from the list, and held down show what can be done to them.
@@ -33,7 +34,7 @@ import { useStyles, useTheme } from '../theme/context';
 
 type Folder = 'archived' | 'spam' | 'trash';
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 export default function SmsFolderScreen() {
   const params = useLocalSearchParams<{ folder?: string }>();

@@ -9,12 +9,13 @@ import { t } from '../lib/i18n';
 import { xmppChangePassword, xmppDeleteAccount } from '../lib/xmpp-store';
 
 import { Button, Card, Input, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // The signed-in XMPP account's own matters (app/xmpp.tsx): a new password on its server, and
 // deleting the account from the server for good (XEP-0077). Deleting asks twice: once as an
 // alert, and then for the account's address to be written, as it cannot be brought back.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 export function XmppAccount({ jid, busy: outside }: { jid: string; busy: boolean }) {
   const [password, setPassword] = useState('');

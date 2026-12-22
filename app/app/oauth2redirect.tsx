@@ -9,6 +9,7 @@ import { Button, Page, Text } from '../components/ui';
 import { finishDriveSignIn } from '../lib/google-drive';
 import { CAN_DRIVE } from '../lib/google-drive-ids';
 import { t } from '../lib/i18n';
+import { plainError } from '../lib/error-text';
 
 // Where the browser comes back after signing in with Google for Google Drive (app/backup.tsx):
 // <package>:/oauth2redirect, with the mark of the sign-in Erevos started (state) and Google's
@@ -37,7 +38,7 @@ export default function OAuthRedirectScreen() {
       return;
     }
     finishDriveSignIn({ state: one(params.state), code: one(params.code), error: one(params.error) }).then(toBackups, (error: unknown) =>
-      setProblem(error instanceof Error ? error.message : String(error)),
+      setProblem(plainError(error)),
     );
   }, [params.state, params.code, params.error]);
 

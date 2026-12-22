@@ -33,6 +33,7 @@ import { BottomBar, useBarRoom } from '../components/bottom-bar';
 import { useGlassPane } from '../components/glass-blur';
 import { GradientWords } from '../components/home-top';
 import { letterIndex, withLetters, type LetterItem } from '../lib/contact-letters';
+import { plainError } from '../lib/error-text';
 
 // Contacts: the phone's own contacts, from Android's contacts (modules/erevos-contacts), and those
 // kept only in Erevos, sealed in the space (lib/sealed-contacts.ts), each as one card with the
@@ -111,7 +112,7 @@ export default function Contacts() {
     setAllowed(status.read);
     if (status.read && phoneHere) watchContacts();
     const round = ++reading.current;
-    const fail = (error: unknown) => active.current && setNote(t("The phone's contacts could not be read: {error}", { error: error instanceof Error ? error.message : String(error) }));
+    const fail = (error: unknown) => active.current && setNote(t("The phone's contacts could not be read: {error}", { error: plainError(error) }));
     // The phone's contacts show as soon as they are read; those kept only in Erevos and the chats'
     // Erevos contacts join them once those are read too, as the space's chats may take longer to open.
     let phone: ContactCard[] | null = phoneHere && status.read ? null : [];
@@ -232,7 +233,7 @@ export default function Contacts() {
       await setBirthdayReminders(on);
       setReminders(on);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -258,7 +259,7 @@ export default function Contacts() {
       else setNote(text ? t('This QR code holds no contact.') : t('No QR code was found in the photo. Take it again closer, with all of the code in it.'));
     } catch (error) {
       setReadingQr(false);
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -271,7 +272,7 @@ export default function Contacts() {
       const saved = await saveVCards(saveable, name);
       if (saved) setNote(t('Saved as {name}. The file is outside Erevos: anyone who has it can read these contacts.', { name: saved }));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

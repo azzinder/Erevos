@@ -14,6 +14,7 @@ import { nameOf, npubOf, personName, shortMentions, shortNpub, type NostrPost } 
 import { nostrChatsThroughTor } from '../lib/nostr-dm-net';
 import { nostrDmNow, nostrDmPosts, onNostrDmChange, runNostrDm } from '../lib/nostr-dm-store';
 import { space } from '../theme/colors';
+import { plainError } from '../lib/error-text';
 
 // The public posts of someone a Nostr chat is with (app/nostr-chat.tsx), newest first, read only:
 // looked up when this screen opens and when older ones are asked for (lib/nostr-dm-store.ts
@@ -55,7 +56,7 @@ export default function NostrPostsScreen() {
       setOlder(found.older);
       if (!found.answered) setSaid(t('No server answered. Try again in a while.'));
     } catch (error) {
-      setSaid(error instanceof Error ? error.message : String(error));
+      setSaid(plainError(error));
     } finally {
       setLooking(false);
       setLooked(true);

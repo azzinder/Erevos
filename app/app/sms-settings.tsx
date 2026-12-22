@@ -20,6 +20,7 @@ import { smsDevicesChanged } from '../lib/sms-share';
 import { currentSpace } from '../lock/keys';
 import { MAX_WORDS, UNDO_SECONDS, WORD, type SmsData } from '../lock/sms-data';
 import { fetchMms, mmsSwitches, onSmsEvent, requestDefaultSms, setMmsSwitches, smsMirrored, smsPacketsReady, smsReady, smsStatus, smsThreads, smsToolsReady, waitingMms, type SmsStatus, type WaitingMms } from '../modules/erevos-sms';
+import { plainError } from '../lib/error-text';
 
 // Erevos as the phone's SMS app: then the home screen shows SMS and Erevos chats in one list, and
 // writing to a number that has Erevos goes through Erevos. Whether to look for Erevos on a number
@@ -154,7 +155,7 @@ export default function SmsSettings() {
       if (now?.isDefault) {
         smsThreads().then(
           (threads) => setReading({ count: threads.length }),
-          (error) => setReading({ error: error instanceof Error ? error.message : String(error) }),
+          (error) => setReading({ error: plainError(error) }),
         );
       } else setReading(null);
     };
@@ -195,7 +196,7 @@ export default function SmsSettings() {
     try {
       requestDefaultSms();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     if (Number(Platform.Version) >= 33) await PermissionsAndroid.request('android.permission.POST_NOTIFICATIONS').catch(() => undefined);
   }
@@ -253,7 +254,7 @@ export default function SmsSettings() {
       setMine(number);
       setGiving(true);
     } catch (error) {
-      setMineNote(error instanceof Error ? error.message : String(error));
+      setMineNote(plainError(error));
     }
   }
 
@@ -282,7 +283,7 @@ export default function SmsSettings() {
       setDevices(next);
       smsDevicesChanged();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -347,7 +348,7 @@ export default function SmsSettings() {
       setWaiting(waitingMms());
       setNote(t('Fetching it: it shows in its conversation once it came.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

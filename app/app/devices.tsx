@@ -45,6 +45,7 @@ import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { BottomBar, useBarRoom } from '../components/bottom-bar';
 import { TouchFlow } from '../components/touch-phones';
+import { plainError } from '../lib/error-text';
 
 // Settings → Data and devices → Linked devices (lib/devices.ts, docs/linked-devices.md). On a computer or in a browser:
 // Link to my phone shows a code for the phone to read, then the code both show, to compare. On the
@@ -68,7 +69,7 @@ import { TouchFlow } from '../components/touch-phones';
 // queue, made in the hidden chats under For advanced users, which keep it themselves (app/chat.tsx),
 // so this screen makes none for them.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 const DAY = 24 * 3600 * 1000;
 type Period = 'all' | 'month' | 'week' | 'none';
 /** How long a phone may go unheard before a linked device says it seems to be off (#135): more than

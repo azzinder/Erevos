@@ -19,6 +19,7 @@ import { panicPublic } from '../lock/panic-sends';
 import { spaceChatsNow } from '../lib/space-chats';
 import { isPasswordLocked, loadLockConfig, removePanicPassword, setPanicPassword } from '../lock/config';
 import { useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // The panic button (Settings → Privacy and security → Panic button, lib/panic.ts): wipe everything
 // Erevos keeps here now, and, on Android, let a panic app the owner trusts do it (PanicKit). A
@@ -29,7 +30,7 @@ import { useTheme } from '../theme/context';
 // The chats chosen here are deleted on the other side too as the button wipes (lib/sos.ts, kept
 // with the SOS): their phones are asked first, and the wipe waits a few seconds at most for that.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 const two = (n: number) => String(n).padStart(2, '0');
 // When a refused wipe was: day/month/year hour:minute.
 const whenText = (at: number) => {

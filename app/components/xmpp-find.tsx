@@ -11,12 +11,13 @@ import { xmppSearchChannels, xmppServerChannels } from '../lib/xmpp-store';
 import { space } from '../theme/colors';
 
 import { Button, Card, Input, Row, SectionTitle, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // Groups to join, in the XMPP screen (app/xmpp.tsx): the ones the account's own server lists, and
 // a search in the public channels of any server (search.jabber.network, XEP-0433), which learns
 // what was looked for, as the screen says before it asks. Joining by hand is the card above.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 export function XmppFind({ busy, join }: { busy: boolean; join: (jid: string) => void }) {
   const [listed, setListed] = useState<FoundChannel[] | null>(null);

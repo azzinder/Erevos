@@ -32,6 +32,7 @@ import { BarcodeView } from './collection-pass';
 import { ErevosCamera } from './erevos-camera';
 import { Button, Chip, Field, Input, SectionTitle, Text } from './ui';
 import { ScreenModal } from './behind-lock';
+import { plainError } from '../lib/error-text';
 
 // Making a card, or changing one, in the Collection (lib/collection-card.ts): a full screen over
 // the Collection. Its name; its barcode, photographed or picked from the photos, or its number
@@ -62,7 +63,7 @@ type Side = { photo: Uint8Array; thumb: Uint8Array | undefined };
 // What Erevos's camera is open for: the barcode alone, or a side.
 type Shot = 'barcode' | 'front' | 'back';
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 export function CardMaker({ visible, place, folder, item, card, onClose, onSaved }: Props) {
   const colors = useColors();

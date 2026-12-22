@@ -11,6 +11,7 @@ import { matrixRegister } from '../lib/matrix-store';
 
 import { openLink } from './linked-text';
 import { Button, Card, Field, Input, Row, Text, TextButton } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A new Matrix account, on a Matrix server that makes them (lib/matrix-account.ts), from the
 // sign-in screen (app/matrix.tsx): a server, a name and a password. The server may ask more first:
@@ -19,7 +20,7 @@ import { Button, Card, Field, Input, Row, Text, TextButton } from './ui';
 // account is made once all are answered. One that asks for an e-mail address is said not to be
 // made here: it is made on the server's website, and signed in to with Sign in.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 export function MatrixRegister({ onDone }: { onDone?: () => void }) {
   const [server, setServer] = useState('');

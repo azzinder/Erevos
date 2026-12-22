@@ -57,6 +57,7 @@ import { KeyFace } from './key-face';
 import { LinkedText, openLink } from './linked-text';
 import { NetworkPicture } from './network-picture';
 import { Button, Chip, Row, Sheet, Text, TextButton, Toggle, Input } from './ui';
+import { plainError } from '../lib/error-text';
 
 // The Public tab of home (app/index.tsx), as a Nostr client such as Amethyst has its feed: the
 // public posts of the people the space's Nostr key follows and those they shared again, and the
@@ -85,7 +86,7 @@ const MATRIX_COLOR = '#12A594';
 // The likes going out now, by post: a second tap while one goes sends no second like.
 const liking = new Set<string>();
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 // The post the screen of one post (app/public-post.tsx) shows: handed over here, never in the
 // address, since a post is not a short text.

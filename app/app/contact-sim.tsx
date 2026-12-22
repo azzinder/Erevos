@@ -13,11 +13,12 @@ import { plural, t } from '../lib/i18n';
 import { contactAccounts, savePhoneContact, simContacts, type ContactAccount } from '../modules/erevos-contacts';
 import { radius, space, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // The contacts on the phone's SIM cards, copied into Android's contacts: those not on the phone
 // yet, all chosen at first, on this phone only or in an account. The SIM keeps its own.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 type SimCard = Fields & { name: string; key: string; sim: number };
 

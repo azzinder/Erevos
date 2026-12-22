@@ -22,6 +22,7 @@ import type { VoiceControl } from './composer';
 import { VoiceClip } from './matrix-voice';
 import { PlaceCard } from './message-parts';
 import { Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // What an SMS or MMS shows besides its words (lib/sms-parts.ts), in its conversation (app/sms.tsx)
 // and among a contact's chat (components/chat-thread-lines.tsx): its voice messages, played with
@@ -31,7 +32,7 @@ import { Text } from './ui';
 // AMR-NB, the sound every phone's messaging app plays from an MMS, whatever the other chats
 // record in (lib/audio.ts).
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 // AMR-NB at 12.2 kbit/s, about 1.5 KB a second: a minute is about 90 KB, under what carriers take
 // in one MMS (MMS_MAX), which stops it should a phone write more. SMS are Android's alone: the iOS

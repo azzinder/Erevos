@@ -13,12 +13,13 @@ import { nostrChatsThroughTor } from '../lib/nostr-dm-net';
 import { PAIR_DIGITS, typeCode, type PairEnd, type Pairing } from '../lib/pair-code';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // I have their code, a page of New chat (app/chat.tsx): what the other person gave. The 8 digits
 // their phone shows under Near me (lib/pair-code.ts), typed in boxes and paired as the last one is
 // typed; or their contact link or invite, pasted; or their QR code, photographed.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 /** Whether this build can pair with a code: the core's pairing and Nostr's keys. */
 export function canPairWithCode(): boolean {

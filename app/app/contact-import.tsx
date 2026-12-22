@@ -17,6 +17,7 @@ import { importSealed, loadPlace, placeOf, spacePlace, type Place } from '../lib
 import type { VCard } from '../lib/vcard';
 import { MAX_SEALED } from '../lock/contacts-data';
 import { contactAccounts, contactsReady, type ContactAccount } from '../modules/erevos-contacts';
+import { plainError } from '../lib/error-text';
 
 // Contacts from a .vcf file (a vCard), as another phone or app saves them: read here, and those
 // not among the space's contacts yet kept only in Erevos, sealed in the space (lib/sealed-contacts.ts),
@@ -26,7 +27,7 @@ import { contactAccounts, contactsReady, type ContactAccount } from '../modules/
 // them, sealed, never in Android's contacts; the screen shows nothing once they close, and they
 // stay open while the file is picked (lib/picking.ts).
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 type Read = { file: string; all: number; fresh: VCard[] };
 

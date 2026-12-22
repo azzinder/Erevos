@@ -22,6 +22,7 @@ import { readQrPhoto } from '../lib/read-qr';
 import { lookSoon } from '../lib/receiver';
 import { spaceChats } from '../lib/space-chats';
 import { useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Backup pieces (Settings → Data and devices → Backup pieces): the backup's password, and the
 // server automatic backups go to, in pieces with friends (lib/backup-pieces.ts, lib/pieces-kept.ts):
@@ -29,7 +30,7 @@ import { useTheme } from '../theme/context';
 // back, as codes scanned or pasted, or with messages; and the pieces this phone keeps for friends,
 // shown as a code, given back, or deleted. Only the space's own chats: hidden chats give none.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 function whenText(ms: number): string {
   return new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });

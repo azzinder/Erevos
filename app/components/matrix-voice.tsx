@@ -15,6 +15,7 @@ import { useColors } from '../theme/context';
 import type { VoiceControl } from './composer';
 import { MicIcon } from './icons';
 import { Button, buttonColors, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // Voice messages in a Matrix chat and a Nostr chat (app/matrix-chat.tsx, app/nostr-chat.tsx),
 // recorded as in the message bar of the other chats (components/composer.tsx): the microphone
@@ -24,7 +25,7 @@ import { Button, buttonColors, Row, Text } from './ui';
 /** How far left the finger slides, holding the microphone, to let go of the recording, px. */
 const CANCEL_SLIDE = 96;
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 
 /** A minute and its seconds: 0:07. */
 const clock = (ms: number) => {

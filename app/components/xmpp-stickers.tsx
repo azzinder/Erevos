@@ -17,6 +17,7 @@ import { useColors } from '../theme/context';
 
 import { PhotoSticker, StickerPicker } from './stickers';
 import { Button, Row, Sheet, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // The stickers an XMPP chat sends (app/xmpp-chat.tsx): Erevos's own sets, in the picker the Erevos
 // chats have (components/stickers.tsx), each as its picture made on this device
@@ -98,7 +99,7 @@ export function XmppStickerSheet({ visible, onClose, place, onPick, onBuiltIn }:
       if (picture) onBuiltIn(picture);
       else setNote(t('This sticker could not be made into a picture. Try again.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       drawing.current = false;
     }
@@ -120,7 +121,7 @@ export function XmppStickerSheet({ visible, onClose, place, onPick, onBuiltIn }:
       setOwn((list) => [...list, made]);
       setNote('');
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setMaking(false);
     }

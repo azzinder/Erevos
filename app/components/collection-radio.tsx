@@ -22,6 +22,7 @@ import { useColors } from '../theme/context';
 import { MoreIcon, PencilIcon, SendIcon, SignalIcon, TrashIcon } from './icons';
 import { hiddenKeep, ipGate } from './ip-warning';
 import { Button, Input, Sheet, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // The Collection's Radio tab (app/collection.tsx): internet radio stations, each by its https link,
 // kept sealed in the place's catalogue (lock/collection-data.ts stations). A tap plays one (lib/
@@ -71,7 +72,7 @@ export function turnOnPlayTor(place: CollectionPlace | null, say: (text: string)
     try {
       await setCollectionOption(place, 'playTor', true);
     } catch (error) {
-      say(error instanceof Error ? error.message : String(error));
+      say(plainError(error));
       throw error;
     }
     done();
@@ -125,7 +126,7 @@ export function StationsList({
       await playStation(s, { ...options, tor });
       onPlaying();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -133,7 +134,7 @@ export function StationsList({
     try {
       await job();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     onChanged();
   }
@@ -271,7 +272,7 @@ export function AddStationSheet({ visible, place, tor = false, playTor = false, 
         onClose();
       }
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     setBusy(false);
   }
@@ -306,7 +307,7 @@ export function AddStationSheet({ visible, place, tor = false, playTor = false, 
         await addMany(stations, plain);
       }
     } catch (error) {
-      setNote(error instanceof TooLargeError ? t('This file is too large for a playlist.') : error instanceof Error ? error.message : String(error));
+      setNote(error instanceof TooLargeError ? t('This file is too large for a playlist.') : plainError(error));
     }
     setBusy(false);
   }
@@ -324,7 +325,7 @@ export function AddStationSheet({ visible, place, tor = false, playTor = false, 
       const listed = foundStations(answer.bytes, MOST_COUNTRY);
       await addMany(listed.map(({ name: called, url: link, mime }) => ({ name: called, url: link, mime })), 0);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     setBusy(false);
   }
@@ -340,7 +341,7 @@ export function AddStationSheet({ visible, place, tor = false, playTor = false, 
       if (answer.status < 200 || answer.status >= 300) throw new Error(t('Radio Browser answered {status}.', { status: answer.status }));
       setFound(foundStations(answer.bytes));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     setBusy(false);
   }

@@ -14,6 +14,7 @@ import { radius, space, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
 import { ContactFace, useCardPhoto } from './contact-face';
 import { Button, Input, Sheet, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // Choosing one of my contacts, to connect an Erevos contact to: one added from a scanned link
 // (app/contact.tsx) or in the chat (app/chat.tsx), or one of the chats with a card of its own
@@ -29,7 +30,7 @@ const MOST = 50;
 /** The phone's own contacts: on Android, in a build with the contacts part. */
 const PHONE = Platform.OS === 'android' && contactsReady();
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 /**
  * Whether the picker has anything to offer for `among`: in the space on Android the phone's

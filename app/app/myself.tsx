@@ -13,6 +13,7 @@ import { laterLabel } from '../lib/later';
 import { everyLabel, writeNote } from '../lib/myself';
 import { linkNote, linkNoteKey, type LinkNote } from '../lib/note-link';
 import type { ChatLook } from '../theme/chat-theme';
+import { plainError } from '../lib/error-text';
 
 // Chat with myself, the open space's (components/myself-chat.tsx), in its own look or the space's
 // (components/chat-look.tsx): its row is always at the top of the chats (app/index.tsx), and a
@@ -54,7 +55,7 @@ function offer(note: LinkNote): void {
       text: t('Add'),
       onPress: () => {
         writeNote({ text: note.text, ...(note.due !== undefined ? { due: note.due } : {}), ...(note.every ? { every: note.every } : {}) }).catch((error: unknown) =>
-          ask(t('Keep this note?'), t('Not kept. {reason}', { reason: error instanceof Error ? error.message : String(error) }), [{ text: t('OK') }]),
+          ask(t('Keep this note?'), t('Not kept. {reason}', { reason: plainError(error) }), [{ text: t('OK') }]),
         );
       },
     },
