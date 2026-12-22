@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { ownerShown, ownersGone, pageOwner } from './damaged-files';
 import { markStart } from './start-mark';
 import { fromHex, randomBytes, toHex } from '../lib/crypto';
 import { forgetFoundPlace } from '../lib/place-last';
@@ -56,6 +55,16 @@ export async function deleteOpenKeys(): Promise<void> {
 }
 
 let current: { space: number; key: Uint8Array } | null = null;
+const spaceListeners = new Set<(space: number | undefined) => void>();
+
+/** Calls `listener` each time another space opens (its number), or the open one closes (undefined). */
+export function onSpaceChange(listener: (space: number | undefined) => void): () => void {
+  spaceListeners.add(listener);
+  return () => spaceListeners.delete(listener);
+}
+
+/** The number of the space open now, or undefined. */
+export const openSpaceNumber = (): number | undefined => current?.space;
 
 /** The space that is open and its key, kept in memory while it is open. */
 export function currentSpace(): { space: number; key: Uint8Array } {
@@ -70,9 +79,8 @@ export function setCurrentSpace(space: number | null, key?: Uint8Array): void {
     forgetFoundPlace();
     // What its server did or did not reach was of that space, its Tor way too: not of the next (lib/road-reach.ts).
     reachAnew();
-    // A damaged page of its messages was its own: not named in the next space (damaged-files.ts).
-    ownersGone();
-    if (next !== undefined) ownerShown(pageOwner('space', next));
+    // What is said only inside its space goes with it (a damaged page of its messages, damaged-files.ts).
+    for (const listener of [...spaceListeners]) listener(next);
   }
   current = space === null || !key ? null : { space, key };
 }

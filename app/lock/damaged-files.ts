@@ -4,6 +4,7 @@
 
 import { note } from '../lib/debug-log';
 import { deleteFile, readBytes, readFile, writeBytes, writeFile } from '../lib/files';
+import { onSpaceChange, openSpaceNumber } from './keys';
 
 // A sealed file (sealed-file.ts) that is there and cannot be read is not an empty one: read as
 // empty, the next save would write random values over every other space's and hidden chat's value
@@ -66,6 +67,13 @@ export function ownersGone(gone: (owner: string) => boolean = () => true): void 
   }
   if (any) told();
 }
+
+// A space opened, or closed: what was another's is named no longer, and the open one's own is.
+onSpaceChange((space) => {
+  ownersGone();
+  if (space !== undefined) ownerShown(pageOwner('space', space));
+});
+if (openSpaceNumber() !== undefined) shown.add(pageOwner('space', openSpaceNumber()!));
 
 /** Names a file as there and unreadable; with `owner` (pageOwner), only while that owner is open. Owned files are kept as bytes. */
 export function fileDamaged(name: string, bytes = false, owner?: string): void {

@@ -12,7 +12,7 @@ import { FILE as ARCHIVE } from './archive';
 import { FILE as CHAT_LIST } from './chat-list-data';
 import { PREFIX as ATTACHMENT } from './attachment-files';
 import { CAMERA_DROP_KEY, CAMERA_OPEN_KEY, discardDrops } from './camera-drop';
-import { ITER, PANIC_KEY } from './config';
+import { ITER, loadLockConfig, PANIC_KEY } from './config';
 import { FILE as COLLECTION } from './collection-data';
 import { FILE as CONTACTS } from './contacts-data';
 import { prepareDoors } from './doors';
@@ -32,6 +32,7 @@ import { FILE as PUBLIC_GROUPS } from './public-group-data';
 import { prepareQueueEntries } from './queues-data';
 import { beginRestoring, endRestoring, markRestore, phoneId, thisPhone } from './restored';
 import { holdPages, POCKETS } from './sealed-file';
+import { markStart } from './start-mark';
 import { FILE as SMS, ORDER_FILE as SMS_ORDER, smsDataChanged } from './sms-data';
 import { FILE as STARS } from './stars-data';
 import { FILE as TRACKS } from '../lib/outing-tracks';
@@ -967,7 +968,15 @@ export async function restoreBackup(backup: Backup, read: PartReader | null = nu
   // or the phone turned off, shows at the next start (lock/restored.ts restoreCutOff).
   await beginRestoring();
   try {
-    return await restoreWhole(backup, read, progress, options);
+    const restored = await restoreWhole(backup, read, progress, options);
+    // What the backup put back is said outside the keystore too (start-mark.ts): after a wipe, or
+    // on a new phone, the mark said "nothing here", and keys lost later would have read as a first start.
+    const lock = await loadLockConfig().then(
+      (config) => config.slots.length > 0 || config.direct !== null,
+      () => false,
+    );
+    await markStart(lock ? { lock: true } : { lock: false, set: true });
+    return restored;
   } finally {
     await endRestoring();
   }

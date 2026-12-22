@@ -42,6 +42,7 @@ import './vpn';
 import './web-push';
 import './xmpp-calls';
 import './xmpp-store';
+import '../lock/damaged-files';
 import '../lock/space-data';
 import '../components/keyboard';
 // The browser's and the computer's: the offer to install (permissions.web.ts) and the ring's sound
