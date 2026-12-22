@@ -330,8 +330,10 @@ export default function UpdatesScreen() {
         t('Move to {edition}', { edition: name }),
         [
           t('{edition} {version} is an app of its own, beside this one.', { edition: name, version: found.version }),
-          t('This Erevos first makes a copy of everything for it, encrypted, here on the phone: every space, with its contacts, messages and settings. Open {edition} within a day and it asks whether to bring them; nothing leaves the phone.', { edition: name }),
-          installable && !editionInstalled(moveTo) ? t('It then downloads ({size}), is checked against the release and Android installs it.', { size: formatSize(found.apk!.size) }) : '',
+          // The order of move(): the package first, then the copy, then Android's installer.
+          installable && !editionInstalled(moveTo) ? t('It downloads first ({size}) and is checked against the release; if that fails, nothing changes.', { size: formatSize(found.apk!.size) }) : '',
+          t('This Erevos then makes a copy of everything for it, encrypted, here on the phone: every space, with its contacts, messages and settings. Open {edition} within a day and it asks whether to bring them; nothing leaves the phone.', { edition: name }),
+          installable && !editionInstalled(moveTo) ? t('Android then installs it.') : '',
           t("The phone's SMS and calls stay in the phone: make {edition} the SMS and phone app afterwards, if you use them. This Erevos stays until you uninstall it.", { edition: name }),
           t('From then on this Erevos receives and sends nothing, so that no message stays here that {edition} does not have, unless you call the move off.', { edition: name }),
         ]
