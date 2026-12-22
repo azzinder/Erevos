@@ -12,6 +12,7 @@ import { isIdList } from './attachment-files';
 import { readSpan, readSpans, type Span } from './spans';
 import { isRelayKey, MAX_BACK, type Endpoint } from './e2e-data';
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // What each space keeps of its links to the account's other devices (lib/devices.ts): on the phone
 // that holds the account (the primary), each linked device; on a linked device, the primary. For
@@ -495,11 +496,11 @@ function checked(value: unknown): DevicesData {
 const store = sealedFile({ name: FILE, empty: EMPTY_DEVICES, checked, block: BLOCK });
 
 /** A space's links, or a hidden place's (`holder`). */
-export const loadDevicesData = (space: number, key: Uint8Array, holder: Holder = 'space') => store.load(holder, space, key);
-export const saveDevicesData = (space: number, key: Uint8Array, data: DevicesData, holder: Holder = 'space') => store.save(holder, space, key, data);
+export const loadDevicesData = (space: number, key: StoreKey, holder: Holder = 'space') => store.load(holder, space, key);
+export const saveDevicesData = (space: number, key: StoreKey, data: DevicesData, holder: Holder = 'space') => store.save(holder, space, key, data);
 
 /** Writes a space's links again, as `data` has them as it opens, so FILE is there and its time says only that a space was open. */
-export async function keepDevicesFile(space: number, key: Uint8Array, data: DevicesData): Promise<void> {
+export async function keepDevicesFile(space: number, key: StoreKey, data: DevicesData): Promise<void> {
   await store.save('space', space, key, data);
 }
 

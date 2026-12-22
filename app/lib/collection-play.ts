@@ -35,6 +35,7 @@ import { castType, playKind, playType } from './collection-view';
 import { t } from './i18n';
 import { throughTor, torForChat } from './relay';
 import { subtitlesFor, subtitlesType } from './subtitles';
+import { copyKey, dropKey } from './store-key';
 
 // The Collection's music and videos, played on the phone by its Android part
 // (modules/erevos-collection, Playing.kt) straight from their encrypted chunks. One list plays at a
@@ -266,7 +267,7 @@ export function keepWhereLeft(): Promise<void> {
   const place = listPlace;
   if (!place || !placeIsOpen(place) || ids.length === 0) return Promise.resolve();
   // Its own copy of the key, as the space's may be let go of while this is kept.
-  return keepTaken({ ...place, key: place.key.slice() }, takePositionsNow(), [...ids], [...videos]);
+  return keepTaken({ ...place, key: copyKey(place.key) }, takePositionsNow(), [...ids], [...videos]);
 }
 
 // Where the list's files got to, asked of the player now: the page's at once.
@@ -285,7 +286,7 @@ async function keepTaken(place: CollectionPlace, taking: Promise<Taken>, listIds
     });
     await keepPositions(place, left).catch(() => undefined);
   } finally {
-    place.key.fill(0);
+    dropKey(place.key);
   }
 }
 

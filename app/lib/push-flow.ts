@@ -10,6 +10,7 @@ import { leftAt, pushedQueues } from './push-queues';
 import { fromHex, isPushExpired, isQueueNotFound, pushKey, relayHome, setPush, setPushes, toHex, type PushKeys, type Relay } from './relay';
 import { spaceChats } from './space-chats';
 import { t } from './i18n';
+import type { StoreKey } from './store-key';
 
 // How the relay is given a space's push address, and told to forget it, whatever makes the address:
 // the browser's push service for the web app (lib/web-push.web.ts), or the owner's UnifiedPush app
@@ -26,7 +27,7 @@ import { t } from './i18n';
 // it is told while the space stays open, every little while, or when it next opens.
 
 /** The space a registration is for: the one open when it began. */
-export type Mine = { space: number; key: Uint8Array };
+export type Mine = { space: number; key: StoreKey };
 
 /** A push address, with the device's keys for it when it gave them. */
 export type PushSub = { endpoint: string; keys?: PushKeys };

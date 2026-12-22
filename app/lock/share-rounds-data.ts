@@ -6,6 +6,7 @@ import { checkedRounds, type Rounds } from '../lib/chat-parts';
 
 import { HISTORY_CHUNKS, isFileRef, isIdList, type FileRef } from './attachment-files';
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // Imported chats shared with a contact whose files still go, or still come, in rounds (lib/share-rounds.ts):
 // how far each is, kept in the place it belongs to, the space or its hidden chats, sealed with its
@@ -195,7 +196,7 @@ function checked(value: unknown): RoundsData {
 const store = sealedFile<RoundsData>({ name: FILE, empty: EMPTY, checked, block: BLOCK });
 
 /** Where a place keeps its shares: the space's or its hidden chats', with its key. */
-export type RoundsPlace = { holder: Holder; space: number; key: Uint8Array };
+export type RoundsPlace = { holder: Holder; space: number; key: StoreKey };
 
 const chains = new Map<string, Promise<unknown>>();
 const placeName = ({ holder, space }: RoundsPlace) => `${holder}/${space}`;

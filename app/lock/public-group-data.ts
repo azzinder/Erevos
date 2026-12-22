@@ -6,6 +6,7 @@ import { isRelay, isRelayKey } from './e2e-data';
 import { checkedAbout, type About } from './group-data';
 import { isTag } from './history';
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // What each space keeps for its public groups (lib/public-groups.ts, docs/public-groups.md),
 // beside what it keeps for every group (group-data.ts): for each, the door its owner's phone reads
@@ -174,5 +175,5 @@ function checked(value: unknown): PublicData {
 const store = sealedFile({ name: FILE, empty: EMPTY_PUBLIC, checked, block: BLOCK });
 
 /** The public groups of a space, or of a hidden place (`holder`, lock/sealed-file.ts hiddenHolder). */
-export const loadPublicGroupData = (space: number, key: Uint8Array, holder: Holder = 'space') => store.load(holder, space, key);
-export const savePublicGroupData = (space: number, key: Uint8Array, data: PublicData, holder: Holder = 'space') => store.save(holder, space, key, data);
+export const loadPublicGroupData = (space: number, key: StoreKey, holder: Holder = 'space') => store.load(holder, space, key);
+export const savePublicGroupData = (space: number, key: StoreKey, data: PublicData, holder: Holder = 'space') => store.save(holder, space, key, data);

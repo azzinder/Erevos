@@ -13,6 +13,7 @@ import { deleteChunks, isFileRef, type FileRef } from './attachment-files';
 import { sealedFile, type Holder } from './sealed-file';
 import { deleteClip, isVoiceRef, type VoiceRef } from './voice-clips';
 import { checkedLook, type Look } from '../theme/look';
+import type { StoreKey } from '../lib/store-key';
 
 // Chat with myself (app/myself.tsx, lib/myself.ts): notes, photos, files and voice messages that go
 // to no one, and reminders, each space's own. Kept in FILE, one sealed value for each space and each
@@ -81,7 +82,7 @@ export type Note = {
 export type NoteVersion = { at: number; text: string };
 
 /** Whose notes: a space's or one of its hidden places', as its key opens it. */
-export type NotesPlace = { holder: Holder; space: number; key: Uint8Array };
+export type NotesPlace = { holder: Holder; space: number; key: StoreKey };
 
 /** A note deleted, when (`v`, as a note's), and whether here (`o`). */
 type Gone = { v: number; o?: true };

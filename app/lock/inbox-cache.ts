@@ -6,6 +6,7 @@ import type { InboxRow } from '../lib/inbox';
 
 import { checkedAvatar } from './e2e-data';
 import { sealedFile, sealedSize } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // The home screen's list as it last showed, kept for the space and sealed like its contacts
 // (sealed-file.ts), so the list shows at once when Erevos opens while the chats and the phone's SMS
@@ -69,7 +70,7 @@ export function kept(rows: InboxRow[]): InboxCache {
 const store = sealedFile({ name: FILE, empty: EMPTY_INBOX, checked, block: BLOCK, fixed: true });
 
 /** The space's list as it last showed, or none. */
-export function loadInboxCache(space: number, key: Uint8Array): Promise<InboxCache> {
+export function loadInboxCache(space: number, key: StoreKey): Promise<InboxCache> {
   return store.load('space', space, key);
 }
 
@@ -77,7 +78,7 @@ export function loadInboxCache(space: number, key: Uint8Array): Promise<InboxCac
 let last = '';
 
 /** Keeps the space's list as it shows now. */
-export async function saveInboxCache(space: number, key: Uint8Array, rows: InboxRow[]): Promise<void> {
+export async function saveInboxCache(space: number, key: StoreKey, rows: InboxRow[]): Promise<void> {
   const cache = kept(rows);
   const json = `${space}:${JSON.stringify(cache)}`;
   if (json === last) return;

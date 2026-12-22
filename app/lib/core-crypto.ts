@@ -3,8 +3,9 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import type { Core } from './core';
-import { DecryptError, type Pbkdf2, setCheckedPbkdf2, setGcm, setSha256 } from './crypto';
+import { DecryptError, decryptBytes, encryptBytes, type Pbkdf2, randomBytes, sameBytes, setCheckedPbkdf2, setGcm, setSha256 } from './crypto';
 import { setSha256Pieces } from './sha256-stream';
+import { FILE_KEY_CALLS, keepKey, type FileKeys, setFileKeys } from './store-key';
 
 // AES-256-GCM and SHA-256 (Android's own, with the CPU's instructions) and PBKDF2 (the Erevos core,
 // crates/erevos-ffi) on the phone, in place
@@ -13,6 +14,29 @@ import { setSha256Pieces } from './sha256-stream';
 
 // What the module hands back, as plain bytes without a copy when it is that already.
 const bytes = (out: Uint8Array) => (out instanceof Uint8Array ? out : new Uint8Array(out));
+
+/**
+ * Has the core keep the storage keys (lib/store-key.ts), if it has every call for them and seals
+ * with one as the app does with its bytes, and opens what the app sealed; says whether it does.
+ */
+export function keepKeysIn(core: Core | null): boolean {
+  setFileKeys(null);
+  const from = core as Partial<FileKeys> | null;
+  if (!from || !FILE_KEY_CALLS.every((name) => typeof from[name] === 'function')) return false;
+  const calls: Partial<Record<keyof FileKeys, unknown>> = {};
+  for (const name of FILE_KEY_CALLS) calls[name] = (from[name] as (...args: Uint8Array[]) => unknown).bind(from);
+  setFileKeys(calls as FileKeys);
+  try {
+    const key = randomBytes(32);
+    const data = randomBytes(1000);
+    const kept = keepKey(key.slice());
+    if (sameBytes(decryptBytes(key, encryptBytes(kept, data)), data) && sameBytes(decryptBytes(kept, encryptBytes(key, data)), data)) return true;
+  } catch {
+    // Not as the app seals: the keys stay in the app.
+  }
+  setFileKeys(null);
+  return false;
+}
 
 /** AES-GCM, SHA-256 and PBKDF2 from the core, where it gives them (checked before they are used). */
 export function setupCoreCrypto(core: Core | null): void {
@@ -47,4 +71,5 @@ export function setupCoreCrypto(core: Core | null): void {
     };
     setCheckedPbkdf2(native);
   }
+  keepKeysIn(core);
 }

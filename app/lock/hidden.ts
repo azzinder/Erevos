@@ -15,6 +15,7 @@ import { changeSlots, clearSlot, fillSlots, getSlot, setSlot, SLOTS, type SlotSt
 import { hiddenHolder, POCKETS } from './sealed-file';
 import { EMPTY_SPACE, prepareHiddenEntries, saveHiddenData } from './space-data';
 import { assertNotLockedOut, countedCheck, KEY_TRIES, LockedOutError, oneCheckAtATime, prepareTries, recordWrongPassword, SEARCH_TRIES } from './tries';
+import type { StoreKey } from '../lib/store-key';
 
 // Hidden chats: inside every space, chats that open only with their own PIN, built like the
 // second password (config.ts). Every space has POCKETS of them (sealed-file.ts), each with its own
@@ -40,7 +41,7 @@ import { assertNotLockedOut, countedCheck, KEY_TRIES, LockedOutError, oneCheckAt
 // and are read as the space's chats are (lib/place-receiver.ts): new ones start so.
 
 /** Hidden chats, open: their key, and which of the space's pockets they are. */
-export type HiddenPlace = { key: Uint8Array; pocket: number };
+export type HiddenPlace = { key: StoreKey; pocket: number };
 
 const stores: SlotStore<Slot>[] = Array.from({ length: POCKETS }, (_, pocket) => ({
   key: pocket ? `erevos.hidden-lock.${pocket}` : 'erevos.hidden-lock',
@@ -154,12 +155,12 @@ async function quietWhileWaiting<T>(check: Promise<T | null>): Promise<T | null>
 // before cannot be opened any more; they receive while closed (hidden-keep.ts), as new ones do,
 // once the space is open. The PIN must open nothing else: not the space, nor other hidden chats
 // of it (SamePasswordError).
-export function setHiddenPassword(space: number, pocket: number, password: string, key: Uint8Array | null, now = Date.now()): Promise<Uint8Array> {
+export function setHiddenPassword(space: number, pocket: number, password: string, key: StoreKey | null, now = Date.now()): Promise<StoreKey> {
   // One at a time with every other check of a password (tries.ts): it tells whether a PIN opens something.
   return oneCheckAtATime(() => setHiddenPasswordNow(space, pocket, password, key, now));
 }
 
-async function setHiddenPasswordNow(space: number, pocket: number, password: string, key: Uint8Array | null, now: number): Promise<Uint8Array> {
+async function setHiddenPasswordNow(space: number, pocket: number, password: string, key: StoreKey | null, now: number): Promise<StoreKey> {
   await assertNotLockedOut(now);
   const own = (await loadLockConfig()).slots[space];
   const ownOpens = !!own && (await trySlot(own, password));
@@ -189,13 +190,13 @@ async function setHiddenPasswordNow(space: number, pocket: number, password: str
  * Forgets the reminders the phone keeps for the hidden chats in `pocket`, as they stop opening:
  * the phone keeps them only while the place receives closed, so its key is kept then (hidden-keep.ts).
  */
-async function forgetPocketReminders(space: number, open: Uint8Array, pocket: number): Promise<void> {
+async function forgetPocketReminders(space: number, open: StoreKey, pocket: number): Promise<void> {
   const kept = (await keptPlaces(space, open)).find((place) => place.pocket === pocket);
   if (kept) await armPlaceReminders({ holder: hiddenHolder(pocket), space, key: kept.key }, false);
 }
 
 /** The key of `space` when it is the one open, else null. */
-function openSpace(space: number): Uint8Array | null {
+function openSpace(space: number): StoreKey | null {
   try {
     const open = currentSpace();
     return open.space === space ? open.key : null;

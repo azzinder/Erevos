@@ -4,6 +4,7 @@
 
 import { phoneId, simsHere } from './restored';
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // What each space keeps for the phone's calls (app/phone.tsx), sealed like its contacts
 // (sealed-file.ts): the SIM chosen for each number called, and the numbers on speed dial. The calls
@@ -74,12 +75,12 @@ function checked(value: unknown): PhoneData {
 const store = sealedFile({ name: FILE, empty: EMPTY_PHONE, checked, block: BLOCK });
 
 /** The space's data; SIMs chosen on another phone are none of this one's, and left out. */
-export async function loadPhoneData(holder: Holder, space: number, key: Uint8Array): Promise<PhoneData> {
+export async function loadPhoneData(holder: Holder, space: number, key: StoreKey): Promise<PhoneData> {
   const data = await store.load(holder, space, key);
   return (await simsHere(data.simsOn)) ? data : { ...data, sims: [] };
 }
 
 /** Saves the space's data: its SIMs are this phone's from then on. */
-export async function savePhoneData(holder: Holder, space: number, key: Uint8Array, data: PhoneData): Promise<void> {
+export async function savePhoneData(holder: Holder, space: number, key: StoreKey, data: PhoneData): Promise<void> {
   await store.save(holder, space, key, { ...data, simsOn: await phoneId() });
 }

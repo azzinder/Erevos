@@ -6,6 +6,7 @@ import { ALWAYS, type ChatNotify } from '../lock/chat-notify';
 import { loadChatList, MAX_ARCHIVED_CHATS, MAX_CHAT_PINS, MAX_FOLDER_CHATS, MAX_FOLDER_NAME, MAX_FOLDERS, MAX_UNREAD_MARKS, saveChatList, type ChatFolder, type ChatListData, type ChatMark } from '../lock/chat-list-data';
 import type { Holder } from '../lock/sealed-file';
 import type { InboxRow } from './inbox';
+import type { StoreKey } from './store-key';
 
 // The order of a list of chats, home's (app/index.tsx) or a hidden place's (app/chat.tsx), for every
 // chat in it that is not an SMS conversation, whose order is the SMS's own (lib/sms-folders.ts):
@@ -18,7 +19,7 @@ import type { InboxRow } from './inbox';
 
 /** Where a list keeps its order: the open space's ('space' and the space's key), or one of its hidden
  *  places' (its holder, `pocket` and key). */
-export type ChatListPlace = { holder: Holder; space: number; key: Uint8Array; pocket?: number };
+export type ChatListPlace = { holder: Holder; space: number; key: StoreKey; pocket?: number };
 
 /** Whether an archived chat came back to the list: something came from them after it was archived.
  *  A group's row does not say whose its last message is: there a message not read yet says it. */

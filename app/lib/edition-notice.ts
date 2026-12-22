@@ -9,6 +9,7 @@ import { secureGet, secureSet } from './secure';
 import { loadMatrix } from '../lock/matrix-data';
 import { loadNostrDm } from '../lock/nostr-dm-data';
 import { loadXmpp } from '../lock/xmpp-data';
+import { keyHash, type StoreKey } from './store-key';
 
 // The plain Erevos (lib/edition.ts) has no Matrix, XMPP or chats with other Nostr apps. A space
 // that had an account on one of them, from a version before the editions or from Erevos+, keeps
@@ -19,12 +20,9 @@ import { loadXmpp } from '../lock/xmpp-data';
 const TOLD = 'erevos.edition-told';
 const MOST = 64;
 
-function tagOf(key: Uint8Array): string {
+function tagOf(key: StoreKey): string {
   const label = utf8Encode('erevos edition told');
-  const bytes = new Uint8Array(label.length + key.length);
-  bytes.set(label);
-  bytes.set(key, label.length);
-  return toHex(sha256Bytes(bytes)).slice(0, 32);
+  return toHex(keyHash(label, key)).slice(0, 32);
 }
 
 async function told(): Promise<string[]> {
@@ -37,7 +35,7 @@ async function told(): Promise<string[]> {
 }
 
 /** The networks of the space opened with `key` that this edition does not have, by name. */
-export async function networksKept(space: number, key: Uint8Array): Promise<string[]> {
+export async function networksKept(space: number, key: StoreKey): Promise<string[]> {
   const kept: string[] = [];
   if (await loadMatrix(space, key).catch(() => null)) kept.push('Matrix');
   if (await loadXmpp(space, key).catch(() => null)) kept.push('XMPP');
@@ -46,7 +44,7 @@ export async function networksKept(space: number, key: Uint8Array): Promise<stri
 }
 
 /** What to say once in this space, in the plain Erevos, of its accounts kept for Erevos+; null when nothing. */
-export async function editionNote(space: number, key: Uint8Array, edition: Edition = EDITION): Promise<string | null> {
+export async function editionNote(space: number, key: StoreKey, edition: Edition = EDITION): Promise<string | null> {
   if (edition === 'plus') return null;
   const tag = tagOf(key);
   const before = await told();

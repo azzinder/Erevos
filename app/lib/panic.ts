@@ -16,6 +16,7 @@ import { wipeMaps } from './maps';
 import { SHELL, shellFetch } from './shell';
 import { webWipe } from './web-store';
 import { forgetPushApp } from './web-push';
+import { wipeKeys } from './store-key';
 
 export type { PanicResponder, PanicState };
 
@@ -129,6 +130,8 @@ export async function wipeNow(backupsIn = ''): Promise<void> {
   stopImmich();
   // The UnifiedPush app forgets Erevos's push addresses, so no relay can wake it any more (lib/web-push.ts).
   forgetPushApp();
+  // The storage keys the core keeps (lib/store-key.ts): what was open here opens nothing any more.
+  wipeKeys();
   if (CAN_PANIC_APP && device?.wipeNow?.()) return;
   if (Platform.OS !== 'web') throw new Error(t('Erevos cannot wipe itself here.'));
   if (SHELL) {

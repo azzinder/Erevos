@@ -7,6 +7,7 @@ import { t } from '../lib/i18n';
 
 import { deleteChunks, HISTORY_CHUNKS, isFileRef, type FileRef } from './attachment-files';
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // Chats brought in from other messengers (lib/imports.ts): kept on this phone, sealed in the
 // space they were brought into, and sent nowhere but where the owner shares them (below). One sealed value per space in FILE
@@ -141,7 +142,7 @@ export class Archive {
   }
 
   /** The chats brought into a space (or its hidden chats, `holder`), sealed with `key`. */
-  static async open(holder: Holder, space: number, key: Uint8Array): Promise<Archive> {
+  static async open(holder: Holder, space: number, key: StoreKey): Promise<Archive> {
     const load = () => store.load(holder, space, key);
     return new Archive(await load(), load, (data) => store.save(holder, space, key, data));
   }

@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // The order a space gives its chats in the list (lib/chat-list.ts), apart from its SMS, whose own
 // order lock/sms-data.ts keeps: the chats pinned at the top, and those archived, out of the list
@@ -86,10 +87,10 @@ export function checkedChatList(value: unknown): ChatListData {
 const store = sealedFile({ name: FILE, empty: EMPTY_CHAT_LIST, checked: checkedChatList, block: BLOCK });
 
 /** The order of a space's chats (`holder` 'space'), or of one of its hidden places'. */
-export function loadChatList(holder: Holder, space: number, key: Uint8Array): Promise<ChatListData> {
+export function loadChatList(holder: Holder, space: number, key: StoreKey): Promise<ChatListData> {
   return store.load(holder, space, key);
 }
 
-export function saveChatList(holder: Holder, space: number, key: Uint8Array, data: ChatListData): Promise<void> {
+export function saveChatList(holder: Holder, space: number, key: StoreKey, data: ChatListData): Promise<void> {
   return store.save(holder, space, key, checkedChatList(data));
 }

@@ -165,6 +165,7 @@ import { ASK_KIND, askDone, asksOf, oldAsks, READ_KIND, readsOf, SMS_KIND, smsCh
 import { showMirrored } from './sms-mirror';
 import { cameAt } from './later';
 import { BYE_LASTS, withGone, type GoneDevice } from './lost-device';
+import type { StoreKey } from './store-key';
 
 // The account's other devices (docs/linked-devices.md): the phone that holds the account (the
 // primary) relays for a computer or a browser linked to it, and contacts see nothing new. Each link
@@ -377,12 +378,12 @@ export type AskedHere = { name: string; made: number; said: boolean };
  * to bring, what it brought and what went wrong; and once unlinked, lets go of those it brought.
  */
 export type AccountsHand = {
-  give(space: number, key: Uint8Array, pocket: number | null): Promise<GivenAccounts>;
+  give(space: number, key: StoreKey, pocket: number | null): Promise<GivenAccounts>;
   /** On the primary: who each account is, as the log follows them: none (null) where there is none, unsaid where not known now. */
-  who(space: number, key: Uint8Array, pocket: number | null): Promise<AccountsWho>;
+  who(space: number, key: StoreKey, pocket: number | null): Promise<AccountsWho>;
   /** `had`: those brought from the phone before, which one given in its place replaces. */
-  take(space: number, key: Uint8Array, given: GivenAccounts, pocket: number | null, had?: Brought): Promise<{ left: GivenAccounts; brought: Brought; gone?: (keyof Brought)[]; problems: string[] }>;
-  letGo(space: number, key: Uint8Array, brought: Brought, pocket: number | null): Promise<void>;
+  take(space: number, key: StoreKey, given: GivenAccounts, pocket: number | null, had?: Brought): Promise<{ left: GivenAccounts; brought: Brought; gone?: (keyof Brought)[]; problems: string[] }>;
+  letGo(space: number, key: StoreKey, brought: Brought, pocket: number | null): Promise<void>;
 };
 
 /** Who the accounts on other networks are (AccountsHand.who): the Matrix user, the XMPP address, the Nostr key's public half. */
@@ -414,9 +415,9 @@ export function handAccounts(next: AccountsHand | null): void {
  */
 export type SmsHand = {
   /** On the phone: its SMS as they go to the devices of the space now; null while they do not go, undefined when they cannot be read now. `known`: the numbers of the space's contacts. */
-  shared(space: number, key: Uint8Array, known: readonly string[]): Promise<SharedSmsAll | null | undefined>;
+  shared(space: number, key: StoreKey, known: readonly string[]): Promise<SharedSmsAll | null | undefined>;
   /** On the phone: sends what a device asked, once ever; 'old' for one asked too long ago. */
-  send(space: number, key: Uint8Array, ask: SmsAsk): Promise<'sent' | 'failed' | 'old'>;
+  send(space: number, key: StoreKey, ask: SmsAsk): Promise<'sent' | 'failed' | 'old'>;
   /** On the phone: a conversation read on a device, marked read here too. */
   read(address: string): Promise<void>;
   /** Calls `changed` as the phone's SMS change, once they settle; returns how to stop. */
@@ -647,7 +648,7 @@ export class Links implements Link, TakenFiles {
   private noteFilesLeft = true;
   private notesLost = new Set<string>();
   private readonly space: number;
-  private readonly key: Uint8Array;
+  private readonly key: StoreKey;
   private readonly chats: SpaceChats;
   // Whose links these are: the space's, or a hidden place's (`pocket`), which links on its own,
   // sealed with its own key, and of which nothing goes to the space or its devices.
@@ -672,7 +673,7 @@ export class Links implements Link, TakenFiles {
   private smsShowing = false;
   private stopSms?: () => void;
 
-  private constructor(space: number, key: Uint8Array, chats: SpaceChats, data: DevicesData, pocket: number | null) {
+  private constructor(space: number, key: StoreKey, chats: SpaceChats, data: DevicesData, pocket: number | null) {
     this.space = space;
     this.key = key;
     this.chats = chats;
@@ -711,7 +712,7 @@ export class Links implements Link, TakenFiles {
    * devices through them. With `pocket`, those of the hidden place there, its chats and key the
    * place's own.
    */
-  static async open(space: number, key: Uint8Array, chats: SpaceChats, tick = TICK, pocket: number | null = null): Promise<Links> {
+  static async open(space: number, key: StoreKey, chats: SpaceChats, tick = TICK, pocket: number | null = null): Promise<Links> {
     const holder: Holder = pocket === null ? 'space' : hiddenHolder(pocket);
     const data = await loadDevicesData(space, key, holder);
     // The space's value in the file, so the file is there whichever space or place links.
@@ -5370,7 +5371,7 @@ onForgetPlaceChats((space, pocket) => {
 });
 
 /** The own links of the hidden place in `pocket` of `space`, open with `key`, once its chats are open. */
-export async function placeLinks(space: number, pocket: number, key: Uint8Array): Promise<Links> {
+export async function placeLinks(space: number, pocket: number, key: StoreKey): Promise<Links> {
   await placeChats(space, pocket, key);
   const links = places.get(placeId(space, pocket));
   if (!links) throw new Error(t('Linked devices could not open.'));

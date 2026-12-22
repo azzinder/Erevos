@@ -6,6 +6,7 @@ import { checkedStars, sameStar, withStar, type Star, type StarId } from '../lib
 
 import { currentSpace } from './keys';
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // The messages starred in the chats on Matrix, XMPP and Nostr and in the SMS (lib/stars.ts), each
 // space's and each of its hidden places' own: kept in FILE, one sealed value for each of them
@@ -15,7 +16,7 @@ import { sealedFile, type Holder } from './sealed-file';
 // never passed on to the account's other devices: each device stars its own.
 
 /** Whose stars: a space's or one of its hidden places', as its key opens it. */
-export type StarPlace = { holder: Holder; space: number; key: Uint8Array };
+export type StarPlace = { holder: Holder; space: number; key: StoreKey };
 
 type StarsData = { stars: Star[] };
 

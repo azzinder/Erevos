@@ -5,6 +5,7 @@
 import type { MatrixState } from '../lib/matrix';
 
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // A space's Matrix account (lib/matrix.ts, docs/matrix.md): its sign-in, its device's keys and
 // sessions, and its rooms with their latest messages, as one value kept in FILE, sealed with the
@@ -58,11 +59,11 @@ function checked(value: unknown): MatrixData {
 const store = sealedFile({ name: FILE, empty: { account: null } as MatrixData, checked, block: BLOCK });
 
 /** The space's Matrix account, or a hidden place's own (`holder`), or null when it has none. */
-export async function loadMatrix(space: number, key: Uint8Array, holder: Holder = 'space'): Promise<MatrixState | null> {
+export async function loadMatrix(space: number, key: StoreKey, holder: Holder = 'space'): Promise<MatrixState | null> {
   return (await store.load(holder, space, key)).account;
 }
 
 /** Keeps the space's Matrix account, or a hidden place's, or forgets it with null. */
-export async function saveMatrix(space: number, key: Uint8Array, account: MatrixState | null, holder: Holder = 'space'): Promise<void> {
+export async function saveMatrix(space: number, key: StoreKey, account: MatrixState | null, holder: Holder = 'space'): Promise<void> {
   await store.save(holder, space, key, { account });
 }

@@ -49,6 +49,7 @@ import { hiddenSpare, lookAtSpare, spareBackup, type SpareStore } from './spare'
 import { readNearby } from './bridge';
 import { sendWaiting } from './waiting';
 import { driveShares } from './share-rounds';
+import { sameKey, type StoreKey } from './store-key';
 
 // Hidden chats that receive while they are closed (their switch, lock/hidden-keep.ts): while their
 // space is open, whatever screen shows, and with Erevos in the background (lib/background.ts), each
@@ -73,7 +74,7 @@ const MOST_CALLS = 8;
 type Run = {
   space: number;
   pocket: number;
-  key: Uint8Array;
+  key: StoreKey;
   state: ReceiveState;
   spare: SpareStore;
   mover: QueueMove | null;
@@ -109,7 +110,6 @@ const messageListeners = new Set<(space: number, pocket: number, received: Extra
 const ringListeners = new Set<(space: number, pocket: number) => void>();
 const changeListeners = new Set<() => void>();
 
-const sameKey = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((byte, i) => byte === b[i]);
 
 /** Calls `listener` with each message a closed place's look opens, after it is kept. Returns how to stop. */
 export function onPlaceMessage(listener: (space: number, pocket: number, received: Extract<Received, { kind: 'message' }>) => void): () => void {
@@ -141,7 +141,7 @@ export function receivesPocket(space: number, pocket: number): boolean {
 }
 
 /** The open space's hidden chats that receive while closed, as last read, with their keys: their own accounts on other networks run too (lib/place-networks.ts). */
-export function receivingPlaces(): { space: number; pocket: number; key: Uint8Array }[] {
+export function receivingPlaces(): { space: number; pocket: number; key: StoreKey }[] {
   return openSpace === null ? [] : [...runs.values()].filter((run) => run.space === openSpace).map(({ space, pocket, key }) => ({ space, pocket, key }));
 }
 
@@ -211,7 +211,7 @@ onTorWay(() => {
 
 /** Looks at the queues of the open space's places that receive (every `every` milliseconds, in the checks), until the function it gives is called. */
 export function startPlaceReceiver(every?: number): () => void {
-  let open: { space: number; key: Uint8Array };
+  let open: { space: number; key: StoreKey };
   try {
     open = currentSpace();
   } catch {
@@ -350,7 +350,7 @@ function openNearbyPlace(run: Run, link: string | null, packet: Uint8Array): Pro
   return next.catch(() => false);
 }
 
-function startRun(space: number, pocket: number, key: Uint8Array, every?: number): Run {
+function startRun(space: number, pocket: number, key: StoreKey, every?: number): Run {
   const run: Run = {
     space,
     pocket,

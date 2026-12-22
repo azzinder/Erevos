@@ -95,6 +95,7 @@ import { useStyles, useTheme } from '../theme/context';
 import { CLEAR_TARGET } from '../theme/clear';
 import { BottomBar, useBarRoom } from '../components/bottom-bar';
 import { plainError } from '../lib/error-text';
+import type { StoreKey } from '../lib/store-key';
 
 // The phone, with Erevos as Android's phone app (modules/erevos-phone): the keypad to call a
 // number, the calls (Android's call history, with filters) and the favourites (the phone's starred
@@ -136,7 +137,7 @@ const hidingChanged = new Set<() => void>();
 const tellHiding = () => hidingChanged.forEach((listener) => listener());
 
 // The open space's key, which the call history kept is for (lib/phone-log.ts); null while Erevos is locked.
-function spaceKey(): Uint8Array | null {
+function spaceKey(): StoreKey | null {
   try {
     return currentSpace().key;
   } catch {

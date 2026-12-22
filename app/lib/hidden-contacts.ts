@@ -8,6 +8,7 @@ import { ownerShown, ownersGone, pageOwner } from '../lock/damaged-files';
 import { hiddenHolder } from '../lock/sealed-file';
 import type { Message } from '../lock/history';
 import type { ErevosPerson } from './contacts';
+import type { StoreKey } from './store-key';
 
 // The hidden chats open now, lent to the contacts screens (app/contacts.tsx with `hidden`) while
 // they are: the chat screen sets them when they open and takes them away when they close (going
@@ -17,7 +18,7 @@ import type { ErevosPerson } from './contacts';
 export type OpenHiddenPlace = {
   space: number;
   pocket: number;
-  key: Uint8Array;
+  key: StoreKey;
   /** The hidden chats' contacts, as they are now. */
   erevos(): ErevosPerson[];
   /** Their messages with a contact, the oldest first. */

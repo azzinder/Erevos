@@ -17,6 +17,7 @@ import { t } from './i18n';
 import { shownAt, spaceSeenKey } from './last-seen';
 import { loadSpaceData, updateSpaceData } from '../lock/space-data';
 import { onSettingCame, onSettingNow, settingChanged } from './sync/settings';
+import type { StoreKey } from './store-key';
 
 // The open space's chats through the relay, opened once while the space is: its account and
 // contacts (lib/e2e.ts), the messages it keeps (lock/history.ts), and the voice messages still
@@ -35,10 +36,10 @@ let lastSeenNow: { of: object; on: boolean } | null = null;
 let ready: SpaceChats | null = null;
 // What joins the space's chats as they open, before anything uses them: the links to the account's
 // other devices (lib/devices.ts), which registers itself here so this file need not know it.
-const joiners: ((chats: SpaceChats, space: number, key: Uint8Array) => Promise<void>)[] = [];
+const joiners: ((chats: SpaceChats, space: number, key: StoreKey) => Promise<void>)[] = [];
 
 /** Has `join` called each time the space's chats open, before they are handed out. */
-export function joinSpaceChats(join: (chats: SpaceChats, space: number, key: Uint8Array) => Promise<void>): void {
+export function joinSpaceChats(join: (chats: SpaceChats, space: number, key: StoreKey) => Promise<void>): void {
   joiners.push(join);
 }
 

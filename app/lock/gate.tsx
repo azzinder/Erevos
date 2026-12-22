@@ -18,6 +18,7 @@ import { LockedOutError, lockedOutMessage } from './tries';
 import { editionName, named } from '../lib/edition';
 import { t } from '../lib/i18n';
 import { wipeNow } from '../lib/panic';
+import { openKey } from '../lib/store-key';
 import { biometricSealer } from '../modules/erevos-biometric';
 import { openEmergencyDial, phoneStatus } from '../modules/erevos-phone';
 
@@ -99,6 +100,8 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
       // Every slot is tried whatever the password, so the time says nothing about which one opened.
       const space = await unlock(config, password);
       if (space) {
+        // The core keeps its key from here, however long what is asked next takes (lib/store-key.ts).
+        openKey(space.key);
         setPassword('');
         if (await biometricRenewWanted(biometricSealer).catch(() => false)) {
           setRenewing(space);

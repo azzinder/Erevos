@@ -18,6 +18,7 @@ import { openHiddenPlace } from '../lib/hidden-contacts';
 import { currentSpace, loadOpenKey, newSpaceKey, saveOpenKey } from './keys';
 import { POCKETS } from './sealed-file';
 import { SLOTS } from './slots';
+import { notGone, keyName, type StoreKey } from '../lib/store-key';
 
 // What each space keeps on the phone: the relay it uses, its own relay queue and its contacts,
 // which the chat screen saves, and how the app looks in it (theme/look.ts), which the Appearance
@@ -232,7 +233,7 @@ function shortJson(data: SpaceData): string {
   }
 }
 
-function seal(key: Uint8Array, data: SpaceData): string {
+function seal(key: StoreKey, data: SpaceData): string {
   const json = shortJson(data);
   return encryptText(key, json.padEnd(Math.max(1, Math.ceil(json.length / BLOCK)) * BLOCK, ' '));
 }
@@ -385,8 +386,8 @@ function pinned(data: SpaceData): SpaceData {
 
 // The entries open now, with their keys: the open space's, and its hidden chats' while they are
 // open. A key proven is kept only there, so no other space's entry changes while it is closed.
-function openEntries(): { name: string; key: Uint8Array }[] {
-  const open: { name: string; key: Uint8Array }[] = [];
+function openEntries(): { name: string; key: StoreKey }[] {
+  const open: { name: string; key: StoreKey }[] = [];
   try {
     const { space, key } = currentSpace();
     open.push({ name: entry(space), key });
@@ -412,13 +413,14 @@ onRelayKey((home, key) => {
 });
 
 /** An entry's data, or an empty one when the entry is missing or sealed with another key. */
-async function load(name: string, key: Uint8Array): Promise<SpaceData> {
+async function load(name: string, key: StoreKey): Promise<SpaceData> {
   const raw = await secureGet(name);
   if (!raw) return { ...EMPTY_SPACE };
   let data: SpaceData;
   try {
     data = checked(JSON.parse(decryptText(key, raw)));
-  } catch {
+  } catch (error) {
+    notGone(error);
     return { ...EMPTY_SPACE };
   }
   return pinned(data);
@@ -434,7 +436,7 @@ async function ensure(name: string): Promise<void> {
 const writes = new Map<string, Promise<void>>();
 
 // A change that returns null leaves the entry as it is.
-function write(name: string, key: Uint8Array, change: (data: SpaceData) => SpaceData | null): Promise<void> {
+function write(name: string, key: StoreKey, change: (data: SpaceData) => SpaceData | null): Promise<void> {
   const run = (writes.get(name) ?? Promise.resolve())
     .catch(() => undefined)
     .then(async () => {
@@ -456,10 +458,10 @@ function write(name: string, key: Uint8Array, change: (data: SpaceData) => Space
 // write it back (app/chat.tsx). Only what is written with the same key is told.
 const watchers = new Map<string, Set<{ key: string; listener: (data: SpaceData) => void }>>();
 
-function told(name: string, key: Uint8Array, data: SpaceData): void {
-  const hex = toHex(key);
+function told(name: string, key: StoreKey, data: SpaceData): void {
+  const which = keyName(key);
   for (const watcher of [...(watchers.get(name) ?? [])]) {
-    if (watcher.key !== hex) continue;
+    if (watcher.key !== which) continue;
     try {
       watcher.listener(data);
     } catch {
@@ -468,8 +470,8 @@ function told(name: string, key: Uint8Array, data: SpaceData): void {
   }
 }
 
-function watch(name: string, key: Uint8Array, listener: (data: SpaceData) => void): () => void {
-  const watcher = { key: toHex(key), listener };
+function watch(name: string, key: StoreKey, listener: (data: SpaceData) => void): () => void {
+  const watcher = { key: keyName(key), listener };
   const all = watchers.get(name) ?? new Set();
   all.add(watcher);
   watchers.set(name, all);
@@ -480,10 +482,10 @@ function watch(name: string, key: Uint8Array, listener: (data: SpaceData) => voi
 }
 
 /** Calls `listener` with a space's data each time it is written with `key`, until stopped. */
-export const watchSpaceData = (space: number, key: Uint8Array, listener: (data: SpaceData) => void) => watch(entry(space), key, listener);
+export const watchSpaceData = (space: number, key: StoreKey, listener: (data: SpaceData) => void) => watch(entry(space), key, listener);
 
 /** The same for a place of hidden chats. */
-export const watchHiddenData = (space: number, pocket: number, key: Uint8Array, listener: (data: SpaceData) => void) => watch(hiddenEntry(space, pocket), key, listener);
+export const watchHiddenData = (space: number, pocket: number, key: StoreKey, listener: (data: SpaceData) => void) => watch(hiddenEntry(space, pocket), key, listener);
 
 /** What a chat keeps of its relay: the relay, its token, the second relay for two hops, and the queue there. */
 export type RelaySettings = Pick<SpaceData, 'url' | 'token' | 'via' | 'viaToken' | 'ownQueue'>;
@@ -503,21 +505,22 @@ export function changedRelaySettings(was: RelaySettings, now: RelaySettings): Pa
   return changed;
 }
 
-export const loadSpaceData = (space: number, key: Uint8Array) => load(entry(space), key);
+export const loadSpaceData = (space: number, key: StoreKey) => load(entry(space), key);
 
-async function opens(name: string, key: Uint8Array): Promise<boolean> {
+async function opens(name: string, key: StoreKey): Promise<boolean> {
   const raw = await secureGet(name);
   if (!raw) return false;
   try {
     decryptText(key, raw);
     return true;
-  } catch {
+  } catch (error) {
+    notGone(error);
     return false;
   }
 }
 
 /** Whether `key` is the one a space's entry is sealed with (sealing is authenticated, so another key fails). */
-export const opensSpace = (space: number, key: Uint8Array) => opens(entry(space), key);
+export const opensSpace = (space: number, key: StoreKey) => opens(entry(space), key);
 
 /** Whether a space's entry could be read at all: every space has one, used or not, so none read says the store did not answer. */
 export async function spaceEntryRead(space: number): Promise<boolean> {
@@ -525,24 +528,24 @@ export async function spaceEntryRead(space: number): Promise<boolean> {
 }
 
 /** Whether `key` is the one the hidden chats in a space's `pocket` are sealed with, as opensSpace. */
-export const opensHidden = (space: number, pocket: number, key: Uint8Array) => opens(hiddenEntry(space, pocket), key);
+export const opensHidden = (space: number, pocket: number, key: StoreKey) => opens(hiddenEntry(space, pocket), key);
 
-export function saveSpaceData(space: number, key: Uint8Array, data: SpaceData): Promise<void> {
+export function saveSpaceData(space: number, key: StoreKey, data: SpaceData): Promise<void> {
   return write(entry(space), key, () => data);
 }
 
 /** Changes some of a space's data and keeps the rest. */
-export function updateSpaceData(space: number, key: Uint8Array, patch: Partial<SpaceData>): Promise<void> {
+export function updateSpaceData(space: number, key: StoreKey, patch: Partial<SpaceData>): Promise<void> {
   return write(entry(space), key, (data) => ({ ...data, ...patch }));
 }
 
-export const loadHiddenData = (space: number, pocket: number, key: Uint8Array) => load(hiddenEntry(space, pocket), key);
+export const loadHiddenData = (space: number, pocket: number, key: StoreKey) => load(hiddenEntry(space, pocket), key);
 
-export function saveHiddenData(space: number, pocket: number, key: Uint8Array, data: SpaceData): Promise<void> {
+export function saveHiddenData(space: number, pocket: number, key: StoreKey, data: SpaceData): Promise<void> {
   return write(hiddenEntry(space, pocket), key, () => data);
 }
 
-export function updateHiddenData(space: number, pocket: number, key: Uint8Array, patch: Partial<SpaceData>): Promise<void> {
+export function updateHiddenData(space: number, pocket: number, key: StoreKey, patch: Partial<SpaceData>): Promise<void> {
   return write(hiddenEntry(space, pocket), key, (data) => ({ ...data, ...patch }));
 }
 
@@ -577,7 +580,7 @@ export async function firstStart(): Promise<boolean> {
   return !(await secureGet(entry(0))) && !(await secureGet(OLDER_ENTRY));
 }
 
-export async function firstSpaceKey(): Promise<Uint8Array> {
+export async function firstSpaceKey(): Promise<StoreKey> {
   if (await secureGet(entry(0))) return loadOpenKey(0);
   const key = newSpaceKey();
   await saveOpenKey(0, key);

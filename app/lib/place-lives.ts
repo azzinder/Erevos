@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { hiddenHolder, type Holder } from '../lock/sealed-file';
+import { sameKey, type StoreKey } from './store-key';
 
 // The hidden places' own accounts on one network (lib/matrix-store.ts, lib/xmpp-store.ts,
 // lib/nostr-dm-store.ts), as lib/place-networks.ts says which run: the open hidden chats' place,
@@ -11,21 +12,20 @@ import { hiddenHolder, type Holder } from '../lock/sealed-file';
 // others run unseen, and tell only what a closed place tells (lib/network-notices.ts).
 
 /** What each store keeps of an account, as far as this needs it. */
-export type PlaceLive = { holder: Holder; space: number; key: Uint8Array; stopped: boolean };
+export type PlaceLive = { holder: Holder; space: number; key: StoreKey; stopped: boolean };
 
 /** A hidden place to run the accounts of: its pocket, and its key. */
-export type PlaceKey = { pocket: number; key: Uint8Array };
+export type PlaceKey = { pocket: number; key: StoreKey };
 
-const sameKey = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((byte, i) => byte === b[i]);
 
 export class PlaceLives<L extends PlaceLive> {
   private readonly lives = new Map<number, L>();
   private shownAt: number | null = null;
-  private readonly start: (holder: Holder, space: number, key: Uint8Array, pocket: number) => L;
+  private readonly start: (holder: Holder, space: number, key: StoreKey, pocket: number) => L;
   private readonly end: (it: L) => void;
 
   /** `start` loads and runs a place's account; `end` stops it and lets go of it. */
-  constructor(start: (holder: Holder, space: number, key: Uint8Array, pocket: number) => L, end: (it: L) => void) {
+  constructor(start: (holder: Holder, space: number, key: StoreKey, pocket: number) => L, end: (it: L) => void) {
     this.start = start;
     this.end = end;
   }
@@ -70,7 +70,7 @@ export class PlaceLives<L extends PlaceLive> {
   }
 
   /** The account of the place in `pocket` of `space`, open with `key`, while it runs, or null. */
-  running(space: number, pocket: number, key: Uint8Array): L | null {
+  running(space: number, pocket: number, key: StoreKey): L | null {
     const it = this.lives.get(pocket);
     return it && !it.stopped && it.space === space && sameKey(it.key, key) ? it : null;
   }

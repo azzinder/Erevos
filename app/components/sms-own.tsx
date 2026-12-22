@@ -19,6 +19,7 @@ import { ChatLookSheet, ChatScreen } from './chat-look';
 import { useChatProtect } from './chat-protect';
 import { NetworkChatNotify } from './network-chat-notify';
 import { Button, Row, Text } from './ui';
+import type { StoreKey } from '../lib/store-key';
 
 // An SMS conversation's screen (app/sms.tsx) with what it has of its own in the space
 // (lock/sms-own.ts): its own look, or the space's (components/chat-look.tsx), as a chat on Matrix,
@@ -40,7 +41,7 @@ export function SmsOwnScreen({ to, children }: { to: string; children: (tools: R
   useEffect(() => {
     let live = true;
     setOwn(undefined);
-    let open: { space: number; key: Uint8Array } | null = null;
+    let open: { space: number; key: StoreKey } | null = null;
     try {
       open = currentSpace();
     } catch {

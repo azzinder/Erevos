@@ -5,6 +5,7 @@
 import type { XmppState } from '../lib/xmpp';
 
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // A space's XMPP account (lib/xmpp.ts, docs/xmpp.md): its sign-in, this device's OMEMO keys and
 // sessions, its contacts and its chats with their latest messages, as one value kept in FILE,
@@ -52,11 +53,11 @@ function checked(value: unknown): XmppData {
 const store = sealedFile({ name: FILE, empty: { account: null } as XmppData, checked, block: BLOCK });
 
 /** The space's XMPP account, or a hidden place's own (`holder`), or null when it has none. */
-export async function loadXmpp(space: number, key: Uint8Array, holder: Holder = 'space'): Promise<XmppState | null> {
+export async function loadXmpp(space: number, key: StoreKey, holder: Holder = 'space'): Promise<XmppState | null> {
   return (await store.load(holder, space, key)).account;
 }
 
 /** Keeps the space's XMPP account, or a hidden place's, or forgets it with null. */
-export async function saveXmpp(space: number, key: Uint8Array, account: XmppState | null, holder: Holder = 'space'): Promise<void> {
+export async function saveXmpp(space: number, key: StoreKey, account: XmppState | null, holder: Holder = 'space'): Promise<void> {
   await store.save(holder, space, key, { account });
 }

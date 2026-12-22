@@ -6,6 +6,7 @@ import { currentSpace } from '../lock/keys';
 import { SLOTS } from '../lock/slots';
 import { decryptText, encryptText, randomBytes, utf8Encode } from './crypto';
 import { readFile, writeFile } from './files';
+import type { StoreKey } from './store-key';
 
 // The log for testing (Settings → For testing → Log for testing, app/debug-log.tsx): when turned
 // on, what Erevos does and the errors it meets, written down so the owner can send them to whoever
@@ -67,7 +68,7 @@ function fitted(data: LogData): LogData {
   return kept;
 }
 
-function sealed(key: Uint8Array, data: LogData): string {
+function sealed(key: StoreKey, data: LogData): string {
   const json = JSON.stringify(fitted(data));
   return encryptText(key, json + ' '.repeat(Math.max(0, SIZE - utf8Encode(json).length)));
 }
@@ -92,7 +93,7 @@ let writes: Promise<unknown> = Promise.resolve();
 
 const store = {
   /** The space's log, or null when its value is not this key's (none written yet). */
-  async load(space: number, key: Uint8Array): Promise<LogData | null> {
+  async load(space: number, key: StoreKey): Promise<LogData | null> {
     await writes.catch(() => undefined);
     const list = await values(space + 1);
     try {
@@ -101,7 +102,7 @@ const store = {
       return null;
     }
   },
-  save(space: number, key: Uint8Array, data: LogData): Promise<void> {
+  save(space: number, key: StoreKey, data: LogData): Promise<void> {
     const run = writes
       .catch(() => undefined)
       .then(async () => {
@@ -162,13 +163,13 @@ export function cleanError(error: unknown): string {
 }
 
 // The open space's log while it is open: its key, whether it is on, and its notes.
-let open: { of: object; space: number; key: Uint8Array; on: boolean; entries: LogEntry[]; ready: boolean; early: LogEntry[] } | null = null;
+let open: { of: object; space: number; key: StoreKey; on: boolean; entries: LogEntry[]; ready: boolean; early: LogEntry[] } | null = null;
 // How many hidden chats are open: while any is, nothing is noted.
 let hiddenOpen = 0;
 let timer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 
-function current(): { space: number; key: Uint8Array } | null {
+function current(): { space: number; key: StoreKey } | null {
   try {
     return currentSpace();
   } catch {

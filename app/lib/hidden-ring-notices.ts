@@ -12,6 +12,7 @@ import { callsOffHere } from './modes';
 import { onNetworkChange } from './network-change';
 import { receivesPocket } from './place-receiver';
 import { canWaitAt, fromHex, isQueueNotFound, onTorWay, receiveMessage, waitForMessage, type Relay } from './relay';
+import type { StoreKey } from './store-key';
 
 // While Erevos receives (lib/background.ts), in the background or showing, a hidden place that rings (lock/hidden-ring.ts)
 // makes the phone ring when one of its contacts calls, though the place is closed. For every pocket
@@ -33,7 +34,7 @@ const DRAIN = 10;
 
 /** Starts waiting for the open space's hidden rings; `ring(space, pocket)` plays the ring. Returns how to stop. */
 export function startHiddenRinging(ring: (space: number, pocket: number, at?: number) => void): () => void {
-  let open: { space: number; key: Uint8Array };
+  let open: { space: number; key: StoreKey };
   try {
     open = currentSpace();
   } catch {

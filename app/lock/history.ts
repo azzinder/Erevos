@@ -13,6 +13,7 @@ import { deleteChunks, isFileRef, type FileRef } from './attachment-files';
 import { fileDamaged, fileSound, pageOwner } from './damaged-files';
 import { letGoOfPages, PAGE, PAGE_PREFIX, sealedFile, sealedSize, type Holder } from './sealed-file';
 import { deleteClip, isVoiceRef, type VoiceRef } from './voice-clips';
+import { notGone, type StoreKey } from '../lib/store-key';
 
 // The messages each chat keeps on the phone, a space's own chat and its hidden chats, with no limit
 // but the phone's room. They are kept in pages: files of PAGE bytes (or a few PAGEs, for a page
@@ -517,7 +518,7 @@ function holdsAny(entries: Entry[], peers: Set<string>): boolean {
 // Each message unpacked once, for as long as it is kept as it is.
 const unpacked = new WeakMap<Kept, Message>();
 
-function sealPage(key: Uint8Array, entries: Entry[]): Uint8Array {
+function sealPage(key: StoreKey, entries: Entry[]): Uint8Array {
   const json = JSON.stringify({ m: entries });
   const bytes = utf8Encode(json).length;
   return encryptBytes(key, utf8Encode(json + ' '.repeat(Math.max(1, Math.ceil(bytes / PAGE)) * PAGE - bytes)));
@@ -573,9 +574,9 @@ export class History {
 
   private readonly holder: Holder;
   private readonly space: number;
-  private readonly key: Uint8Array;
+  private readonly key: StoreKey;
 
-  private constructor(holder: Holder, space: number, key: Uint8Array, pages: { id: string; entries: Entry[] }[], unread: string[] = []) {
+  private constructor(holder: Holder, space: number, key: StoreKey, pages: { id: string; entries: Entry[] }[], unread: string[] = []) {
     this.unread = unread;
     this.holder = holder;
     this.space = space;
@@ -588,7 +589,7 @@ export class History {
   }
 
   /** The space's own chat, or its hidden chats (`holder`), sealed with `key`. */
-  static async open(holder: Holder, space: number, key: Uint8Array): Promise<History> {
+  static async open(holder: Holder, space: number, key: StoreKey): Promise<History> {
     const stored = await store.load(holder, space, key);
     const pages: { id: string; entries: Entry[] }[] = [];
     const unread: string[] = [];
@@ -599,7 +600,8 @@ export class History {
       try {
         pages.push({ id, entries: checkedPage(JSON.parse(utf8Decode(decryptBytes(key, sealed)))) });
         fileSound(PAGE_PREFIX + id);
-      } catch {
+      } catch (error) {
+        notGone(error);
         // A damaged page: the others stay, and this one is said (damaged-files.ts), left as it is
         // and tried again the next time, never dropped from the list by itself.
         unread.push(id);

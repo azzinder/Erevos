@@ -5,6 +5,7 @@
 import { currentSpace } from '../lock/keys';
 import { loadExtra, saveExtra } from '../lock/space-extra';
 import { openHiddenPlace } from './hidden-contacts';
+import type { StoreKey } from './store-key';
 
 // The sessions to Immich (lib/immich-session.ts) a space keeps between its openings, so the browser
 // signs in only the first time and then only the PIN is asked (the owner's word, 2026-12-06, #114):
@@ -15,7 +16,7 @@ import { openHiddenPlace } from './hidden-contacts';
 
 export type KeptSession = { token: string; tor: boolean };
 
-function spaceKey(): { space: number; key: Uint8Array } | null {
+function spaceKey(): { space: number; key: StoreKey } | null {
   try {
     return currentSpace();
   } catch {

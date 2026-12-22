@@ -11,6 +11,7 @@ import { cleanFields, cleanNumber, fieldsName, type Entry, type Fields } from '.
 import { randomBytes, toBase64 } from './crypto';
 import { openHiddenPlace, type OpenHiddenPlace } from './hidden-contacts';
 import { t } from './i18n';
+import type { StoreKey } from './store-key';
 
 // Contacts kept only in Erevos, never in Android's contacts (lock/contacts-data.ts): the open
 // space's, or the open hidden chats' (lib/hidden-contacts.ts), each sealed with its own key, and
@@ -18,7 +19,7 @@ import { t } from './i18n';
 // one after another, and told to the screens showing them.
 
 /** Where sealed contacts are kept: the open space, or hidden chats in it. */
-export type Place = { holder: Holder; space: number; key: Uint8Array };
+export type Place = { holder: Holder; space: number; key: StoreKey };
 
 export function spacePlace(): Place {
   const { space, key } = currentSpace();

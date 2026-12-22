@@ -12,6 +12,7 @@ import { groupName, smsNumbers } from './sms-group';
 import { SmsLink } from './sms-link';
 import { mirroredNames } from './sms-mirror';
 import { listWords } from './sms-parts';
+import type { StoreKey } from './store-key';
 
 // The phone's SMS conversations as the home screen lists them (app/index.tsx), and the SMS alone
 // do, when only they are open (components/sms-home.tsx).
@@ -26,7 +27,7 @@ export type SmsList = { threads: InboxSms[]; order: SmsData | null; blocked: str
 
 export const NO_SMS: SmsList = { threads: [], order: null, blocked: [], names: true };
 
-export async function smsRows(space: number, key: Uint8Array): Promise<SmsList> {
+export async function smsRows(space: number, key: StoreKey): Promise<SmsList> {
   const threads = await smsThreads();
   const link = await SmsLink.open(space, key).catch(() => null);
   const all = threads.flatMap((t) => smsNumbers(t.address));

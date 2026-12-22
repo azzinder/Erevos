@@ -134,6 +134,7 @@ import { useGlassPane } from '../components/glass-blur';
 import { useMotion, useStyles, useTheme } from '../theme/context';
 import Contacts from './contacts';
 import { plainError } from '../lib/error-text';
+import type { StoreKey } from '../lib/store-key';
 
 // The home screen: the space's chats, newest first, as a messenger shows them, with a search over
 // names and last messages, and the messages found under them, the relay's state, and the rest of
@@ -168,7 +169,7 @@ const MENU: { title: string; detail: string; href: Href; links?: boolean; erevos
 ];
 
 // The open space, or none for a moment as it closes.
-function openSpace(): { space: number; key: Uint8Array } | null {
+function openSpace(): { space: number; key: StoreKey } | null {
   try {
     return currentSpace();
   } catch {

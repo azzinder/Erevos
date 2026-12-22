@@ -14,6 +14,7 @@ import { bunches, contactQueuesAt, type Bunch } from './contact-queues';
 import { t } from './i18n';
 import { onNetworkChange } from './network-change';
 import { canReadManyAt, canTellNewsAt, canWaitAt, fromHex, isQueueNotFound, newsOfAny, newsSince, NO_NEWS, relayStopped, sameRelay, SpaceStoppedError, torFor, waitForNews, type News, type Relay } from './relay';
+import type { StoreKey } from './store-key';
 
 // While a space is open, the other spaces that asked for it say how many messages came to them,
 // with the same notice as the open space's chats ("New message", "3 new messages"), never which
@@ -63,14 +64,14 @@ function ownOf(data: Awaited<ReturnType<typeof loadSpaceData>>, queues: Awaited<
 }
 
 /** The relay the space `space` reads at now, with its token: where its contacts write, and its Matrix account is pushed. Null with no queue yet. */
-export async function spaceRelayOf(space: number, key: Uint8Array): Promise<Relay | null> {
+export async function spaceRelayOf(space: number, key: StoreKey): Promise<Relay | null> {
   const [data, queues] = await Promise.all([loadSpaceData(space, key), spaceQueues(space, key).load()]);
   const own = ownOf(data, queues);
   return own ? { url: own.url, token: own.token || undefined } : null;
 }
 
 /** The door of the space `space` opens with `key`: its queues as it reads on them now, its contacts' queues at its relay (`most` at most), its Matrix and XMPP push queues there first, and its Tor way. Null with no queue yet. */
-export async function doorOf(space: number, key: Uint8Array, most = DOOR_CONTACTS): Promise<Door | null> {
+export async function doorOf(space: number, key: StoreKey, most = DOOR_CONTACTS): Promise<Door | null> {
   const [data, queues, chats, matrix, xmpp] = await Promise.all([
     loadSpaceData(space, key),
     spaceQueues(space, key).load(),
@@ -122,7 +123,7 @@ const namesOf = (door: Door | null) =>
   door ? [...door.queues.map((q) => `${q.url} ${q.recipientHex}`), ...(door.contacts?.queues ?? []).map((q) => `${door.contacts!.url} ${q.r} ${q.g}`), door.tor, door.sign ? 'sign' : ''].join(',') : '';
 
 /** Writes the open space's door anew if the queues it names changed, as a contact took a queue of their own: when its door is open. */
-export async function followDoor(space: number, key: Uint8Array): Promise<void> {
+export async function followDoor(space: number, key: StoreKey): Promise<void> {
   const was = await loadDoor(space);
   if (!was) return;
   const door = await doorOf(space, key);
@@ -133,7 +134,7 @@ export async function followDoor(space: number, key: Uint8Array): Promise<void> 
  * Writes the space's door anew, when it is open: with the queues it reads on now, all heard anew,
  * and, as it closes (`closing`), what came into each so far, read while it was open, as heard.
  */
-export async function keepDoor(space: number, key: Uint8Array, closing = false): Promise<void> {
+export async function keepDoor(space: number, key: StoreKey, closing = false): Promise<void> {
   if (!(await loadDoor(space))) return;
   const door = await doorOf(space, key);
   await saveDoor(space, door, true, true);

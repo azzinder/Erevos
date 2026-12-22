@@ -5,6 +5,7 @@
 import { sealedFile } from '../lock/sealed-file';
 import { distanceTo } from './live-place';
 import type { Place } from './chat-parts';
+import type { StoreKey } from './store-key';
 
 // The route of an outing (#131): where this phone went while it lasted, its own only, kept in the
 // space, sealed with the space's key (lock/sealed-file.ts), never sent anywhere. When the outing
@@ -51,12 +52,12 @@ function checked(value: unknown): { tracks: Track[] } {
 const store = sealedFile({ name: FILE, empty: { tracks: [] as Track[] }, checked, block: BLOCK });
 
 /** The routes of a space, as kept. */
-export async function loadTracks(space: number, key: Uint8Array): Promise<Track[]> {
+export async function loadTracks(space: number, key: StoreKey): Promise<Track[]> {
   return (await store.load('space', space, key)).tracks;
 }
 
 /** Keeps the routes of a space. */
-export function saveTracks(space: number, key: Uint8Array, all: Track[]): Promise<void> {
+export function saveTracks(space: number, key: StoreKey, all: Track[]): Promise<void> {
   return store.save('space', space, key, { tracks: all });
 }
 

@@ -4,6 +4,7 @@
 
 import { setHardKey, sha256Bytes, utf8Decode, utf8Encode } from './crypto';
 import { t } from './i18n';
+import { KeptKey, type FileKeys, type StoreKey } from './store-key';
 // The Erevos core (Rust, crates/erevos-ffi): PQXDH to start a conversation and the double ratchet
 // for every message after it. The app plugs in the core at startup: the Android module
 // (modules/erevos-core), or for checks under Node the same core built to WebAssembly. The core
@@ -32,6 +33,8 @@ export interface Core {
    *  keys kept in the core while a space is open, the app holding handles and sealed states only.
    *  Missing in a build made before it. */
   vaultOpen?(storageKey: Uint8Array): Promise<Uint8Array>;
+  /** The same with a storage key kept in the core (lib/store-key.ts), by its number. */
+  vaultOpenKept?(number: Uint8Array): Promise<Uint8Array>;
   vaultClose?(vault: Uint8Array): Promise<Uint8Array>;
   vaultCloseAll?(nothing: Uint8Array): Promise<Uint8Array>;
   vaultForget?(handle: Uint8Array): Promise<Uint8Array>;
@@ -770,6 +773,7 @@ export async function seal(conversation: Uint8Array, plaintext: Uint8Array): Pro
 /** The vault's calls (crates/erevos-ffi/src/vault.rs, docs/vault.md). */
 export const VAULT_CALLS = [
   'vaultOpen',
+  'vaultOpenKept',
   'vaultClose',
   'vaultCloseAll',
   'vaultForget',
@@ -877,15 +881,15 @@ const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.e
  * the key nor the accounts are kept here, only marks of them; the key is kept only where the
  * core may lose its vaults (the web), to open them anew.
  */
-export async function openVault(tag: string, key: Uint8Array, accounts: Uint8Array[] = []): Promise<string | null> {
+export async function openVault(tag: string, key: StoreKey, accounts: Uint8Array[] = []): Promise<string | null> {
   const it = vaultCore();
   if (!it) return null;
-  const keyMark = markOf(key);
+  const keyMark = key instanceof KeptKey ? key.name : markOf(key);
   let name = [...vaults].find(([, open]) => open.tag === tag && open.keyMark === keyMark)?.[0];
   if (!name) {
-    const id = await it.vaultOpen(key);
+    const id = key instanceof KeptKey ? await it.vaultOpenKept(key.number) : await it.vaultOpen(key);
     name = `${tag}\u0000${++vaultCount}`;
-    vaults.set(name, { tag, id, keyMark, key: core?.eventsAsBytes ? key.slice() : null, accounts: new Set<string>() });
+    vaults.set(name, { tag, id, keyMark, key: core?.eventsAsBytes && !(key instanceof KeptKey) ? key.slice() : null, accounts: new Set<string>() });
   }
   const open = vaults.get(name)!;
   for (const account of accounts) open.accounts.add(markOf(account));

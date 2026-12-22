@@ -11,6 +11,7 @@ import { hiddenRangAt } from './hidden-ring';
 import { onNetworkChange } from './network-change';
 import { onPlacesChange, placesRead, receivesPocket } from './place-receiver';
 import { canTellNewsAt, canWaitAt, fromHex, isQueueNotFound, newsSince, NO_NEWS, waitForMessage, waitForNews, type News, type Relay } from './relay';
+import type { StoreKey } from './store-key';
 
 // While Erevos receives (lib/background.ts), in the background or showing, hidden chats that asked
 // for it say how many messages came, with the same notice as the space's chats ("New message", "3
@@ -41,7 +42,7 @@ const sameNews = (a: News, b: News) => a.round === b.round && a.messages === b.m
  * came there. `settles` is how long a call waits to see whether it rang. Returns how to stop.
  */
 export function startHiddenNotices(tell: (count: number, pocket: number) => void, { settles = RING_SETTLES } = {}): () => void {
-  let open: { space: number; key: Uint8Array };
+  let open: { space: number; key: StoreKey };
   try {
     open = currentSpace();
   } catch {

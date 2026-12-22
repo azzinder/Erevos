@@ -11,6 +11,7 @@ import { SmsLink } from './sms-link';
 import { partWord } from './sms-parts';
 import { smsRows } from './sms-rows';
 import { ASK_LASTS, SHARED_CONVERSATIONS, SHARED_MESSAGES, type SharedConversation, type SharedSms, type SharedSmsAll } from './sync/sms';
+import type { StoreKey } from './store-key';
 
 // The phone's side of its SMS on the linked devices (docs/sync.md, phase S8; lib/sync/sms.ts says
 // what goes): read here and given to lib/devices.ts (handSms), which writes them into the space's
@@ -97,7 +98,7 @@ function sharedOf(m: SmsMessage): SharedSms | null {
 }
 
 /** The phone's SMS of the space as they go to its devices now; null while they do not go. `known`: the numbers of the space's contacts. */
-async function shared(space: number, key: Uint8Array, known: readonly string[]): Promise<SharedSmsAll | null | undefined> {
+async function shared(space: number, key: StoreKey, known: readonly string[]): Promise<SharedSmsAll | null | undefined> {
   if (!smsReady() || smsMirrored()) return null;
   const link = await SmsLink.open(space, key);
   if (!link.devices) return null;
@@ -150,7 +151,7 @@ async function shared(space: number, key: Uint8Array, known: readonly string[]):
   return { names: rows.names, conversations };
 }
 
-async function send(space: number, key: Uint8Array, ask: { id: string; address: string; text: string; at: number }): Promise<'sent' | 'failed' | 'old'> {
+async function send(space: number, key: StoreKey, ask: { id: string; address: string; text: string; at: number }): Promise<'sent' | 'failed' | 'old'> {
   const now = Date.now();
   if (ask.at < now - ASK_LASTS || ask.at > now + ASK_LASTS) return 'old';
   const link = await SmsLink.open(space, key);

@@ -8,6 +8,7 @@ import { sameConversation } from './sms-group';
 import { SmsLink } from './sms-link';
 import type { SmsData } from '../lock/sms-data';
 import { deleteSmsMessages, smsMessages, smsMirrored, smsToolsReady, type SmsMessage } from '../modules/erevos-sms';
+import type { StoreKey } from './store-key';
 
 // Disappearing messages in an SMS conversation (lib/chat-rules.ts): an SMS cannot be taken back
 // from the phone it went to, so a conversation's timer deletes this phone's copies only, the
@@ -69,7 +70,7 @@ const swept = new Map<number, number>();
 
 /** Sweeps a space's SMS (sweepSms) as the SMS app, at most once every RULES_TICK, or at once with
  *  `soon`; on a linked device, never: only the phone deletes its SMS. Returns how many went. */
-export async function sweepSpaceSms(space: number, key: Uint8Array, soon = false, now = Date.now()): Promise<number> {
+export async function sweepSpaceSms(space: number, key: StoreKey, soon = false, now = Date.now()): Promise<number> {
   if (smsMirrored() || !smsToolsReady() || (!soon && (swept.get(space) ?? -RULES_TICK) > now - RULES_TICK)) return 0;
   swept.set(space, now);
   const link = await SmsLink.open(space, key);

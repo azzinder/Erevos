@@ -12,6 +12,7 @@ import { argon2idAsync } from '@noble/hashes/argon2.js';
 import { pbkdf2Async } from '@noble/hashes/pbkdf2.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { t } from './i18n';
+import { KeptKey, KeyGoneError, keptOpen, keptSeal, type StoreKey } from './store-key';
 import { withSecret } from './wipe';
 
 export type RandomBytes = (length: number) => Uint8Array;
@@ -413,17 +414,25 @@ export function isEncrypted(text: string): boolean {
 }
 
 /** AES-256-GCM with a random 96-bit nonce; the output is text-safe. */
-export function encryptText(key: Uint8Array, text: string): string {
-  const nonce = randomBytes(12);
-  const sealed = aesGcm.seal(key, nonce, utf8Encode(text));
-  const joined = new Uint8Array(nonce.length + sealed.length);
-  joined.set(nonce);
-  joined.set(sealed, nonce.length);
-  return PREFIX + toBase64(joined);
+export function encryptText(key: StoreKey, text: string): string {
+  return sealedText(encryptBytes(key, utf8Encode(text)));
 }
 
-/** AES-256-GCM with a random 96-bit nonce, for bytes: the nonce, then what was sealed. */
-export function encryptBytes(key: Uint8Array, data: Uint8Array): Uint8Array {
+/** What encryptBytes gave, as encryptText writes it. */
+export const sealedText = (sealed: Uint8Array): string => PREFIX + toBase64(sealed);
+
+/** The bytes of what encryptText wrote, as decryptBytes takes them. Throws DecryptError when it is not that. */
+export function textSealed(blob: string): Uint8Array {
+  if (!isEncrypted(blob)) throw new DecryptError();
+  return fromBase64(blob.slice(PREFIX.length));
+}
+
+/**
+ * AES-256-GCM with a random 96-bit nonce, for bytes: the nonce, then what was sealed. With a
+ * storage key kept in the core it is sealed there (lib/store-key.ts), the same.
+ */
+export function encryptBytes(key: StoreKey, data: Uint8Array): Uint8Array {
+  if (key instanceof KeptKey) return keptSeal(key, data);
   const nonce = randomBytes(12);
   const sealed = aesGcm.seal(key, nonce, data);
   const joined = new Uint8Array(nonce.length + sealed.length);
@@ -439,21 +448,19 @@ export class DecryptError extends Error {
 }
 
 /** Throws DecryptError when the key is wrong or the data was changed. */
-export function decryptText(key: Uint8Array, blob: string): string {
-  if (!isEncrypted(blob)) throw new DecryptError();
-  const joined = fromBase64(blob.slice(PREFIX.length));
-  try {
-    return utf8Decode(aesGcm.open(key, joined.slice(0, 12), joined.subarray(12)));
-  } catch {
-    throw new DecryptError();
-  }
+export function decryptText(key: StoreKey, blob: string): string {
+  return utf8Decode(decryptBytes(key, textSealed(blob)));
 }
 
-/** Throws DecryptError when the key is wrong or the data was changed. */
-export function decryptBytes(key: Uint8Array, joined: Uint8Array): Uint8Array {
+/**
+ * Throws DecryptError when the key is wrong or the data was changed, and KeyGoneError when the
+ * core let go of the key, its space having closed a while ago (lib/store-key.ts).
+ */
+export function decryptBytes(key: StoreKey, joined: Uint8Array): Uint8Array {
   try {
-    return aesGcm.open(key, joined.slice(0, 12), joined.subarray(12));
-  } catch {
+    return key instanceof KeptKey ? keptOpen(key, joined) : aesGcm.open(key, joined.slice(0, 12), joined.subarray(12));
+  } catch (error) {
+    if (error instanceof KeyGoneError) throw error;
     throw new DecryptError();
   }
 }

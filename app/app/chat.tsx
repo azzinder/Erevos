@@ -312,6 +312,7 @@ import {
 } from '../lib/chat-screen';
 import { shownAnew } from '../lib/shown-anew';
 import { SETTLE_MOST_MS, SETTLE_QUIET_MS } from '../lib/first-paint';
+import type { StoreKey } from '../lib/store-key';
 import { forgetSealedPhotos } from '../components/sealed-photo';
 import { QuickAction, DetailRow, SearchStep, dayOf, dayText, clock, dayLabel, type RowActs, steadyActs, MessageLine, SmsLine, ImportedLine, makeStyles } from '../components/chat-thread-lines';
 import { ScreenModal } from '../components/behind-lock';
@@ -601,7 +602,7 @@ function BackButton({ onPress }: { onPress?: () => void }) {
 // One chat: the space's own (`hiddenKey` null), or hidden chats, sealed with that key, in the
 // space's `pocket` of them.
 function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = null, linkNumber = '', relaySettings = false, nearbyOpen = false, inviteNow = false, codeNow = false, nearNow = false, detailsNow = false, shown, callOnly = false, onHidden, onChangePassword, onLook }: {
-  hiddenKey: Uint8Array | null;
+  hiddenKey: StoreKey | null;
   pocket?: number;
   initial?: string | null;
   /** The tag of a message of the `initial` chat to go to once it shows. */

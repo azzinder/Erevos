@@ -4,6 +4,7 @@
 
 import { markStart } from './start-mark';
 import {
+  DecryptError,
   decryptText,
   deriveKey,
   encryptText,
@@ -11,16 +12,20 @@ import {
   fromHex,
   hardCost,
   hardKey,
+  isEncrypted,
   isHardCost,
   randomBytes,
   sameBytes,
+  sealedText,
   sha256Bytes,
+  textSealed,
   toBase64,
   toHex,
   type HardCost,
 } from '../lib/crypto';
 import { lockedSpeedIs, setLockedSpeedDials } from '../lib/phone-open';
 import { secureGet, secureSet } from '../lib/secure';
+import { asKept, keepsKeys, KeptKey, newKey, openKeptSlot, sealKeptSlot, SlotDamagedError, type SlotMake, type StoreKey } from '../lib/store-key';
 
 import { shutDoorsPast } from './doors';
 import { deleteOpenKey, deleteOpenKeys, saveOpenKey } from './keys';
@@ -44,7 +49,8 @@ import { withSecret } from '../lib/wipe';
 // A. So each guess at a password costs memory as well as time. A slot from before Argon2id had
 // SHA-256 of K as its check and the space key sealed with K only; hardenSlot gives it A from that
 // check, without the password, and every slot gets it at once (hardenLock), used or not, so none
-// shows that it was used since.
+// shows that it was used since. Where the core keeps the storage keys (lib/store-key.ts), all of it
+// but K is made there, and what the slot holds is never in the app: the same slot either way.
 //
 // Wrong passwords are counted on the phone and make the next check wait (tries.ts), wherever a
 // password is compared with the slots.
@@ -75,7 +81,7 @@ export interface LockConfig {
 /** An unlocked space and its key. */
 export interface Unlocked {
   space: number;
-  key: Uint8Array;
+  key: StoreKey;
 }
 
 export { SLOTS };
@@ -89,14 +95,33 @@ const newHard = (): Hard => ({ salt: toBase64(randomBytes(16)), ...hardCost() })
 // A from what Argon2id starts from: SHA-256 of K, or a slot's check from before Argon2id.
 const hardened = (from: Uint8Array, hard: Hard) => withSecret(from, (bytes) => hardKey(bytes, fromBase64(hard.salt), hard));
 
+// K, and Argon2id's salt and cost for A, as the core takes them; no salt in a slot from before Argon2id.
+function slotMake(k: Uint8Array, hard: Hard | undefined): SlotMake {
+  const cost = new Uint8Array(8);
+  if (hard) {
+    new DataView(cost.buffer).setUint32(0, hard.m);
+    new DataView(cost.buffer).setUint32(4, hard.t);
+  }
+  return { k, salt: hard ? fromBase64(hard.salt) : new Uint8Array(0), cost };
+}
+
 /** Seals a space key with a password. */
-export async function sealSlot(password: string, spaceKey: Uint8Array, iter: number): Promise<Slot> {
+export async function sealSlot(password: string, spaceKey: StoreKey, iter: number): Promise<Slot> {
   const salt = randomBytes(16);
   const k = await deriveKey(password, salt, iter);
   const hard = newHard();
+  const own = asKept(spaceKey);
+  if (own instanceof KeptKey) {
+    try {
+      const { check, sealed } = await sealKeptSlot(own, slotMake(k, hard));
+      return { salt: toBase64(salt), iter, check: toBase64(check), key: sealedText(sealed), hard };
+    } finally {
+      k.fill(0);
+    }
+  }
   const a = await hardened(sha256Bytes(k), hard);
   try {
-    return { salt: toBase64(salt), iter, check: toBase64(sha256Bytes(a)), key: encryptText(a, encryptText(k, toHex(spaceKey))), hard };
+    return { salt: toBase64(salt), iter, check: toBase64(sha256Bytes(a)), key: encryptText(a, encryptText(k, toHex(own))), hard };
   } finally {
     a.fill(0);
     k.fill(0);
@@ -123,17 +148,33 @@ export async function hardenSlot(slot: Slot): Promise<Slot> {
   return { ...slot, check: toBase64(sha256Bytes(a)), key: encryptText(a, slot.key), hard };
 }
 
-/** What a password gives for a slot it opens: K, and A unless the slot is from before Argon2id. */
-type SlotKeys = { k: Uint8Array; a: Uint8Array | null };
+/** What a password gives for a slot it opens: how to have the space key the slot holds. */
+type SlotKeys = { open: () => StoreKey };
 
 async function checked(slot: Slot, k: Uint8Array): Promise<SlotKeys | null> {
+  if (keepsKeys()) return checkedInCore(slot, k);
   const a = slot.hard ? await hardened(sha256Bytes(k), slot.hard) : null;
-  return sameBytes(sha256Bytes(a ?? k), fromBase64(slot.check)) ? { k, a } : null;
+  return sameBytes(sha256Bytes(a ?? k), fromBase64(slot.check)) ? { open: () => fromHex(decryptText(k, a ? decryptText(a, slot.key) : slot.key)) } : null;
 }
 
-/** The space key a slot holds, with the keys its password gave. */
-function opened(slot: Slot, { k, a }: SlotKeys): Uint8Array {
-  return fromHex(decryptText(k, a ? decryptText(a, slot.key) : slot.key));
+// The same, made and opened in the core, which keeps the key. One whose key text is damaged says so
+// only when it is opened, as above: its password was right.
+async function checkedInCore(slot: Slot, k: Uint8Array): Promise<SlotKeys | null> {
+  const damaged: SlotKeys = {
+    open: () => {
+      throw new DecryptError();
+    },
+  };
+  try {
+    const sealed = isEncrypted(slot.key) ? textSealed(slot.key) : new Uint8Array(0);
+    const key = await openKeptSlot(slotMake(k, slot.hard), fromBase64(slot.check), sealed);
+    return key && { open: () => key };
+  } catch (error) {
+    if (error instanceof SlotDamagedError) return damaged;
+    throw error;
+  } finally {
+    k.fill(0);
+  }
 }
 
 /** At least `min` slots (and SLOTS), the added ones unused. */
@@ -232,9 +273,9 @@ export async function preparePanicPassword(): Promise<void> {
  * password's own key, the one its entry holds, which opens that.
  */
 export class PanicPasswordError extends Error {
-  readonly key: Uint8Array;
+  readonly key: StoreKey;
 
-  constructor(key: Uint8Array) {
+  constructor(key: StoreKey) {
     super('panicPassword');
     this.key = key;
   }
@@ -295,14 +336,9 @@ async function match(config: LockConfig, password: string): Promise<{ index: num
 }
 
 /** The key a slot holds for a password, or null when it is not that slot's password. */
-export async function trySlot(slot: Slot, password: string): Promise<Uint8Array | null> {
+export async function trySlot(slot: Slot, password: string): Promise<StoreKey | null> {
   const keys = await checked(slot, await deriveKey(password, fromBase64(slot.salt), slot.iter));
-  return keys ? opened(slot, keys) : null;
-}
-
-/** The space key a slot holds for its password's keys. */
-function openSlot(config: LockConfig, index: number, keys: SlotKeys): Uint8Array {
-  return opened(config.slots[index], keys);
+  return keys ? keys.open() : null;
 }
 
 // match, counting: throws LockedOutError while wrong passwords have made it wait, counts a miss
@@ -310,19 +346,18 @@ function openSlot(config: LockConfig, index: number, keys: SlotKeys): Uint8Array
 // here, since each one would tell whether a password opens some space.
 // The panic password is checked with the slots, as one more (`panic`: it was the one typed, with
 // the key its entry holds).
-async function countedMatch(config: LockConfig, password: string, now: number): Promise<{ index: number; keys: SlotKeys | null; panic: Uint8Array | null }> {
-  let panicSlot: Slot | null = null;
+async function countedMatch(config: LockConfig, password: string, now: number): Promise<{ index: number; keys: SlotKeys | null; panic: StoreKey | null }> {
   // One at a time, counted before the slow keys are made (tries.ts countedCheck).
   const result = await countedCheck(
     KEY_TRIES,
     now,
     async () => {
-      panicSlot = await loadPanicSlot(config.iter);
+      const panicSlot = await loadPanicSlot(config.iter);
       return match({ ...config, slots: [...config.slots, panicSlot] }, password);
     },
     (found) => found.index >= 0,
   );
-  if (result.index === config.slots.length && result.keys && panicSlot) return { index: -1, keys: null, panic: opened(panicSlot, result.keys) };
+  if (result.index === config.slots.length && result.keys) return { index: -1, keys: null, panic: result.keys.open() };
   return { ...result, panic: null };
 }
 
@@ -334,7 +369,7 @@ export async function unlock(config: LockConfig, password: string, now = Date.no
   const { index, keys, panic } = await countedMatch(config, password, now);
   if (panic) throw new PanicPasswordError(panic);
   if (index < 0 || !keys) return null;
-  return { space: index, key: openSlot(config, index, keys) };
+  return { space: index, key: keys.open() };
 }
 
 /**
@@ -345,15 +380,15 @@ export async function unlock(config: LockConfig, password: string, now = Date.no
 export async function spaceOf(password: string): Promise<Unlocked | null> {
   const config = await current();
   const { index, keys } = await match(config, password);
-  return index >= 0 && keys ? { space: index, key: openSlot(config, index, keys) } : null;
+  return index >= 0 && keys ? { space: index, key: keys.open() } : null;
 }
 
 // The key of `space` when `password` is that space's own, else null: to make sure it is the owner
 // who turns on unlocking with a fingerprint (biometric.ts). Every slot is checked, and counted.
-export async function ownSpaceKey(space: number, password: string, now = Date.now()): Promise<Uint8Array | null> {
+export async function ownSpaceKey(space: number, password: string, now = Date.now()): Promise<StoreKey | null> {
   const config = await current();
   const { index, keys } = await countedMatch(config, password, now);
-  return index === space && keys ? openSlot(config, index, keys) : null;
+  return index === space && keys ? keys.open() : null;
 }
 
 export class SamePasswordError extends Error {
@@ -365,7 +400,7 @@ export class SamePasswordError extends Error {
 // Sets (or changes) the password of a space, sealing `spaceKey` with it: its own password, or the
 // second password of the space before it (then with a new key for the new space). It must differ
 // from the other passwords.
-export async function setLockPassword(space: number, password: string, spaceKey: Uint8Array, now = Date.now()): Promise<void> {
+export async function setLockPassword(space: number, password: string, spaceKey: StoreKey, now = Date.now()): Promise<void> {
   const config = await current();
   // There is always a slot after this one, for its own second password.
   const slots = padded(config.slots, config.iter, space + 2);
@@ -379,13 +414,13 @@ export async function setLockPassword(space: number, password: string, spaceKey:
 // password that already opens another space opens that space instead: after the lock was turned
 // off in a second space, this is how to get back to the space behind the first password. Any
 // other password becomes this space's. Returns the space to open, or null to stay.
-export async function lockWithPassword(space: number, password: string, spaceKey: Uint8Array, now = Date.now()): Promise<Unlocked | null> {
+export async function lockWithPassword(space: number, password: string, spaceKey: StoreKey, now = Date.now()): Promise<Unlocked | null> {
   const config = await current();
   if (config.slots.length > 0) {
     const { index, keys, panic } = await countedMatch(config, password, now);
     if (panic) throw new SamePasswordError();
     if (index >= 0 && index !== space && keys) {
-      const key = openSlot(config, index, keys);
+      const key = keys.open();
       await save({ ...config, direct: null });
       await deleteOpenKey(space);
       return { space: index, key };
@@ -405,7 +440,7 @@ export async function lockWithPassword(space: number, password: string, spaceKey
 // key) is the one that keeps it. The copy does not say whose it is, so one kept by a space before
 // this one goes too, and is turned on there again. Before the password goes: should the copy not
 // go, the password stays as it was.
-export async function dropOthersLockedSpeed(space: number, spaceKey: Uint8Array): Promise<void> {
+export async function dropOthersLockedSpeed(space: number, spaceKey: StoreKey): Promise<void> {
   const own = await loadPhoneData('space', space, spaceKey).then(
     (data) => lockedSpeedIs(data.lockedFeed),
     () => false,
@@ -414,7 +449,7 @@ export async function dropOthersLockedSpeed(space: number, spaceKey: Uint8Array)
 }
 
 /** Makes the second password set in this space (and any set beyond it) stop working. `spaceKey` is this space's key. */
-export async function removeSecondPassword(space: number, spaceKey: Uint8Array): Promise<void> {
+export async function removeSecondPassword(space: number, spaceKey: StoreKey): Promise<void> {
   await dropOthersLockedSpeed(space, spaceKey);
   const config = await current();
   await save({ ...config, slots: config.slots.map((slot, j) => (j > space ? unusedSlot(config.iter) : slot)) });
@@ -427,7 +462,7 @@ export async function removeSecondPassword(space: number, spaceKey: Uint8Array):
 // from now on, its second password stops working, and the spaces before it stay locked. With no
 // lock screen the Phone never opens locked, so the copy of speed dial numbers it calls then
 // (lib/phone-open.ts) goes, whichever space kept it.
-export async function removePasswordLock(space: number, spaceKey: Uint8Array): Promise<void> {
+export async function removePasswordLock(space: number, spaceKey: StoreKey): Promise<void> {
   await setLockedSpeedDials(null);
   await saveOpenKey(space, spaceKey);
   await shutDoorsPast(space).catch(() => undefined);
@@ -446,11 +481,11 @@ export async function removePasswordLock(space: number, spaceKey: Uint8Array): P
  * compared with every slot, and counted, as any password is. Says the key its entry holds, a new
  * random one, for the space open to seal what it sends to (lock/panic-sends.ts).
  */
-export async function setPanicPassword(password: string, now = Date.now()): Promise<Uint8Array> {
+export async function setPanicPassword(password: string, now = Date.now()): Promise<StoreKey> {
   const config = await current();
   const { index } = await countedMatch(config, password, now);
   if (index >= 0) throw new SamePasswordError();
-  const key = randomBytes(32);
+  const key = newKey(randomBytes);
   await secureSet(PANIC_KEY, JSON.stringify(await sealSlot(password, key, config.iter)));
   return key;
 }

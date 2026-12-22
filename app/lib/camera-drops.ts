@@ -17,6 +17,7 @@ import {
 } from '../lock/collection-data';
 import { bytesSource, keepFile, type Source } from './attachments';
 import { holdChunks, releaseChunks } from './pending-chunks';
+import type { StoreKey } from './store-key';
 
 // What Erevos's camera took while Erevos was locked, on its way into the Collection
 // (lock/camera-drop.ts): kept encrypted as it is taken, with nothing here that opens it again
@@ -153,6 +154,6 @@ export function takeDrops(place: CollectionPlace): Promise<number> {
  * nothing tells the two apart: they stay. So do they when a second password is set again, which
  * replaces one space and leaves those past it to their own passwords. How many went.
  */
-export async function dropsOfClosedSpaces(space: number, spaceKey: Uint8Array): Promise<number> {
+export async function dropsOfClosedSpaces(space: number, spaceKey: StoreKey): Promise<number> {
   return space === 0 ? discardOthersDrops(spaceKey) : 0;
 }

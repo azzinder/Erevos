@@ -8,6 +8,7 @@ import { setKnownNames } from '../modules/erevos-phone';
 import { knownNames } from './phone';
 import { onSealedChange, placeNames, spacePlace } from './sealed-contacts';
 import { spaceGated } from './space-running';
+import type { StoreKey } from './store-key';
 
 // The names the call screen shows for numbers (setKnownNames in modules/erevos-phone), in the
 // memory of Erevos's process only: those the open space gives the numbers linked to its Erevos
@@ -20,7 +21,7 @@ import { spaceGated } from './space-running';
 
 let asked = 0;
 
-const stillOpen = (key: Uint8Array) => {
+const stillOpen = (key: StoreKey) => {
   try {
     return currentSpace().key === key;
   } catch {
@@ -32,7 +33,7 @@ const stillOpen = (key: Uint8Array) => {
 export async function refreshKnownNames(): Promise<void> {
   const mine = ++asked;
   if (spaceGated()) return;
-  let open: { space: number; key: Uint8Array };
+  let open: { space: number; key: StoreKey };
   try {
     open = currentSpace();
   } catch {

@@ -9,6 +9,7 @@ import { secureGet, secureSet } from '../lib/secure';
 
 import { POCKETS } from './sealed-file';
 import { SLOTS } from './slots';
+import { notGone, type StoreKey } from '../lib/store-key';
 
 // Hidden chats whose contacts' calls ring while the chats are closed (lib/hidden-ring-notices.ts).
 // Like the message notice (hidden-watch.ts), a pocket keeps a relay queue of its own, used only for
@@ -38,19 +39,20 @@ function isRinged(value: unknown): value is Ringed {
   return typeof v.url === 'string' && v.url !== '' && typeof v.token === 'string' && isHex(v.recipientHex) && isHex(v.senderHex);
 }
 
-function seal(key: Uint8Array, list: RingList): string {
+function seal(key: StoreKey, list: RingList): string {
   const json = JSON.stringify(list);
   return encryptText(key, json.padEnd(Math.max(1, Math.ceil(json.length / BLOCK)) * BLOCK, ' '));
 }
 
 /** The space's ring queue for each pocket; none when the entry is missing or sealed with another key. */
-export async function loadRinged(space: number, key: Uint8Array): Promise<RingList> {
+export async function loadRinged(space: number, key: StoreKey): Promise<RingList> {
   let kept: unknown = null;
   const raw = await secureGet(entry(space));
   if (raw) {
     try {
       kept = JSON.parse(decryptText(key, raw));
-    } catch {
+    } catch (error) {
+      notGone(error);
       // Sealed with a random key: a space not in use, or not yet set.
     }
   }
@@ -70,7 +72,7 @@ export async function prepareRingEntries(count = SLOTS): Promise<void> {
 // Changes run one after another, each on what the one before left.
 const writes = new Map<number, Promise<unknown>>();
 
-function change(space: number, key: Uint8Array, update: (list: RingList) => Promise<RingList>): Promise<RingList> {
+function change(space: number, key: StoreKey, update: (list: RingList) => Promise<RingList>): Promise<RingList> {
   const run = (writes.get(space) ?? Promise.resolve())
     .catch(() => undefined)
     .then(async () => {
@@ -89,7 +91,7 @@ async function madeForNothing(relay: Relay): Promise<Ringed> {
 }
 
 /** Gives every pocket with no ring queue one made for nothing on `relay`. Throws when the relay cannot be reached. */
-export function fillRinged(space: number, key: Uint8Array, relay: Relay): Promise<RingList> {
+export function fillRinged(space: number, key: StoreKey, relay: Relay): Promise<RingList> {
   return change(space, key, async (list) => {
     const out = [...list];
     for (let pocket = 0; pocket < POCKETS; pocket++) if (!out[pocket]) out[pocket] = await madeForNothing(relay);
@@ -101,7 +103,7 @@ export function fillRinged(space: number, key: Uint8Array, relay: Relay): Promis
  * Keeps a pocket's own ring queue (`own`), and gives the other pockets with none a queue made for
  * nothing beside it. Saves nothing and throws when the relay cannot be reached.
  */
-export function ringPocket(space: number, key: Uint8Array, pocket: number, own: Ringed): Promise<RingList> {
+export function ringPocket(space: number, key: StoreKey, pocket: number, own: Ringed): Promise<RingList> {
   const relay: Relay = { url: own.url, token: own.token || undefined };
   return change(space, key, async (list) => {
     const out = [...list];
@@ -118,7 +120,7 @@ export function ringPocket(space: number, key: Uint8Array, pocket: number, own: 
  * longer ring the phone. The other pockets' stay as they are. Says the new one; throws, with
  * nothing changed, when the relay cannot be reached.
  */
-export async function moveRingPocket(space: number, key: Uint8Array, pocket: number, relay: Relay, recipientHex: string): Promise<Ringed> {
+export async function moveRingPocket(space: number, key: StoreKey, pocket: number, relay: Relay, recipientHex: string): Promise<Ringed> {
   const made = await madeForNothing(relay);
   await ringPocket(space, key, pocket, made);
   await deleteQueue(relay, fromHex(recipientHex)).catch(() => undefined);
@@ -129,7 +131,7 @@ export async function moveRingPocket(space: number, key: Uint8Array, pocket: num
  * Stops ringing for a pocket: a queue made for nothing on `relay` takes its place, or, when there
  * is no relay or it cannot be reached, none, until fillRinged gives it one.
  */
-export function unringPocket(space: number, key: Uint8Array, pocket: number, relay: Relay | null): Promise<RingList> {
+export function unringPocket(space: number, key: StoreKey, pocket: number, relay: Relay | null): Promise<RingList> {
   return change(space, key, async (list) => {
     const out = [...list];
     out[pocket] = relay ? await madeForNothing(relay).catch(() => null) : null;

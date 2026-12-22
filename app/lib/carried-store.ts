@@ -8,6 +8,7 @@ import { readFile, writeFile } from './files';
 import type { CarriedStore, KeptCarried } from './nearby';
 import type { Mark } from './relay';
 import { secureGet, secureSet } from './secure';
+import type { StoreKey } from './store-key';
 
 // Where the packets this phone carries for relays (lib/nearby.ts) stay when Erevos closes, sealed.
 // Those it carries for others belong to the phone, not to a space: a file of their own, sealed
@@ -63,7 +64,7 @@ function kept({ items }: { items: Stored[] }): KeptCarried[] {
 const own = sealedFile({ name: OWN_FILE, empty: { items: [] as Stored[] }, checked, block: BLOCK });
 
 /** The open space's own carried packets, sealed with its key. */
-export function ownCarried(space: number, key: Uint8Array): CarriedStore {
+export function ownCarried(space: number, key: StoreKey): CarriedStore {
   return {
     load: async () => kept(await own.load('space', space, key)),
     save: (items) => own.save('space', space, key, { items: items.map(stored) }),

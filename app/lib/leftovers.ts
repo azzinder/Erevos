@@ -8,6 +8,7 @@ import { PAGE_PREFIX, sealedFile, type Holder } from "../lock/sealed-file";
 import { decryptBytes, utf8Decode } from "./crypto";
 import { readBytes, readFile } from "./files";
 import { t } from "./i18n";
+import { notGone, type StoreKey } from "./store-key";
 
 // Leftovers (app/backup.tsx, «Leftovers»): the photos and files on the phone that no place the
 // owner opened names any more, as those an import wrote before Erevos stopped in its middle
@@ -32,7 +33,7 @@ import { t } from "./i18n";
 // (idsOfDrops): the owner may be looking from another space, a day and more after taking it.
 
 /** A place whose sealed values are read: the space's or its hidden chats', with its key. */
-export type Place = { holder: Holder; space: number; key: Uint8Array };
+export type Place = { holder: Holder; space: number; key: StoreKey };
 
 /** Files no opened place names: their ids, and the bytes and chunks of all of them. */
 export type Leftovers = { ids: string[]; bytes: number; files: number };
@@ -111,7 +112,8 @@ export async function idsOfPlace(
         let bytes: Uint8Array;
         try {
           bytes = decryptBytes(place.key, page);
-        } catch {
+        } catch (error) {
+          notGone(error);
           continue;
         }
         idsIn(utf8Decode(bytes), into);

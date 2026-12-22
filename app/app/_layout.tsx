@@ -145,6 +145,7 @@ import { sweepPendingChunks } from '../lib/pending-chunks';
 import { loadCleansLinks } from '../lib/link-clean';
 import { loadRelockAfter, RELOCK_DEFAULT, relockAfter } from '../lib/relock-after';
 import { PhoneView } from './phone';
+import { copyKey, sameKey, type StoreKey } from '../lib/store-key';
 
 // The SOS's count (lib/sos-count.ts): where the phone is, only looked at, never asked for, as
 // Android's question pauses Erevos; and Erevos going away from the front, which sends it at once.
@@ -344,7 +345,7 @@ export default function RootLayout() {
   }, []);
 
   const openSpace = useCallback(
-    async (space: number, passwordLock: boolean, key: Uint8Array, only?: OnlyPart) => {
+    async (space: number, passwordLock: boolean, key: StoreKey, only?: OnlyPart) => {
       const began = Date.now();
       setCurrentSpace(space, key);
       const data = await loadSpaceData(space, key);
@@ -355,7 +356,7 @@ export default function RootLayout() {
       // the space's bridges if it has any; until it is ready, the way 'messages' sends straight,
       // and the way 'all' waits for it.
       // Automatic bridges learn, in this space's own settings, the way that works on each kind of network.
-      const spaceKey = key.slice();
+      const spaceKey = copyKey(key);
       setTorMemory(
         () => callAudio?.networkKind?.() ?? 'other',
         (bridges) => updateSpaceData(space, spaceKey, { bridges }).then(() => undefined),
@@ -610,13 +611,13 @@ export default function RootLayout() {
   // A password typed or a fingerprint given: the space behind the password screen shows again, or,
   // for another, it closes and that one opens. Given for the SMS or the Contacts, it shows only them.
   const unlocked = useCallback(
-    async ({ space, key }: { space: number; key: Uint8Array }) => {
+    async ({ space, key }: { space: number; key: StoreKey }) => {
       const current = phaseRef.current;
       const behind = current.kind === 'locked' ? current.behind : undefined;
       // A password asked for again, from only the SMS or the Contacts, opens all of the space.
       const only = wantsAll.current ? undefined : (onlyPartOf(peekLink()) ?? undefined);
       wantsAll.current = false;
-      if (behind !== undefined && behind === space && spaceGated() && sameKey(openKey(), key)) {
+      if (behind !== undefined && behind === space && spaceGated() && isOpenKey(key)) {
         // Each step timed and counted for the log for testing (#220): what takes the time after a
         // fast unlock, and when Erevos could run nothing else (lib/unlock-drawn.ts).
         const began = Date.now();
@@ -635,7 +636,7 @@ export default function RootLayout() {
           if (!owed) return;
           owed = false;
           // Locked again meanwhile, or closed: that lock, or the next opening, does its own.
-          if (unlockRun.current !== run || !spaceGated() || !sameKey(openKey(), key)) return;
+          if (unlockRun.current !== run || !spaceGated() || !isOpenKey(key)) return;
           const waited = Date.now() - began;
           const at = Date.now();
           setSpaceGated(false);
@@ -1035,7 +1036,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
   phase: Phase;
   error: string | null;
   lockState: LockState;
-  onUnlock: (space: { space: number; key: Uint8Array }) => Promise<void>;
+  onUnlock: (space: { space: number; key: StoreKey }) => Promise<void>;
   /** Called once the screens kept behind the password screen have gone (ScreensGone). */
   onGone: () => void;
   /** Starts again after Erevos could not open: from the password, as when it starts. */
@@ -1320,7 +1321,7 @@ const CALL_LEAVES_MS = 10_000;
 // Any other link waits for the password. Back from the background after Erevos would have locked,
 // the password screen shows again, unless a call made on the Phone took it there, or the Phone's
 // link brought it back; the camera closes as Erevos leaves the screen.
-function Locked({ lang, config, onUnlock }: { lang: Lang; config: LockConfig; onUnlock: (space: { space: number; key: Uint8Array }) => Promise<void> }) {
+function Locked({ lang, config, onUnlock }: { lang: Lang; config: LockConfig; onUnlock: (space: { space: number; key: StoreKey }) => Promise<void> }) {
   const [phone, setPhone] = useState<Record<string, string> | null>(null);
   // The camera open: the public key it seals what it takes for.
   const [camera, setCamera] = useState<Uint8Array | null>(null);
@@ -1664,14 +1665,10 @@ function collectionJobsAfterOpen(): void {
   );
 }
 
-function openKey(): Uint8Array | null {
+function isOpenKey(key: StoreKey): boolean {
   try {
-    return currentSpace().key;
+    return sameKey(currentSpace().key, key);
   } catch {
-    return null;
+    return false;
   }
-}
-
-function sameKey(a: Uint8Array | null, b: Uint8Array): boolean {
-  return a !== null && a.length === b.length && a.every((byte, i) => byte === b[i]);
 }

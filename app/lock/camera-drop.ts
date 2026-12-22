@@ -11,6 +11,7 @@ import { deleteFile, listFiles, readFile, writeFile } from '../lib/files';
 import { secureDelete, secureGet, secureSet } from '../lib/secure';
 
 import { deleteChunks, isFileRef, type FileRef } from './attachment-files';
+import { keyHkdf, type StoreKey } from '../lib/store-key';
 
 // What Erevos's camera takes while Erevos is locked (components/erevos-camera.tsx, the password
 // screen in app/_layout.tsx). With the password lock, the camera's icon opens the camera without
@@ -80,8 +81,8 @@ const MOST_NOTE = 16 * 1024;
 export type Dropped = { file: FileRef; thumb: FileRef | null; at: number };
 
 /** The secret half of a space's key for the locked camera: made from the space's key, kept nowhere. */
-export function dropSecret(spaceKey: Uint8Array): Uint8Array {
-  return hkdf(sha256, spaceKey, undefined, utf8Encode('erevos camera drop v1'), 32);
+export function dropSecret(spaceKey: StoreKey): Uint8Array {
+  return keyHkdf(spaceKey, utf8Encode('erevos camera drop v1'));
 }
 
 /** Whether this build can seal for a public key and open it again (a core from before it cannot). */
@@ -102,7 +103,7 @@ export async function cameraOpensLocked(): Promise<boolean> {
  * Lets the camera open with Erevos locked, or keeps it behind the password: then the public key
  * goes at once. Turned on, the space open now gives its key (`spaceKey`).
  */
-export async function setCameraOpensLocked(on: boolean, spaceKey?: Uint8Array): Promise<void> {
+export async function setCameraOpensLocked(on: boolean, spaceKey?: StoreKey): Promise<void> {
   if (!on) await secureDelete(KEY);
   await secureSet(OPEN, on ? 'yes' : 'no');
   if (on && spaceKey) await publishDropKey(spaceKey);
@@ -112,7 +113,7 @@ export async function setCameraOpensLocked(on: boolean, spaceKey?: Uint8Array): 
  * A space behind a password opens: from now on the locked camera takes for it. With the switch
  * off, or in a build that cannot seal, no key is kept.
  */
-export async function publishDropKey(spaceKey: Uint8Array): Promise<void> {
+export async function publishDropKey(spaceKey: StoreKey): Promise<void> {
   if (!canDrop() || !(await cameraOpensLocked())) {
     await secureDelete(KEY);
     return;
@@ -196,7 +197,7 @@ const fileOf = (value: unknown): FileRef | null => (isFileRef(value, MOST_CHUNKS
  * space's, which no one else can tell from one that does not read, so it is left as it is; `mine`
  * true and nothing held when it opened and is not as the camera writes one, so it can go.
  */
-export async function openDrop(name: string, spaceKey: Uint8Array): Promise<{ mine: boolean; held: Dropped | null }> {
+export async function openDrop(name: string, spaceKey: StoreKey): Promise<{ mine: boolean; held: Dropped | null }> {
   const note = await read(name);
   if (!note || !canDrop()) return { mine: false, held: null };
   const secret = dropSecret(spaceKey);
@@ -243,7 +244,7 @@ export async function discardDrop(name: string): Promise<void> {
  * no other space opens any more, so nothing would ever open them (lib/camera-drops.ts
  * dropsOfClosedSpaces). A note that does not read as one stays as it is. How many went.
  */
-export async function discardOthersDrops(spaceKey: Uint8Array): Promise<number> {
+export async function discardOthersDrops(spaceKey: StoreKey): Promise<number> {
   if (!canDrop()) return 0;
   let gone = 0;
   for (const name of await waitingDrops()) {

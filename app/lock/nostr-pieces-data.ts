@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // The pieces of photos that came through Nostr and wait for the message that offers them
 // (lib/nostr-pieces.ts), each space's and each hidden place's apart: which pieces it holds, when
@@ -42,10 +43,10 @@ function checked(value: unknown): PiecesData {
 
 const store = sealedFile({ name: FILE, empty: EMPTY_PIECES, checked, block: BLOCK });
 
-export const loadPiecesData = (holder: Holder, space: number, key: Uint8Array) => store.load(holder, space, key);
-export const savePiecesData = (holder: Holder, space: number, key: Uint8Array, data: PiecesData) => store.save(holder, space, key, data);
+export const loadPiecesData = (holder: Holder, space: number, key: StoreKey) => store.load(holder, space, key);
+export const savePiecesData = (holder: Holder, space: number, key: StoreKey, data: PiecesData) => store.save(holder, space, key, data);
 
 /** Writes a space's value, empty, when it does not open with its key: FILE is not there yet, or another space wrote it first. */
-export async function keepPiecesFile(space: number, key: Uint8Array): Promise<void> {
+export async function keepPiecesFile(space: number, key: StoreKey): Promise<void> {
   if (!(await store.opens('space', space, key))) await store.save('space', space, key, EMPTY_PIECES);
 }

@@ -11,19 +11,20 @@ import type { PhoneAccount } from '../modules/erevos-phone';
 import { randomBytes, toHex } from './crypto';
 import { lockedSpeedDials, lockedSpeedFeed, lockedSpeedIs, keepLockedSpeedFeed, setLockedSpeedDials } from './phone-open';
 import { plainNumber, sameNumber } from './sms-invite';
+import type { StoreKey } from './store-key';
 
 export class PhoneSims {
   private readonly space: number;
-  private readonly key: Uint8Array;
+  private readonly key: StoreKey;
   private data: PhoneData;
 
-  private constructor(space: number, key: Uint8Array, data: PhoneData) {
+  private constructor(space: number, key: StoreKey, data: PhoneData) {
     this.space = space;
     this.key = key;
     this.data = data;
   }
 
-  static async open(space: number, key: Uint8Array): Promise<PhoneSims> {
+  static async open(space: number, key: StoreKey): Promise<PhoneSims> {
     return new PhoneSims(space, key, await loadPhoneData('space', space, key));
   }
 

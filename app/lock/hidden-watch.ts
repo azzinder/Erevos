@@ -8,6 +8,7 @@ import { secureGet, secureSet } from '../lib/secure';
 
 import { POCKETS } from './sealed-file';
 import { SLOTS } from './slots';
+import { notGone, type StoreKey } from '../lib/store-key';
 
 // Hidden chats that say a message came while Erevos is in the background (lib/hidden-notices.ts).
 // They are closed then, and their key is not in memory, so what is waited on is kept with their
@@ -66,19 +67,20 @@ export function heardOf(kept: Pick<Watched, 'heard'>): News | null {
 /** What the relay said came, as kept with a queue (Watched heard). */
 export const heardText = (news: News) => [news.round, news.messages, news.unmarked, news.rings].map((n) => (n >>> 0).toString(16).padStart(8, '0')).join('');
 
-function seal(key: Uint8Array, list: WatchList): string {
+function seal(key: StoreKey, list: WatchList): string {
   const json = JSON.stringify(list.map((kept) => kept && { ...kept, heard: kept.heard ?? NOTHING_HEARD, was: kept.was ?? NOTHING_LOST }));
   return encryptText(key, json.padEnd(Math.max(1, Math.ceil(json.length / BLOCK)) * BLOCK, ' '));
 }
 
 /** The space's queue for each pocket; none when the entry is missing or sealed with another key. */
-export async function loadWatched(space: number, key: Uint8Array): Promise<WatchList> {
+export async function loadWatched(space: number, key: StoreKey): Promise<WatchList> {
   let kept: unknown = null;
   const raw = await secureGet(entry(space));
   if (raw) {
     try {
       kept = JSON.parse(decryptText(key, raw));
-    } catch {
+    } catch (error) {
+      notGone(error);
       // Sealed with a random key: a space not in use, or not yet set.
     }
   }
@@ -100,7 +102,7 @@ export async function prepareWatchEntries(count = SLOTS): Promise<void> {
 // Changes run one after another, each on what the one before left.
 const writes = new Map<number, Promise<unknown>>();
 
-function change(space: number, key: Uint8Array, update: (list: WatchList) => Promise<WatchList>): Promise<WatchList> {
+function change(space: number, key: StoreKey, update: (list: WatchList) => Promise<WatchList>): Promise<WatchList> {
   const run = (writes.get(space) ?? Promise.resolve())
     .catch(() => undefined)
     .then(async () => {
@@ -119,7 +121,7 @@ async function madeForNothing(relay: Relay): Promise<Watched> {
 }
 
 /** Gives every pocket with no queue one made for nothing on `relay`. Throws when the relay cannot be reached. */
-export function fillWatched(space: number, key: Uint8Array, relay: Relay): Promise<WatchList> {
+export function fillWatched(space: number, key: StoreKey, relay: Relay): Promise<WatchList> {
   return change(space, key, async (list) => {
     const out = [...list];
     for (let pocket = 0; pocket < POCKETS; pocket++) if (!out[pocket]) out[pocket] = await madeForNothing(relay);
@@ -131,7 +133,7 @@ export function fillWatched(space: number, key: Uint8Array, relay: Relay): Promi
  * Has the relay waited on for a pocket's own queue (`own`), and gives the other pockets with none
  * a queue made for nothing beside it. Saves nothing and throws when the relay cannot be reached.
  */
-export function watchPocket(space: number, key: Uint8Array, pocket: number, own: Watched): Promise<WatchList> {
+export function watchPocket(space: number, key: StoreKey, pocket: number, own: Watched): Promise<WatchList> {
   const relay: Relay = { url: own.url, token: own.token || undefined };
   return change(space, key, async (list) => {
     const out = [...list];
@@ -146,7 +148,7 @@ export function watchPocket(space: number, key: Uint8Array, pocket: number, own:
  * Stops waiting on a pocket's own queue: a queue made for nothing on `relay` takes its place, or,
  * when there is no relay or it cannot be reached, none, until fillWatched gives it one.
  */
-export function unwatchPocket(space: number, key: Uint8Array, pocket: number, relay: Relay | null): Promise<WatchList> {
+export function unwatchPocket(space: number, key: StoreKey, pocket: number, relay: Relay | null): Promise<WatchList> {
   return change(space, key, async (list) => {
     const out = [...list];
     out[pocket] = relay ? await madeForNothing(relay).catch(() => null) : null;
@@ -159,7 +161,7 @@ export function unwatchPocket(space: number, key: Uint8Array, pocket: number, re
  * its place, which keeps whose it was (the first lost one, if it was lost before). Nothing changes
  * when another queue took its place meanwhile. Throws, saving nothing, when the relay cannot be reached.
  */
-export function lostPocket(space: number, key: Uint8Array, pocket: number, recipientHex: string, relay: Relay): Promise<WatchList> {
+export function lostPocket(space: number, key: StoreKey, pocket: number, recipientHex: string, relay: Relay): Promise<WatchList> {
   return change(space, key, async (list) => {
     const kept = list[pocket];
     if (kept?.recipientHex !== recipientHex) return list;
@@ -170,7 +172,7 @@ export function lostPocket(space: number, key: Uint8Array, pocket: number, recip
 }
 
 /** Waits on a pocket's own queue again (`own`), while its slot still says it was lost there; else changes nothing. */
-export function rewatchLost(space: number, key: Uint8Array, pocket: number, own: Watched): Promise<WatchList> {
+export function rewatchLost(space: number, key: StoreKey, pocket: number, own: Watched): Promise<WatchList> {
   return change(space, key, async (list) => {
     if (list[pocket]?.was !== wasOf(own.recipientHex)) return list;
     const out = [...list];
@@ -180,7 +182,7 @@ export function rewatchLost(space: number, key: Uint8Array, pocket: number, own:
 }
 
 /** Keeps what the relay said came into a pocket's queue (`recipientHex`), while that is still the one waited on. */
-export function hearPocket(space: number, key: Uint8Array, pocket: number, recipientHex: string, news: News): Promise<WatchList> {
+export function hearPocket(space: number, key: StoreKey, pocket: number, recipientHex: string, news: News): Promise<WatchList> {
   return change(space, key, async (list) => {
     const kept = list[pocket];
     if (kept?.recipientHex !== recipientHex) return list;

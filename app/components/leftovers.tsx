@@ -25,11 +25,10 @@ import { hiddenHolder } from "../lock/sealed-file";
 import { useColors } from "../theme/context";
 import { Button, Field, Input, Row, Text } from "./ui";
 import { plainError } from "../lib/error-text";
+import { copyKey, dropKey, sameKey } from "../lib/store-key";
 
 const hint = { fontSize: 14, lineHeight: 20 };
 
-const sameKey = (a: Uint8Array, b: Uint8Array) =>
-  a.length === b.length && a.every((byte, i) => byte === b[i]);
 
 /**
  * Leftovers (lib/leftovers.ts): the open space is read, and each place the owner opens here with
@@ -47,7 +46,7 @@ export function LeftoversCard({ onDeleted }: { onDeleted?: () => void }) {
   const [found, setFound] = useState<Found | null>(null);
   useEffect(
     () => () => {
-      for (const place of places.current) place.key.fill(0);
+      for (const place of places.current) dropKey(place.key);
       places.current = [];
     },
     [],
@@ -68,7 +67,7 @@ export function LeftoversCard({ onDeleted }: { onDeleted?: () => void }) {
       )
     )
       return false;
-    places.current.push({ ...place, key: place.key.slice() });
+    places.current.push({ ...place, key: copyKey(place.key) });
     setCount(places.current.length);
     setFound(null);
     return true;

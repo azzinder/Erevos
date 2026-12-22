@@ -58,6 +58,7 @@ sealed under one storage key does not open under another.
 - **Web and computer**: the core is WebAssembly, whose memory is a JavaScript array; the keys are
   out of the app's objects but not out of the page. When the core is set up again after a trap
   (`lib/core-guard.ts`), every vault is gone: the app opens them again from the sealed states.
+  The storage keys (below) are not kept in the core there at all.
 - **Kotlin**: the Android module only passes bytes through (handles, sealed states, packets).
 
 ## How the app uses it
@@ -96,6 +97,47 @@ conversations) goes by its handle through `lib/account-keys.ts`. A linked device
 (`lock/devices-data.ts`) are still kept as bytes. Backups keep the files as they are together
 with the spaces' keys, so sealed states open again after a restore. An older Erevos cannot read
 a sealed state: going back to one means those chats start anew.
+
+## The storage keys
+
+`crates/erevos-ffi/src/file_keys.rs`, reached through `app/lib/store-key.ts`. On Android the key a
+space, or its hidden chats, seal their files with is kept in the core too, and every file sealed or
+opened with one is sealed or opened there. The app holds a `KeptKey`, a number that says which key
+it is and nothing of it. What takes a storage key takes a `StoreKey`, a `KeptKey` or the 32 bytes,
+so the type check finds any place that would read a key's bytes.
+
+- **The files are the same.** AES-256-GCM, a random 12-byte nonce first, the tag last, as
+  `lib/crypto.ts` writes them; the password slots and the lists of keys the same too. A build
+  before this, or a browser, opens what this one wrote, and the other way round
+  (`checks/file-keys.check.ts`).
+- **Where a key comes from.** `fileKeyNew` makes a new one in the core. A password's slot
+  (`lock/config.ts`) is opened there: the app gives K, what PBKDF2 made of the password, and the
+  core makes A with Argon2id, compares the check and keeps what the slot holds. `fileKeySlotSeal`
+  makes a slot. The hidden chats' keys kept with their space (`lock/hidden-keep.ts`) are read and
+  written there as a list. The same key always has the same number, so two are compared by it.
+- **What is made from a key** (the locked camera's secret, a sign-in's key, the marks of spaces told
+  of something, the vault's own key) is made in the core: `fileKeyHash`, `fileKeyFrom`, `fileKeyHkdf`,
+  `vaultOpenKept`.
+- **When a key goes.** As the space closes, `fileKeysClose` marks every key. One that nothing uses
+  for two minutes is wiped, at most two minutes later (the core's own thread counts it, so it does
+  not wait for the app; while the phone sleeps deeply the count waits too). What was being saved
+  as the space closed is still saved. A key that went is said to be gone (`KeyGoneError`), never
+  wrong: nothing it sealed is taken for damaged, empty or left over. The panic button wipes them
+  all at once.
+
+Where a storage key is still in the app for a moment, as bytes or text, which JavaScript may keep a
+while: a space that opens without a password has its key in the phone's keystore, which hands it
+through the app at each start; unlocking with a fingerprint hands it through the app too; and each is
+given out once (`fileKeyOut`) when the password lock or the fingerprint is turned off or on. The
+password itself, and K, are in the app while it is typed and checked. Kept as bytes as before: the
+key of each file, photo and voice clip (it lies in the chat's own sealed data and goes to the
+contact), the key of automatic backups, the maps' and the doors' keys, which open while no space does.
+
+In a browser and on a computer the storage keys stay in the app, as bytes: the core's memory is in
+the page there, so nothing would be gained.
+
+The core's AES uses the CPU's own instructions on a 64-bit ARM phone only when it is built with
+`--cfg aes_armv8 --cfg polyval_armv8` (`modules/erevos-core/android/build.gradle`).
 
 ## Steps
 

@@ -19,6 +19,7 @@ import { fromHex } from './crypto';
 import { ChunkFetch, type ChunkStore, type ChunkWay, type Wanted } from './sync/chunks';
 import { chunkIdsOf, collectionChanges, collectionFrom, collectionOn, type Since } from './sync/collection';
 import type { Change, Log } from './sync/log';
+import { sameKey } from './store-key';
 
 // The Collection of a space, or of a hidden place, on the account's other devices (docs/sync.md,
 // phase S7), once the owner turned it on there («On my linked devices too», which goes to every
@@ -67,7 +68,7 @@ const ANSWER_WITHIN = 90_000;
 const wantOf = (ref: FileRef): Wanted => ({ id: ref.id, key: fromHex(ref.key), chunk: ref.chunk, count: ref.count });
 // Whether a file's chunks seem to be here: they are kept in order, so the first and the last say it (each is checked again as it opens).
 const seemsHere = async (ref: FileRef) => (await readChunk(ref.id, ref.count - 1)) !== null && (ref.count === 1 || (await readChunk(ref.id, 0)) !== null);
-const samePlace = (a: CollectionPlace, b: CollectionPlace) => a.holder === b.holder && a.space === b.space && a.key.length === b.key.length && a.key.every((x, i) => x === b.key[i]);
+const samePlace = (a: CollectionPlace, b: CollectionPlace) => a.holder === b.holder && a.space === b.space && sameKey(a.key, b.key);
 
 export class CollectionSync {
   private readonly io: CollectionIo;

@@ -21,6 +21,7 @@ import { smsNoticesRead } from './sms-notices';
 import type { SmsOwn } from '../lock/sms-own';
 import { TEXT_INVITE_DAYS } from './text-invite';
 import { withSecret } from './wipe';
+import type { StoreKey } from './store-key';
 
 const DAY_MS = 24 * 3600 * 1000;
 
@@ -29,12 +30,12 @@ export type Own = { senderHex: string; relay: string; relayKey: string };
 
 export class SmsLink {
   private readonly space: number;
-  private readonly key: Uint8Array;
+  private readonly key: StoreKey;
   private data: SmsData;
   // The saves there were when it was read (smsSaves): with none since, it is as on the phone.
   private seen: number;
 
-  private constructor(space: number, key: Uint8Array, data: SmsData, seen: number) {
+  private constructor(space: number, key: StoreKey, data: SmsData, seen: number) {
     this.space = space;
     this.key = key;
     this.data = data;
@@ -43,7 +44,7 @@ export class SmsLink {
     smsNoticesRead(space, data);
   }
 
-  static async open(space: number, key: Uint8Array): Promise<SmsLink> {
+  static async open(space: number, key: StoreKey): Promise<SmsLink> {
     const seen = smsSaves();
     return new SmsLink(space, key, fresh(await loadSmsData('space', space, key), Date.now()), seen);
   }

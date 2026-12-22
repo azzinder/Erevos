@@ -7,6 +7,7 @@ import { deleteFile, listFiles, readBytes, readFile, writeBytes, writeFile } fro
 import { NOSTR_PIECE } from '../lock/attachment-files';
 import { loadPiecesData, savePiecesData, type KeptPiece } from '../lock/nostr-pieces-data';
 import { letGoOfPages, PAGE, PAGE_PREFIX, type Holder } from '../lock/sealed-file';
+import { notGone, type StoreKey } from './store-key';
 
 // The pieces of a photo that goes through Nostr (lib/nostr-send-files.ts). A wrap carries 48 KB at
 // most, so a photo goes in pieces of 32 KB, each sealed with the file's own key (lib/attachments.ts
@@ -40,7 +41,7 @@ export const PIECES_LAST = 4 * 24 * 3600_000;
 export const HELD_MOST = 128;
 
 /** Where a place keeps its pieces: the space's own, or a hidden place's, sealed with its key. */
-export type PiecePlace = { holder: Holder; space: number; key: Uint8Array };
+export type PiecePlace = { holder: Holder; space: number; key: StoreKey };
 
 const ID = /^[0-9a-f]{48}$/;
 const PAGE_ID = 24;
@@ -94,7 +95,7 @@ function hold(id: string, sealed: Uint8Array, now: number): void {
 export const heldPieces = (): number => held.size;
 
 // A place's pieces kept: its pages written, sealed with its key.
-async function writePages(key: Uint8Array, sealed: Uint8Array): Promise<string> {
+async function writePages(key: StoreKey, sealed: Uint8Array): Promise<string> {
   let pages = '';
   for (let at = 0; at < sealed.length; at += PAGE) {
     const id = newPageId();
@@ -104,7 +105,7 @@ async function writePages(key: Uint8Array, sealed: Uint8Array): Promise<string> 
   return pages;
 }
 
-async function readPages(key: Uint8Array, [id, , pages]: KeptPiece): Promise<Uint8Array | null> {
+async function readPages(key: StoreKey, [id, , pages]: KeptPiece): Promise<Uint8Array | null> {
   const sealed = new Uint8Array(NOSTR_PIECE);
   for (let n = 0; n < NOSTR_PIECE / PAGE; n++) {
     const page = await readBytes(PAGE_PREFIX + pages.slice(n * PAGE_ID, (n + 1) * PAGE_ID));
@@ -112,7 +113,8 @@ async function readPages(key: Uint8Array, [id, , pages]: KeptPiece): Promise<Uin
     let bytes: Uint8Array;
     try {
       bytes = decryptBytes(key, page);
-    } catch {
+    } catch (error) {
+      notGone(error);
       return null;
     }
     if (bytes.length !== PAGE) return null;

@@ -6,6 +6,7 @@ import { checkedRules, type VanishStep } from '../lib/chat-rules';
 import { phoneId, simsHere } from './restored';
 import { sealedFile, type Holder } from './sealed-file';
 import { checkedSmsOwn, type SmsOwn } from './sms-own';
+import type { StoreKey } from '../lib/store-key';
 
 // What each space keeps for SMS (lib/sms-invite.ts), sealed like its contacts (sealed-file.ts):
 // whether to send SMS invites, the invites sent and not answered yet with the keys that open
@@ -341,7 +342,7 @@ export function smsDataChanged(): void {
   saves++;
 }
 
-export async function loadSmsData(holder: Holder, space: number, key: Uint8Array): Promise<SmsData> {
+export async function loadSmsData(holder: Holder, space: number, key: StoreKey): Promise<SmsData> {
   const [data, order] = await Promise.all([store.load(holder, space, key), orders.load(holder, space, key)]);
   const all = order.kept ? { ...data, ...orderOf(order) } : data;
   // SIMs chosen on another phone name none of this one's: the phone's default, until chosen here.
@@ -350,7 +351,7 @@ export async function loadSmsData(holder: Holder, space: number, key: Uint8Array
 
 /** Saves the order first: once it is kept there, FILE's copy of it from before is read no more. The
  *  SIMs in it are this phone's from then on. */
-export async function saveSmsData(holder: Holder, space: number, key: Uint8Array, data: SmsData): Promise<void> {
+export async function saveSmsData(holder: Holder, space: number, key: StoreKey, data: SmsData): Promise<void> {
   try {
     await orders.save(holder, space, key, { ...orderOf(data), kept: true });
     await store.save(holder, space, key, { ...data, ...orderOf(EMPTY_SMS), simsOn: await phoneId() });

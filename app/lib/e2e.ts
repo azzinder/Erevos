@@ -39,6 +39,7 @@ import { note } from './debug-log';
 import type { TakesFacts } from './phone-takes';
 import { checkVerifyCode, pqCompared, verifyCode, type VerifyResult } from './verify-code';
 import type { VoiceKind } from './voice-change';
+import type { StoreKey } from './store-key';
 
 // End-to-end encryption for one chat: a space's, or its hidden chats'. Each has its own account,
 // so neither its contacts nor the relay can tie the two together. The account's public keys
@@ -1441,7 +1442,7 @@ export class E2E {
    * moved into them from it (`voice`, the space's E2E.voice() while its chats are open, else null),
    * before a backup put back starts anything anew.
    */
-  static async open(holder: Holder, space: number, key: Uint8Array, voice: () => Voice | null = () => null): Promise<E2E> {
+  static async open(holder: Holder, space: number, key: StoreKey, voice: () => Voice | null = () => null): Promise<E2E> {
     const store = (data: E2EData) => saveE2EData(holder, space, key, data);
     let data = await loadE2EData(holder, space, key);
     const made = !data.account;

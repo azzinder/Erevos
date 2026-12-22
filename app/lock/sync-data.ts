@@ -5,6 +5,7 @@
 import { checkedLog, type Log } from '../lib/sync/log';
 
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // The account's log (lib/sync/log.ts, docs/sync.md) as this device keeps it: one for each space and
 // one for each hidden place that links on its own, sealed with its key, in FILE, one value for each
@@ -29,10 +30,10 @@ function checked(value: unknown): SyncData {
 const store = sealedFile({ name: FILE, empty: EMPTY_SYNC, checked, block: BLOCK });
 
 /** A space's log, or a hidden place's (`holder`). */
-export const loadSyncData = (space: number, key: Uint8Array, holder: Holder = 'space') => store.load(holder, space, key);
-export const saveSyncData = (space: number, key: Uint8Array, data: SyncData, holder: Holder = 'space') => store.save(holder, space, key, data);
+export const loadSyncData = (space: number, key: StoreKey, holder: Holder = 'space') => store.load(holder, space, key);
+export const saveSyncData = (space: number, key: StoreKey, data: SyncData, holder: Holder = 'space') => store.save(holder, space, key, data);
 
 /** Writes a space's log again as it opens, so FILE is there whichever space links. */
-export async function keepSyncFile(space: number, key: Uint8Array, data: SyncData): Promise<void> {
+export async function keepSyncFile(space: number, key: StoreKey, data: SyncData): Promise<void> {
   await store.save('space', space, key, data);
 }

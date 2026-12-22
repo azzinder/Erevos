@@ -31,6 +31,7 @@ import { CAN_DRIVE, DRIVE_CLIENT_ID, DRIVE_PACKAGE } from './google-drive-ids';
 import { t } from './i18n';
 import type { HttpMethod } from './net-http';
 import { secureDelete, secureGet, secureSet } from './secure';
+import { keyFrom, type StoreKey } from './store-key';
 
 // Automatic backups (lib/backup-folder.ts) kept in Google Drive too, when the owner wants it, on
 // Android only: in a folder named Erevos that Erevos makes in the owner's own Drive. It is off
@@ -164,13 +165,10 @@ type Pending = { state: string; verifier: string; purpose: DrivePurpose; at: num
 
 // The key it waits sealed with: one the open space's key gives, so nothing sealed with the one
 // opens with the other.
-function pendingKey(): Uint8Array {
+function pendingKey(): StoreKey {
   const label = utf8Encode('erevos drive sign-in 1\n');
   const { key } = currentSpace();
-  const joined = new Uint8Array(label.length + key.length);
-  joined.set(label);
-  joined.set(key, label.length);
-  return sha256Bytes(joined);
+  return keyFrom(label, key);
 }
 
 /**

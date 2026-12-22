@@ -12,6 +12,7 @@ import { spaceChatsNow, type SpaceChats } from './space-chats';
 import { VoiceAssembler } from './voice';
 import { placeSeenKey, shownAt } from './last-seen';
 import { loadHiddenData, updateHiddenData } from '../lock/space-data';
+import { copyKey, sameKey, type StoreKey } from './store-key';
 
 // A hidden place's chats, opened once while they are open or receive while closed
 // (lib/place-receiver.ts): its account and contacts, its messages and the voice messages still
@@ -23,24 +24,23 @@ import { loadHiddenData, updateHiddenData } from '../lock/space-data';
 // (lib/devices.ts), lives as long as they do.
 
 // `ready`: the same once open, for what must know at once (lib/chat-notices.ts).
-type Opened = { key: Uint8Array; chats: Promise<SpaceChats>; ready?: SpaceChats };
+type Opened = { key: StoreKey; chats: Promise<SpaceChats>; ready?: SpaceChats };
 
 const opened = new Map<string, Opened>();
 const at = (space: number, pocket: number) => `${space}.${pocket}`;
 
-const sameKey = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((byte, i) => byte === b[i]);
 
 // What joins a place's chats as they open, before anything uses them: its links to the place's
 // other devices (lib/devices.ts), which registers itself here so this file need not know it.
-const joiners: ((chats: SpaceChats, space: number, pocket: number, key: Uint8Array) => Promise<void>)[] = [];
+const joiners: ((chats: SpaceChats, space: number, pocket: number, key: StoreKey) => Promise<void>)[] = [];
 
 /** Has `join` called each time a place's chats open, before they are handed out. */
-export function joinPlaceChats(join: (chats: SpaceChats, space: number, pocket: number, key: Uint8Array) => Promise<void>): void {
+export function joinPlaceChats(join: (chats: SpaceChats, space: number, pocket: number, key: StoreKey) => Promise<void>): void {
   joiners.push(join);
 }
 
 /** The chats of the hidden place in `pocket` of `space`, open with `key`, opened the first time they are asked for. */
-export function placeChats(space: number, pocket: number, key: Uint8Array): Promise<SpaceChats> {
+export function placeChats(space: number, pocket: number, key: StoreKey): Promise<SpaceChats> {
   const was = opened.get(at(space, pocket));
   if (was && sameKey(was.key, key)) return was.chats;
   const chats = (async () => {
@@ -55,15 +55,15 @@ export function placeChats(space: number, pocket: number, key: Uint8Array): Prom
     // setting and its own time, never its space's (lib/last-seen.ts).
     const data = await loadHiddenData(space, pocket, key).catch(() => null);
     e2e.setLastSeen({ on: data?.lastSeen ?? true, at: () => shownAt(placeSeenKey(space, pocket)), key: placeSeenKey(space, pocket), tells: data?.tellOpen ?? true });
-    const pieces: PiecePlace = { holder: hiddenHolder(pocket), space, key: key.slice() };
+    const pieces: PiecePlace = { holder: hiddenHolder(pocket), space, key: copyKey(key) };
     // What waited too long among the pieces of photos it keeps goes.
     void sweepPieces(pieces).catch(() => undefined);
     const made = { e2e, history, voiceParts: new VoiceAssembler(), pieces };
     // The chats still open without what could not join them.
-    for (const join of joiners) await join(made, space, pocket, key.slice()).catch(() => undefined);
+    for (const join of joiners) await join(made, space, pocket, copyKey(key)).catch(() => undefined);
     return made;
   })();
-  opened.set(at(space, pocket), { key: key.slice(), chats });
+  opened.set(at(space, pocket), { key: copyKey(key), chats });
   chats.then(
     (made) => {
       const entry = opened.get(at(space, pocket));
@@ -95,19 +95,19 @@ export function placeChatsNow(space: number, pocket: number): SpaceChats | null 
 }
 
 /** Turns "last seen" on or off for the hidden place in `pocket` of `space`, open with `key`: kept, and its chats tell and show it, or no longer. */
-export async function setPlaceLastSeen(space: number, pocket: number, key: Uint8Array, on: boolean): Promise<void> {
+export async function setPlaceLastSeen(space: number, pocket: number, key: StoreKey, on: boolean): Promise<void> {
   await updateHiddenData(space, pocket, key, { lastSeen: on });
   await placeSeenChanged(space, pocket, key);
 }
 
 /** Turns "Say when I open Erevos" on or off for the hidden place in `pocket` of `space`, open with `key`. */
-export async function setPlaceTellOpen(space: number, pocket: number, key: Uint8Array, tells: boolean): Promise<void> {
+export async function setPlaceTellOpen(space: number, pocket: number, key: StoreKey, tells: boolean): Promise<void> {
   await updateHiddenData(space, pocket, key, { tellOpen: tells });
   await placeSeenChanged(space, pocket, key);
 }
 
 // The place's chats, if open, tell and show "last seen" as it is kept now.
-async function placeSeenChanged(space: number, pocket: number, key: Uint8Array): Promise<void> {
+async function placeSeenChanged(space: number, pocket: number, key: StoreKey): Promise<void> {
   const was = opened.get(at(space, pocket));
   if (!was || !sameKey(was.key, key)) return;
   const data = await loadHiddenData(space, pocket, key).catch(() => null);

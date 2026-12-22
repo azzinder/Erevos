@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // The copies of what a space's chat, or its hidden chats, sealed for a contact that wait for the
 // relay, one for each endpoint of their account it went to beside the account itself (lib/e2e.ts,
@@ -64,10 +65,10 @@ function checked(value: unknown): FanoutData {
 
 const store = sealedFile({ name: FILE, empty: EMPTY_FANOUT, checked, block: BLOCK });
 
-export const loadFanoutData = (holder: Holder, space: number, key: Uint8Array) => store.load(holder, space, key);
-export const saveFanoutData = (holder: Holder, space: number, key: Uint8Array, data: FanoutData) => store.save(holder, space, key, data);
+export const loadFanoutData = (holder: Holder, space: number, key: StoreKey) => store.load(holder, space, key);
+export const saveFanoutData = (holder: Holder, space: number, key: StoreKey, data: FanoutData) => store.save(holder, space, key, data);
 
 /** Writes a space's copies as they are when its value in FILE does not open with its key: FILE is not there yet, or another space wrote it first. */
-export async function keepFanoutFile(space: number, key: Uint8Array, data: FanoutData): Promise<void> {
+export async function keepFanoutFile(space: number, key: StoreKey, data: FanoutData): Promise<void> {
   if (!(await store.opens('space', space, key))) await store.save('space', space, key, data);
 }

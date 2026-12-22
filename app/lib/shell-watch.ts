@@ -18,6 +18,7 @@ import { onChatTor, onRelayKey, onTorWay, provenRelayKey, readsThroughTor, relay
 import { callAudio } from '../modules/erevos-call';
 import { SHELL, shellFetch } from './shell';
 import { editionName } from './edition';
+import type { StoreKey } from './store-key';
 
 // Erevos on Sailfish OS, while it is not in front or is closed: a helper of its own (sailfish/watch,
 // erevos-watch) waits at the relay on the open space's queues, without taking anything, says how
@@ -47,7 +48,7 @@ const MOST_WORDS = 999;
 const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
 /** What the helper is given for the space `space` opens with `key`, as JSON; null when there is nothing for it to wait on. */
-export async function watchList(space: number, key: Uint8Array): Promise<string | null> {
+export async function watchList(space: number, key: StoreKey): Promise<string | null> {
   const door = await doorOf(space, key, MOST_CONTACTS);
   return door ? watchListOf(door, provenRelayKey) : null;
 }
@@ -105,7 +106,7 @@ const androidWatch = (): boolean => SHELL === null && typeof callAudio?.watchGiv
 /** Gives the helper the open space's queues, and again as they change, until the function it returns is called. On Sailfish OS, and to the watcher on Android. */
 export function startShellWatch(): () => void {
   if (SHELL !== 'sailfish' && !androidWatch()) return () => undefined;
-  let open: { space: number; key: Uint8Array };
+  let open: { space: number; key: StoreKey };
   try {
     open = currentSpace();
   } catch {

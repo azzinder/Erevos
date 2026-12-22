@@ -12,6 +12,7 @@ import { CouponWaitError, couponStep, wantsCoupon } from './coupons';
 import { takePair } from './pair';
 import { createQueue, fromHex, isQueueNotFound, receiveMessage, relayKey, toHex, type Relay } from './relay';
 import { ensureTor } from './tor';
+import type { StoreKey } from './store-key';
 
 // The space's backup relay, as Briar's Mailbox: a second relay (one at home, on a Raspberry Pi or
 // an old computer, say) with a queue of its own. The contact link and every message say that
@@ -48,7 +49,7 @@ export function spaceSpare(): SpareStore {
 }
 
 /** A hidden place's, while it is open with its key. */
-export function hiddenSpare(space: number, pocket: number, key: Uint8Array): SpareStore {
+export function hiddenSpare(space: number, pocket: number, key: StoreKey): SpareStore {
   return { of: key, load: () => loadHiddenData(space, pocket, key), update: (patch) => updateHiddenData(space, pocket, key, patch) };
 }
 

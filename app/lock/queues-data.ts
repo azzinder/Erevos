@@ -8,6 +8,7 @@ import { secureGet, secureSet } from '../lib/secure';
 import { POCKETS } from './sealed-file';
 import { SLOTS } from './slots';
 import type { Queue } from './space-data';
+import { notGone, type StoreKey } from '../lib/store-key';
 
 // Where a space, or one of its hidden places, is reached besides its own relay queue, and the queues
 // it moved away from (lib/queue-move.ts): the queue its contact link names, the one its groups say
@@ -170,7 +171,7 @@ export function checkedQueues(value: unknown): QueuesData {
 // Sealed, padded to SIZE bytes as sealed, so an address or token of letters beyond ASCII changes
 // nothing. Nothing is let go of to fit: what would not, with relays of very long addresses, takes
 // the next whole SIZE, as no old queue may be forgotten before it is deleted.
-function seal(key: Uint8Array, data: QueuesData): { raw: string; json: string } {
+function seal(key: StoreKey, data: QueuesData): { raw: string; json: string } {
   const json = JSON.stringify(data);
   const bytes = utf8Encode(json).length;
   const padded = json + ' '.repeat(Math.max(1, Math.ceil(bytes / SIZE)) * SIZE - bytes);
@@ -181,14 +182,14 @@ function seal(key: Uint8Array, data: QueuesData): { raw: string; json: string } 
 // receiver reads it a few times every few seconds, and opening it each time (base64, decryption,
 // UTF-8, all in JavaScript) was most of that. Never a hidden place's, whose key stays in memory
 // only while it is open. Forgotten when the space closes (forgetOpenedQueues).
-const opened = new Map<string, { key: Uint8Array; raw: string; json: string }>();
+const opened = new Map<string, { key: StoreKey; raw: string; json: string }>();
 
 /** Lets go of the open space's entry, as the space closes. */
 export function forgetOpenedQueues(): void {
   opened.clear();
 }
 
-async function load(name: string, key: Uint8Array, keep = false): Promise<QueuesData> {
+async function load(name: string, key: StoreKey, keep = false): Promise<QueuesData> {
   const raw = await secureGet(name);
   if (!raw) return { ...EMPTY_QUEUES };
   try {
@@ -196,7 +197,8 @@ async function load(name: string, key: Uint8Array, keep = false): Promise<Queues
     const json = was && was.key === key && was.raw === raw ? was.json : decryptText(key, raw);
     if (keep) opened.set(name, { key, raw, json });
     return checkedQueues(JSON.parse(json));
-  } catch {
+  } catch (error) {
+    notGone(error);
     // Sealed with a random key: a space or place not in use, or not yet set.
     return { ...EMPTY_QUEUES };
   }
@@ -211,7 +213,7 @@ function inTurn<T>(name: string, call: () => Promise<T>): Promise<T> {
   return run;
 }
 
-function change(name: string, key: Uint8Array, update: (data: QueuesData) => QueuesData, keep = false): Promise<QueuesData> {
+function change(name: string, key: StoreKey, update: (data: QueuesData) => QueuesData, keep = false): Promise<QueuesData> {
   return inTurn(name, async () => {
     const data = update(await load(name, key, keep));
     const sealed = seal(key, data);
@@ -226,12 +228,12 @@ function change(name: string, key: Uint8Array, update: (data: QueuesData) => Que
 export type QueuesStore = { load: () => Promise<QueuesData>; update: (change: (data: QueuesData) => QueuesData) => Promise<QueuesData> };
 
 /** A space's, sealed with its key. */
-export function spaceQueues(space: number, key: Uint8Array): QueuesStore {
+export function spaceQueues(space: number, key: StoreKey): QueuesStore {
   return { load: () => load(entry(space), key, true), update: (next) => change(entry(space), key, next, true) };
 }
 
 /** A hidden place's, sealed with its key. */
-export function placeQueues(space: number, pocket: number, key: Uint8Array): QueuesStore {
+export function placeQueues(space: number, pocket: number, key: StoreKey): QueuesStore {
   return { load: () => load(placeEntry(space, pocket), key), update: (next) => change(placeEntry(space, pocket), key, next) };
 }
 

@@ -6,6 +6,7 @@ import { decryptText, encryptText, randomBytes } from '../lib/crypto';
 import { secureGet, secureSet } from '../lib/secure';
 
 import { SLOTS } from './slots';
+import { notGone, type StoreKey } from '../lib/store-key';
 
 // What a space keeps besides its data (lock/space-data.ts), each kind in a keystore entry of its own
 // per space, `erevos.<kind>.<n>`: its live location shares and outings (lib/live-run.ts), the small
@@ -21,22 +22,23 @@ export const EXTRA_KINDS: ExtraKind[] = ['live', 'outings', 'small-seen', 'immic
 const BLOCK = 1024;
 const entry = (kind: ExtraKind, space: number) => `erevos.${kind}.${space}`;
 
-const seal = (key: Uint8Array, text: string) => encryptText(key, text.padEnd(Math.max(1, Math.ceil(text.length / BLOCK)) * BLOCK, ' '));
+const seal = (key: StoreKey, text: string) => encryptText(key, text.padEnd(Math.max(1, Math.ceil(text.length / BLOCK)) * BLOCK, ' '));
 
 /** What a space keeps of a kind, as written (JSON), or null when nothing is, or it is not this key's. */
-export async function loadExtra(kind: ExtraKind, space: number, key: Uint8Array): Promise<string | null> {
+export async function loadExtra(kind: ExtraKind, space: number, key: StoreKey): Promise<string | null> {
   const raw = await secureGet(entry(kind, space));
   if (!raw) return null;
   try {
     const text = decryptText(key, raw).trimEnd();
     return text === '' ? null : text;
-  } catch {
+  } catch (error) {
+    notGone(error);
     return null;
   }
 }
 
 /** Keeps what a space keeps of a kind (`text`, JSON), or empties it (null): written, padded, never deleted. */
-export async function saveExtra(kind: ExtraKind, space: number, key: Uint8Array, text: string | null): Promise<void> {
+export async function saveExtra(kind: ExtraKind, space: number, key: StoreKey, text: string | null): Promise<void> {
   await secureSet(entry(kind, space), seal(key, text ?? ''));
 }
 
@@ -45,7 +47,7 @@ export async function saveExtra(kind: ExtraKind, space: number, key: Uint8Array,
  * written sealed with a random key. Those of the space open (`key`) are written again padded, as
  * those kept before this were not.
  */
-export async function prepareExtras(space: number, key: Uint8Array | null): Promise<void> {
+export async function prepareExtras(space: number, key: StoreKey | null): Promise<void> {
   for (let n = 0; n < Math.max(SLOTS, space + 1); n++) {
     for (const kind of EXTRA_KINDS) {
       const raw = await secureGet(entry(kind, n));

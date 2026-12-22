@@ -6,6 +6,7 @@ import { t } from '../lib/i18n';
 
 import { deletePhoto, isPhotoRef, loadPhoto, savePhoto, type PhotoRef } from './avatar-photos';
 import { sealedFile, type Holder } from './sealed-file';
+import type { StoreKey } from '../lib/store-key';
 
 // The stickers made here from photos (lib/own-stickers.ts), each space's and each of its hidden
 // places' own: kept in FILE, one sealed value for each of them (sealed-file.ts), in blocks of BLOCK
@@ -19,7 +20,7 @@ import { sealedFile, type Holder } from './sealed-file';
 export type OwnSticker = PhotoRef;
 
 /** Whose stickers: a space's or one of its hidden places', as its key opens it. */
-export type StickerPlace = { holder: Holder; space: number; key: Uint8Array };
+export type StickerPlace = { holder: Holder; space: number; key: StoreKey };
 
 type StickerData = { stickers: OwnSticker[] };
 

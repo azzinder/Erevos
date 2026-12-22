@@ -89,6 +89,7 @@ import { actingWhere, type NetworkWhere } from './network-place';
 import { PlaceLives, type PlaceKey } from './place-lives';
 import { checkedWriting, type WritingAccount } from './chat-writing';
 import { dropUnsent, sendAgain, sendHeld, unsentIn } from './matrix-writing';
+import { keyHash, type StoreKey } from './store-key';
 
 // The open space's Matrix account as the screens use it (app/matrix.tsx, app/matrix-chat.tsx):
 // loaded from its sealed value (lock/matrix-data.ts), synced with its homeserver while it runs,
@@ -107,7 +108,7 @@ type Live = {
   /** The space's account, or a hidden place's. */
   holder: Holder;
   space: number;
-  key: Uint8Array;
+  key: StoreKey;
   state: MatrixState | null;
   loaded: boolean;
   /** What went wrong last, for the screen. */
@@ -355,7 +356,7 @@ export async function matrixSetPush(on: boolean): Promise<void> {
 /** Loads the open space's account, once, and syncs it while the space stays open. */
 export function runMatrix(): void {
   if (!canMatrix()) return;
-  let space: { space: number; key: Uint8Array };
+  let space: { space: number; key: StoreKey };
   try {
     space = currentSpace();
   } catch {
@@ -394,7 +395,7 @@ function end(it: Live): void {
   if (it.state) forgetVerifications(it.state);
 }
 
-function start(holder: Holder, space: number, key: Uint8Array, pocket?: number): Live {
+function start(holder: Holder, space: number, key: StoreKey, pocket?: number): Live {
   // A hidden place's muted rooms tell of nothing (lib/network-notices.ts).
   const heard = hearing(pocket === undefined ? undefined : { space, pocket }, (where) => checkedChatNotify(it.state?.rooms[where.slice('matrix:'.length)]?.notify));
   const it: Live = { holder, space, key, state: null, loaded: false, problem: '', stopped: false, running: false, queue: Promise.resolve(), saving: null, asked: new Set(), heard, pushChecked: false };
@@ -507,7 +508,7 @@ export async function matrixSignIn(who: string, password: string, server = ''): 
 // taken. In memory only: closing the app ends it.
 let sso: { holder: Holder; space: number; whose: string; homeserver: string; mark: string; at: number } | null = null;
 // Which key an account is sealed with, without keeping the key.
-const whoseOf = (it: Live) => toHex(sha256Bytes(it.key));
+const whoseOf = (it: Live) => toHex(keyHash(new Uint8Array(0), it.key));
 const SSO_LASTS = 10 * 60_000;
 
 /** The ways the homeserver of `whoOrServer` lets one sign in. */

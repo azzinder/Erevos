@@ -30,6 +30,7 @@ import { serverQueues, type KeptPlace, type ServerQueue } from './server-queues'
 import { spaceChats } from './space-chats';
 import { restartSpaceRunning } from './space-running';
 import { xmppSignOut } from './xmpp-store';
+import type { StoreKey } from './store-key';
 
 // "Delete me from everywhere" (app/forget-me.tsx): what the servers keep for the open space is
 // deleted, and the phone keeps all it has. The space is stopped first (SpaceData.stopped), so
@@ -84,7 +85,7 @@ const emptyReport = (): ForgetReport => ({ queues: zero(), held: zero(), files: 
 
 type Place = { kept: KeptPlace; history: History | null; undropped: { id: string; relay: string; at: number }[] };
 
-async function placeOf(space: number, pocket: number, key: Uint8Array): Promise<Place> {
+async function placeOf(space: number, pocket: number, key: StoreKey): Promise<Place> {
   const holder = hiddenHolder(pocket);
   const [data, queues, e2e, matrix, xmpp, chats] = await Promise.all([
     loadHiddenData(space, pocket, key),
@@ -97,7 +98,7 @@ async function placeOf(space: number, pocket: number, key: Uint8Array): Promise<
   return { kept: { data, queues, e2e, matrix, xmpp }, history: chats?.history ?? null, undropped: chats?.e2e.undropped() ?? [] };
 }
 
-async function spaceOf(space: number, key: Uint8Array): Promise<Place> {
+async function spaceOf(space: number, key: StoreKey): Promise<Place> {
   const [data, queues, e2e, matrix, xmpp, publicGroups, watch, rings, chats] = await Promise.all([
     loadSpaceData(space, key),
     spaceQueues(space, key).load(),
@@ -249,7 +250,7 @@ async function clear(places: Place[], report: ForgetReport, unreached: Set<strin
 }
 
 /** Stops the open space at once, so nothing makes its queues again: before anything is deleted. */
-async function stopSpace(space: number, key: Uint8Array, data: SpaceData): Promise<number> {
+async function stopSpace(space: number, key: StoreKey, data: SpaceData): Promise<number> {
   const at = data.stopped || Date.now();
   if (!data.stopped) await updateSpaceData(space, key, { stopped: at });
   setRelayStopped(true);
@@ -270,7 +271,7 @@ export async function forgetMe(accounts: boolean): Promise<ForgetReport> {
   const at = await stopSpace(space, key, await loadSpaceData(space, key));
   const report = emptyReport();
   const unreached = new Set<string>();
-  const pockets: { pocket: number; key: Uint8Array }[] = await keptPlaces(space, key).catch(() => []);
+  const pockets: { pocket: number; key: StoreKey }[] = await keptPlaces(space, key).catch(() => []);
   const open = openHiddenPlace();
   if (open && open.space === space && !pockets.some((p) => p.pocket === open.pocket)) pockets.push({ pocket: open.pocket, key: open.key });
   await clear([await spaceOf(space, key)], report, unreached);
@@ -289,7 +290,7 @@ export async function forgetMe(accounts: boolean): Promise<ForgetReport> {
   return report;
 }
 
-async function signOutAccounts(space: number, key: Uint8Array, report: ForgetReport): Promise<void> {
+async function signOutAccounts(space: number, key: StoreKey, report: ForgetReport): Promise<void> {
   if (await loadMatrix(space, key).catch(() => null)) report.matrix = await whileClearing(() => matrixSignOut()).then(() => true, () => false);
   if (await loadXmpp(space, key).catch(() => null)) report.xmpp = await whileClearing(() => xmppSignOut()).then(() => true, () => false);
   const nostr = await loadNostrDm(space, key).catch(() => null);

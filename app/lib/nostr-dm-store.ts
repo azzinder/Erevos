@@ -77,6 +77,7 @@ import { emojiTag } from './nostr-emoji';
 import { downloadBlob, FILE_SERVERS, fileTags, NOSTR_FILE_MOST, openFile, sealFile, uploadBlob, type NostrDmFile } from './nostr-files';
 import { FEED_AT_ONCE, feedPage, feedPeople, feedRelays, tallyReactions, type FeedAnswer, type FeedPost, type PostReaction } from './nostr-feed';
 import { POLL_KIND, POLL_RELAYS_MOST, pollCount, pollOf, pollOpen, pollTags, VOTE_KIND, voteTags, type PollCount } from './nostr-polls';
+import type { StoreKey } from './store-key';
 
 // The open space's Nostr chats as the screens use them (app/nostr-chats.tsx, app/nostr-chat.tsx):
 // loaded from their sealed value (lock/nostr-dm-data.ts), reading the space's inbox relays while
@@ -98,7 +99,7 @@ type Live = {
   /** The space's account, or a hidden place's. */
   holder: Holder;
   space: number;
-  key: Uint8Array;
+  key: StoreKey;
   state: NostrDmState | null;
   loaded: boolean;
   problem: string;
@@ -550,7 +551,7 @@ async function catchUp(it: Live, state: NostrDmState, urls: string[]): Promise<v
 /** Loads the open space's account, once, and reads its inbox while the space stays open. */
 export function runNostrDm(): void {
   if (!canNostrChat()) return;
-  let space: { space: number; key: Uint8Array };
+  let space: { space: number; key: StoreKey };
   try {
     space = currentSpace();
   } catch {
@@ -580,7 +581,7 @@ export function closeNostrDmPlaces(): void {
   told();
 }
 
-function start(holder: Holder, space: number, key: Uint8Array, pocket?: number): Live {
+function start(holder: Holder, space: number, key: StoreKey, pocket?: number): Live {
   const it: Live = {
     holder,
     space,

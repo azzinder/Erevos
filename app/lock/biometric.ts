@@ -9,6 +9,7 @@ import { secureDelete, secureGet, secureSet } from '../lib/secure';
 
 import { isPasswordLocked, loadLockConfig, ownSpaceKey, type LockConfig, type Unlocked } from './config';
 import { opensSpace, spaceEntryRead } from './space-data';
+import { keepKey, keyBytes, sameKey, type StoreKey } from '../lib/store-key';
 
 // Unlocking with a fingerprint or face, on Android 11 and later (modules/erevos-biometric). Off
 // unless turned on in Lock, and turning it on asks for the password of the space it is turned on
@@ -141,6 +142,14 @@ interface Kept extends Sealed {
   v?: number;
 }
 
+// The key as the Keystore takes it: its bytes are here for that only.
+function base64Of(key: StoreKey): string {
+  const bytes = keyBytes(key);
+  const text = toBase64(bytes);
+  bytes.fill(0);
+  return text;
+}
+
 function parse(raw: string | null): Kept | null {
   if (!raw) return null;
   try {
@@ -220,7 +229,7 @@ export async function turnOnBiometric(
   offeredLast = false;
   let sealed: Sealed;
   try {
-    sealed = await sealer.seal(toBase64(space === 0 ? key : randomBytes(32)), prompt);
+    sealed = await sealer.seal(space === 0 ? base64Of(key) : toBase64(randomBytes(32)), prompt);
   } catch (e) {
     // Why turning it on did not work, as the unlocking notes say it: the reason and the kind of
     // Android's error only, never its words (#167: the phone refused even a new key).
@@ -288,7 +297,7 @@ export async function unlockWithBiometric(sealer: BiometricSealer, prompt: Biome
     if (await opensSpace(0, key)) {
       // How long the key took to check after the finger was taken: where a slow unlock waits (#220).
       noteWhileLocked('lock', 'biometric-ok', { key: kind, ms: Date.now() - heard });
-      return { space: 0, key };
+      return { space: 0, key: keepKey(key) };
     }
     // The first space's entry not read at all: the store did not answer this time, which says
     // nothing of the key, so it stays on and the password is asked this once (#151).
@@ -341,7 +350,7 @@ export async function renewBiometric(sealer: BiometricSealer, open: Unlocked, pr
     if (e instanceof BiometricError && e.reason === 'cancelled') throw e;
     noteWhileLocked('lock', 'biometric-renew-open-no', { why: e instanceof BiometricError ? e.reason : 'error', kind: e instanceof BiometricError ? (e.kind ?? '') : '' });
   }
-  if (data === null && open.space === 0) data = toBase64(open.key);
+  if (data === null && open.space === 0) data = base64Of(open.key);
   if (data === null) {
     noteWhileLocked('lock', 'biometric-renew-kept');
     return 'kept';
@@ -374,7 +383,7 @@ export async function turnOffBiometric(sealer: BiometricSealer): Promise<void> {
 // something of that space opens (the Collection). Never turns anything off, so a space whose
 // sealed key is the random one (any but the first) only ever says no, and the password is asked.
 // Throws BiometricError when the prompt was closed or Android said no.
-export async function confirmWithBiometric(sealer: BiometricSealer, prompt: BiometricPrompt, key: Uint8Array): Promise<boolean> {
+export async function confirmWithBiometric(sealer: BiometricSealer, prompt: BiometricPrompt, key: StoreKey): Promise<boolean> {
   const sealed = parse(await secureGet(ENTRY));
   if (!sealed) return false;
   let opened: Uint8Array;
@@ -384,8 +393,7 @@ export async function confirmWithBiometric(sealer: BiometricSealer, prompt: Biom
     if (e instanceof BiometricError && e.reason === 'invalidated') return false;
     throw e;
   }
-  if (opened.length !== key.length) return false;
-  let differ = 0;
-  for (let i = 0; i < key.length; i++) differ |= opened[i] ^ key[i];
-  return differ === 0;
+  const same = sameKey(opened, key);
+  opened.fill(0);
+  return same;
 }

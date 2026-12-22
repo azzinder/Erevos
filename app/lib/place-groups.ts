@@ -16,6 +16,7 @@ import type { PublicGroups } from './public-groups';
 import type { MoveGroups } from './queue-move';
 import { groupCalls, groupSettings, groupTransport, openGroups, type GroupsAt } from './space-groups';
 import { groupTypingHeard } from './space-typing';
+import { copyKey, sameKey, type StoreKey } from './store-key';
 
 // A hidden place's groups (lib/groups.ts), as the space's are (lib/space-groups.ts): kept with the
 // place, encrypted with its key, and opened once while its chats are (lib/place-chats.ts), the same
@@ -38,11 +39,10 @@ export type PlaceGroupsAt = GroupsAt & {
 };
 
 // `ready`: its groups once open, for what must know at once (lib/chat-notices.ts).
-type Opened = { key: Uint8Array; at: PlaceGroupsAt; ready: () => PublicGroups | null; close: () => void };
+type Opened = { key: StoreKey; at: PlaceGroupsAt; ready: () => PublicGroups | null; close: () => void };
 
 const opened = new Map<string, Opened>();
 const at = (space: number, pocket: number) => `${space}.${pocket}`;
-const sameKey = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((byte, i) => byte === b[i]);
 
 const messageListeners = new Set<(space: number, pocket: number, group: string, named?: boolean) => void>();
 type CallTaker = (group: string, from: string, signal: GroupCallSignal) => void;
@@ -65,11 +65,11 @@ export function answerPlaceGroupCalls(space: number, pocket: number, take: CallT
 }
 
 /** The groups of the hidden place in `pocket` of `space`, open with `key`, opened the first time they are asked for. */
-export function placeGroupsAt(space: number, pocket: number, key: Uint8Array): PlaceGroupsAt {
+export function placeGroupsAt(space: number, pocket: number, key: StoreKey): PlaceGroupsAt {
   const was = opened.get(at(space, pocket));
   if (was && sameKey(was.key, key)) return was.at;
   const holder = hiddenHolder(pocket);
-  const kept = key.slice();
+  const kept = copyKey(key);
   const chats = () => placeChats(space, pocket, kept);
   const settings = async () => groupSettings(await loadHiddenData(space, pocket, kept), placeQueues(space, pocket, kept));
   let made: Promise<PublicGroups> | null = null;

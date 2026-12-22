@@ -11,6 +11,7 @@ import { cleanName, isRelay, isRelayKey } from './e2e-data';
 import { isReactionEmoji, isTag } from './history';
 import { sealedFile, type Holder } from './sealed-file';
 import { checkedLook, type Look } from '../theme/look';
+import type { StoreKey } from '../lib/store-key';
 
 // What each space keeps for its group chats (lib/groups.ts): its MLS state (the Rust core's, with
 // its signing key and every group it is in), the secret that opens group messages sealed to this
@@ -444,5 +445,5 @@ function checkedLeft(value: unknown): { sender: string; at: number }[] {
 const store = sealedFile({ name: FILE, empty: EMPTY_GROUPS, checked: checkedGroupData, block: BLOCK });
 
 /** The groups of a space, or of a hidden place (`holder`, lock/sealed-file.ts hiddenHolder). */
-export const loadGroupData = (space: number, key: Uint8Array, holder: Holder = 'space') => store.load(holder, space, key);
-export const saveGroupData = (space: number, key: Uint8Array, data: GroupData, holder: Holder = 'space') => store.save(holder, space, key, data);
+export const loadGroupData = (space: number, key: StoreKey, holder: Holder = 'space') => store.load(holder, space, key);
+export const saveGroupData = (space: number, key: StoreKey, data: GroupData, holder: Holder = 'space') => store.save(holder, space, key, data);

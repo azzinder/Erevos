@@ -16,6 +16,7 @@
 
 import { t } from './i18n';
 import { IP_SEEN_MOST, loadCurrentSpaceData, loadHiddenData, updateCurrentSpaceData, updateHiddenData } from '../lock/space-data';
+import type { StoreKey } from './store-key';
 
 /**
  * What is about to happen that may show this phone's internet address: something sent in a chat
@@ -33,7 +34,7 @@ export type IpAct = 'send' | 'call' | 'file' | 'link' | 'preview' | 'join' | 're
  * place's own data, for what is of its chats, groups or accounts; or, for something of a hidden
  * place that cannot say which (`memory`), only while Erevos runs.
  */
-export type IpKeep = { space: number; pocket: number; key: Uint8Array } | 'memory';
+export type IpKeep = { space: number; pocket: number; key: StoreKey } | 'memory';
 
 /**
  * One warning: the network's name as shown (Erevos, Matrix…), what is about to happen, and what of

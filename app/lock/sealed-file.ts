@@ -9,6 +9,7 @@ import { unlockRead } from '../lib/unlock-drawn';
 import { fileDamaged, fileSound } from './damaged-files';
 
 import { SLOTS } from './slots';
+import { notGone, copyKey, sameKey, type StoreKey } from '../lib/store-key';
 
 // What is too large for the keystore and belongs to one space, or to its hidden chats, is kept in
 // a file in the app's folder holding one sealed value per password slot for the spaces and one
@@ -45,11 +46,11 @@ export const HOLDERS: Holder[] = ['space', ...Array.from({ length: POCKETS }, (_
 
 export interface SealedFile<T> {
   /** A space's data, or its hidden chats', or an empty one when there is none sealed with `key`. */
-  load(holder: Holder, space: number, key: Uint8Array): Promise<T>;
+  load(holder: Holder, space: number, key: StoreKey): Promise<T>;
   /** Replaces a space's data, or its hidden chats'. The others' values are kept as they are. */
-  save(holder: Holder, space: number, key: Uint8Array, data: T): Promise<void>;
+  save(holder: Holder, space: number, key: StoreKey, data: T): Promise<void>;
   /** Whether a space's value, or its hidden chats', is sealed with `key`: not for a slot no one wrote, nor with no file. */
-  opens(holder: Holder, space: number, key: Uint8Array): Promise<boolean>;
+  opens(holder: Holder, space: number, key: StoreKey): Promise<boolean>;
   /** With `keep`: forgets every value kept open in memory, as a space locks (one slot's, or all). */
   forget(holder?: Holder, space?: number): void;
 }
@@ -142,7 +143,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
   /** With `keep`: whether a slot may be kept now, as a load ends (a hidden place still open). */
   keepIf?: (holder: Holder, space: number) => boolean;
 }): SealedFile<T> {
-  function sealText(key: Uint8Array, json: string): string {
+  function sealText(key: StoreKey, json: string): string {
     const bytes = utf8Encode(json).length;
     if (bytes > block) throw new Error(`${name}: ${bytes} bytes do not fit in ${block}`);
     return encryptText(key, json + ' '.repeat(block - bytes));
@@ -152,18 +153,19 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
 
   // Each slot's pages as last read or written here, with what they hold: a page that would hold
   // the same again is kept, not written anew.
-  const known = new Map<string, { key: Uint8Array; ids: string[]; chunks: Uint8Array[] }>();
+  const known = new Map<string, { key: StoreKey; ids: string[]; chunks: Uint8Array[] }>();
   const slotName = (holder: Holder, space: number) => `${holder}/${space}`;
 
   // The value a slot holds, or null when `key` does not open it. `took.ms` grows by how long
   // opening it kept Erevos busy (decrypting it, reading its text), the waits for its pages not
   // counted: for the log for testing (lib/unlock-drawn.ts, #220).
-  async function open(holder: Holder, space: number, key: Uint8Array, sealed: string, took: { ms: number }): Promise<{ value: unknown; paged: Paged | null } | null> {
+  async function open(holder: Holder, space: number, key: StoreKey, sealed: string, took: { ms: number }): Promise<{ value: unknown; paged: Paged | null } | null> {
     let value: unknown;
     let began = Date.now();
     try {
       value = JSON.parse(decryptText(key, sealed));
-    } catch {
+    } catch (error) {
+      notGone(error);
       return null;
     }
     const paged = fixed ? null : pagedOf(value);
@@ -176,7 +178,8 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       let bytes: Uint8Array;
       try {
         bytes = decryptBytes(key, page!);
-      } catch {
+      } catch (error) {
+        notGone(error);
         throw new DamagedValueError(name);
       }
       if (bytes.length !== PAGE) throw new DamagedValueError(name);
@@ -202,7 +205,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
 
   // Seals `data` for a slot, writing the pages it needs. Returns the value for the file, and the
   // pages to delete once the file names the new ones.
-  async function seal(holder: Holder, space: number, key: Uint8Array, data: T, before: Paged | null): Promise<{ sealed: string; gone: string[] }> {
+  async function seal(holder: Holder, space: number, key: StoreKey, data: T, before: Paged | null): Promise<{ sealed: string; gone: string[] }> {
     const json = JSON.stringify(data);
     const bytes = utf8Encode(json);
     const gone = before?.ids ?? [];
@@ -211,7 +214,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       return { sealed: sealText(key, json), gone };
     }
     const kept = known.get(slotName(holder, space));
-    const reusable = kept && sameBytes(kept.key, key) && before ? kept : null;
+    const reusable = kept && sameKey(kept.key, key) && before ? kept : null;
     const ids: string[] = [];
     const chunks: Uint8Array[] = [];
     for (let at = 0; at < bytes.length; at += PAGE) {
@@ -229,7 +232,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       }
       chunks.push(chunk);
     }
-    known.set(slotName(holder, space), { key: key.slice(), ids, chunks });
+    known.set(slotName(holder, space), { key: copyKey(key), ids, chunks });
     const last = bytes.length - (ids.length - 1) * PAGE;
     return { sealed: sealText(key, JSON.stringify({ [PAGES]: ids.join(''), [LAST]: last })), gone: gone.filter((id) => !ids.includes(id)) };
   }
@@ -270,11 +273,10 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
   let writes: Promise<void> = Promise.resolve();
 
   // With `keep`, each slot's value as last read: by the sealed text it was read from, and the key.
-  const kept = new Map<string, { sealed: string; key: Uint8Array; value: T }>();
+  const kept = new Map<string, { sealed: string; key: StoreKey; value: T }>();
   // Counts each forget: a load that was under way while one came keeps nothing (FABLE! χ1b), as
   // the space may have locked, or the place closed, while it read.
   let forgets = 0;
-  const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
 
   return {
     async load(holder, space, key) {
@@ -283,7 +285,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       const sealed = (await loadValues(space + 1))[holder][space];
       const slot = slotName(holder, space);
       const was = keep ? kept.get(slot) : undefined;
-      if (was && was.sealed === sealed && sameBytes(was.key, key)) return was.value;
+      if (was && was.sealed === sealed && sameKey(was.key, key)) return was.value;
       const took = { ms: 0 };
       const opened = await open(holder, space, key, sealed, took);
       const began = Date.now();
@@ -293,7 +295,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       // never a hidden chat's, whose reading must leave nothing there.
       if (holder === 'space') unlockRead(name, took.ms + Date.now() - began);
       // Kept only when this key opens it: what another key would see is the empty value.
-      if (keep && opened && forgets === at && (keepIf?.(holder, space) ?? true)) kept.set(slot, { sealed, key: key.slice(), value });
+      if (keep && opened && forgets === at && (keepIf?.(holder, space) ?? true)) kept.set(slot, { sealed, key: copyKey(key), value });
       return value;
     },
     forget(holder, space) {
@@ -335,7 +337,8 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       try {
         decryptText(key, sealed);
         return true;
-      } catch {
+      } catch (error) {
+        notGone(error);
         return false;
       }
     },

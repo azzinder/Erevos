@@ -13,6 +13,7 @@ import { t } from '../lib/i18n';
 import { CHUNK_SIZES, PREFIX, chunksHere, cleanFileName, cleanMime, deleteChunks, freeName, isFileRef, readChunk, type FileKind, type FileRef } from './attachment-files';
 import { currentSpace } from './keys';
 import { sealedFile, type Holder } from './sealed-file';
+import { sameKey, type StoreKey } from '../lib/store-key';
 
 // The Collection: each space's and each of its hidden places' own photos, files and folders,
 // which the owner keeps apart from the chats. Every file is kept as a message's file is
@@ -56,7 +57,7 @@ import { sealedFile, type Holder } from './sealed-file';
 // chunk the catalogue does not know, as another phone's whose Collection, restored from a backup
 // of this one, copies to the same folder.
 
-export type CollectionPlace = { holder: Holder; space: number; key: Uint8Array };
+export type CollectionPlace = { holder: Holder; space: number; key: StoreKey };
 
 /** A file of the Collection: the file as kept (its name, type, size, chunks and key), a small picture of a photo, its folder ('' for none), when it came and when it last changed. */
 export type CollectionItem = { id: string; file: FileRef; thumb?: FileRef; folder: string; added: number; at: number };
@@ -1151,7 +1152,7 @@ export function hiddenPlaceOpen(place: CollectionPlace, open: boolean): void {
 
 /** The places open now: the open space's and the open hidden places'. */
 export function openPlaces(): CollectionPlace[] {
-  let space: { space: number; key: Uint8Array } | null = null;
+  let space: { space: number; key: StoreKey } | null = null;
   try {
     space = currentSpace();
   } catch {
@@ -1160,7 +1161,6 @@ export function openPlaces(): CollectionPlace[] {
   return [...(space ? [{ holder: 'space' as Holder, ...space }] : []), ...openHidden.values()];
 }
 
-const sameKey = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((byte, i) => byte === b[i]);
 
 /** Whether `place` is open now, with this key. */
 export function placeIsOpen(place: CollectionPlace): boolean {

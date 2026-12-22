@@ -10,6 +10,7 @@ import { secureGet, secureSet } from '../lib/secure';
 import { SLOTS } from './slots';
 import { markStart } from './start-mark';
 import { withSecret } from '../lib/wipe';
+import { keyHash, type StoreKey } from '../lib/store-key';
 
 // What the panic password sends before Erevos wipes itself (lock/config.ts PanicPasswordError):
 // the SOS, quietly, and the asks to delete the chats chosen on the panic screen on the other side
@@ -46,19 +47,12 @@ export type PanicSends = { own: Relay; packets: { url: string; sealed: Uint8Arra
 const NOTHING: PanicSends = { own: { url: '' }, packets: [] };
 
 /** The secret what the panic password sends is opened with, from the key its entry holds. */
-function secretOf(panicKey: Uint8Array): Uint8Array {
-  const input = new Uint8Array(SECRET_INFO.length + panicKey.length);
-  input.set(SECRET_INFO);
-  input.set(panicKey, SECRET_INFO.length);
-  try {
-    return sha256Bytes(input);
-  } finally {
-    input.fill(0);
-  }
+function secretOf(panicKey: StoreKey): Uint8Array {
+  return keyHash(SECRET_INFO, panicKey);
 }
 
 /** The public key a space seals what the panic password sends to, for the key its entry holds. */
-export function panicPublic(panicKey: Uint8Array): Promise<Uint8Array> {
+export function panicPublic(panicKey: StoreKey): Promise<Uint8Array> {
   return withSecret(secretOf(panicKey), sealPublic);
 }
 
@@ -135,7 +129,7 @@ export async function preparePanicSends(count = SLOTS): Promise<void> {
 }
 
 /** What the spaces sealed for the panic password's key: of the entries, those it opens. */
-export async function openPanicSends(panicKey: Uint8Array, count = SLOTS): Promise<PanicSends[]> {
+export async function openPanicSends(panicKey: StoreKey, count = SLOTS): Promise<PanicSends[]> {
   if (!canSealOpen()) return [];
   const secret = secretOf(panicKey);
   const found: PanicSends[] = [];
@@ -165,7 +159,7 @@ export const PANIC_SEND_WAIT = 6_000;
  * through the server sealed with it, and waits for them `wait` at most. Never fails: Erevos wipes
  * itself all the same. Says how many packets went in time.
  */
-export async function sendPanicSends(panicKey: Uint8Array, wait = PANIC_SEND_WAIT, carry: typeof carryTo = carryTo, count = SLOTS): Promise<number> {
+export async function sendPanicSends(panicKey: StoreKey, wait = PANIC_SEND_WAIT, carry: typeof carryTo = carryTo, count = SLOTS): Promise<number> {
   let went = 0;
   const all = (async () => {
     // Every space's entry, as many as the lock has (lock/hidden.ts prepareHidden made them).

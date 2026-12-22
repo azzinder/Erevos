@@ -112,6 +112,7 @@ import { useListRise } from '../components/rise';
 import { smsThreadRows, type SmsThreadRow } from '../lib/sms-thread';
 import { threadOn } from '../components/thread-row';
 import { plainError } from '../lib/error-text';
+import type { StoreKey } from '../lib/store-key';
 
 // One SMS conversation, with a number. A number linked to an Erevos contact opens that contact's
 // chat instead, where its SMS show among the chat's messages (lib/sms-chat.ts), unless `plain`
@@ -181,7 +182,7 @@ const sameAll = (a: readonly unknown[], b: readonly unknown[]) => a.length === b
 
 // The open space's SMS data, while it is still the space the SMS was written in.
 async function spaceLink(space: number): Promise<SmsLink | null> {
-  let open: { space: number; key: Uint8Array };
+  let open: { space: number; key: StoreKey };
   try {
     open = currentSpace();
   } catch {

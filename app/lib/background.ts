@@ -43,6 +43,7 @@ import { spaceChats } from './space-chats';
 import { onSpaceGroupGone, onSpaceGroupMessage } from './space-groups';
 import { smsSoundOf } from './sms-notices';
 import { spaceUnreadAt } from './unread';
+import type { StoreKey } from './store-key';
 
 // Receiving while Erevos is in the background, on Android: while a space is open, Erevos keeps
 // running with a quiet notice that says no more than its name, so it keeps waiting at the relay
@@ -595,7 +596,7 @@ export function startBackground(): () => void {
   };
   // This space's door names the queues it reads on, should it say a message came once closed: written
   // as it opens, as its own queue moves, and as it closes, with what came so far heard.
-  let own: { space: number; key: Uint8Array } | null = null;
+  let own: { space: number; key: StoreKey } | null = null;
   try {
     own = currentSpace();
   } catch {

@@ -16,6 +16,7 @@ import { matrixLetGo, matrixNow, matrixTake, onMatrixChange } from './matrix-sto
 import { nostrDmLetGo, nostrDmPublicOf, nostrDmTake } from './nostr-dm-store';
 import type { PlaceKey } from './place-lives';
 import { xmppLetGo, xmppTake } from './xmpp-store';
+import type { StoreKey } from './store-key';
 
 // The space's own Matrix, XMPP and Nostr accounts, given by the phone to a device linked to it
 // (lib/devices.ts, `accounts`; docs/linked-devices.md), once the codes match when that was chosen,
@@ -38,9 +39,9 @@ import { xmppLetGo, xmppTake } from './xmpp-store';
 // chats: signed out as that device, or the key forgotten.
 
 // The hidden place `pocket` opened with `key`, as the network stores run it; none for the space.
-const placeOf = (key: Uint8Array, pocket: number | null): PlaceKey | undefined => (pocket === null ? undefined : { pocket, key });
+const placeOf = (key: StoreKey, pocket: number | null): PlaceKey | undefined => (pocket === null ? undefined : { pocket, key });
 
-async function give(space: number, key: Uint8Array, pocket: number | null): Promise<GivenAccounts> {
+async function give(space: number, key: StoreKey, pocket: number | null): Promise<GivenAccounts> {
   const holder = pocket === null ? 'space' : hiddenHolder(pocket);
   const [matrix, xmpp, nostr] = await Promise.all([loadMatrix(space, key, holder).catch(() => null), loadXmpp(space, key, holder).catch(() => null), loadNostrDm(space, key, holder).catch(() => null)]);
   const given: GivenAccounts = {};
@@ -62,7 +63,7 @@ async function give(space: number, key: Uint8Array, pocket: number | null): Prom
 // Who each account of the space (or of its hidden place) is, for the phone to follow in the log:
 // the Matrix user, the XMPP address, the Nostr key's public half; none where there is no account.
 // The Nostr key's public half is known only while its account runs: else it is left unsaid.
-async function who(space: number, key: Uint8Array, pocket: number | null): Promise<AccountsWho> {
+async function who(space: number, key: StoreKey, pocket: number | null): Promise<AccountsWho> {
   const holder = pocket === null ? 'space' : hiddenHolder(pocket);
   const [matrix, xmpp, nostr] = await Promise.all([loadMatrix(space, key, holder), loadXmpp(space, key, holder), loadNostrDm(space, key, holder)]);
   const nostrPublic = nostr ? await nostrDmPublicOf(space, placeOf(key, pocket)).catch(() => null) : null;
@@ -75,7 +76,7 @@ async function who(space: number, key: Uint8Array, pocket: number | null): Promi
 
 const why = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-async function take(space: number, key: Uint8Array, given: GivenAccounts, pocket: number | null, had: Brought = {}): Promise<{ left: GivenAccounts; brought: Brought; gone: (keyof Brought)[]; problems: string[] }> {
+async function take(space: number, key: StoreKey, given: GivenAccounts, pocket: number | null, had: Brought = {}): Promise<{ left: GivenAccounts; brought: Brought; gone: (keyof Brought)[]; problems: string[] }> {
   const place = placeOf(key, pocket);
   const left: GivenAccounts = {};
   const brought: Brought = {};
@@ -146,7 +147,7 @@ async function take(space: number, key: Uint8Array, given: GivenAccounts, pocket
   return { left, brought, gone, problems };
 }
 
-async function letGo(space: number, key: Uint8Array, brought: Brought, pocket: number | null): Promise<void> {
+async function letGo(space: number, key: StoreKey, brought: Brought, pocket: number | null): Promise<void> {
   const place = placeOf(key, pocket);
   if (brought.xmpp && canXmpp()) await xmppLetGo(space, brought.xmpp, place).catch(() => undefined);
   if (brought.nostr && canNostrChat()) await nostrDmLetGo(space, brought.nostr, place).catch(() => undefined);
