@@ -520,6 +520,11 @@ async function knownLoader(hash) {
 self.addEventListener('message', (event) => {
   const ask = event.data?.erevos;
   const answer = (value) => event.ports[0]?.postMessage(value);
+  // Erevos wipes itself (lib/panic.ts): what every worker counted for the notices goes, and they close.
+  if (ask === 'forget') {
+    event.waitUntil(noticeForget().then(() => true, () => false).then(answer));
+    return;
+  }
   // A space's worker for its notices takes only this: Erevos is open again, and its notices go
   // (the app's worker starts the count again, 'seen').
   if (PUSH_ONLY) {
@@ -742,6 +747,15 @@ const sentBefore = (said, since, ahead) => said.sentAt !== undefined && since > 
 async function writeNotice(next) {
   notice = next;
   await (await caches.open(META)).put(NOTICE_STATE, new Response(JSON.stringify(next), { headers: { 'Content-Type': 'application/json' } }));
+}
+
+// The count goes, from here and from the cache (the panic button), with the notices shown.
+async function noticeForget() {
+  await inTurn(async () => {
+    notice = null;
+    await (await caches.open(META)).delete(NOTICE_STATE);
+  });
+  await closeNotices();
 }
 
 // One change of the count at a time: two pushes, or a push and 'seen', must not both read the old

@@ -138,24 +138,35 @@ export async function wipeNow(backupsIn = ''): Promise<void> {
     await shellFetch(`/__wipe?${query.toString()}`, { method: 'POST' });
     return;
   }
-  await stopWebPush();
-  await webWipe();
+  // The keys and the data first, and at once: a push service that is slow, or never answers, must
+  // not keep them here. Its subscriptions end beside, for PUSH_WAIT at most, even should the wipe fail.
+  const wiped = webWipe();
+  const pushes = Promise.race([stopWebPush().catch(() => undefined), new Promise<void>((resolve) => setTimeout(resolve, PUSH_WAIT))]);
+  try {
+    await wiped;
+  } finally {
+    await pushes;
+  }
   globalThis.location?.replace?.('/');
 }
 
+/** How long the web app's wipe waits, at most, for its push subscriptions to end (ms). */
+const PUSH_WAIT = 3000;
+
 // The browser's Web Push subscriptions, the app's and each space's, so no relay can wake this page
 // any more; and the spaces' registrations for them (lib/web-push.web.ts), which would show how many
-// spaces had notifications on.
+// spaces had notifications on. And what the workers count for the notices (pwa/sw.js NOTICE_STATE):
+// how many messages came, and when. Each registration on its own, so one that hangs holds no other.
 async function stopWebPush(): Promise<void> {
-  try {
-    const all = navigator.serviceWorker?.getRegistrations?.();
-    if (!all) return;
-    const registrations = await Promise.race([all, new Promise<readonly ServiceWorkerRegistration[]>((resolve) => setTimeout(() => resolve([]), 2000))]);
-    for (const registration of registrations) {
-      await (await registration.pushManager?.getSubscription())?.unsubscribe().catch(() => false);
+  const registrations = (await navigator.serviceWorker?.getRegistrations?.().catch(() => [])) ?? [];
+  await Promise.all(
+    registrations.map(async (registration) => {
+      registration.active?.postMessage({ erevos: 'forget' });
+      const ended = registration.pushManager?.getSubscription().then((push) => push?.unsubscribe());
       if (new URL(registration.scope).pathname.startsWith('/__erevos/push/')) await registration.unregister().catch(() => false);
-    }
-  } catch {
-    // Wiped all the same: what is kept goes below.
-  }
+      await ended?.catch(() => false);
+    }),
+  );
+  // A worker from before knows no 'forget': taken away from here too.
+  await globalThis.caches?.open('erevos-meta').then((meta) => meta.delete('/__erevos/notice')).catch(() => false);
 }

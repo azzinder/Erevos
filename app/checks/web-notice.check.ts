@@ -60,6 +60,7 @@ function browser(kind: 'iphone' | 'other', store = new Map<string, string>(), ba
       return {
         match: async (key: string) => (store.has(key) ? new Response(store.get(key)) : undefined),
         put: async (key: string, response: Response) => void store.set(key, await response.text()),
+        delete: async (key: string) => store.delete(key),
       };
     },
   };
@@ -309,6 +310,18 @@ test('a push come late, from this round or the ones before, adds only what it ha
     said.push(again.shown()[0]);
   }
   assert.deepEqual(said, ['New message', '2 new messages', '3 new messages', '4 new messages', '4 new messages', '6 new messages']);
+});
+
+test('the panic button takes away the count and its notices, and the worker does not write it back', async () => {
+  const other = browser('other');
+  await other.push(counted(1, 7, 4));
+  assert.equal(other.store.has('/__erevos/notice'), true);
+  assert.equal(await other.tell({ erevos: 'forget' }), true);
+  assert.equal(other.store.has('/__erevos/notice'), false);
+  assert.deepEqual(other.shown(), []);
+  // Counted from nothing after it, not from what this worker had in memory.
+  await other.push(counted(1, 8, 1));
+  assert.deepEqual(other.shown(), ['New message']);
 });
 
 test('the rounds kept by the worker before it kept several go on', async () => {

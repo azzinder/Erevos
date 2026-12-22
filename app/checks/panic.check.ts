@@ -118,6 +118,17 @@ test('the web wipe deletes the whole database and forgets the key that sealed it
   const lib = read(ROOT, 'lib', 'panic.ts');
   assert.match(lib, /unsubscribe\(\)/);
   assert.match(lib, /location\?\.replace\?\.\('\/'\)/);
+  // The data before the push services are asked anything, and those for a few seconds at most.
+  const now = lib.slice(lib.indexOf('export async function wipeNow'));
+  const web = now.slice(now.indexOf('const wiped = webWipe();'));
+  assert.ok(now.indexOf('const wiped = webWipe();') > 0 && web.indexOf('stopWebPush()') > 0 && now.indexOf('stopWebPush()') > now.indexOf('const wiped = webWipe();'));
+  assert.match(web, /Promise\.race\(\[stopWebPush\(\)\.catch\(\(\) => undefined\), new Promise<void>\(\(resolve\) => setTimeout\(resolve, PUSH_WAIT\)\)\]\)/);
+  // What the workers counted for the notices goes too (pwa/sw.js).
+  assert.match(lib, /postMessage\(\{ erevos: 'forget' \}\)/);
+  const worker = read(ROOT, '..', 'pwa', 'sw.js');
+  assert.match(worker, /const META = 'erevos-meta';/);
+  assert.match(worker, /const NOTICE_STATE = '\/__erevos\/notice';/);
+  assert.match(lib, /caches\?\.open\('erevos-meta'\)\.then\(\(meta\) => meta\.delete\('\/__erevos\/notice'\)\)/);
 });
 
 test('every word on the panic screen is translated', async () => {
