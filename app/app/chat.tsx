@@ -179,7 +179,7 @@ import { nostrDmNow, onNostrDmChange } from '../lib/nostr-dm-store';
 import { onXmppChange, xmppNow } from '../lib/xmpp-store';
 import { FoundExport, useImportFlow } from '../components/import-flow';
 import { Archive, type LinkedMessage } from '../lock/archive';
-import { MIN_PIN, openHidden, searchOpens, setHiddenPassword, type HiddenPlace } from '../lock/hidden';
+import { MIN_PIN, NEW_PIN_LEAST, openHidden, searchOpens, setHiddenPassword, type HiddenPlace } from '../lock/hidden';
 import { loadWatched, rewatchLost, unwatchPocket, wasWatchedQueue, watchPocket } from '../lock/hidden-watch';
 import { keepPlace, keepsPlace } from '../lock/hidden-keep';
 import { isRingedQueue, loadRinged, moveRingPocket, ringPocket, unringPocket } from '../lock/hidden-ring';
@@ -8224,6 +8224,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                       autoCorrect={false}
                       onSubmitEditing={() => !startingNew && void moveToHidden(selectedContact, pinDraft, null)}
                     />
+                    {startingNew && pinDraft.length > 0 && pinDraft.length < NEW_PIN_LEAST ? (
+                      <Text variant="caption" tone="muted">
+                        {t('A new PIN needs {n} characters at least: someone who often holds your phone open could guess a shorter one in a few weeks.', { n: NEW_PIN_LEAST })}
+                      </Text>
+                    ) : null}
                     {weakNewPin ? (
                       <Text variant="caption" tone={weakPinSeen === pinDraft ? undefined : 'muted'} color={weakPinSeen === pinDraft ? colors.danger : undefined}>
                         {t(WEAK_SECRET)}
@@ -8256,7 +8261,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                         title={weakNewPin && weakPinSeen === pinDraft ? t('Use it anyway') : startingNew ? t('Start and move') : t('Move')}
                         compact
                         loading={moving}
-                        disabled={pinDraft.length < MIN_PIN || (startingNew && newPocket === null)}
+                        disabled={pinDraft.length < (startingNew ? NEW_PIN_LEAST : MIN_PIN) || (startingNew && newPocket === null)}
                         onPress={() => {
                           if (weakNewPin && weakPinSeen !== pinDraft) return setWeakPinSeen(pinDraft);
                           void moveToHidden(selectedContact, pinDraft, startingNew ? newPocket : null);

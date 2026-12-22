@@ -93,6 +93,13 @@ export async function openHidden(space: number, password: string, now = Date.now
 
 /** Shortest text a search is tried as a PIN of hidden chats. */
 export const MIN_PIN = 4;
+/**
+ * The least a PIN set now is long. A search lets go of a wrong PIN after a quarter of an hour
+ * (lock/tries.ts), which leaves about a hundred guesses a day to someone who often has the phone
+ * open in their hands: four digits fall in weeks, six do not (12-21 AI-assisted security review).
+ * PINs set before this still open, down to MIN_PIN.
+ */
+export const NEW_PIN_LEAST = 6;
 
 /**
  * A search on the home screen, tried as a PIN of the space's hidden chats: those it opens, or null.

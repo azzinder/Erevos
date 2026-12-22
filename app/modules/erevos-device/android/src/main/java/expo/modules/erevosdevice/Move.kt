@@ -4,6 +4,8 @@
 
 package expo.modules.erevosdevice
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -33,7 +35,12 @@ import java.io.FileNotFoundException
  * The files are served read-only, by name; the one moved to deletes them when done.
  */
 class MoveProvider : ContentProvider() {
-  override fun onCreate(): Boolean = true
+  // Made with every start of the app, whatever started it: a move that waited out its day goes
+  // then, and one that still waits has its alarm set (Move.watch).
+  override fun onCreate(): Boolean {
+    context?.applicationContext?.let { app -> Thread { Move.watch(app) }.start() }
+    return true
+  }
 
   private fun allowed(): Boolean {
     val app = context ?: return false
@@ -86,6 +93,53 @@ internal object Move {
     return !dir.exists() || dir.deleteRecursively()
   }
 
+  /** As lib/move-note.ts MOVE_WAITS: how long a move waits to be taken. */
+  private const val WAITS = 24L * 60 * 60 * 1000
+  const val STALE = "expo.modules.erevosdevice.MOVE_STALE"
+  private const val NOTE = "move.json"
+
+  /**
+   * The move holds a whole backup with its password beside it, so it must not outlive its day on a
+   * phone where neither edition is opened again (12-21 AI-assisted security review): before this
+   * it went only when this app's screens next opened. A move past its day goes now; for one that
+   * still waits an alarm is set for the end of its day (ReminderReceiver), kept by Android with the
+   * app closed. Called as the app starts, however it was started, as the other edition reads the
+   * move, and by the alarm.
+   *
+   * What goes is everything but an empty move.json: the app's screens read that as a move gone
+   * stale, not as one the other edition took (lib/move-state.ts clearStaleMove).
+   */
+  @Synchronized
+  fun watch(context: Context) {
+    try {
+      val dir = outDir(context)
+      val files = dir.listFiles().orEmpty()
+      if (files.isEmpty()) return
+      val note = File(dir, NOTE)
+      if (files.size == 1 && note.isFile && note.length() <= 2L) return
+      val now = System.currentTimeMillis()
+      // When it was made, as the note says; with no note to read, when its newest file was written.
+      val made = try {
+        org.json.JSONObject(note.readText()).getLong("made")
+      } catch (_: Exception) {
+        files.maxOf { it.lastModified() }
+      }
+      val ends = made + WAITS
+      if (made > now + 60_000 || now >= ends) {
+        for (file in files) file.deleteRecursively()
+        dir.mkdirs()
+        note.writeText("{}")
+        return
+      }
+      val alarms = context.getSystemService(AlarmManager::class.java) ?: return
+      val intent = Intent(context, ReminderReceiver::class.java).setAction(STALE)
+      val alarm = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+      alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ends + 60_000, alarm)
+    } catch (e: Exception) {
+      android.util.Log.w("ErevosDevice", "The move could not be looked at", e)
+    }
+  }
+
   private fun authority(pkg: String) = "$pkg.move"
 
   /** Whether `pkg` is installed and signed as this app is. */
@@ -115,6 +169,8 @@ internal object Move {
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     return try {
       context.startActivity(intent)
+      // A move made for it has its end set from now, should neither app be opened again.
+      Thread { watch(context.applicationContext) }.start()
       true
     } catch (_: Exception) {
       false

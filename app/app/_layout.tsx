@@ -134,6 +134,7 @@ import { shownFont } from '../theme/readies';
 import { loadSettingsShared, lookFrom, lookToShare, onSettingCame, onSettingNow, settingChanged, shareLanguage } from '../lib/sync/settings';
 import { DEFAULT_LOOK, loadLockScreenLook, saveLockScreenLook, type Look } from '../theme/look';
 import { keepPrivate, lockKeeps, sayScreenPrivacy } from '../lib/screen-privacy';
+import { copiedDue, copiedGone } from '../lib/clipboard';
 import { collectionLockAfter, collectionLocked } from '../lib/collection-play';
 import { forgetSealedPhotos } from '../components/sealed-photo';
 import { immichOpened, stopImmich } from '../lib/collection-immich';
@@ -169,6 +170,8 @@ void loadCleansLinks();
 let leftPicking = false;
 AppState.addEventListener('change', (state) => {
   if (state === 'background') leftPicking = isPicking();
+  // What was copied more than a minute ago goes, now that the clipboard can be reached (lib/clipboard.ts).
+  if (state === 'active') copiedDue();
 });
 const lockAfterNow = () => (relockAfter() === 0 && (isPicking() || leftPicking) ? RELOCK_DEFAULT : relockAfter());
 // «At once» on Android counts only once Erevos is out of sight, as the phone's cover says
@@ -569,6 +572,7 @@ export default function RootLayout() {
       clearKnownNames();
       forgetSealedPhotos();
       collectionLocked();
+      copiedGone();
       stopCollectionServers();
       stopImmich();
       lockingKeepsLink();
@@ -1591,6 +1595,7 @@ function closeSpace(): void {
   forgetSosAlarms();
   forgetSealedPhotos();
   collectionLocked();
+  copiedGone();
   stopCollectionServers();
   stopImmich();
   stopSpaceRunning();

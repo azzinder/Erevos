@@ -67,6 +67,8 @@ type Device = {
   nfcSettings?(): boolean;
   /** Puts the text on the phone's clipboard, marked sensitive. False when it could not. */
   copyText(text: string): boolean;
+  /** Takes back what copyText put on the clipboard, if still there. Asked only with Erevos in front. */
+  clearCopied?(): boolean;
   /** Starts looking for where the phone is, once: '' when it did, else why not. Missing in a build before places. */
   findPlace?(): '' | 'permission' | 'off' | 'approximate';
   /** Stops looking, with nothing said. Missing in a build before it. */

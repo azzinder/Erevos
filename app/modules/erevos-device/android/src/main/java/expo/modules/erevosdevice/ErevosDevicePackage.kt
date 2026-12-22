@@ -24,6 +24,10 @@ class ErevosDevicePackage : Package {
 
 private object FirstScreen : ReactActivityLifecycleListener {
   override fun onCreate(activity: Activity?, savedInstanceState: Bundle?) {
-    activity?.let { SecureScreens.made(it) }
+    activity?.let {
+      SecureScreens.made(it)
+      // The keyboard is asked not to learn from Erevos, from its first text field on (PrivateKeyboard.kt).
+      PrivateKeyboard.made(it)
+    }
   }
 }

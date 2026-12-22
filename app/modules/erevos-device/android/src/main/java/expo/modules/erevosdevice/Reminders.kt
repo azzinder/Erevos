@@ -182,14 +182,20 @@ internal object Reminders {
   }
 }
 
-/** A reminder's alarm, and the phone starting, the app updated, the time changed: tells what is due and sets the next alarm. */
+/** A reminder's alarm, the end of a move's day, and the phone starting, the app updated, the time changed: tells what is due and sets the next alarm. */
 class ReminderReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     val done = goAsync()
     val app = context.applicationContext
     Thread {
       try {
-        if (intent.action == Reminders.ACTION) Reminders.tell(app) else Reminders.arm(app)
+        // The end of a move's day (Move.watch); at the phone's start and the like, both are looked at.
+        if (intent.action == Move.STALE) Move.watch(app)
+        else if (intent.action == Reminders.ACTION) Reminders.tell(app)
+        else {
+          Reminders.arm(app)
+          Move.watch(app)
+        }
       } catch (e: Exception) {
         Log.w("ErevosDevice", "Reminders could not be looked at", e)
       } finally {

@@ -509,4 +509,6 @@ export const chat: Record<string, string> = {
   "Disappears in {n} seconds": "Σβήνει σε {n} δευτερόλεπτα",
   "Disappears in {time}": "Σβήνει σε {time}",
   "This build of Erevos cannot open these chats. Update it.": "Αυτή η έκδοση του Erevos δεν ανοίγει αυτές τις συνομιλίες. Ενημέρωσέ την.",
+  "A new PIN needs {n} characters at least: someone who often holds your phone open could guess a shorter one in a few weeks.":
+    "Το νέο PIN θέλει τουλάχιστον {n} χαρακτήρες: όποιος κρατά συχνά το τηλέφωνό σου ξεκλείδωτο θα μπορούσε να μαντέψει ένα πιο σύντομο μέσα σε λίγες εβδομάδες.",
 };

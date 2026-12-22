@@ -67,6 +67,26 @@ class ErevosDeviceModule : Module() {
       true
     }
 
+    // Takes back what copyText put on the clipboard, if it is still what is there (the clip's label
+    // says so; another app's copy is left alone). Android lets an app touch the clipboard only
+    // while it is in front, and shows it an empty one otherwise: lib/clipboard.ts asks only then.
+    Function("clearCopied") {
+      val clipboard = context?.applicationContext?.getSystemService(ClipboardManager::class.java) ?: return@Function false
+      try {
+        val label = clipboard.primaryClipDescription?.label?.toString()
+        if (!clipboard.hasPrimaryClip() || label != "Erevos") return@Function true
+        main.post {
+          runCatching {
+            if (Build.VERSION.SDK_INT >= 28) clipboard.clearPrimaryClip()
+            else clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
+          }
+        }
+        true
+      } catch (_: Exception) {
+        false
+      }
+    }
+
     // Keeps Erevos's windows out of screenshots, screen recordings and the recent apps preview
     // while `on` (FLAG_SECURE): the one showing now and every activity made or brought to the
     // front after it, a call's screen too (SecureScreens.kt). False when no activity is showing.
