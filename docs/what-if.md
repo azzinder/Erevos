@@ -11,9 +11,11 @@ computer only. The apps know a second one too, the **spare key** (`pwa/release-k
 release signed with either is taken, by apps from the release that first knew the spare on.
 
 - **What happens.** Nothing, for those apps: sign the next release with the spare key
-  (`deploy/web/release.sh <the spare key's file> …`, and to check it,
-  `node pwa/release.mjs verify <address> pwa/release-key-spare.pub`). An app from before the spare
-  takes no update: no installed web app, no Check for updates on Android, no portable stick.
+  (give its file where the first's goes: `deploy/web/publish.sh …`, `publish-android.sh …`,
+  `publish-sums.sh …`, or `release.sh <the spare key's file> …`). Every check of a release
+  (`node pwa/release.mjs verify <address>`, in those scripts and in the weekly watch) takes either
+  key, and says it aloud when the spare signed. An app from before the spare takes no update: no
+  installed web app, no Check for updates on Android, no portable stick.
   Nothing already installed stops working, and no data is lost.
 - **Before it happens.** Keep two encrypted copies of each key in two different places, the spare
   not where the first is, and try once that a copy can be put back.
@@ -32,6 +34,12 @@ reach first. Then publish a release, signed with the spare key, whose list of ke
 the stolen one (the spare becomes the first, with a new spare beside it): an app that took it
 trusts the stolen key no more. An app that has not yet taken it still does, so this narrows the
 harm and does not undo it; apps from before the spare are as for a lost key.
+
+## A release is signed with the spare, and nobody here did it
+
+`node pwa/release.mjs verify <address>` and the weekly `web-watch` warn whenever the spare signed
+something. When the first key is safe and in use, that means someone else holds the spare: treat it
+as a stolen key (above), with the first key signing and a new spare in the stolen one's place.
 
 ## The relay's disk is full
 

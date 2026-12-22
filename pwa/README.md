@@ -225,7 +225,8 @@ A **spare key** is made the same way, on a computer of its own if there is one, 
 Its public half is in `pwa/release-key-spare.pub`, in the service worker beside the first (`build.mjs`
 writes both), in the app (`app/lib/update-signature.ts` `SPARE_KEY`) and in the computer app
 (`desktop/portable-update.js`). A release signed with either key is taken; the spare signs nothing
-while the first is safe. What to do when the first is lost or stolen: `docs/what-if.md`. The
+while the first is safe. What to do when the first is lost or stolen: `docs/what-if.md`.
+`release.mjs verify` and `verify-sums` take either too, and warn when it was the spare. The
 fingerprint people compare stays the first key's.
 
 Then, for each release: every GitHub release, `v2.0.0` and up (`.github/workflows/release.yml`),
@@ -234,7 +235,11 @@ signed (`erevos-web.tar.gz`). On the computer with the key:
 
     deploy/web/publish.sh 2.0.0 root@<server> <app.example.org>
 
-It downloads it, checks it against the release's `SHA256SUMS` and its number, signs it (and, with
+It downloads it and the release's Android app, checks them against the release's `SHA256SUMS` and its
+number, and looks elsewhere too, as a list beside the files says nothing of them
+(`deploy/web/release-check.sh`): the repository the release was built in must have the tag, on the
+commit the release and the web app name, and the same lists; and the APK must carry the signature of
+Erevos's own Android key and be that app, version and build (`apk.mjs`, with Node alone). Then it signs it (and, with
 the same passphrase, the release's Android app by its build and SHA-256, `android-update.json`,
 which Check for updates on Android needs before it installs it), checks it, copies it to the server, serves it with Caddy (Let's Encrypt, HSTS, the headers above) and
 checks what the server then gives out. A server with its own web server (Apache, nginx) takes
@@ -248,6 +253,10 @@ addresses: `docs/editions.md`), published the same way from an Erevos+ release w
     deploy/web/publish.sh --files-only 7.1.2 root@<server> erevosplus-web.lphl.nekten.eu
 
 A worker takes only releases of its own web app, so neither address can ever be given the other's.
+
+`publish-android.sh` checks an APK the same way, and `publish-sums.sh`, which signs the list again
+after a package was added, that no file signed before changed. The packages for computers are signed
+for by the list alone: their hashes are compared between the two repositories, not made here.
 
 Signing what GitHub built means trusting GitHub's build of that commit; the key never leaves your
 computer, so no one else can sign. To build it yourself instead, from a clean checkout:
@@ -270,7 +279,8 @@ app makes no Matrix calls and needs no second address.
 - `element-call.mjs`: makes Element Call ready for its frame, for the web app and the computer.
 - `build.mjs`: makes the web app from the web build, with the icons from `brand/`.
 - `release.mjs`: `keygen`, `sign`, `verify`.
-- `release-key.pub`: the release key's public half (made by `keygen`).
+- `apk.mjs`: checks an APK on the release computer before its hash is signed.
+- `release-key.pub`, `release-key-spare.pub`: the public halves of the release key and its spare (made by `keygen`).
 - `releases/`: the signed list of every release served.
 - In the app: `lib/web-store.ts` (storage), `lib/integrity.web.ts` and
   `components/integrity-card.tsx` (what the worker says), `lib/hand-over.web.ts` (files out through

@@ -11,7 +11,7 @@
 #
 # --files-only leaves the server's own web server as it is (install.sh says what it must serve).
 #
-# It checks the release against pwa/release-key.pub before sending it, and the server after.
+# It checks the release against pwa/release-key.pub, or its spare, before sending it, and the server after.
 set -eu
 
 files_only=

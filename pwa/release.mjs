@@ -38,6 +38,11 @@
 //       all (not set up yet) is only warned of, as Matrix calls cannot start from it. Anyone can
 //       run it.
 //
+// Where no public key file is given, a signature of the release key (pwa/release-key.pub) or of the
+// spare (pwa/release-key-spare.pub) counts, as the apps take either, and one by the spare is said
+// aloud: it signs only once the first is lost or stolen (docs/what-if.md). A file given is the only
+// key that counts.
+//
 // The passphrase can also come from EREVOS_RELEASE_PASSPHRASE (for tests; on your own computer,
 // typing it is better).
 import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify } from 'node:crypto';
@@ -48,6 +53,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(here, 'release-key.pub');
+const SPARE = path.join(here, 'release-key-spare.pub');
 
 function fail(text) {
   console.error(text);
@@ -66,6 +72,29 @@ function rawPublic(key) {
 function publicFromRaw(raw) {
   // An Ed25519 SubjectPublicKeyInfo is this 12-byte prefix and the 32-byte key.
   return createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), raw]), format: 'der', type: 'spki' });
+}
+
+/** The keys whose signature counts: the one in the file given, else the release key and its spare. */
+function knownKeys(file) {
+  const read = (from) => Buffer.from(fs.readFileSync(from, 'utf8').trim(), 'base64');
+  if (file) return [{ raw: read(file), spare: false }];
+  return [{ raw: read(PUBLIC), spare: false }, ...(fs.existsSync(SPARE) ? [{ raw: read(SPARE), spare: true }] : [])];
+}
+
+/** The one of these keys that signed it, or undefined. */
+const signerOf = (keys, body, signature) => keys.find(({ raw }) => verify(null, body, publicFromRaw(raw), signature));
+
+/** The keys, as a refusal names them. */
+const named = (keys) => keys.map(({ raw, spare }) => (spare ? `nor with the spare ${fingerprint(raw)}` : `with the key ${fingerprint(raw)}`)).join(', ');
+
+/** Said once when the spare signed any of it: right after a loss, a warning at any other time. */
+function tellSpare(signers) {
+  const spare = signers.find((one) => one.spare);
+  if (!spare) return;
+  const text = `signed with the SPARE release key (${fingerprint(spare.raw)}). That is right only once the first key is lost or stolen; if it is not, someone else may hold the spare: docs/what-if.md.`;
+  console.error(`WARNING: ${text}`);
+  // Seen on the run's page too, where the watch runs (.github/workflows/web-watch.yml).
+  if (process.env.GITHUB_ACTIONS) console.log(`::warning::${text}`);
 }
 
 async function passphrase(question) {
@@ -154,7 +183,7 @@ async function signRelease(dir, file, ...more) {
   const key = createPrivateKey({ key: fs.readFileSync(file), passphrase: await passphrase('Passphrase for the release key: ') });
   const raw = rawPublic(key);
   const worker = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
-  if (!worker.includes(`'${raw.toString('base64')}'`)) fail('The service worker in that build carries another public key. Build it with this key (pwa/release-key.pub).');
+  if (!worker.includes(`'${raw.toString('base64')}'`)) fail('The service worker in that build carries another public key. Build it with this key (pwa/release-key.pub, or its spare beside it).');
   const body = fs.readFileSync(path.join(dir, 'release.json'));
   const release = JSON.parse(body);
   fs.writeFileSync(path.join(dir, 'release.sig'), `${sign(null, body, key).toString('base64')}\n`);
@@ -190,14 +219,16 @@ function writeSums(dir, key, name, sums) {
 /**
  * Signs a release's SHA256SUMS again, alone, into <folder>/SHA256SUMS.sig: after a package was
  * added to the release later (release-macos.yml, release-android.yml), which rewrites the list
- * (deploy/web/publish-sums.sh). The key is checked against the repository's public half.
+ * (deploy/web/publish-sums.sh). The key is checked against the repository's public halves.
  */
-async function signSums(dir, file, name, sumsFile, publicFile = PUBLIC) {
+async function signSums(dir, file, name, sumsFile, publicFile) {
   if (!dir || !file || !NAME.test(name ?? '') || !sumsFile) fail('usage: node pwa/release.mjs sums <folder> <private key file> <release name, e.g. 3.0.0-beta.1> <SHA256SUMS> [public key file]');
   const sums = fs.readFileSync(sumsFile);
   const key = createPrivateKey({ key: fs.readFileSync(file), passphrase: await passphrase('Passphrase for the release key: ') });
-  const expected = Buffer.from(fs.readFileSync(publicFile, 'utf8').trim(), 'base64');
-  if (!rawPublic(key).equals(expected)) fail(`That is not the release key (${fingerprint(expected)}).`);
+  const keys = knownKeys(publicFile);
+  const own = keys.find(({ raw }) => rawPublic(key).equals(raw));
+  if (!own) fail(`That is not the release key (${keys.map(({ raw, spare }) => `${fingerprint(raw)}${spare ? ', the spare' : ''}`).join('; ')}).`);
+  tellSpare([own]);
   fs.mkdirSync(dir, { recursive: true });
   writeSums(dir, key, name, sums);
 }
@@ -206,18 +237,20 @@ async function signSums(dir, file, name, sumsFile, publicFile = PUBLIC) {
  * Checks a release's SHA256SUMS against its signature (SHA256SUMS.sig, from the web app's server
  * or a file): that the release key signed this very list, and for which release. Anyone can run it.
  */
-async function verifySums(sumsFile, from, keyFile = PUBLIC) {
+async function verifySums(sumsFile, from, keyFile) {
   if (!sumsFile || !from) fail('usage: node pwa/release.mjs verify-sums <SHA256SUMS> <SHA256SUMS.sig, or the web app\'s https://address> [public key file]');
-  const raw = Buffer.from(fs.readFileSync(keyFile, 'utf8').trim(), 'base64');
+  const keys = knownKeys(keyFile);
   const sums = fs.readFileSync(sumsFile);
   const signed = /^https?:\/\//.test(from) ? await readStatement(from, 'SHA256SUMS.sig') : fs.readFileSync(from);
   if (!signed) fail('No SHA256SUMS.sig there.');
   const { statement, signature } = JSON.parse(signed.toString());
   const [, name, sha256] = SUMS_STATEMENT.exec(statement ?? '') ?? [];
   if (!name) fail('SHA256SUMS.sig does not say what it should.');
-  if (!verify(null, Buffer.from(statement), publicFromRaw(raw), Buffer.from(signature ?? '', 'base64'))) fail(`SHA256SUMS.sig is NOT SIGNED with the key ${fingerprint(raw)}.`);
+  const signer = signerOf(keys, Buffer.from(statement), Buffer.from(signature ?? '', 'base64'));
+  if (!signer) fail(`SHA256SUMS.sig is NOT SIGNED ${named(keys)}.`);
   if (createHash('sha256').update(sums).digest('hex') !== sha256) fail(`That SHA256SUMS is NOT the one signed for ${name}.`);
-  console.log(`OK: SHA256SUMS of ${name}, signed with ${fingerprint(raw)}. Now check the files with it: sha256sum -c SHA256SUMS`);
+  tellSpare([signer]);
+  console.log(`OK: SHA256SUMS of ${name}, signed with ${fingerprint(signer.raw)}. Now check the files with it: sha256sum -c SHA256SUMS`);
 }
 
 async function read(from, name) {
@@ -239,12 +272,17 @@ async function readStatement(from, name) {
   return bytes && !/^\s*</.test(bytes.subarray(0, 64).toString()) ? bytes : null;
 }
 
-async function verifyRelease(from, keyFile = PUBLIC) {
+async function verifyRelease(from, keyFile) {
   if (!from) fail('usage: node pwa/release.mjs verify <web app folder, or https://address> [public key file]');
-  const raw = Buffer.from(fs.readFileSync(keyFile, 'utf8').trim(), 'base64');
+  const keys = knownKeys(keyFile);
   const body = await read(from, 'release.json');
   const signature = Buffer.from((await read(from, 'release.sig')).toString().trim(), 'base64');
-  if (!verify(null, body, publicFromRaw(raw), signature)) fail(`NOT SIGNED with the key ${fingerprint(raw)}.`);
+  const signer = signerOf(keys, body, signature);
+  if (!signer) fail(`NOT SIGNED ${named(keys)}.`);
+  const { raw } = signer;
+  // Each statement by itself: one signed before the first key was lost stays beside a release the
+  // spare signed.
+  const signers = [signer];
   const release = JSON.parse(body);
   const wrong = [];
   // Element Call's origin, where its frame comes from: its worker checks the same release there.
@@ -274,7 +312,9 @@ async function verifyRelease(from, keyFile = PUBLIC) {
   if (android) {
     const { statement, signature: signed } = JSON.parse(android);
     if (!/^erevos android update v1\nbuild [1-9]\d*\nsha256 [0-9a-f]{64}\n$/.test(statement ?? '')) fail('android-update.json does not say what it should.');
-    if (!verify(null, Buffer.from(statement), publicFromRaw(raw), Buffer.from(signed ?? '', 'base64'))) fail(`android-update.json is NOT SIGNED with the key ${fingerprint(raw)}.`);
+    const by = signerOf(keys, Buffer.from(statement), Buffer.from(signed ?? '', 'base64'));
+    if (!by) fail(`android-update.json is NOT SIGNED ${named(keys)}.`);
+    signers.push(by);
     console.log(`OK: the Android app, ${statement.trim().split('\n').slice(1).join(', ')}.`);
   }
   for (const channel of CHANNELS) {
@@ -282,9 +322,12 @@ async function verifyRelease(from, keyFile = PUBLIC) {
     if (!text) continue;
     const { statement, signature: signed } = JSON.parse(text);
     if (CHANNEL_STATEMENT.exec(statement ?? '')?.[1] !== channel) fail(`android-update-${channel}.json does not say what it should.`);
-    if (!verify(null, Buffer.from(statement), publicFromRaw(raw), Buffer.from(signed ?? '', 'base64'))) fail(`android-update-${channel}.json is NOT SIGNED with the key ${fingerprint(raw)}.`);
+    const by = signerOf(keys, Buffer.from(statement), Buffer.from(signed ?? '', 'base64'));
+    if (!by) fail(`android-update-${channel}.json is NOT SIGNED ${named(keys)}.`);
+    signers.push(by);
     console.log(`OK: the Android release of ${channel}, ${statement.trim().split('\n').slice(2).join(', ')}.`);
   }
+  tellSpare(signers);
   console.log(`OK: release ${release.version}${release.label ? ` (${release.label})` : ''} from ${release.created} (commit ${release.commit ?? 'unknown'}), ${Object.keys(release.files).length} files, signed with ${fingerprint(raw)}.`);
   console.log(`SHA-256 of release.json: ${createHash('sha256').update(body).digest('hex')}`);
 }

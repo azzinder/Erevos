@@ -10,8 +10,9 @@
 #
 #   deploy/web/publish.sh [--files-only] 2.0.0 user@server app.example.org [private key file]
 #
-# It downloads erevos-web.tar.gz from the public download repository, checks it against the
-# release's SHA256SUMS and its number, signs it with the release key (default
+# It downloads erevos-web.tar.gz and the Android app from the public download repository, checks them
+# against the release's SHA256SUMS and its number, the list against the repository the release was
+# built in, and the APK's own signature (release-check.sh), signs it with the release key (default
 # ~/.erevos/web-release.key; it asks for the passphrase) and puts it on the server with deploy.sh,
 # which checks the server afterwards. With the same passphrase it signs the release's Android app
 # too, by its build and SHA-256 (android-update.json, served beside the web app), which Check for
@@ -44,6 +45,7 @@ if [ ! -f "$key" ]; then
 	exit 1
 fi
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+. "$root/deploy/web/release-check.sh"
 repo=${EREVOS_RELEASES_REPO:-azzinder/erevos-releases}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -52,18 +54,19 @@ echo "== Downloading the web app of v$version"
 base=${EREVOS_RELEASES_URL:-https://github.com/$repo/releases/download}/v$version
 curl -fsSL "$base/SHA256SUMS" -o "$work/SHA256SUMS"
 curl -fsSL "$base/version.json" -o "$work/version.json"
-curl -fL --progress-bar "$base/erevos-web.tar.gz" -o "$work/erevos-web.tar.gz"
-if ! grep -q ' erevos-web.tar.gz$' "$work/SHA256SUMS"; then
-	echo "v$version has no web app in its SHA256SUMS." >&2
-	exit 1
-fi
-(cd "$work" && grep ' erevos-web.tar.gz$' SHA256SUMS | sha256sum -c -)
+[ -n "$(listed erevos-web.tar.gz)" ] || refuse "v$version has no web app in its SHA256SUMS."
+check_source
+fetch_listed erevos-web.tar.gz
 mkdir "$work/web"
 tar -xzf "$work/erevos-web.tar.gz" -C "$work/web"
 label=$(node -e "console.log(JSON.parse(require('fs').readFileSync(process.argv[1])).label ?? '')" "$work/web/release.json")
 if [ "$label" != "$version" ]; then
 	echo "The web app in v$version says it is ${label:-unnumbered}." >&2
 	exit 1
+fi
+built=$(node -e "console.log(JSON.parse(require('fs').readFileSync(process.argv[1])).commit ?? '')" "$work/web/release.json")
+if [ -n "$commit" ] && [ "$built" != "$commit" ]; then
+	refuse "The web app in v$version says it was built from ${built:-no commit}, not from the tag's $commit. Nothing is signed."
 fi
 
 # A web app is made for one address and Element Call's second one (pwa/build.mjs): another
@@ -84,6 +87,8 @@ if grep -q ' erevos-android.apk$' "$work/SHA256SUMS"; then
 		echo "v$version's version.json does not name the APK in its SHA256SUMS." >&2
 		exit 1
 	fi
+	echo "== Checking the Android app"
+	check_apk erevos-android.apk app.erevos "$build"
 	android="--android $build $apk"
 fi
 

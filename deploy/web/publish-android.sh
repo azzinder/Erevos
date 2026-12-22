@@ -11,7 +11,9 @@
 #   deploy/web/publish-android.sh 7.1.0 user@server [private key file]
 #
 # It downloads the release's version.json and SHA256SUMS from the public download repository,
-# checks that they name the same APK and the release's name, signs the statement of the release's
+# checks that they name the same APK and the release's name, and are the same in the repository the
+# release was built in, downloads the APK and checks its hash, its own signature, and that it is that
+# app, version and build (release-check.sh), signs the statement of the release's
 # channel (version.json `channel`) with the release key (default ~/.erevos/web-release.key; it asks
 # for the passphrase) into android-update-<channel>.json, and puts it on the server: beside the web
 # app served now, and in /var/www/erevos-web/channels, from where deploy/web/install.sh keeps it
@@ -36,6 +38,7 @@ if [ ! -f "$key" ]; then
 	exit 1
 fi
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+. "$root/deploy/web/release-check.sh"
 # Erevos Lite's releases (3.2.x; 7.2.x was Erevos) are in a repository of their own:
 # EREVOS_RELEASES_REPO says another.
 case $version in
@@ -69,14 +72,22 @@ erevos | erevos-beta | plus | plus-beta | erevos-plus | erevos-plus-beta | lite 
 	exit 1
 	;;
 esac
-if [ -z "$file" ] || ! grep -q " $file\$" "$work/SHA256SUMS"; then
-	echo "v$version has no APK in its SHA256SUMS." >&2
-	exit 1
+if [ -z "$file" ] || [ -z "$(listed "$file")" ]; then
+	refuse "v$version has no APK in its SHA256SUMS."
 fi
-if [ "$(grep " $file\$" "$work/SHA256SUMS" | cut -d' ' -f1)" != "$sha" ]; then
-	echo "v$version's version.json and SHA256SUMS name different APKs." >&2
-	exit 1
+if [ "$(listed "$file")" != "$sha" ]; then
+	refuse "v$version's version.json and SHA256SUMS name different APKs."
 fi
+check_source
+
+echo "== Checking the Android app"
+# Each edition's own app (app/lib/update-channel.ts PACKAGES); Erevos+'s 7.x were app.erevos.
+case $channel in
+erevos-plus | erevos-plus-beta) package=app.erevos.plus ;;
+lite | lite-beta) package=app.erevos.lite ;;
+*) package=app.erevos ;;
+esac
+check_apk "$file" "$package" "$build"
 
 echo "== Signing it: $channel, $name, build $build"
 node "$root/pwa/release.mjs" channel "$work" "$key" "$channel" "$name" "$build" "$sha"
