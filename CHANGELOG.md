@@ -28,6 +28,9 @@ and 0.1.15 never came out.
 
 - The server's panel says how quickly phones take what comes to them, and whether late messages are the
   server's fault or a phone's, totals only; and with a chat's check code, what the server knows of that one queue.
+- Web addresses in a message are found one character at a time, with no repeating pattern (`lib/links.ts`
+  `splitLinks`), as in Erevos+: a very long run of names, dots or dashes with no space keeps its links, where it
+  showed as words only; and words that cannot be read for links and marks show as they came, never closing Erevos.
 
 ## 3.2.0 (2026-12-19)
 

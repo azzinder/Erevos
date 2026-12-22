@@ -78,6 +78,23 @@ export function LinkedText({ text, style, parts }: { text: string; style?: Style
   const [shown, setShown] = useState<number[]>([]);
   // Edited words hide again: their hidden parts may be others.
   useEffect(() => setShown([]), [text, parts]);
+  // Words that cannot be read for links and marks are shown as they came, never closing the app;
+  // what may be hidden stays hidden.
+  try {
+    return look(text, style, parts, shown, setShown);
+  } catch {
+    if (parts) return <>{parts.map((part) => (part.spoiler === undefined ? part.text : '▒▒▒')).join('')}</>;
+    return <>{text.includes('||') ? '▒▒▒' : text}</>;
+  }
+}
+
+function look(
+  text: string,
+  style: StyleProp<TextStyle> | undefined,
+  parts: StyledPart[] | undefined,
+  shown: number[],
+  setShown: (change: (was: number[]) => number[]) => void,
+) {
   if (!parts && !hasStyle(text)) {
     if (splitLinks(text).every((piece) => !piece.url)) return <>{text}</>;
     return <>{withLinks(text, 'w', style, true)}</>;

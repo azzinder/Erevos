@@ -350,13 +350,22 @@ test('a text or a word with neither a dot nor a colon holds no link, and is not 
   ]);
   const source = readFileSync(join(import.meta.dirname, '../lib/links.ts'), 'utf8');
   assert.match(source, /if \(!mayLink\(text\)\) return text \? \[\{ text \}\] : \[\];/);
-  assert.match(source, /if \(!mayLink\(run\[0\]\)\) continue;/);
 });
 
-test('each run of words with no space is looked at alone, and one the regex cannot go through stays words', () => {
-  // The same parts as when the whole text was looked at once: spaces of every kind, lines, brackets.
-  assert.deepEqual(splitLinks('a https://a.org/x,\tb\n(www.b.org) c.example.com/p?q=1.  '), [
-    { text: 'a ' },
+test('a very long run of names, dots and dashes is read in one go, with no pattern inside a pattern (it closed the app on Hermes)', () => {
+  const source = readFileSync(join(import.meta.dirname, '../lib/links.ts'), 'utf8');
+  assert.ok(!/new RegExp|\)\+|\)\*/.test(source.replace(/\/\/.*$/gm, '')), 'no repeating group in lib/links.ts');
+  const long = `${'a.'.repeat(100_000)}com ${'x-'.repeat(50_000)} https://${'y'.repeat(50_000)} ${'('.repeat(20_000)}`;
+  const started = Date.now();
+  const found = urls(long);
+  assert.ok(Date.now() - started < 2000);
+  assert.deepEqual(found, [`https://${'y'.repeat(50_000)}`]);
+  assert.deepEqual(urls(`(${'ab-cd.'.repeat(30)}gr) and «t.me/x»`), [`https://${'ab-cd.'.repeat(30)}gr`, 'https://t.me/x']);
+});
+
+test('each run of words with no space keeps the words and links around it', () => {
+  assert.deepEqual(splitLinks('a https://a.org/x,\tb\n(www.b.org) c.example.com/p?q=1.  '), [
+    { text: 'a ' },
     { text: 'https://a.org/x', url: 'https://a.org/x' },
     { text: ',\tb\n(' },
     { text: 'www.b.org', url: 'https://www.b.org' },
@@ -365,13 +374,8 @@ test('each run of words with no space is looked at alone, and one the regex cann
     { text: '.  ' },
   ]);
   assert.deepEqual(urls('me@mail.org photo.jpg t.me/name'), ['https://t.me/name']);
-  // A long run with no space in it among other words: the words and links around it are kept.
   const run = `${'a.'.repeat(30000)}x`;
   const parts = splitLinks(`see https://a.org ${run} and www.b.org`);
   assert.equal(parts.map((part) => part.text).join(''), `see https://a.org ${run} and www.b.org`);
   assert.deepEqual(urls(`see https://a.org ${run} and www.b.org`), ['https://a.org', 'https://www.b.org']);
-  // Hermes's "Maximum regex stack depth reached" is caught for the run it came from only.
-  const source = readFileSync(join(import.meta.dirname, '../lib/links.ts'), 'utf8');
-  assert.match(source, /for \(const run of text\.matchAll\(\/\\S\+\/g\)\) \{/);
-  assert.match(source, /try \{\s*for \(const match of run\.matchAll\(LINK\)\) \{[\s\S]*?\} catch \{\s*return \[\];\s*\}/);
 });
