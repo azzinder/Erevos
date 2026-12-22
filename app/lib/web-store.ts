@@ -21,8 +21,12 @@ const KEYS = 'keys';
 const SEAL_KEY = 'seal';
 
 let opened: Promise<IDBDatabase> | null = null;
+// The database was wiped (webWipe), here or from another tab. What this page still holds in memory
+// is not written into a new one: nothing is read or kept any more until the page starts again.
+let gone = false;
 
 function database(): Promise<IDBDatabase> {
+  if (gone) return new Promise(() => undefined);
   opened ??= new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DB, 1);
     request.onupgradeneeded = () => {
@@ -31,9 +35,14 @@ function database(): Promise<IDBDatabase> {
     request.onsuccess = () => {
       const db = request.result;
       // Another tab upgrading the database: this one lets go, and opens it again when next asked.
-      db.onversionchange = () => {
+      // Another tab deleting it (the panic button): this one shows its chats no longer, and starts
+      // again as that one does.
+      db.onversionchange = (event) => {
         db.close();
         opened = null;
+        if (event.newVersion !== null) return;
+        gone = true;
+        globalThis.location?.replace?.('/');
       };
       resolve(db);
     };
@@ -166,6 +175,7 @@ export async function webDeleteSecret(key: string): Promise<void> {
 
 /** Deletes everything Erevos keeps in this browser: its whole database, files, secrets and the key that seals them (lib/panic.ts). */
 export async function webWipe(): Promise<void> {
+  gone = true;
   const db = await opened?.catch(() => null);
   db?.close();
   opened = null;
@@ -173,6 +183,9 @@ export async function webWipe(): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const request = indexedDB.deleteDatabase(DB);
     request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
+    request.onerror = () => {
+      gone = false;
+      reject(request.error);
+    };
   });
 }

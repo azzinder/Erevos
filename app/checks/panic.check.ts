@@ -131,6 +131,74 @@ test('the web wipe deletes the whole database and forgets the key that sealed it
   assert.match(lib, /caches\?\.open\('erevos-meta'\)\.then\(\(meta\) => meta\.delete\('\/__erevos\/notice'\)\)/);
 });
 
+/** As much of the browser's IndexedDB as lib/web-store.ts uses, one database for every tab. */
+function oneDatabase() {
+  let stores: Map<string, Map<string, unknown>> | null = null;
+  type Tab = { onversionchange?: (event: { newVersion: number | null }) => void };
+  const tabs = new Set<Tab>();
+  const later = (run: () => void) => void setTimeout(run, 0);
+  const open = () => {
+    const db: Tab & Record<string, unknown> = {
+      createObjectStore: (name: string) => void stores!.set(name, new Map()),
+      close: () => void tabs.delete(db),
+      transaction: (name: string) => {
+        const transaction: { oncomplete?: () => void; objectStore?: unknown } = {};
+        const answer = (result: unknown) => {
+          const request: { result: unknown; onsuccess?: () => void } = { result };
+          later(() => (request.onsuccess?.(), later(() => transaction.oncomplete?.())));
+          return request;
+        };
+        const kept = stores!.get(name)!;
+        transaction.objectStore = () => ({ transaction, get: (key: string) => answer(kept.get(key)), put: (value: unknown, key: string) => answer(void kept.set(key, value)) });
+        return transaction;
+      },
+    };
+    const request: { result: typeof db; onupgradeneeded?: () => void; onsuccess?: () => void } = { result: db };
+    later(() => {
+      if (!stores) {
+        stores = new Map();
+        request.onupgradeneeded?.();
+      }
+      tabs.add(db);
+      request.onsuccess?.();
+    });
+    return request;
+  };
+  const deleteDatabase = () => {
+    const request: { onsuccess?: () => void } = {};
+    later(() => {
+      for (const tab of [...tabs]) tab.onversionchange?.({ newVersion: null });
+      stores = null;
+      request.onsuccess?.();
+    });
+    return request;
+  };
+  return { api: { open, deleteDatabase }, files: () => (stores ? [...stores.get('files')!.keys()] : null) };
+}
+
+test('the web wipe leaves no tab with its chats open, and none writes back what it held', async () => {
+  const browser = oneDatabase();
+  const went: string[] = [];
+  const page = globalThis as { indexedDB?: unknown; location?: unknown };
+  page.indexedDB = browser.api;
+  page.location = { replace: (to: string) => void went.push(to) };
+  // Two tabs: the module twice, each with its own memory.
+  const here = (await import(`../lib/web-store.ts?tab=${1}`)) as typeof import('../lib/web-store');
+  const other = (await import(`../lib/web-store.ts?tab=${2}`)) as typeof import('../lib/web-store');
+  await here.webWriteFile('erevos-myself', 'notes');
+  assert.equal(await other.webReadFile('erevos-myself'), 'notes');
+  await here.webWipe();
+  assert.deepEqual(went, ['/'], 'the other tab starts again');
+  assert.equal(browser.files(), null);
+  // What either still held in memory: a message that came just then, a note being written.
+  void here.webWriteFile('erevos-conversation-1', 'late');
+  void other.webWriteFile('erevos-myself', 'late');
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(browser.files(), null, 'no database is made again before the page starts again');
+  delete page.indexedDB;
+  delete page.location;
+});
+
 test('every word on the panic screen is translated', async () => {
   const { setLang, t } = await import('../lib/i18n');
   const screen = read(ROOT, 'app', 'panic.tsx') + read(ROOT, 'lib', 'panic.ts');
