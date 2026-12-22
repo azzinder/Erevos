@@ -6,6 +6,8 @@ import { decryptBytes, decryptText, encryptBytes, encryptText, randomBytes, same
 import { deleteFile, readBytes, readFile, writeBytes, writeFile } from '../lib/files';
 import { unlockRead } from '../lib/unlock-drawn';
 
+import { fileDamaged, fileSound } from './damaged-files';
+
 import { SLOTS } from './slots';
 
 // What is too large for the keystore and belongs to one space, or to its hidden chats, is kept in
@@ -108,6 +110,13 @@ export async function letGoOfPages(ids: Iterable<string>): Promise<void> {
 export class DamagedValueError extends Error {
   constructor(name: string) {
     super(`${name}: a page of this value is missing or damaged`);
+  }
+}
+
+/** The file is there and cannot be read: it is not read as empty, and nothing is saved over it (damaged-files.ts). */
+export class DamagedFileError extends Error {
+  constructor(name: string) {
+    super(`${name}: this file is damaged and cannot be read`);
   }
 }
 
@@ -229,14 +238,26 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
   async function loadValues(count: number): Promise<Values> {
     const values = Object.fromEntries(HOLDERS.map((holder) => [holder, [] as string[]])) as Values;
     const raw = await readFile(name);
-    if (raw) {
+    // One there and empty is cut short too.
+    if (raw !== null) {
+      // A file that is there and is not what Erevos writes (cut short, as by the phone going off
+      // while it was written, or changed) is not one to start again from: every space's and every
+      // hidden chat's value is in it, and a save would put random ones in their place. It is
+      // named as damaged, and whoever reads or saves is told (12-21 AI-assisted security review).
+      let data: Partial<Values> | null = null;
       try {
-        const data = JSON.parse(raw) as Partial<Values>;
-        const list = (v: unknown) => (Array.isArray(v) ? v.map((s) => (typeof s === 'string' ? s : fake())) : []);
-        for (const holder of HOLDERS) values[holder] = list(data[holder]);
+        const parsed: unknown = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && HOLDERS.some((holder) => Array.isArray((parsed as Partial<Values>)[holder]))) data = parsed as Partial<Values>;
       } catch {
-        // A damaged file: every value in it is lost, and it starts again.
+        // Not JSON: damaged.
       }
+      if (!data) {
+        fileDamaged(name);
+        throw new DamagedFileError(name);
+      }
+      fileSound(name);
+      const list = (v: unknown) => (Array.isArray(v) ? v.map((s) => (typeof s === 'string' ? s : fake())) : []);
+      for (const holder of HOLDERS) values[holder] = list(data[holder]);
     }
     for (const holder of HOLDERS) {
       while (values[holder].length < Math.max(SLOTS, count)) values[holder].push(fake());
@@ -304,7 +325,13 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
     },
     async opens(holder, space, key) {
       await writes.catch(() => undefined);
-      const sealed = (await loadValues(space + 1))[holder][space];
+      let sealed: string;
+      try {
+        sealed = (await loadValues(space + 1))[holder][space];
+      } catch {
+        // A damaged file opens with no key.
+        return false;
+      }
       try {
         decryptText(key, sealed);
         return true;

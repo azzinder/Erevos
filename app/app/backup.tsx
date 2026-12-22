@@ -94,6 +94,7 @@ import {
   checkSentBackup,
   checkSentNamed,
   folderOfAnotherApp,
+  holdAutoBackups,
   runAutoBackup,
   startAutoBackup,
   stopAutoBackup,
@@ -1552,7 +1553,14 @@ export default function Backups() {
       ) {
         // Nothing may keep what was here over what the backup brings: the receiver stops first,
         // and starts again with the space as restored.
-        const release = await holdReceiver();
+        const releaseReceiver = await holdReceiver();
+        // Nor does an automatic backup run meanwhile: one under way ends first, and none begins
+        // until the restore is over (lib/backup-folder.ts holdAutoBackups).
+        const releaseBackups = await holdAutoBackups();
+        const release = () => {
+          releaseBackups();
+          releaseReceiver();
+        };
         let told = "";
         let toldCalls = "";
         let left: string[] = [];

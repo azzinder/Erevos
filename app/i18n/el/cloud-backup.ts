@@ -472,4 +472,18 @@ export const cloudBackup: Record<string, string> = {
   "Less than a minute left": "Λιγότερο από ένα λεπτό ακόμα",
   "About {n} minute left": "Περίπου {n} λεπτό ακόμα",
   "About {n} minutes left": "Περίπου {n} λεπτά ακόμα",
+  "The server’s settings changed while the backup was going there. The next one goes with the new ones.":
+    "Οι ρυθμίσεις του server άλλαξαν όσο πήγαινε εκεί το αντίγραφο. Το επόμενο πάει με τις νέες.",
+  "Some of what Erevos keeps cannot be read, so no automatic backup is made now. The backups made before stay as they are.":
+    "Κάποια από όσα κρατά το Erevos δεν διαβάζονται, γι’ αυτό δεν γίνεται τώρα αυτόματο αντίγραφο. Τα αντίγραφα που έγιναν πριν μένουν όπως είναι.",
+  "Some of what Erevos keeps cannot be read":
+    "Κάποια από όσα κρατά το Erevos δεν διαβάζονται",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. Restore a backup: one tap opens Backups. Or start that part empty; the damaged file is set aside, not deleted.":
+    "Ένα αρχείο του Erevos έχει χαλάσει, γι’ αυτό εκείνο το μέρος φαίνεται άδειο και δεν κρατιέται τίποτα νέο σε αυτό. Κάνε επαναφορά από αντίγραφο: ένα πάτημα ανοίγει τα Αντίγραφα. Ή ξεκίνα εκείνο το μέρος άδειο· το χαλασμένο αρχείο μπαίνει στην άκρη, δεν σβήνεται.",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. You can start that part empty; the damaged file is set aside, not deleted.":
+    "Ένα αρχείο του Erevos έχει χαλάσει, γι’ αυτό εκείνο το μέρος φαίνεται άδειο και δεν κρατιέται τίποτα νέο σε αυτό. Μπορείς να ξεκινήσεις εκείνο το μέρος άδειο· το χαλασμένο αρχείο μπαίνει στην άκρη, δεν σβήνεται.",
+  "Start it empty":
+    "Ξεκίνα το άδειο",
+  "Tap again to start it empty":
+    "Πάτα ξανά για να ξεκινήσει άδειο",
 };

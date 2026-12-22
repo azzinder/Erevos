@@ -16,6 +16,7 @@ import { beginAutoBackupShown } from './backup-making';
 import { phoneSmsForBackup } from './backup-sms';
 import { driveFiles, loadDriveBackup, sendToDrive, type DriveBackup } from './google-drive';
 import { t } from './i18n';
+import { damagedFiles } from '../lock/damaged-files';
 import { panicFolderChanged } from './panic';
 import { fromBase64, isHardCost, sha256Bytes, toBase64, toHex, type HardCost } from './crypto';
 import { secureDelete, secureGet, secureSet } from './secure';
@@ -151,10 +152,48 @@ export async function stopAutoBackup(): Promise<void> {
   panicFolderChanged('');
 }
 
+// Keeps what a run found (`last`, `error`, and a key made harder) over the settings as they are
+// NOW, never as the run read them when it began: one may run for minutes, and what its owner did
+// meanwhile (stopped them, set another password, another folder, another rhythm) stays. Stopped
+// or set anew with another key meanwhile, nothing is written: the run's result is of settings no
+// longer there. Returns the settings as they are after it. (12-21 AI-assisted security review.)
+async function keepAutoResult(ran: AutoBackup, result: Partial<Pick<AutoBackup, 'last' | 'error' | 'key' | 'hard'>>, before = ran.key): Promise<AutoBackup | null> {
+  const stored = await loadAutoBackup();
+  if (!stored) return null;
+  if (stored.key !== before || stored.salt !== ran.salt) return stored;
+  // A result of the folder the run wrote into: of another one set meanwhile, only a harder key.
+  const { last, error, ...key } = result;
+  const next: AutoBackup = stored.folder === ran.folder ? { ...stored, ...result } : { ...stored, ...key };
+  await secureSet(AUTO, JSON.stringify(next));
+  return next;
+}
+
+// Restoring a backup: no automatic backup begins meanwhile, which would keep half of what was
+// here and half of what the backup brings as a good backup; and the restore waits for one under
+// way to end, which else would write its settings over the restored ones. Held until released,
+// or until Erevos starts again, as it does after a restore.
+let heldForRestore = false;
+
+/** Waits for an automatic backup under way and lets none begin until the function it returns is called. */
+export async function holdAutoBackups(): Promise<() => void> {
+  heldForRestore = true;
+  try {
+    await running;
+  } catch {
+    // Its own failure is its own.
+  }
+  return () => {
+    heldForRestore = false;
+  };
+}
+
 /** Automatic backups' settings, the server's and Google Drive's, as they are after a run. */
 export type AutoRun = { auto: AutoBackup | null; cloud: CloudBackup | null; drive: DriveBackup | null };
 
 let running: Promise<AutoRun> | null = null;
+
+// The password (by its salt) and the folder the run under way began with.
+let runningWith: { salt: string; folder: string } | null = null;
 
 // When the last run that failed ended, 0 after one that did not: the looks between wait RETRY_MS after it.
 let failedAt = 0;
@@ -287,11 +326,40 @@ function bookOf(ledger: Ledger, place: string): Book {
  * Drive (Make a backup → To a server).
  */
 export function runAutoBackup(force = false, now = Date.now(), { checking = false, serverOnly = false }: { checking?: boolean; serverOnly?: boolean } = {}): Promise<AutoRun> {
+  // Asked for now while one runs: that one's, unless the password or the folder changed while it
+  // ran, as by the very change that asks for this one. Then one more goes, with the new ones.
+  if (running && force && !heldForRestore) {
+    const ran = runningWith;
+    return running.then(async (result) => {
+      const stored = await loadAutoBackup();
+      if (!stored || !stored.every || !ran || (stored.salt === ran.salt && stored.folder === ran.folder)) return result;
+      return runAutoBackup(force, now, { checking, serverOnly });
+    });
+  }
   running ??= (async () => {
     let auto = await loadAutoBackup();
     let cloud = await loadCloudBackup();
     let drive = await loadDriveBackup();
+    if (heldForRestore) return { auto, cloud, drive };
     if (!auto || !auto.every) return { auto, cloud, drive };
+    // A file of Erevos that is there and cannot be read (lock/damaged-files.ts): what would be
+    // backed up now is a state with that part missing, and KEEP of those would push the good
+    // backups out. None is made until a backup is restored or its owner starts that part anew.
+    if (damagedFiles().length) {
+      const error = t('Some of what Erevos keeps cannot be read, so no automatic backup is made now. The backups made before stay as they are.');
+      if (auto.error !== error) auto = (await keepAutoResult(auto, { error })) ?? auto;
+      failedAt = now;
+      return { auto, cloud, drive };
+    }
+    runningWith = { salt: auto.salt, folder: auto.folder };
+    // The settings as the run began with them: what it finds is kept over those of now (keepAutoResult).
+    const ran: AutoBackup = auto;
+    let ranKey = auto.key;
+    const keep = async (result: Partial<Pick<AutoBackup, 'last' | 'error' | 'key' | 'hard'>>) => {
+      const before = ranKey;
+      if (result.key) ranKey = result.key;
+      auto = await keepAutoResult(ran, result, before);
+    };
     if (checking && failedAt && now - failedAt < RETRY_MS) return { auto, cloud, drive };
     const every = auto.every * DAY;
     const due = !serverOnly && !!auto.folder && (force || now - auto.last >= every);
@@ -309,12 +377,14 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
     };
     show(t('Gathering chats, contacts, SMS, calls and settings…'), null);
     try {
-      let hard = auto.hard;
+      let hard = ran.hard;
       if (!hard) {
         const fresh = newBackupHard();
         hard = { salt: toBase64(fresh.salt), m: fresh.m, t: fresh.t };
-        auto = { ...auto, key: toBase64(await hardBackupKey(fromBase64(auto.key), fresh)), hard };
-        await secureSet(AUTO, JSON.stringify(auto));
+        const harder = toBase64(await hardBackupKey(fromBase64(ran.key), fresh));
+        await keep({ key: harder, hard });
+        // Stopped or set anew meanwhile: this run has nothing to make.
+        if (auto?.key !== harder) return { auto, cloud: await loadCloudBackup(), drive: await loadDriveBackup() };
       }
       // With the phone's SMS and calls, when the owner wants them (lib/backup-sms.ts,
       // lib/backup-calls.ts), and the phone module's settings.
@@ -324,22 +394,22 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
       // Without the open space's Collection when its owner keeps it out of backups, or while its
       // server, asked now, has it whole.
       const skip = await checkedCollectionSkips();
-      const key = { key: fromBase64(auto.key), salt: fromBase64(auto.salt), iter: auto.iter, hard: { ...hard, salt: fromBase64(hard.salt) } };
+      const key = { key: fromBase64(ranKey), salt: fromBase64(ran.salt), iter: ran.iter, hard: { ...hard, salt: fromBase64(hard.salt) } };
       // What the backups made before named, in the places they go to now: only those are kept.
       const ledger = await loadLedger(key.key);
-      const places = new Set([...(auto.folder ? [folderPlace(auto.folder)] : []), ...(cloud ? [serverPlace(cloud.url)] : []), ...(drive ? [drivePlace(drive.folder)] : [])]);
+      const places = new Set([...(ran.folder ? [folderPlace(ran.folder)] : []), ...(cloud ? [serverPlace(cloud.url)] : []), ...(drive ? [drivePlace(drive.folder)] : [])]);
       for (const place of [...ledger.keys()]) if (!places.has(place)) ledger.delete(place);
       if (due) {
         try {
-          const book = bookOf(ledger, folderPlace(auto.folder));
+          const book = bookOf(ledger, folderPlace(ran.folder));
           show(t('Encrypting and saving…'), null);
-          const made = await intoFolder(auto.folder, key, { phoneSms, phoneCalls, native, skip, progress: progressOf(show, t('Encrypting and saving…')) }, now, book);
+          const made = await intoFolder(ran.folder, key, { phoneSms, phoneCalls, native, skip, progress: progressOf(show, t('Encrypting and saving…')) }, now, book);
           // One the check after it does not find whole counts as failed: it says why, and the
           // next comes as after a failed one, making again what is missing. Into another app's
           // folder, only once that app had time to send it on (settled). The check reads the very
           // backup just made, by its name, not the newest it finds there (#2 of the 12-20 review);
           // only then do older ones go.
-          const folder = auto.folder;
+          const folder = ran.folder;
           show(t('Checking the backup…'), null);
           const checked = await settled(folder, (at) => checkFolder(folder, key, book, AUTO_SAMPLE, at, {}, made?.name), now);
           const problem = checked ? checkProblem(checked) : '';
@@ -347,13 +417,14 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
             if (problem) await dropUnchecked(folder, book, made);
             else await keptOnly(folder, book, made.name);
           }
-          auto = problem ? { ...auto, error: problem } : { ...auto, last: now, error: '' };
+          await keep(problem ? { error: problem } : { last: now, error: '' });
         } catch (error) {
           noteError('backup', error, true);
-          auto = { ...auto, error: errorText(error) };
+          await keep({ error: errorText(error) });
         }
-        note('backup', 'folder', { ok: !auto.error }, true);
-        await secureSet(AUTO, JSON.stringify(auto));
+        note('backup', 'folder', { ok: !auto?.error }, true);
+        // Stopped, or given another password, while it ran: nothing more goes with the old one.
+        if (auto?.key !== ranKey) return { auto, cloud: await loadCloudBackup(), drive: await loadDriveBackup() };
       }
       if (cloud && cloudDue) {
         const book = bookOf(ledger, serverPlace(cloud.url));
@@ -425,16 +496,16 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
       await saveLedger(key.key, ledger);
     } catch (error) {
       noteError('backup', error, true);
-      auto = { ...auto, error: errorText(error) };
-      await secureSet(AUTO, JSON.stringify(auto));
+      await keep({ error: errorText(error) });
     } finally {
       shown(null);
       backupProgressEnded();
     }
-    failedAt = auto.error || cloud?.error || drive?.error ? now : 0;
+    failedAt = auto?.error || cloud?.error || drive?.error ? now : 0;
     return { auto, cloud, drive };
   })().finally(() => {
     running = null;
+    runningWith = null;
   });
   return running;
 }

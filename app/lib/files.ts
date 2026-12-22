@@ -35,10 +35,28 @@ async function shellRead(name: string): Promise<Response | null> {
   return response.status === 204 ? null : response;
 }
 
+// A file is written as `name.new`, which then takes the place of `name`. On Android that is not
+// one step: the library deletes `name` first and renames after it, so an app killed or a phone
+// going off between the two leaves `name.new` alone, whole. Read then, it takes its place now:
+// without this the file counted as never written, and what it held was lost for good (12-21
+// AI-assisted security review).
+type AppFile = InstanceType<FileSystemModule['File']>;
+
+function recovered(file: AppFile, next: AppFile): AppFile {
+  if (file.exists || !next.exists) return file;
+  try {
+    next.moveSync(file);
+  } catch {
+    // Read as it is, under the name it has.
+    return next;
+  }
+  return file.exists ? file : next;
+}
+
 export async function readFile(name: string): Promise<string | null> {
   const fs = fileSystem();
   if (fs) {
-    const file = new fs.File(fs.Paths.document, name);
+    const file = recovered(new fs.File(fs.Paths.document, name), new fs.File(fs.Paths.document, `${name}.new`));
     return file.exists ? file.text() : null;
   }
   if (SHELL) return (await shellRead(name))?.text() ?? null;
@@ -68,7 +86,7 @@ export async function writeFile(name: string, text: string): Promise<void> {
 export async function readBytes(name: string): Promise<Uint8Array | null> {
   const fs = fileSystem();
   if (fs) {
-    const file = new fs.File(fs.Paths.document, name);
+    const file = recovered(new fs.File(fs.Paths.document, name), new fs.File(fs.Paths.document, `${name}.new`));
     return file.exists ? file.bytes() : null;
   }
   if (SHELL) {

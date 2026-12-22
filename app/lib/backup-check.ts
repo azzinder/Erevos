@@ -7,6 +7,7 @@ import {
   backupFileOf,
   checkPart,
   DamagedPartError,
+  LEAST_PART,
   openBackupWithKey,
   sortStems,
   WrongBackupPasswordError,
@@ -237,6 +238,9 @@ export async function checkBackup(
     const record = parts.made?.[n];
     if (size === undefined) checked.missing++;
     else if (size >= 0 && record && size !== record.size) checked.damaged++;
+    // One empty, or shorter than any part is: damaged whatever the sample reads, also of a backup
+    // made by hand, which has no sizes kept (12-21 AI-assisted security review).
+    else if (size >= 0 && size < LEAST_PART) checked.damaged++;
     else there.push(n);
   });
   const chosen = sample === "all" ? there : pick(there, sample, random);

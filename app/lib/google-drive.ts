@@ -611,10 +611,18 @@ export async function sendToDrive(
     start = await folderThere(drive);
   } catch (error) {
     const failed = { ...drive, error: errorText(error) };
-    await saveDriveBackup(failed);
+    const stored = await loadDriveBackup();
+    if (stored && stored.refresh === drive.refresh) await saveDriveBackup({ ...stored, error: failed.error });
     return failed;
   }
-  return sendBare(start, drivePlace(start), saveDriveBackup, make, keep, now, book, check);
+  // Kept over the settings as they are now: signed out, or signed in again as another account,
+  // while it went, what this run knows went is not written back (as for a server, sendToCloud).
+  const write = async (value: DriveBackup) => {
+    const stored = await loadDriveBackup();
+    if (!stored || stored.refresh !== start.refresh) return;
+    await saveDriveBackup({ ...stored, ...sentOf(value), folder: value.folder });
+  };
+  return sendBare(start, drivePlace(start), write, make, keep, now, book, check);
 }
 
 /**

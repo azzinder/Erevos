@@ -470,4 +470,18 @@ export const cloudBackup: Record<string, string> = {
   "Less than a minute left": "Weniger als eine Minute übrig",
   "About {n} minute left": "Etwa {n} Minute übrig",
   "About {n} minutes left": "Etwa {n} Minuten übrig",
+  "The server’s settings changed while the backup was going there. The next one goes with the new ones.":
+    "Die Einstellungen des Servers haben sich geändert, während das Backup dorthin ging. Das nächste geht mit den neuen.",
+  "Some of what Erevos keeps cannot be read, so no automatic backup is made now. The backups made before stay as they are.":
+    "Ein Teil dessen, was Erevos aufbewahrt, lässt sich nicht lesen, daher wird jetzt kein automatisches Backup erstellt. Die früheren Backups bleiben, wie sie sind.",
+  "Some of what Erevos keeps cannot be read":
+    "Ein Teil dessen, was Erevos aufbewahrt, lässt sich nicht lesen",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. Restore a backup: one tap opens Backups. Or start that part empty; the damaged file is set aside, not deleted.":
+    "Eine Datei von Erevos ist beschädigt, daher erscheint dieser Teil leer und es wird nichts Neues darin aufbewahrt. Stelle ein Backup wieder her: Ein Tippen öffnet Backups. Oder beginne diesen Teil leer; die beschädigte Datei wird beiseitegelegt, nicht gelöscht.",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. You can start that part empty; the damaged file is set aside, not deleted.":
+    "Eine Datei von Erevos ist beschädigt, daher erscheint dieser Teil leer und es wird nichts Neues darin aufbewahrt. Du kannst diesen Teil leer beginnen; die beschädigte Datei wird beiseitegelegt, nicht gelöscht.",
+  "Start it empty":
+    "Leer beginnen",
+  "Tap again to start it empty":
+    "Erneut tippen, um leer zu beginnen",
 };

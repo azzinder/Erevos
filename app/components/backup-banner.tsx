@@ -9,6 +9,7 @@ import { Pressable, View } from 'react-native';
 import { CAN_BACK_UP } from '../lib/backup-folder';
 import { backupReminder, onBackupRemind, remindLater } from '../lib/backup-remind';
 import { plural, t } from '../lib/i18n';
+import { damagedFiles, onDamagedFiles, startDamagedAnew } from '../lock/damaged-files';
 import { restoreCutOff } from '../lock/restored';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
@@ -19,7 +20,9 @@ import { fontStyle, Text } from './ui';
 // (lock/restored.ts restoreCutOff: the app killed or the phone off while it put a backup back): the
 // phone may be part backup, part before, so it says to restore the same backup again, until a
 // restore ends or a backup is made by hand (what the phone holds then is kept); **Not now** says it
-// again at the next start.
+// again at the next start. And before both, a file of Erevos that is there and cannot be read
+// (lock/damaged-files.ts): nothing is saved over it and no automatic backup runs until a backup is
+// restored, or **Start it empty** is tapped twice, which sets the damaged file aside.
 
 export function BackupBanner() {
   const { colors } = useTheme();
@@ -92,6 +95,46 @@ export function BackupBanner() {
       <Pressable onPress={() => void remindLater()} accessibilityRole="button" accessibilityLabel={t('Not now')} hitSlop={10}>
         <Text variant="caption" tone="muted">
           {t('Not now')}
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/** Above everything on the home screen while a file of Erevos is there and cannot be read (lock/damaged-files.ts). */
+export function DamagedBanner() {
+  const { colors } = useTheme();
+  const [damaged, setDamaged] = useState(() => damagedFiles().length);
+  const [sure, setSure] = useState(false);
+  useEffect(() => onDamagedFiles(() => setDamaged(damagedFiles().length)), []);
+  if (damaged === 0) return null;
+  const damagedTitle = t('Some of what Erevos keeps cannot be read');
+  const damagedLine = CAN_BACK_UP
+    ? t('A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. Restore a backup: one tap opens Backups. Or start that part empty; the damaged file is set aside, not deleted.')
+    : t('A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. You can start that part empty; the damaged file is set aside, not deleted.');
+  const anew = sure ? t('Tap again to start it empty') : t('Start it empty');
+  return (
+    <View style={{ gap: space.xs, padding: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.5), backgroundColor: withAlpha(colors.danger, 0.12) }}>
+      <Pressable disabled={!CAN_BACK_UP} onPress={() => router.push('/backup')} accessibilityRole={CAN_BACK_UP ? 'button' : 'text'} accessibilityLabel={`${damagedTitle}. ${damagedLine}`} style={({ pressed }) => [{ gap: 2 }, pressed && { opacity: 0.7 }]}>
+        <Text variant="caption" color={colors.danger} style={fontStyle('600')}>
+          {damagedTitle}
+        </Text>
+        <Text variant="caption" tone="muted">
+          {damagedLine}
+        </Text>
+      </Pressable>
+      <Pressable
+        onPress={() => {
+          if (!sure) return setSure(true);
+          setSure(false);
+          void startDamagedAnew().catch(() => undefined);
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={anew}
+        hitSlop={10}
+        style={{ alignSelf: 'flex-end' }}>
+        <Text variant="caption" color={colors.danger} style={fontStyle('600')}>
+          {anew}
         </Text>
       </Pressable>
     </View>

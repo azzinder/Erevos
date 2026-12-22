@@ -303,6 +303,9 @@ const SEALING = 12 + 16;
 /** The size of a full bare part, as sent to a server: every bare part's is a whole number of it. */
 export const BARE_PART = PART_HEAD + PART + PAD_ENTRY + SEALING;
 
+/** The fewest bytes a part can be: one smaller, an empty one above all, is not a part as made (lib/backup-check.ts). */
+export const LEAST_PART = PART_HEAD + SEALING;
+
 type Entry = { kind: number; name: string; data: Uint8Array };
 
 /** What binds a part to the backup that names it, beside its name: its size and SHA-256 (hex), the

@@ -471,4 +471,18 @@ export const cloudBackup: Record<string, string> = {
   "Less than a minute left": "Moins d'une minute restante",
   "About {n} minute left": "Environ {n} minute restante",
   "About {n} minutes left": "Environ {n} minutes restantes",
+  "The server’s settings changed while the backup was going there. The next one goes with the new ones.":
+    "Les réglages du serveur ont changé pendant l’envoi de la sauvegarde. La prochaine partira avec les nouveaux.",
+  "Some of what Erevos keeps cannot be read, so no automatic backup is made now. The backups made before stay as they are.":
+    "Une partie de ce qu’Erevos conserve est illisible, aucune sauvegarde automatique n’est donc faite pour l’instant. Les sauvegardes faites avant restent telles quelles.",
+  "Some of what Erevos keeps cannot be read":
+    "Une partie de ce qu’Erevos conserve est illisible",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. Restore a backup: one tap opens Backups. Or start that part empty; the damaged file is set aside, not deleted.":
+    "Un fichier d’Erevos est endommagé, cette partie apparaît donc vide et rien de nouveau n’y est conservé. Restaurez une sauvegarde : un appui ouvre Sauvegardes. Ou repartez de zéro pour cette partie ; le fichier endommagé est mis de côté, pas supprimé.",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. You can start that part empty; the damaged file is set aside, not deleted.":
+    "Un fichier d’Erevos est endommagé, cette partie apparaît donc vide et rien de nouveau n’y est conservé. Vous pouvez repartir de zéro pour cette partie ; le fichier endommagé est mis de côté, pas supprimé.",
+  "Start it empty":
+    "Repartir de zéro",
+  "Tap again to start it empty":
+    "Appuyez encore pour repartir de zéro",
 };

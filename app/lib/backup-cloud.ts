@@ -655,7 +655,7 @@ export type CloudReuse = { earlier: PartMade[]; made: (parts: PartMade[]) => voi
  * backups give it, `make` is given the parts of the backups kept there that the folder lists whole,
  * to name again, and the book is told what it named.
  */
-export function sendToCloud(
+export async function sendToCloud(
   cloud: CloudBackup,
   make: (part: PartSink, reuse?: CloudReuse) => Promise<Uint8Array>,
   keep: number,
@@ -663,7 +663,30 @@ export function sendToCloud(
   book?: Map<string, PartMade[]>,
   check?: CheckSent<CloudBackup>,
 ): Promise<CloudBackup> {
-  return sendBare(cloud, davPlace(cloud), (value) => secureSet(CLOUD, JSON.stringify(value)), make, keep, now, book, check);
+  // What went is kept over the settings as they are NOW, never as they were when this began: a
+  // backup may go for minutes, and the server stopped, another one set, a new password or the Tor
+  // switch turned meanwhile stay as their owner left them. Changed so, nothing more of this
+  // backup goes to the server as it was reached before (12-21 AI-assisted security review).
+  let changed = false;
+  const same = (now: CloudBackup) => now.url === cloud.url && now.user === cloud.user && now.password === cloud.password && !!now.tor === !!cloud.tor && now.key === cloud.key && now.pin === cloud.pin;
+  const write = async (value: CloudBackup) => {
+    const stored = await loadCloudBackup();
+    if (!stored || !same(stored)) changed = true;
+    // Another server, or none: what this run knows went is of a place no longer set.
+    if (!stored || stored.url !== cloud.url) return;
+    await secureSet(CLOUD, JSON.stringify({ ...stored, ...sentOf(value) }));
+  };
+  const place = davPlace(cloud);
+  const guarded: BarePlace = {
+    ...place,
+    put: async (name, bytes) => {
+      if (changed) throw new CloudError(t('The server’s settings changed while the backup was going there. The next one goes with the new ones.'));
+      await place.put(name, bytes);
+    },
+  };
+  const sent = await sendBare(cloud, guarded, write, make, keep, now, book, check);
+  // As kept: with the settings of now, or none when the server was stopped meanwhile.
+  return changed ? ((await loadCloudBackup()) ?? sent) : sent;
 }
 
 /**
