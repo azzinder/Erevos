@@ -162,7 +162,7 @@ export const settings: Record<string, string> = {
   'Preview': 'Pregled',
   'Καλημέρα! Are we still on for tonight?': 'Καλημέρα! Ostaje li dogovor za večeras?',
   'Yes, see you at eight.': 'Da, vidimo se u osam.',
-  'Each space keeps its own look. The password screen shows the look last used.': 'Svaki prostor ima vlastiti izgled. Ekran za lozinku prikazuje izgled iz posljednjeg otvaranja.',
+  'Each space keeps its own look. The password screen shows the look of the first space.': "Svaki prostor zadržava svoj izgled. Zaslon lozinke prikazuje izgled prvog prostora.",
   'Text color on colored areas': 'Boja teksta na obojenim površinama',
   'Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.': 'Android prikazuje svoj prozor za instalaciju: dodirnite „Instaliraj“. Erevos se zatvara i otvara kao nova verzija, sa svime sačuvanim.',
   'Everything in this space goes through Tor, and this check would go to GitHub without it, showing your internet address. Choose Messages under Tor for a moment to check, or open the releases page in Tor Browser.': 'U ovom prostoru sve ide preko Tora, a ova provjera bi išla na GitHub bez njega i otkrila vašu IP adresu. Na trenutak izaberite Poruke pod Tor da provjerite ili otvorite stranicu s izdanjima u Tor Browseru.',
@@ -587,4 +587,8 @@ export const settings: Record<string, string> = {
   "In Easy-read view every chat is shown in the same clear way, so a chat has no look of its own while it is on. To give this chat its own look, first turn off Easy-read view in Settings, Style and colours.": "U Lako čitljivom prikazu svaki razgovor izgleda isto jasno, pa nijedan razgovor nema svoj izgled dok je uključen. Da bi ovom razgovoru dao svoj izgled, prvo isključi Lako čitljiv prikaz u Postavke, Stil i boje.",
   "Its server did not answer just now, so this goes by what it held when last asked. To be sure, make the backup again when the server answers.":
     "Njezin server sada nije odgovorio, pa se ovo oslanja na ono što je imao kad je zadnji put upitan. Za sigurnost, napravi sigurnosnu kopiju ponovno kad server odgovori.",
+  "Customize":
+    "Prilagodi",
+  "Hide the choices":
+    "Sakrij izbore",
 };

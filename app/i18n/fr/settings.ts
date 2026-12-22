@@ -162,7 +162,7 @@ export const settings: Record<string, string> = {
   'Preview': 'Aperçu',
   'Καλημέρα! Are we still on for tonight?': 'Καλημέρα! On se voit toujours ce soir ?',
   'Yes, see you at eight.': 'Oui, à huit heures.',
-  'Each space keeps its own look. The password screen shows the look last used.': 'Chaque espace garde sa propre apparence. L’écran du mot de passe montre la dernière utilisée.',
+  'Each space keeps its own look. The password screen shows the look of the first space.': "Chaque espace garde son apparence. L’écran du mot de passe montre l’apparence du premier espace.",
   'Text color on colored areas': 'Couleur du texte sur les zones colorées',
   'Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.': 'Android affiche son installateur : appuie sur « Installer ». Erevos se ferme et se rouvre dans la nouvelle version, sans rien perdre.',
   'Everything in this space goes through Tor, and this check would go to GitHub without it, showing your internet address. Choose Messages under Tor for a moment to check, or open the releases page in Tor Browser.': 'Dans cet espace, tout passe par Tor, et cette vérification irait vers GitHub sans lui, en montrant ton adresse internet. Choisis Messages sous Tor un instant pour vérifier, ou ouvre la page des versions dans Tor Browser.',
@@ -590,4 +590,8 @@ export const settings: Record<string, string> = {
   "In Easy-read view every chat is shown in the same clear way, so a chat has no look of its own while it is on. To give this chat its own look, first turn off Easy-read view in Settings, Style and colours.": "Dans la Vue facile à lire, chaque discussion s’affiche de la même façon claire, donc aucune discussion n’a d’apparence propre tant qu’elle est activée. Pour donner à cette discussion sa propre apparence, désactive d’abord la Vue facile à lire dans Réglages, Style et couleurs.",
   "Its server did not answer just now, so this goes by what it held when last asked. To be sure, make the backup again when the server answers.":
     "Son serveur n’a pas répondu à l’instant ; cela repose donc sur ce qu’il contenait la dernière fois. Pour en être sûr, refais la sauvegarde quand le serveur répond.",
+  "Customize":
+    "Personnaliser",
+  "Hide the choices":
+    "Masquer les choix",
 };

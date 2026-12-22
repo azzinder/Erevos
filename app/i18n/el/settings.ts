@@ -161,7 +161,7 @@ export const settings: Record<string, string> = {
   'Preview': 'Προεπισκόπηση',
   'Καλημέρα! Are we still on for tonight?': 'Καλημέρα! Ισχύει για απόψε;',
   'Yes, see you at eight.': 'Ναι, τα λέμε στις οκτώ.',
-  'Each space keeps its own look. The password screen shows the look last used.': 'Κάθε χώρος κρατά τη δική του εμφάνιση. Η οθόνη του κωδικού δείχνει την εμφάνιση που χρησιμοποιήθηκε τελευταία.',
+  'Each space keeps its own look. The password screen shows the look of the first space.': "Κάθε χώρος κρατά τη δική του εμφάνιση. Η οθόνη του κωδικού δείχνει την εμφάνιση του πρώτου χώρου.",
   'Text color on colored areas': 'Χρώμα γραμμάτων σε χρωματιστές επιφάνειες',
   'Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.': 'Το Android δείχνει το πρόγραμμα εγκατάστασης: πάτησε «Εγκατάσταση». Το Erevos κλείνει και ανοίγει ως η νέα έκδοση, με όλα κρατημένα.',
   'Everything in this space goes through Tor, and this check would go to GitHub without it, showing your internet address. Choose Messages under Tor for a moment to check, or open the releases page in Tor Browser.': 'Σε αυτόν τον χώρο όλα περνούν από Tor, και αυτός ο έλεγχος θα πήγαινε στο GitHub χωρίς αυτό, δείχνοντας τη διεύθυνσή σου στο internet. Διάλεξε για λίγο «Μηνύματα» στο Tor για να ελέγξεις, ή άνοιξε τη σελίδα εκδόσεων στο Tor Browser.',
@@ -587,4 +587,8 @@ export const settings: Record<string, string> = {
   "In Easy-read view every chat is shown in the same clear way, so a chat has no look of its own while it is on. To give this chat its own look, first turn off Easy-read view in Settings, Style and colours.": "Στην Ευανάγνωστη προβολή κάθε συνομιλία φαίνεται με τον ίδιο καθαρό τρόπο, οπότε καμία συνομιλία δεν έχει δική της εμφάνιση όσο είναι ανοιχτή. Για να δώσεις σε αυτή τη συνομιλία δική της εμφάνιση, κλείσε πρώτα την Ευανάγνωστη προβολή στις Ρυθμίσεις, Στυλ και χρώματα.",
   "Its server did not answer just now, so this goes by what it held when last asked. To be sure, make the backup again when the server answers.":
     "Ο server της δεν απάντησε τώρα, οπότε αυτό βασίζεται σε ό,τι είχε την τελευταία φορά που ρωτήθηκε. Για σιγουριά, κάνε ξανά το αντίγραφο όταν ο server απαντά.",
+  "Customize":
+    "Προσαρμογή",
+  "Hide the choices":
+    "Κρύψε τις επιλογές",
 };

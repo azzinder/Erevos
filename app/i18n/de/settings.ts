@@ -162,7 +162,7 @@ export const settings: Record<string, string> = {
   'Preview': 'Vorschau',
   'Καλημέρα! Are we still on for tonight?': 'Καλημέρα! Bleibt es bei heute Abend?',
   'Yes, see you at eight.': 'Ja, bis um acht.',
-  'Each space keeps its own look. The password screen shows the look last used.': 'Jeder Bereich behält sein eigenes Aussehen. Der Passwortbildschirm zeigt das zuletzt genutzte.',
+  'Each space keeps its own look. The password screen shows the look of the first space.': "Jeder Bereich behält sein eigenes Aussehen. Der Passwortbildschirm zeigt das Aussehen des ersten Bereichs.",
   'Text color on colored areas': 'Textfarbe auf farbigen Flächen',
   'Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.': 'Android zeigt sein Installationsprogramm: Tippe auf „Installieren“. Erevos schließt sich und öffnet als neue Version, alles bleibt erhalten.',
   'Everything in this space goes through Tor, and this check would go to GitHub without it, showing your internet address. Choose Messages under Tor for a moment to check, or open the releases page in Tor Browser.': 'In diesem Bereich geht alles über Tor, und diese Prüfung ginge ohne Tor an GitHub und würde deine Internetadresse zeigen. Wähle unter Tor kurz Nachrichten, um zu prüfen, oder öffne die Release-Seite im Tor Browser.',
@@ -587,4 +587,8 @@ export const settings: Record<string, string> = {
   "In Easy-read view every chat is shown in the same clear way, so a chat has no look of its own while it is on. To give this chat its own look, first turn off Easy-read view in Settings, Style and colours.": "In der Gut lesbaren Ansicht sieht jeder Chat gleich klar aus, daher hat kein Chat ein eigenes Aussehen, solange sie an ist. Um diesem Chat ein eigenes Aussehen zu geben, schalte zuerst die Gut lesbare Ansicht in Einstellungen, Stil und Farben aus.",
   "Its server did not answer just now, so this goes by what it held when last asked. To be sure, make the backup again when the server answers.":
     "Ihr Server hat gerade nicht geantwortet; das beruht also auf dem Stand der letzten Anfrage. Um sicherzugehen, erstelle das Backup erneut, wenn der Server antwortet.",
+  "Customize":
+    "Anpassen",
+  "Hide the choices":
+    "Auswahl ausblenden",
 };

@@ -162,7 +162,7 @@ export const settings: Record<string, string> = {
   'Preview': 'Prévia',
   'Καλημέρα! Are we still on for tonight?': 'Καλημέρα! Ainda está de pé para hoje à noite?',
   'Yes, see you at eight.': 'Sim, até as oito.',
-  'Each space keeps its own look. The password screen shows the look last used.': 'Cada espaço mantém a própria aparência. A tela da senha mostra a última usada.',
+  'Each space keeps its own look. The password screen shows the look of the first space.': "Cada espaço mantém a própria aparência. A tela da senha mostra a aparência do primeiro espaço.",
   'Text color on colored areas': 'Cor do texto em áreas coloridas',
   'Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.': 'O Android mostra o instalador dele: toque em “Instalar”. O Erevos fecha e abre na versão nova, sem perder nada.',
   'Everything in this space goes through Tor, and this check would go to GitHub without it, showing your internet address. Choose Messages under Tor for a moment to check, or open the releases page in Tor Browser.': 'Neste espaço tudo passa pelo Tor, e esta verificação iria ao GitHub sem ele, mostrando o seu endereço de internet. Escolha Mensagens no Tor por um momento para verificar, ou abra a página de versões no Tor Browser.',
@@ -586,4 +586,8 @@ export const settings: Record<string, string> = {
   "In Easy-read view every chat is shown in the same clear way, so a chat has no look of its own while it is on. To give this chat its own look, first turn off Easy-read view in Settings, Style and colours.": "Na Vista de leitura fácil todas as conversas aparecem da mesma forma clara, por isso nenhuma conversa tem aspeto próprio enquanto está ligada. Para dar a esta conversa um aspeto próprio, desliga primeiro a Vista de leitura fácil em Configurações, Estilo e cores.",
   "Its server did not answer just now, so this goes by what it held when last asked. To be sure, make the backup again when the server answers.":
     "O servidor dela não respondeu agora, então isto se baseia no que ele tinha da última vez. Para ter certeza, faça o backup de novo quando o servidor responder.",
+  "Customize":
+    "Personalizar",
+  "Hide the choices":
+    "Ocultar as opções",
 };

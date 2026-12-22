@@ -162,7 +162,7 @@ export const settings: Record<string, string> = {
   'Preview': 'Anteprima',
   'Καλημέρα! Are we still on for tonight?': 'Καλημέρα! Confermato per stasera?',
   'Yes, see you at eight.': 'Sì, a stasera alle otto.',
-  'Each space keeps its own look. The password screen shows the look last used.': 'Ogni spazio mantiene il suo aspetto. La schermata della password mostra l’ultimo usato.',
+  'Each space keeps its own look. The password screen shows the look of the first space.': "Ogni spazio mantiene il proprio aspetto. La schermata della password mostra l’aspetto del primo spazio.",
   'Text color on colored areas': 'Colore del testo sulle aree colorate',
   'Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.': 'Android mostra il suo programma di installazione: tocca «Installa». Erevos si chiude e si riapre nella nuova versione, senza perdere nulla.',
   'Everything in this space goes through Tor, and this check would go to GitHub without it, showing your internet address. Choose Messages under Tor for a moment to check, or open the releases page in Tor Browser.': 'In questo spazio tutto passa da Tor, e questo controllo andrebbe a GitHub senza Tor, mostrando il tuo indirizzo internet. Scegli Messaggi in Tor per un momento per controllare, o apri la pagina delle versioni in Tor Browser.',
@@ -587,4 +587,8 @@ export const settings: Record<string, string> = {
   "In Easy-read view every chat is shown in the same clear way, so a chat has no look of its own while it is on. To give this chat its own look, first turn off Easy-read view in Settings, Style and colours.": "Nella Vista di facile lettura ogni chat appare nello stesso modo chiaro, quindi nessuna chat ha un aspetto proprio finché è attiva. Per dare a questa chat un aspetto proprio, disattiva prima la Vista di facile lettura in Impostazioni, Stile e colori.",
   "Its server did not answer just now, so this goes by what it held when last asked. To be sure, make the backup again when the server answers.":
     "Il suo server non ha risposto ora, quindi ci si basa su ciò che conteneva l’ultima volta. Per sicurezza, rifai il backup quando il server risponde.",
+  "Customize":
+    "Personalizza",
+  "Hide the choices":
+    "Nascondi le scelte",
 };

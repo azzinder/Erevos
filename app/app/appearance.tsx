@@ -273,6 +273,11 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
   // messages' shape and the motion itself (theme/clear.ts clearLook): their choices would change
   // nothing that shows, so they wait, kept, and only what still changes is offered.
   const held = look.clear;
+  // The whole app's Appearance opens with the ready-made looks; the rest waits under Customize.
+  // A chat's own look and a single part's screen show all they have, as before.
+  const folds = appWide && !part && !top;
+  const [customizing, setCustomizing] = useState(false);
+  const more = !folds || customizing;
 
   // A chat in Easy-read view is drawn as every other (theme/chat-theme.tsx): it has no look of its own then.
   if (held && (inChat !== null || title !== undefined)) {
@@ -338,8 +343,6 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </Text>
       ) : null}
 
-      {/* The home as a List or a People map, the chats in Bubbles or as a Thread (his card 12-12); Easy-read view keeps its own. */}
-      {appWide && !look.clear ? <ViewChoices look={look} setLook={(patch) => void setLook(patch)} /> : null}
       {/* In a chat: Bubbles or Thread for this chat alone, or as the whole app (#209). */}
       {inChat && shows('style') && !inChat.look.clear ? (
         <ChatViewHere here={look.chatViewHere} app={inChat.look.chatView} setHere={(chatViewHere) => void setLook({ chatViewHere })} />
@@ -347,53 +350,6 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
 
       {shows('style') ? (
         <>
-          {held ? null : (
-            <>
-          <SectionTitle title={t('Look')} />
-          <Row wrap>
-            {LOOK_NAMES.map((lk) => (
-              <Chip key={lk} label={t(LOOK_LABELS[lk])} selected={!scene && look.look === lk} disabled={scene} onPress={() => setLook({ look: lk })} />
-            ))}
-          </Row>
-          {scene ? (
-            <Text variant="caption" tone="faint">
-              {isScene(look.style)
-                ? t('{style} draws its own scene behind the screens, so it takes no glass.', { style: styleName })
-                : material
-                  ? t("Material You takes no glass: its colors are the phone's own.")
-                  : t('Custom takes no glass: its background is the one you chose.')}
-            </Text>
-          ) : null}
-          {look.look === 'glass' && !scene ? (
-            <>
-              <SectionTitle title={t('Kind of glass')} />
-              <Row wrap>
-                {GLASS_KINDS.map((k) => (
-                  <Chip key={k} label={t(GLASS_KIND_LABELS[k])} selected={look.glassKind === k} onPress={() => setLook({ glassKind: k })} />
-                ))}
-              </Row>
-              <Text variant="caption" tone="faint">
-                {t('Panes: each card is a pane of glass over the wallpaper. One pane: each screen lies on one frosted pane.')}
-              </Text>
-        </>
-      ) : null}
-            </>
-          )}
-
-      {/* The faces' shapes, for people and for groups apart (#182). */}
-      <SectionTitle title={t('Faces of people')} />
-      <Row wrap>
-        {FACE_SHAPES.map((sh) => (
-          <Chip key={sh} label={t(FACE_SHAPE_LABELS[sh])} selected={look.personShape === sh} onPress={() => setLook({ personShape: sh })} />
-        ))}
-      </Row>
-      <SectionTitle title={t('Faces of groups')} />
-      <Row wrap>
-        {FACE_SHAPES.map((sh) => (
-          <Chip key={sh} label={t(FACE_SHAPE_LABELS[sh])} selected={look.groupShape === sh} onPress={() => setLook({ groupShape: sh })} />
-        ))}
-      </Row>
-
       {held ? null : (
         <>
       {/* Ready-made (#198): every style and every ready-made look as a card, with its colours and a line on it. */}
@@ -496,6 +452,67 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </>
       )}
 
+          {/* Requested by the maintainer (12-22): the ready-made looks come first; every other choice
+              waits under Customize, so the screen opens short. */}
+          {folds ? (
+            <Button title={customizing ? t('Hide the choices') : t('Customize')} kind="secondary" onPress={() => setCustomizing(!customizing)} />
+          ) : null}
+
+      {/* The home as a List or a People map, the chats in Bubbles or as a Thread (his card 12-12); Easy-read view keeps its own. */}
+      {appWide && !look.clear && more ? <ViewChoices look={look} setLook={(patch) => void setLook(patch)} /> : null}
+          {held || !more ? null : (
+            <>
+          <SectionTitle title={t('Look')} />
+          <Row wrap>
+            {LOOK_NAMES.map((lk) => (
+              <Chip key={lk} label={t(LOOK_LABELS[lk])} selected={!scene && look.look === lk} disabled={scene} onPress={() => setLook({ look: lk })} />
+            ))}
+          </Row>
+          {scene ? (
+            <Text variant="caption" tone="faint">
+              {isScene(look.style)
+                ? t('{style} draws its own scene behind the screens, so it takes no glass.', { style: styleName })
+                : material
+                  ? t("Material You takes no glass: its colors are the phone's own.")
+                  : t('Custom takes no glass: its background is the one you chose.')}
+            </Text>
+          ) : null}
+          {look.look === 'glass' && !scene ? (
+            <>
+              <SectionTitle title={t('Kind of glass')} />
+              <Row wrap>
+                {GLASS_KINDS.map((k) => (
+                  <Chip key={k} label={t(GLASS_KIND_LABELS[k])} selected={look.glassKind === k} onPress={() => setLook({ glassKind: k })} />
+                ))}
+              </Row>
+              <Text variant="caption" tone="faint">
+                {t('Panes: each card is a pane of glass over the wallpaper. One pane: each screen lies on one frosted pane.')}
+              </Text>
+        </>
+      ) : null}
+            </>
+          )}
+
+      {more ? (
+        <>
+      {/* The faces' shapes, for people and for groups apart (#182). */}
+      <SectionTitle title={t('Faces of people')} />
+      <Row wrap>
+        {FACE_SHAPES.map((sh) => (
+          <Chip key={sh} label={t(FACE_SHAPE_LABELS[sh])} selected={look.personShape === sh} onPress={() => setLook({ personShape: sh })} />
+        ))}
+      </Row>
+      <SectionTitle title={t('Faces of groups')} />
+      <Row wrap>
+        {FACE_SHAPES.map((sh) => (
+          <Chip key={sh} label={t(FACE_SHAPE_LABELS[sh])} selected={look.groupShape === sh} onPress={() => setLook({ groupShape: sh })} />
+        ))}
+      </Row>
+        </>
+      ) : null}
+
+      {more ? (
+        <>
       <SectionTitle title={t('Theme')} />
       <Row wrap>
         {THEMES.map((th) => (
@@ -511,8 +528,10 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
               : t('{style} is always light.', { style: styleName })}
         </Text>
       ) : null}
+        </>
+      ) : null}
 
-      {held ? null : (
+      {held || !more ? null : (
         <>
       <SectionTitle title={t('Colors')} />
       <View style={styles.tiles}>
@@ -597,7 +616,7 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
       ) : null}
 
       {/* Motion (#139): the effects, and the live line under each message of ours; the space's, never a chat's own. */}
-      {shows('style') && title === undefined ? (
+      {shows('style') && title === undefined && more ? (
         <>
           <SectionTitle title={t('Motion')} />
           <Card>
@@ -619,7 +638,7 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </>
       ) : null}
 
-      {shows('wallpaper') && !held ? (
+      {shows('wallpaper') && !held && more ? (
         <>
           {part ? null : <SectionTitle title={t('Wallpaper')} />}
           <Row wrap>
@@ -658,7 +677,7 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </>
       ) : null}
 
-      {shows('messages') ? (
+      {shows('messages') && more ? (
         <>
           {part ? null : <SectionTitle title={t('Messages')} />}
           {held ? null : (
@@ -707,17 +726,17 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
 
       {top || (part && part !== 'style') ? null : (
         <Text variant="caption" tone="muted" style={styles.hint}>
-          {t('Each space keeps its own look. The password screen shows the look last used.')}
+          {t('Each space keeps its own look. The password screen shows the look of the first space.')}
         </Text>
       )}
 
       {/* The bar at the foot of the main screens (#199): the space's, not a chat's. */}
-      {top || !shows('bar') ? null : <BarChoice titled={!part} />}
+      {top || !more || !shows('bar') ? null : <BarChoice titled={!part} />}
       {/* The phone's launcher icons and widget: not a chat's look (Android only). */}
-      {top || !shows('icons') ? null : <LauncherIcons titled={!part} />}
-      {top || !shows('widget') ? null : <WidgetOrder titled={!part} />}
+      {top || !more || !shows('icons') ? null : <LauncherIcons titled={!part} />}
+      {top || !more || !shows('widget') ? null : <WidgetOrder titled={!part} />}
       {/* Whether a touch buzzes (lib/haptics.ts): not a chat's look either. */}
-      {top || Platform.OS === 'web' || !shows('touch') ? null : <TouchChoice titled={!part} />}
+      {top || !more || Platform.OS === 'web' || !shows('touch') ? null : <TouchChoice titled={!part} />}
 
       <Sheet visible={pickColor} onClose={() => setPickColor(false)} title={t('My color')}>
         <View style={styles.dots}>
