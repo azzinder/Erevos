@@ -24,8 +24,6 @@ import {
   followsTheme,
   palettes,
   isFixed,
-  isScene,
-  takesGlass,
   PALETTE_CHOICES,
   radius,
   resolveScheme,
@@ -40,11 +38,11 @@ import {
   type ThemePref,
 } from '../theme/colors';
 import { bubbleStyles } from '../theme/bubbles';
-import { READIES, READY_NAMES, readyOf, twinGround, type ReadyName } from '../theme/readies';
+import { READIES, READY_NAMES, readyOf, shownWallpaper, twinGround, type ReadyName } from '../theme/readies';
 import { CLEAR_SIZES, type ClearSize } from '../theme/clear';
 import { useAppLook } from '../theme/chat-theme';
 import { useStyles, useTheme } from '../theme/context';
-import { GLASS_KINDS, LOOK_NAMES, type GlassKind, type LookName } from '../theme/glass';
+import { GLASS_KINDS, LOOK_NAMES, sceneUnderGlass, type GlassKind, type LookName } from '../theme/glass';
 import { mark, t } from '../lib/i18n';
 import { READY_LABELS } from '../lib/ready-labels';
 import { pickWallpaper } from '../lib/pick-avatar';
@@ -256,7 +254,8 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
   const ready = readyOf(look.style, look.customGround, look.customAccent);
   const custom = look.style === 'custom';
   const material = look.style === 'material';
-  const scene = !takesGlass(look.style);
+  // A style with a scene of its own keeps it behind the glass, in panes: no kind to choose there.
+  const scene = sceneUnderGlass(look.style, 'glass', shownWallpaper(look));
   const styleName = t(STYLE_LABELS[look.style]);
   const bubbles = bubbleStyles(look.bubbles, colors, look.textSize);
   const paletteStyle = nocturne ? look.prevStyle : look.style;
@@ -465,16 +464,16 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
           <SectionTitle title={t('Look')} />
           <Row wrap>
             {LOOK_NAMES.map((lk) => (
-              <Chip key={lk} label={t(LOOK_LABELS[lk])} selected={!scene && look.look === lk} disabled={scene} onPress={() => setLook({ look: lk })} />
+              <Chip key={lk} label={t(LOOK_LABELS[lk])} selected={look.look === lk} onPress={() => setLook({ look: lk })} />
             ))}
           </Row>
-          {scene ? (
+          {look.look === 'glass' && (scene || custom || material) ? (
             <Text variant="caption" tone="faint">
-              {isScene(look.style)
-                ? t('{style} draws its own scene behind the screens, so it takes no glass.', { style: styleName })
+              {scene
+                ? t('Under {style} the glass lies in panes over its own scene.', { style: styleName })
                 : material
-                  ? t("Material You takes no glass: its colors are the phone's own.")
-                  : t('Custom takes no glass: its background is the one you chose.')}
+                  ? t("Under Material You the glass's wallpaper takes the phone's own colors.")
+                  : t("Under Custom the glass's wallpaper takes your accent, in place of the background you chose.")}
             </Text>
           ) : null}
           {look.look === 'glass' && !scene ? (

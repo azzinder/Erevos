@@ -10,8 +10,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildColors, contrast, CUSTOM_GROUNDS, glossColors, greetingMid, timeInk, PALETTE_CHOICES, rawAccent, STYLES, takesGlass, type FrameText } from '../theme/colors';
-import { barColor, glassEdge, GLASS_KINDS, glassSide, inkGround, wallLayers, withLook } from '../theme/glass';
+import { buildColors, contrast, CUSTOM_GROUNDS, glossColors, greetingMid, timeInk, PALETTE_CHOICES, rawAccent, resolveScheme, STYLES, takesGlass, type FrameText } from '../theme/colors';
+import { barColor, glassEdge, GLASS_KINDS, glassSide, inkGround, shownGlassKind, wallLayers, withLook } from '../theme/glass';
 import { DEFAULT_LOOK } from '../theme/look';
 
 const SCHEMES = ['light', 'dark'] as const;
@@ -47,8 +47,12 @@ test('flat: the muted and faint inks read at 4.5:1 on the ground, the cards and 
 test('glass: the text, muted and faint inks read at 4.5:1 on their hardest point, at noon and at dusk', () => {
   for (const style of STYLES.filter(takesGlass)) {
     for (const scheme of SCHEMES) {
+      // A style of one scheme only (Neon is dark, Paper light) is never drawn in the other.
+      if (style !== 'custom' && resolveScheme(style, scheme, scheme) !== scheme) continue;
       for (const palette of PALETTE_CHOICES) {
-        for (const glassKind of GLASS_KINDS) {
+        for (const kept of GLASS_KINDS) {
+          // Over a style's own scene the glass is in panes, whichever kind is kept (12-22).
+          const glassKind = shownGlassKind(style, 'glass', kept);
           const customAccent = '#0EA5E9';
           const c = buildColors(style, scheme, palette, { customAccent, frameText: 'palette' });
           const g = withLook(c, { look: 'glass', style, scheme, palette, customAccent, glassKind, blur: false });

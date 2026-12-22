@@ -137,8 +137,6 @@ export const settings: Record<string, string> = {
   'Lilac': 'Λιλά',
   'The photo could not be read.': 'Η φωτογραφία δεν διαβάστηκε.',
   'Look': 'Όψη',
-  '{style} draws its own scene behind the screens, so it takes no glass.': 'Το {style} ζωγραφίζει τη δική του σκηνή πίσω από τις οθόνες, οπότε δεν παίρνει γυαλί.',
-  'Custom takes no glass: its background is the one you chose.': 'Το Προσαρμοσμένο δεν παίρνει γυαλί: το φόντο του είναι αυτό που διάλεξες.',
   'Kind of glass': 'Είδος γυαλιού',
   "Panes: each card is a pane of glass over the wallpaper. One pane: each screen lies on one frosted pane.": "Τζάμια: κάθε κάρτα είναι ένα τζάμι πάνω στην ταπετσαρία. Ένα τζάμι: κάθε οθόνη βρίσκεται πάνω σε ένα παγωμένο τζάμι.",
   'Custom: background': 'Προσαρμοσμένο: φόντο',
@@ -591,4 +589,10 @@ export const settings: Record<string, string> = {
     "Προσαρμογή",
   "Hide the choices":
     "Κρύψε τις επιλογές",
+  "Under {style} the glass lies in panes over its own scene.":
+    "Στο {style} το γυαλί μπαίνει σε τζάμια πάνω από τη δική του σκηνή.",
+  "Under Material You the glass's wallpaper takes the phone's own colors.":
+    "Στο Material You η ταπετσαρία του γυαλιού παίρνει τα χρώματα του ίδιου του τηλεφώνου.",
+  "Under Custom the glass's wallpaper takes your accent, in place of the background you chose.":
+    "Στο Προσαρμοσμένο η ταπετσαρία του γυαλιού παίρνει το χρώμα έμφασης που διάλεξες, στη θέση του φόντου σου.",
 };

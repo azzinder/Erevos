@@ -138,8 +138,6 @@ export const settings: Record<string, string> = {
   'Lilac': 'Lilla',
   'The photo could not be read.': 'Impossibile leggere la foto.',
   'Look': 'Finitura',
-  '{style} draws its own scene behind the screens, so it takes no glass.': '{style} disegna una sua scena dietro le schermate, quindi non usa il vetro.',
-  'Custom takes no glass: its background is the one you chose.': '«Personalizzato» non usa il vetro: il suo fondo è quello che hai scelto.',
   'Kind of glass': 'Tipo di vetro',
   "Panes: each card is a pane of glass over the wallpaper. One pane: each screen lies on one frosted pane.": "Lastre: ogni scheda è una lastra di vetro sopra lo sfondo. Una lastra: ogni schermata poggia su un’unica lastra smerigliata.",
   'Custom: background': 'Personalizzato: fondo',
@@ -591,4 +589,10 @@ export const settings: Record<string, string> = {
     "Personalizza",
   "Hide the choices":
     "Nascondi le scelte",
+  "Under {style} the glass lies in panes over its own scene.":
+    "Con {style} il vetro sta in lastre sopra la sua scena.",
+  "Under Material You the glass's wallpaper takes the phone's own colors.":
+    "Con Material You lo sfondo del vetro prende i colori del telefono.",
+  "Under Custom the glass's wallpaper takes your accent, in place of the background you chose.":
+    "Con «Personalizzato» lo sfondo del vetro prende il tuo colore d’accento, al posto del fondo che hai scelto.",
 };

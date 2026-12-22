@@ -138,8 +138,6 @@ export const settings: Record<string, string> = {
   'Lilac': 'Lila',
   'The photo could not be read.': 'No se pudo leer la foto.',
   'Look': 'Acabado',
-  '{style} draws its own scene behind the screens, so it takes no glass.': '{style} dibuja su propia escena detrás de las pantallas, así que no lleva cristal.',
-  'Custom takes no glass: its background is the one you chose.': '«Personalizado» no lleva cristal: su fondo es el que elegiste.',
   'Kind of glass': 'Tipo de cristal',
   "Panes: each card is a pane of glass over the wallpaper. One pane: each screen lies on one frosted pane.": "Paneles: cada tarjeta es un panel de cristal sobre el fondo. Un panel: cada pantalla está sobre un único panel esmerilado.",
   'Custom: background': 'Personalizado: fondo',
@@ -594,4 +592,10 @@ export const settings: Record<string, string> = {
     "Personalizar",
   "Hide the choices":
     "Ocultar las opciones",
+  "Under {style} the glass lies in panes over its own scene.":
+    "Con {style} el cristal va en paneles sobre su propia escena.",
+  "Under Material You the glass's wallpaper takes the phone's own colors.":
+    "Con Material You el fondo del cristal toma los colores del propio teléfono.",
+  "Under Custom the glass's wallpaper takes your accent, in place of the background you chose.":
+    "Con «Personalizado» el fondo del cristal toma tu color de acento, en lugar del fondo que elegiste.",
 };

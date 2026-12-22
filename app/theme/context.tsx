@@ -16,7 +16,7 @@ import { buildColors, resolveScheme, setSystemTones, type Colors, type SystemTon
 import { applyLookShape, clearFonts, ensureClearFonts, ensureStyleFonts, chosenFontsMissing, ensureChosenFonts } from './fonts';
 import { oursInks, theirsInks, withOwnBubbles } from './bubbles';
 import { clearColors, clearLook } from './clear';
-import { withLook } from './glass';
+import { shownGlassKind, withLook } from './glass';
 import { changeLook, type Look } from './look';
 import { shownFont, shownWallpaper } from './readies';
 
@@ -83,8 +83,11 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false, i
 
   const theme = useMemo<Theme>(() => {
     const scheme = resolveScheme(look.style, look.theme, system, look.customGround);
+    // As it is drawn: over a style's own scene the glass is in panes, whichever kind is kept.
+    const wall = shownWallpaper(look);
+    const drawn = shownGlassKind(look.style, look.look, look.glassKind, wall);
     return {
-      look,
+      look: drawn === look.glassKind ? look : { ...look, glassKind: drawn },
       scheme,
       colors: look.clear ? clearColors(scheme, look.clearStrong) : withOwnBubbles(withLook(buildColors(look.style, scheme, look.palette, look), {
         look: look.look,

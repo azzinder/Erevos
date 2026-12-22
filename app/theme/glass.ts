@@ -222,7 +222,7 @@ export function withLook(c: Colors, ctx: LookContext): Colors {
   if (ctx.look !== 'glass' || !takesGlass(ctx.style)) return backdropKind(ctx.style, 'flat', ctx.wallpaper) ? { ...c, ground: 'transparent' } : c;
   const side = glassSide(ctx.scheme);
   const g = GLASS[side];
-  const kind = ctx.glassKind ?? 'cards';
+  const kind = shownGlassKind(ctx.style, ctx.look, ctx.glassKind ?? 'cards', ctx.wallpaper);
   const accent = rawAccent(ctx.style, ctx.scheme, ctx.palette, ctx.customAccent);
   const [wallGround, fieldGround] = [inkGround(side, accent, false, kind), inkGround(side, accent, true, kind)];
   const text = legible(c.text, side === 'noon' ? '#000000' : '#FFFFFF', fieldGround, 4.5);
@@ -509,9 +509,24 @@ export function backdropKind(style: StyleName, look: LookName, wallpaper: Wallpa
   if (style === 'matrix') return 'rain';
   if (style === 'paper') return 'ruled';
   if (style === 'aurora') return 'aurora';
-  if (style === 'custom' || style === 'material') return null;
   if (look === 'glass') return 'wall';
+  if (style === 'custom' || style === 'material') return null;
   return style === 'nocturne' ? 'glow' : null;
+}
+
+/**
+ * Whether the glass lies over the style's own scene (Neon's grid, Matrix's rain, Paper's lines,
+ * Aurora's light) and not over its wallpaper: then always in panes, under the same haze, as one
+ * pane is the frosted wallpaper itself.
+ */
+export function sceneUnderGlass(style: StyleName, look: LookName, wallpaper: Wallpaper = 'auto'): boolean {
+  const kind = backdropKind(style, look, wallpaper);
+  return look === 'glass' && (kind === 'grid' || kind === 'rain' || kind === 'ruled' || kind === 'aurora');
+}
+
+/** The kind of glass a look is drawn in: panes over a style's own scene, else the one chosen. */
+export function shownGlassKind(style: StyleName, look: LookName, kind: GlassKind, wallpaper: Wallpaper = 'auto'): GlassKind {
+  return sceneUnderGlass(style, look, wallpaper) ? 'cards' : kind;
 }
 
 /** The bars' opaque color for a side (headers on the web's address bar, theme-color). */

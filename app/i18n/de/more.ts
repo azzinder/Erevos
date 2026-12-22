@@ -49,7 +49,6 @@ export const more: Record<string, string> = {
   'The download page opens: take {file}, see User guide → Updates.': 'Die Download-Seite öffnet sich: Nimm {file}, siehe „Anleitung → Updates“.',
 
   // Material You: the phone's own colors (Appearance).
-  "Material You takes no glass: its colors are the phone's own.": 'Material You hat kein Glas: Seine Farben sind die des Telefons.',
   "Your phone's own colors, which Android makes from its wallpaper: a new wallpaper changes them here too.":
     'Die eigenen Farben deines Telefons, die Android aus seinem Hintergrundbild macht: Ein neues Hintergrundbild ändert sie auch hier.',
   "Material You takes the phone's own colors, on Android 12 and later. Here it shows in Classic's.":

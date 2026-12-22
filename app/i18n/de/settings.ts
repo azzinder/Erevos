@@ -138,8 +138,6 @@ export const settings: Record<string, string> = {
   'Lilac': 'Flieder',
   'The photo could not be read.': 'Das Foto ließ sich nicht lesen.',
   'Look': 'Aussehen',
-  '{style} draws its own scene behind the screens, so it takes no glass.': '{style} malt seine eigene Szene hinter die Bildschirme und hat deshalb kein Glas.',
-  'Custom takes no glass: its background is the one you chose.': '„Eigener“ hat kein Glas: Seine Grundfarbe ist die, die du gewählt hast.',
   'Kind of glass': 'Art des Glases',
   "Panes: each card is a pane of glass over the wallpaper. One pane: each screen lies on one frosted pane.": "Scheiben: Jede Karte ist eine Glasscheibe über dem Hintergrund. Eine Scheibe: Jeder Bildschirm liegt auf einer Milchglasscheibe.",
   'Custom: background': 'Eigener: Grundfarbe',
@@ -591,4 +589,10 @@ export const settings: Record<string, string> = {
     "Anpassen",
   "Hide the choices":
     "Auswahl ausblenden",
+  "Under {style} the glass lies in panes over its own scene.":
+    "Bei {style} liegt das Glas in Scheiben über der eigenen Szene.",
+  "Under Material You the glass's wallpaper takes the phone's own colors.":
+    "Bei Material You nimmt der Hintergrund des Glases die Farben des Telefons an.",
+  "Under Custom the glass's wallpaper takes your accent, in place of the background you chose.":
+    "Bei „Eigener“ nimmt der Hintergrund des Glases deine Akzentfarbe an, anstelle der Grundfarbe, die du gewählt hast.",
 };

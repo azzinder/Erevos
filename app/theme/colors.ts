@@ -308,10 +308,12 @@ export const SCENE_STYLES: StyleName[] = ['neon', 'matrix', 'paper', 'aurora'];
 export const isScene = (style: StyleName): boolean => SCENE_STYLES.includes(style);
 
 /**
- * Whether a style can be glass: not those with a scene of their own, nor Custom, whose background is
- * its owner's, nor Material You, whose colours are the phone's.
+ * Whether a style can be glass: every one (requested by the maintainer, 12-22; until then not those
+ * with a scene of their own, nor Custom, nor Material You). A style with a scene keeps it behind the
+ * glass, in panes (theme/glass.ts sceneUnderGlass); Custom and Material You take the glass's
+ * wallpaper in their own accent, as the other styles do.
  */
-export const takesGlass = (style: StyleName): boolean => !isScene(style) && style !== 'custom' && style !== 'material';
+export const takesGlass = (_style: StyleName): boolean => true;
 
 // Custom's and Material You's entries are stand-ins: their colours come from the background and
 // accent chosen (customColors), or from the phone (materialColors). Material You shows in Classic's

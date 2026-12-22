@@ -138,8 +138,6 @@ export const settings: Record<string, string> = {
   'Lilac': 'Lilás',
   'The photo could not be read.': 'Não foi possível ler a foto.',
   'Look': 'Acabamento',
-  '{style} draws its own scene behind the screens, so it takes no glass.': '{style} desenha a própria cena atrás das telas, então não usa vidro.',
-  'Custom takes no glass: its background is the one you chose.': '“Personalizado” não usa vidro: o fundo dele é o que você escolheu.',
   'Kind of glass': 'Tipo de vidro',
   "Panes: each card is a pane of glass over the wallpaper. One pane: each screen lies on one frosted pane.": "Painéis: cada cartão é um painel de vidro sobre o papel de parede. Um painel: cada tela fica sobre um único painel fosco.",
   'Custom: background': 'Personalizado: fundo',
@@ -590,4 +588,10 @@ export const settings: Record<string, string> = {
     "Personalizar",
   "Hide the choices":
     "Ocultar as opções",
+  "Under {style} the glass lies in panes over its own scene.":
+    "Com {style}, o vidro fica em painéis sobre a própria cena.",
+  "Under Material You the glass's wallpaper takes the phone's own colors.":
+    "Com Material You, o fundo do vidro usa as cores do próprio telefone.",
+  "Under Custom the glass's wallpaper takes your accent, in place of the background you chose.":
+    "Com “Personalizado”, o fundo do vidro usa a sua cor de destaque, no lugar do fundo que você escolheu.",
 };

@@ -138,8 +138,6 @@ export const settings: Record<string, string> = {
   'Lilac': 'Jorgovan',
   'The photo could not be read.': 'Fotografija se nije mogla pročitati.',
   'Look': 'Površina',
-  '{style} draws its own scene behind the screens, so it takes no glass.': '{style} iza ekrana crta vlastiti prizor, pa nema staklo.',
-  'Custom takes no glass: its background is the one you chose.': '„Prilagođeno“ nema staklo: pozadina je ona koju ste izabrali.',
   'Kind of glass': 'Vrsta stakla',
   "Panes: each card is a pane of glass over the wallpaper. One pane: each screen lies on one frosted pane.": "Okna: svaka kartica je staklo preko pozadine. Jedno okno: svaki ekran leži na jednom mutnom staklu.",
   'Custom: background': 'Prilagođeno: pozadina',
@@ -591,4 +589,10 @@ export const settings: Record<string, string> = {
     "Prilagodi",
   "Hide the choices":
     "Sakrij izbore",
+  "Under {style} the glass lies in panes over its own scene.":
+    "Uz {style} staklo je u pločama preko njegove scene.",
+  "Under Material You the glass's wallpaper takes the phone's own colors.":
+    "Uz Material You pozadina stakla uzima boje samog telefona.",
+  "Under Custom the glass's wallpaper takes your accent, in place of the background you chose.":
+    "Uz „Prilagođeno“ pozadina stakla uzima vašu boju naglaska, umesto pozadine koju ste izabrali.",
 };

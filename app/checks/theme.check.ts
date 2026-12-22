@@ -32,7 +32,7 @@ import {
   type SystemTones,
 } from '../theme/colors';
 import { rawAccent, withAlpha } from '../theme/colors';
-import { backdropKind, GLASS_KINDS, glassSide, inkGround, paneFrame, withLook } from '../theme/glass';
+import { backdropKind, GLASS_KINDS, glassSide, inkGround, paneFrame, sceneUnderGlass, shownGlassKind, withLook } from '../theme/glass';
 import { changeLook, checkedLook, DEFAULT_LOOK, KEPT_LOOK, WALLPAPERS, loadLockScreenLook, saveLockScreenLook } from '../theme/look';
 import { LPHL_PALETTES } from '../theme/lphl-palettes';
 import { store } from './secure-memory';
@@ -213,7 +213,9 @@ test('under glass every ink reads on the wallpaper or the pane, in every kind, s
             const g = withLook(buildColors(style, scheme, palette, opts), { look: 'glass', glassKind, style, scheme, palette, customAccent: '#D9A441' });
             const side = glassSide(scheme);
             const accent = rawAccent(style, scheme, palette, '#D9A441');
-            const [wall, field] = [inkGround(side, accent, false, glassKind), inkGround(side, accent, true, glassKind)];
+            // Over a style's own scene the glass is in panes, whichever kind is kept (12-22).
+            const drawn = shownGlassKind(style, 'glass', glassKind);
+            const [wall, field] = [inkGround(side, accent, false, drawn), inkGround(side, accent, true, drawn)];
             const where = `${glassKind} ${style} ${scheme} ${palette} ${frameText}`;
             for (const key of ['text', 'textMuted'] as const) assert.ok(contrast(g[key], field) >= 4.5, `${where}: ${key}`);
             assert.ok(contrast(g.textFaint, field) >= 3, `${where}: textFaint`);
@@ -234,7 +236,7 @@ test('a kept look keeps flat or glass and the kind of glass', () => {
   assert.deepEqual(checkedLook({ ...DEFAULT_LOOK, look: 'frosted', glassKind: 'bowl' }), { ...DEFAULT_LOOK, look: KEPT_LOOK.look, glassKind: KEPT_LOOK.glassKind });
 });
 
-test('Neon and Matrix are dark in their own colours, take no glass, and draw their scenes', () => {
+test('Neon and Matrix are dark in their own colours, and draw their scenes, under glass too', () => {
   for (const style of ['neon', 'matrix'] as const) {
     assert.equal(resolveScheme(style, 'light', 'light'), 'dark');
     const c = buildColors(style, 'dark', 'kipos', { customAccent: '#2F7FC4', frameText: 'white' });
@@ -244,7 +246,11 @@ test('Neon and Matrix are dark in their own colours, take no glass, and draw the
     assert.ok(contrast(c.textFaint, c.background) >= 3, `${style}: faint`);
     assert.ok(contrast(c.text, c.surfaceAlt) >= 4.5, `${style}: their messages`);
     assert.equal(withLook(c, { look: 'glass', style, scheme: 'dark', palette: 'auto', customAccent: '' }).ground, 'transparent');
-    assert.equal(withLook(c, { look: 'glass', style, scheme: 'dark', palette: 'auto', customAccent: '' }).surface, c.surface);
+    // Glass, since 12-22: panes over the scene, whichever kind is kept.
+    assert.ok(takesGlass(style) && sceneUnderGlass(style, 'glass') && !sceneUnderGlass(style, 'flat'));
+    assert.equal(shownGlassKind(style, 'glass', 'sheet'), 'cards');
+    assert.notEqual(withLook(c, { look: 'glass', style, scheme: 'dark', palette: 'auto', customAccent: '' }).surface, c.surface);
+    assert.equal(withLook(c, { look: 'flat', style, scheme: 'dark', palette: 'auto', customAccent: '' }).surface, c.surface);
   }
   assert.equal(backdropKind('neon', 'glass'), 'grid');
   assert.equal(backdropKind('matrix', 'flat'), 'rain');
@@ -259,10 +265,10 @@ test('a kept look keeps how messages are drawn', () => {
   assert.equal(checkedLook({ ...DEFAULT_LOOK, style: 'matrix' }).style, 'matrix');
 });
 
-test('Paper and Aurora are light in their own colours, with their scenes and no glass', () => {
+test('Paper and Aurora are light in their own colours, with their scenes, under glass too', () => {
   for (const style of ['paper', 'aurora'] as const) {
     assert.equal(resolveScheme(style, 'dark', 'dark'), 'light');
-    assert.ok(isScene(style) && !takesGlass(style));
+    assert.ok(isScene(style) && takesGlass(style) && sceneUnderGlass(style, 'glass'));
     const c = buildColors(style, 'light', 'kipos', { customAccent: '#2F7FC4', frameText: 'white' });
     assert.deepEqual(c, buildColors(style, 'dark', 'auto'));
     assert.ok(contrast(c.primary, c.onPrimary) >= 4.5, `${style}: text on the accent`);
@@ -278,8 +284,10 @@ test('Paper and Aurora are light in their own colours, with their scenes and no 
 test('Custom reads on every background and accent offered, light or dark as its background', () => {
   assert.equal(resolveScheme('custom', 'dark', 'dark', '#FFFFFF'), 'light');
   assert.equal(resolveScheme('custom', 'light', 'light', '#0D0B09'), 'dark');
-  assert.ok(!takesGlass('custom'));
-  assert.equal(backdropKind('custom', 'glass'), null);
+  // Glass, since 12-22: the glass's wallpaper in its accent; flat, its own background.
+  assert.ok(takesGlass('custom') && !sceneUnderGlass('custom', 'glass'));
+  assert.equal(backdropKind('custom', 'glass'), 'wall');
+  assert.equal(backdropKind('custom', 'flat'), null);
   for (const customGround of CUSTOM_GROUNDS) {
     for (const customAccent of customAccentChoices()) {
       const c = buildColors('custom', 'light', 'auto', { customAccent, customGround, frameText: 'palette' });
@@ -297,9 +305,10 @@ test('Custom reads on every background and accent offered, light or dark as its 
       assert.ok(contrast(c.primary, c.onPrimary) >= 3, `${where}: text on the accent`);
     }
   }
-  // Not a glass look: the screens are painted with the background itself.
+  // Flat, the screens are painted with the background itself; under glass the wallpaper shows through.
   const c = buildColors('custom', 'dark', 'auto', { customAccent: '#D9A441', customGround: '#0F1A24', frameText: 'palette' });
-  assert.equal(withLook(c, { look: 'glass', style: 'custom', scheme: 'dark', palette: 'auto', customAccent: '#D9A441' }).ground, '#0F1A24');
+  assert.equal(withLook(c, { look: 'flat', style: 'custom', scheme: 'dark', palette: 'auto', customAccent: '#D9A441' }).ground, '#0F1A24');
+  assert.equal(withLook(c, { look: 'glass', style: 'custom', scheme: 'dark', palette: 'auto', customAccent: '#D9A441' }).ground, 'transparent');
 });
 
 test('a kept look keeps the Custom background', () => {
@@ -380,12 +389,13 @@ test("the phone's own colors are taken only whole: five palettes of 13 tones", (
   assert.equal(checkedTones({ ...BASELINE, accent1: [...BASELINE.accent1.slice(1), 'black'] }), null);
 });
 
-test("Material You reads well in the phone's colors, light or dark as the theme says, and takes no glass", () => {
+test("Material You reads well in the phone's colors, light or dark as the theme says, under glass too", () => {
   assert.equal(resolveScheme('material', 'light', 'dark'), 'light');
   assert.equal(resolveScheme('material', 'system', 'dark'), 'dark');
   assert.equal(resolveScheme('material', 'system', 'light'), 'light');
-  assert.ok(isFixed('material') && !takesGlass('material') && !isScene('material'));
-  assert.equal(backdropKind('material', 'glass'), null);
+  assert.ok(isFixed('material') && takesGlass('material') && !isScene('material'));
+  assert.equal(backdropKind('material', 'glass'), 'wall');
+  assert.equal(backdropKind('material', 'flat'), null);
   // Where the phone gives no colours, it shows in Classic's.
   setSystemTones(null);
   assert.deepEqual(buildColors('material', 'dark', 'auto'), buildColors('classic', 'dark', 'auto'));
