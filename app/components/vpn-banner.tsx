@@ -7,8 +7,8 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { t } from '../lib/i18n';
-import { vpnAgain } from '../lib/vpn';
-import { onVpnNow, vpnNow, type VpnNow } from '../lib/vpn-now';
+import { roadWeigh, setRoadAuto, vpnAgain } from '../lib/vpn';
+import { onRoadAsks, onVpnNow, roadAsks, vpnNow, type VpnNow } from '../lib/vpn-now';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { Button, fontStyle, Row, Text } from './ui';
@@ -30,8 +30,14 @@ export function useVpnNow(): VpnNow {
 export function VpnBanner() {
   const { colors } = useTheme();
   const now = useVpnNow();
+  const [asks, setAsks] = useState(roadAsks);
+  useEffect(() => {
+    setAsks(roadAsks());
+    return onRoadAsks(() => setAsks(roadAsks()));
+  }, []);
   // The DNS road, opened by itself as nothing else got out (lib/road-auto.ts): said for as long as it is open.
   if (now.road) return <RoadBanner up={now.state === 'up'} />;
+  if (asks) return <RoadAsk />;
   if (now.state !== 'down') return null;
   const tint = colors.warning;
   const title = now.never ? t('The VPN is down. Erevos waits.') : t('The VPN is down. Erevos goes straight.');
@@ -76,6 +82,30 @@ function RoadBanner({ up }: { up: boolean }) {
       <Row wrap>
         <Button title={t('Try the usual way')} kind="secondary" compact onPress={() => vpnAgain()} />
         <Button title={t('VPN settings')} kind="secondary" compact onPress={() => router.push('/vpn')} />
+      </Row>
+    </View>
+  );
+}
+
+// Nothing gets out, and the person never said whether the DNS road may open by itself: asked here.
+// Either answer is kept (the switch in the VPN settings changes it), and the question goes.
+function RoadAsk() {
+  const { colors } = useTheme();
+  const tint = colors.primary;
+  return (
+    <View
+      accessibilityLiveRegion="polite"
+      style={{ gap: space.xs, padding: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: withAlpha(tint, 0.5), backgroundColor: withAlpha(tint, 0.12) }}
+    >
+      <Text variant="caption" color={tint} style={fontStyle('600')}>
+        {t('Nothing gets out. Open the DNS road?')}
+      </Text>
+      <Text variant="caption" tone="muted">
+        {t('Neither your server nor Nostr can be reached. Erevos can go inside DNS questions instead: slow, for messages. What you send stays end-to-end encrypted, but this network can see that this phone asks names of the Erevos zone, so that it has Erevos. Your answer is kept: you can change it in the VPN settings.')}
+      </Text>
+      <Row wrap>
+        <Button title={t('Open it')} kind="secondary" compact onPress={() => void setRoadAuto(true).then(() => roadWeigh()).catch(() => undefined)} />
+        <Button title={t('No, wait')} kind="secondary" compact onPress={() => void setRoadAuto(false).catch(() => undefined)} />
       </Row>
     </View>
   );

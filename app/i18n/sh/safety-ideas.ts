@@ -149,4 +149,16 @@ export const safetyIdeasText: Record<string, string> = {
   "Empty unless you type it. When this phone takes a place on a server, by an invite, a sign-in or an open place, only these words go with it, and whoever runs the server sees them beside that place, to tell your phone from the others. Nothing else goes: not your name, not the phone's model. For this space only, from the next place it takes. Letters, digits, spaces and , . - are kept.": "Prazno dok ga ne upišeš. Kad ovaj telefon dobije mjesto na serveru, pozivnicom, prijavom ili otvorenim mjestom, idu samo ove riječi, i onaj tko vodi server vidi ih pored tog mjesta, da razlikuje tvoj telefon od ostalih. Ništa drugo ne ide: ni tvoje ime, ni model telefona. Samo za ovaj prostor, od sljedećeg mjesta koje dobije. Ostaju slova, cifre, razmaci i , . -",
   "For example: My Pixel": "Na primjer: Moj Pixel",
   "Put in the phone's model": "Upiši model telefona",
+  "A network that watches can tell from those DNS questions that this phone has Erevos.":
+    "Mreža koja posmatra može iz tih DNS pitanja da zaključi da ovaj telefon ima Erevos.",
+  "Not answered yet: the first time neither your server nor Nostr can be reached, Erevos asks you on the home screen before it opens the road.":
+    "Još bez odgovora: prvi put kad se ne može doći ni do tvog servera ni do Nostra, Erevos te pita na početnom ekranu pre nego što otvori put.",
+  "Nothing gets out. Open the DNS road?":
+    "Ništa ne izlazi. Otvoriti DNS put?",
+  "Neither your server nor Nostr can be reached. Erevos can go inside DNS questions instead: slow, for messages. What you send stays end-to-end encrypted, but this network can see that this phone asks names of the Erevos zone, so that it has Erevos. Your answer is kept: you can change it in the VPN settings.":
+    "Ne može se doći ni do tvog servera ni do Nostra. Erevos može da ide unutar DNS pitanja: sporo, za poruke. Ono što šalješ ostaje šifrovano s kraja na kraj, ali ova mreža može da vidi da ovaj telefon pita imena Erevos zone, dakle da ima Erevos. Tvoj odgovor se čuva: možeš ga promeniti u VPN podešavanjima.",
+  "Open it":
+    "Otvori",
+  "No, wait":
+    "Ne, čekaj",
 };

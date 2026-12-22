@@ -20,7 +20,7 @@ import { ensureTor, torRunning } from '../lib/tor';
 import { BLOCKED_AFTER_MS, OUR_ROAD, ROAD_HELPS_WITHIN_MS, ROAD_REST_MS, ROAD_STEPS_ASIDE_MS, roadStep, type RoadLook } from '../lib/road-auto';
 import { nostrOpened, reachAnew, reachNow, serverLooked, type Reach } from '../lib/road-reach';
 import { applyVpn, checkedVpn, NO_VPN, roadHeldBy, roadKeyFine, roadOpen, roadWeigh, setRoadAuto, setVpn, zoneFine } from '../lib/vpn';
-import { vpnNow } from '../lib/vpn-now';
+import { roadAsks, vpnNow } from '../lib/vpn-now';
 import { setCurrentSpace } from '../lock/keys';
 
 import { ROOT } from './words';
@@ -104,6 +104,20 @@ test('it runs Erevos’s road by itself, closes for a space with Tor and for the
     setThroughTor('off');
     assert.equal(roadHeldBy(), null);
     shutNow();
+    // Never answered: nothing opens, and the person is asked; reached again, the question goes.
+    await roadWeigh();
+    assert.equal(roadOpen(), false);
+    assert.equal(started.length, 0);
+    assert.equal(roadAsks(), true);
+    reachAnew();
+    await roadWeigh();
+    assert.equal(roadAsks(), false);
+    // Asked again, and answered yes: kept, the question goes, and the road opens.
+    shutNow();
+    await roadWeigh();
+    assert.equal(roadAsks(), true);
+    await setRoadAuto(true);
+    assert.equal(roadAsks(), false);
     await roadWeigh();
     assert.ok(roadOpen());
     assert.deepEqual(JSON.parse(started.at(-1)!), { kind: 'soar', zone: OUR_ROAD.zone, key: OUR_ROAD.key, never: false, home: false });
@@ -215,6 +229,10 @@ test('said on home while open, and switched on the VPN screen; ready there to ty
   const banner = source('components', 'vpn-banner.tsx');
   assert.match(banner, /if \(now\.road\) return <RoadBanner up=\{now\.state === 'up'\} \/>;/);
   assert.match(banner, /<Button title=\{t\('Try the usual way'\)\}/);
+  // Asked on home before it ever opens by itself: either answer is kept.
+  assert.match(banner, /if \(asks\) return <RoadAsk \/>;/);
+  assert.match(banner, /setRoadAuto\(true\)\.then\(\(\) => roadWeigh\(\)\)/);
+  assert.match(banner, /setRoadAuto\(false\)/);
   const screen = source('app', 'vpn.tsx');
   assert.match(screen, /title=\{t\('DNS road when nothing gets out'\)\}/);
   assert.match(screen, /await setRoadAuto\(next\)/);

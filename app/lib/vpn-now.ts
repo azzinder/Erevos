@@ -72,6 +72,25 @@ export function setVpnNow(next: VpnNow): void {
   listeners.forEach((listener) => listener());
 }
 
+// Nothing gets out, and the person has not yet said whether the DNS road may open by itself
+// (lib/vpn.ts): home asks, for as long as that is so.
+let asks = false;
+const askListeners = new Set<() => void>();
+
+export const roadAsks = (): boolean => asks;
+
+export function setRoadAsks(next: boolean): void {
+  if (next === asks) return;
+  asks = next;
+  askListeners.forEach((listener) => listener());
+}
+
+/** Calls `listener` each time the question about the DNS road shows or goes. */
+export function onRoadAsks(listener: () => void): () => void {
+  askListeners.add(listener);
+  return () => askListeners.delete(listener);
+}
+
 /** Calls `listener` each time the VPN's state changes, until the function it gives is called. */
 export function onVpnNow(listener: () => void): () => void {
   listeners.add(listener);

@@ -149,4 +149,16 @@ export const safetyIdeasText: Record<string, string> = {
   "Empty unless you type it. When this phone takes a place on a server, by an invite, a sign-in or an open place, only these words go with it, and whoever runs the server sees them beside that place, to tell your phone from the others. Nothing else goes: not your name, not the phone's model. For this space only, from the next place it takes. Letters, digits, spaces and , . - are kept.": "Κενό αν δεν το γράψεις. Όταν αυτό το τηλέφωνο παίρνει θέση σε έναν server, με πρόσκληση, σύνδεση ή ανοιχτή θέση, πηγαίνουν μαζί μόνο αυτές οι λέξεις, και όποιος έχει τον server τις βλέπει δίπλα σε εκείνη τη θέση, για να ξεχωρίζει το τηλέφωνό σου από τα άλλα. Τίποτα άλλο δεν πηγαίνει: ούτε το όνομά σου, ούτε το μοντέλο του τηλεφώνου. Μόνο για αυτόν τον χώρο, από την επόμενη θέση που θα πάρει. Μένουν γράμματα, ψηφία, κενά και , . -",
   "For example: My Pixel": "Για παράδειγμα: Το Pixel μου",
   "Put in the phone's model": "Βάλε το μοντέλο του τηλεφώνου",
+  "A network that watches can tell from those DNS questions that this phone has Erevos.":
+    "Ένα δίκτυο που παρακολουθεί καταλαβαίνει από αυτές τις ερωτήσεις DNS ότι το τηλέφωνο έχει Erevos.",
+  "Not answered yet: the first time neither your server nor Nostr can be reached, Erevos asks you on the home screen before it opens the road.":
+    "Δεν έχεις απαντήσει ακόμα: την πρώτη φορά που δεν φτάνεται ούτε ο server σου ούτε το Nostr, το Erevos σε ρωτά στην αρχική οθόνη πριν ανοίξει τον δρόμο.",
+  "Nothing gets out. Open the DNS road?":
+    "Τίποτα δεν βγαίνει. Να ανοίξει ο δρόμος DNS;",
+  "Neither your server nor Nostr can be reached. Erevos can go inside DNS questions instead: slow, for messages. What you send stays end-to-end encrypted, but this network can see that this phone asks names of the Erevos zone, so that it has Erevos. Your answer is kept: you can change it in the VPN settings.":
+    "Δεν φτάνεται ούτε ο server σου ούτε το Nostr. Το Erevos μπορεί να περάσει μέσα από ερωτήσεις DNS: αργά, για μηνύματα. Ό,τι στέλνεις μένει κρυπτογραφημένο από άκρο σε άκρο, αλλά αυτό το δίκτυο μπορεί να δει ότι το τηλέφωνο ρωτά ονόματα της ζώνης του Erevos, άρα ότι έχει Erevos. Η απάντησή σου κρατιέται: την αλλάζεις στις ρυθμίσεις VPN.",
+  "Open it":
+    "Άνοιξέ τον",
+  "No, wait":
+    "Όχι, περίμενε",
 };

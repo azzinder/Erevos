@@ -149,4 +149,16 @@ export const safetyIdeasText: Record<string, string> = {
   "Empty unless you type it. When this phone takes a place on a server, by an invite, a sign-in or an open place, only these words go with it, and whoever runs the server sees them beside that place, to tell your phone from the others. Nothing else goes: not your name, not the phone's model. For this space only, from the next place it takes. Letters, digits, spaces and , . - are kept.": "Vide tant que tu n’écris rien. Quand ce téléphone prend une place sur un serveur, par une invitation, une connexion ou une place ouverte, seuls ces mots l’accompagnent, et celui qui gère le serveur les voit à côté de cette place, pour distinguer ton téléphone des autres. Rien d’autre ne part : ni ton nom, ni le modèle du téléphone. Pour cet espace seulement, à partir de la prochaine place qu’il prend. Restent les lettres, chiffres, espaces et , . -",
   "For example: My Pixel": "Par exemple : Mon Pixel",
   "Put in the phone's model": "Mettre le modèle du téléphone",
+  "A network that watches can tell from those DNS questions that this phone has Erevos.":
+    "Un réseau qui surveille peut déduire de ces questions DNS que ce téléphone a Erevos.",
+  "Not answered yet: the first time neither your server nor Nostr can be reached, Erevos asks you on the home screen before it opens the road.":
+    "Pas encore de réponse : la première fois que ni ton serveur ni Nostr ne sont joignables, Erevos te le demande sur l’écran d’accueil avant d’ouvrir la route.",
+  "Nothing gets out. Open the DNS road?":
+    "Rien ne sort. Ouvrir la route DNS ?",
+  "Neither your server nor Nostr can be reached. Erevos can go inside DNS questions instead: slow, for messages. What you send stays end-to-end encrypted, but this network can see that this phone asks names of the Erevos zone, so that it has Erevos. Your answer is kept: you can change it in the VPN settings.":
+    "Ni ton serveur ni Nostr ne sont joignables. Erevos peut passer dans des questions DNS : lent, pour les messages. Ce que tu envoies reste chiffré de bout en bout, mais ce réseau peut voir que ce téléphone demande des noms de la zone Erevos, donc qu’il a Erevos. Ta réponse est gardée : tu peux la changer dans les réglages VPN.",
+  "Open it":
+    "L’ouvrir",
+  "No, wait":
+    "Non, attendre",
 };

@@ -28,7 +28,7 @@ import { secureDelete, secureGet, secureSet } from './secure';
 import { SHELL, shellFetch } from './shell';
 import { ssKeyFine } from './proxy-link';
 import { isIp, readConf } from './vpn-conf';
-import { lentOnly, setVpnCalls, setVpnNow, vpnNow, vpnOn, vpnRan, type VpnState } from './vpn-now';
+import { lentOnly, setRoadAsks, setVpnCalls, setVpnNow, vpnNow, vpnOn, vpnRan, type VpnState } from './vpn-now';
 
 /**
  * soar: the DNS road (transports/inproc/soar.go), only in the Android app: a Soar server's zone and key.
@@ -379,22 +379,31 @@ export function startVpn(): Promise<void> {
 }
 
 const ROAD_KEY = 'erevos.road-auto';
-// The switch: on unless turned off (null until read).
-let roadOn: boolean | null = null;
+// What the person answered: 'on', 'off', or nothing yet ('ask'): then the road never opens by
+// itself, and the first time it would, the person is asked (null until read).
+let roadSet: 'on' | 'off' | 'ask' | null = null;
 let roadTimer: ReturnType<typeof setInterval> | null = null;
 let roadBusy = false;
 
-/** Whether the DNS road may open by itself when nothing else gets out: on unless the person turned it off. */
-export async function roadAutoOn(): Promise<boolean> {
-  if (roadOn === null) roadOn = (await secureGet(ROAD_KEY).catch(() => null)) !== 'off';
-  return roadOn;
+/** What the person answered about the DNS road that opens by itself: 'ask' until they did. */
+export async function roadAutoSet(): Promise<'on' | 'off' | 'ask'> {
+  if (roadSet === null) {
+    const kept = await secureGet(ROAD_KEY).catch(() => null);
+    roadSet = kept === 'on' ? 'on' : kept === 'off' ? 'off' : 'ask';
+  }
+  return roadSet;
 }
 
-/** Turns the DNS road that opens by itself on or off; off closes it at once, if open. */
+/** Whether the DNS road may open by itself when nothing else gets out: only once the person said so. */
+export async function roadAutoOn(): Promise<boolean> {
+  return (await roadAutoSet()) === 'on';
+}
+
+/** Turns the DNS road that opens by itself on or off, as the person's answer; off closes it at once, if open. */
 export async function setRoadAuto(on: boolean): Promise<void> {
-  roadOn = on;
-  if (on) await secureDelete(ROAD_KEY);
-  else await secureSet(ROAD_KEY, 'off');
+  roadSet = on ? 'on' : 'off';
+  setRoadAsks(false);
+  await secureSet(ROAD_KEY, on ? 'on' : 'off');
   if (!on && road !== null) await roadClose(0);
 }
 
@@ -404,7 +413,7 @@ export const roadOpen = (): boolean => road !== null;
 /** Why the road would not open by itself here, if anything stops it: the switch, Tor, Never without the VPN, a road of the person's own, or a build without it. */
 export function roadHeldBy(): 'switch' | 'tor' | 'tor-runs' | 'never' | 'own' | 'build' | 'closed' | null {
   if (!vpnCore()) return 'build';
-  if (roadOn === false) return 'switch';
+  if (roadSet === 'off') return 'switch';
   // No space open: its Tor way is not known then (closed, it reads as off), and nothing of it is to reach.
   if (!spaceOpenNow()) return 'closed';
   // Tor for anything (the space's way, a chat through Tor, an account of another network): it would
@@ -437,6 +446,11 @@ export async function roadWeigh(): Promise<void> {
     // The person's own VPN up, or starting: it is given its time first.
     const vpnUp = road === null && chosen.on && (vpnNow().state === 'up' || vpnNow().state === 'starting');
     const step = roadStep({ allowed: roadHeldBy() === null, vpnUp, since: road?.since ?? null, reach: reachNow(), restUntil, now });
+    // Not answered yet: nothing opens; the person is asked for as long as it would have.
+    if (roadSet === 'ask') {
+      setRoadAsks(step === 'start');
+      return;
+    }
     if (step === 'start') {
       road = { since: now };
       try {
