@@ -19,4 +19,6 @@ export const app: Record<string, string> = {
     "Pas de connexion, ou l’autre côté n’a pas répondu. Vérifie internet et réessaie.",
   "It took too long and stopped. Try again.":
     "C’était trop long et ça s’est arrêté. Réessaie.",
+  "Less":
+    "Moins",
 };

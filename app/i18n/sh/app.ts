@@ -19,4 +19,6 @@ export const app: Record<string, string> = {
     "Nema veze ili druga strana nije odgovorila. Provjeri internet i pokušaj ponovno.",
   "It took too long and stopped. Try again.":
     "Trajalo je predugo i stalo je. Pokušaj ponovno.",
+  "Less":
+    "Manje",
 };

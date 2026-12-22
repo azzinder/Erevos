@@ -11,7 +11,7 @@ import { DesktopBackground } from '../components/desktop-background';
 import { IntegrityCard } from '../components/integrity-card';
 import { PasswordSheet } from '../components/PasswordSheet';
 import { PushAppCard } from '../components/push-app-card';
-import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text } from '../components/ui';
+import { Button, Card, Chip, Field, Input, MoreText, Page, Row, SectionTitle, Text } from '../components/ui';
 import { confirm } from '../lib/alert';
 import { loadBatteryMode, saveBatteryMode, type BatteryMode } from '../lib/battery-mode';
 import { dropsOfClosedSpaces } from '../lib/camera-drops';
@@ -454,11 +454,9 @@ export default function Security() {
           {lastSeen ? (
             <Card>
               <Text variant="label">{t('Say when I open and close Erevos')}</Text>
-              <Text variant="caption" tone="muted" style={hint}>
-                {tellOpen
+              <MoreText text={tellOpen
                   ? t('As Erevos opens, the contacts you talked with in the last 30 days, who show their own time too, are told so at once, each after a random wait of up to a minute, at most every 15 minutes. As it closes, those told while it was open, and those whose wait had not ended yet, are told when it closed. The server sees that something goes to them then, so it can tell when you open and close Erevos.')
-                  : t('Your time goes only with what goes to your contacts anyway: a message, a mark that theirs came or was read, or an answer while they have your chat open. The server learns nothing new.')}
-              </Text>
+                  : t('Your time goes only with what goes to your contacts anyway: a message, a mark that theirs came or was read, or an answer while they have your chat open. The server learns nothing new.')} style={hint} />
               <Row wrap>
                 <Button title={tellOpen ? t('Turn off') : t('Turn on')} kind="secondary" compact onPress={() => void changeTellOpen(!tellOpen).catch((error) => setNote(String(error?.message ?? error)))} />
               </Row>
@@ -471,12 +469,8 @@ export default function Security() {
         <>
           {part ? null : <SectionTitle title={t('Hidden chats')} />}
           <Card>
-            <Text variant="caption" tone="muted" style={hint}>
-              {t('Chats that open only with their own PIN: type it in the search on the home screen and press Enter. A wrong one is just a search. A chat moves into them from its details. They have their own server queue, so while they are closed their messages wait on the server and never show among your other chats.')}
-            </Text>
-            <Text variant="caption" tone="muted" style={hint}>
-              {t('Every space has {n} places for hidden chats, each with its own PIN. For privacy, the app never shows whether any are set, so remember which places you use. A new PIN for a place starts it empty and replaces what was there. To keep them and change only the PIN, open them and change it there.', { n: POCKETS })}
-            </Text>
+            <MoreText text={t('Chats that open only with their own PIN: type it in the search on the home screen and press Enter. A wrong one is just a search. A chat moves into them from its details. They have their own server queue, so while they are closed their messages wait on the server and never show among your other chats.')} style={hint} />
+            <MoreText text={t('Every space has {n} places for hidden chats, each with its own PIN. For privacy, the app never shows whether any are set, so remember which places you use. A new PIN for a place starts it empty and replaces what was there. To keep them and change only the PIN, open them and change it there.', { n: POCKETS })} style={hint} />
             <Row wrap>
               {Array.from({ length: POCKETS }, (_, pocket) => (
                 <Chip key={pocket} label={t('Place {n}', { n: pocket + 1 })} selected={place === pocket} onPress={() => setPlace(pocket)} />
@@ -648,15 +642,13 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
             <Chip label={t('And light sleep')} selected={battery === 'light'} onPress={() => chooseBattery('light')} />
             <Chip label={t('And sleep')} selected={battery === 'sleep'} onPress={() => chooseBattery('sleep')} />
           </Row>
-          <Text variant="caption" tone="muted" style={hint}>
-            {battery === 'normal'
+          <MoreText text={battery === 'normal'
               ? t('Erevos spares the battery only where nothing is lost: it waits at your server for all its queues at once, asks nothing again after an empty wait, and keeps the links to phones nearby quieter.')
               : battery === 'nearby'
                 ? t('Also, while Erevos is in the background, the radios for phones nearby (Bluetooth, Wi-Fi Aware, Wi-Fi Direct and the same Wi-Fi) are off: a phone nearby reaches you only while Erevos shows. Through your server all comes as before.')
                 : battery === 'light'
                   ? t('And the phone may sleep while Erevos is in the background, with its wait at your server left open: what comes there wakes the phone, so a message or a call still comes at once where the network and Android allow it, and Erevos looks by itself every few minutes besides. New, and not tried on many phones yet: if messages come late, choose another. The radios for phones nearby are off, as with the one before.')
-                  : t('And the phone may sleep while Erevos is in the background: Erevos looks at your server about once a minute, so a message or a call can be a minute or two late, and later where Android holds back sleeping apps, unless Keep running on battery is allowed. The radios for phones nearby are off, as with the one before.')}
-          </Text>
+                  : t('And the phone may sleep while Erevos is in the background: Erevos looks at your server about once a minute, so a message or a call can be a minute or two late, and later where Android holds back sleeping apps, unless Keep running on battery is allowed. The radios for phones nearby are off, as with the one before.')} style={hint} />
         </>
       ) : null}
       {on && notices && door !== null ? (
@@ -665,12 +657,10 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
             <Chip label={t('This space only while open')} selected={!door} onPress={() => chooseDoor(false)} />
             <Chip label={t('Also while another space is open')} selected={door} onPress={() => chooseDoor(true)} />
           </Row>
-          <Text variant="caption" tone="muted" style={hint}>
-            {doorSaid ||
+          <MoreText text={doorSaid ||
               (door
                 ? t('While another space is open, this one says only "New message", as that one does, never which space; its hidden chats say nothing then. For it the phone keeps the addresses of its queues at its server outside its password, including the queue each contact writes to, for up to 64 contacts, never its keys, who its contacts are, or its messages, and its server may tell that the two spaces are on one phone. If this space goes through Tor (Messages or Everything), it is asked about only through Tor: while the open space has Tor off, or its Tor is starting or has just failed, this one says nothing, and what came is told once Tor is ready there.')
-                : t('Closed, this space receives nothing: its messages wait at its server and come when it opens.'))}
-          </Text>
+                : t('Closed, this space receives nothing: its messages wait at its server and come when it opens.'))} style={hint} />
           {door ? (
             <>
               <Text variant="caption" style={hint}>
@@ -680,11 +670,9 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
                 <Chip label={t('Dot in the other spaces')} selected={sign} onPress={() => chooseSign(true)} />
                 <Chip label={t('No dot')} selected={!sign} onPress={() => chooseSign(false)} />
               </Row>
-              <Text variant="caption" tone="muted" style={hint}>
-                {sign
+              <MoreText text={sign
                   ? t('When a message comes here while another space is open, a small dot shows on the padlock at the top of that space\'s chats, until you open this one: never how many, nor which space. Whoever sees those chats sees the dot too, and may guess there is another space.')
-                  : t('The other spaces show no sign of this one: only the notice says a message came.')}
-              </Text>
+                  : t('The other spaces show no sign of this one: only the notice says a message came.')} style={hint} />
             </>
           ) : null}
         </>
@@ -696,21 +684,17 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
             <Chip label={t('Start when the phone turns on')} selected={boot} onPress={() => chooseBoot(true)} />
             <Chip label={t('Wait until I open it')} selected={!boot} onPress={() => chooseBoot(false)} />
           </Row>
-          <Text variant="caption" tone="muted" style={hint}>
-            {!boot
+          <MoreText text={!boot
               ? t('After the phone turns on, Erevos waits until you open it.')
               : notices
                 ? t('After the phone turns on, or Erevos is updated, Erevos starts by itself, with no space open: the spaces set to say a message came also while another is open already say "New message", never which space, nor who or what. Everything else waits for a password, as Erevos keeps no key on the phone. Meanwhile a quiet notice says "Locked". Spaces that go through Tor say nothing until a space is open. With no such space, only a quiet notice says it is locked, and a tap on it opens Erevos.')
-                : t('After the phone turns on, or Erevos is updated, Erevos starts by itself, with no space open, and a quiet notice says it is locked: a tap on it opens Erevos. Nothing comes until a space is open.')}
-          </Text>
+                : t('After the phone turns on, or Erevos is updated, Erevos starts by itself, with no space open, and a quiet notice says it is locked: a tap on it opens Erevos. Nothing comes until a space is open.')} style={hint} />
         </>
       ) : null}
       <Card>
-        <Text variant="caption" tone="muted" style={hint}>
-          {on
+        <MoreText text={on
             ? t('While a space is open, Erevos keeps running in the background: it waits at the server and on the links to phones nearby, so messages come and a call rings with the phone\'s ringtone, over the lock screen too. Only that space\'s chats and groups, and hidden chats with Receive while closed on; other hidden chats only say that a message came, or ring with no name, if you let them. The notices never say who or what: "Erevos" while it receives, "Incoming call" or "Incoming video call" when one rings, and "New message" or how many came; on a locked phone the one for messages says only "Erevos". Swiped away from the recent apps, it goes on the same; stopped by Android, it takes nothing and cannot ring.')
-            : t('Messages come, and a call rings, only while Erevos shows. A call shows as missed once you open Erevos.')}
-        </Text>
+            : t('Messages come, and a call rings, only while Erevos shows. A call shows as missed once you open Erevos.')} style={hint} />
         {/* The notice for messages and their sound while Erevos shows need it with the receiving off too. */}
         {(on || notices) && allowed && !allowed.notices ? (
           <Text variant="caption" tone="muted" style={hint}>
@@ -774,21 +758,17 @@ function IconNumberChoice({ titled }: { titled: boolean }) {
         <Chip label={t('No number')} selected={!on} onPress={() => choose(false)} />
       </Row>
       <Card>
-        <Text variant="caption" tone="muted" style={hint}>
-          {canRingInBackground
+        <MoreText text={canRingInBackground
             ? on
               ? t("When you leave Erevos with messages not read in the open space's chats and groups, a notice without sound says how many, and counts on with those it tells of after, until you read them. Muted chats and hidden ones are not counted as you leave. The phone's launcher shows it on Erevos's icon: as a number, or on some phones, such as Pixels, as a dot. Only with Say a message came, under In the background. For every space on this phone.")
               : t("Erevos's icon keeps no number of its own: the launcher shows one only while the notice tells of messages that came since you last had Erevos open.")
             : on
               ? t("Where the browser can show it (an iPhone's or iPad's home screen, a Mac's Dock, Chrome or Edge installed on a computer), Erevos's icon shows how many messages the space you had open has not read, and those that came since, never a hidden chat's. Only for a space with notifications while closed on. The number stays while Erevos is closed: one that does not match the space you open may hint at another. For every space on this device.")
-              : t("Erevos's icon shows no number.")}
-        </Text>
+              : t("Erevos's icon shows no number.")} style={hint} />
         {canRingInBackground ? (
-          <Text variant="caption" tone="muted" style={hint}>
-            {t(
+          <MoreText text={t(
               "With Show the number, Huawei's and Honor's launchers put a number on each of Erevos's icons apart: on Erevos's own the messages its notice counts, on SMS's the SMS not read, on Phone's the missed calls, on Contacts's a birthday today. Other launchers, such as those of Pixel and GrapheneOS, Samsung's, Xiaomi's and Kvaesitso, show each notice of Erevos on all its icons alike: Android gives it to the app, not to one of its icons, and Erevos cannot change that.",
-            )}
-          </Text>
+            )} style={hint} />
         ) : null}
       </Card>
     </>

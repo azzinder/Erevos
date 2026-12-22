@@ -13,7 +13,7 @@ import { checkPush, PUSH_AVAILABLE, pushAllowed, turnOffPush, turnOnPush } from 
 import { useTheme } from '../theme/context';
 import { locale, t } from '../lib/i18n';
 
-import { Button, Card, Row, SectionTitle, Text } from './ui';
+import { Button, Card, MoreText, Row, SectionTitle, Text } from './ui';
 
 // The Lock screen's part on the web app (pwa/): which signed release runs, with the fingerprint
 // of the key that signed it, what waits for the next start, and what the service worker refused.
@@ -166,22 +166,16 @@ export function IntegrityCard({ part }: { part?: 'web' | 'push' }) {
                 {t('Your server could not be told yet, so notifications may still come. Erevos tells it once it can be reached.')}
               </Text>
             ) : null}
-            <Text variant="caption" tone="muted" style={hint}>
-              {t(
+            <MoreText text={t(
                 'When messages come, or a call rings, while Erevos is closed, your server sends a push through this browser\'s push service (Apple\'s on an iPhone), and Erevos shows how many messages came since you last opened it, such as "3 new messages", or "Call" when only a call rang, nothing more. The push carries no message and no sender, and its count is encrypted for this browser, but the push service sees when something comes for this device, and that it uses Erevos. With a server or a sender\'s Erevos older than 2.0.0, or a message that other phones carried to the server, there is no number: Erevos shows "New message", or "New messages" once more came, until you open it. Hidden chats never get notifications. Each space that turns them on has a push address of its own, so the address does not tie two spaces together at their server.',
-              )}
-            </Text>
+              )} style={hint} />
             {/* A call while closed: Web Push can only show it, it cannot ring. */}
-            <Text variant="caption" tone="muted" style={hint}>
-              {t('A call that comes while Erevos is closed does not ring: only the notification "Call" shows. On an iPhone nothing more can be done: Apple lets a web app neither run while it is closed nor ring as a phone does; that would take an app from the App Store. On Android, the Erevos app rings even when closed.')}
-            </Text>
+            <MoreText text={t('A call that comes while Erevos is closed does not ring: only the notification "Call" shows. On an iPhone nothing more can be done: Apple lets a web app neither run while it is closed nor ring as a phone does; that would take an app from the App Store. On Android, the Erevos app rings even when closed.')} style={hint} />
             {/* The number on the icon (lib/icon-number.ts), which comes with them. */}
             <Text variant="caption" tone="muted" style={hint}>
               {t("Where the browser can show it, Erevos's icon then also shows how many messages this space has not read, unless turned off under Number on the icon.")}
             </Text>
-            <Text variant="caption" tone="muted" style={hint}>
-              {t("Each space with them on has a service worker of its own in this browser, which its settings list: whoever can see them can count the spaces with notifications on. A message request from someone new, through your contact link, may show only once Erevos opens.")}
-            </Text>
+            <MoreText text={t("Each space with them on has a service worker of its own in this browser, which its settings list: whoever can see them can count the spaces with notifications on. A message request from someone new, through your contact link, may show only once Erevos opens.")} style={hint} />
             {pushNote ? (
               <Text variant="caption" color={colors.danger} style={hint}>
                 {pushNote}

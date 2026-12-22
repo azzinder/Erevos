@@ -30,6 +30,7 @@ import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { CLEAR_TARGET, CLEAR_TEXT_SCALES, type ClearSize } from '../theme/clear';
 import { useColors, useMotion, useTheme } from '../theme/context';
 import { press, tap } from '../lib/haptics';
+import { firstSentenceEnd } from '../lib/first-sentence';
 import { plural, t } from '../lib/i18n';
 
 import { useGlassBlur, useGlassLift } from './glass';
@@ -379,6 +380,30 @@ export function TextButton({ title, onPress, hitSlop = 8 }: { title: string; onP
         {title}
       </Text>
     </Pressable>
+  );
+}
+
+/**
+ * A long explanation, folded: its first sentence, and More for the rest (requested by the
+ * maintainer, 12-22: the settings' long texts tired the eye). A short one shows whole.
+ */
+export function MoreText({ text, style, tone = 'muted', variant = 'caption' }: { text: string; style?: TextProps['style']; tone?: 'muted' | 'faint'; variant?: Variant }) {
+  const [open, setOpen] = useState(false);
+  const end = firstSentenceEnd(text);
+  if (end === null) {
+    return (
+      <Text variant={variant} tone={tone} style={style}>
+        {text}
+      </Text>
+    );
+  }
+  return (
+    <View style={[{ gap: 2, alignItems: 'flex-start' }, style]}>
+      <Text variant={variant} tone={tone}>
+        {open ? text : text.slice(0, end)}
+      </Text>
+      <TextButton title={open ? t('Less') : t('More')} onPress={() => setOpen(!open)} />
+    </View>
   );
 }
 

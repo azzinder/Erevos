@@ -17,20 +17,7 @@ import { useMode } from "../components/mode-picker";
 import { WhyLink } from "../components/why-link";
 import { NextcloudSignIn } from "../components/nextcloud-sign-in";
 import { serverTorLine, TorSwitch } from "../components/tor-switch";
-import {
-  Button,
-  Card,
-  Chip,
-  Field,
-  font,
-  Input,
-  Page,
-  Row,
-  SectionTitle,
-  Sheet,
-  Text,
-  TextButton,
-} from "../components/ui";
+import { Button, Card, Chip, Field, font, Input, MoreText, Page, Row, SectionTitle, Sheet, Text, TextButton } from "../components/ui";
 import { ask, choose as chooseOne, confirm } from "../lib/alert";
 import { locale, mark, plural, t } from "../lib/i18n";
 import {
@@ -1738,12 +1725,10 @@ export default function Backups() {
   return (
     <Page>
       <Text variant="title">{t("Backups")}</Text>
-      <Text variant="caption" tone="muted" style={hint}>
-        {t(
+      <MoreText text={t(
           "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still encrypted with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.",
           { device: t(THIS_DEVICE) },
-        )}
-      </Text>
+        )} style={hint} />
       <WhyLink id="backup" />
 
       {CAN_AUTO_BACKUP ? (
@@ -1895,11 +1880,9 @@ export default function Backups() {
         <>
           <SectionTitle title={t("The phone's calls")} />
           <Card>
-            <Text variant="caption" tone="muted" style={hint}>
-              {t(
+            <MoreText text={t(
                 "Backups can hold the phone's call history too, and Android's own list of blocked numbers, encrypted with the backup's password. Restoring the backup adds to the phone each call and blocked number it does not have, and deletes none.",
-              )}
-            </Text>
+              )} style={hint} />
             {callsToo && !phoneStatus()?.callLog ? (
               <Text variant="caption" color={colors.danger} style={hint}>
                 {t(
@@ -2160,8 +2143,7 @@ export default function Backups() {
               addForm
             ) : (
               <>
-                <Text variant="caption" tone="muted" style={hint}>
-                  {!autoOn
+                <MoreText text={!autoOn
                     ? t(
                         "A backup can also go to a folder on a server you choose, such as your Nextcloud, over WebDAV, each time you send one. The server gets random bytes under a random name: it cannot open them or tell they are Erevos's. It still sees your account, your address, when one comes and roughly how big it is. Nothing goes until you add one.",
                       )
@@ -2171,8 +2153,7 @@ export default function Backups() {
                         )
                       : t(
                           "Each automatic backup can also go to a folder on a server you choose, such as your Nextcloud, over WebDAV. The server gets random bytes under a random name: it cannot open them or tell they are Erevos's. It still sees your account, your address, when one comes and roughly how big it is. Nothing goes until you add one.",
-                        )}
-                </Text>
+                        )} style={hint} />
                 {CLOUD_NEEDS_CORS ? (
                   <Text variant="caption" tone="muted" style={hint}>
                     {t(
@@ -2257,11 +2238,9 @@ export default function Backups() {
               </>
             ) : (
               <>
-                <Text variant="caption" tone="muted" style={hint}>
-                  {t(
+                <MoreText text={t(
                     "Each automatic backup can also go to your Google Drive, into a folder named Erevos that Erevos makes there. Google gets random bytes under a random name and cannot open them, but it knows your account, when one comes and how big it is. Nothing goes until you sign in with Google.",
-                  )}
-                </Text>
+                  )} style={hint} />
                 <Row wrap>
                   <Button
                     title={t("Sign in with Google")}
@@ -2309,11 +2288,9 @@ export default function Backups() {
         <>
           <SectionTitle title={t("Check the backups")} />
           <Card>
-            <Text variant="caption" tone="muted" style={hint}>
-              {t(
+            <MoreText text={t(
                 "After each automatic backup Erevos reads it back from the folder: it opens with its password, every part it names is there, of its size, and two of them, picked at random, are read through and open too. Of the server it then only looks at what is listed there, so nothing is downloaded. Check now also downloads the server’s newest backup and ten of its parts, and reads ten in the folder.",
-              )}
-            </Text>
+              )} style={hint} />
             {auto.folder ? (
               <CheckLine
                 where={folderLabel(auto.folder)}
@@ -2438,17 +2415,13 @@ export default function Backups() {
 
       <SectionTitle title={t("Restore")} />
       <Card>
-        <Text variant="caption" tone="muted" style={hint}>
-          {t(
+        <MoreText text={t(
             "Puts a backup in place of everything on {device}. Chats that went on after the backup was made start anew by themselves; one with a contact whose Erevos is older may need their contact link again. Use a backup on one device at a time.",
             { device: t(THIS_DEVICE) },
-          )}
-        </Text>
-        <Text variant="caption" tone="muted" style={hint}>
-          {t(
+          )} style={hint} />
+        <MoreText text={t(
             "What stays with each device and comes with no backup: the fingerprint, the folders Erevos may write in, what the phone lets it do and which apps make calls and send SMS. An XMPP account comes back as a new device of itself, and Matrix asks you to sign in again.",
-          )}
-        </Text>
+          )} style={hint} />
         <Row wrap>
           <Button
             title={t("Restore a backup")}
@@ -2569,11 +2542,9 @@ export default function Backups() {
 
       <SectionTitle title={t("A lost phone")} />
       <Card>
-        <Text variant="caption" tone="muted" style={hint}>
-          {t(
+        <MoreText text={t(
             "A phone that was lost or stolen and is still on keeps reading the server queues it knew, so messages sent to them may reach it and never come here. This moves every space, with its hidden chats, to new server queues, each as it next opens here.",
-          )}
-        </Text>
+          )} style={hint} />
         {lost?.at ? (
           <Text variant="caption" style={hint}>
             {t(
