@@ -131,6 +131,10 @@ const WEB = path.join(__dirname, 'web');
 const CALL_WEB = path.join(WEB, 'element-call');
 const MAC = process.platform === 'darwin';
 const WINDOWS = process.platform === 'win32';
+// Started with a debugger's door open, Erevos would hand whatever asks there its pages and all
+// they hold: it does not start so (12-21 AI-assisted security review). The build also turns off
+// running as plain Node, NODE_OPTIONS and --inspect (package.json, electronFuses).
+if (app.isPackaged && process.argv.some((arg) => /^--(remote-debugging-(port|pipe)|inspect(-brk|-port)?)(=|$)/.test(arg))) app.exit(1);
 const SMOKE = process.argv.includes('--smoke');
 // On a Linux system with no keyring, the secrets are kept as they are only when Erevos was started
 // with this: see secretStore.
@@ -206,6 +210,26 @@ if (PORTABLE) {
   app.setAppLogsPath(path.join(PORTABLE_DATA, 'logs'));
 } else {
   app.setPath('userData', path.join(app.getPath('appData'), 'Erevos'));
+}
+// Started again by the panic button (wipe, below): what the Erevos before this one still held open
+// as it deleted its folder, as Windows lets no open file go, is deleted now, before anything here
+// opens a file of its own (12-21 AI-assisted security review).
+const WIPED = '--erevos-wiped';
+if (process.argv.includes(WIPED)) {
+  const root = app.getPath('userData');
+  let names = [];
+  try {
+    names = fs.readdirSync(root);
+  } catch {
+    // Gone whole: nothing is left.
+  }
+  for (const name of names) {
+    try {
+      fs.rmSync(path.join(root, name), { recursive: true, force: true });
+    } catch {
+      // Still held, by another program: nothing more to do from here.
+    }
+  }
 }
 // On Windows the task bar keeps the window with the installer's shortcut by this id, the build's
 // appId (package.json); without it a pinned Erevos and the running one show as two.
@@ -315,7 +339,15 @@ const dataPath = (...parts) => path.join(app.getPath('userData'), ...parts);
 /** Written whole into a new file that then takes the old one's place: a crash cannot leave it half-written. */
 function writeWhole(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  fs.writeFileSync(`${file}.new`, data, { mode: 0o600 });
+  // On the disk before it takes the old one's place: without this a power cut could leave the
+  // name with nothing in it, on NTFS and exFAT most of all (the portable stick's).
+  const fd = fs.openSync(`${file}.new`, 'w', 0o600);
+  try {
+    fs.writeFileSync(fd, data);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
   fs.renameSync(`${file}.new`, file);
 }
 
@@ -632,8 +664,13 @@ function file(request, name) {
   if (request.method === 'GET') {
     try {
       return new Response(fs.readFileSync(target), { headers: { 'Content-Type': 'application/octet-stream' } });
-    } catch {
-      return new Response(null, { status: 204 });
+    } catch (e) {
+      // "Not written yet" only when there is no such file. One that is there and cannot be read
+      // now (held by an antivirus or a sync program for a moment, as on Windows; a disk's fault)
+      // is said so: read as never written, the app began that part empty and its next save wrote
+      // the empty one over the good file (12-21 AI-assisted security review).
+      if (e && e.code === 'ENOENT') return new Response(null, { status: 204 });
+      return new Response('cannot read', { status: 500 });
     }
   }
   return inTurn(target, async () => {
@@ -1071,6 +1108,14 @@ async function wipe(request, url) {
   vaultKey = null;
   const where = url.searchParams.get('folder');
   let left = 0;
+  const root = app.getPath('userData');
+  // The keys first, before anything that may take time (the backups' folder may be a slow disk or
+  // a network one): from here nothing Erevos keeps on this computer can be read.
+  try {
+    fs.rmSync(path.join(root, 'secrets.json'), { force: true });
+  } catch {
+    // Counted with the rest, below.
+  }
   if (url.searchParams.get('backups') === '1' && where && chosenFolders().includes(where)) {
     let names = [];
     try {
@@ -1087,7 +1132,6 @@ async function wipe(request, url) {
       }
     }
   }
-  const root = app.getPath('userData');
   for (const name of ['secrets.json', 'files', 'folders.json', 'window.json']) {
     try {
       fs.rmSync(path.join(root, name), { recursive: true, force: true });
@@ -1122,7 +1166,9 @@ async function wipe(request, url) {
     quitting = true;
     app.once('will-quit', everything);
     // An AppImage starts again from its file: the folder it runs from goes as it quits.
-    app.relaunch(process.env.APPIMAGE ? { execPath: process.env.APPIMAGE, args: [] } : undefined);
+    // The one started deletes once more what this one still holds open (WIPED, above).
+    const args = process.argv.slice(1).filter((arg) => arg !== WIPED).concat(WIPED);
+    app.relaunch(process.env.APPIMAGE ? { execPath: process.env.APPIMAGE, args: [WIPED] } : { args });
     app.quit();
   }, 300);
   return left ? new Response("Some of Erevos's files could not be deleted.", { status: 500 }) : new Response(null, { status: 204 });

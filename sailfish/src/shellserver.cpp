@@ -381,7 +381,10 @@ void ShellServer::file(QTcpSocket *socket, const Request &request, const QString
     const QString path = m_data.filePath(QStringLiteral("files/") + name);
     if (request.method == "GET") {
         QFile file(path);
-        if (!file.open(QIODevice::ReadOnly)) respond(socket, 204);
+        // "Not written yet" only when there is no such file: one that is there and cannot be
+        // read is said so, or the app would begin that part empty and save over it.
+        if (!file.exists()) respond(socket, 204);
+        else if (!file.open(QIODevice::ReadOnly)) respond(socket, 500, "cannot read");
         else respond(socket, 200, file.readAll(), "application/octet-stream");
     } else if (request.method == "PUT") {
         respond(socket, writeWhole(path, request.body) ? 204 : failedWrite(path, request.body.size()));
