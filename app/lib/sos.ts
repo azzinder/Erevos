@@ -115,16 +115,27 @@ export function eraseContacts(settings: SosSettings, contacts: Kept): string[] {
 
 /**
  * Keeps the SOS in each chat of `to` as a message of ours that waits (WAITING), so it goes as
- * soon as a way is open, at once where one is (lib/waiting.ts). Says the tags, one for each.
+ * soon as a way is open, at once where one is (lib/waiting.ts). One the phone cannot write down (it
+ * is full, say) stops none of the others, and goes all the same while Erevos runs, as the open chats
+ * hold it. Says the tags, one for each that is in its chat, and what failed, null when all were
+ * written; throws only when it is in none.
  */
-export async function keepSos(history: Pick<History, 'add'>, to: string[], text: string, place: Place | null, now = Date.now()): Promise<string[]> {
+export async function keepSos(history: Pick<History, 'add' | 'has'>, to: string[], text: string, place: Place | null, now = Date.now()): Promise<{ tags: string[]; failed: unknown }> {
   const tags: string[] = [];
+  let failed: unknown = null;
   for (const identity of to) {
+    const peer = `contact:${identity}`;
     const tag = newTag();
-    await history.add({ peer: `contact:${identity}`, text, mine: true, at: now, tag, mark: WAITING, sos: true, ...(place ? { place } : {}) });
-    tags.push(tag);
+    try {
+      await history.add({ peer, text, mine: true, at: now, tag, mark: WAITING, sos: true, ...(place ? { place } : {}) });
+      tags.push(tag);
+    } catch (error) {
+      failed = error ?? new Error('not kept');
+      if (history.has(peer, tag)) tags.push(tag);
+    }
   }
-  return tags;
+  if (failed && tags.length === 0) throw failed;
+  return { tags, failed };
 }
 
 /** How long, at most, the panic button waits for the asks to delete on the other side to go before it wipes (ms). */

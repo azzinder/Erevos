@@ -4678,7 +4678,7 @@ del botón de pánico.
    sin él, y lo dice.
 
 - **Donde no hay camino:** espera en ese chat, como cualquier mensaje, y se envía solo en cuanto el servidor, un
-  teléfono cercano o LoRa{~ o SMS} puedan llevarlo.
+  teléfono cercano o LoRa{~ o SMS} puedan llevarlo. La pantalla dice a cuántos salió y para cuántos espera aún.
 - **Nunca solo:** solo tu toque lo envía, y no va a nadie más. En peligro, llama primero al 112 si puedes.
 - **Solo Cancelar lo detiene:** una vez pulsado, salir de la pantalla no detiene la cuenta; si Erevos deja de estar al
   frente o se bloquea durante ella, el SOS sale de inmediato, con dónde estás si el teléfono lo encontró hasta

@@ -25,7 +25,7 @@ import { CHECK_MINUTES, fitBytes, outings, QUICK, READY_ASK, READY_SAID, type Ou
 import { utf8Encode } from '../lib/crypto';
 import { lora } from '../lib/radio';
 import { spaceChatsNow } from '../lib/space-chats';
-import { radius, space } from '../theme/colors';
+import { inkOn, radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
 
 // Outings (the chats' menu, New outing; each going on pinned at the top of the chats,
@@ -163,9 +163,11 @@ function SosButton({ outing }: { outing: Outing }) {
       }}
       style={({ pressed }) => [styles.sos, { backgroundColor: pressed ? colors.text : colors.danger }]}
     >
-      <Text variant="bodyStrong" style={{ color: '#FFFFFF' }}>
-        {t('SOS: hold for 3 seconds')}
-      </Text>
+      {({ pressed }) => (
+        <Text variant="bodyStrong" style={{ color: inkOn(pressed ? colors.text : colors.danger) }}>
+          {t('SOS: hold for 3 seconds')}
+        </Text>
+      )}
     </Pressable>
   );
 }

@@ -4693,7 +4693,7 @@ sotto il pulsante di panico.
    parte senza, e lo dice.
 
 - **Dove non c’è una via:** aspetta in quella chat, come ogni messaggio, e parte da solo appena il server, un telefono
-  vicino o LoRa{~ o SMS} possono prenderlo.
+  vicino o LoRa{~ o SMS} possono prenderlo. La schermata dice a quanti è partito e per quanti aspetta ancora.
 - **Mai da solo:** solo il tuo tocco lo invia, e non va a nessun altro. In pericolo, chiama prima il 112 se puoi.
 - **Solo Annulla lo ferma:** una volta toccato, uscire dalla schermata non ferma il conto; se Erevos va in secondo piano
   o si blocca durante il conto, l’SOS parte subito, con dove sei se il telefono l’ha trovato fino ad allora. Il blocco

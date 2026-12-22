@@ -4933,7 +4933,8 @@ d’accueil, juste sous le bouton de panique.
    en quelques secondes de plus, il part sans elle, et le dit.
 
 - **Là où aucune voie n’est ouverte :** il attend dans cette discussion, comme tout message, et part tout seul dès que
-  le serveur, un téléphone proche ou LoRa{~ ou SMS} peut le prendre.
+  le serveur, un téléphone proche ou LoRa{~ ou SMS} peut le prendre. L’écran dit pour combien il est parti, et pour
+  combien il attend encore.
 - **Jamais tout seul :** seul votre toucher l’envoie, et rien ne part vers d’autres. En danger, appelez d’abord le 112
   si vous le pouvez.
 - **Seul Annuler l’arrête :** une fois touché, quitter l’écran n’arrête pas le compte ; si Erevos passe en arrière-plan

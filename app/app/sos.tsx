@@ -12,7 +12,7 @@ import { cancelSos, onSosCount, sosCount, sosSeen, startSos, type SosCount } fro
 import { MAX_SOS_CONTACTS, MAX_SOS_WORDS, NO_SOS, SOS_WAITS, sosContacts, usualSosWords, type SosSettings } from '../lib/sos';
 import { loadSos, saveSos } from '../lib/sos-run';
 import { spaceChatsNow } from '../lib/space-chats';
-import { radius, space } from '../theme/colors';
+import { inkOn, radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { plainError } from '../lib/error-text';
 
@@ -55,16 +55,24 @@ export default function SosScreen() {
   useEffect(() => {
     if (count.cancelled) setNote({ text: t('SOS cancelled. Nothing went.'), bad: false });
     else if (count.error) setNote({ text: t('The SOS did not go. {error}', { error: count.error }), bad: true });
-    else if (count.sent?.count === 0) setNote({ text: t('Choose first who gets your SOS.'), bad: true });
+    else if (count.sent && count.sent.count + count.sent.waits === 0) setNote({ text: t('Choose first who gets your SOS.'), bad: true });
     else if (count.sent) {
-      Vibration.vibrate([0, 300, 150, 300]);
-      const n = count.sent.count;
-      setNote({
-        text: count.sent.place
-          ? plural(n, 'SOS sent to {n} contact, with where you are. It goes by itself where no way is open yet.', 'SOS sent to {n} contacts, with where you are. It goes by itself where no way is open yet.')
-          : plural(n, 'SOS sent to {n} contact. It goes by itself where no way is open yet.', 'SOS sent to {n} contacts. It goes by itself where no way is open yet.'),
-        bad: false,
-      });
+      const { count: n, waits, place, unsaved } = count.sent;
+      // Felt only once it left for someone.
+      if (n > 0) Vibration.vibrate([0, 300, 150, 300]);
+      const said: string[] = [];
+      if (n > 0) said.push(place ? plural(n, 'SOS sent to {n} contact, with where you are.', 'SOS sent to {n} contacts, with where you are.') : plural(n, 'SOS sent to {n} contact.', 'SOS sent to {n} contacts.'));
+      if (waits > 0) {
+        said.push(
+          plural(
+            waits,
+            'For {n} contact the SOS has not left this phone yet: it goes by itself as soon as a way is open, while Erevos is open. In danger, call 112.',
+            'For {n} contacts the SOS has not left this phone yet: it goes by itself as soon as a way is open, while Erevos is open. In danger, call 112.',
+          ),
+        );
+        if (unsaved) said.push(t('The phone could not save it, so do not close or lock Erevos before it goes. {error}', { error: plainError(unsaved) }));
+      }
+      setNote({ text: said.join(' '), bad: waits > 0 });
     }
   }, [count]);
 
@@ -132,9 +140,11 @@ export default function SosScreen() {
             onPress={() => void press()}
             style={({ pressed }) => [styles.button, { backgroundColor: pressed ? colors.text : colors.danger }]}
           >
-            <Text variant="title" style={{ color: '#FFFFFF' }}>
-              {t('SOS')}
-            </Text>
+            {({ pressed }) => (
+              <Text variant="title" style={{ color: inkOn(pressed ? colors.text : colors.danger) }}>
+                {t('SOS')}
+              </Text>
+            )}
           </Pressable>
         )}
         {note ? <Text style={{ color: note.bad ? colors.danger : colors.text }}>{note.text}</Text> : null}

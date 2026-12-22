@@ -10,9 +10,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildColors, contrast, CUSTOM_GROUNDS, glossColors, greetingMid, timeInk, PALETTE_CHOICES, rawAccent, resolveScheme, STYLES, takesGlass, type FrameText } from '../theme/colors';
+import { buildColors, contrast, CUSTOM_GROUNDS, glossColors, greetingMid, inkOn, timeInk, PALETTE_CHOICES, rawAccent, resolveScheme, STYLES, takesGlass, type FrameText } from '../theme/colors';
 import { barColor, glassEdge, GLASS_KINDS, glassSide, inkGround, shownGlassKind, wallLayers, withLook } from '../theme/glass';
+import { clearColors } from '../theme/clear';
 import { DEFAULT_LOOK } from '../theme/look';
+import { readFileSync } from 'node:fs';
 
 const SCHEMES = ['light', 'dark'] as const;
 const FRAMES: FrameText[] = ['palette', 'white'];
@@ -42,6 +44,32 @@ test('flat: the muted and faint inks read at 4.5:1 on the ground, the cards and 
       }
     }
   }
+});
+
+// SOS, the outing's SOS and the panic sign lie on the danger colour, a light pink in the dark styles
+// (white on it read at 1.6 to 2.5), and on the text colour while pressed; a count on the warning one.
+test('a label on the danger, warning and pressed colours reads at 4.5:1 in every style, glass and Clear view', () => {
+  const reads = (c: { danger: string; warning: string; text: string }, where: string) => {
+    for (const fill of [c.danger, c.warning, c.text]) assert.ok(contrast(inkOn(fill), fill) >= 4.5, `${where}: label on ${fill}`);
+  };
+  for (const style of STYLES) {
+    for (const scheme of SCHEMES) {
+      for (const palette of PALETTE_CHOICES) {
+        const customAccent = '#0EA5E9';
+        for (const customGround of style === 'custom' ? CUSTOM_GROUNDS : [undefined]) reads(buildColors(style, scheme, palette, { customAccent, frameText: 'palette', customGround }), `${style} ${scheme} ${palette} ${customGround ?? ''}`);
+        if (!takesGlass(style)) continue;
+        const c = buildColors(style, scheme, palette, { customAccent, frameText: 'palette' });
+        for (const glassKind of GLASS_KINDS) reads(withLook(c, { look: 'glass', style, scheme, palette, customAccent, glassKind, glassBehind: 'wall', blur: false }), `${style} ${scheme} ${palette} ${glassKind}`);
+      }
+    }
+  }
+  for (const scheme of SCHEMES) for (const strong of [false, true]) reads(clearColors(scheme, strong), `clear ${scheme}`);
+  assert.equal(inkOn('#FFBAB3'), '#000000');
+  assert.equal(inkOn('#8A1A13'), '#FFFFFF');
+  // And those three take it, pressed or not.
+  const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  for (const screen of ['app/sos.tsx', 'app/outing.tsx']) assert.match(read(screen), /color: inkOn\(pressed \? colors\.text : colors\.danger\)/);
+  assert.match(read('app/index.tsx'), /color=\{inkOn\(colors\.danger\)\} style=\{styles\.panicMark\}/);
 });
 
 test('glass: the text, muted and faint inks read at 4.5:1 on their hardest point, at noon and at dusk', () => {

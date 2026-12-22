@@ -4652,7 +4652,7 @@ botão de pânico.
    segundos, vai sem ele, e diz isso.
 
 - **Onde não há caminho:** espera nessa conversa, como qualquer mensagem, e vai sozinho assim que o servidor, um
-  telefone próximo ou LoRa{~ ou SMS} o puderem levar.
+  telefone próximo ou LoRa{~ ou SMS} o puderem levar. A tela diz para quantos saiu e para quantos ainda espera.
 - **Nunca sozinho:** só o seu toque o envia, e não vai para mais ninguém. Em perigo, ligue primeiro para o 112 se puder.
 - **Só Cancelar o interrompe:** depois de tocar, sair da tela não interrompe a contagem; se o Erevos sair da frente ou
   for bloqueado durante ela, o SOS vai na hora, com onde você está se o celular encontrou até então. O bloqueio espera

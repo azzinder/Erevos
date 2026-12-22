@@ -5,7 +5,7 @@
 import type { Place } from './chat-parts';
 import { waitingSender, type WaitingSender } from './receiver';
 import { PLACE_GRACE, sosContacts, type SosSettings } from './sos';
-import { sendSos } from './sos-run';
+import { sendSos, sosWaits } from './sos-run';
 import { spaceChats, spaceChatsNow, type SpaceChats } from './space-chats';
 
 /** How long a space closing waits for an SOS going at most (sosBeforeClose). */
@@ -52,8 +52,18 @@ export function setSosWays(given: Partial<SosWays>): void {
   ways = { ...ways, ...given };
 }
 
+/** How often how many of an SOS's messages still wait is looked at again, while its screen says so. */
+export const SOS_LOOK = 2_000;
+
+/**
+ * How an SOS went: the contacts it left this phone for (`count`), those it still waits on this phone
+ * for (`waits`), whether where the phone is went with it, and what the phone said when it could not
+ * write it down (`unsaved`): that waits only while Erevos runs.
+ */
+export type SosSent = { count: number; waits: number; place: boolean; unsaved: string };
+
 /** What the SOS's screen shows: the seconds left, null with no count; and how the last one went. */
-export type SosCount = { left: number | null; sent: { count: number; place: boolean } | null; error: string; cancelled: boolean };
+export type SosCount = { left: number | null; sent: SosSent | null; error: string; cancelled: boolean };
 
 const IDLE: SosCount = { left: null, sent: null, error: '', cancelled: false };
 
@@ -195,11 +205,28 @@ async function goes(it: Run, wait: boolean, closing: boolean): Promise<void> {
   // With the space still open, from where its queue is now; else as it was at the press.
   const send = !closing && ways.open() === it.chats ? (byServer = ways.sender(it.chats, true)) : it.send;
   try {
-    const count = await sendSos(it.settings, place, asked, it.chats, send);
-    if (round === closed) show({ ...IDLE, sent: { count, place: !!place } });
+    const { tags, failed } = await sendSos(it.settings, place, asked, it.chats, send);
+    if (round === closed) showSent(it.chats, tags, !!place, failed ? said(failed) : '');
   } catch (error) {
-    if (round === closed) show({ ...IDLE, error: error instanceof Error ? error.message : String(error) });
+    if (round === closed) show({ ...IDLE, error: said(error) });
   }
+}
+
+const said = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+// Says how the SOS went, by what still waits in its chats: in danger, «sent» must never be said of
+// one that did not leave this phone. While some of it waits, that is looked at again, so the screen
+// says when it left; until something else is to show there (another count, the space closed).
+function showSent(chats: SpaceChats, tags: string[], place: boolean, unsaved: string): void {
+  const waits = sosWaits(chats, tags);
+  if (shown.sent?.waits !== waits) show({ ...IDLE, sent: { count: tags.length - waits, waits, place, unsaved } });
+  if (waits === 0) return;
+  const now = shown;
+  const timer = setTimeout(() => {
+    if (shown === now) showSent(chats, tags, place, unsaved);
+  }, SOS_LOOK);
+  // Never what keeps Node going, in the checks.
+  (timer as unknown as { unref?: () => void }).unref?.();
 }
 
 /** Forgets how the last one went, as its screen closes. */

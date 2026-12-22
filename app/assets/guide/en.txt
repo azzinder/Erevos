@@ -4320,7 +4320,7 @@ When you need help, Erevos can ask the contacts you chose beforehand, under **Se
    without, and says so.
 
 - **Where no way is open:** it waits in that chat, as any message, and goes by itself as soon as the server, a phone
-  nearby or LoRa{~ or SMS} can take it.
+  nearby or LoRa{~ or SMS} can take it. The screen says how many it went to, and for how many it still waits.
 - **Never by itself:** only your tap sends it, and nothing goes to anyone else. In danger, call 112 first if you can.
 - **Only Cancel stops it:** once you tap it, leaving the screen does not stop the count; if Erevos goes away from the
   front or locks during it, the SOS goes at once, with where you are if the phone found it by then. Locking waits up

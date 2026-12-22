@@ -129,7 +129,7 @@ import { GoesBanner } from '../components/goes-banner';
 import { VpnBanner } from '../components/vpn-banner';
 import { waysNow } from '../lib/ways';
 import { HUES, NO_INPUT, stateColor, useWays } from '../lib/ways-read';
-import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
+import { inkOn, radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { useGlassPane } from '../components/glass-blur';
 import { useMotion, useStyles, useTheme } from '../theme/context';
 import Contacts from './contacts';
@@ -1979,7 +1979,7 @@ function Home() {
           style={({ pressed }) => [styles.panicRow, { backgroundColor: withAlpha(colors.danger, 0.12), borderColor: colors.danger }, pressed && styles.pressed]}
         >
           <View style={[styles.panicSign, { backgroundColor: colors.danger }]}>
-            <Text variant="bodyStrong" style={styles.panicMark}>
+            <Text variant="bodyStrong" color={inkOn(colors.danger)} style={styles.panicMark}>
               !
             </Text>
           </View>
@@ -2180,7 +2180,7 @@ function ReleaseRow({ release }: { release: Told & { seen: boolean } }) {
           </View>
           {release.seen ? null : (
             <View style={[styles.badge, { backgroundColor: colors.warning }]}>
-              <Text variant="caption" color="#ffffff" style={styles.badgeText}>
+              <Text variant="caption" color={inkOn(colors.warning)} style={styles.badgeText}>
                 1
               </Text>
             </View>
@@ -2530,7 +2530,6 @@ const makeStyles = (colors: Colors) =>
       justifyContent: 'center',
     },
     panicMark: {
-      color: '#ffffff',
       fontSize: 19,
     },
   });

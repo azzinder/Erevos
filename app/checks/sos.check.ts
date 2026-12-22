@@ -17,7 +17,7 @@ import { askAll, eraseContacts, keepSos, MAX_ERASE_CHATS, MAX_SOS_CONTACTS, MAX_
 import { SETTINGS } from '../lib/settings';
 import { carriedOf, contentOf, toCarry } from '../lib/chat-parts';
 import { forgetSosAlarms, SOS_ALARM_EVERY, sosRings, sosSounds, SOS_ALARM_WITHIN } from '../lib/sos-alarm';
-import { SOS_CLOSE_WAIT, cancelSos, setSosWays, sosBeforeClose, sosClosed, sosCount, sosNow, startSos } from '../lib/sos-count';
+import { SOS_CLOSE_WAIT, SOS_LOOK, cancelSos, setSosWays, sosBeforeClose, sosClosed, sosCount, sosNow, startSos } from '../lib/sos-count';
 import type { SpaceChats } from '../lib/space-chats';
 import { readFileSync } from 'node:fs';
 
@@ -54,8 +54,9 @@ test('it waits in each chat as ours, with the place, to go as soon as a way is o
   const key = randomBytes(32);
   const history = await History.open('space', 0, key);
   const place = { lat: 40.6401, lon: 22.9444, acc: 12 };
-  const tags = await keepSos(history, [id(1), id(2)], sosText('Help', place, true), place, 1000);
+  const { tags, failed } = await keepSos(history, [id(1), id(2)], sosText('Help', place, true), place, 1000);
   assert.equal(tags.length, 2);
+  assert.equal(failed, null);
   const waiting = history.waiting();
   assert.equal(waiting.length, 2);
   for (const m of waiting) {
@@ -134,10 +135,15 @@ test('one contact’s SOS rings once a minute at most: more within it are messag
 });
 
 // The count, with the phone and the space's chats given as checks give them (lib/sos-count.ts SosWays).
-async function counting(place = false) {
+async function counting(place = false, others: number[] = []) {
   const history = await History.open('space', 0, randomBytes(32));
-  const chats = { e2e: { contacts: () => [{ identity: id(1), name: 'Ann' }] }, history } as unknown as SpaceChats;
-  const said = { open: true as boolean, sent: [] as boolean[], found: [] as number[], away: null as (() => void) | null, release: null as (() => void) | null, hold: false, stopped: [] as boolean[] };
+  const to = [1, ...others].map(id);
+  const chats = { e2e: { contacts: () => to.map((identity) => ({ identity, name: 'Ann' })) }, history } as unknown as SpaceChats;
+  const said = { open: true as boolean, sent: [] as boolean[], found: [] as number[], away: null as (() => void) | null, release: null as (() => void) | null, hold: false, stopped: [] as boolean[], takes: [] as string[] };
+  // What the sender took leaves the phone, as a server or a phone nearby takes it.
+  const goes = async () => {
+    for (const m of history.waiting()) if (said.takes.includes(m.peer)) await history.sent(m.peer, m.tag, 0);
+  };
   setSosWays({
     canPlace: true,
     findPlace: () => {
@@ -155,12 +161,12 @@ async function counting(place = false) {
       Object.assign(
         () => {
           said.sent.push(server);
-          return said.hold ? new Promise<void>((resolve) => (said.release = resolve)) : Promise.resolve();
+          return said.hold ? new Promise<void>((resolve) => (said.release = resolve)) : goes();
         },
         { stop: () => said.stopped.push(server) },
       ),
   });
-  const settings: SosSettings = { ...NO_SOS, to: [id(1)], words: 'Help', place, wait: 5 };
+  const settings: SosSettings = { ...NO_SOS, to, words: 'Help', place, wait: 5 };
   return { history, said, settings };
 }
 
@@ -183,7 +189,8 @@ test('once pressed, only Cancel stops the count; locking sends it first, by the 
   assert.equal(history.waiting().length, 1);
   assert.equal(history.waiting()[0].sos, true);
   assert.deepEqual(history.waiting()[0].place, { lat: 40.64, lon: 22.94 });
-  assert.equal(sosCount().sent?.count, 1);
+  // Nothing took it: said to wait here, never to have been sent.
+  assert.deepEqual(sosCount().sent, { count: 0, waits: 1, place: true, unsaved: '' });
   // The space then closes: how it went is no longer there to show in the next one.
   sosClosed();
   assert.deepEqual(sosCount(), { left: null, sent: null, error: '', cancelled: false });
@@ -217,7 +224,7 @@ test('going away from the front sends it at once; Cancel sends nothing', async (
   await sosNow();
   assert.deepEqual(first.said.sent, [true]);
   assert.equal(first.history.waiting().length, 1);
-  assert.equal(sosCount().sent?.count, 1);
+  assert.deepEqual(sosCount().sent, { count: 0, waits: 1, place: false, unsaved: '' });
   sosClosed();
   const second = await counting();
   assert.equal(await startSos(second.settings), true);
@@ -227,6 +234,49 @@ test('going away from the front sends it at once; Cancel sends nothing', async (
   assert.equal(second.history.waiting().length, 0);
   assert.equal(second.said.away, null);
   sosClosed();
+});
+
+test('how it went counts only what left the phone, and is said again once more of it leaves', async () => {
+  const { history, said, settings } = await counting(false, [2, 3]);
+  said.takes = [`contact:${id(2)}`];
+  assert.equal(await startSos(settings), true);
+  await sosNow();
+  assert.deepEqual(sosCount().sent, { count: 1, waits: 2, place: false, unsaved: '' });
+  for (const m of history.waiting()) await history.sent(m.peer, m.tag, 0);
+  await new Promise((resolve) => setTimeout(resolve, SOS_LOOK + 200));
+  assert.deepEqual(sosCount().sent, { count: 3, waits: 0, place: false, unsaved: '' });
+  sosClosed();
+  // The screen says «sent» only of those, and in red while some of it waits.
+  const screen = read('app/sos.tsx');
+  assert.match(screen, /if \(n > 0\) said\.push\(place \? plural\(n, 'SOS sent to/);
+  assert.match(screen, /bad: waits > 0/);
+});
+
+test('a phone too full to write it down stops none of it: it goes to all while Erevos runs, and that is said', async () => {
+  const { history, said, settings } = await counting(false, [2, 3]);
+  const add = history.add.bind(history);
+  let tried = 0;
+  // The second write fails, with the message in the open chats all the same (lock/history.ts persist).
+  history.add = async (message) => {
+    await add(message);
+    if (++tried === 2) throw new Error('no room');
+  };
+  assert.equal(await startSos(settings), true);
+  await sosNow();
+  assert.equal(tried, 3);
+  assert.deepEqual(sosCount().sent, { count: 0, waits: 3, place: false, unsaved: 'no room' });
+  assert.equal(sosCount().error, '');
+  sosClosed();
+  // In none of the chats: it did not go, and only then is that said.
+  const none = await counting(false, [2]);
+  none.history.add = () => Promise.reject(new Error('no room'));
+  assert.equal(await startSos(none.settings), true);
+  await sosNow();
+  assert.equal(sosCount().sent, null);
+  assert.equal(sosCount().error, 'no room');
+  assert.deepEqual(none.said.sent, []);
+  sosClosed();
+  assert.equal(said.sent.length, 1);
 });
 
 test('locking waits for an SOS going a few seconds at most', async () => {

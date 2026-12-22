@@ -4953,7 +4953,8 @@ unter dem Panikknopf.
    gefunden, geht es ohne ihn und sagt das.
 
 - **Wo kein Weg offen ist:** es wartet in diesem Chat wie jede Nachricht und geht von selbst, sobald der Server, ein
-  Telefon in der Nähe oder LoRa{~ oder SMS} es nehmen kann.
+  Telefon in der Nähe oder LoRa{~ oder SMS} es nehmen kann. Der Bildschirm sagt, an wie viele es ging und für wie
+  viele es noch wartet.
 - **Nie von selbst:** nur dein Tippen sendet es, und nichts geht an andere. In Gefahr ruf zuerst die 112 an, wenn du
   kannst.
 - **Nur Abbrechen stoppt es:** Einmal getippt, stoppt das Verlassen des Bildschirms das Zählen nicht; geht Erevos dabei

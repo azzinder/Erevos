@@ -4465,7 +4465,7 @@ paniku.
    Erevos ili LoRa{~ ili SMS}. Ako se mjesto ne pronađe za još nekoliko sekundi, ide bez njega, i to kaže.
 
 - **Gdje nema puta:** čeka u tom razgovoru, kao svaka poruka, i ide sam čim ga server, telefon u blizini ili LoRa{~ ili SMS}
-  mogu preuzeti.
+  mogu preuzeti. Ekran kaže kolikima je otišao i za koliko njih još čeka.
 - **Nikad samo:** šalje ga samo vaš dodir, i ne ide nikome drugom. U opasnosti prvo pozovite 112 ako možete.
 - **Zaustavlja ga samo Otkaži:** kad ga dodirnete, izlazak s ekrana ne zaustavlja odbrojavanje; ako Erevos ode iz prvog
   plana ili se zaključa tokom njega, SOS ide odmah, s mjestom gdje ste ako ga je telefon dotad našao. Zaključavanje

@@ -14,7 +14,7 @@ import { plural, t } from '../lib/i18n';
 import { rowTime, shownName, type InboxRow } from '../lib/inbox';
 import { laterLabel } from '../lib/later';
 import { notesSummary, type Note } from '../lib/myself';
-import { radius, space, takesGlass, withAlpha, type Colors } from '../theme/colors';
+import { inkOn, radius, space, takesGlass, withAlpha, type Colors } from '../theme/colors';
 import { CLEAR_NEW_BAR, CLEAR_NEW_LINES } from '../theme/clear';
 import { useStyles, useTheme } from '../theme/context';
 
@@ -337,7 +337,7 @@ export function MyselfRow({ notes, onOpen }: { notes: Note[]; onOpen?: () => voi
           </View>
           {due.length ? (
             <View style={[styles.badge, { backgroundColor: colors.warning }]}>
-              <Text variant="caption" color="#ffffff" style={styles.badgeText}>
+              <Text variant="caption" color={inkOn(colors.warning)} style={styles.badgeText}>
                 {due.length > 99 ? '99+' : due.length}
               </Text>
             </View>

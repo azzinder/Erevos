@@ -547,6 +547,14 @@ const MIN_CONTRAST = 3;
 /** Small text (links, notes) must reach this on the background. */
 const TEXT_CONTRAST = 4.5;
 
+/**
+ * The ink of a label on a filled button or badge: white where it reads as small text, else black. The
+ * danger colour is a light pink in the dark styles, where white alone was all but unseen on SOS.
+ */
+export function inkOn(fill: string): string {
+  return contrast(WHITE, fill) >= TEXT_CONTRAST ? WHITE : '#000000';
+}
+
 /** Text on a coloured area is white; a fill too light for white text is deepened, in the same hue, until it reads. */
 function whiteOn(fill: string, onFill: string): { fill: string; on: string } {
   const light = contrast(onFill, '#000000') > 14;
