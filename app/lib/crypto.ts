@@ -175,6 +175,28 @@ export function fromBase64(text: string): Uint8Array {
   return out;
 }
 
+/**
+ * The bytes of base64 `text` when it is the one way toBase64 writes them, with or without its `=`
+ * at the end; else null. For what comes from outside (the network, a file, a code): fromBase64
+ * passes over letters that are not base64 and reads a text cut short as bytes, so many texts give
+ * the same bytes, which must not be where texts are compared or kept as names (12-21 AI-assisted
+ * security review).
+ */
+export function fromBase64Strict(text: string): Uint8Array | null {
+  if (typeof text !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(text)) return null;
+  const clean = text.replace(/=+$/, '');
+  if (clean.length % 4 === 1 || (clean.length !== text.length && text.length % 4 !== 0)) return null;
+  const bytes = fromBase64(clean);
+  // The last letter's spare bits are zeros: one way to write each value.
+  return toBase64(bytes).replace(/=+$/, '') === clean ? bytes : null;
+}
+
+/** fromBase64Strict for the URL alphabet, as toBase64Url writes it: no `=`. */
+export function fromBase64UrlStrict(text: string): Uint8Array | null {
+  if (typeof text !== 'string' || !/^[A-Za-z0-9_-]*$/.test(text)) return null;
+  return fromBase64Strict(text.replace(/-/g, '+').replace(/_/g, '/'));
+}
+
 export type Pbkdf2 = (password: Uint8Array, salt: Uint8Array, iterations: number, length: number) => Promise<Uint8Array>;
 
 const jsPbkdf2: Pbkdf2 = (password, salt, iterations, length) =>

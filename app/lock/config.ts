@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { markStart } from './start-mark';
 import {
   decryptText,
   deriveKey,
@@ -174,6 +175,8 @@ export async function loadLockConfig(): Promise<LockConfig> {
 
 async function save(config: LockConfig): Promise<void> {
   await secureSet(KEY, JSON.stringify(config));
+  // Said outside the keystore too, so a keystore that lost its keys is not taken for a first start (start-mark.ts).
+  await markStart({ lock: config.slots.length > 0 || config.direct !== null });
 }
 
 // The panic password (Settings → Privacy and security → Panic button): typed on the lock screen,

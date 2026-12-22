@@ -230,16 +230,28 @@ impl Spqr {
 
     /// The key to open a message that came with `came`, and this side as it
     /// is to be once the message opens and [`Spqr::received`] takes it in:
-    /// started over in the other side's generation, when that is later. A
-    /// message of an earlier generation opens only from its epoch 0.
+    /// started over in the other side's generation, when that is later.
+    ///
+    /// Only a side still in its epoch 0 follows the other into a later
+    /// generation, or opens a message of an earlier one (from its epoch 0).
+    /// Epoch 0 of any generation mixes no post-quantum secret in, so whoever
+    /// learned only the classic keys can seal in it: a side that has made a
+    /// key with the other (an epoch past 0) and still took such a message
+    /// would open a forgery, and following it would bring the whole
+    /// conversation back to the classic ratchet alone. Past epoch 0 a
+    /// conversation is left only for a new one (the app's, after a backup is
+    /// put back), which is signed. (12-21 AI-assisted security review.)
     pub fn opening(&self, came: &Outgoing, initiator: bool) -> Option<([u8; 32], Spqr)> {
         match came.generation.cmp(&self.generation) {
             std::cmp::Ordering::Equal => Some((self.key_for(came.epoch)?, self.clone())),
             std::cmp::Ordering::Greater => {
+                if self.sending > 0 {
+                    return None;
+                }
                 let fresh = Self::starting(initiator, came.generation);
                 Some((fresh.key_for(came.epoch)?, fresh))
             }
-            std::cmp::Ordering::Less => (came.epoch == 0).then(|| ([0; 32], self.clone())),
+            std::cmp::Ordering::Less => (came.epoch == 0 && self.sending == 0).then(|| ([0; 32], self.clone())),
         }
     }
 
@@ -613,19 +625,9 @@ mod tests {
     }
 
     #[test]
-    fn a_side_put_back_from_a_backup_starts_over_with_the_other() {
+    fn a_side_put_back_from_a_backup_starts_over_with_the_other_in_epoch_zero() {
         let (mut a, mut b) = (Spqr::new(true), Spqr::new(false));
-        let backup = Spqr::from_secret_bytes(&a.to_secret_bytes()).unwrap();
-        for _ in 0..100 {
-            send(&mut a, &mut b);
-            send(&mut b, &mut a);
-        }
-        assert!(b.epoch() >= 3);
-        // The backup knows none of the epochs since: B's messages no longer open.
-        let mut a = backup;
-        let out = b.outgoing();
-        assert!(a.opening(&out, true).is_none());
-        // Put back, A starts over later; B follows on the first that opens.
+        // Both still in epoch 0: put back, A starts over later; B follows on the first that opens.
         a.restart(true);
         assert!(a.generation() > 0);
         let out = a.outgoing();
@@ -642,12 +644,38 @@ mod tests {
         assert_eq!(key, [0; 32]);
         next.received(&old).unwrap();
         assert_eq!(next.to_secret_bytes(), b.to_secret_bytes());
-        // And the epochs move on again.
+        // And the epochs move on.
         for _ in 0..100 {
             assert!(open_both(&mut a, &mut b, false));
             assert!(open_both(&mut b, &mut a, true));
         }
         assert!(a.epoch() >= 3);
+        // Past epoch 0 neither opens any more: an earlier generation's epoch 0 is the classic ratchet alone.
+        assert!(b.opening(&old, false).is_none());
+    }
+
+    #[test]
+    fn a_side_past_epoch_zero_follows_no_one_into_a_later_generation() {
+        let (mut a, mut b) = (Spqr::new(true), Spqr::new(false));
+        let backup = Spqr::from_secret_bytes(&a.to_secret_bytes()).unwrap();
+        for _ in 0..100 {
+            send(&mut a, &mut b);
+            send(&mut b, &mut a);
+        }
+        assert!(b.epoch() >= 3);
+        // The backup knows none of the epochs since: B's messages no longer open.
+        let mut a = backup;
+        let out = b.outgoing();
+        assert!(a.opening(&out, true).is_none());
+        // Put back, A starts over later, in an epoch 0 that takes no post-quantum secret to seal
+        // in: B, who made keys with A, does not follow, as anyone with the classic keys could
+        // have sealed it. The app starts a new conversation instead.
+        a.restart(true);
+        let out = a.outgoing();
+        assert!(b.opening(&out, false).is_none());
+        // Nor would a state made up by someone who has none of the epoch keys.
+        let made_up = Spqr::starting(true, b.generation() + 1).outgoing();
+        assert!(b.opening(&made_up, false).is_none());
     }
 
     // Sends one message from `a` to `b` the way a conversation does.

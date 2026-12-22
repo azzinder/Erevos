@@ -40,13 +40,19 @@ test('a PIN is kept only as Argon2id of it, opens only with itself, and wrong on
     // Typed in another normal form, the same PIN.
     const word = await makeChatPin('é1234');
     assert.equal(await opensChat('é1234', word, now), true);
-    // A right one ended the count: the free tries start again.
-    for (let i = 0; i < FREE_TRIES; i++) assert.equal(await opensChat('0000', pin, now), false);
-    // The next waits, even for the right one; once the wait is over, the right one opens and ends the count.
+    // A right one takes back only its own count: the wrong one before it still counts (12-21 review),
+    // so one fewer free try is left.
+    for (let i = 0; i < FREE_TRIES - 1; i++) assert.equal(await opensChat('0000', pin, now), false);
+    // The next waits, even for the right one; once the wait is over, the right one opens.
     await assert.rejects(opensChat('2468', pin, now + 1), LockedOutError);
     assert.equal(await opensChat('2468', pin, now + 3_600_000), true);
+    // The wrong ones are let go of one an hour: after one hour the next wrong one waits again.
     assert.equal(await opensChat('0000', pin, now + 3_600_001), false);
-    assert.equal(await opensChat('2468', pin, now + 3_600_002), true);
+    await assert.rejects(opensChat('2468', pin, now + 3_600_002), LockedOutError);
+    // A day later they are all forgotten.
+    const later = now + 24 * 3_600_000;
+    for (let i = 0; i < FREE_TRIES - 1; i++) assert.equal(await opensChat('0000', pin, later + i), false);
+    assert.equal(await opensChat('2468', pin, later + 10), true);
     // What is not one is not taken.
     for (const bad of [null, {}, { ...pin, salt: 'x' }, { ...pin, hash: pin.salt }, { ...pin, m: 1 << 30 }, { ...pin, t: 0 }]) assert.equal(checkedChatPin(bad), null);
   } finally {

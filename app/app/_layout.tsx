@@ -121,7 +121,8 @@ import { currentSpace, loadOpenKey, setCurrentSpace } from '../lock/keys';
 import { firstSpaceKey, firstStart, loadSpaceData, prepareSpaces, updateCurrentSpaceData, updateSpaceData } from '../lock/space-data';
 import { ModuleOff } from '../components/module-off';
 import { Setup, type SetupChoice } from '../components/setup';
-import { MovedOut, MoveFound } from '../components/moved-out';
+import { KeysLost, MovedOut, MoveFound } from '../components/moved-out';
+import { keysLost, markStart } from '../lock/start-mark';
 import { movedOut, onMovedOut, tellMoveTaken, waitingMove, type FoundMove } from '../lib/edition-move';
 import type { UpdateEdition } from '../lib/update-channel';
 import { space as gap } from '../theme/colors';
@@ -205,7 +206,9 @@ type Phase =
   // This app moved to another edition (lib/edition-move.ts): no space opens, until the move is called off.
   | { kind: 'moved'; to: UpdateEdition; taken: boolean }
   // Set up already, and another edition made a move for it: asked before anything opens.
-  | { kind: 'move-found'; move: FoundMove };
+  | { kind: 'move-found'; move: FoundMove }
+  // No lock and no space on a phone that had them: the keystore lost the keys (lock/start-mark.ts).
+  | { kind: 'keys-lost' };
 
 // The space that was open when Android took the screens away (Erevos swiped away from the recent
 // apps), its look, and since when Erevos was away. The space goes on without them
@@ -282,6 +285,8 @@ export default function RootLayout() {
   const switching = useRef<Unlocked | null>(null);
   // Not now to a move another edition made: Erevos opens as before, this once.
   const skipMoveAsk = useRef(false);
+  // The owner read that the keys are lost and went on: not said a second time in this run.
+  const keysLostSeen = useRef(false);
   const lang = useLang();
   // The words of Send to's encrypting screen follow the language (lib/share-texts.ts).
   useEffect(() => {
@@ -443,6 +448,13 @@ export default function RootLayout() {
     const config = await loadLockConfig();
     // A move taken here whose edition could not be told so then (lib/edition-move.ts).
     void tellMoveTaken();
+    // The keystore lost Erevos's keys: said, and nothing is written until its owner goes on
+    // (12-21 AI-assisted security review). Not a first start, which this would else be taken for.
+    if (!keysLostSeen.current && (await keysLost(config.direct !== null || config.slots.length > 0, await firstStart()))) {
+      await show(await loadLockScreenLook());
+      setPhase({ kind: 'keys-lost' });
+      return;
+    }
     const setUp = config.direct !== null || config.slots.length > 0 || modulesChosen() || !(await firstStart());
     // A move another edition made for this one, set up already: asked first (the first start's setup asks itself).
     const found = setUp && !skipMoveAsk.current ? await waitingMove() : null;
@@ -869,6 +881,11 @@ export default function RootLayout() {
   useEffect(() => onMovedOut(() => void start().catch(fail)), [start, fail]);
 
   // Not now to a move another edition made (components/moved-out.tsx): Erevos opens as before.
+  // The owner read that the keys are lost and goes on: as new from here, and the start goes its usual way.
+  const keysLostGoOn = useCallback(() => {
+    keysLostSeen.current = true;
+    void markStart({ set: false, lock: false }).then(retry);
+  }, [retry]);
   const moveLater = useCallback(() => {
     skipMoveAsk.current = true;
     start().catch(fail);
@@ -969,7 +986,7 @@ export default function RootLayout() {
         <ThemeProvider look={look} onChange={keepLook} phone iconsFollow={lookKnown && phase.kind === 'open' && phase.space === 0}>
           {/* A touch anywhere says the owner is there, for safety messages (lib/safety.ts). */}
           <View style={{ flex: 1 }} onTouchStart={() => ownerTouched()}>
-            <Shell lang={lang} phase={phase} error={error} lockState={lockState} onUnlock={unlocked} onGone={screensWent} onRetry={retry} onMoveLater={moveLater} onSetup={(choice) => setupDone(choice).catch(fail)} />
+            <Shell lang={lang} phase={phase} error={error} lockState={lockState} onUnlock={unlocked} onGone={screensWent} onRetry={retry} onMoveLater={moveLater} onKeysLost={keysLostGoOn} onSetup={(choice) => setupDone(choice).catch(fail)} />
           </View>
           {Platform.OS === 'web' ? <WebStatusStrip /> : null}
           {/* What the keyboard is on, ringed (#138). */}
@@ -999,7 +1016,7 @@ function WebStatusStrip() {
   return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: colors.text }} />;
 }
 
-function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMoveLater, onSetup }: {
+function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMoveLater, onKeysLost, onSetup }: {
   lang: Lang;
   phase: Phase;
   error: string | null;
@@ -1011,6 +1028,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
   onRetry: () => void;
   /** Not now to a move another edition made for this app. */
   onMoveLater: () => void;
+  onKeysLost: () => void;
   /** What the first start's setup chose. */
   onSetup: (choice: SetupChoice) => Promise<void>;
 }) {
@@ -1087,6 +1105,16 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
         <CurtainEnd />
         <AlertHost />
         <ScanHost />
+        {bar}
+      </ScreenBackdrop>
+    );
+  }
+  if (phase.kind === 'keys-lost') {
+    return (
+      <ScreenBackdrop>
+        <KeysLost key={lang} onGoOn={onKeysLost} />
+        <CurtainEnd />
+        <AlertHost />
         {bar}
       </ScreenBackdrop>
     );

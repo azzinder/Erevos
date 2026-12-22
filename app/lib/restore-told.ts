@@ -45,6 +45,7 @@ export function restoreTold({ modules, sms, calls, partsLeft, auto, collectionOu
     again.push(t('Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.'));
     again.push(t('A group that moved on much since then: ask to be added again.'));
     again.push(t('Linked computers and browsers: on each, open Linked devices and tap Link again.'));
+    again.push(t('A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.'));
   }
   if (on.has('matrix')) again.push(t('Matrix, if the backup has it: the space signs in again, as a new device. Its Security Key opens the messages from before.'));
   if (on.has('xmpp')) again.push(t('XMPP, if the backup has it: it goes on as a new device, and every encrypted conversation begins again.'));

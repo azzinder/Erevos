@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { markStart } from './start-mark';
 import { fromHex, randomBytes, toHex } from '../lib/crypto';
 import { forgetFoundPlace } from '../lib/place-last';
 import { reachAnew } from '../lib/road-reach';
@@ -39,6 +40,8 @@ export async function loadOpenKey(space: number): Promise<Uint8Array> {
 
 export async function saveOpenKey(space: number, key: Uint8Array): Promise<void> {
   await setSlot(STORE, space, toHex(key));
+  // A space was made here: said outside the keystore (start-mark.ts).
+  await markStart({ set: true });
 }
 
 /** The key leaves the keystore (it is now only sealed in its password slot): a random one takes its place. */

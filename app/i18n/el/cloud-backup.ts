@@ -496,4 +496,6 @@ export const cloudBackup: Record<string, string> = {
     "Το ίδιο το αντίγραφο είναι μεγαλύτερο από {size} MB, περισσότερο από όσο επιστρέφει από server. Κάνε το σε φάκελο, ή κράτα λιγότερα μηνύματα.",
   "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
     "Η Συλλογή που κρατάς έξω από τα αντίγραφα: οι φωτογραφίες και τα αρχεία της σε αυτό το τηλέφωνο σβήνονται, και κανένα αντίγραφο δεν τα έχει. Αντίγραψέ τα πρώτα αλλού.",
+  "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
+    "Ομάδα που έφτιαξες εσύ, αν προχώρησε μετά το αντίγραφο: τα μέλη της δεν βλέπουν πια ό,τι γράφεις εκεί. Φτιάξ’ την ξανά και πρόσθεσέ τα.",
 };

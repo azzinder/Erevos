@@ -91,12 +91,16 @@ key is kept as its 64-byte seed until the ciphertext comes.
 A conversation put back from a backup has lost the epochs after it, and could not open what the
 other side seals in them. So `restored()` also starts the post-quantum ratchet over, at epoch 0 of
 a later **generation**: the old one plus 1 plus a random number up to 65,536, so two restores of one
-backup do not land in the same one. A side that opens a message of a later generation than its own
-starts over in it too. A message of an earlier generation opens only if it was sealed in its epoch
-0; anything else of it changes nothing.
+backup do not land in the same one.
 
-Starting over brings the conversation back to what the double ratchet alone gives, until the next
-epoch.
+Epoch 0 of any generation mixes no post-quantum secret into the message keys, so whoever learned
+only the classic keys can seal in it. A side therefore follows the other into a later generation,
+or opens a message of an earlier generation (sealed in that generation's epoch 0), **only while it
+is itself still in epoch 0**, where the conversation has the double ratchet alone anyway. A side
+that has made a key with the other (an epoch past 0) refuses both: taking them would let the
+classic keys alone forge a message and bring the whole conversation back to the classic ratchet.
+For such a conversation the way on after a restore is the app's new conversation (protocol.md §4,
+`E2E.startAnew`), which starts with PQXDH and is signed; the app starts it by itself.
 
 **Not covered:** a backup made before the post-quantum ratchet was on, put back after the other
 side turned it on. The restored conversation has nothing to start over, and cannot open what the

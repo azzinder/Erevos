@@ -494,4 +494,6 @@ export const cloudBackup: Record<string, string> = {
     "Das Backup selbst ist größer als {size} MB, mehr als von einem Server zurückkommt. Erstelle es stattdessen in einem Ordner oder behalte weniger Nachrichten.",
   "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
     "Die Sammlung, die du aus den Backups heraushältst: Ihre Fotos und Dateien auf diesem Telefon werden gelöscht, und kein Backup enthält sie. Kopiere sie vorher woandershin.",
+  "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
+    "Eine Gruppe, die du selbst erstellt hast, falls sie seit dem Backup weitergegangen ist: Ihre Mitglieder sehen nicht mehr, was du dort schreibst. Erstelle sie neu und füge sie hinzu.",
 };

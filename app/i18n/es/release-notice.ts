@@ -56,4 +56,12 @@ export const releaseNotice: Record<string, string> = {
   "{edition} made everything ready for this app: every space, with its contacts, messages and settings.": "{edition} dejó todo listo para esta app: cada espacio, con sus contactos, mensajes y ajustes.",
   "There is not enough free room on the phone for the move: it needs about {size}, and {free} is free. Delete something large, or move with Backups to a computer.": "No hay espacio libre suficiente en el teléfono para el traslado: necesita unos {size}, y hay {free} libres. Borra algo grande, o trasládate con las Copias de seguridad a través de un ordenador.",
   "If this Erevos is the phone's SMS or phone app, make {edition} that app instead: until then SMS come here, where only the move shows.": "Si este Erevos es la app de SMS o de teléfono, haz que {edition} lo sea en su lugar: hasta entonces los SMS llegan aquí, donde solo se ve el traslado.",
+  "Erevos cannot read its keys":
+    "Erevos no puede leer sus claves",
+  "This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.":
+    "Este teléfono ya no da a Erevos las claves que guardaba en el almacén de claves del teléfono, como puede pasar tras una actualización del sistema. No es nada que hayas hecho tú. Sin ellas, los chats que siguen en este teléfono no se pueden abrir.",
+  "If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.":
+    "Si tienes una copia de seguridad, restáurala: toca Continuar y elige restaurar una copia en la configuración. Tus ordenadores vinculados y tus contactos no se ven afectados.",
+  "Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.":
+    "Al continuar, Erevos empieza como nuevo en este teléfono. Lo que había aquí y no está en ninguna copia no se puede recuperar.",
 };

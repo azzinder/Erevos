@@ -171,3 +171,26 @@ export function MoveFound({ move, onDone, onLater }: { move: FoundMove; onDone: 
     </Page>
   );
 }
+
+/**
+ * In place of everything else, when Erevos starts with no lock and no space on a phone that had
+ * them (lock/start-mark.ts keysLost): the keystore lost Erevos's keys. Nothing is written until
+ * **Go on** is tapped, which starts Erevos as new, where a backup can be restored.
+ */
+export function KeysLost({ onGoOn }: { onGoOn: () => void }) {
+  return (
+    <Page>
+      <Text variant="title" style={{ textAlign: 'center' }}>
+        {t('Erevos cannot read its keys')}
+      </Text>
+      <Card>
+        <Text>{t('This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.')}</Text>
+        <Text>{t('If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.')}</Text>
+        <Text tone="muted">{t('Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.')}</Text>
+        <Row wrap>
+          <Button title={t('Go on')} onPress={onGoOn} />
+        </Row>
+      </Card>
+    </Page>
+  );
+}

@@ -21,7 +21,7 @@ import { entryKey, isSealedPacket, keysPacket, openPacket, packetKeys, readKeysP
 import { bodyOf, checkedList, checkedListPq, devicesChanged, firstListIsNew, knownSince, stampKnown, checkedPass, PASS_MARGIN, readPass, verifyList, verifyListPq, verifyPass, type Body as ListBody, type DeviceList, type ListPq, type Pass } from './device-list';
 import { blankWay, copiedAs, waysFor, withEarlyFirst, withRoutes, withUnverified } from './endpoints';
 import { keyName, newSmallKey, randomNumber, sealSmall, type Small } from './small-packet';
-import { fromBase64, fromBase64Url, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
+import { fromBase64, fromBase64Url, fromBase64UrlStrict, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
 import { packed, unpacked } from './packing';
 import { circuitOf, tellTorChats } from './tor-chats';
 import { canTryLater, chatTorChanged, isQueueFull, sameRelay } from './relay';
@@ -1752,7 +1752,10 @@ export class E2E {
   private async startHolds(known: Contact, message: Message, me: string): Promise<boolean> {
     if (!known.pqKey) return true;
     if (!message.fq || !message.fa || !core.canSignPq()) return false;
-    return core.pqVerify(fromBase64(known.pqKey), START_CONTEXT, startSaid(me, known.identity, message.fa), fromBase64Url(message.fq)).catch(() => false);
+    // The signature as it came: one way to write it, or it is none.
+    const signed = fromBase64UrlStrict(message.fq);
+    if (!signed) return false;
+    return core.pqVerify(fromBase64(known.pqKey), START_CONTEXT, startSaid(me, known.identity, message.fa), signed).catch(() => false);
   }
 
   // Whether this chat's prekeys become due a contact outside any conversation now (Contact.offer):

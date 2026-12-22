@@ -495,4 +495,6 @@ export const cloudBackup: Record<string, string> = {
     "La sauvegarde elle-même dépasse {size} Mo, plus que ce qui revient d’un serveur. Faites-la plutôt dans un dossier, ou gardez moins de messages.",
   "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
     "La Collection que vous gardez hors des sauvegardes : ses photos et fichiers sur ce téléphone sont supprimés, et aucune sauvegarde ne les contient. Copiez-les d’abord ailleurs.",
+  "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
+    "Un groupe que vous avez créé, s’il a avancé depuis la sauvegarde : ses membres ne voient plus ce que vous y écrivez. Recréez-le et ajoutez-les.",
 };

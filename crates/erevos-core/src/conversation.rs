@@ -315,7 +315,9 @@ impl Conversation {
     /// its sending chain moves past `RESTORE_SKIP` keys, more than any one
     /// chain is likely to have sealed with since the backup was made, and its
     /// post-quantum ratchet, which has lost the epochs since, starts over in a
-    /// later generation that the other side follows it into.
+    /// later generation. The other side follows it there only while still in
+    /// its own epoch 0 (`Spqr::opening`): past it, the app's new conversation
+    /// is the way on.
     pub fn restored(&mut self) -> Result<(), Error> {
         // (`hold` goes further: it seals nothing in the chain put back.)
         self.session.skip_sending(RESTORE_SKIP)?;
@@ -888,17 +890,12 @@ mod tests {
 
     #[test]
     fn a_conversation_put_back_from_a_backup_starts_the_post_quantum_ratchet_over() {
+        // Still in epoch 0 on both sides: put back, it starts over in a later generation, and Bob follows it there.
         let (mut a, mut b) = pair_of_conversations();
         a.enable_pq();
-        talk(&mut a, &mut b, 60);
-        assert!(b.pq().unwrap().1 >= 2);
-        // After the backup, Alice goes on writing; Bob reads it all.
-        let backup = reload(&a);
-        for _ in 0..5 {
-            b.open(&a.seal(b"after the backup").unwrap()).unwrap();
-        }
-        // Put back, it starts over in a later generation, and Bob follows it there.
-        let mut restored = reload(&backup);
+        b.open(&a.seal(b"on").unwrap()).unwrap();
+        assert_eq!(b.pq().unwrap(), (0, 0));
+        let mut restored = reload(&a);
         restored.restored().unwrap();
         let (generation, epoch) = restored.pq().unwrap();
         assert!(generation > 0 && epoch == 0);
@@ -912,6 +909,38 @@ mod tests {
         a.restored().unwrap();
         b.open(&a.seal(b"x").unwrap()).unwrap();
         assert_eq!(b.pq().unwrap().0, a.pq().unwrap().0);
+    }
+
+    #[test]
+    fn past_epoch_zero_the_classic_keys_alone_cannot_start_the_post_quantum_ratchet_over() {
+        let (mut a, mut b) = pair_of_conversations();
+        a.enable_pq();
+        talk(&mut a, &mut b, 60);
+        let (generation, epoch) = b.pq().unwrap();
+        assert!(epoch >= 2);
+        // A backup put back after epochs were made: its later generation is not followed, and Bob
+        // stays where he was. The app's new conversation is the way on (E2E.startAnew).
+        let mut restored = reload(&a);
+        restored.restored().unwrap();
+        assert!(matches!(b.open(&restored.seal(b"back again").unwrap()), Err(Error::Crypto)));
+        assert_eq!(b.pq().unwrap(), (generation, epoch));
+        // What someone with only the classic keys can make: Alice's state without anything of
+        // the post-quantum ratchet, and a fresh one of a later generation in its place.
+        let kept = a.to_secret_bytes();
+        let head = 1 + 64 + 32;
+        assert_eq!(kept[head], PQ_KEPT);
+        let len = u32::from_be_bytes(kept[head + 1..head + 5].try_into().unwrap()) as usize;
+        let fresh = Spqr::starting(true, generation + 1).to_secret_bytes();
+        let mut forged = kept[..head].to_vec();
+        forged.push(PQ_KEPT);
+        forged.extend_from_slice(&(fresh.len() as u32).to_be_bytes());
+        forged.extend_from_slice(&fresh);
+        forged.extend_from_slice(&kept[head + 5 + len..]);
+        let mut forger = Conversation::from_secret_bytes(&forged).unwrap();
+        assert!(matches!(b.open(&forger.seal(b"forged with classic keys only").unwrap()), Err(Error::Crypto)));
+        assert_eq!(b.pq().unwrap(), (generation, epoch));
+        // And the two go on as they were.
+        assert_eq!(b.open(&a.seal(b"still here").unwrap()).unwrap(), b"still here");
     }
 
     #[test]

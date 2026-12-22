@@ -494,4 +494,6 @@ export const cloudBackup: Record<string, string> = {
     "Sama kopija je veća od {size} MB, više nego što se vraća sa servera. Napravite je u fascikli, ili čuvajte manje poruka.",
   "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
     "Zbirka koju držite izvan kopija: njene fotografije i datoteke na ovom telefonu se brišu, a nijedna kopija ih nema. Prvo ih kopirajte negdje drugdje.",
+  "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
+    "Grupa koju ste sami napravili, ako je odmakla od kopije: njeni članovi više ne vide šta tamo pišete. Napravite je ponovo i dodajte ih.",
 };

@@ -56,4 +56,12 @@ export const releaseNotice: Record<string, string> = {
   "{edition} made everything ready for this app: every space, with its contacts, messages and settings.": "{edition} ha preparato tutto per questa app: ogni spazio, con i suoi contatti, messaggi e impostazioni.",
   "There is not enough free room on the phone for the move: it needs about {size}, and {free} is free. Delete something large, or move with Backups to a computer.": "Non c'è abbastanza spazio libero sul telefono per il passaggio: servono circa {size}, e sono liberi {free}. Cancella qualcosa di grande, o passa con i Backup tramite un computer.",
   "If this Erevos is the phone's SMS or phone app, make {edition} that app instead: until then SMS come here, where only the move shows.": "Se questo Erevos è l'app per SMS o telefono, rendi invece {edition} quell'app: fino ad allora gli SMS arrivano qui, dove si vede solo il passaggio.",
+  "Erevos cannot read its keys":
+    "Erevos non riesce a leggere le sue chiavi",
+  "This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.":
+    "Questo telefono non dà più a Erevos le chiavi che teneva nell’archivio chiavi del telefono, come può succedere dopo un aggiornamento di sistema. Non è colpa tua. Senza di esse le chat ancora su questo telefono non si possono aprire.",
+  "If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.":
+    "Se hai un backup, ripristinalo: tocca Continua e scegli di ripristinare un backup nella configurazione. I tuoi computer collegati e i tuoi contatti non sono toccati.",
+  "Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.":
+    "Continuando, Erevos riparte come nuovo su questo telefono. Ciò che era qui e non è in nessun backup non si può recuperare.",
 };

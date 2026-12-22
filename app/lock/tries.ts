@@ -9,8 +9,15 @@ import { device } from '../modules/erevos-device';
 // Wrong passwords are counted on the phone, across restarts, wherever a password is checked (the
 // lock screen, and the lock settings, which compare a new password with the other spaces'). After
 // FREE_TRIES, every further wrong one makes the next check wait, twice as long each time, up to
-// an hour. One count for every space, as the lock screen comes before any space. A right
-// password ends the wait.
+// an hour. One count for every space, as the lock screen comes before any space.
+//
+// A right password takes back only its own count and ends the wait: it does not clear the wrong
+// ones before it. Cleared by any right password, whoever knew one password (the second one, given
+// up under pressure) guessed at the other for ever with no wait: four guesses, one unlock with the
+// known one, again. Wrong tries are let go of with time instead, one for every FORGET_MS without
+// another, on the clock the owner cannot set: a slip of the finger is forgotten by the next day,
+// and a guesser who knows a password is held to about one guess an hour (12-21 AI-assisted
+// security review). The same holds for the PINs of chats and notes, each counted apart.
 //
 // The wait is measured on a clock the owner cannot set (uptimeNow): on Android how long the phone
 // has been on since it started (modules/erevos-device, clock), elsewhere how long this page has
@@ -38,6 +45,8 @@ const MAX_WAIT_MS = 3_600_000;
  *  moving the date forward lets nothing go, and neither does a new start of the phone, after which
  *  how long passed cannot be known. The wait a search brings stays short for the same reason. */
 const SEARCH_FORGET_MS = 15 * 60_000;
+/** A wrong password or PIN is let go of after this long without another, one at a time (searches go by SEARCH_FORGET_MS). */
+export const FORGET_MS = 60 * 60_000;
 const SEARCH_MAX_WAIT_MS = 5 * 60_000;
 
 /** The clock the owner cannot set: ms since it started, and which start it is. */
@@ -197,9 +206,10 @@ export function oneCheckAtATime<T>(run: () => Promise<T>): Promise<T> {
 export function countedCheck<T>(entry: string, now: number, check: () => Promise<T>, right: (result: T) => boolean): Promise<T> {
   return oneCheckAtATime(async () => {
     await assertNotLockedOut(now, entry);
+    const before = await load(entry);
     await recordWrongPassword(now, entry);
     const result = await check();
-    if (right(result)) await recordRightPassword(entry);
+    if (right(result)) await recordRightPassword(entry, before);
     return result;
   });
 }
@@ -209,7 +219,8 @@ export async function recordWrongPassword(now = Date.now(), entry = KEY): Promis
   const before = await load(entry);
   const search = entry === SEARCH_TRIES;
   const clock = uptimeNow();
-  const fails = (search ? searchFailsLeft(before.fails, sinceLast(before, now, clock)) : before.fails) + 1;
+  const since = sinceLast(before, now, clock);
+  const fails = (search ? searchFailsLeft(before.fails, since) : failsLeft(before.fails, since)) + 1;
   const wait = waitAfter(fails, entry);
   const until = wait ? now + wait : 0;
   const waitClock = wait ? clock : null;
@@ -219,13 +230,33 @@ export async function recordWrongPassword(now = Date.now(), entry = KEY): Promis
     wait,
     up: waitClock?.up ?? 0,
     boot: waitClock?.boot ?? '',
-    ...(search ? { at: now, ...(clock ? { lastUp: clock.up, lastBoot: clock.boot } : {}) } : {}),
+    at: now,
+    ...(clock ? { lastUp: clock.up, lastBoot: clock.boot } : {}),
   });
   return until;
 }
 
-export async function recordRightPassword(entry = KEY): Promise<void> {
-  await save(entry, NONE);
+/** What is left of `fails` wrong passwords or PINs after `since` ms without another: one let go of for each FORGET_MS. */
+export function failsLeft(fails: number, since: number): number {
+  return Math.max(0, fails - Math.floor(since / FORGET_MS));
+}
+
+/**
+ * A right password: the wait is over, and the count taken for this very check before it ran
+ * (countedCheck) is taken back, with when the last wrong one was, so the wrong ones before it
+ * (`before`, the count as it was before the check) stay as they were, to be let go of with time.
+ * A search that opened hidden chats clears its own count, as before: it is let go of in minutes
+ * anyway.
+ */
+export async function recordRightPassword(entry = KEY, before?: Tries): Promise<void> {
+  if (entry === SEARCH_TRIES || !before) return save(entry, NONE);
+  const { fails, at, lastUp, lastBoot } = before;
+  await save(entry, {
+    ...NONE,
+    fails,
+    ...(at !== undefined ? { at } : {}),
+    ...(lastUp !== undefined && lastBoot !== undefined ? { lastUp, lastBoot } : {}),
+  });
 }
 
 /** "Try again in …", in seconds or minutes. */

@@ -56,4 +56,12 @@ export const releaseNotice: Record<string, string> = {
   "{edition} made everything ready for this app: every space, with its contacts, messages and settings.": "Το {edition} ετοίμασε τα πάντα για αυτή την εφαρμογή: κάθε χώρο, με τις επαφές, τα μηνύματα και τις ρυθμίσεις του.",
   "There is not enough free room on the phone for the move: it needs about {size}, and {free} is free. Delete something large, or move with Backups to a computer.": "Δεν υπάρχει αρκετός ελεύθερος χώρος στο τηλέφωνο για τη μετακόμιση: χρειάζεται περίπου {size}, και είναι ελεύθερα {free}. Διάγραψε κάτι μεγάλο, ή μετακόμισε με τα Αντίγραφα ασφαλείας μέσω υπολογιστή.",
   "If this Erevos is the phone's SMS or phone app, make {edition} that app instead: until then SMS come here, where only the move shows.": "Αν αυτό το Erevos είναι η εφαρμογή SMS ή τηλεφώνου του κινητού, κάνε το {edition} αυτή την εφαρμογή: μέχρι τότε τα SMS έρχονται εδώ, όπου φαίνεται μόνο η μετακόμιση.",
+  "Erevos cannot read its keys":
+    "Το Erevos δεν μπορεί να διαβάσει τα κλειδιά του",
+  "This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.":
+    "Αυτό το τηλέφωνο δεν δίνει πια στο Erevos τα κλειδιά που κρατούσε στην κλειδοθήκη του τηλεφώνου, όπως μπορεί να συμβεί μετά από ενημέρωση του συστήματος. Δεν έκανες εσύ κάτι λάθος. Χωρίς αυτά, οι συνομιλίες που είναι ακόμη σε αυτό το τηλέφωνο δεν ανοίγουν.",
+  "If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.":
+    "Αν έχεις αντίγραφο ασφαλείας, επανάφερέ το: πάτησε Συνέχισε και διάλεξε επαναφορά αντιγράφου στη ρύθμιση. Οι συνδεδεμένοι υπολογιστές σου και οι επαφές σου δεν επηρεάζονται.",
+  "Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.":
+    "Με το Συνέχισε το Erevos ξεκινά σαν καινούργιο σε αυτό το τηλέφωνο. Ό,τι ήταν εδώ και δεν υπάρχει σε αντίγραφο δεν μπορεί να επανέλθει.",
 };

@@ -56,4 +56,12 @@ export const releaseNotice: Record<string, string> = {
   "{edition} made everything ready for this app: every space, with its contacts, messages and settings.": "{edition} hat alles für diese App bereitgemacht: jeden Bereich, mit seinen Kontakten, Nachrichten und Einstellungen.",
   "There is not enough free room on the phone for the move: it needs about {size}, and {free} is free. Delete something large, or move with Backups to a computer.": "Auf dem Telefon ist nicht genug Platz für den Umzug frei: Er braucht etwa {size}, und {free} ist frei. Lösche etwas Großes, oder zieh mit Backups über einen Computer um.",
   "If this Erevos is the phone's SMS or phone app, make {edition} that app instead: until then SMS come here, where only the move shows.": "Wenn dieses Erevos die SMS- oder Telefon-App des Telefons ist, mach stattdessen {edition} dazu: Bis dahin kommen SMS hierher, wo nur der Umzug zu sehen ist.",
+  "Erevos cannot read its keys":
+    "Erevos kann seine Schlüssel nicht lesen",
+  "This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.":
+    "Dieses Telefon gibt Erevos die Schlüssel nicht mehr, die es im Schlüsselspeicher des Telefons aufbewahrte, wie es nach einem Systemupdate vorkommen kann. Du hast nichts falsch gemacht. Ohne sie lassen sich die Chats, die noch auf diesem Telefon sind, nicht öffnen.",
+  "If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.":
+    "Wenn du eine Sicherung hast, stelle sie wieder her: Tippe auf Weiter und wähle in der Einrichtung, eine Sicherung wiederherzustellen. Deine verbundenen Computer und deine Kontakte sind nicht betroffen.",
+  "Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.":
+    "Mit Weiter beginnt Erevos auf diesem Telefon wie neu. Was hier war und in keiner Sicherung ist, lässt sich nicht zurückholen.",
 };

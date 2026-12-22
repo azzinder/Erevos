@@ -56,4 +56,12 @@ export const releaseNotice: Record<string, string> = {
   "{edition} made everything ready for this app: every space, with its contacts, messages and settings.": "{edition} je pripremio sve za ovu aplikaciju: svaki prostor, s kontaktima, porukama i postavkama.",
   "There is not enough free room on the phone for the move: it needs about {size}, and {free} is free. Delete something large, or move with Backups to a computer.": "Na telefonu nema dovoljno slobodnog prostora za prelazak: treba oko {size}, a slobodno je {free}. Obrišite nešto veliko, ili pređite pomoću Rezervnih kopija preko računara.",
   "If this Erevos is the phone's SMS or phone app, make {edition} that app instead: until then SMS come here, where only the move shows.": "Ako je ovaj Erevos aplikacija za SMS ili telefon, postavite umjesto njega {edition}: do tada SMS stižu ovdje, gdje se vidi samo prelazak.",
+  "Erevos cannot read its keys":
+    "Erevos ne može pročitati svoje ključeve",
+  "This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.":
+    "Ovaj telefon više ne daje Erevosu ključeve koje je čuvao u spremištu ključeva telefona, što se može dogoditi nakon ažuriranja sistema. Nisi ti ništa pogriješio. Bez njih se razgovori koji su još na ovom telefonu ne mogu otvoriti.",
+  "If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.":
+    "Ako imaš sigurnosnu kopiju, vrati je: dodirni Nastavi i u podešavanju izaberi vraćanje kopije. Tvoji povezani računari i tvoji kontakti nisu pogođeni.",
+  "Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.":
+    "Nastavkom Erevos kreće kao nov na ovom telefonu. Ono što je bilo ovdje, a nije ni u jednoj kopiji, ne može se vratiti.",
 };

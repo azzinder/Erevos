@@ -56,4 +56,12 @@ export const releaseNotice: Record<string, string> = {
   "{edition} made everything ready for this app: every space, with its contacts, messages and settings.": "{edition} a tout préparé pour cette app : chaque espace, avec ses contacts, messages et réglages.",
   "There is not enough free room on the phone for the move: it needs about {size}, and {free} is free. Delete something large, or move with Backups to a computer.": "Il n'y a pas assez de place libre sur le téléphone pour le passage : il faut environ {size}, et {free} est libre. Supprime quelque chose de gros, ou passe par les Sauvegardes avec un ordinateur.",
   "If this Erevos is the phone's SMS or phone app, make {edition} that app instead: until then SMS come here, where only the move shows.": "Si cet Erevos est l'app SMS ou téléphone, fais plutôt de {edition} cette app : d'ici là les SMS arrivent ici, où ne s'affiche que le passage.",
+  "Erevos cannot read its keys":
+    "Erevos ne peut pas lire ses clés",
+  "This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.":
+    "Ce téléphone ne donne plus à Erevos les clés qu’il gardait dans le magasin de clés du téléphone, comme cela peut arriver après une mise à jour du système. Vous n’y êtes pour rien. Sans elles, les discussions encore sur ce téléphone ne peuvent pas s’ouvrir.",
+  "If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.":
+    "Si vous avez une sauvegarde, restaurez-la : touchez Continuer, puis choisissez de restaurer une sauvegarde dans la configuration. Vos ordinateurs liés et vos contacts ne sont pas touchés.",
+  "Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.":
+    "Continuer fait repartir Erevos comme neuf sur ce téléphone. Ce qui était ici et ne figure dans aucune sauvegarde ne peut pas être récupéré.",
 };

@@ -146,6 +146,19 @@ impl Prekeys {
     }
 }
 
+// Low-order keys are refused (docs/protocol.md): a key of low order gives the
+// same shared secret whatever the other key is, so an identity or an
+// ephemeral key of that kind would leave the handshake resting on ML-KEM
+// alone, and make an "identity" anyone can stand in for (12-21 AI-assisted
+// security review).
+fn contributory(shared: &[Option<&x25519_dalek::SharedSecret>]) -> Result<(), Error> {
+    if shared.iter().flatten().all(|dh| dh.was_contributory()) {
+        Ok(())
+    } else {
+        Err(Error::Malformed)
+    }
+}
+
 /// Starts a session as the sender. Returns the session and the message to
 /// send with the first ciphertext.
 pub fn initiate(me: &Identity, bundle: &PrekeyBundle) -> Result<(Session, InitialMessage), Error> {
@@ -157,6 +170,7 @@ pub fn initiate(me: &Identity, bundle: &PrekeyBundle) -> Result<(Session, Initia
     let dh2 = ephemeral.diffie_hellman(&bundle.identity_dh);
     let dh3 = ephemeral.diffie_hellman(&bundle.signed_prekey);
     let dh4 = bundle.one_time.as_ref().map(|o| ephemeral.diffie_hellman(&o.public));
+    contributory(&[Some(&dh1), Some(&dh2), Some(&dh3), dh4.as_ref()])?;
     let (ct, pq_ss) = mlkem::encapsulate(&bundle.pq_prekey)?;
 
     let mut parts: Vec<&[u8]> = vec![dh1.as_bytes(), dh2.as_bytes(), dh3.as_bytes()];
@@ -191,6 +205,7 @@ pub fn respond(me: &Identity, keys: &mut Prekeys, message: &InitialMessage) -> R
         }
         None => None,
     };
+    contributory(&[Some(&dh1), Some(&dh2), Some(&dh3), dh4.as_ref()])?;
 
     let mut parts: Vec<&[u8]> = vec![dh1.as_bytes(), dh2.as_bytes(), dh3.as_bytes()];
     if let Some(d) = &dh4 {
@@ -303,6 +318,21 @@ mod tests {
         assert_eq!(b.decrypt(&h, &c, ad).unwrap(), b"hello bob");
         let (h, c) = b.encrypt(b"hi alice", ad).unwrap();
         assert_eq!(a.decrypt(&h, &c, ad).unwrap(), b"hi alice");
+    }
+
+    #[test]
+    fn low_order_keys_are_refused() {
+        // The identity element: every shared secret with it is all zeros.
+        let low = PublicKey::from([0u8; 32]);
+        let alice = Identity::generate();
+        let (bob_id, mut bob_keys, bundles) = bob(1);
+        let (_, mut first) = initiate(&alice, &bundles[0]).unwrap();
+        first.ephemeral = low;
+        assert!(matches!(respond(&bob_id, &mut bob_keys, &first), Err(Error::Malformed)));
+        let (bob_id, mut bob_keys, bundles) = bob(0);
+        let (_, mut first) = initiate(&alice, &bundles[0]).unwrap();
+        first.identity_dh = low;
+        assert!(matches!(respond(&bob_id, &mut bob_keys, &first), Err(Error::Malformed)));
     }
 
     #[test]

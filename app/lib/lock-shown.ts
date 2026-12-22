@@ -16,7 +16,7 @@ import type { OnlyPart } from './open-link';
 export type LockPhase =
   | { kind: 'open'; space: number; passwordLock: boolean; only?: OnlyPart }
   | { kind: 'locked'; behind?: number }
-  | { kind: 'loading' | 'setup' | 'moved' | 'move-found' };
+  | { kind: 'loading' | 'setup' | 'moved' | 'move-found' | 'keys-lost' };
 
 export type LockShown = { space: number; passwordLock: boolean; only: OnlyPart | null };
 

@@ -35,7 +35,7 @@ import { checkedLook, type Look } from '../theme/look';
 import { timedStep } from './debug-log';
 import { offerRef, readOffer, type FileFrom, type FileOffer } from './attachments';
 import * as core from './core';
-import { fromBase64, fromHex, randomBytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
+import { fromBase64, fromBase64Strict, fromHex, randomBytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
 import { fromBase64Url, toBase64Url } from './e2e';
 import { checkedLive, type Live } from './chat-parts';
 import { decodeGroupCall, type GroupCallSignal } from './group-call-signal';
@@ -2191,8 +2191,10 @@ export class Groups {
       const now = this.find(id)!;
       if (said.t === 'renew') {
         // A member still in the classic group of a group that moved is put in the post-quantum one (#228).
-        const pq = now.pq && said.pq ? fromBase64(said.pq) : null;
-        if (now.admin) await this.renewMember(id, opened.sender, from, pq ?? fromBase64(said.kp), before, transport, pq ? 'moved' : 'renewed');
+        // Key packages as they came from the member: one way to write each, or it is none.
+        const pq = now.pq && said.pq ? fromBase64Strict(said.pq) : null;
+        const kp = pq ?? fromBase64Strict(said.kp);
+        if (now.admin && kp) await this.renewMember(id, opened.sender, from, kp, before, transport, pq ? 'moved' : 'renewed');
         return;
       }
       if (said.t === 'pq?') {

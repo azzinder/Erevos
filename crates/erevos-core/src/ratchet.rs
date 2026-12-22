@@ -205,7 +205,7 @@ impl Session {
         }
         if self.dhr.map(|k| k.to_bytes()) != Some(header.dh) {
             self.skip_until(header.pn)?;
-            self.dh_ratchet(PublicKey::from(header.dh));
+            self.dh_ratchet(PublicKey::from(header.dh))?;
         }
         self.skip_until(header.n)?;
         let (next, mk) = kdf_ck(self.ckr.as_ref().ok_or(Error::NotReady)?);
@@ -243,18 +243,26 @@ impl Session {
         }
     }
 
-    fn dh_ratchet(&mut self, their: PublicKey) {
+    // A ratchet key of low order gives the same shared secret whatever this
+    // side's key is: refused, as everywhere else in the core (12-21
+    // AI-assisted security review).
+    fn dh_ratchet(&mut self, their: PublicKey) -> Result<(), Error> {
+        let received = self.dhs.diffie_hellman(&their);
+        if !received.was_contributory() {
+            return Err(Error::Malformed);
+        }
         self.pn = self.ns;
         self.ns = 0;
         self.nr = 0;
         self.dhr = Some(their);
-        let (rk, ckr) = kdf_rk(&self.rk, &self.dhs.diffie_hellman(&their).to_bytes());
+        let (rk, ckr) = kdf_rk(&self.rk, &received.to_bytes());
         self.rk = rk;
         self.ckr = Some(ckr);
         self.dhs = StaticSecret::random_from_rng(OsRng);
         let (rk, cks) = kdf_rk(&self.rk, &self.dhs.diffie_hellman(&their).to_bytes());
         self.rk = rk;
         self.cks = Some(cks);
+        Ok(())
     }
 }
 
