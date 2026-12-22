@@ -49,10 +49,10 @@ every style, and the fixes of a security review.
 - **Told of messages after Android closes Erevos** (Android): a small watcher of its own, which Android leaves
   running long after it closes the app, asks the open space's server whether messages came and says only how many,
   or that a call rings; the messages still come when you open Erevos. Should the phone close the watcher too, or
-  all of Erevos as it is swiped away, it starts again by itself within seconds, or at most 15 minutes. Not for a
-  space or chat that goes through Tor, nor for hidden chats, nor while Erevos's own VPN is on or the messages
-  notice is off; muted chats stay quiet, and so does the notice in the quiet hours. It keeps the phone awake only
-  in the battery modes that do, and says nothing twice should it start again.
+  all of Erevos as it is swiped away, it starts again by itself, usually within 15 minutes. Not for a space or
+  chat that goes through Tor, nor for hidden chats, nor while Erevos's own VPN is on or the messages notice is
+  off; muted chats stay quiet, and so does the notice in the quiet hours. It keeps the phone awake only in the
+  battery modes that do, and says nothing twice should it start again.
 - **Glass in every style**: Neon, Matrix, Paper, Aurora, Custom with its ready-made looks, and Material You now take
   the glass look. **Behind the glass** chooses the style's own background or the glass's wallpaper.
 - **Appearance** opens with the ready-made looks; every other choice is under **Customize**. The password screen
@@ -67,6 +67,9 @@ every style, and the fixes of a security review.
   A new PIN of hidden chats needs six characters. What you copied leaves the clipboard after a minute.
 - **A damaged file is said**, not read as empty: nothing is saved over it, and the home screen says what to do. Keys
   the phone's keystore lost are told apart from a first start.
+- **SOS says what left the phone**: how many contacts it went to and for how many it still waits on the phone, said
+  again as more of it goes; and its button reads clearly in every dark style and in Easy-read view.
+- **A restore that fails** puts the phone back as it was also when the phone is full, and says so if it could not.
 - In an encrypted Matrix room, a message that came without encryption is marked **Not encrypted**.
 
 ### Under the hood
@@ -88,6 +91,9 @@ every style, and the fixes of a security review.
   fetches only public addresses, a correction in the clear rewrites nothing that came encrypted (Matrix, XMPP), the
   server still hands over what it holds with its disk full, and the computer app's Electron fuses are set. See
   `docs/threat-model.md` and `docs/what-if.md`.
+- Fixes from the AI-assisted code review of 12-22: no device is linked while Erevos cannot read whether it has a
+  password lock, and what one device was brought is not the start of the next one's choice; the web app's panic
+  button wipes its data before it waits for any push service, with the count of its notices.
 - The server's panel says how quickly phones take what comes to them, and whether late messages are the
   server's fault or a phone's, totals only; and with a chat's check code, what the server knows of that one queue.
 - Web addresses in a message are found one character at a time, with no repeating pattern (`lib/links.ts`
