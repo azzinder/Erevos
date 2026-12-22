@@ -73,7 +73,7 @@ test('#209: a chat\'s Appearance has This chat, Bubbles or Thread for that chat 
   assert.match(look, /const inChat = useAppLook\(\);/);
   // Easy-read view, the home and chat views and Motion change the whole app: only in the app's own Appearance.
   assert.match(look, /const appWide = shows\('style'\) && title === undefined && inChat === null;/);
-  assert.match(look, /\{appWide && !look\.clear \? <ViewChoices look=\{look\} setLook=\{\(patch\) => void setLook\(patch\)\} \/> : null\}/);
+  assert.match(look, /\{appWide && !look\.clear && more \? <ViewChoices look=\{look\} setLook=\{\(patch\) => void setLook\(patch\)\} \/> : null\}/);
   assert.doesNotMatch(look, /app\.setLook|For the whole app|Only this chat/);
   assert.match(look, /<ChatViewHere here=\{look\.chatViewHere\} app=\{inChat\.look\.chatView\} setHere=\{\(chatViewHere\) => void setLook\(\{ chatViewHere \}\)\} \/>/);
   const choices = read('components/view-choices.tsx');
