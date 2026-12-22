@@ -509,5 +509,5 @@ export const chat: Record<string, string> = {
   "Disappears in {time}": "Disparaît dans {time}",
   "This build of Erevos cannot open these chats. Update it.": "Cette version d’Erevos ne peut pas ouvrir ces discussions. Mets-la à jour.",
   "A new PIN needs {n} characters at least: someone who often holds your phone open could guess a shorter one in a few weeks.":
-    "Un nouveau code PIN demande au moins {n} caractères : quelqu’un qui a souvent votre téléphone déverrouillé en main pourrait en deviner un plus court en quelques semaines.",
+    "Un nouveau code PIN demande au moins {n} caractères : quelqu’un qui a souvent ton téléphone déverrouillé en main pourrait en deviner un plus court en quelques semaines.",
 };

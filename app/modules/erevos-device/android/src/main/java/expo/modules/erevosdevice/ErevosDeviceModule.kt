@@ -418,6 +418,11 @@ class ErevosDeviceModule : Module() {
       Panic.renew(app)
     }
 
+    // The keys in the phone's keystore go now, ahead of a wipe that follows (Panic.keysGone).
+    Function("panicKeys") {
+      Panic.keysGone()
+    }
+
     Function("seenPanicRefused") {
       val app = context?.applicationContext ?: return@Function Unit
       Panic.seenRefused(app)

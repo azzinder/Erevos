@@ -13,7 +13,7 @@
 //!
 //! The port asks for no secret, as a call cannot give one: another app on the phone that finds it
 //! reaches that one call server through the VPN, which asks for its own credentials, and nothing
-//! else.
+//! else; and only while a call uses the port, or just did (`IDLE`).
 
 use std::collections::HashMap;
 use std::io;
@@ -34,6 +34,9 @@ const MOST: usize = 12;
 
 /// How long the far end may take to answer, the TLS greeting with it.
 const REACH: Duration = Duration::from_secs(20);
+
+/// How long a way lent stays with no connection through it: a call sets its own up in seconds.
+const IDLE: Duration = Duration::from_secs(180);
 
 type Key = (String, u16, bool);
 
@@ -114,6 +117,10 @@ async fn serve(listener: TcpListener, core: Arc<Core>, host: String, port: u16, 
                 open.spawn(one(stream, core.clone(), host.clone(), port, tls.clone()));
             }
             Some(_) = open.join_next(), if !open.is_empty() => {}
+            // Lent for a call, not for good: with no connection through it for IDLE the port
+            // closes, so it is not left open to the phone's other apps after the call. The next
+            // call is lent a new one ([`Forwards::lend`] sees this task finished).
+            () = tokio::time::sleep(IDLE), if open.is_empty() => return,
         }
     }
 }

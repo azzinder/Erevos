@@ -108,6 +108,14 @@ export function panicFolderChanged(folder: string): void {
 export async function wipeNow(backupsIn = ''): Promise<void> {
   // Not taken later for lost keys, should the wipe be cut short after the keys went (lock/start-mark.ts).
   await markStart({ set: false, lock: false });
+  // The keys first: nothing on the phone opens from here, whatever the rest takes (Panic.kt keysGone).
+  if (CAN_PANIC_APP) {
+    try {
+      device?.panicKeys?.();
+    } catch {
+      // device.wipeNow below deletes them too.
+    }
+  }
   // The maps' key first, then their files: what stays of them on the phone never opens (lib/maps.ts).
   await wipeMaps().catch(() => undefined);
   // Where the phone is is no longer followed, and its notice goes.

@@ -173,6 +173,16 @@ export const CHECK_WARN = 10 * 60_000;
 export const LATE = '[late]';
 export const FINE = '[fine]';
 const LATE_TIMES = 3;
+/**
+ * By when a member says I'm fine next, in minutes since 1970, said by their phone each time the
+ * timer is set or they say it; 0, the timer is off. The other phones keep it and watch it by
+ * themselves: a phone that broke, sank, ran out of battery or has no signal cannot say that its
+ * owner is late, which is when it matters most (12-21 AI-assisted security review). Before this
+ * only the late phone itself told the others.
+ */
+const FINE_BY = /^\[fine-by:(\d{1,9})\]$/;
+/** How long past that the others wait for word of it before they say so by themselves. */
+export const FINE_BY_GRACE = 5 * 60_000;
 
 export const QUICK = ["I'm fine", 'Wait for me', 'Going back', 'I need help', 'Here'] as const;
 
@@ -274,6 +284,8 @@ export class Outings {
   // Members who did not say I'm fine in time, by outing and number: since when, and when they last
   // said they are fine, so one said again later, or carried late, is not taken for new (#129).
   private readonly late = new Map<string, { since: number | null; fine: number }>();
+  // By when each member says I'm fine next, as their phone last said (FINE_BY), and when it said so.
+  private readonly fineBy = new Map<string, { outing: string; from: number; by: number; at: number }>();
   // This phone's own cries for help: the outing, and when it last went.
   private mySos = new Map<string, { since: number; last: number; times: number; seen: boolean }>();
   private readonly listeners = new Set<() => void>();
@@ -625,6 +637,22 @@ export class Outings {
         this.changed();
         return;
       }
+      const fineBy = FINE_BY.exec(small.text);
+      if (fineBy) {
+        // Their timer, set or said again: kept, and watched here from now (watch). Said again, they
+        // are fine, should this phone have said otherwise by itself.
+        const key = `${outing.id}:${opened.from}`;
+        const at = takenAt(small.at, now);
+        if (at > (this.fineBy.get(key)?.at ?? 0)) {
+          const by = Number(fineBy[1]) * 60_000;
+          if (by > 0) this.fineBy.set(key, { outing: outing.id, from: opened.from, by, at });
+          else this.fineBy.delete(key);
+          this.lateCame(outing, opened.from, false, at);
+        }
+        this.carryOn(outing, bytes, node, way, opened.from, now, small);
+        this.changed();
+        return;
+      }
       if (small.text === LATE || small.text === FINE) {
         this.lateCame(outing, opened.from, small.text === LATE, takenAt(small.at, now));
         this.carryOn(outing, bytes, node, way, opened.from, now, small);
@@ -703,7 +731,7 @@ export class Outings {
       // A text that says something to the phones: an SOS with no place at an SOS's level; more
       // time and a member's radio at a place's, not paced with the member's places.
       const said = small?.kind === 'text' ? small.text : '';
-      const level = said === SOS_NOWHERE || said === LATE || kind === 'sos' || kind === 'seen' ? 'sos' : UNTIL.test(said) || RADIO.test(said) || said === HERE_NOWHERE || said === FINE ? 'place' : kind === 'text' ? 'chat' : 'place';
+      const level = said === SOS_NOWHERE || said === LATE || kind === 'sos' || kind === 'seen' ? 'sos' : UNTIL.test(said) || RADIO.test(said) || FINE_BY.test(said) || said === HERE_NOWHERE || said === FINE ? 'place' : kind === 'text' ? 'chat' : 'place';
       ways.sendSealed(bytes, level);
       return;
     }
@@ -841,7 +869,7 @@ export class Outings {
     // Seen: that cry for help is no longer said again.
     if (small.kind === 'seen') box = box.filter((m) => !(m.sos && m.from === small.of));
     const sos = small.kind === 'sos' || text === SOS_NOWHERE;
-    const level: SmallLevel = sos || small.kind === 'seen' || text === LATE ? 'sos' : text !== null && (UNTIL.test(text) || text === FINE) ? 'place' : 'chat';
+    const level: SmallLevel = sos || small.kind === 'seen' || text === LATE ? 'sos' : text !== null && (UNTIL.test(text) || FINE_BY.test(text) || text === FINE) ? 'place' : 'chat';
     // Of one member's cries for help, only the last.
     if (sos) box = box.filter((m) => !(m.sos && m.from === from));
     box.push({ bytes, level, at: now, from, sos });
@@ -1039,6 +1067,16 @@ export class Outings {
   /** Says once each member newly lost or far, and the end near. */
   private watch(now: number) {
     this.checkWatch(now);
+    // The others' timers, watched here: one whose time went by with no word from their phone, not
+    // even that they are late, is said late by this phone itself.
+    for (const [key, due] of this.fineBy) {
+      const outing = this.all.get(due.outing);
+      if (!outing || outing.state !== 'in' || now > outing.until) {
+        this.fineBy.delete(key);
+        continue;
+      }
+      if (now >= due.by + FINE_BY_GRACE) this.lateCame(outing, due.from, true, due.by);
+    }
     for (const outing of this.active(now)) {
       if (!this.watching.has(outing.id)) this.watching.set(outing.id, now);
       const ending = `ending:${outing.id}`;
@@ -1068,6 +1106,8 @@ export class Outings {
     this.said.delete(`check:${id}`);
     this.kept();
     if (wasLate) this.out(this.all.get(id)!, { kind: 'text', at: now, text: FINE }, 'place');
+    // By when it is said next, for the others' phones to watch by themselves (FINE_BY); 0, no longer.
+    if (every > 0 || outing.check) this.out(this.all.get(id)!, { kind: 'text', at: now, text: `[fine-by:${every > 0 ? Math.ceil((now + every) / 60_000) : 0}]` }, 'place');
   }
 
   /** The owner says I'm fine: the timer begins again; when the others were told otherwise, they are told so. */

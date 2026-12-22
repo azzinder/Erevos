@@ -66,6 +66,8 @@ internal object Panic {
   private const val TELL = "tell"
   // How long the wipe waits for the apps told to get TRIGGER before Android stops Erevos.
   private const val TELL_MS = 600L
+  /** How long the backups' folder is given to delete them, before the wipe goes on without it. */
+  private const val BACKUPS_MS = 5000L
   // The names Erevos gives backups (lock/backup.ts BACKUP_PREFIX).
   private const val BACKUP_PREFIX = "erevos-backup-"
   // The Collection's player service (modules/erevos-collection), named by its class, so this module does not depend on that one.
@@ -262,13 +264,26 @@ internal object Panic {
    */
   fun wipe(context: Context, activity: Activity? = null): Boolean {
     val app = context.applicationContext
+    // The keys first, before anything that takes time (12-21 AI-assisted security review): from
+    // here nothing Erevos keeps on the phone can be read, should the phone be taken, turned off or
+    // Erevos closed before the rest is done.
+    keysGone()
     val telling = runCatching { tellAll(app, activity) }.getOrDefault(false)
     Thread {
       Log.i(TAG, "Wiping")
       if (telling) runCatching { Thread.sleep(TELL_MS) }
       val prefs = prefs(app)
       runCatching { app.stopService(Intent().setClassName(app, COLLECTION_PLAYER)) }
-      if (prefs.getBoolean(BACKUPS, false)) deleteBackups(app, prefs.getString(FOLDER, null).orEmpty())
+      if (prefs.getBoolean(BACKUPS, false)) {
+        // The backups' folder may be another app's (a cloud's, a card taken out) that answers late
+        // or never: it is given BACKUPS_MS, and the wipe goes on without it. The backups are
+        // sealed with a password of their own.
+        val folder = prefs.getString(FOLDER, null).orEmpty()
+        val deleting = Thread { deleteBackups(app, folder) }
+        deleting.isDaemon = true
+        deleting.start()
+        runCatching { deleting.join(BACKUPS_MS) }
+      }
       runCatching { app.getSystemService(NotificationManager::class.java)?.cancelAll() }
       val cleared = runCatching { app.getSystemService(ActivityManager::class.java)?.clearApplicationUserData() == true }.getOrDefault(false)
       if (!cleared) {
@@ -279,6 +294,18 @@ internal object Panic {
     }.start()
     return telling
   }
+
+  /**
+   * Erevos's keys in the phone's keystore go, at once: every entry Erevos keeps (lib/secure.ts) is
+   * sealed with one of them, so none opens after this, whatever is still on the phone. The first
+   * step of every wipe; the panic password asks for it by itself too, before it sends what it has
+   * to send (lock/panic-sends.ts), which needs none of them.
+   */
+  fun keysGone(): Boolean = runCatching {
+    val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+    for (alias in keys.aliases().toList()) runCatching { keys.deleteEntry(alias) }
+    true
+  }.getOrDefault(false)
 
   // The automatic backups in their folder (a tree Android's folder picker gave, lib/backup-place.ts).
   private fun deleteBackups(context: Context, folder: String) {

@@ -271,6 +271,27 @@ Notes:
   place's PIN, holds the place's chats and accounts as the space's devices hold the space's; its
   link runs only while the place is open, or receives while closed, on each side.
 
+## The DNS road
+
+When neither the relay nor any Nostr server was reached for a few minutes, and no VPN of the
+person's own is up, Erevos may open by itself a road through DNS (`app/lib/road-auto.ts`,
+`app/lib/vpn.ts`): the app's traffic then travels inside DNS questions to one zone, answered by
+Erevos's own Soar server, through the phone's name servers and public ones. What goes through it
+is sealed as on any other way, and the Soar server's key is checked. It never opens in a space
+where anything goes through Tor, nor with "Never without the VPN", and a switch turns it off (VPN
+screen). What it costs, and to whom:
+
+- **The local network, the provider and the name server** see many unusual DNS questions to a zone
+  that is Erevos's: DNS questions are not encrypted. Whoever watches the network learns that this
+  phone runs Erevos, even where the person hides that. They learn nothing of what is said, nor to
+  whom.
+- **It can be provoked.** A network that wants to find the phones with Erevos can cut off its
+  servers for a few minutes and watch which devices begin to ask for that zone. Someone for whom
+  this matters turns the switch off, or uses Tor (ANONYMOUS, INVISIBLE), where the road never opens.
+- **The Soar server** sees this phone's questions arrive from name servers, not from the phone, and
+  which servers the phone reaches through it (the relay, Nostr servers), as a VPN's server would;
+  nothing of the sealed traffic.
+
 ## Out of scope
 
 - **Process memory.** While a space is open, its key and the conversations' secrets are in the

@@ -59,9 +59,9 @@ export const releaseNotice: Record<string, string> = {
   "Erevos cannot read its keys":
     "Erevos ne peut pas lire ses clés",
   "This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.":
-    "Ce téléphone ne donne plus à Erevos les clés qu’il gardait dans le magasin de clés du téléphone, comme cela peut arriver après une mise à jour du système. Vous n’y êtes pour rien. Sans elles, les discussions encore sur ce téléphone ne peuvent pas s’ouvrir.",
+    "Ce téléphone ne donne plus à Erevos les clés qu’il gardait dans le magasin de clés du téléphone, comme cela peut arriver après une mise à jour du système. Tu n’y es pour rien. Sans elles, les discussions encore sur ce téléphone ne peuvent pas s’ouvrir.",
   "If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.":
-    "Si vous avez une sauvegarde, restaurez-la : touchez Continuer, puis choisissez de restaurer une sauvegarde dans la configuration. Vos ordinateurs liés et vos contacts ne sont pas touchés.",
+    "Si tu as une sauvegarde, restaure-la : touche Continuer, puis choisis de restaurer une sauvegarde dans la configuration. Tes ordinateurs liés et tes contacts ne sont pas touchés.",
   "Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.":
     "Continuer fait repartir Erevos comme neuf sur ce téléphone. Ce qui était ici et ne figure dans aucune sauvegarde ne peut pas être récupéré.",
 };

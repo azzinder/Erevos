@@ -995,6 +995,43 @@ test("I'm fine on a timer: asked before, the others told by themselves with the 
   assert.equal(member.checkOf(outing.id), null);
 });
 
+test("I'm fine on a timer: a phone that went dead says nothing, and the others say so by themselves (12-21 review)", async () => {
+  const { FINE_BY_GRACE } = await import('../lib/outing');
+  const { leader, member, memberId, deliver, air } = pair();
+  const outing = await leader.create('Όλυμπος', 8 * 60, [{ i: memberId, n: 'Μαρία' }], [], 0);
+  await member.answer(outing.id, true);
+  const theirs: string[] = [];
+  leader.alarm = (a) => void (a.kind !== 'lost' && theirs.push(a.kind));
+  const t0 = Date.now();
+  member.moved({ lat: 40.08, lon: 22.35, at: t0 }, t0);
+  member.setCheck(outing.id, 30, t0);
+  deliver(t0);
+  assert.ok(!leader.textsOf(outing.id).some((x) => x.text.startsWith('[fine-by:')), 'read by the phone, not shown as a text');
+  // Said in time, and heard: the time kept by the others moves on.
+  member.imFine(outing.id, t0 + 25 * 60_000);
+  deliver(t0 + 25 * 60_000);
+  leader.tick(t0 + 40 * 60_000);
+  assert.deepEqual(theirs.filter((k) => k === 'late'), []);
+  // The phone is dead from here: nothing more of it is heard.
+  air.splice(0);
+  leader.tick(t0 + 56 * 60_000);
+  assert.deepEqual(theirs.filter((k) => k === 'late'), [], 'not before its time, and a little after');
+  leader.tick(t0 + 56 * 60_000 + FINE_BY_GRACE);
+  leader.tick(t0 + 90 * 60_000);
+  assert.equal(theirs.filter((k) => k === 'late').length, 1, 'said by the others themselves, once');
+  assert.ok(leader.members(outing.id, t0 + 90 * 60_000)[0].late !== null);
+  // Heard again, saying I'm fine: the others are told so.
+  member.imFine(outing.id, t0 + 95 * 60_000);
+  deliver(t0 + 95 * 60_000);
+  assert.ok(theirs.includes('fine'));
+  assert.equal(leader.members(outing.id, t0 + 96 * 60_000)[0].late, null);
+  // Turned off: no longer watched.
+  member.setCheck(outing.id, 0, t0 + 97 * 60_000);
+  deliver(t0 + 97 * 60_000);
+  leader.tick(t0 + 300 * 60_000);
+  assert.equal(theirs.filter((k) => k === 'late').length, 1);
+});
+
 test("an outing's route: this phone's own, kept as it moves, then kept or deleted on the owner's word (#131)", async () => {
   const { Tracks, TRACK_EVERY, ASK_DAYS, trackLength, thinned } = await import('../lib/outing-tracks');
   const routes = new Tracks();

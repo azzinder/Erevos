@@ -147,6 +147,8 @@ type Device = {
   /** The owner saw that a wipe was refused. */
   seenPanicRefused?(): void;
   /** Wipes everything Erevos keeps; Android then stops Erevos. */
+  /** Deletes Erevos's keys in the phone's keystore, at once: the first step of a wipe. */
+  panicKeys?(): boolean;
   wipeNow?(): boolean;
   /** The apps on the phone that take PanicKit's TRIGGER, and whether Erevos tells them as it wipes (Panic.kt). Missing in a build before it. */
   panicResponders?(): PanicResponder[];

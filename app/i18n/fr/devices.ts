@@ -326,9 +326,9 @@ export const devices: Record<string, string> = {
   "{n} waits for it to take it": "{n} attend qu’il le prenne",
   "{n} wait for it to take them": "{n} attendent qu’il les prenne",
   "Your password, to link":
-    "Votre mot de passe, pour associer",
+    "Ton mot de passe, pour associer",
   "That is not the password of this space. Nothing was linked.":
     "Ce n’est pas le mot de passe de cet espace. Rien n’a été associé.",
   "Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.":
-    "L’association donne à l’autre appareil les discussions de cet espace et tout ce qui arrivera désormais. N’associez qu’un ordinateur à vous, sur lequel vous venez d’ouvrir Erevos vous-même. Personne n’a besoin de cela de votre part : ni pour rejoindre un groupe, ni pour vous aider.",
+    "L’association donne à l’autre appareil les discussions de cet espace et tout ce qui arrivera désormais. N’associe qu’un ordinateur à toi, sur lequel tu viens d’ouvrir Erevos toi-même. Personne n’a besoin de cela de ta part : ni pour rejoindre un groupe, ni pour t’aider.",
 };

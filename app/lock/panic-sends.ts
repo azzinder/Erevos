@@ -5,6 +5,7 @@
 import { canSealOpen, relaySeal, sealOpen, sealPublic } from '../lib/core';
 import { fromBase64, randomBytes, sha256Bytes, toBase64, utf8Decode, utf8Encode } from '../lib/crypto';
 import { carryTo, type Mark, type Relay } from '../lib/relay';
+import { device } from '../modules/erevos-device';
 import { secureGet, secureSet } from '../lib/secure';
 import { SLOTS } from './slots';
 import { withSecret } from '../lib/wipe';
@@ -168,6 +169,14 @@ export async function sendPanicSends(panicKey: Uint8Array, wait = PANIC_SEND_WAI
   const all = (async () => {
     // Every space's entry, as many as the lock has (lock/hidden.ts prepareHidden made them).
     const found = await openPanicSends(panicKey, count).catch(() => []);
+    // They are in memory now, sealed and addressed, and need no key of the phone's: so the keys
+    // go here, before the seconds the sending may take, and nothing on the phone opens any more
+    // should it be taken or turned off meanwhile (12-21 AI-assisted security review).
+    try {
+      device?.panicKeys?.();
+    } catch {
+      // The wipe that follows deletes them all the same.
+    }
     const groups = found.flatMap(({ own, packets }) => [...new Set(packets.map((p) => p.g))].map((g) => ({ own, packets: packets.filter((p) => p.g === g) })));
     await Promise.all(
       groups.map(async ({ own, packets }) => {

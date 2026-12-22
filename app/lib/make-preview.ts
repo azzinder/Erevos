@@ -9,6 +9,7 @@ import { MAX_PREVIEW_IMAGE, type Preview } from './chat-parts';
 import { toBase64, utf8Decode } from './crypto';
 import { MAX_PAGE, pageInfo, partsThroughTor } from './link-preview';
 import { readCapped } from './net-http';
+import { fetchable } from './public-media';
 import { streamingFetch } from './net-fetch';
 
 // Making a link's preview on the sender's phone, as it sends (lib/link-preview.ts): the page is
@@ -37,10 +38,17 @@ const PICTURES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
 // The answer at `url` when it is of one of `types` and not too large, or null.
 async function get(url: string, signal: AbortSignal, types: string[]): Promise<{ response: Response; type: string } | null> {
+  // Only an address out on the internet, as for a public post (lib/public-media.ts fetchable): a
+  // page, or the picture a page names, must not make this phone ask something of the phone itself
+  // or of a device of its home network (12-21 AI-assisted security review).
+  if (!fetchable(url)) return null;
   // Through the fetch that streams, so a page larger than MOST is stopped as it comes (readCapped).
   const response = await streamingFetch(url, { signal, credentials: 'omit', headers: { Accept: types.join(', ') } });
   const type = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
   const size = Number(response.headers.get('content-length') ?? 0);
+  // Nor where it was sent on to: this fetch follows a page that moved by itself, so what came from
+  // an address that is not one of the internet's is not read.
+  if (response.url && !fetchable(response.url)) return null;
   if (!response.ok || !types.includes(type) || size > MOST) return null;
   return { response, type };
 }

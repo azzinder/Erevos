@@ -228,6 +228,9 @@ export default function Panic() {
               {t('Before it wipes, it sends, quietly and a few seconds at most, what this space made ready for it as you used it: your SOS (Settings → SOS) and the asks to delete the chats chosen above on their phones. Only the space open as you set it does so.')}
             </Text>
             <Text variant="caption" tone="muted" style={hint}>
+              {t('The keys go the moment it is typed: nothing on the phone can be read from then on. The sending and the rest of the wipe take a few seconds more, with the screen saying “Wrong password”: keep the phone on and Erevos open for those, if you can.')}
+            </Text>
+            <Text variant="caption" tone="muted" style={hint}>
               {t('With Erevos locked, Tor does not run: in a space set to go through Tor, and for chats set to “Through Tor”, the panic password sends nothing. The SOS says when the phone was where it says.')}
             </Text>
             <Row wrap>

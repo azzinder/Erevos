@@ -328,9 +328,9 @@ export const devices: Record<string, string> = {
   "{n} waits for it to take it": "{n} espera que ele o pegue",
   "{n} wait for it to take them": "{n} esperam que ele os pegue",
   "Your password, to link":
-    "A sua palavra-passe, para ligar",
+    "Sua senha, para ligar",
   "That is not the password of this space. Nothing was linked.":
-    "Essa não é a palavra-passe deste espaço. Nada foi ligado.",
+    "Essa não é a senha deste espaço. Nada foi ligado.",
   "Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.":
     "Ligar dá ao outro dispositivo as conversas deste espaço e tudo o que chegar a partir de agora. Ligue apenas um computador seu, no qual acabou de abrir o Erevos você mesmo. Ninguém precisa disto de si: nem para entrar num grupo, nem para o ajudar.",
 };
