@@ -208,8 +208,32 @@ const hiddenEntry = (space: number, pocket: number) => `erevos.hidden${pocket ||
 // Where the chat kept its settings before there were spaces, unsealed. They move into the first space.
 const OLDER_ENTRY = 'erevos.relay';
 
+// An entry is padded to whole blocks, and one of an unused slot (EMPTY_SPACE under a random key)
+// takes one. Written whole, a space that joined a server by an invite took two, so the entries'
+// lengths told which slots are in use, with no key (12-21 AI-assisted security review, measured:
+// 674 and 1072 characters). So what is written leaves out every setting that reads back the same
+// when it is missing, which brings a space in everyday use back under one block. Kept only if it
+// reads back exactly as the whole would: otherwise the whole is written, as before. A space with
+// very many settings (routes for many contacts, many servers' keys) can still pass one block.
+function shortJson(data: SpaceData): string {
+  const whole = JSON.stringify(data);
+  try {
+    const as = JSON.stringify(checked(JSON.parse(whole)));
+    const short: Record<string, unknown> = { ...(data as unknown as Record<string, unknown>) };
+    for (const name of Object.keys(short)) {
+      const without = { ...short };
+      delete without[name];
+      if (JSON.stringify(checked(without)) === as) delete short[name];
+    }
+    const json = JSON.stringify(short);
+    return JSON.stringify(checked(JSON.parse(json))) === as ? json : whole;
+  } catch {
+    return whole;
+  }
+}
+
 function seal(key: Uint8Array, data: SpaceData): string {
-  const json = JSON.stringify(data);
+  const json = shortJson(data);
   return encryptText(key, json.padEnd(Math.max(1, Math.ceil(json.length / BLOCK)) * BLOCK, ' '));
 }
 

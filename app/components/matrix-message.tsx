@@ -97,7 +97,7 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
   const when = new Date(message.ts).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   // A Thread (12-12): the time in the column at the left, not under the words.
   const thread = threadOn(look);
-  const status = message.state === 'sending' ? t('Sending…') : message.state === 'failed' ? t('Not sent.') : [thread ? '' : when, message.edited ? t('Edited') : '', message.unverified ? t('Not verified') : '', mark ?? '', starred ? '★' : ''].filter(Boolean).join('  ·  ');
+  const status = message.state === 'sending' ? t('Sending…') : message.state === 'failed' ? t('Not sent.') : [thread ? '' : when, message.edited ? t('Edited') : '', message.unverified ? t('Not verified') : '', message.plain ? t('Not encrypted') : '', mark ?? '', starred ? '★' : ''].filter(Boolean).join('  ·  ');
   const side = mine ? 'flex-end' : 'flex-start';
   const shownPoll = message.poll && !message.deleted ? pollShown(message.poll) : null;
   const ended = message.poll ? pollOver(message.poll) : false;

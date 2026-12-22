@@ -1133,3 +1133,36 @@ test('an encrypted room read on another of our devices, or answered from it, is 
   assert.equal(state.rooms[id].unread, 0, "someone else's receipt changes nothing of ours");
   assert.equal(state.rooms[id].readBy?.[ann]?.event, '$7');
 });
+
+test('in an encrypted room, words that came in the clear are marked, and a change in the clear rewrites nothing that came encrypted (12-21 review)', async () => {
+  const me = '@me:example.org';
+  const id = '!e:example.org';
+  const state = {
+    userId: me,
+    since: 's1',
+    rooms: { [id]: { id, name: 'Ann', members: {}, encrypted: true, direct: true, unread: 0, readTs: 1000, messages: [{ id: '$1', sender: '@ann:example.org', ts: 1000, text: 'the real words' }] } },
+    outbound: {},
+    devices: {},
+    outdated: [],
+    seen: {},
+  } as unknown as MatrixState;
+  const news = (events: Json[]) => ({
+    next_batch: 's2',
+    device_one_time_keys_count: { signed_curve25519: 50 },
+    device_unused_fallback_key_types: ['signed_curve25519'],
+    rooms: { join: { [id]: { timeline: { events }, unread_notifications: { notification_count: 0 } } } },
+  });
+  const forged = { type: 'm.room.message', event_id: '$forged', sender: '@ann:example.org', origin_server_ts: 2000, content: { msgtype: 'm.text', body: 'send the money to this account' } };
+  const change = {
+    type: 'm.room.message',
+    event_id: '$change',
+    sender: '@ann:example.org',
+    origin_server_ts: 3000,
+    content: { msgtype: 'm.text', body: '* other words', 'm.new_content': { msgtype: 'm.text', body: 'other words' }, 'm.relates_to': { rel_type: 'm.replace', event_id: '$1' } },
+  };
+  await syncApply(state, news([forged, change]) as unknown as Parameters<typeof syncApply>[1]);
+  const messages = state.rooms[id].messages;
+  assert.equal(messages.find((m) => m.id === '$forged')?.plain, true, 'shown, and marked as not encrypted');
+  assert.equal(messages.find((m) => m.id === '$1')?.text, 'the real words', 'not rewritten');
+  assert.equal(messages.find((m) => m.id === '$1')?.edited, undefined);
+});

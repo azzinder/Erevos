@@ -883,10 +883,14 @@ function takeAction(state: XmppState, message: XmlElement, jid: string, group: b
 }
 
 /** New words for a message here of the same writer (XEP-0308): put in it. Says whether it was one. */
-function takeChange(chat: XmppChat, message: XmlElement, text: string, at: number, group: boolean, writer: Writer): boolean {
+function takeChange(chat: XmppChat, message: XmlElement, text: string, at: number, group: boolean, writer: Writer, sealed: boolean): boolean {
   const replaced = replaceOf(message);
   const target = replaced ? targetOf(chat.messages, replaced, group) : undefined;
   if (!target || target.deleted || target.file || target.locked || !wroteIt(target, writer, group) || fileOfText(text)) return false;
+  // New words that came in the clear never go into a message that came encrypted: the server could
+  // write them in its writer's name, and the message would go on showing as encrypted (12-21
+  // AI-assisted security review). They show as a message of their own, marked not encrypted.
+  if (target.encrypted && !sealed) return false;
   if (target.text !== text) {
     target.text = text;
     target.edited = at;
@@ -1054,7 +1058,7 @@ async function takeMessage(state: XmppState, connection: XmppConnection, message
   if (!mine) setTyping(peer, false);
   // New words for a message of the same writer: it changes, and nothing new comes. One whose
   // message is not here shows as a message of its own.
-  if (!locked && takeChange(chat, message, text, how.at, false, { mine })) {
+  if (!locked && takeChange(chat, message, text, how.at, false, { mine }, !!encrypted)) {
     taken.chats.push(peer);
     return;
   }
@@ -1167,7 +1171,7 @@ async function takeGroupMessage(state: XmppState, connection: XmppConnection, me
   }
   const answers = replyOf(message);
   if (answers && !locked) text = withoutQuote(message, text);
-  if (!locked && takeChange(chat, message, text, how.at, true, said)) {
+  if (!locked && takeChange(chat, message, text, how.at, true, said, !!encrypted)) {
     taken.chats.push(jid);
     return;
   }

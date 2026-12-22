@@ -124,6 +124,12 @@ export type MatrixMessage = {
   /** Opened with a key whose sender's device is not known for sure: one restored from the key
    *  backup, or sent by a device not known yet (openMegolm). */
   unverified?: true;
+  /**
+   * Came unencrypted into a room that is encrypted: anyone who runs the homeserver could have
+   * written it, whatever the room's header says of its members' devices, so it is shown as such
+   * (12-21 AI-assisted security review). A bridge or a bot may write so in good faith.
+   */
+  plain?: true;
   /** A sticker (m.sticker): its picture is `file`, its words what it shows. */
   sticker?: true;
   /** How its words look, as its HTML (formatted_body) says, when that changes their look (lib/matrix-html.ts). */
@@ -1096,7 +1102,7 @@ const inRoom = (roomId: string, event: Json, type: string, content: Json): Verif
  */
 async function takeEvent(state: MatrixState, roomId: string, event: Json, older: boolean): Promise<boolean> {
   const room = roomOf(state, roomId);
-  const base: { id: string; sender: string; ts: number; unverified?: true } = { id: String(event.event_id), sender: String(event.sender), ts: Number(event.origin_server_ts ?? Date.now()) };
+  const base: { id: string; sender: string; ts: number; unverified?: true; plain?: true } = { id: String(event.event_id), sender: String(event.sender), ts: Number(event.origin_server_ts ?? Date.now()) };
   // Nothing of one the account blocks, nor a message deleted on this device that comes again (lib/matrix-rules.ts).
   if (state.ignored?.includes(base.sender) || (Array.isArray(room.rules?.hidden) && room.rules.hidden.includes(base.id))) return false;
   let type = String(event.type);
@@ -1123,6 +1129,9 @@ async function takeEvent(state: MatrixState, roomId: string, event: Json, older:
     content = opened.content;
     if (relation && !content['m.relates_to']) content = { ...content, 'm.relates_to': relation };
     if (opened.unverified) base.unverified = true;
+  } else if (room.encrypted && (type === 'm.room.message' || type === STICKER || POLL_START.includes(type))) {
+    // Words that came in the clear into an encrypted room: marked, never taken for the room's own.
+    base.plain = true;
   }
   if (!older) {
     tap(state, roomId, { ...event, type, content }, true);
@@ -1241,11 +1250,14 @@ function react(room: MatrixRoom, base: { id: string; sender: string }, relation:
 }
 
 /** A message changed by whoever wrote it: its words, or its file, as they are now. */
-function change(room: MatrixRoom, base: { sender: string; ts: number; unverified?: true }, relation: Json, content: Json): boolean {
+function change(room: MatrixRoom, base: { sender: string; ts: number; unverified?: true; plain?: true }, relation: Json, content: Json): boolean {
   const target = room.messages.find((m) => m.id === relation.event_id);
   const fresh = content['m.new_content'] as Json | undefined;
   // Only its writer may change it; a change of a change is not one.
   if (!target || !fresh || target.sender !== base.sender || target.deleted || target.call || target.sticker) return false;
+  // A change that came in the clear never rewrites a message that came encrypted: the homeserver
+  // could write one in its writer's name, and the message would go on showing as encrypted.
+  if (base.plain && !target.plain) return true;
   // An older change than the one it shows, fetched after it, is past.
   if (target.edited && target.edited > base.ts) return true;
   const shown = shownOf(fresh);
