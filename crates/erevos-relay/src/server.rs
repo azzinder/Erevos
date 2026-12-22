@@ -948,6 +948,40 @@ fn timed_out(error: &io::Error) -> bool {
     matches!(error.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut)
 }
 
+/// How many requests one connection may make at once, and how many a second
+/// after that. A send is written to disk under the lock every queue shares, so
+/// a connection that sent without pause, on the path that asks for no token
+/// too, kept every other one waiting (12-21 AI-assisted security review). Far
+/// above what a phone does, a history brought over included; past it the
+/// connection is not refused, only read more slowly.
+const PACE_BURST: f64 = 300.0;
+const PACE_A_SECOND: f64 = 100.0;
+
+struct Pace {
+    left: f64,
+    at: Instant,
+}
+
+impl Pace {
+    fn new() -> Pace {
+        Pace { left: PACE_BURST, at: Instant::now() }
+    }
+
+    /// Counts one request, waiting first if the connection is ahead of its pace.
+    fn wait(&mut self) {
+        let now = Instant::now();
+        self.left = (self.left + now.duration_since(self.at).as_secs_f64() * PACE_A_SECOND).min(PACE_BURST);
+        self.at = now;
+        if self.left < 1.0 {
+            let short = Duration::from_secs_f64((1.0 - self.left) / PACE_A_SECOND);
+            thread::sleep(short);
+            self.left = 1.0;
+            self.at = Instant::now();
+        }
+        self.left -= 1.0;
+    }
+}
+
 fn handle_tcp(mut stream: TcpStream, store: &Shared) -> io::Result<()> {
     stream.set_read_timeout(Some(store.limits.idle))?;
     stream.set_write_timeout(Some(WRITE_TIMEOUT))?;
@@ -1138,6 +1172,7 @@ fn handle_ws(stream: TcpStream, store: &Shared, token: Option<&str>, handshaking
     let mut channel: Option<Channel> = None;
     let mut pending: Option<relay_channel::Pending> = None;
     let mut token_in = !asked_channel;
+    let mut pace = Pace::new();
     loop {
         let message = match socket.read() {
             Ok(message) => message,
@@ -1161,6 +1196,7 @@ fn handle_ws(stream: TcpStream, store: &Shared, token: Option<&str>, handshaking
             // Ping and pong are handled by tungstenite. Text is not part of the protocol.
             _ => continue,
         };
+        pace.wait();
         if asked_channel && channel.is_none() && pending.is_none() {
             // The hello: answered with the proof, or the connection ends.
             let Some(key) = store.key.as_ref() else {

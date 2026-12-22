@@ -283,6 +283,12 @@ impl Journal {
         Ok(())
     }
 
+    /// For tests: from now on nothing can be written, as on a full disk.
+    #[cfg(all(test, target_os = "linux"))]
+    pub(crate) fn fill_disk(&mut self) {
+        self.file = std::fs::OpenOptions::new().write(true).open("/dev/full").unwrap();
+    }
+
     /// Whether enough has been written since the last check to look at
     /// rewriting the file.
     pub fn due(&self) -> bool {

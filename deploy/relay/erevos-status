@@ -719,6 +719,8 @@ else
 fi
 echo "Κλήσεις σήμερα ως τώρα: έξω $(gb "$today_out") GB, μέσα $(gb "$today_in") GB"
 echo "Δίσκος: ${disk_pct}% γεμάτος (${disk_free} GB ελεύθερα)   Μνήμη: ${mem_pct}%   Φόρτος: $load"
+# With the disk full the relay takes in nothing new (it hands over what it holds): said before it comes to that.
+[ "${disk_pct:-0}" -ge 85 ] 2>/dev/null && echo "ΠΡΟΣΟΧΗ: ο δίσκος είναι ${disk_pct}% γεμάτος. Όταν γεμίσει, ο server δεν δέχεται νέα μηνύματα."
 [ "$reboot" = true ] && echo "Θέλει επανεκκίνηση μετά από ενημερώσεις"
 if [ "$backup_at" -gt 0 ]; then
     echo "Τελευταίο backup: $(date -d "@$backup_at" '+%d/%m %H:%M') ($([ "$backup_ok" = true ] && echo εντάξει || echo ΑΠΕΤΥΧΕ))"

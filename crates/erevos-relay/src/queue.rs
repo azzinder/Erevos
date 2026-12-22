@@ -545,6 +545,23 @@ fn records(queues: &HashMap<QueueId, Queue>) -> impl Iterator<Item = Record<'_>>
     })
 }
 
+/// Writes that the oldest message of a queue was handed over. Should the
+/// journal not take it (a full disk, one turned read-only after a fault), the
+/// message is handed over and leaves the queue all the same: a relay that
+/// cannot write must still give what it holds, or nothing ever leaves it and it
+/// never empties by itself. The journal then still has the message, so after a
+/// restart it is handed over once more, which a phone already takes in its
+/// stride (a message it has is dropped by its number). Never the other way: a
+/// send that is not written is refused.
+fn log_handed(journal: &mut Option<Journal>, recipient_id: &QueueId) {
+    let _ = log(
+        journal,
+        &Record::Receive {
+            recipient_id: *recipient_id,
+        },
+    );
+}
+
 /// Writes `record` to the journal, if there is one.
 fn log(journal: &mut Option<Journal>, record: &Record) -> Result<(), QueueError> {
     let Some(journal) = journal else {
@@ -761,12 +778,9 @@ impl Store {
                 Some((at, _)) if self.expired(*at) => {}
                 _ => return Ok(()),
             }
-            log(
-                &mut self.journal,
-                &Record::Receive {
-                    recipient_id: *recipient_id,
-                },
-            )?;
+            // Gone from memory even when the journal cannot take it: left in it, an expired
+            // message is dropped as the journal is next opened (`drop_expired`).
+            log_handed(&mut self.journal, recipient_id);
             if let Some(q) = self.queues.get_mut(recipient_id) {
                 pop(&mut self.usage, q);
             }
@@ -1077,12 +1091,7 @@ impl Store {
             q.news = News::default();
             return Ok(None);
         }
-        log(
-            &mut self.journal,
-            &Record::Receive {
-                recipient_id: *recipient_id,
-            },
-        )?;
+        log_handed(&mut self.journal, recipient_id);
         let msg = pop(&mut self.usage, q).map(|(msg, came)| {
             crate::status::delivered(came, (self.clock)());
             msg
@@ -1131,12 +1140,7 @@ impl Store {
         if q.messages.is_empty() || q.first != number {
             return Ok(());
         }
-        log(
-            &mut self.journal,
-            &Record::Receive {
-                recipient_id: *recipient_id,
-            },
-        )?;
+        log_handed(&mut self.journal, recipient_id);
         if let Some((_, came)) = self.queues.get_mut(recipient_id).and_then(|q| pop(&mut self.usage, q)) {
             crate::status::delivered(came, (self.clock)());
         }
@@ -1332,6 +1336,34 @@ mod tests {
         // Asked again, the same round.
         assert_eq!(s.news(&full.recipient_id).unwrap(), news);
         assert_eq!(s.news(&empty.recipient_id).unwrap(), News::default());
+    }
+
+    // 12-21 AI-assisted security review: with the disk full nothing left the relay, not even what
+    // it already held, so it never emptied by itself.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_full_disk_still_hands_over_what_waits_and_refuses_what_is_sent() {
+        let path = TempPath::new();
+        let q = {
+            let mut s = Store::open(&path.0).unwrap();
+            let q = s.create().unwrap();
+            s.send(&q.sender_id, b"one".to_vec()).unwrap();
+            s.send(&q.sender_id, b"two".to_vec()).unwrap();
+            s.journal.as_mut().unwrap().fill_disk();
+            // Nothing new is taken in: it could not be kept.
+            assert_eq!(s.send(&q.sender_id, b"three".to_vec()), Err(QueueError::Storage));
+            // What waits is handed over, one after the other, kept until the phone has it.
+            let (first, msg) = s.take(&q.recipient_id, None).unwrap().unwrap();
+            assert_eq!(msg, b"one");
+            let (_, msg) = s.take(&q.recipient_id, Some(first)).unwrap().unwrap();
+            assert_eq!(msg, b"two");
+            assert_eq!(s.receive(&q.recipient_id).unwrap().as_deref(), Some(&b"two"[..]));
+            assert_eq!(s.receive(&q.recipient_id).unwrap(), None);
+            q
+        };
+        // After a restart the journal still has them: handed over once more, never lost.
+        let mut s = Store::open(&path.0).unwrap();
+        assert_eq!(s.receive(&q.recipient_id).unwrap().as_deref(), Some(&b"one"[..]));
     }
 
     #[test]
