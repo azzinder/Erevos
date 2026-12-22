@@ -38,6 +38,7 @@ import { Button, Card, Chip, Input, OptionList, Page, Row, Sheet, Text } from '.
 import { UndoBar } from '../components/undo-bar';
 import { ask } from '../lib/alert';
 import { showOnScreen, showSmsOnScreen } from '../lib/background';
+import { handOverNumber } from '../lib/call-handoff';
 import type { Place } from '../lib/chat-parts';
 import { isContactNumber, sealedNamer, type Card as PhoneCard } from '../lib/contact-book';
 import { newContactHref } from '../lib/contacts';
@@ -912,7 +913,10 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                     <Chip
                       key={c.identity}
                       label={c.name ? cleanName(c.name) : t('contact {id}', { id: c.identity.slice(0, 8) })}
-                      onPress={() => openInstead(`/chat?contact=${c.identity}&phone=${encodeURIComponent(to)}`)}
+                      onPress={() => {
+                        handOverNumber(c.identity, to);
+                        openInstead(`/chat?contact=${c.identity}`);
+                      }}
                     />
                   ))}
                 </Row>

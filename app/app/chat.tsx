@@ -10,7 +10,7 @@ import type { SlashCommand } from '../lib/slash-commands';
 import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { takeCall } from '../lib/call-handoff';
+import { takeCall, takeNumber } from '../lib/call-handoff';
 import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacy } from '../lib/screen-privacy';
 import { hearOnceFile, isHearOnce, notYoursToSee } from '../lib/see-once';
 import { CAN_DIRECT, canLora, HAS_LINKS, HAS_RADIO, lora, SAMSUNG } from '../lib/radio';
@@ -424,7 +424,7 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
   // the tag of a message to go to, starred or found. A call to start with the contact comes only
   // from a tap in Erevos (lib/call-handoff.ts), never from the address, which any app or web page
   // can open.
-  const { contact, hidden, setup, phone, at } = params;
+  const { contact, hidden, setup, at } = params;
   const fromSearch = hidden === 'open';
   // A hidden contact's call answered with no PIN (components/hidden-ring-screen.tsx): the place's
   // chats run for the call alone, never shown, and close as it ends.
@@ -463,8 +463,9 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
   };
   const [asking, setAsking] = useState(false);
   const initial = typeof contact === 'string' && /^[0-9a-f]{64}$/.test(contact) ? `${CONTACT_PREFIX}${contact}` : null;
-  // A number linked by hand from its SMS conversation (app/sms.tsx).
-  const linkNumber = initial && typeof phone === 'string' && /^\+?\d{3,20}$/.test(phone) ? phone : '';
+  // A number linked by hand from its SMS conversation (app/sms.tsx), handed over in memory: never a
+  // detail of the address, which a link from outside could write (lib/call-handoff.ts).
+  const [linkNumber] = useState(() => (initial ? takeNumber(contact!) : ''));
   const [initialCall] = useState(() => (initial ? takeCall(contact!) : null));
   // The look of the chat in view (its own, or the space's), as the chat showing says.
   const [chatLook, setChatLook] = useState<ChatLook | null>(null);

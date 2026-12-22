@@ -379,3 +379,18 @@ test('each run of words with no space keeps the words and links around it', () =
   assert.equal(parts.map((part) => part.text).join(''), `see https://a.org ${run} and www.b.org`);
   assert.deepEqual(urls(`see https://a.org ${run} and www.b.org`), ['https://a.org', 'https://www.b.org']);
 });
+
+test('a link from outside opens only the screens made for it; a chat and its details never (12-21 review)', async () => {
+  const { outsideHref } = await import('../lib/open-link');
+  for (const url of ['erevos://contacts', 'erevos://phone?number=%2B3069', 'erevos://?show=sms', 'erevos://text-invite?d=AQ', 'erevos://collection?camera=1', 'erevos://sms?to=%2B3069', 'app.erevos:/oauth2redirect?state=a&code=b', 'https://erevos-web.lphl.nekten.eu/i#AQAbc-_9'])
+    assert.notEqual(outsideHref(url), '', url);
+  for (const url of ['erevos://chat?contact=' + 'ab'.repeat(32) + '&phone=%2B3069', 'erevos://group?id=1', 'erevos://settings', 'erevos://security', 'erevos://backup', 'erevos://devices', 'erevos://CHAT?contact=ab', 'erevos://matrix-chat?room=x', 'https://example.org/chat'])
+    assert.equal(outsideHref(url), '', url);
+  // A number to link to a contact is handed over in memory by the tap that asked, once.
+  const { handOverNumber, takeNumber } = await import('../lib/call-handoff');
+  handOverNumber('ab', '+306900000000');
+  assert.equal(takeNumber('cd'), '');
+  handOverNumber('ab', '+306900000000');
+  assert.equal(takeNumber('ab'), '+306900000000');
+  assert.equal(takeNumber('ab'), '');
+});

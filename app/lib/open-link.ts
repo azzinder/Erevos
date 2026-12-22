@@ -45,6 +45,52 @@ export function linkHref(url: string): string {
 
 // Where Google's sign-in comes back to: the editions' packages as the scheme (app.config.js), with
 // what follows ? for the screen, or that screen's path alone, as Expo Router may hand it over.
+/**
+ * The screens a link from outside Erevos may open: another app, a web page, a QR code scanned, a
+ * message's link. Those made to be opened so (an invite, a contact's link, a sign-in coming back,
+ * a share) and those the phone's own icons, widget and notices open. Any other screen, a chat's
+ * most of all, is opened only by a tap inside Erevos: its details in a link someone else wrote
+ * would be taken as the owner's own (a number tied to a contact with no question, a chat's PIN
+ * passed by), as the 12-21 AI-assisted security review found. The home screen is ''.
+ */
+export const OUTSIDE_SCREENS: ReadonlySet<string> = new Set([
+  '',
+  'c',
+  'collection',
+  'contact',
+  'contact-edit',
+  'contacts',
+  'first-steps',
+  'i',
+  'immich-callback',
+  'join',
+  'link',
+  'lora',
+  'matrix-sso',
+  'myself',
+  'oauth2redirect',
+  'panic',
+  'pay',
+  'phone',
+  'relay-invite',
+  'scan',
+  'share',
+  'signin',
+  'sms',
+  'sms-folder',
+  'text-invite',
+  'updates',
+  'welcome',
+]);
+
+/** The screen a link from outside names (linkHref), or '' when it is none a link from outside may open. */
+export function outsideHref(url: string, screens: ReadonlySet<string> = OUTSIDE_SCREENS): string {
+  const href = linkHref(url);
+  if (!href) return '';
+  const path = linkParts(href).path.replace(/^\/+|\/+$/g, '').toLowerCase();
+  return screens.has(path) ? href : '';
+}
+
 const OAUTH_REDIRECT = /^(?:app\.erevos(?:\.plus|\.lite)?:\/*|\/)oauth2redirect\/?(\?[^#]*)?(?:#.*)?$/i;
 // Where Immich's sign-in comes back to (lib/immich-session.ts), the same way: <package>:/immich-callback.
 const IMMICH_REDIRECT = /^(?:app\.erevos(?:\.plus|\.lite)?:\/*|\/)immich-callback\/?(\?[^#]*)?(?:#.*)?$/i;
@@ -196,6 +242,12 @@ export function holdLink(url: string, now = Date.now()): void {
   if (!href) return;
   held = { href, at: now };
   for (const listener of [...listeners]) listener();
+}
+
+/** Holds a link that came from outside Erevos (the phone opened Erevos with it), if it names a screen such a link may open. */
+export function holdOutsideLink(url: string, now = Date.now()): void {
+  const href = outsideHref(url);
+  if (href) holdLink(hrefLink(href), now);
 }
 
 /** Holds a link to open after the password, telling no one. The screens that would open it now

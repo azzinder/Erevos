@@ -49,7 +49,7 @@ import { startIntegrityAlarm } from '../lib/integrity';
 import { startNearbyLinks } from '../lib/nearby-links';
 import { startSmsWay } from '../lib/sms-way';
 import { startLiveRun } from '../lib/live-run';
-import { dropLink, hrefLink, keepLink, linkHref, linkMove, linkParts, lockingKeepsLink, onLinkHeld, ONLY_SCREENS, onlyPartOf, peekLink, RELOCK_MS, screenLink, screenParams, setupKeepsLink, takeLink, type OnlyPart } from '../lib/open-link';
+import { dropLink, hrefLink, keepLink, linkHref, linkMove, linkParts, lockingKeepsLink, onLinkHeld, ONLY_SCREENS, onlyPartOf, outsideHref, peekLink, RELOCK_MS, screenLink, screenParams, setupKeepsLink, takeLink, type OnlyPart } from '../lib/open-link';
 import { phoneOpensLocked } from '../lib/phone-open';
 import { forgetHistory } from '../lib/phone-log';
 import { noticeLanguage, noticeSeen } from '../lib/push-notice';
@@ -1440,7 +1440,7 @@ function AskAgain({ link }: { link: string }) {
 async function linkStartedWith(): Promise<string | undefined> {
   if (Platform.OS !== 'android') return undefined;
   const url = await Promise.race([Linking.getInitialURL().catch(() => null), new Promise<null>((done) => setTimeout(() => done(null), 500))]);
-  return (url && linkHref(url)) || undefined;
+  return (url && outsideHref(url)) || undefined;
 }
 
 // Opens the screen a link names, held while the password screen showed (lib/open-link.ts), once

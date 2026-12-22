@@ -24,3 +24,21 @@ export function takeCall(contact: string, now = Date.now()): 'voice' | 'video' |
   held = null;
   return call && call.contact === contact && now - call.at <= KEEP_MS ? call.kind : null;
 }
+
+// The same for a phone number its owner tied to a contact from the number's SMS conversation
+// (app/sms.tsx): as a detail of the chat's address (…&phone=), a link written by someone else tied
+// a number of their choosing to a contact, with no question, and SMS then went as that contact's
+// (12-21 AI-assisted security review).
+let number: { contact: string; number: string; at: number } | null = null;
+
+/** Asks that `phone` be linked to the contact whose identity this is (hex), as their chat opens. */
+export function handOverNumber(contact: string, phone: string, now = Date.now()): void {
+  number = { contact, number: phone, at: now };
+}
+
+/** The number asked to be linked to this contact, once; '' when none was asked for here. */
+export function takeNumber(contact: string, now = Date.now()): string {
+  const asked = number;
+  number = null;
+  return asked && asked.contact === contact && now - asked.at <= KEEP_MS && /^\+?\d{3,20}$/.test(asked.number) ? asked.number : '';
+}

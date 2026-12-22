@@ -5,7 +5,7 @@
 import { fillText } from './contacts';
 import { utf8Encode } from './crypto';
 import { readIcs, type IcsEvent } from './ics';
-import { linkHref, pastedLink } from './open-link';
+import { outsideHref, pastedLink } from './open-link';
 import { parseInvite } from './relay-invite';
 import { contactFromQr } from './vcard';
 
@@ -117,7 +117,8 @@ export function scanWhat(text: string): ScanWhat {
   if (card) return { kind: 'card', href: `/contact-edit?fill=${encodeURIComponent(fillText(card))}` };
   const invite = parseInvite(trimmed);
   if (invite) return { kind: 'erevos', href: `/relay-invite?relay=${encodeURIComponent(invite.relayUrl)}&code=${encodeURIComponent(invite.code)}` };
-  const href = linkHref(pastedLink(trimmed));
+  // A code is a link from outside: only the screens such a link may open (lib/open-link.ts).
+  const href = outsideHref(pastedLink(trimmed));
   if (href && SCAN_OPENS.has(href.split('?')[0])) return { kind: 'erevos', href };
   if (/^https?:\/\/[^\s]+$/i.test(trimmed)) return { kind: 'web', url: trimmed };
   return { kind: 'text' };
