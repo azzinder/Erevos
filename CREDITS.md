@@ -515,7 +515,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [picocolors](https://github.com/alexeyraspopov/picocolors) | 1.1.1 | ISC |
 | [picomatch](https://github.com/micromatch/picomatch) | 2.3.2 | MIT |
 | [picomatch](https://github.com/micromatch/picomatch) | 4.0.7 | MIT |
-| [plist](https://github.com/TooTallNate/node-plist) | 3.1.1 | MIT |
+| [plist](https://github.com/TooTallNate/plist.js) | 5.1.2 | MIT |
 | [pngjs](https://github.com/lukeapage/pngjs2) | 3.4.0 | MIT |
 | [postcss](https://github.com/postcss/postcss) | 8.5.34 | MIT |
 | [postcss-value-parser](https://github.com/TrySound/postcss-value-parser) | 4.2.0 | MIT |

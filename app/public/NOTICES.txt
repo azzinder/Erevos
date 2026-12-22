@@ -2363,9 +2363,9 @@ picomatch 4.0.7
   Source: https://github.com/micromatch/picomatch
   Text: LICENSE [154]
 
-plist 3.1.1
+plist 5.1.2
   Licence: MIT
-  Source: https://github.com/TooTallNate/node-plist
+  Source: https://github.com/TooTallNate/plist.js
   Text: LICENSE [155]
 
 pngjs 3.4.0

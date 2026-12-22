@@ -57,6 +57,11 @@
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
   },
+  "overrides": {
+    "simple-plist": {
+      "plist": "5.1.2"
+    }
+  },
   "expo": {
     "install": {
       "exclude": [
