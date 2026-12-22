@@ -23,9 +23,31 @@ and 0.1.15 never came out.
   space or chat that goes through Tor, nor for hidden chats, nor while Erevos's own VPN is on or the messages
   notice is off; muted chats stay quiet, and so does the notice in the quiet hours. It keeps the phone awake only
   in the battery modes that do, and says nothing twice should it start again.
+- **Glass in every style**: Neon, Matrix, Paper, Aurora, Custom with its ready-made looks, and Material You now take
+  the glass look. **Behind the glass** chooses the style's own background or the glass's wallpaper.
+- **Appearance** opens with the ready-made looks; every other choice is under **Customize**. The password screen
+  shows the first space's look.
+- **A message to a group shows at once**, marked as being sent, and the mark goes once it went.
+- **Plain words for errors**, and long explanations in the settings fold after their first sentence, with **More**.
+- **The DNS road asks first**: it never opens by itself before you said it may, and says what a network then sees.
+  **Wi-Fi Direct** starts off on every phone, until you turn on **Make a Wi-Fi with phones nearby**.
+- **Linking a device** asks for the space's password first where Erevos has a password lock, says what it hands
+  over, and brings over no messages unless you choose more.
+- **Wrong passwords**: a right password no longer clears the wrong tries before it; they are let go of one an hour.
+  A new PIN of hidden chats needs six characters. What you copied leaves the clipboard after a minute.
+- **A damaged file is said**, not read as empty: nothing is saved over it, and the home screen says what to do. Keys
+  the phone's keystore lost are told apart from a first start.
+- In an encrypted Matrix room, a message that came without encryption is marked **Not encrypted**.
 
 ### Under the hood
 
+- The findings of the AI-assisted security review of 12-21, both passes, are fixed across the app, the core, the
+  server and the computer app: backups keep the settings of now, a restore stops what runs first, SPQR follows no one
+  into another generation, low-order keys are refused, an outing's **I'm fine** is watched by every phone, a wipe
+  deletes the keys first, links from outside open only the screens made for them, a link's preview fetches only
+  public addresses, a correction in the clear rewrites nothing that came encrypted (Matrix, XMPP), the server still
+  hands over what it holds with its disk full, and the computer app's Electron fuses are set. See
+  `docs/threat-model.md` and `docs/what-if.md`.
 - The server's panel says how quickly phones take what comes to them, and whether late messages are the
   server's fault or a phone's, totals only; and with a chat's check code, what the server knows of that one queue.
 - Web addresses in a message are found one character at a time, with no repeating pattern (`lib/links.ts`

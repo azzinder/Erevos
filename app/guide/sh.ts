@@ -434,7 +434,7 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
   imenom, ko je ne vidi. **Šta se mijenja** otvara njihov ekran. Pogledajte [Koliko ste vidljivi?](#direct).
 - **Jezik · Language,** red ispod, otvara popis jezika, pogledajte Jezik ispod.
 - **Grupa** otvara popis svojih postavki, a postavka otvara svoj ekran. Postavka s dijelovima, kao {~**SMS**|**Rezervne kopije**}, navodi ih,
-  i svaki dio se otvara zasebno.
+  i svaki dio se otvara zasebno. Dugo objašnjenje ispod podešavanja prikazuje svoju prvu rečenicu, uz **Više** za ostatak i **Manje** da se ponovo skupi.
 - **Prikazuje se samo ono što ovdje radi:** na računaru, na Sailfish OS-u i u web-aplikaciji nema {~**Telefon i SMS**,
   |}Tora ni LoRa, a grupa u kojoj ovdje nema šta da se podesi ne prikazuje se.
 - [~] **Samo uključeni moduli:** postavke isključenog modula, kao što su {+**Matrix** ili }**Telefon i SMS**, također se
@@ -542,7 +542,7 @@ mene je**, u Novom razgovoru, traži i bez toga, dok je njegova stranica otvoren
   Bluetootha, a poziv ide preko nje bez interneta. Ništa ne pita; svaki telefon, gdje može, ostaje i na svojoj Wi-Fi
   mreži. Svi u blizini mogu vidjeti da je tu {=Erevos} telefon i mogli bi se pridružiti toj maloj Wi-Fi mreži, ali bi
   dobili samo zapečaćene bajtove. Potrebno je da je **Pronađi Erevos na istoj Wi-Fi mreži** uključeno; da zaustavite
-  samo ovo, isključite **Napravi Wi-Fi mrežu s telefonima u blizini** ispod toga.
+  samo ovo, isključite **Napravi Wi-Fi mrežu s telefonima u blizini** ispod toga. Isključeno je na svakom telefonu dok ne uključite **Napravi Wi-Fi mrežu s telefonima u blizini**: s tim bi stranac u blizini mogao dobiti mrežnu vezu s telefonom.
 - **Na Samsung telefonu** **Traži preko Wi-Fi Aware** i **Napravi Wi-Fi mrežu s telefonima u blizini** su isključeni
   dok ih ne uključite: dok ih neka aplikacija koristi, Samsung traži da se isključi njegovo vlastito dijeljenje.
   Bluetooth i ista Wi-Fi mreža rade i bez njih.
@@ -1485,7 +1485,7 @@ Zadržite prst na poruci za njen meni: reakcije na vrhu, a zatim ono što s njom
   Kad ih je prikvačeno više, prikazuje se posljednja; dodirnite je da odete na nju, i prikaže se sljedeća.
 - **Kopiraj:** stavlja njene riječi u međuspremnik, da ih zalijepite u drugu aplikaciju. Na Androidu je kopija
   označena kao privatna, pa obavijest telefona o njoj ne prikazuje riječi, ali svaka aplikacija koja čita
-  međuspremnik može ih pročitati.
+  međuspremnik može ih pročitati. Ono što ste kopirali u Erevosu uklanja se iz međuspremnika nakon jedne minute, i kad se prostor zaključa, ako je to još uvijek ono što međuspremnik drži.
 - **Odaberi:** bira ovu poruku, a dodir na druge ih dodaje; traka tada nudi **Kopiraj**, koji stavlja sve njihove riječi
   u jedan tekst s vremenom i piscem svake, **Proslijedi**, koji ih šalje u jedan razgovor, i **Obriši**, koji pita
   jednom prije nego ih obriše. **Nazad** prestaje s biranjem.
@@ -2296,10 +2296,9 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
   odande. Imenski serveri vide samo da se traži ime njegove zone; put je šifriran do servera, kojeg prepoznaje
   njegov ključ, a ono što Erevos šalje ostaje unutra šifrirano s kraja na kraj. Spor je, za poruke, ne za
   datoteke, i pozivi možda neće proći. Uz uključeno **Nikad bez VPN-a**, ništa ne ide direktno dok put ne stigne do
-  svog servera. Zona i ključ Erevosovog vlastitog Soar servera već su upisani. **DNS put kad ništa ne izlazi**,
-  uključeno osim ako ga isključite, sam otvara taj put kad dvije minute ni vaš server ni Nostr nisu dostupni, a vaš
+  svog servera. Zona i ključ Erevosovog vlastitog Soar servera već su upisani. **DNS put kad ništa ne izlazi**, nakon što ste to dozvolili, sam otvara taj put kad dvije minute ni vaš server ni Nostr nisu dostupni, a vaš
   VPN nije uključen; obavijest na početnom ekranu to kaže dok je otvoren, a zatvara se sam čim se uobičajeni put
-  ponovo otvori. Nikad dok radi Tor, za prostor, razgovor ili račun, ni uz uključeno **Nikad bez VPN-a**.
+  ponovo otvori. Nikad dok radi Tor, za prostor, razgovor ili račun, ni uz uključeno **Nikad bez VPN-a**. Nikad se ne otvara sam prije nego što to dozvolite: prvi put pita početni ekran i kaže šta to košta: mreža koja posmatra može iz tih DNS pitanja zaključiti da ovaj telefon ima Erevos. Vaš odgovor se čuva, a prekidač ga mijenja.
 - **Šta ide kroz njega:** poruke, fotografije i datoteke, karte, sigurnosne kopije na server i ažuriranja.
   Obavještenja dok je Erevos zatvoren, tamo gdje ih donosi UnifiedPush aplikacija, stvar su te aplikacije: ona se
   sama povezuje na svoj server, izvan ovog VPN-a.
@@ -2621,7 +2620,7 @@ između.
   admina** ili **Ukloni kao admina**, **Ukloni** nekoga (poruke grupe mu više ne stižu) ili ga **Zabrani** (ne može se
   ponovo pridružiti dok ga admin ne pusti).
 - **Šifrovanje:** poruke su šifrovane s kraja na kraj Matrixovim vlastitim šifrovanjem (Olm i Megolm, kroz
-  vodozemac). Razgovor koji nije šifrovan to kaže.
+  vodozemac). Razgovor koji nije šifrovan to kaže. U šifrovanoj sobi, poruka koja je stigla bez šifrovanja označena je **Nije šifrovano**, a izmjena koja je stigla bez šifrovanja ne mijenja ništa što je stiglo šifrovano.
 - **Nije anonimno:** Matrix server vidi vaš račun, ko s kim razgovara i kada, i, bez Tora, odakle. U razgovoru s
   ljudima na drugim serverima, vide to i ti serveri.
 - **Preko Tora:** na Androidu, Matrix slijedi izbor ovog prostora pod **Postavke** → **Server i mreže** → **Tor**. S
@@ -3720,9 +3719,9 @@ Erevosa** ima dva izbora: **Bez zaključavanja** i **Lozinka**.
   telefona od njegovog uključivanja, koji niko ne može postaviti, pa ga pomjeranje datuma i vremena unaprijed ne
   prekida; ako se telefon isključi i ponovo uključi tokom čekanja, čeka ponovo od početka, jer se vrijeme koje je već
   proteklo ne može znati. U web-aplikaciji i na računaru ide isto dok god Erevos ostaje otvoren, a počinje ponovo od
-  početka kad se Erevos opet otvori.
+  početka kad se Erevos opet otvori. Tačna lozinka prekida čekanje, ali ne briše pogrešne pokušaje prije nje: zaboravljaju se jedan po jedan, jedan za svaki sat bez novog pogrešnog pokušaja. Nakon što se telefon isključi i uključi, za to se računa samo vrijeme otkad je uključen; u web-aplikaciji i na računaru, datum i vrijeme između dva otvaranja.
 - **Šta je zapečaćeno:** kontakti svakog prostora, ključevi njegovih razgovora, njegove poruke, postavke servera i
-  izgled čuvaju se na telefonu zapečaćeni ključem koji otvara samo njegova lozinka.
+  izgled čuvaju se na telefonu zapečaćeni ključem koji otvara samo njegova lozinka. Ako telefon više ne daje Erevosu ključeve koje je čuvao u spremištu ključeva telefona, kao što se može desiti nakon ažuriranja sistema, Erevos ne počinje sam kao nov: kaže **Erevos ne može pročitati svoje ključeve**, ništa ne zapisuje, a **Nastavi** vodi u podešavanje, gdje se može vratiti rezervna kopija.
 - **Popis odmah:** početni ekran čuva zapečaćenu kopiju svojih prvih redova, pa se popis prikaže čim se prostor
   otvori, a zatim se ažurira. Uvijek je iste veličine, pa nikome ne govori koliko ima razgovora ni koji se prostori
   koriste, i nikad ne sadrži ono što je rekla poruka koja nestaje.
@@ -3869,8 +3868,7 @@ sadrže uklonjena mjesta.
 
 1. Pokrenite mjesto na jedan od dva načina: pod **Postavke** → **Privatnost i sigurnost** → **Skriveni razgovori**
    izaberite od **Mjesto 1** do **Mjesto 4**, dodirnite **Postavi PIN skrivenih razgovora**, upišite ga dvaput i
-   dodirnite **Sačuvaj**; ili otvorite **Detalji** razgovora, dodirnite **Premjesti u skrivene razgovore**, upišite
-   PIN od 4 ili više znakova, dodirnite **Novi skriveni razgovori**, izaberite mjesto, a zatim **Pokreni i
+   dodirnite **Sačuvaj**; ili otvorite **Detalji** razgovora, dodirnite **Premjesti u skrivene razgovore**, upišite PIN od 6 ili više znakova (novi PIN traži šest; ranije postavljeni i dalje otvara), dodirnite **Novi skriveni razgovori**, izaberite mjesto, a zatim **Pokreni i
    premjesti**. Zapamtite koja mjesta koristite: radi privatnosti, Erevos ne može reći koja su slobodna.
 2. Da ih otvorite, upišite PIN u **Traži razgovore** na početnom ekranu i pritisnite Enter (tipku za pretragu na
    tastaturi). Ili zadržite prst na **Dodaj kontakt** trenutak: otvara se polje za PIN, uz kratku vibraciju na Androidu, isto u svakom prostoru;
@@ -4174,7 +4172,7 @@ pokretanju. Ručno napravljena rezervna kopija ga takođe završava.
 - **Šta zauzima prostor:** na Androidu, **Izmjeri** pod **Šta zauzima prostor** pokazuje koliko prostora Erevos zauzima na telefonu, po vrsti: {~Zbirka s fotografijama i datotekama|fotografije i datoteke} iz razgovora, glasovne poruke, historija razgovora, Tor i ostaci nedovršenih upisa. Svaka automatska rezervna kopija sadrži sve to, pa se tako vidi zašto je velika. Gledaju se samo imena i veličine datoteka, na telefonu, i ništa se ne šalje.
 - **Ostaci:** fotografije i datoteke koje više ne navodi nijedan razgovor{~, Zbirka|} ni uvoz, poput onih iz uvoza prekinutog na pola, ostaju na telefonu i u svakoj rezervnoj kopiji. Pod **Ostaci** upiši jedan po jedan, ili više odjednom odvojenih zarezom ili razmakom, PIN svakog svog skrivenog razgovora i lozinku svakog drugog prostora, pa dodirni **Pronađi ostatke**: Erevos čita koje datoteke navodi svako od njih i ovaj prostor, i pokazuje koliko ne navodi nijedno. **Obriši ih** ih briše, nakon još jedne potvrde. Mjesto koje tamo nisi otvorio gubi svoje fotografije i datoteke: prvo otvori sva. Datoteka upisana u posljednjem danu nikad se ne uzima{~, kao ni ono što je kamera snimila dok je Erevos bio zaključan, dok čeka svoj prostor}, a već napravljene rezervne kopije čuvaju sve. Prije nego što išta prebroji, pita jeste li upisali svaki PIN i lozinku: ne može znati imate li skrivene razgovore ili drugi prostor, pa pita svaki put, i ne broji ništa dok to ne kažete.
 - **Posljednja potvrđena rezervna kopija:** tamo gdje se mogu praviti automatske rezervne kopije, kartica na vrhu **Rezervnih kopija** kaže kada je napravljena najnovija za koju se zna da je tu i gdje, šta rezervna kopija sadrži, da li je starija nego što bi smjela biti i zašto posljednja nije uspjela, ako nije. **Proba vraćanja** traži lozinku automatskih rezervnih kopija, kao što bi je tražilo vraćanje, provjerava da je prava, zatim ponovo čita najnoviju rezervnu kopiju sa svakog mjesta i otvara je, kao **Provjeri sada**. Ništa od onoga što Erevos čuva se ne mijenja: saznajete da još znate lozinku i da se rezervna kopija otvara, prije dana kada vam zatreba. Kartica kaže i da li je ta rezervna kopija pročitana nazad otkad je napravljena: ona koja postoji još nije ona za koju se zna da se otvara. **Napravi i provjeri sada** pravi jednu i čita je nazad; ono što je našla zadnja **Proba vraćanja** ostaje napisano. Druga mjesta za kopije i zauzet prostor su pod **Više izbora**.
-- **Provjera rezervnih kopija:** nakon svake kopije u mapu, automatske ili napravljene ručno, na Androidu i u aplikaciji za računar, Erevos je ponovo čita iz mape: otvara se svojom lozinkom, svaki dio koji navodi je tu, svoje veličine, a dva nasumično odabrana dijela čitaju se cijela. U mapi aplikacije u oblaku ta aplikacija možda još šalje kopiju na svoj server dok je Erevos čita: tada provjera koja je ne nađe cijelu pogleda ponovo nekoliko puta tijekom otprilike četiri minute. Nakon kopije napravljene ručno, **Provjeri ponovo** ispod onoga što je njena provjera našla pogleda još jednom, dok njen prostor ostaje otvoren. Na serveru tada gleda samo popis: kopija i svaki dio koji navodi su tu, svaki veličine s kojom je poslan, pa se ništa ne preuzima. **Provjeri sada** uz to preuzima najnoviju kopiju sa servera i deset njenih dijelova. Dio koji nedostaje ili je oštećen prikazuje se crveno: napravi kopiju sada, pa provjeri ponovo. **Potpuna provjera mape** čita cijeli svaki dio tamo i uspoređuje ga sa SHA-256 koji je kopija za njega zapisala: nekoliko minuta za mnogo GB, i ništa ne napušta telefon.
+- **Provjera rezervnih kopija:** nakon svake kopije u mapu, automatske ili napravljene ručno, na Androidu i u aplikaciji za računar, Erevos je ponovo čita iz mape: otvara se svojom lozinkom, svaki dio koji navodi je tu, svoje veličine, a dva nasumično odabrana dijela čitaju se cijela. U mapi aplikacije u oblaku ta aplikacija možda još šalje kopiju na svoj server dok je Erevos čita: tada provjera koja je ne nađe cijelu pogleda ponovo nekoliko puta tijekom otprilike četiri minute. Nakon kopije napravljene ručno, **Provjeri ponovo** ispod onoga što je njena provjera našla pogleda još jednom, dok njen prostor ostaje otvoren. Na serveru tada gleda samo popis: kopija i svaki dio koji navodi su tu, svaki veličine s kojom je poslan, pa se ništa ne preuzima. **Provjeri sada** uz to preuzima najnoviju kopiju sa servera i deset njenih dijelova. Dio koji nedostaje ili je oštećen prikazuje se crveno: napravi kopiju sada, pa provjeri ponovo. **Potpuna provjera mape** čita cijeli svaki dio tamo i uspoređuje ga sa SHA-256 koji je kopija za njega zapisala: nekoliko minuta za mnogo GB, i ništa ne napušta telefon. Kad neki Erevosov fajl na telefonu postoji, a ne može se pročitati, početni ekran kaže **Dio onoga što Erevos čuva ne može se pročitati**: ništa se ne čuva preko njega i nijedna automatska rezervna kopija se ne pravi dok ne vratite rezervnu kopiju ili ne dodirnete **Počni prazno**, što oštećeni fajl stavlja na stranu i ništa ne briše. Oštećena stranica poruka javlja se samo unutar prostora, ili skrivenih razgovora, kojem pripada.
 - **Na serveru:** rezervna kopija koja ide tamo zapečaćena je svojom lozinkom kao i ostale, a ta lozinka nikad ne
   napušta telefon, pa je server ne može otvoriti. Ime joj je nasumično, a datoteka izgleda kao nasumični bajtovi,
   jedne od nekoliko veličina, pa ni jedno ni drugo ne kaže da je Erevosova niti koliko tačno sadrži. Njene
@@ -4752,7 +4750,7 @@ otvara zasebno: **Stil i boje** (površina, staklo, stil, tema, boje i tekst na 
 Tek instaliran Erevos počinje s **Glass** (**Ploče**), **Modernist**, **Prema uređaju**, **Moja boja** u nebeskoplavoj, tekstom **Kao u paleti**, fontom **Kao na telefonu** i porukama **Uglato**. Izgled izabran ranije ostaje kakav je bio.
 
 Neon, Matrix, Paper i Aurora iscrtavaju vlastitu scenu iza svakog ekrana, Prilagođeno zadržava pozadinu koju ste
-izabrali, a Material You boje telefona, pa **Glass** čeka dok su oni izabrani. Kiša stoji
+izabrali, a Material You boje telefona. **Glass** radi sa svima: scena ostaje iza stakla, u pločama, a za Prilagođeno, gotov izgled i Material You, **Iza stakla** pod **Površina** bira **Sopstvena pozadina** ili **Pozadina stakla**. **Stil i boje** se otvara s gotovim izgledima; svaki drugi izbor iz tabele je pod **Prilagodi**. Ekran lozinke prikazuje izgled prvog prostora, koji god da je bio otvoren posljednji. Kiša stoji
 mirno kad je telefon podešen na smanjenje pokreta.
 
 **Pregled** prikazuje nekoliko poruka i dugmadi u izgledu koji ste izabrali. Svaka kombinacija se provjerava kako bi
@@ -5040,7 +5038,7 @@ Dok se čitaju **Povezani uređaji** ili podešavanja privatnosti i sigurnosti, 
   računaru, **Odvoji ovaj uređaj** radi isto odande.
 - **Do četiri** uređaja povezuje se s jednim telefonom. Rezervna kopija ne nosi veze, ali nakon vraćanja kopije na
   drugom telefonu, taj telefon traži od svakog uređaja koji je još vaš da se ponovo poveže, jednim dodirom na svaki,
-  pogledajte [Rezervne kopije](#backup).
+  pogledajte [Rezervne kopije](#backup). Gdje Erevos ima zaključavanje lozinkom, povezivanje prvo traži lozinku prostora, i na brzi način; kaže šta povezivanje predaje, i ne donosi nijednu poruku osim ako izaberete više.
 - **Riječ za svaki uređaj:** u **Povezanim uređajima** na telefonu svaki uređaj pokazuje **Drži nalog** (ovaj
   telefon), **Pouzdan** (povezan), **Na čekanju** (Podudaraju se još nije dodirnuto na njemu) ili **Odvezan**, s danom.
   **Izgubio sam uređaj** kaže, prije nego dodirneš **Odveži sada**, šta se dešava odmah a šta ne: ono što je izgubljeni

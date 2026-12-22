@@ -462,7 +462,7 @@ langue et en anglais, comme **Einstellungen · Settings**, pour qu’on les trou
   visible ?](#direct).
 - **Langue · Language,** la ligne en dessous, ouvre la liste des langues, voir Langue ci-dessous.
 - **Un groupe** ouvre la liste de ses réglages, et un réglage ouvre son écran. Un réglage avec des parties, comme
-  {~**SMS**|**Sauvegardes**}, les liste, et chaque partie s’ouvre seule.
+  {~**SMS**|**Sauvegardes**}, les liste, et chaque partie s’ouvre seule. Une longue explication sous un réglage montre sa première phrase, avec **Plus** pour la suite et **Moins** pour la replier.
 - **Seul ce qui marche ici s’affiche :** sur un ordinateur, sur Sailfish OS et dans l’app web, il n’y a ni {~**Téléphone
   et SMS**, ni |}Tor, ni LoRa, et un groupe sans rien à régler ici ne s’affiche pas.
 - [~] **Seuls les modules activés s’affichent :** les réglages d’un module désactivé, comme {+**Matrix** ou
@@ -580,7 +580,7 @@ discussion, cherche sans lui, tant que sa page est ouverte, pour ajouter un cont
   Bluetooth, et un appel passe par lui sans internet. Il ne demande rien ; chaque téléphone reste aussi sur son propre
   Wi-Fi là où il le peut. Toute personne à proximité peut savoir qu’un téléphone {=Erevos} est là, et pourrait rejoindre ce
   petit Wi-Fi, n’y obtenant que des octets scellés. Il faut que **Trouver Erevos sur le même Wi-Fi** soit activé ; pour
-  arrêter celui-ci seul, désactive **Créer un Wi-Fi avec les téléphones à proximité** en dessous.
+  arrêter celui-ci seul, désactive **Créer un Wi-Fi avec les téléphones à proximité** en dessous. C’est désactivé sur tous les téléphones jusqu’à ce que tu actives **Créer un Wi-Fi avec les téléphones à proximité** : avec cela, un inconnu à proximité pourrait obtenir une liaison réseau avec le téléphone.
 - **Sur un téléphone Samsung,** **Chercher avec Wi-Fi Aware** et **Créer un Wi-Fi avec les téléphones à proximité** sont
   désactivés tant que tu ne les actives pas : tant qu’une app les utilise, Samsung demande de désactiver son propre
   partage. Le Bluetooth et le même Wi-Fi fonctionnent sans eux.
@@ -1627,7 +1627,7 @@ Appuie longuement sur un message pour ouvrir son menu : les réactions en haut, 
   Avec plus d’un message épinglé, le dernier s’affiche ; appuie dessus pour y aller, et le suivant s’affiche.
 - **Copier :** met ses mots dans le presse-papiers, pour les coller dans une autre app. Sur Android, la copie est
   marquée privée, si bien que la notification du téléphone à son sujet ne montre pas les mots, mais toute app qui lit le
-  presse-papiers peut les lire.
+  presse-papiers peut les lire. Ce que tu as copié dans Erevos est retiré du presse-papiers après une minute, et quand l’espace se verrouille, si c’est encore ce que le presse-papiers contient.
 - **Sélectionner :** choisit ce message, et un appui sur d’autres les ajoute ; une barre propose alors **Copier**, qui
   met tous leurs mots dans un seul texte avec l’heure et l’auteur de chacun, **Transférer**, qui les envoie dans une
   discussion, et **Supprimer**, qui demande une fois avant de les supprimer. **Retour** arrête le choix.
@@ -2523,11 +2523,11 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   qu’envoie Erevos reste chiffré de bout en bout à l’intérieur. Elle est lente, pour des messages plutôt que des
   fichiers, et les appels risquent de ne pas passer. Avec **Jamais sans le VPN** activé, rien ne passe directement
   tant que la route n’atteint pas son serveur. La zone et la clé du serveur Soar d’Erevos lui-même sont déjà là.
-  **Route DNS quand rien ne sort**, activé sauf si tu le désactives, ouvre cette route de lui-même quand ni ton
+  **Route DNS quand rien ne sort**, une fois que tu l’as permis, ouvre cette route de lui-même quand ni ton
   serveur ni Nostr ne sont joignables pendant deux minutes et que ton propre VPN n’est pas actif ; un bandeau sur
   l’accueil le dit tant qu’elle est ouverte, et elle se ferme d’elle-même dès que la voie habituelle est de nouveau
   ouverte. Jamais tant que Tor tourne, pour l’espace, une discussion ou un compte, ni avec **Jamais sans le VPN**
-  activé.
+  activé. Elle ne s’ouvre jamais d’elle-même avant que tu l’aies permis : la première fois, l’écran d’accueil le demande et dit ce que cela coûte : un réseau qui surveille peut déduire de ces questions DNS que ce téléphone a Erevos. Ta réponse est gardée, et l’interrupteur la change.
 - **Ce qui passe par lui :** les messages, les photos et fichiers, les cartes, les sauvegardes vers un serveur et
   les mises à jour. Les notifications quand Erevos est fermé, là où une application UnifiedPush les apporte, sont
   l’affaire de cette application : elle se connecte seule à son serveur, hors de ce VPN.
@@ -2874,7 +2874,7 @@ Element : aucun pont ne se met entre les deux.
   **Sujet**, **Nommer admin** ou **Retirer comme admin**, **Retirer** quelqu’un (les messages du groupe ne lui
   parviennent plus) ou le **Bannir** (il ne peut pas rejoindre à nouveau tant qu’un admin ne le laisse pas).
 - **Chiffrement :** les messages sont chiffrés de bout en bout avec le chiffrement propre à Matrix (Olm et Megolm, par
-  vodozemac). Une discussion non chiffrée le dit.
+  vodozemac). Une discussion non chiffrée le dit. Dans un salon chiffré, un message arrivé sans chiffrement est marqué **Non chiffré**, et une modification arrivée sans chiffrement ne réécrit rien de ce qui est arrivé chiffré.
 - **Pas anonyme :** le serveur Matrix voit ton compte, qui parle avec qui et quand, et, sans Tor, d’où. Dans une
   discussion avec des personnes sur d’autres serveurs, ces serveurs le voient aussi.
 - **Par Tor :** sur Android, Matrix suit le choix de cet espace sous **Réglages** → **Serveur et réseaux** → **Tor**.
@@ -4092,9 +4092,9 @@ d’Erevos** a deux choix : **Pas de verrou** et **Mot de passe**.
   l’horloge propre du téléphone depuis son allumage, que personne ne peut régler, si bien qu’avancer la date et
   l’heure n’y met pas fin ; si le téléphone est éteint puis rallumé pendant une attente, il la refait depuis son
   début, car le temps déjà attendu ne peut pas être connu. Dans l’app web et sur un ordinateur, c’est pareil tant
-  qu’Erevos reste ouvert, et cela repart de son début quand Erevos s’ouvre de nouveau.
+  qu’Erevos reste ouvert, et cela repart de son début quand Erevos s’ouvre de nouveau. Un bon mot de passe met fin à l’attente, mais n’efface pas les essais erronés précédents : ils sont oubliés un par un, un pour chaque heure sans nouvel essai erroné. Après un arrêt et un rallumage du téléphone, seul le temps écoulé depuis qu’il est allumé compte pour cela ; dans l’app web et sur un ordinateur, la date et l’heure entre deux ouvertures.
 - **Ce qui est scellé :** les contacts de chaque espace, les clés de ses conversations, ses messages, ses réglages de
-  serveur et son apparence sont gardés sur le téléphone scellés avec une clé que seul son mot de passe ouvre.
+  serveur et son apparence sont gardés sur le téléphone scellés avec une clé que seul son mot de passe ouvre. Si le téléphone ne donne plus à Erevos les clés qu’il gardait dans le magasin de clés du téléphone, comme cela peut arriver après une mise à jour du système, Erevos ne repart pas de lui-même comme neuf : il dit **Erevos ne peut pas lire ses clés**, n’écrit rien, et **Continuer** mène à la configuration, où une sauvegarde peut être restaurée.
 - **La liste tout de suite :** l’écran d’accueil garde une copie scellée de ses premières lignes, si bien que la liste
   s’affiche dès que l’espace s’ouvre, puis se met à jour. Elle a toujours la même taille, si bien qu’elle ne dit à
   personne combien il y a de discussions ni quels espaces sont utilisés, et elle ne contient jamais ce qu’a dit un
@@ -4258,7 +4258,7 @@ supprimerait ce que contiennent les emplacements retirés.
 1. Commence un emplacement de l’une de deux façons : sous **Réglages** → **Confidentialité et sécurité** → **Discussions
    masquées**, choisis **Emplacement 1** à **Emplacement 4**, appuie sur **Définir le code PIN des discussions
    masquées**, tape-le deux fois et appuie sur **Enregistrer** ; ou ouvre les **Détails** d’une discussion, appuie sur
-   **Déplacer dans les discussions masquées**, tape un code PIN de 4 caractères ou plus, appuie sur **Nouvelles
+   **Déplacer dans les discussions masquées**, tape un code PIN de 6 caractères ou plus (un nouveau code en demande six ; un code défini avant ouvre toujours), appuie sur **Nouvelles
    discussions masquées**, choisis un emplacement, puis **Créer et déplacer**. Retiens les emplacements que tu
    utilises : par discrétion, Erevos ne peut pas dire lesquels sont libres.
 2. Pour les ouvrir, tape le code PIN dans **Rechercher dans les discussions** sur l’écran d’accueil et appuie sur Entrée
@@ -4597,7 +4597,7 @@ jours. Pas sur un appareil lié.
 - **Ce qui prend de la place :** sur Android, **Mesurer** sous **Ce qui prend de la place** montre la place qu’Erevos prend sur le téléphone, par type : {~la Collection avec |}les photos et fichiers des discussions, les messages vocaux, l’historique des discussions, Tor et les restes d’écritures inachevées. Chaque sauvegarde automatique contient tout cela, on voit ainsi pourquoi elle est grosse. Seuls les noms et tailles des fichiers sont regardés, sur le téléphone, et rien n’est envoyé.
 - **Restes :** les photos et fichiers qu’aucune discussion{~, Collection|} ou importation ne nomme plus, comme ceux d’une importation interrompue, restent sur le téléphone et dans chaque sauvegarde. Sous **Restes**, tape un à un, ou plusieurs ensemble séparés par des virgules ou des espaces, le PIN de chacune de tes discussions cachées et le mot de passe de tout autre espace, puis touche **Chercher les restes** : Erevos lit quels fichiers chacun d’eux et cet espace nomment, et montre combien aucun ne nomme. **Les supprimer** les supprime, après une confirmation de plus. Un lieu que tu n’as pas ouvert là perd ses photos et fichiers : ouvre-les tous d’abord. Un fichier écrit le dernier jour n’est jamais pris{~, pas plus que ce que l’appareil photo a pris quand Erevos était verrouillé, tant que cela attend son espace}, et les sauvegardes déjà faites gardent tout. Avant de compter quoi que ce soit, il demande si vous avez saisi chaque PIN et mot de passe : il ne peut pas savoir si vous avez des discussions masquées ou un autre espace, donc il le demande à chaque fois, et ne compte rien avant que vous le disiez.
 - **La dernière sauvegarde confirmée :** là où des sauvegardes automatiques peuvent se faire, la carte tout en haut de **Sauvegardes** dit quand la plus récente dont on sait qu’elle est là a été faite et où, ce que contient une sauvegarde, si elle est plus ancienne qu’elle ne devrait, et pourquoi la dernière a échoué, si c’est le cas. **Test de restauration** demande le mot de passe des sauvegardes automatiques, comme le ferait une restauration, vérifie que c’est le bon, puis relit la sauvegarde la plus récente à chaque endroit et l’ouvre, comme **Vérifier maintenant**. Rien de ce qu’Erevos garde ne change : tu sais ainsi que tu connais encore le mot de passe et que la sauvegarde s’ouvre, avant le jour où tu en auras besoin. La carte dit aussi si cette sauvegarde a été relue depuis sa création : une qui est là n’est pas encore une dont on sait qu’elle s’ouvre. **Sauvegarder et vérifier maintenant** en fait une et la relit ; ce que le dernier **Test de restauration** a trouvé reste affiché. Les autres lieux des sauvegardes et la place prise sont sous **Plus de choix**.
-- **Vérifier les sauvegardes :** après chaque sauvegarde dans un dossier, automatique ou faite à la main, sur Android et dans l’app de bureau, Erevos la relit depuis le dossier : elle s’ouvre avec son mot de passe, chaque partie qu’elle nomme est là, à sa taille, et deux parties prises au hasard sont lues en entier. Dans le dossier d’une app cloud, cette app est peut-être encore en train d’envoyer la sauvegarde à son serveur pendant qu’Erevos la lit : une vérification qui ne la trouve pas entière regarde alors encore quelques fois pendant environ quatre minutes. Après une sauvegarde faite à la main, **Vérifier à nouveau** sous ce que sa vérification a trouvé regarde encore une fois, tant que son espace reste ouvert. D’un serveur, il ne regarde alors que la liste : la sauvegarde et chaque partie qu’elle nomme sont là, chacune à la taille avec laquelle elle a été envoyée, donc rien n’est téléchargé. **Vérifier maintenant** télécharge en plus la dernière sauvegarde du serveur et dix de ses parties. Une partie manquante ou endommagée s’affiche en rouge : fais une sauvegarde maintenant, puis vérifie à nouveau. **Vérification complète du dossier** lit en entier chaque partie qui s’y trouve et la compare avec le SHA-256 que la sauvegarde a noté pour elle : quelques minutes pour beaucoup de Go, et rien ne quitte le téléphone.
+- **Vérifier les sauvegardes :** après chaque sauvegarde dans un dossier, automatique ou faite à la main, sur Android et dans l’app de bureau, Erevos la relit depuis le dossier : elle s’ouvre avec son mot de passe, chaque partie qu’elle nomme est là, à sa taille, et deux parties prises au hasard sont lues en entier. Dans le dossier d’une app cloud, cette app est peut-être encore en train d’envoyer la sauvegarde à son serveur pendant qu’Erevos la lit : une vérification qui ne la trouve pas entière regarde alors encore quelques fois pendant environ quatre minutes. Après une sauvegarde faite à la main, **Vérifier à nouveau** sous ce que sa vérification a trouvé regarde encore une fois, tant que son espace reste ouvert. D’un serveur, il ne regarde alors que la liste : la sauvegarde et chaque partie qu’elle nomme sont là, chacune à la taille avec laquelle elle a été envoyée, donc rien n’est téléchargé. **Vérifier maintenant** télécharge en plus la dernière sauvegarde du serveur et dix de ses parties. Une partie manquante ou endommagée s’affiche en rouge : fais une sauvegarde maintenant, puis vérifie à nouveau. **Vérification complète du dossier** lit en entier chaque partie qui s’y trouve et la compare avec le SHA-256 que la sauvegarde a noté pour elle : quelques minutes pour beaucoup de Go, et rien ne quitte le téléphone. Quand un fichier d’Erevos sur le téléphone est là et ne peut pas être lu, l’écran d’accueil dit **Une partie de ce qu’Erevos conserve est illisible** : rien n’est enregistré par-dessus et aucune sauvegarde automatique ne se fait tant que tu n’as pas restauré une sauvegarde ou appuyé sur **Repartir de zéro**, qui met le fichier abîmé de côté et ne supprime rien. Une page de messages abîmée n’est signalée que dans l’espace, ou les discussions masquées, auquel elle appartient.
 - **Sur un serveur :** la sauvegarde envoyée là-bas est scellée avec son mot de passe comme les autres, et ce mot de
   passe ne quitte jamais le téléphone, donc le serveur ne peut pas l’ouvrir. Son nom est aléatoire et le fichier
   ressemble à des octets aléatoires, d’une taille parmi quelques-unes, donc ni l’un ni l’autre ne dit qu’il est
@@ -5241,7 +5241,7 @@ et **Widget**.
 Erevos, tout juste installé, commence en **Glass** (**Vitres**), **Modernist**, **Système**, **Ma couleur** en bleu ciel, texte **Comme la palette**, police **Celle du téléphone** et messages **Carré**. Un aspect choisi avant reste tel qu’il était.
 
 Neon, Matrix, Paper et Aurora dessinent leur propre scène derrière chaque écran, Personnalisé garde le fond que tu as
-choisi et Material You les couleurs du téléphone, alors **Glass** attend tant qu’ils sont choisis. La pluie reste
+choisi et Material You les couleurs du téléphone. **Glass** fonctionne avec tous : une scène reste derrière le verre, en vitres, et pour Personnalisé, un style tout fait et Material You, **Derrière le verre** sous **Rendu** choisit **Son propre fond** ou **Le fond du verre**. **Style et couleurs** s’ouvre sur les styles tout faits ; tous les autres choix du tableau sont sous **Personnaliser**. L’écran du mot de passe montre l’apparence du premier espace, quel que soit celui qui était ouvert en dernier. La pluie reste
 immobile quand le téléphone est réglé pour réduire les animations.
 
 L’**Aperçu** montre quelques messages et boutons dans l’apparence que tu as choisie. Chaque combinaison est vérifiée
@@ -5564,7 +5564,7 @@ dit, avec **Réessayer**, et jamais les mots de l’erreur elle-même, qui pourr
   même chose de là-bas.
 - **Jusqu’à quatre** appareils s’associent à un téléphone. Une sauvegarde n’emporte pas les associations, mais après
   en avoir restauré une sur un autre téléphone, ce téléphone demande à chaque appareil qui est encore à toi de
-  s’associer de nouveau, d’un appui sur chacun, voir [Sauvegardes](#backup).
+  s’associer de nouveau, d’un appui sur chacun, voir [Sauvegardes](#backup). Là où Erevos a un verrou par mot de passe, la liaison demande d’abord le mot de passe de l’espace, aussi par la voie rapide ; elle dit ce qu’elle remet, et n’apporte aucun message sauf si tu en choisis davantage.
 - **Un mot pour chaque appareil :** dans **Appareils liés** sur le téléphone, chaque appareil montre **Détient le
   compte** (ce téléphone), **De confiance** (lié), **En attente** (Ils correspondent pas encore touché dessus) ou
   **Délié**, avec le jour. **J’ai perdu un appareil** dit, avant que tu touches **Délier maintenant**, ce qui se fait

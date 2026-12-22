@@ -469,7 +469,7 @@ nicht lesen kannst.
   [Wie sichtbar bist du?](#direct).
 - **Sprache · Language,** die Zeile darunter, öffnet die Liste der Sprachen, siehe „Sprache“ weiter unten.
 - **Eine Gruppe** öffnet die Liste ihrer Einstellungen, und eine Einstellung öffnet ihren Bildschirm. Eine
-  Einstellung mit Teilen, etwa {~**SMS**|**Backups**}, listet sie auf, und jeder Teil öffnet sich einzeln.
+  Einstellung mit Teilen, etwa {~**SMS**|**Backups**}, listet sie auf, und jeder Teil öffnet sich einzeln. Eine lange Erklärung unter einer Einstellung zeigt ihren ersten Satz, mit **Mehr** für den Rest und **Weniger** zum Einklappen.
 - **Nur was hier funktioniert, wird gezeigt:** Auf einem Computer, unter Sailfish OS und in der Web-App gibt es kein{~
   **Telefon und SMS**, kein|} Tor oder LoRa, und eine Gruppe, in der es hier nichts einzustellen gibt, erscheint
   nicht.
@@ -588,7 +588,7 @@ hinzuzufügen.
   Anruf geht darüber ohne Internet. Es fragt nichts; jedes Telefon bleibt, wo es kann, auch in seinem eigenen WLAN.
   Jeder in der Nähe kann erkennen, dass dort ein Erevos-Telefon ist, und könnte diesem kleinen WLAN beitreten, bekäme
   aber nur versiegelte Bytes. Es braucht **Erevos im selben WLAN finden** eingeschaltet; um nur es abzuschalten,
-  schalte **WLAN mit Telefonen in der Nähe aufbauen** darunter aus.
+  schalte **WLAN mit Telefonen in der Nähe aufbauen** darunter aus. Es ist auf jedem Telefon aus, bis du **WLAN mit Telefonen in der Nähe aufbauen** einschaltest: Damit könnte ein Fremder in der Nähe eine Netzverbindung zum Telefon bekommen.
 - **Auf einem Samsung-Telefon** sind **Mit Wi-Fi Aware suchen** und **WLAN mit Telefonen in der Nähe aufbauen** aus,
   bis du sie einschaltest: Solange eine App sie nutzt, bittet Samsung darum, sein eigenes Teilen auszuschalten.
   Bluetooth und dasselbe WLAN funktionieren ohne sie.
@@ -1646,7 +1646,7 @@ Halte eine Nachricht gedrückt, um ihr Menü zu öffnen: die Reaktionen oben, da
   angeheftet, erscheint die neueste; tippe darauf, um zu ihr zu gehen, und die nächste erscheint.
 - **Kopieren:** legt ihre Worte in die Zwischenablage, um sie in einer anderen App einzufügen. Auf Android ist die
   Kopie als privat markiert, damit die Benachrichtigung des Telefons darüber die Worte nicht zeigt, aber jede App, die
-  die Zwischenablage liest, kann sie lesen.
+  die Zwischenablage liest, kann sie lesen. Was du in Erevos kopiert hast, wird nach einer Minute wieder aus der Zwischenablage genommen, und wenn der Raum sperrt, sofern es noch darin liegt.
 - **Auswählen:** wählt diese Nachricht aus, und ein Tippen auf andere fügt sie hinzu; eine Leiste bietet dann
   **Kopieren**, das alle Worte in einen Text mit Zeit und Verfasser jeder Nachricht legt, **Weiterleiten**, das sie in
   einen Chat sendet, und **Löschen**, das einmal fragt, bevor es sie löscht. **Zurück** beendet das Auswählen.
@@ -2553,11 +2553,10 @@ ist aus, solange du es nicht einrichtest.
   abgefragt wird; der Weg ist bis zum Server verschlüsselt, den sein Schlüssel ausweist, und was Erevos sendet,
   bleibt darin Ende-zu-Ende-verschlüsselt. Er ist langsam, für Nachrichten statt Dateien, und Anrufe gehen
   vielleicht nicht durch. Ist **Nie ohne VPN** an, geht nichts direkt, solange der Weg seinen Server nicht
-  erreicht. Zone und Schlüssel des eigenen Soar-Servers von Erevos sind schon eingetragen. **DNS-Weg, wenn nichts
-  hinauskommt**, an, solange du es nicht ausschaltest, öffnet diesen Weg von selbst, wenn zwei Minuten lang weder dein
+  erreicht. Zone und Schlüssel des eigenen Soar-Servers von Erevos sind schon eingetragen. **DNS-Weg, wenn nichts hinauskommt** öffnet, sobald du es erlaubt hast, diesen Weg von selbst, wenn zwei Minuten lang weder dein
   Server noch Nostr erreichbar sind und dein eigenes VPN nicht läuft; ein Hinweis auf der Startseite sagt es, solange
   er offen ist, und er schließt sich von selbst, sobald der übliche Weg wieder offen ist. Nie, solange Tor läuft, für
-  den Bereich, einen Chat oder ein Konto, und nie mit **Nie ohne VPN**.
+  den Bereich, einen Chat oder ein Konto, und nie mit **Nie ohne VPN**. Er öffnet sich nie von selbst, bevor du es erlaubt hast: Beim ersten Mal fragt der Startbildschirm und sagt, was es kostet: Ein Netz, das mitliest, erkennt an diesen DNS-Fragen, dass dieses Telefon Erevos hat. Deine Antwort wird behalten, und der Schalter ändert sie.
 - **Was hindurchgeht:** Nachrichten, Fotos und Dateien, Karten, Backups auf einen Server und Updates.
   Benachrichtigungen, während Erevos geschlossen ist, sind dort, wo eine UnifiedPush-App sie bringt, Sache dieser
   App: Sie verbindet sich selbst mit ihrem Server, außerhalb dieses VPN.
@@ -2905,7 +2904,7 @@ Element: Keine Brücke sitzt dazwischen.
   **Entfernen** jemanden (die Nachrichten der Gruppe erreichen ihn nicht mehr) oder **Sperren** ihn (er kann nicht
   wieder beitreten, bis ein Admin ihn lässt).
 - **Verschlüsselung:** Nachrichten sind Ende-zu-Ende-verschlüsselt, mit Matrix' eigener Verschlüsselung (Olm und
-  Megolm, über vodozemac). Ein nicht verschlüsselter Chat sagt es.
+  Megolm, über vodozemac). Ein nicht verschlüsselter Chat sagt es. In einem verschlüsselten Raum wird eine Nachricht, die unverschlüsselt kam, mit **Nicht verschlüsselt** gekennzeichnet, und eine Änderung, die unverschlüsselt kam, schreibt nichts um, was verschlüsselt kam.
 - **Nicht anonym:** Der Matrix-Server sieht dein Konto, wer mit wem spricht und wann, und ohne Tor auch, von wo. In
   einem Chat mit Menschen auf anderen Servern sehen es auch diese.
 - **Über Tor:** Auf Android folgt Matrix der Wahl dieses Bereichs unter **Einstellungen** → **Server und Netze** →
@@ -4132,10 +4131,10 @@ Unter **Einstellungen** → **Datenschutz und Sicherheit** → **Sperre und zwei
   eigenen Uhr des Telefons seit dem Einschalten, die niemand einstellen kann, also beendet es das Warten nicht, wenn
   du Datum und Uhrzeit vorstellst; wird das Telefon während des Wartens aus- und wieder eingeschaltet, wartet es
   erneut von vorn, da sich die schon gewartete Zeit nicht wissen lässt. In der Web-App und auf einem Computer läuft es
-  genauso, solange Erevos offen bleibt, und beginnt von vorn, wenn Erevos neu geöffnet wird.
+  genauso, solange Erevos offen bleibt, und beginnt von vorn, wenn Erevos neu geöffnet wird. Ein richtiges Passwort beendet das Warten, löscht aber die falschen Versuche davor nicht: Sie werden einzeln vergessen, einer für jede Stunde ohne weiteren falschen Versuch. Nach dem Aus- und Einschalten des Telefons zählt dafür nur die Zeit, die es seitdem an ist; in der Web-App und auf einem Computer Datum und Uhrzeit zwischen zwei Öffnungen.
 - **Was versiegelt ist:** Die Kontakte jedes Bereichs, die Schlüssel seiner Unterhaltungen, seine Nachrichten, seine
   Servereinstellungen und sein Aussehen werden auf dem Telefon versiegelt aufbewahrt, mit einem Schlüssel, den nur sein
-  Passwort öffnet.
+  Passwort öffnet. Gibt das Telefon Erevos die Schlüssel nicht mehr, die es im Schlüsselspeicher des Telefons aufbewahrt hat, wie es nach einem Systemupdate vorkommen kann, startet Erevos nicht von selbst wie neu: Es sagt **Erevos kann seine Schlüssel nicht lesen**, schreibt nichts, und **Weiter** führt zur Einrichtung, wo sich ein Backup wiederherstellen lässt.
 - **Die Liste sofort:** Der Startbildschirm bewahrt eine versiegelte Kopie seiner ersten Zeilen auf, sodass die Liste
   erscheint, sobald sich der Bereich öffnet, und sich dann aktualisiert. Sie ist immer gleich groß, verrät also
   niemandem, wie viele Chats es gibt oder welche Bereiche genutzt werden, und sie enthält nie, was eine verschwindende
@@ -4301,7 +4300,7 @@ löschen, was die weggenommenen Plätze enthalten.
 1. Lege einen Platz auf eine von zwei Arten an: Wähle unter **Einstellungen** → **Datenschutz und Sicherheit** →
    **Versteckte Chats** einen von **Platz 1** bis **Platz 4**, tippe auf **PIN für versteckte Chats festlegen**, gib sie zweimal
    ein und tippe auf **Speichern**; oder öffne die **Details** eines Chats, tippe auf
-   **In versteckte Chats verschieben**, gib eine PIN mit 4 oder mehr Zeichen ein, tippe auf **Neue versteckte Chats**,
+   **In versteckte Chats verschieben**, gib eine PIN mit 6 oder mehr Zeichen ein (eine neue PIN braucht sechs; eine früher gesetzte öffnet weiter), tippe auf **Neue versteckte Chats**,
    wähle einen Platz, dann **Anlegen und verschieben**. Merke dir, welche Plätze du nutzt: Zum Schutz deiner
    Privatsphäre kann Erevos nicht sagen, welche frei sind.
 2. Um sie zu öffnen, gib die PIN in **Chats durchsuchen** auf dem Startbildschirm ein und drücke Enter (die Suchtaste
@@ -4635,7 +4634,7 @@ Startbildschirm **Die Wiederherstellung wurde nicht fertig**: Stelle dasselbe Ba
 - **Was Platz belegt:** Unter Android zeigt **Messen** bei **Was Platz belegt**, wie viel Platz Erevos auf dem Telefon belegt, nach Art: {~die Sammlung mit den|die} Fotos und Dateien der Chats, Sprachnachrichten, Chatverlauf, Tor und Reste unvollendeter Schreibvorgänge. Jedes automatische Backup enthält all das, so sieht man, warum eines groß ist. Nur Namen und Größen der Dateien werden angesehen, auf dem Telefon, und nichts wird gesendet.
 - **Reste:** Fotos und Dateien, die kein Chat{~, keine Sammlung} und kein Import mehr nennt, etwa die eines mittendrin abgebrochenen Imports, bleiben auf dem Telefon und in jedem Backup. Gib unter **Reste** einzeln, oder mehrere auf einmal durch Komma oder Leerzeichen getrennt, die PIN jedes deiner versteckten Chats und das Passwort jedes anderen Bereichs ein und tippe auf **Reste suchen**: Erevos liest, welche Dateien jeder davon und dieser Bereich nennen, und zeigt, wie viel keiner nennt. **Sie löschen** löscht diese, nachdem du es noch einmal bestätigt hast. Ein Ort, den du dort nicht geöffnet hast, verliert seine Fotos und Dateien: Öffne zuerst alle. Eine am letzten Tag geschriebene Datei wird nie erfasst{~, auch nicht, was die Kamera bei gesperrtem Erevos aufgenommen hat, solange es auf seinen Bereich wartet}, und bereits erstellte Backups behalten alles. Bevor es etwas zählt, fragt es, ob du jede PIN und jedes Passwort eingegeben hast: Es kann nicht wissen, ob du versteckte Chats oder einen anderen Bereich hast, also fragt es jedes Mal und zählt nichts, bevor du es sagst.
 - **Das letzte bestätigte Backup:** Wo automatische Backups möglich sind, sagt die Karte ganz oben in **Backups**, wann das neueste, von dem bekannt ist, dass es da ist, gemacht wurde und wo, was ein Backup enthält, ob es älter ist, als es sein sollte, und warum das letzte fehlgeschlagen ist, falls es das ist. **Wiederherstellungstest** fragt nach dem Passwort der automatischen Backups, wie es eine Wiederherstellung täte, prüft, ob es das richtige ist, liest dann das neueste Backup von jedem Ort zurück und öffnet es, wie **Jetzt prüfen**. Nichts von dem, was Erevos aufbewahrt, ändert sich: Du erfährst, dass du das Passwort noch kennst und dass sich das Backup öffnen lässt, bevor der Tag kommt, an dem du es brauchst. Die Karte sagt auch, ob diese Sicherung seit ihrer Erstellung zurückgelesen wurde: Eine, die da ist, ist noch keine, von der man weiß, dass sie sich öffnet. **Jetzt sichern und prüfen** macht eine und liest sie zurück; was der letzte **Wiederherstellungstest** fand, bleibt stehen. Andere Orte für Sicherungen und der belegte Platz sind unter **Mehr Optionen**.
-- **Backups prüfen:** Nach jedem Backup in einen Ordner, automatisch oder von Hand, auf Android und in der Desktop-App, liest Erevos es aus dem Ordner zurück: Es öffnet sich mit seinem Passwort, jeder Teil, den es nennt, ist da, in seiner Größe, und zwei zufällig gewählte Teile werden ganz gelesen. Im Ordner einer Cloud-App schickt diese App das Backup vielleicht noch an ihren Server, während Erevos es liest: Dann schaut eine Prüfung, die es nicht ganz findet, innerhalb von etwa vier Minuten noch ein paar Mal nach. Nach einem von Hand gemachten Backup schaut **Erneut prüfen** unter dem, was seine Prüfung gefunden hat, noch einmal nach, solange sein Bereich offen bleibt. Von einem Server sieht es dann nur die Liste an: Das Backup und jeder Teil, den es nennt, sind da, jeweils in der Größe, mit der sie gesendet wurden, also wird nichts heruntergeladen. **Jetzt prüfen** lädt außerdem das neueste Backup des Servers und zehn seiner Teile herunter. Ein fehlender oder beschädigter Teil erscheint rot: Mach jetzt ein Backup und prüfe dann erneut. **Ordner vollständig prüfen** liest jeden Teil dort ganz und vergleicht ihn mit dem SHA-256, den das Backup für ihn festgehalten hat: einige Minuten bei vielen GB, und nichts verlässt das Telefon.
+- **Backups prüfen:** Nach jedem Backup in einen Ordner, automatisch oder von Hand, auf Android und in der Desktop-App, liest Erevos es aus dem Ordner zurück: Es öffnet sich mit seinem Passwort, jeder Teil, den es nennt, ist da, in seiner Größe, und zwei zufällig gewählte Teile werden ganz gelesen. Im Ordner einer Cloud-App schickt diese App das Backup vielleicht noch an ihren Server, während Erevos es liest: Dann schaut eine Prüfung, die es nicht ganz findet, innerhalb von etwa vier Minuten noch ein paar Mal nach. Nach einem von Hand gemachten Backup schaut **Erneut prüfen** unter dem, was seine Prüfung gefunden hat, noch einmal nach, solange sein Bereich offen bleibt. Von einem Server sieht es dann nur die Liste an: Das Backup und jeder Teil, den es nennt, sind da, jeweils in der Größe, mit der sie gesendet wurden, also wird nichts heruntergeladen. **Jetzt prüfen** lädt außerdem das neueste Backup des Servers und zehn seiner Teile herunter. Ein fehlender oder beschädigter Teil erscheint rot: Mach jetzt ein Backup und prüfe dann erneut. **Ordner vollständig prüfen** liest jeden Teil dort ganz und vergleicht ihn mit dem SHA-256, den das Backup für ihn festgehalten hat: einige Minuten bei vielen GB, und nichts verlässt das Telefon. Wenn eine Datei von Erevos auf dem Telefon da ist und sich nicht lesen lässt, sagt der Startbildschirm **Ein Teil dessen, was Erevos aufbewahrt, lässt sich nicht lesen**: Nichts wird darüber gespeichert und kein automatisches Backup läuft, bis du ein Backup wiederherstellst oder auf **Leer beginnen** tippst, was die beschädigte Datei beiseitelegt und nichts löscht. Eine beschädigte Seite mit Nachrichten wird nur in dem Raum oder den versteckten Chats gemeldet, zu denen sie gehört.
 - **Auf einem Server:** Das Backup, das dorthin geht, ist wie die anderen mit seinem Passwort versiegelt, und dieses
   Passwort verlässt nie das Telefon, also kann der Server es nicht öffnen. Sein Name ist zufällig und die Datei sieht
   aus wie zufällige Bytes, in einer von wenigen Größen, also sagt keines von beiden, dass es von Erevos ist, oder
@@ -5260,7 +5259,7 @@ Flächen unten, mit der **Vorschau**), **Hintergrund**, **Nachrichten** und auf 
 Ein neu installiertes Erevos beginnt mit **Glass** (**Scheiben**), **Modernist**, **System**, **Meine Farbe** in Himmelblau, Text **Wie die Palette**, Schrift **Die des Telefons** und **Eckig** gezeichneten Nachrichten. Ein vorher gewähltes Aussehen bleibt, wie es war.
 
 Neon, Matrix, Paper und Aurora zeichnen ihre eigene Szene hinter jeden Bildschirm, „Eigener“ behält die gewählte
-Grundfarbe und Material You die Farben des Telefons, also wartet **Glass**, solange sie gewählt sind. Der Regen steht
+Grundfarbe und Material You die Farben des Telefons. **Glass** geht mit allen: Eine Szene bleibt hinter dem Glas, in Scheiben, und für **Eigener**, ein fertiges Aussehen und Material You wählt **Hinter dem Glas** unter **Aussehen** zwischen **Eigener Hintergrund** und **Hintergrund des Glases**. **Stil und Farben** öffnet mit den fertigen Looks; jede andere Wahl der Tabelle steht unter **Anpassen**. Der Passwortbildschirm zeigt das Aussehen des ersten Raums, welcher auch zuletzt offen war. Der Regen steht
 still, wenn das Telefon auf reduzierte Bewegung eingestellt ist.
 
 Die **Vorschau** zeigt ein paar Nachrichten und Tasten im gewählten Aussehen. Jede Kombination wird geprüft, damit der
@@ -5583,7 +5582,7 @@ nennen könnten.
   dasselbe von dort aus.
 - **Bis zu vier** Geräte lassen sich mit einem Telefon verknüpfen. Ein Backup nimmt die Verknüpfungen nicht mit, aber
   nachdem du eines auf einem anderen Telefon wiederhergestellt hast, bittet dieses Telefon jedes Gerät, das noch dir
-  gehört, sich erneut zu verknüpfen, mit einem Tippen auf jedes, siehe [Backups](#backup).
+  gehört, sich erneut zu verknüpfen, mit einem Tippen auf jedes, siehe [Backups](#backup). Wo Erevos eine Passwortsperre hat, fragt das Verbinden zuerst nach dem Passwort des Raums, auch auf dem schnellen Weg; es sagt, was das Verbinden übergibt, und bringt keine Nachrichten herüber, solange du nicht mehr wählst.
 - **Ein Wort für jedes Gerät:** unter **Verknüpfte Geräte** auf dem Telefon zeigt jedes Gerät **Hält das Konto**
   (dieses Telefon), **Vertraut** (verknüpft), **Wartet** (Stimmen überein dort noch nicht getippt) oder **Getrennt**,
   mit dem Tag. **Ich habe ein Gerät verloren** sagt, bevor du auf **Jetzt trennen** tippst, was sofort passiert und was

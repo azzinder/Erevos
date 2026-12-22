@@ -415,7 +415,7 @@ phone's own settings do. In the other languages it is named in that language and
   struck through, who does not. **What it changes** opens their screen. See [How visible are you?](#direct).
 - **Language · Γλώσσα,** the row under it, opens the list of languages, see Language below.
 - **A group** opens the list of its settings, and a setting opens its screen. A setting with parts, such as {~**SMS**|**Backups**},
-  lists them, and each part opens alone.
+  lists them, and each part opens alone. A long explanation under a setting shows its first sentence, with **More** for the rest and **Less** to fold it again.
 - **Only what works here shows:** on a computer, on Sailfish OS and in the web app there is no {~**Phone and SMS**,
   |}Tor or LoRa, and a group with nothing to set here does not show.
 - [~] **Only the modules on show:** the settings of a module that is off, such as {+**Matrix** or }**Phone and SMS**, do not
@@ -519,7 +519,7 @@ It looks only once **Look for phones nearby** is on, under **For advanced users*
   small Wi-Fi of their own (Wi-Fi Direct) and talk over it as on the same Wi-Fi: faster than Bluetooth, and a call
   goes over it with no internet. It asks nothing; each phone stays on its own Wi-Fi too where it can. Anyone near can
   tell an {=Erevos} phone is there, and could join that small Wi-Fi, getting only sealed bytes. It needs **Find Erevos
-  on the same Wi-Fi** on; to stop it alone, turn off **Make a Wi-Fi with phones nearby** below it.
+  on the same Wi-Fi** on; to stop it alone, turn off **Make a Wi-Fi with phones nearby** below it. It is off on every phone until you turn on **Make a Wi-Fi with phones nearby**: with it, a stranger nearby could get a network link to the phone.
 - **On a Samsung phone** **Look with Wi-Fi Aware** and **Make a Wi-Fi with phones nearby** are off until you turn
   them on: while an app uses them, Samsung asks to turn off its own sharing. Bluetooth and the same Wi-Fi work without
   them.
@@ -1430,7 +1430,7 @@ Press and hold a message for its menu: the reactions at the top, then what you c
 - **Pin:** pins it to the top of the chat, on both phones; either of you can **Unpin** it. With more than one pinned,
   the latest shows; tap it to go to it, and the next one shows.
 - **Copy:** puts its words on the clipboard, to paste in another app. On Android the copy is marked private, so the
-  phone's notice of it does not show the words, but any app that reads the clipboard can read them.
+  phone's notice of it does not show the words, but any app that reads the clipboard can read them. What you copied in Erevos is taken off the clipboard again after a minute, and when the space locks, if it is still what the clipboard holds.
 - **Select:** chooses this message, and a tap on others adds them; a bar then offers **Copy**, which puts all their
   words in one text with each one's time and writer, **Forward**, which sends them to one chat, and **Delete**, which
   asks once before it deletes them. **Back** stops choosing.
@@ -2230,10 +2230,10 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
   encrypted up to the server, known by its key, and what Erevos sends stays end-to-end encrypted inside it. It is
   slow, for messages rather than files, and calls may not go through it. With **Never without the VPN** on, nothing
   goes straight while the road does not reach its server. The zone and key of Erevos's own Soar server are already
-  there. **DNS road when nothing gets out**, on unless you turn it off, opens that road by itself when neither your
+  there. **DNS road when nothing gets out**, once you said it may, opens that road by itself when neither your
   server nor Nostr can be reached for two minutes and your own VPN is not up; a banner on home says so for as long as
   it is open, and it closes by itself once the usual way is open again. Never while Tor runs, for the space, a chat or
-  an account, nor with **Never without the VPN** on.
+  an account, nor with **Never without the VPN** on. It never opens by itself before you said it may: the first time it would, the home screen asks, and says what it costs: a network that watches can tell from those DNS questions that this phone has Erevos. Your answer is kept, and the switch changes it.
 - **What goes through it:** messages, photos and files, maps, backups to a server and updates. Notifications while
   Erevos is closed, where a UnifiedPush app brings them, are that app's own: it connects to its server by itself,
   outside this VPN.
@@ -2551,7 +2551,7 @@ between.
   **Remove as admin**, **Take out** someone (the group's messages no longer reach them) or **Bar** them (they cannot
   join again until an admin lets them).
 - **Encryption:** messages are end-to-end encrypted with Matrix's own encryption (Olm and Megolm, through vodozemac).
-  A chat that is not encrypted says so.
+  A chat that is not encrypted says so. In an encrypted room, a message that came without encryption is marked **Not encrypted**, and a change that came without encryption rewrites nothing that came encrypted.
 - **Not anonymous:** the Matrix server sees your account, who talks with whom and when, and, without Tor, from where.
   In a chat with people on other servers, those servers see it too.
 - **Through Tor:** on Android, Matrix follows this space's choice under **Settings** → **Server and networks** →
@@ -3611,9 +3611,9 @@ choices: **No lock** and **Password**.
   each time, up to an hour. The count survives a restart. The wait goes by the phone's own clock since it was turned
   on, which no one can set, so moving the date and time forward does not end it; turned off and on during a wait, the
   phone waits it again from its beginning, as the time already waited cannot be known. In the web app and on a
-  computer it goes the same way while Erevos stays open, and starts again from its beginning when Erevos opens anew.
+  computer it goes the same way while Erevos stays open, and starts again from its beginning when Erevos opens anew. A right password ends the wait, but does not clear the wrong tries before it: they are let go of one at a time, one for each hour without another wrong try. After the phone was turned off and on, only the time it has been on since counts for that; in the web app and on a computer, the date and time between two openings.
 - **What is sealed:** each space's contacts, the keys of its conversations, its messages, its server settings and its
-  look are kept on the phone sealed with a key that only its password opens.
+  look are kept on the phone sealed with a key that only its password opens. If the phone no longer gives Erevos the keys it kept in the phone's keystore, as can happen after a system update, Erevos does not start as new by itself: it says **Erevos cannot read its keys**, writes nothing, and **Go on** leads to the setup, where a backup can be restored.
 - **The list at once:** the home screen keeps a sealed copy of its first rows, so the list shows as soon as the space
   opens and then updates. It is always the same size, so it tells no one how many chats there are or which spaces
   are used, and it never holds what a disappearing message said.
@@ -3756,7 +3756,7 @@ what the places taken away hold.
 
 1. Start a place in either of two ways: under **Settings** → **Privacy and security** → **Hidden chats**, pick **Place
    1** to **Place 4**, tap **Set hidden chats PIN**, type it twice and tap **Save**; or open a chat's **Details**, tap
-   **Move to hidden chats**, type a PIN of 4 characters or more, tap **New hidden chats**, pick a place, then **Start
+   **Move to hidden chats**, type a PIN of 6 characters or more (a new PIN needs six; one set before still opens), tap **New hidden chats**, pick a place, then **Start
    and move**. Remember which places you use: for privacy, Erevos cannot tell which are free.
 2. To open them, type the PIN in **Search chats** on the home screen and press Enter (the keyboard's search key). Or
    hold **Add a contact** down for a moment: a field for the PIN opens, with a short buzz on Android, the same in every space; type it and
@@ -4049,7 +4049,7 @@ backup again (one tap opens Backups). **Not now** says it again at the next star
 - **What takes room:** on Android, **Measure** under **What takes room** shows how much room Erevos takes on the phone, by kind: {~the Collection with |}the chats' photos and files, voice messages, chat history, Tor, and what writes that did not end left over. Each automatic backup holds it all, so this tells why one is large. Only the files' names and sizes are looked at, on the phone, and nothing is sent.
 - **Leftovers:** photos and files no chat{~, Collection|} or import names any more, as those of an import that stopped in its middle, stay on the phone and in every backup. Under **Leftovers**, type one at a time, or several at once separated by commas or spaces, the PIN of each of your hidden chats and the password of any other space, then tap **Find leftovers**: Erevos reads which files each of them and this space name, and shows how much none of them names. **Delete them** deletes those, after you say so once more. A place you did not open there loses its photos and files: open every one first. A file written in the last day is never taken{~, nor what the camera took with Erevos locked while it waits for its space}, and backups already made keep everything. Before it counts anything it asks whether you typed every PIN and password: it cannot tell whether you have hidden chats or another space, so it asks each time, and counts nothing until you say so.
 - **The last confirmed backup:** where automatic backups can be made, the card at the top of **Backups** says when the newest one known to be there was made and where, what a backup holds, whether it is older than it should be, and why the last one failed, if it did. **Restore test** asks for the password of automatic backups, as a restore would, checks it is the right one, then reads the newest backup back from each place and opens it, as **Check now** does. Nothing Erevos keeps changes: it tells you that you still know the password and that the backup opens, before the day you need it. The card also says whether that backup was read back since it was made: one that is there is not yet one known to open. **Back up and check now** makes one and reads it back; what the last **Restore test** found stays said. Other places backups go to, and what takes room, are under **More choices**.
-- **Check the backups:** after each backup into a folder, automatic or made by hand, on Android and in the desktop app, Erevos reads it back from the folder: it opens with its password, every part it names is there, of its size, and two parts picked at random are read through. In a cloud app's folder, that app may still be sending the backup to its server as Erevos reads it: then a check that does not find it whole looks again a few times over about four minutes. After a backup made by hand, **Check again** under what its check found looks once more, while its space stays open. Of a server it then only looks at the listing: the backup and every part it names are there, each of the size it was sent with, so nothing is downloaded. **Check now** also downloads the server’s newest backup and ten of its parts. A part missing or damaged shows in red: back up now, then check again. **Full check of the folder** reads every part there through and compares it with the SHA-256 the backup wrote down for it: a few minutes for many GB, and nothing leaves the phone.
+- **Check the backups:** after each backup into a folder, automatic or made by hand, on Android and in the desktop app, Erevos reads it back from the folder: it opens with its password, every part it names is there, of its size, and two parts picked at random are read through. In a cloud app's folder, that app may still be sending the backup to its server as Erevos reads it: then a check that does not find it whole looks again a few times over about four minutes. After a backup made by hand, **Check again** under what its check found looks once more, while its space stays open. Of a server it then only looks at the listing: the backup and every part it names are there, each of the size it was sent with, so nothing is downloaded. **Check now** also downloads the server’s newest backup and ten of its parts. A part missing or damaged shows in red: back up now, then check again. **Full check of the folder** reads every part there through and compares it with the SHA-256 the backup wrote down for it: a few minutes for many GB, and nothing leaves the phone. When a file of Erevos on the phone is there and cannot be read, the home screen says **Some of what Erevos keeps cannot be read**: nothing is saved over it and no automatic backup runs until you restore a backup or tap **Start it empty**, which sets the damaged file aside and deletes nothing. A damaged page of messages is said only inside the space, or the hidden chats, it belongs to.
 - **On a server:** the backup sent there is sealed with its password like the others, and that password never leaves
   the phone, so the server cannot open it. Its name is random and the file looks like random bytes, of one of a few
   sizes, so neither says it is Erevos's nor tells exactly how much it holds. Its photos, files and voice messages go
@@ -4594,7 +4594,7 @@ open alone: **Style and colours** (the look, glass, style, theme, colours and te
 Erevos, newly installed, starts in **Glass** (**Panes**), **Modernist**, **System**, **My color** in sky blue, text **As in the palette**, **The phone's** letters and **Square** messages. A look chosen before stays as it was.
 
 Neon, Matrix, Paper and Aurora draw their own scene behind every screen, Custom keeps the background you chose and
-Material You the phone's colors, so **Glass** waits while they are chosen. The rain stands
+Material You the phone's colors. **Glass** works with all of them: a scene stays behind the glass, in panes, and for Custom, a ready-made look and Material You, **Behind the glass** under **Look** chooses **Its own background** or **The glass's wallpaper**. **Style and colours** opens with the ready-made looks; every other choice of the table is under **Customize**. The password screen shows the look of the first space, whichever was open last. The rain stands
 still when the phone is set to reduce motion.
 
 The **Preview** shows a few messages and buttons in the look you chose. Every combination is checked so that text
@@ -4872,7 +4872,7 @@ again**, and never the error's own words, which could name a file or a setting.
   it. On the computer, **Unlink this device** does the same from there.
 - **Up to four** devices link to one phone. A backup does not carry the links, but after restoring one on
   another phone, that phone asks each device that is still yours to link again, with a tap on each, see
-  [Backups](#backup).
+  [Backups](#backup). Where Erevos has a password lock, linking asks for the space's password first, also on the quick way; it says what linking hands over, and brings over no messages unless you choose more.
 - **A word for each device:** in **Linked devices** on the phone, each device shows **Holds the account** (this phone),
   **Trusted** (linked), **Waiting** (They match not tapped on it yet) or **Unlinked**, with the day. **I lost a device**
   says, before you tap **Unlink now**, what happens at once and what does not: what a lost computer had stays on it,

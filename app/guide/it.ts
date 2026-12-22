@@ -446,7 +446,7 @@ inglese, come **Impostazioni · Settings**, così la trovi anche in una lingua c
   il nome barrato, chi no. **Cosa cambia** apre la loro schermata. Vedi [Quanto sei visibile?](#direct).
 - **Lingua · Language,** la riga sotto, apre l’elenco delle lingue, vedi Lingua più sotto.
 - **Un gruppo** apre l’elenco delle sue impostazioni, e un’impostazione apre la sua schermata. Un’impostazione con
-  parti, come {~**SMS**|**Backup**}, le elenca, e ogni parte si apre da sola.
+  parti, come {~**SMS**|**Backup**}, le elenca, e ogni parte si apre da sola. Una spiegazione lunga sotto un’impostazione mostra la sua prima frase, con **Altro** per il resto e **Meno** per richiuderla.
 - **Si vede solo ciò che funziona qui:** su un computer, su Sailfish OS e nella web app non ci sono {~**Telefono e SMS**,
   |}Tor o LoRa, e un gruppo senza niente da impostare qui non appare.
 - [~] **Solo i moduli attivi:** anche le impostazioni di un modulo disattivato, come {+**Matrix** o }**Telefono e SMS**,
@@ -559,7 +559,7 @@ Cerca solo quando **Cerca telefoni vicini** è attivo, in **Per utenti esperti**
   rete Wi-Fi: più veloce del Bluetooth, e una chiamata ci passa senza internet. Non chiede nulla; dove può, ogni
   telefono resta anche sulla sua rete Wi-Fi. Chiunque sia vicino può capire che lì c’è un telefono con {=Erevos}, e
   potrebbe entrare in quella piccola rete Wi-Fi, ricevendo solo byte sigillati. Richiede **Trova Erevos sulla stessa
-  rete Wi-Fi** attivo; per fermare solo questo, disattiva **Crea una rete Wi-Fi con i telefoni vicini** sotto.
+  rete Wi-Fi** attivo; per fermare solo questo, disattiva **Crea una rete Wi-Fi con i telefoni vicini** sotto. È spento su ogni telefono finché non attivi **Crea una rete Wi-Fi con i telefoni vicini**: con questo, un estraneo vicino potrebbe ottenere un collegamento di rete con il telefono.
 - **Su un telefono Samsung** **Cerca con Wi-Fi Aware** e **Crea una rete Wi-Fi con i telefoni vicini** sono
   disattivati finché non li attivi: mentre un’app li usa, Samsung chiede di disattivare la sua condivisione. Il
   Bluetooth e la stessa rete Wi-Fi funzionano anche senza.
@@ -1546,7 +1546,7 @@ Tieni premuto un messaggio per il suo menu: le reazioni in alto, poi quello che 
 - **Fissa:** lo fissa in cima alla chat, su entrambi i telefoni; ognuno di voi può usare **Non fissare più**. Con più di
   uno fissato, si vede l’ultimo; toccalo per andarci, e appare il successivo.
 - **Copia:** mette le sue parole negli appunti, da incollare in un’altra app. Su Android la copia è segnata come
-  privata, così l’avviso del telefono non mostra le parole, ma qualsiasi app che legge gli appunti può leggerle.
+  privata, così l’avviso del telefono non mostra le parole, ma qualsiasi app che legge gli appunti può leggerle. Ciò che hai copiato in Erevos viene tolto dagli appunti dopo un minuto, e quando lo spazio si blocca, se è ancora ciò che gli appunti contengono.
 - **Seleziona:** sceglie questo messaggio, e un tocco su altri li aggiunge; una barra offre allora **Copia**, che mette
   tutte le loro parole in un solo testo con l’ora e l’autore di ciascuno, **Inoltra**, che li invia a una chat, ed
   **Elimina**, che chiede una volta prima di eliminarli. **Indietro** smette di scegliere.
@@ -2416,10 +2416,9 @@ imposti.
   cifrata fino al server, riconosciuto dalla sua chiave, e ciò che Erevos invia resta cifrato end-to-end al suo
   interno. È lenta, per messaggi più che per file, e le chiamate potrebbero non passare. Con **Mai senza la VPN**
   acceso, niente esce diretto finché la strada non raggiunge il suo server. La zona e la chiave del server Soar di
-  Erevos stesso ci sono già. **Strada DNS quando non esce niente**, attiva a meno che tu non la disattivi, apre quella
-  strada da sola quando per due minuti né il tuo server né Nostr sono raggiungibili e la tua VPN non è attiva; un
+  Erevos stesso ci sono già. **Strada DNS quando non esce niente**, una volta che l’hai permesso, apre quella strada da sola quando per due minuti né il tuo server né Nostr sono raggiungibili e la tua VPN non è attiva; un
   avviso nella home lo dice finché è aperta, e si chiude da sola appena il modo consueto è di nuovo aperto. Mai mentre
-  è attivo Tor, per lo spazio, una chat o un account, né con **Mai senza la VPN** acceso.
+  è attivo Tor, per lo spazio, una chat o un account, né con **Mai senza la VPN** acceso. Non si apre mai da sola prima che tu l’abbia permesso: la prima volta lo chiede la schermata iniziale e dice che cosa costa: una rete che osserva capisce da quelle domande DNS che questo telefono ha Erevos. La tua risposta viene tenuta, e l’interruttore la cambia.
 - **Cosa ci passa:** messaggi, foto e file, mappe, backup su un server e aggiornamenti. Le notifiche a Erevos
   chiuso, dove le porta un’app UnifiedPush, sono affare di quell’app: si collega al suo server da sola, fuori da
   questa VPN.
@@ -2761,7 +2760,7 @@ sta nel mezzo.
   l’**Oggetto**, **Rendi admin** o **Rimuovi come admin**, **Rimuovi** qualcuno (i messaggi del gruppo non gli arrivano
   più) o **Escludi** (non può rientrare finché un admin non lo lascia).
 - **Cifratura:** i messaggi sono cifrati end-to-end con la cifratura di Matrix stesso (Olm e Megolm, tramite
-  vodozemac). Una chat non cifrata lo dice.
+  vodozemac). Una chat non cifrata lo dice. In una stanza cifrata, un messaggio arrivato senza cifratura è segnato **Non cifrato**, e una modifica arrivata senza cifratura non riscrive nulla di ciò che è arrivato cifrato.
 - **Non anonimo:** il server Matrix vede il tuo account, chi parla con chi e quando, e, senza Tor, da dove. In una
   chat con persone su altri server, lo vedono anche quei server.
 - **Tramite Tor:** su Android, Matrix segue la scelta di questo spazio in **Impostazioni** → **Server e reti** →
@@ -3916,10 +3915,10 @@ due scelte: **Nessun blocco** e **Password**.
   telefono da quando è stato acceso, che nessuno può impostare, quindi spostare avanti la data e l’ora non la termina;
   se il telefono viene spento e riacceso durante un’attesa, la aspetta di nuovo dall’inizio, perché il tempo già
   atteso non si può conoscere. Nella web app e su un computer funziona allo stesso modo finché Erevos resta aperto, e
-  ricomincia dall’inizio quando Erevos si apre di nuovo.
+  ricomincia dall’inizio quando Erevos si apre di nuovo. Una password giusta termina l’attesa, ma non cancella i tentativi sbagliati precedenti: vengono dimenticati uno alla volta, uno per ogni ora senza un altro tentativo sbagliato. Dopo che il telefono è stato spento e riacceso, per questo conta solo il tempo da cui è acceso; nella web app e su un computer, la data e l’ora tra due aperture.
 - **Che cosa è sigillato:** i contatti di ogni spazio, le chiavi delle sue conversazioni, i suoi messaggi, le sue
   impostazioni del server e il suo aspetto sono conservati sul telefono sigillati con una chiave che solo la sua password
-  apre.
+  apre. Se il telefono non dà più a Erevos le chiavi che teneva nel keystore del telefono, come può succedere dopo un aggiornamento di sistema, Erevos non riparte da solo come nuovo: dice **Erevos non riesce a leggere le sue chiavi**, non scrive nulla, e **Vai avanti** porta alla configurazione, dove si può ripristinare un backup.
 - **L’elenco subito:** la schermata principale conserva una copia sigillata delle sue prime righe, così l’elenco appare
   appena lo spazio si apre e poi si aggiorna. Ha sempre la stessa dimensione, quindi non dice a nessuno quante chat ci
   sono o quali spazi sono usati, e non contiene mai quello che diceva un messaggio effimero.
@@ -4072,7 +4071,7 @@ cancellerebbe quello che contengono i posti tolti.
 
 1. Inizia un posto in uno dei due modi: in **Impostazioni** → **Privacy e sicurezza** → **Chat nascoste**, scegli da
    **Posto 1** a **Posto 4**, tocca **Imposta il PIN delle chat nascoste**, scrivilo due volte e tocca **Salva**;
-   oppure apri i **Dettagli** di una chat, tocca **Sposta nelle chat nascoste**, scrivi un PIN di 4 o più caratteri,
+   oppure apri i **Dettagli** di una chat, tocca **Sposta nelle chat nascoste**, scrivi un PIN di 6 o più caratteri (un PIN nuovo ne richiede sei; uno impostato prima apre ancora),
    tocca **Nuove chat nascoste**, scegli un posto, poi **Crea e sposta**. Ricorda quali posti usi: per privacy, Erevos
    non può dire quali sono liberi.
 2. Per aprirle, scrivi il PIN in **Cerca nelle chat** nella schermata principale e premi Invio (il tasto di ricerca
@@ -4391,7 +4390,7 @@ all’avvio successivo. Anche un backup fatto a mano lo chiude.
 - **Cosa occupa spazio:** su Android, **Misura** in **Cosa occupa spazio** mostra quanto spazio occupa Erevos sul telefono, per tipo: {~la Raccolta con |}le foto e i file delle chat, i messaggi vocali, la cronologia delle chat, Tor e i resti di scritture non concluse. Ogni backup automatico contiene tutto questo, così si vede perché è grande. Si guardano solo i nomi e le dimensioni dei file, sul telefono, e non si invia nulla.
 - **Avanzi:** foto e file che nessuna chat{~, Raccolta|} o importazione nomina più, come quelli di un'importazione interrotta a metà, restano sul telefono e in ogni backup. In **Avanzi**, scrivi uno alla volta, o più insieme separati da virgole o spazi, il PIN di ciascuna delle tue chat nascoste e la password di ogni altro spazio, poi tocca **Cerca avanzi**: Erevos legge quali file nomina ciascuno di essi e questo spazio, e mostra quanto non ne nomina nessuno. **Eliminali** li elimina, dopo un'altra conferma. Un luogo che non hai aperto lì perde le sue foto e i suoi file: aprili tutti prima. Un file scritto nell'ultimo giorno non viene mai preso{~, e nemmeno ciò che la fotocamera ha scattato con Erevos bloccato finché aspetta il suo spazio}, e i backup già fatti conservano tutto. Prima di contare qualcosa chiede se hai scritto ogni PIN e password: non può sapere se hai chat nascoste o un altro spazio, quindi lo chiede ogni volta, e non conta nulla finché non lo dici.
 - **L’ultimo backup confermato:** dove si possono fare backup automatici, la scheda in cima a **Backup** dice quando è stato fatto il più recente che si sa essere lì e dove, che cosa contiene un backup, se è più vecchio di quanto dovrebbe e perché l’ultimo non è riuscito, se è così. **Prova di ripristino** chiede la password dei backup automatici, come farebbe un ripristino, controlla che sia quella giusta, poi rilegge il backup più recente da ogni posto e lo apre, come **Controlla ora**. Niente di ciò che Erevos conserva cambia: ti dice che ricordi ancora la password e che il backup si apre, prima del giorno in cui ti servirà. La scheda dice anche se quel backup è stato riletto da quando è stato fatto: uno che c’è non è ancora uno che si sa che si apre. **Fai il backup e controlla ora** ne fa uno e lo rilegge; ciò che ha trovato l’ultima **Prova di ripristino** resta scritto. Gli altri luoghi dei backup e lo spazio occupato sono in **Più scelte**.
-- **Controlla i backup:** dopo ogni backup in una cartella, automatico o fatto a mano, su Android e nell’app per computer, Erevos lo rilegge dalla cartella: si apre con la sua password, ogni parte che nomina c’è, della sua dimensione, e due parti scelte a caso vengono lette per intero. Nella cartella di un’app cloud, forse quell’app sta ancora inviando il backup al suo server mentre Erevos lo legge: allora un controllo che non lo trova intero guarda di nuovo alcune volte nell’arco di circa quattro minuti. Dopo un backup fatto a mano, **Controlla di nuovo** sotto ciò che ha trovato il suo controllo guarda ancora una volta, finché il suo spazio resta aperto. Di un server guarda allora solo l’elenco: il backup e ogni parte che nomina ci sono, ognuno della dimensione con cui è stato inviato, quindi non si scarica nulla. **Controlla ora** scarica anche il backup più recente del server e dieci sue parti. Una parte mancante o danneggiata appare in rosso: fai un backup ora, poi controlla di nuovo. **Controllo completo della cartella** legge per intero ogni parte lì e la confronta con lo SHA-256 che il backup ha annotato per essa: qualche minuto con molti GB, e nulla lascia il telefono.
+- **Controlla i backup:** dopo ogni backup in una cartella, automatico o fatto a mano, su Android e nell’app per computer, Erevos lo rilegge dalla cartella: si apre con la sua password, ogni parte che nomina c’è, della sua dimensione, e due parti scelte a caso vengono lette per intero. Nella cartella di un’app cloud, forse quell’app sta ancora inviando il backup al suo server mentre Erevos lo legge: allora un controllo che non lo trova intero guarda di nuovo alcune volte nell’arco di circa quattro minuti. Dopo un backup fatto a mano, **Controlla di nuovo** sotto ciò che ha trovato il suo controllo guarda ancora una volta, finché il suo spazio resta aperto. Di un server guarda allora solo l’elenco: il backup e ogni parte che nomina ci sono, ognuno della dimensione con cui è stato inviato, quindi non si scarica nulla. **Controlla ora** scarica anche il backup più recente del server e dieci sue parti. Una parte mancante o danneggiata appare in rosso: fai un backup ora, poi controlla di nuovo. **Controllo completo della cartella** legge per intero ogni parte lì e la confronta con lo SHA-256 che il backup ha annotato per essa: qualche minuto con molti GB, e nulla lascia il telefono. Quando un file di Erevos sul telefono c’è e non si può leggere, la schermata iniziale dice **Una parte di ciò che Erevos conserva non si può leggere**: niente viene salvato sopra e nessun backup automatico parte finché non ripristini un backup o tocchi **Ricomincia da vuoto**, che mette da parte il file danneggiato e non elimina nulla. Una pagina di messaggi danneggiata viene segnalata solo dentro lo spazio, o le chat nascoste, a cui appartiene.
 - **Su un server:** il backup che va lì è sigillato con la sua password come gli altri, e quella password non lascia
   mai il telefono, quindi il server non può aprirlo. Il suo nome è casuale e il file sembra fatto di byte casuali, di
   una tra poche dimensioni, quindi né l’uno né l’altro dice che è di Erevos né quanto contiene esattamente. Le sue
@@ -4988,7 +4987,7 @@ qui sotto, con l’**Anteprima**), **Sfondo**, **Messaggi**, e su Android **Icon
 Erevos appena installato parte con **Glass** (**Lastre**), **Modernist**, **Sistema**, **Il mio colore** in azzurro, testo **Come la tavolozza**, carattere **Quello del telefono** e messaggi **Squadrato**. Un aspetto scelto prima resta com’era.
 
 Neon, Matrix, Paper e Aurora disegnano una loro scena dietro ogni schermata, Personalizzato tiene il fondo che hai
-scelto e Material You i colori del telefono, quindi il **Vetro** aspetta finché sono scelti. La pioggia resta
+scelto e Material You i colori del telefono. Il **Vetro** funziona con tutti: una scena resta dietro il vetro, a lastre, e per Personalizzato, un aspetto già pronto e Material You, **Dietro il vetro** sotto **Finitura** sceglie **Il suo sfondo** o **Lo sfondo del vetro**. **Stile e colori** si apre con gli aspetti già pronti; ogni altra scelta della tabella è sotto **Personalizza**. La schermata della password mostra l’aspetto del primo spazio, qualunque fosse aperto per ultimo. La pioggia resta
 ferma quando il telefono è impostato per ridurre le animazioni.
 
 L’**Anteprima** mostra alcuni messaggi e pulsanti con l’aspetto che hai scelto. Ogni combinazione viene controllata
@@ -5301,7 +5300,7 @@ un’impostazione.
   viene detto, e le chat dell’account lo lasciano. Sul computer, **Scollega questo dispositivo** fa lo stesso da lì.
 - **Fino a quattro** dispositivi si collegano a un telefono. Un backup non porta i collegamenti, ma dopo averne
   ripristinato uno su un altro telefono, quel telefono chiede a ogni dispositivo che è ancora tuo di collegarsi di
-  nuovo, con un tocco su ognuno, vedi [Backup](#backup).
+  nuovo, con un tocco su ognuno, vedi [Backup](#backup). Dove Erevos ha il blocco con password, il collegamento chiede prima la password dello spazio, anche nella via rapida; dice che cosa il collegamento consegna, e non porta alcun messaggio a meno che tu non scelga di più.
 - **Una parola per ogni dispositivo:** in **Dispositivi collegati** sul telefono, ogni dispositivo mostra **Tiene
   l’account** (questo telefono), **Fidato** (collegato), **In attesa** (Coincidono non ancora toccato lì) o
   **Scollegato**, con il giorno. **Ho perso un dispositivo** dice, prima che tocchi **Scollega ora**, cosa succede subito
