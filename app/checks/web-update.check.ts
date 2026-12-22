@@ -34,7 +34,7 @@ const NEW = release(10, { '/index.html': 'page 10', '/app.js': 'app 10', '/sw.js
 
 // The worker installed by a browser, its server offering `offered`, which a test may change, or
 // make wait (`held`) before it answers for the release.
-function browser(first: Release, app = 'erevos-web') {
+function browser(first: Release, app = 'erevos-web', spare = '') {
   const server = { offered: first, held: null as Promise<void> | null };
   const caches = new Map<string, Map<string, Response>>();
   const open = async (name: string) => {
@@ -59,7 +59,7 @@ function browser(first: Release, app = 'erevos-web') {
     skipWaiting: async () => undefined,
     location: { origin: APP },
   };
-  const worker = WORKER.replace('__EREVOS_PUBLIC_KEY__', KEY).replace('__EREVOS_WEB_APP__', app).replace('__EREVOS_APP_ORIGIN__', '').replace('__EREVOS_CALL_ORIGIN__', '');
+  const worker = WORKER.replace('__EREVOS_PUBLIC_KEY__', KEY).replace('__EREVOS_SPARE_KEY__', spare || '__EREVOS_SPARE_KEY__').replace('__EREVOS_WEB_APP__', app).replace('__EREVOS_APP_ORIGIN__', '').replace('__EREVOS_CALL_ORIGIN__', '');
   vm.runInNewContext(worker, { self, caches: { open, keys: async () => [...caches.keys()], delete: async (name: string) => caches.delete(name) }, Response, URL, crypto, TextEncoder, TextDecoder, DOMException, setTimeout, fetch, atob });
   const fire = async (type: string) => {
     let work: Promise<unknown> = Promise.resolve();
@@ -139,4 +139,29 @@ test("each web app takes only its own releases: Erevos+'s never the plain Erevos
     assert.match(JSON.stringify(after.refused), new RegExp(`a release of ${other}, not of this web app`));
     assert.equal(await b.open('/'), '200 page 9');
   }
+});
+
+test('a release signed with the spare key is taken where the worker knows the spare, and refused where it does not', async () => {
+  const other = generateKeyPairSync('ed25519');
+  const spare = other.publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64');
+  const body = Buffer.from(JSON.stringify({ app: 'erevos-web', version: 10, files: Object.fromEntries(Object.entries(NEW.files).map(([p, text]) => [p, hash(text)])) }));
+  const bySpare: Release = { files: NEW.files, body, signature: sign(null, body, other.privateKey).toString('base64') };
+  const knows = browser(OLD, 'erevos-web', spare);
+  await knows.fire('install');
+  await knows.fire('activate');
+  knows.server.offered = bySpare;
+  assert.equal((await knows.ask('check')).pending?.version, 10);
+  // The release key's own still count there.
+  const both = browser(OLD, 'erevos-web', spare);
+  await both.fire('install');
+  await both.fire('activate');
+  both.server.offered = NEW;
+  assert.equal((await both.ask('check')).pending?.version, 10);
+  const without = browser(OLD);
+  await without.fire('install');
+  await without.fire('activate');
+  without.server.offered = bySpare;
+  const refused = await without.ask('check');
+  assert.equal(refused.pending, null);
+  assert.equal(refused.current?.version, 9);
 });

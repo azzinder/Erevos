@@ -29,6 +29,9 @@
 // differently. README.md says what that leaves.
 
 const KEY = '__EREVOS_PUBLIC_KEY__';
+// The spare release key's public half (pwa/release-key-spare.pub; empty where a build has none):
+// kept offline, for when the first key is lost or stolen. A release signed with either is taken.
+const SPARE = '__EREVOS_SPARE_KEY__';
 // Which web app this is (pwa/build.mjs --edition): 'erevos-web', the plain Erevos, or
 // 'erevosplus-web', Erevos+. A worker takes only releases of its own app, so a server can never
 // turn one into the other, even with a release signed with the same key.
@@ -113,11 +116,12 @@ async function sha256(bytes) {
   return hex(await crypto.subtle.digest('SHA-256', bytes));
 }
 
-let publicKey = null;
+let publicKeys = null;
 
-async function theKey() {
-  publicKey ??= crypto.subtle.importKey('raw', fromBase64(KEY), { name: 'Ed25519' }, false, ['verify']);
-  return publicKey;
+/** The keys a release may be signed with: the release key, and the spare where this build has one. */
+async function theKeys() {
+  publicKeys ??= Promise.all((SPARE.length === 44 ? [KEY, SPARE] : [KEY]).map((key) => crypto.subtle.importKey('raw', fromBase64(key), { name: 'Ed25519' }, false, ['verify'])));
+  return publicKeys;
 }
 
 /** The key's fingerprint, as README.md and the deploy script show it: SHA-256 of the raw key. */
@@ -234,7 +238,8 @@ async function fetchRelease() {
   ]);
   let signed = false;
   try {
-    signed = await crypto.subtle.verify({ name: 'Ed25519' }, await theKey(), fromBase64(signature), body);
+    const raw = fromBase64(signature);
+    for (const key of await theKeys()) signed ||= await crypto.subtle.verify({ name: 'Ed25519' }, key, raw, body);
   } catch (error) {
     if (error instanceof DOMException && error.name === 'NotSupportedError') {
       throw new RefusedError('This browser cannot check Ed25519 signatures. Erevos needs iOS 17, Safari 17, Chrome 137, Firefox 129 or later.');

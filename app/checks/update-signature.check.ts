@@ -18,7 +18,7 @@ import { promisify } from 'node:util';
 
 import { setCore, type Core } from '../lib/core';
 import { loadNotice, lookForRelease, mayAsk, NOTICE_EVERY, NOTICE_SERVER, noticeSeen, setNoticeOn, shownRelease, toldBy } from '../lib/release-notice';
-import { RELEASE_KEY, signingOf, signsRelease, statementOf } from '../lib/update-signature';
+import { RELEASE_KEY, RELEASE_KEYS, signingOf, signsRelease, SPARE_KEY, statementOf } from '../lib/update-signature';
 import type { Release } from '../lib/updates';
 
 const PWA = join(import.meta.dirname, '../../pwa');
@@ -58,6 +58,11 @@ test('an APK signed by the release computer installs; any other, or another buil
     const changed = JSON.parse(text) as { statement: string; signature: string };
     assert.equal(await signsRelease(JSON.stringify({ ...changed, signature: changed.signature.replace(/^./, (c) => (c === 'A' ? 'B' : 'A')) }), release, pub), false);
     assert.equal(await signsRelease('not json', release, pub), false);
+    // One of several keys is enough, as with the spare: signed by none of them, refused.
+    assert.equal(await signsRelease(text, release, [RELEASE_KEY, pub]), true);
+    assert.equal(await signsRelease(text, release, [pub, RELEASE_KEY]), true);
+    assert.equal(await signsRelease(text, release, RELEASE_KEYS), false);
+    assert.equal(await signsRelease(text, release, []), false);
     assert.equal(await signsRelease(text, { ...release, apk: null }, pub), false);
     // And Check for updates says which: none yet, or still the last build's, is not signed yet; one
     // for this build that does not check is refused.
@@ -390,4 +395,21 @@ test("an Erevos+ web app signed with --android has no statement of Erevos's chan
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('a spare release key is known everywhere the release key is: the app, the computer app, the web app', async () => {
+  const spare = readFileSync(join(PWA, 'release-key-spare.pub'), 'utf8').trim();
+  assert.equal(spare, SPARE_KEY);
+  assert.notEqual(SPARE_KEY, RELEASE_KEY);
+  assert.equal(Buffer.from(SPARE_KEY, 'base64').length, 32);
+  assert.deepEqual([...RELEASE_KEYS], [RELEASE_KEY, SPARE_KEY]);
+  const desktop = readFileSync(join(PWA, '../desktop/portable-update.js'), 'utf8');
+  assert.ok(desktop.includes(`const SPARE_KEY = '${SPARE_KEY}';`));
+  assert.match(desktop, /const publicKey = \(\) => \[keyOf\(RELEASE_KEY\), keyOf\(SPARE_KEY\)\];/);
+  // The web app's worker takes a release signed with either, and the build writes the spare into it.
+  const worker = readFileSync(join(PWA, 'sw.js'), 'utf8');
+  assert.match(worker, /const SPARE = '__EREVOS_SPARE_KEY__';/);
+  assert.match(worker, /for \(const key of await theKeys\(\)\) signed \|\|= await crypto\.subtle\.verify/);
+  const build = readFileSync(join(PWA, 'build.mjs'), 'utf8');
+  assert.match(build, /\.replace\('__EREVOS_SPARE_KEY__', spareKey\)/);
 });

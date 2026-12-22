@@ -41,6 +41,8 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **A spare release key**: the apps, the computer app's stick and the web app take a release signed with a second
+  key too, kept offline, so a lost release key no longer ends the updates (`docs/what-if.md`).
 - The findings of the AI-assisted security review of 12-21, both passes, are fixed across the app, the core, the
   server and the computer app: backups keep the settings of now, a restore stops what runs first, SPQR follows no one
   into another generation, low-order keys are refused, an outing's **I'm fine** is watched by every phone, a wipe

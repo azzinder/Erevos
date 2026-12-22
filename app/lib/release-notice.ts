@@ -8,7 +8,7 @@ import { httpFor } from './net-http';
 import { hostOf } from './relay-host';
 import { secureGet, secureSet } from './secure';
 import { channelOf, channelsOf, loadChannel, wireOf, type Channel, type ChannelName } from './update-channel';
-import { RELEASE_KEY, readChannelStatement } from './update-signature';
+import { RELEASE_KEYS, readChannelStatement, signedWith, type Keys } from './update-signature';
 import { VERSION_NAME } from './version-name';
 import { LPHL_RELAY, LPHL_WEB } from './servers';
 
@@ -110,7 +110,7 @@ export function mayAsk({ url, tor }: { url: string; tor: string }, ownTor = fals
  * android-update.json (`statement`), release.json (`body`, its bytes) and release.sig (`sig`).
  * Null for anything else.
  */
-export async function toldBy(statement: string, body: Uint8Array, sig: string, key = RELEASE_KEY): Promise<Told | null> {
+export async function toldBy(statement: string, body: Uint8Array, sig: string, key: Keys = RELEASE_KEYS): Promise<Told | null> {
   if (!canVerify()) return null;
   let s: { statement?: unknown; signature?: unknown };
   let release: { label?: unknown };
@@ -123,7 +123,6 @@ export async function toldBy(statement: string, body: Uint8Array, sig: string, k
   if (typeof s?.statement !== 'string' || typeof s.signature !== 'string' || typeof release?.label !== 'string') return null;
   const build = STATEMENT.exec(s.statement)?.[1];
   if (!build || !VERSION_NAME.test(release.label)) return null;
-  const public_ = fromBase64(key);
   const signed = (bytes: Uint8Array, signature: string) => {
     let raw: Uint8Array;
     try {
@@ -131,7 +130,7 @@ export async function toldBy(statement: string, body: Uint8Array, sig: string, k
     } catch {
       return Promise.resolve(false);
     }
-    return raw.length === 64 ? verifySignature(public_, bytes, raw) : Promise.resolve(false);
+    return raw.length === 64 ? signedWith(key, bytes, raw) : Promise.resolve(false);
   };
   if (!(await signed(utf8Encode(s.statement), s.signature)) || !(await signed(body, sig))) return null;
   return { build: Number(build), name: release.label };
@@ -165,7 +164,7 @@ async function fetched(get: NoticeGet, name: string): Promise<Uint8Array> {
  * (toldBy); null when they are not. Throws when the server cannot be asked. Check for updates asks
  * it so through Tor (app/updates.tsx), as GitHub's answers through Tor send it on elsewhere.
  */
-export async function latestTold(get: NoticeGet, key = RELEASE_KEY): Promise<Told | null> {
+export async function latestTold(get: NoticeGet, key: Keys = RELEASE_KEYS): Promise<Told | null> {
   const [statement, body, sig] = await Promise.all([fetched(get, 'android-update.json'), fetched(get, 'release.json'), fetched(get, 'release.sig')]);
   return toldBy(utf8Decode(statement), body, utf8Decode(sig), key);
 }
@@ -176,7 +175,7 @@ export async function latestTold(get: NoticeGet, key = RELEASE_KEY): Promise<Tol
  * that channel. For Erevos's own channel, while the server has no statement of it yet, as before
  * (latestTold). Null when none is signed. Throws when the server cannot be asked.
  */
-export async function latestToldIn(get: NoticeGet, channel: Channel, key = RELEASE_KEY): Promise<Told | null> {
+export async function latestToldIn(get: NoticeGet, channel: Channel, key: Keys = RELEASE_KEYS): Promise<Told | null> {
   let newest: Told | null = null;
   for (const name of channelsOf(channel)) {
     const told = await toldIn(get, name, key);
@@ -185,7 +184,7 @@ export async function latestToldIn(get: NoticeGet, channel: Channel, key = RELEA
   return newest;
 }
 
-async function toldIn(get: NoticeGet, name: ChannelName, key: string): Promise<Told | null> {
+async function toldIn(get: NoticeGet, name: ChannelName, key: Keys): Promise<Told | null> {
   const wire = wireOf(name);
   const { status, bytes } = await get(`${NOTICE_SERVER}android-update-${wire}.json`);
   if (status === 404) return name === 'erevos' ? latestTold(get, key) : null;
@@ -210,7 +209,7 @@ export async function lookForRelease(
   current: number,
   now = Date.now(),
   fetchImpl: typeof fetch = fetch,
-  key = RELEASE_KEY,
+  key: Keys = RELEASE_KEYS,
   channel: Channel = { edition: 'erevos', beta: false },
 ): Promise<Told | null> {
   const kept = await loadNotice();

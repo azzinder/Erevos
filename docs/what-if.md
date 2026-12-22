@@ -6,24 +6,32 @@ happens, what the people using Erevos see, and what to do.
 ## The release key is lost
 
 The key that signs releases (`pwa/release.mjs`, `app/lib/update-signature.ts`) is on the release
-computer only.
+computer only. The apps know a second one too, the **spare key** (`pwa/release-key-spare.pub`,
+`SPARE_KEY`): made apart, kept offline, and never used while the first is safe and at hand. A
+release signed with either is taken, by apps from the release that first knew the spare on.
 
-- **What happens.** No installed web app takes another update, Check for updates on Android
-  accepts none, and a portable stick does not update itself. Nothing already installed stops
-  working, and no data is lost.
-- **Before it happens.** Keep two encrypted copies of the key in two different places, and try
-  once that a copy can be put back.
-- **After.** Make a new key, publish builds signed with it, and tell people by another road (the
-  website, a message) to install anew: the web app from its address after clearing the site's data,
-  Android from the releases page over the installed app (Android's own signing key is another one,
-  so the data stays).
+- **What happens.** Nothing, for those apps: sign the next release with the spare key
+  (`deploy/web/release.sh <the spare key's file> …`, and to check it,
+  `node pwa/release.mjs verify <address> pwa/release-key-spare.pub`). An app from before the spare
+  takes no update: no installed web app, no Check for updates on Android, no portable stick.
+  Nothing already installed stops working, and no data is lost.
+- **Before it happens.** Keep two encrypted copies of each key in two different places, the spare
+  not where the first is, and try once that a copy can be put back.
+- **After.** Make a new spare at once (`node pwa/release.mjs keygen <file> pwa/release-key-spare.pub`
+  after moving the old public half into `pwa/release-key.pub` and the apps' `RELEASE_KEY`), and
+  release it signed with the key that is left. Those on an app from before the spare are told by
+  another road (the website, a message) to install anew: the web app from its address after
+  clearing the site's data, Android from the releases page over the installed app (Android's own
+  signing key is another one, so the data stays).
 
 ## The release key is stolen
 
 Whoever has it can sign a release the installed apps accept, if they can also put it where the apps
-look (the web server, the releases page). There is no way yet to tell installed apps to stop
-trusting a key. Take the web server and the releases page out of their reach first, then proceed as
-for a lost key.
+look (the web server, the releases page). Take the web server and the releases page out of their
+reach first. Then publish a release, signed with the spare key, whose list of keys no longer holds
+the stolen one (the spare becomes the first, with a new spare beside it): an app that took it
+trusts the stolen key no more. An app that has not yet taken it still does, so this narrows the
+harm and does not undo it; apps from before the spare are as for a lost key.
 
 ## The relay's disk is full
 

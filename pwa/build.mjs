@@ -77,6 +77,12 @@ if (!withoutCalls && !fs.existsSync(path.join(elementCallDist, 'index.html'))) f
 if (!fs.existsSync(keyFile)) fail(`No public key at ${keyFile}. Make the release key first: node pwa/release.mjs keygen <private key file>`);
 const publicKey = fs.readFileSync(keyFile, 'utf8').trim();
 if (Buffer.from(publicKey, 'base64').length !== 32) fail(`${keyFile} does not hold an Ed25519 public key (32 bytes, base64).`);
+// The spare key's public half, beside the key's own file (release-key.pub → release-key-spare.pub): a
+// release signed with either is taken. A key given with --key that has no such file beside it has no spare.
+const spareFile = keyFile.replace(/\.pub$/, '-spare.pub');
+const spareKey = spareFile !== keyFile && fs.existsSync(spareFile) ? fs.readFileSync(spareFile, 'utf8').trim() : '';
+if (spareKey && (Buffer.from(spareKey, 'base64').length !== 32 || spareKey.length !== 44)) fail(`${spareFile} does not hold an Ed25519 public key (32 bytes, base64).`);
+if (spareKey && spareKey === publicKey) fail(`${spareFile} holds the release key itself: the spare must be another key.`);
 if (!fs.existsSync(path.join(from, 'index.html'))) fail(`${from} has no index.html: is it the web build?`);
 if (!fs.existsSync(path.join(from, 'core', 'erevos_ffi_bg.wasm'))) fail(`${from} has no core/erevos_ffi_bg.wasm: build the core first (app/scripts/build-web-core.mjs).`);
 
@@ -149,7 +155,7 @@ if (!withoutCalls) {
   }
 }
 const worker = fs.readFileSync(path.join(here, 'sw.js'), 'utf8');
-for (const mark of ['__EREVOS_PUBLIC_KEY__', '__EREVOS_WEB_APP__', '__EREVOS_APP_ORIGIN__', '__EREVOS_CALL_ORIGIN__']) {
+for (const mark of ['__EREVOS_PUBLIC_KEY__', '__EREVOS_SPARE_KEY__', '__EREVOS_WEB_APP__', '__EREVOS_APP_ORIGIN__', '__EREVOS_CALL_ORIGIN__']) {
   if (!worker.includes(`'${mark}'`)) fail(`pwa/sw.js has lost its mark ${mark}.`);
 }
 // The same worker on both origins: it serves on each only that origin's files.
@@ -157,6 +163,7 @@ write(
   'sw.js',
   worker
     .replace('__EREVOS_PUBLIC_KEY__', publicKey)
+    .replace('__EREVOS_SPARE_KEY__', spareKey)
     .replace('__EREVOS_WEB_APP__', webApp)
     .replace('__EREVOS_APP_ORIGIN__', withoutCalls ? '' : appOrigin)
     .replace('__EREVOS_CALL_ORIGIN__', withoutCalls ? '' : callOrigin),

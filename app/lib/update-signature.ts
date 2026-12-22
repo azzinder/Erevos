@@ -21,6 +21,29 @@ import type { ChannelRelease, Release } from './updates';
 /** The release key's public half, as pwa/release-key.pub has it. */
 export const RELEASE_KEY = 'pjWWvp05rToqI0/s1RBLqST1pOf8OnLzMW2m3L8NhGA=';
 
+/**
+ * The spare release key's public half, as pwa/release-key-spare.pub has it. Its private half was
+ * made apart, is kept offline, and signs nothing while the first key is safe and at hand. Should
+ * the first be lost, releases signed with the spare still install; should it be stolen, a release
+ * signed with the spare takes the first out of this list (docs/what-if.md). The maintainer's
+ * decision after the 12-21 AI-assisted security review: until then one key, with no way on.
+ */
+export const SPARE_KEY = '+ljaNdXQQjtstTmRgCPTtQe8fK4S00TPL8zuxu1kKuE=';
+
+/** The keys a release may be signed with: either one is enough. */
+export const RELEASE_KEYS: readonly string[] = [RELEASE_KEY, SPARE_KEY];
+
+/** A key, or several of which one is enough. */
+export type Keys = string | readonly string[];
+
+/** Whether `signature` is `data` signed with `key`, or with one of them. */
+export async function signedWith(key: Keys, data: Uint8Array, signature: Uint8Array): Promise<boolean> {
+  for (const one of typeof key === 'string' ? [key] : key) {
+    if (await verifySignature(fromBase64(one), data, signature).catch(() => false)) return true;
+  }
+  return false;
+}
+
 /** Where the release computer serves the statement: beside the web app. */
 export const STATEMENT_URL = `${LPHL_WEB}/android-update.json`;
 
@@ -30,7 +53,7 @@ export function statementOf(build: number, sha256: string): string {
 }
 
 /** Whether `text` (android-update.json) is the statement for this release's APK, signed by `key`. */
-export async function signsRelease(text: string, release: Release, key = RELEASE_KEY): Promise<boolean> {
+export async function signsRelease(text: string, release: Release, key: Keys = RELEASE_KEYS): Promise<boolean> {
   if (!release.apk || !canVerify()) return false;
   let data: unknown;
   try {
@@ -43,7 +66,7 @@ export async function signsRelease(text: string, release: Release, key = RELEASE
   if (d.statement !== statementOf(release.build, release.apk.sha256)) return false;
   const signature = fromBase64(d.signature);
   if (signature.length !== 64) return false;
-  return verifySignature(fromBase64(key), utf8Encode(d.statement), signature);
+  return signedWith(key, utf8Encode(d.statement), signature);
 }
 
 /**
@@ -51,7 +74,7 @@ export async function signsRelease(text: string, release: Release, key = RELEASE
  * signed; not signed yet, when there is none or it is still the statement of an older build; or
  * refused, when it names this release (or none) and does not check.
  */
-export async function signingOf(text: string | null, release: Release, key = RELEASE_KEY): Promise<'signed' | 'not yet' | 'refused'> {
+export async function signingOf(text: string | null, release: Release, key: Keys = RELEASE_KEYS): Promise<'signed' | 'not yet' | 'refused'> {
   if (text === null) return 'not yet';
   if (await signsRelease(text, release, key)) return 'signed';
   let statement: unknown;
@@ -91,7 +114,7 @@ export function channelStatementOf(name: string, version: string, build: number,
 const V2 = /^erevos android update v2\nchannel (erevos|erevos-beta|plus|plus-beta|erevos-plus|erevos-plus-beta|lite|lite-beta)\nname ([0-9a-z.-]{1,40})\nbuild ([1-9]\d*)\nsha256 ([0-9a-f]{64})\n$/;
 
 /** A channel's statement as it reads, when signed by `key`: its channel as published (wireOf), name, build and SHA-256; null for anything else. */
-export async function readChannelStatement(text: string, key = RELEASE_KEY): Promise<{ channel: string; name: string; build: number; sha256: string } | null> {
+export async function readChannelStatement(text: string, key: Keys = RELEASE_KEYS): Promise<{ channel: string; name: string; build: number; sha256: string } | null> {
   if (!canVerify()) return null;
   let d: Partial<Record<'statement' | 'signature', unknown>>;
   try {
@@ -108,7 +131,7 @@ export async function readChannelStatement(text: string, key = RELEASE_KEY): Pro
   } catch {
     return null;
   }
-  if (signature.length !== 64 || !(await verifySignature(fromBase64(key), utf8Encode(d.statement), signature))) return null;
+  if (signature.length !== 64 || !(await signedWith(key, utf8Encode(d.statement), signature))) return null;
   return { channel: m[1]!, name: m[2]!, build: Number(m[3]), sha256: m[4]! };
 }
 
@@ -117,7 +140,7 @@ export async function readChannelStatement(text: string, key = RELEASE_KEY): Pro
  * install: signed, when it is signed and names that channel, the release's name, build and SHA-256;
  * not yet, when there is none or it names an older build; else refused.
  */
-export async function channelSigningOf(text: string | null, release: ChannelRelease, key = RELEASE_KEY): Promise<'signed' | 'not yet' | 'refused'> {
+export async function channelSigningOf(text: string | null, release: ChannelRelease, key: Keys = RELEASE_KEYS): Promise<'signed' | 'not yet' | 'refused'> {
   if (text === null || !release.apk) return text === null ? 'not yet' : 'refused';
   const read = await readChannelStatement(text, key);
   const wire = wireOf(release.channel);
@@ -138,7 +161,7 @@ export async function channelSigningOf(text: string | null, release: ChannelRele
  * Erevos's own channel, while the server has no android-update-erevos.json yet, android-update.json
  * as before. Throws when the server cannot be reached.
  */
-export async function releaseSigning(release: ChannelRelease, fetchImpl: typeof fetch = fetch, key = RELEASE_KEY): Promise<'signed' | 'not yet' | 'refused'> {
+export async function releaseSigning(release: ChannelRelease, fetchImpl: typeof fetch = fetch, key: Keys = RELEASE_KEYS): Promise<'signed' | 'not yet' | 'refused'> {
   const res = await fetchImpl(channelStatementUrl(release.channel), { headers: { 'Cache-Control': 'no-cache' } });
   if (res.status === 404) return release.channel === 'erevos' ? signingOf(await fetchStatement(fetchImpl), release, key) : 'not yet';
   if (!res.ok) throw new Error(t('The web app\'s server answered {status}.', { status: res.status }));

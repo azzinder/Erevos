@@ -27,6 +27,8 @@ const { unzip } = require('./unzip');
 
 /** The release key's public half, as pwa/release-key.pub and app/lib/update-signature.ts RELEASE_KEY have it. */
 const RELEASE_KEY = 'pjWWvp05rToqI0/s1RBLqST1pOf8OnLzMW2m3L8NhGA=';
+/** The spare release key's public half, as pwa/release-key-spare.pub and app/lib/update-signature.ts SPARE_KEY have it: kept offline, for when the first is lost or stolen. */
+const SPARE_KEY = '+ljaNdXQQjtstTmRgCPTtQe8fK4S00TPL8zuxu1kKuE=';
 /** Where the release computer serves the signed list, as app/lib/servers.ts LPHL_WEB. */
 const WEB = 'https://erevos-web.lphl.nekten.eu';
 const FILE = 'erevos-portable-x64.zip';
@@ -40,7 +42,11 @@ const NEW = 'update-new';
 const OLD = 'update-old';
 const KEPT = new Set(['data', NEW, OLD, `${NEW}.zip`, `${NEW}.zip.part`]);
 
-const publicKey = () => crypto.createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(RELEASE_KEY, 'base64')]), format: 'der', type: 'spki' });
+const keyOf = (raw) => crypto.createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(raw, 'base64')]), format: 'der', type: 'spki' });
+/** The keys a release may be signed with: either one is enough. */
+const publicKey = () => [keyOf(RELEASE_KEY), keyOf(SPARE_KEY)];
+/** Whether `signature` is `data` signed with `key`, or with one of them. */
+const signedWith = (key, data, signature) => (Array.isArray(key) ? key : [key]).some((one) => crypto.verify(null, data, one, signature));
 
 /**
  * The SHA-256 of the portable zip of `version`, when `sumsText` is the SHA256SUMS the release key
@@ -59,7 +65,7 @@ function signedHash(sumsText, sigText, version, key = publicKey()) {
   if (!match) return { why: 'not yet' };
   if (match[1] !== version) return { why: 'not yet' };
   const signature = Buffer.from(typeof signed.signature === 'string' ? signed.signature : '', 'base64');
-  if (signature.length !== 64 || !crypto.verify(null, Buffer.from(signed.statement), key, signature)) return { why: 'refused' };
+  if (signature.length !== 64 || !signedWith(key, Buffer.from(signed.statement), signature)) return { why: 'refused' };
   if (crypto.createHash('sha256').update(sumsText).digest('hex') !== match[2]) return { why: 'refused' };
   for (const line of sumsText.split('\n')) {
     const found = /^([0-9a-f]{64}) [ *]?(\S+)$/.exec(line.trim());
@@ -295,4 +301,4 @@ class PortableUpdate {
   }
 }
 
-module.exports = { PortableUpdate, signedHash, cmdScript, swapNow, plainForCmd, RELEASE_KEY, FILE };
+module.exports = { PortableUpdate, signedHash, cmdScript, swapNow, plainForCmd, RELEASE_KEY, SPARE_KEY, FILE };

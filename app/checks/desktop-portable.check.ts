@@ -280,6 +280,11 @@ test('the stick takes only the list the release key signed for that very version
   const sums = `${'b'.repeat(64)}  erevos-x.apk\n${zipHash}  ${stick.FILE}\n`;
   const sig = signSums(sums, '3.0.0-rc.14');
   assert.deepEqual(stick.signedHash(sums, sig, '3.0.0-rc.14', keys.publicKey), { sha256: zipHash });
+  // One of several keys is enough, as with the spare key; signed by none of them, refused.
+  const stranger = generateKeyPairSync('ed25519').publicKey;
+  assert.deepEqual(stick.signedHash(sums, sig, '3.0.0-rc.14', [stranger, keys.publicKey]), { sha256: zipHash });
+  assert.deepEqual(stick.signedHash(sums, sig, '3.0.0-rc.14', [stranger]), { why: 'refused' });
+  assert.deepEqual(stick.signedHash(sums, sig, '3.0.0-rc.14'), { why: 'refused' });
   // Signed for another version: not this one's yet.
   assert.deepEqual(stick.signedHash(sums, sig, '3.0.0-rc.15', keys.publicKey), { why: 'not yet' });
   // A list changed after it was signed, or signed by another key.

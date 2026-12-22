@@ -214,6 +214,16 @@ Keep `~/.erevos/web-release.key` and its passphrase, and a copy of both offline.
 update can be signed, and every installed app would have to be removed and added again with a
 new key. The fingerprint it shows is the one people compare.
 
+A **spare key** is made the same way, on a computer of its own if there is one, and kept offline:
+
+    node pwa/release.mjs keygen ~/.erevos/web-release-spare.key pwa/release-key-spare.pub
+
+Its public half is in `pwa/release-key-spare.pub`, in the service worker beside the first (`build.mjs`
+writes both), in the app (`app/lib/update-signature.ts` `SPARE_KEY`) and in the computer app
+(`desktop/portable-update.js`). A release signed with either key is taken; the spare signs nothing
+while the first is safe. What to do when the first is lost or stolen: `docs/what-if.md`. The
+fingerprint people compare stays the first key's.
+
 Then, for each release: every GitHub release, `v2.0.0` and up (`.github/workflows/release.yml`),
 carries the web app built from the same commit as the other packages, numbered like them, but not
 signed (`erevos-web.tar.gz`). On the computer with the key:
