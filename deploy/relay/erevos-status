@@ -218,13 +218,24 @@ fi
 banned=$(fail2ban-client status sshd 2>/dev/null | awk -F: '/Currently banned/ { gsub(/[^0-9]/, "", $2); print $2 }' || true)
 case $banned in '' | *[!0-9]*) banned=null ;; esac
 
+# When the certificate a server shows on 443 ends, as "notAfter=…"; nothing
+# when it does not answer. Asked twice before that is said: a single try
+# has failed on a server that answered right after.
+served_end() {
+    for try in 1 2; do
+        if echo | timeout 8 openssl s_client -servername "$1" -connect "$1:443" 2>/dev/null |
+            openssl x509 -noout -enddate 2>/dev/null; then return 0; fi
+        [ "$try" = 2 ] || sleep 1
+    done
+    return 0
+}
+
 # The slow part, kept ten minutes: certificates, other servers, updates.
 slow() {
     printf '"certs":['
     sep=
     for name in $certs; do
-        end=$(echo | timeout 8 openssl s_client -servername "$name" -connect "$name:443" 2>/dev/null |
-            openssl x509 -noout -enddate 2>/dev/null | sed 's/^notAfter=//')
+        end=$(served_end "$name" | sed 's/^notAfter=//')
         left=null
         if [ -n "$end" ]; then e=$(date -d "$end" +%s 2>/dev/null || echo); [ -n "$e" ] && left=$(((e - now) / 86400)); fi
         plain "\"$name\"" && printf '%s{"name":"%s","days_left":%s}' "$sep" "$name" "$left" && sep=,
@@ -519,7 +530,7 @@ cert_end() {
         end=$(openssl x509 -noout -enddate -in "/etc/letsencrypt/live/$1/cert.pem" 2>/dev/null || true)
     fi
     if [ -z "$end" ]; then
-        end=$(echo | timeout 8 openssl s_client -servername "$1" -connect "$1:443" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null || true)
+        end=$(served_end "$1")
     fi
     str "${end#notAfter=}"
 }
