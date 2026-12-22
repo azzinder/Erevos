@@ -20,7 +20,7 @@ export const phone: Record<string, string> = {
   Number: 'Αριθμός',
   'Call on': 'Κλήση από',
   "Without that, calls go on the phone's default SIM.": 'Χωρίς αυτό, οι κλήσεις γίνονται από την προεπιλεγμένη SIM του τηλεφώνου.',
-  'Erevos keeps this SIM for the number, sealed in this space, and calls it on the same SIM next time.':
+  'Erevos keeps this SIM for the number, encrypted in this space, and calls it on the same SIM next time.':
     'Το Erevos κρατά αυτή τη SIM για τον αριθμό, κρυπτογραφημένη σε αυτόν τον χώρο, και την επόμενη φορά τον καλεί από την ίδια SIM.',
   Keypad: 'Πληκτρολόγιο',
   Recents: 'Πρόσφατα',
@@ -89,7 +89,7 @@ export const phone: Record<string, string> = {
     'Το Android δεν αφήνει το Erevos να δείχνει μια κλήση που έρχεται πάνω από την οθόνη κλειδώματος: φαίνεται μόνο ως ειδοποίηση.',
   'This device has no phone part, so it cannot make calls.': 'Αυτή η συσκευή δεν έχει τηλέφωνο, οπότε δεν μπορεί να κάνει κλήσεις.',
   'Quick replies': 'Γρήγορες απαντήσεις',
-  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not sealed, as the call screen shows them with Erevos locked.':
+  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not encrypted, as the call screen shows them with Erevos locked.':
     'Το «Μήνυμα», στην οθόνη μιας κλήσης που χτυπά, την απορρίπτει με μία από αυτές, που το τηλέφωνο στέλνει σε όποιον καλεί ως SMS. Φυλάγονται στο τηλέφωνο χωρίς κρυπτογράφηση, γιατί η οθόνη κλήσης τις δείχνει με το Erevos κλειδωμένο.',
   Remove: 'Αφαίρεση',
   'Add a reply': 'Προσθήκη απάντησης',
@@ -184,7 +184,7 @@ export const phone: Record<string, string> = {
   "Each button calls a code, as every network takes them; the answer shows in a message of Android.": "Κάθε κουμπί καλεί έναν κωδικό, όπως τους δέχεται κάθε δίκτυο· η απάντηση φαίνεται σε μήνυμα του Android.",
   "To hide your number for one call only, type #31# before the number on the keypad.": "Για να κρύψεις τον αριθμό σου μόνο σε μία κλήση, γράψε #31# πριν από τον αριθμό στο πληκτρολόγιο.",
   "Speed dial": "Γρήγορη κλήση",
-  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept sealed in this space.": "Κράτα πατημένο ένα πλήκτρο από το 2 ως το 9 με άδειο πληκτρολόγιο για να καλέσεις τον αριθμό του. Το 1 καλεί τον τηλεφωνητή. Μένουν κρυπτογραφημένα σε αυτόν τον χώρο.",
+  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept encrypted in this space.": "Κράτα πατημένο ένα πλήκτρο από το 2 ως το 9 με άδειο πληκτρολόγιο για να καλέσεις τον αριθμό του. Το 1 καλεί τον τηλεφωνητή. Μένουν κρυπτογραφημένα σε αυτόν τον χώρο.",
   "Set": "Ορισμός",
   "Speed dial works with Erevos unlocked.": "Η γρήγορη κλήση δουλεύει με το Erevos ξεκλείδωτο.",
   "No number on {key}. Unlock Erevos to put one on it.": "Κανένας αριθμός στο {key}. Ξεκλείδωσε το Erevos για να βάλεις έναν.",
@@ -193,7 +193,7 @@ export const phone: Record<string, string> = {
   "Speed dial {key}": "Γρήγορη κλήση {key}",
   "A name or a number": "Ένα όνομα ή ένας αριθμός",
   "Use {number}": "Χρήση του {number}",
-  "Held down on an empty keypad, the key calls this number. Erevos keeps it sealed in this space.": "Με άδειο πληκτρολόγιο, το πλήκτρο κρατημένο καλεί αυτόν τον αριθμό. Το Erevos τον κρατά κρυπτογραφημένο σε αυτόν τον χώρο.",
+  "Held down on an empty keypad, the key calls this number. Erevos keeps it encrypted in this space.": "Με άδειο πληκτρολόγιο, το πλήκτρο κρατημένο καλεί αυτόν τον αριθμό. Το Erevos τον κρατά κρυπτογραφημένο σε αυτόν τον χώρο.",
   "Type the https:// address of a list.": "Γράψε τη διεύθυνση https:// μιας λίστας.",
   "Without Tor, the list's server sees this phone's internet address (IP address), though no number of yours: the list comes whole, and is matched on the phone.": "Χωρίς Tor, ο server της λίστας βλέπει τη διεύθυνση internet αυτού του κινητού (διεύθυνση IP), όχι όμως κάποιον αριθμό σου: η λίστα έρχεται ολόκληρη και ελέγχεται πάνω στο κινητό.",
   "Download": "Λήψη",

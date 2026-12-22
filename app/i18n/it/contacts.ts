@@ -19,9 +19,9 @@ export const contacts: Record<string, string> = {
   'No contact has “{query}” in it.': 'Nessun contatto contiene «{query}».',
   'No favourites yet. Tap the star on a contact.': 'Ancora nessun preferito. Tocca la stella su un contatto.',
   'No contacts yet.': 'Ancora nessun contatto.',
-  "These are the phone's contacts, kept in Android's own contacts: every app allowed to read them sees them, and an account (Google) may sync them. Those with a lock are kept only in Erevos, sealed in this space.":
+  "These are the phone's contacts, kept in Android's own contacts: every app allowed to read them sees them, and an account (Google) may sync them. Those with a lock are kept only in Erevos, encrypted in this space.":
     'Questi sono i contatti del telefono, salvati nei contatti di Android: li vede ogni app che ha il permesso di leggerli, e un account (Google) può sincronizzarli. Quelli con un lucchetto sono salvati solo in Erevos, sigillati in questo spazio.',
-  'These are kept only in these hidden chats, sealed with them. A .vcf file saved from them is outside Erevos and not encrypted.':
+  'These are kept only in these hidden chats, encrypted with them. A .vcf file saved from them is outside Erevos and not encrypted.':
     'Sono salvati solo in queste chat nascoste, sigillati con esse. Un file .vcf salvato da questi è fuori da Erevos e non cifrato.',
   'New contact': 'Nuovo contatto',
 
@@ -199,9 +199,9 @@ export const contacts: Record<string, string> = {
 
   // Kept only in Erevos, and in hidden chats.
   'Only in Erevos': 'Solo in Erevos',
-  "Sealed in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.":
+  "Encrypted in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.":
     'Sigillato in questo spazio, e non nei contatti del telefono: nessun’altra app lo vede, né alcun account con cui il telefono si sincronizza.',
-  "Sealed in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.":
+  "Encrypted in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.":
     "Sigillati in questo spazio, e non nei contatti del telefono: nessun’altra app li vede, né alcun account con cui il telefono si sincronizza.",
   "In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees them.":
     "Nei contatti di Android su questo telefono, senza sincronizzazione: li vede ogni app che può leggere i contatti.",
@@ -213,19 +213,19 @@ export const contacts: Record<string, string> = {
   'This contact is no longer kept in Erevos.': 'Questo contatto non è più salvato in Erevos.',
   'Delete {name}? It is kept only in Erevos, and cannot be brought back.': 'Eliminare {name}? È salvato solo in Erevos, e non potrà essere recuperato.',
   'Keep only in Erevos': 'Salva solo in Erevos',
-  "Move {name} into Erevos? It is sealed in this space and deleted from the phone's contacts, from every account it is kept in: other apps no longer see it, and the phone no longer shows its name when it calls.":
+  "Move {name} into Erevos? It is encrypted in this space and deleted from the phone's contacts, from every account it is kept in: other apps no longer see it, and the phone no longer shows its name when it calls.":
     'Spostare {name} in Erevos? Viene sigillato in questo spazio ed eliminato dai contatti del telefono, da ogni account in cui è salvato: le altre app non lo vedono più, e il telefono non ne mostra più il nome quando chiama.',
   "Move to the phone's contacts": 'Sposta nei contatti del telefono',
   "Move {name} to the phone's contacts? Every app allowed to read them sees it there, and it is no longer kept in Erevos.":
     'Spostare {name} nei contatti del telefono? Lì lo vede ogni app che ha il permesso di leggerli, e non è più salvato in Erevos.',
-  "Kept only in Erevos, sealed in this space. Not in the phone's contacts.": 'Salvato solo in Erevos, sigillato in questo spazio. Non è nei contatti del telefono.',
-  'The photo is sealed with the contact, in a file of its own: only Erevos shows it.':
+  "Kept only in Erevos, encrypted in this space. Not in the phone's contacts.": 'Salvato solo in Erevos, sigillato in questo spazio. Non è nei contatti del telefono.',
+  'The photo is encrypted with the contact, in a file of its own: only Erevos shows it.':
     'La foto è sigillata con il contatto, in un file suo: solo Erevos la mostra.',
   'Hidden contacts': 'Contatti nascosti',
   'The hidden chats are closed.': 'Le chat nascoste sono chiuse.',
-  "Kept only here, sealed with the hidden chats: they show nowhere else, not even in the space's contacts.":
+  "Kept only here, encrypted with the hidden chats: they show nowhere else, not even in the space's contacts.":
     'Salvati solo qui, sigillati con le chat nascoste: non appaiono da nessun’altra parte, nemmeno nei contatti dello spazio.',
-  'Kept only in these hidden chats, sealed.': 'Salvato solo in queste chat nascoste, sigillato.',
+  'Kept only in these hidden chats, encrypted.': 'Salvato solo in queste chat nascoste, sigillato.',
   'favourite': 'preferito',
   'only in Erevos': 'solo in Erevos',
 
@@ -248,7 +248,7 @@ export const contacts: Record<string, string> = {
   'One of its numbers is linked to this Erevos contact, in its chat.':
     'Uno dei suoi numeri è collegato a questo contatto Erevos, nella sua chat.',
   'Link to an Erevos contact': 'Collega a un contatto Erevos',
-  "The same person in your Erevos chats: this card then shows their chat and calls. The link is sealed in Erevos, never in the phone's contacts.":
+  "The same person in your Erevos chats: this card then shows their chat and calls. The link is encrypted in Erevos, never in the phone's contacts.":
     'La stessa persona nelle tue chat Erevos: questa scheda mostra allora la sua chat e le sue chiamate. Il collegamento è sigillato in Erevos, mai nei contatti del telefono.',
   'Add to contacts': 'Aggiungi ai contatti',
   'History': 'Cronologia',

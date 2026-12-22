@@ -801,7 +801,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
         ))}
         {locked ? null : (
           <Text variant="caption" tone="faint">
-            {t('Erevos keeps this SIM for the number, sealed in this space, and calls it on the same SIM next time.')}
+            {t('Erevos keeps this SIM for the number, encrypted in this space, and calls it on the same SIM next time.')}
           </Text>
         )}
       </Sheet>

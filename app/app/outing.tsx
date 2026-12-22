@@ -639,7 +639,7 @@ function Routes() {
           <Text tone="muted">{line(track)}</Text>
           <RouteMap track={track} />
           <Text variant="caption" tone="muted">
-            {t('Where this phone went, sealed in this space and sent nowhere. Not answered within 7 days, it is deleted.')}
+            {t('Where this phone went, encrypted in this space and sent nowhere. Not answered within 7 days, it is deleted.')}
           </Text>
           <Row wrap>
             <Button title={t('Keep it')} onPress={() => tracks.choose(track.id, true)} />

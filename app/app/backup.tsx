@@ -1739,7 +1739,7 @@ export default function Backups() {
       <Text variant="title">{t("Backups")}</Text>
       <Text variant="caption" tone="muted" style={hint}>
         {t(
-          "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still sealed with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.",
+          "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still encrypted with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.",
           { device: t(THIS_DEVICE) },
         )}
       </Text>
@@ -1864,7 +1864,7 @@ export default function Backups() {
           <Card>
             <Text variant="caption" tone="muted" style={hint}>
               {t(
-                "Backups can hold the phone's SMS and MMS too, with up to {mb} MB of their pictures, sealed with the backup's password. Restoring the backup puts back into the phone's SMS each one it does not have, and deletes none.",
+                "Backups can hold the phone's SMS and MMS too, with up to {mb} MB of their pictures, encrypted with the backup's password. Restoring the backup puts back into the phone's SMS each one it does not have, and deletes none.",
                 { mb: SMS_PICTURES_MB },
               )}
             </Text>
@@ -1896,7 +1896,7 @@ export default function Backups() {
           <Card>
             <Text variant="caption" tone="muted" style={hint}>
               {t(
-                "Backups can hold the phone's call history too, and Android's own list of blocked numbers, sealed with the backup's password. Restoring the backup adds to the phone each call and blocked number it does not have, and deletes none.",
+                "Backups can hold the phone's call history too, and Android's own list of blocked numbers, encrypted with the backup's password. Restoring the backup adds to the phone each call and blocked number it does not have, and deletes none.",
               )}
             </Text>
             {callsToo && !phoneStatus()?.callLog ? (

@@ -84,7 +84,7 @@ export const smsTools: Record<string, string> = {
   'With the names come the pictures your contacts have, in the list and in the conversation. They too are read only to show them.':
     'Insieme ai nomi arrivano anche le foto dei tuoi contatti, nell’elenco e nella conversazione. Anche queste vengono lette solo per mostrarle.',
   'Archived, Spam and Trash': 'Archiviate, Spam e Cestino',
-  "In the list, hold an SMS conversation down to pin it to the top, archive it, mark it as spam, block it or delete it; a swipe to the side goes to the tab beside. This space keeps its own pins, archived conversations, Trash and spam marks, sealed with its password; the SMS stay in the phone's SMS, where another space sees them as they are.":
+  "In the list, hold an SMS conversation down to pin it to the top, archive it, mark it as spam, block it or delete it; a swipe to the side goes to the tab beside. This space keeps its own pins, archived conversations, Trash and spam marks, encrypted with its password; the SMS stay in the phone's SMS, where another space sees them as they are.":
     'Nell’elenco, tieni premuta una conversazione SMS per fissarla in alto, archiviarla, segnarla come spam, bloccarla o eliminarla; uno scorrimento di lato passa alla scheda accanto. Questo spazio ha le sue conversazioni fissate e archiviate, il suo cestino e i suoi segni di spam, sigillati con la sua password; gli SMS restano negli SMS del telefono, dove un altro spazio li vede come sono.',
   'Spam filter': 'Filtro antispam',
   'It works on this phone alone, by rules, and sends nothing anywhere. An SMS from a number that is no contact and was never answered goes to Spam when it has a link with words that try to fool, like a parcel held or a prize, or one of your words below. A number you marked as spam always goes there, one you marked not spam never does.':
@@ -117,7 +117,7 @@ export const smsTools: Record<string, string> = {
 
   // The phone's SMS in backups (app/backup.tsx).
   "The phone's SMS": 'Gli SMS del telefono',
-  "Backups can hold the phone's SMS and MMS too, with up to {mb} MB of their pictures, sealed with the backup's password. Restoring the backup puts back into the phone's SMS each one it does not have, and deletes none.":
+  "Backups can hold the phone's SMS and MMS too, with up to {mb} MB of their pictures, encrypted with the backup's password. Restoring the backup puts back into the phone's SMS each one it does not have, and deletes none.":
     'I backup possono contenere anche gli SMS e gli MMS del telefono, con fino a {mb} MB delle loro immagini, sigillati con la password del backup. Il ripristino del backup rimette negli SMS del telefono quelli che non ha, e non ne elimina nessuno.',
   'Erevos reads them only while it is the SMS app: make it the SMS app under Settings → Phone and SMS → SMS.': 'Erevos li legge solo mentre è l’app per gli SMS: rendilo l’app per gli SMS in «Impostazioni → Telefono e SMS → SMS».',
   'Put the SMS in backups': 'Includi gli SMS nei backup',
@@ -134,7 +134,7 @@ export const smsTools: Record<string, string> = {
   "The SMS could not go back into the phone's SMS: {error}": 'Gli SMS non sono potuti tornare negli SMS del telefono: {error}',
   // The phone's calls and blocked numbers in backups (app/backup.tsx, lib/backup-calls.ts).
   "The phone's calls": 'Le chiamate del telefono',
-  "Backups can hold the phone's call history too, and Android's own list of blocked numbers, sealed with the backup's password. Restoring the backup adds to the phone each call and blocked number it does not have, and deletes none.":
+  "Backups can hold the phone's call history too, and Android's own list of blocked numbers, encrypted with the backup's password. Restoring the backup adds to the phone each call and blocked number it does not have, and deletes none.":
     'I backup possono contenere anche la cronologia delle chiamate del telefono e l’elenco dei numeri bloccati di Android stesso, sigillati con la password del backup. Il ripristino del backup aggiunge al telefono ogni chiamata e ogni numero bloccato che non ha, e non elimina nulla.',
   'Erevos reads them only while Android lets it read the call history: make it the phone app under Settings → Phone and SMS → Phone.':
     'Erevos le legge solo mentre Android gli consente di leggere la cronologia delle chiamate: rendilo l’app Telefono in «Impostazioni → Telefono e SMS → Telefono».',

@@ -125,7 +125,7 @@ export default function ImportedScreen() {
       <Text variant="title">{t('Imported chats')}</Text>
       <Text tone="muted">
         {t(
-          'Chats brought in from Telegram, WhatsApp or Viber, to read here, with their photos, videos, voice messages and files. They stay on this phone, sealed in this space, unless you share one with the contact it goes on with: then it goes to them alone, end-to-end encrypted.',
+          'Chats brought in from Telegram, WhatsApp or Viber, to read here, with their photos, videos, voice messages and files. They stay on this phone, encrypted in this space, unless you share one with the contact it goes on with: then it goes to them alone, end-to-end encrypted.',
         )}
       </Text>
 
@@ -226,7 +226,7 @@ function ChatView({ archive, chat, contacts, onLink, onBack, onDelete }: {
       const where = await saveFile(file, choose);
       if (!where) return;
       setViewing(null);
-      setNote(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
+      setNote(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where }));
     } catch (error) {
       setViewing(null);
       setNote(t('Not saved. {error}', { error: errorText(error) }));
@@ -246,7 +246,7 @@ function ChatView({ archive, chat, contacts, onLink, onBack, onDelete }: {
             mediaText,
           );
           saveText(exportName(title, now), chatText(written, title, now))
-            .then((where) => where && setNote(t('Saved in {where}. There it is outside Erevos, not sealed.', { where })))
+            .then((where) => where && setNote(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where })))
             .catch((error) => setNote(t('Not saved. {error}', { error: errorText(error) })));
         },
       },

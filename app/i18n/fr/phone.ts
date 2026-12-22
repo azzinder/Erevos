@@ -20,7 +20,7 @@ export const phone: Record<string, string> = {
   Number: 'Numéro',
   'Call on': 'Appeler avec',
   "Without that, calls go on the phone's default SIM.": 'Sinon, les appels passent par la SIM par défaut du téléphone.',
-  'Erevos keeps this SIM for the number, sealed in this space, and calls it on the same SIM next time.':
+  'Erevos keeps this SIM for the number, encrypted in this space, and calls it on the same SIM next time.':
     'Erevos garde cette SIM pour ce numéro, scellée dans cet espace, et l’appelle avec la même SIM la prochaine fois.',
   Keypad: 'Clavier',
   Recents: 'Récents',
@@ -89,7 +89,7 @@ export const phone: Record<string, string> = {
     'Android ne laisse pas Erevos afficher un appel entrant sur l’écran de verrouillage : il n’apparaît que sous forme de notification.',
   'This device has no phone part, so it cannot make calls.': 'Cet appareil n’a pas de fonction téléphone, il ne peut donc pas passer d’appels.',
   'Quick replies': 'Réponses rapides',
-  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not sealed, as the call screen shows them with Erevos locked.':
+  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not encrypted, as the call screen shows them with Erevos locked.':
     '« Message », sur l’écran d’un appel qui sonne, le refuse avec l’une de ces réponses, que le téléphone envoie par SMS à la personne qui appelle. Elles sont gardées sur le téléphone, non scellées, car l’écran d’appel les affiche quand Erevos est verrouillé.',
   Remove: 'Retirer',
   'Add a reply': 'Ajouter une réponse',
@@ -184,7 +184,7 @@ export const phone: Record<string, string> = {
   "Each button calls a code, as every network takes them; the answer shows in a message of Android.": "Chaque bouton compose un code, comme tout réseau les accepte ; la réponse s’affiche dans un message d’Android.",
   "To hide your number for one call only, type #31# before the number on the keypad.": "Pour masquer ton numéro pour un seul appel, tape #31# avant le numéro sur le clavier.",
   "Speed dial": "Numérotation rapide",
-  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept sealed in this space.": "Maintiens une touche de 2 à 9, clavier vide, pour appeler son numéro. Le 1 appelle la messagerie vocale. Gardés chiffrés dans cet espace.",
+  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept encrypted in this space.": "Maintiens une touche de 2 à 9, clavier vide, pour appeler son numéro. Le 1 appelle la messagerie vocale. Gardés chiffrés dans cet espace.",
   "Set": "Choisir",
   "Speed dial works with Erevos unlocked.": "La numérotation rapide marche avec Erevos déverrouillé.",
   "No number on {key}. Unlock Erevos to put one on it.": "Aucun numéro sur le {key}. Déverrouille Erevos pour en mettre un.",
@@ -193,7 +193,7 @@ export const phone: Record<string, string> = {
   "Speed dial {key}": "Numérotation rapide {key}",
   "A name or a number": "Un nom ou un numéro",
   "Use {number}": "Utiliser {number}",
-  "Held down on an empty keypad, the key calls this number. Erevos keeps it sealed in this space.": "Maintenue, clavier vide, la touche appelle ce numéro. Erevos le garde chiffré dans cet espace.",
+  "Held down on an empty keypad, the key calls this number. Erevos keeps it encrypted in this space.": "Maintenue, clavier vide, la touche appelle ce numéro. Erevos le garde chiffré dans cet espace.",
   "Type the https:// address of a list.": "Tape l’adresse https:// d’une liste.",
   "Without Tor, the list's server sees this phone's internet address (IP address), though no number of yours: the list comes whole, and is matched on the phone.": "Sans Tor, le serveur de la liste voit l’adresse internet de ce téléphone (adresse IP), mais aucun de tes numéros : la liste arrive entière et est comparée sur le téléphone.",
   "Download": "Télécharger",

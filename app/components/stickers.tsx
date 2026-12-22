@@ -517,8 +517,8 @@ export function StickerPicker({ onPick, mine, ownTab }: {
             </View>
             <Text variant="caption" tone="muted">
               {place?.holder === 'space'
-                ? t('Stickers you make from photos stay in this space, sealed, and go end-to-end encrypted as photos do. Hold one to delete it.')
-                : t('Stickers you make here stay in these hidden chats only, sealed, and go end-to-end encrypted as photos do. Hold one to delete it.')}
+                ? t('Stickers you make from photos stay in this space, encrypted, and go end-to-end encrypted as photos do. Hold one to delete it.')
+                : t('Stickers you make here stay in these hidden chats only, encrypted, and go end-to-end encrypted as photos do. Hold one to delete it.')}
             </Text>
           </>
         )}

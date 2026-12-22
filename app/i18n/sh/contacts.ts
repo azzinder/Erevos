@@ -20,9 +20,9 @@ export const contacts: Record<string, string> = {
   'No contact has “{query}” in it.': 'Nijedan kontakt ne sadrži „{query}“.',
   'No favourites yet. Tap the star on a contact.': 'Još nema favorita. Dodirnite zvjezdicu na kontaktu.',
   'No contacts yet.': 'Još nema kontakata.',
-  "These are the phone's contacts, kept in Android's own contacts: every app allowed to read them sees them, and an account (Google) may sync them. Those with a lock are kept only in Erevos, sealed in this space.":
+  "These are the phone's contacts, kept in Android's own contacts: every app allowed to read them sees them, and an account (Google) may sync them. Those with a lock are kept only in Erevos, encrypted in this space.":
     'Ovo su kontakti telefona, sačuvani u Androidovim kontaktima: vidi ih svaka aplikacija koja ih smije čitati, a račun (Google) ih može usklađivati. Oni s lokotom čuvaju se samo u Erevosu, zapečaćeni u ovom prostoru.',
-  'These are kept only in these hidden chats, sealed with them. A .vcf file saved from them is outside Erevos and not encrypted.':
+  'These are kept only in these hidden chats, encrypted with them. A .vcf file saved from them is outside Erevos and not encrypted.':
     'Čuvaju se samo u ovim skrivenim razgovorima, zapečaćeni s njima. Datoteka .vcf sačuvana iz njih je izvan Erevosa i nije šifrirana.',
   'New contact': 'Novi kontakt',
 
@@ -209,9 +209,9 @@ export const contacts: Record<string, string> = {
 
   // Kept only in Erevos, and in hidden chats.
   'Only in Erevos': 'Samo u Erevosu',
-  "Sealed in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.":
+  "Encrypted in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.":
     'Zapečaćen u ovom prostoru, a ne u kontaktima telefona: ne vidi ga nijedna druga aplikacija ni ijedan račun s kojim se telefon usklađuje.',
-  "Sealed in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.":
+  "Encrypted in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.":
     "Zapečaćeni u ovom prostoru, a ne u kontaktima telefona: ne vidi ih nijedna druga aplikacija ni ijedan račun s kojim se telefon usklađuje.",
   "In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees them.":
     "U Androidovim kontaktima na ovom telefonu, bez usklađivanja: vidi ih svaka aplikacija kojoj je dopušteno čitati kontakte.",
@@ -224,20 +224,20 @@ export const contacts: Record<string, string> = {
   'Delete {name}? It is kept only in Erevos, and cannot be brought back.':
     'Obrisati kontakt {name}? Sačuvan je samo u Erevosu i ne može se vratiti.',
   'Keep only in Erevos': 'Čuvaj samo u Erevosu',
-  "Move {name} into Erevos? It is sealed in this space and deleted from the phone's contacts, from every account it is kept in: other apps no longer see it, and the phone no longer shows its name when it calls.":
+  "Move {name} into Erevos? It is encrypted in this space and deleted from the phone's contacts, from every account it is kept in: other apps no longer see it, and the phone no longer shows its name when it calls.":
     'Premjestiti kontakt {name} u Erevos? Zapečaćuje se u ovom prostoru i briše iz kontakata telefona, iz svih računa u kojima je sačuvan: druge aplikacije ga više ne vide, a telefon više ne prikazuje njegovo ime kad taj kontakt zove.',
   "Move to the phone's contacts": 'Premjesti u kontakte telefona',
   "Move {name} to the phone's contacts? Every app allowed to read them sees it there, and it is no longer kept in Erevos.":
     'Premjestiti kontakt {name} u kontakte telefona? Tamo ga vidi svaka aplikacija koja smije čitati kontakte, a više se ne čuva u Erevosu.',
-  "Kept only in Erevos, sealed in this space. Not in the phone's contacts.":
+  "Kept only in Erevos, encrypted in this space. Not in the phone's contacts.":
     'Sačuvan samo u Erevosu, zapečaćen u ovom prostoru. Nije u kontaktima telefona.',
-  'The photo is sealed with the contact, in a file of its own: only Erevos shows it.':
+  'The photo is encrypted with the contact, in a file of its own: only Erevos shows it.':
     'Fotografija je zapečaćena uz kontakt, u zasebnoj datoteci: prikazuje je samo Erevos.',
   'Hidden contacts': 'Skriveni kontakti',
   'The hidden chats are closed.': 'Skriveni razgovori su zatvoreni.',
-  "Kept only here, sealed with the hidden chats: they show nowhere else, not even in the space's contacts.":
+  "Kept only here, encrypted with the hidden chats: they show nowhere else, not even in the space's contacts.":
     'Čuvaju se samo ovdje, zapečaćeni sa skrivenim razgovorima: ne prikazuju se nigdje drugdje, čak ni u kontaktima prostora.',
-  'Kept only in these hidden chats, sealed.': 'Čuva se samo u ovim skrivenim razgovorima, zapečaćen.',
+  'Kept only in these hidden chats, encrypted.': 'Čuva se samo u ovim skrivenim razgovorima, zapečaćen.',
   'favourite': 'favorit',
   'only in Erevos': 'samo u Erevosu',
 
@@ -259,7 +259,7 @@ export const contacts: Record<string, string> = {
   'One of its numbers is linked to this Erevos contact, in its chat.':
     'Jedan od njegovih brojeva povezan je s ovim Erevos kontaktom, u njegovom razgovoru.',
   'Link to an Erevos contact': 'Poveži s Erevos kontaktom',
-  "The same person in your Erevos chats: this card then shows their chat and calls. The link is sealed in Erevos, never in the phone's contacts.":
+  "The same person in your Erevos chats: this card then shows their chat and calls. The link is encrypted in Erevos, never in the phone's contacts.":
     'Ista osoba u vašim Erevos razgovorima: ova kartica tada prikazuje njen razgovor i pozive. Veza je zapečaćena u Erevosu, nikad u kontaktima telefona.',
   'Add to contacts': 'Dodaj u kontakte',
   'History': 'Pozivi i poruke',

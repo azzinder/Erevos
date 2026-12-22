@@ -562,7 +562,7 @@ function SpeedDials({ opensLocked }: { opensLocked: boolean }) {
   return (
     <Card>
       <Text variant="bodyStrong">{t('Speed dial')}</Text>
-      <Text tone="muted">{t('Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept sealed in this space.')}</Text>
+      <Text tone="muted">{t('Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept encrypted in this space.')}</Text>
       <Row wrap style={{ gap: space.sm }}>
         {SPEED_KEYS.map((key) => {
           const kept = sims.speed(key);
@@ -763,7 +763,7 @@ function QuickReplies() {
     <Card>
       <Text variant="bodyStrong">{t('Quick replies')}</Text>
       <Text tone="muted">
-        {t('Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not sealed, as the call screen shows them with Erevos locked.')}
+        {t('Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not encrypted, as the call screen shows them with Erevos locked.')}
       </Text>
       {replies.map((reply, i) => (
         <Row key={i} style={{ gap: space.sm }}>

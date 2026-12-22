@@ -20,7 +20,7 @@ export const phone: Record<string, string> = {
   Number: 'Nummer',
   'Call on': 'Anrufen über',
   "Without that, calls go on the phone's default SIM.": 'Ohne das gehen Anrufe über die Standard-SIM des Telefons.',
-  'Erevos keeps this SIM for the number, sealed in this space, and calls it on the same SIM next time.':
+  'Erevos keeps this SIM for the number, encrypted in this space, and calls it on the same SIM next time.':
     'Erevos merkt sich diese SIM für die Nummer, versiegelt in diesem Bereich, und ruft sie nächstes Mal über dieselbe SIM an.',
   Keypad: 'Wähltasten',
   Recents: 'Anrufliste',
@@ -89,7 +89,7 @@ export const phone: Record<string, string> = {
     'Android lässt Erevos einen eingehenden Anruf nicht über dem Sperrbildschirm zeigen: Er erscheint nur als Benachrichtigung.',
   'This device has no phone part, so it cannot make calls.': 'Dieses Gerät hat kein Telefonteil und kann deshalb keine Anrufe tätigen.',
   'Quick replies': 'Schnellantworten',
-  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not sealed, as the call screen shows them with Erevos locked.':
+  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not encrypted, as the call screen shows them with Erevos locked.':
     '„Nachricht“ auf dem Anrufbildschirm eines klingelnden Anrufs lehnt ihn mit einer davon ab, die das Telefon dem Anrufer als SMS sendet. Sie liegen unversiegelt auf dem Telefon, weil der Anrufbildschirm sie bei gesperrtem Erevos zeigt.',
   Remove: 'Entfernen',
   'Add a reply': 'Antwort hinzufügen',
@@ -184,7 +184,7 @@ export const phone: Record<string, string> = {
   "Each button calls a code, as every network takes them; the answer shows in a message of Android.": "Jede Taste wählt einen Code, wie jedes Netz ihn annimmt; die Antwort erscheint in einer Meldung von Android.",
   "To hide your number for one call only, type #31# before the number on the keypad.": "Um deine Nummer nur für einen Anruf zu verbergen, tippe #31# vor die Nummer auf der Wähltastatur.",
   "Speed dial": "Kurzwahl",
-  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept sealed in this space.": "Halte bei leerer Wähltastatur eine Taste von 2 bis 9, um ihre Nummer anzurufen. Die 1 ruft die Mailbox an. Verschlüsselt in diesem Bereich aufbewahrt.",
+  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept encrypted in this space.": "Halte bei leerer Wähltastatur eine Taste von 2 bis 9, um ihre Nummer anzurufen. Die 1 ruft die Mailbox an. Verschlüsselt in diesem Bereich aufbewahrt.",
   "Set": "Festlegen",
   "Speed dial works with Erevos unlocked.": "Kurzwahl funktioniert bei entsperrtem Erevos.",
   "No number on {key}. Unlock Erevos to put one on it.": "Keine Nummer auf {key}. Entsperre Erevos, um eine darauf zu legen.",
@@ -193,7 +193,7 @@ export const phone: Record<string, string> = {
   "Speed dial {key}": "Kurzwahl {key}",
   "A name or a number": "Ein Name oder eine Nummer",
   "Use {number}": "{number} verwenden",
-  "Held down on an empty keypad, the key calls this number. Erevos keeps it sealed in this space.": "Auf leerer Wähltastatur gehalten, ruft die Taste diese Nummer an. Erevos bewahrt sie verschlüsselt in diesem Bereich auf.",
+  "Held down on an empty keypad, the key calls this number. Erevos keeps it encrypted in this space.": "Auf leerer Wähltastatur gehalten, ruft die Taste diese Nummer an. Erevos bewahrt sie verschlüsselt in diesem Bereich auf.",
   "Type the https:// address of a list.": "Gib die https://-Adresse einer Liste ein.",
   "Without Tor, the list's server sees this phone's internet address (IP address), though no number of yours: the list comes whole, and is matched on the phone.": "Ohne Tor sieht der Server der Liste die Internetadresse dieses Telefons (IP-Adresse), aber keine deiner Nummern: Die Liste kommt ganz und wird auf dem Telefon abgeglichen.",
   "Download": "Herunterladen",

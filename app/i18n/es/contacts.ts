@@ -19,9 +19,9 @@ export const contacts: Record<string, string> = {
   'No contact has “{query}” in it.': 'Ningún contacto contiene «{query}».',
   'No favourites yet. Tap the star on a contact.': 'Aún no hay favoritos. Toca la estrella de un contacto.',
   'No contacts yet.': 'Aún no hay contactos.',
-  "These are the phone's contacts, kept in Android's own contacts: every app allowed to read them sees them, and an account (Google) may sync them. Those with a lock are kept only in Erevos, sealed in this space.":
+  "These are the phone's contacts, kept in Android's own contacts: every app allowed to read them sees them, and an account (Google) may sync them. Those with a lock are kept only in Erevos, encrypted in this space.":
     'Son los contactos del teléfono, guardados en los contactos del propio Android: los ve cualquier app con permiso para leerlos, y una cuenta (Google) puede sincronizarlos. Los que tienen un candado se guardan solo en Erevos, sellados en este espacio.',
-  'These are kept only in these hidden chats, sealed with them. A .vcf file saved from them is outside Erevos and not encrypted.':
+  'These are kept only in these hidden chats, encrypted with them. A .vcf file saved from them is outside Erevos and not encrypted.':
     'Se guardan solo en estos chats ocultos, sellados con ellos. Un archivo .vcf guardado a partir de ellos queda fuera de Erevos y sin cifrar.',
   'New contact': 'Contacto nuevo',
 
@@ -199,9 +199,9 @@ export const contacts: Record<string, string> = {
 
   // Kept only in Erevos, and in hidden chats.
   'Only in Erevos': 'Solo en Erevos',
-  "Sealed in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.":
+  "Encrypted in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.":
     'Sellado en este espacio, y no en los contactos del teléfono: no lo ve ninguna otra app, ni ninguna cuenta con la que se sincronice el teléfono.',
-  "Sealed in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.":
+  "Encrypted in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.":
     "Sellados en este espacio, y no en los contactos del teléfono: no los ve ninguna otra app, ni ninguna cuenta con la que se sincronice el teléfono.",
   "In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees them.":
     "En los contactos de Android de este teléfono, sin sincronizar con nada: los ve cualquier app que pueda leer los contactos.",
@@ -213,19 +213,19 @@ export const contacts: Record<string, string> = {
   'This contact is no longer kept in Erevos.': 'Este contacto ya no está guardado en Erevos.',
   'Delete {name}? It is kept only in Erevos, and cannot be brought back.': '¿Eliminar a {name}? Solo está guardado en Erevos, y no se podrá recuperar.',
   'Keep only in Erevos': 'Guardar solo en Erevos',
-  "Move {name} into Erevos? It is sealed in this space and deleted from the phone's contacts, from every account it is kept in: other apps no longer see it, and the phone no longer shows its name when it calls.":
+  "Move {name} into Erevos? It is encrypted in this space and deleted from the phone's contacts, from every account it is kept in: other apps no longer see it, and the phone no longer shows its name when it calls.":
     '¿Mover a {name} a Erevos? Se sella en este espacio y se elimina de los contactos del teléfono, de todas las cuentas donde está guardado: las otras apps ya no lo ven, y el teléfono ya no muestra su nombre cuando llama.',
   "Move to the phone's contacts": 'Mover a los contactos del teléfono',
   "Move {name} to the phone's contacts? Every app allowed to read them sees it there, and it is no longer kept in Erevos.":
     '¿Mover a {name} a los contactos del teléfono? Ahí lo ve cualquier app con permiso para leerlos, y ya no se guarda en Erevos.',
-  "Kept only in Erevos, sealed in this space. Not in the phone's contacts.": 'Guardado solo en Erevos, sellado en este espacio. No está en los contactos del teléfono.',
-  'The photo is sealed with the contact, in a file of its own: only Erevos shows it.':
+  "Kept only in Erevos, encrypted in this space. Not in the phone's contacts.": 'Guardado solo en Erevos, sellado en este espacio. No está en los contactos del teléfono.',
+  'The photo is encrypted with the contact, in a file of its own: only Erevos shows it.':
     'La foto se sella con el contacto, en un archivo propio: solo Erevos la muestra.',
   'Hidden contacts': 'Contactos ocultos',
   'The hidden chats are closed.': 'Los chats ocultos están cerrados.',
-  "Kept only here, sealed with the hidden chats: they show nowhere else, not even in the space's contacts.":
+  "Kept only here, encrypted with the hidden chats: they show nowhere else, not even in the space's contacts.":
     'Guardados solo aquí, sellados con los chats ocultos: no aparecen en ningún otro sitio, ni siquiera en los contactos del espacio.',
-  'Kept only in these hidden chats, sealed.': 'Guardado solo en estos chats ocultos, sellado.',
+  'Kept only in these hidden chats, encrypted.': 'Guardado solo en estos chats ocultos, sellado.',
   'favourite': 'favorito',
   'only in Erevos': 'solo en Erevos',
 
@@ -248,7 +248,7 @@ export const contacts: Record<string, string> = {
   'One of its numbers is linked to this Erevos contact, in its chat.':
     'Uno de sus números está vinculado a este contacto de Erevos, en su chat.',
   'Link to an Erevos contact': 'Vincular a un contacto de Erevos',
-  "The same person in your Erevos chats: this card then shows their chat and calls. The link is sealed in Erevos, never in the phone's contacts.":
+  "The same person in your Erevos chats: this card then shows their chat and calls. The link is encrypted in Erevos, never in the phone's contacts.":
     'La misma persona en tus chats de Erevos: esta ficha muestra entonces su chat y sus llamadas. El vínculo se sella en Erevos, nunca en los contactos del teléfono.',
   'Add to contacts': 'Añadir a contactos',
   'History': 'Historial',

@@ -27,7 +27,7 @@ import { useColors } from '../theme/context';
 // who wrote it, if it is for this space.
 
 // On a linked device what is written goes through the phone, sealed for it: a code would hold what the contact cannot open.
-const PHONE_ONLY = () => t('A message on paper is made on the phone this device is linked to: from here it would go sealed for the phone, not for them. Nothing was sent.');
+const PHONE_ONLY = () => t('A message on paper is made on the phone this device is linked to: from here it would go encrypted for the phone, not for them. Nothing was sent.');
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 

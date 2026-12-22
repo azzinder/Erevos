@@ -77,7 +77,7 @@ export const settings: Record<string, string> = {
   'Could not read that file. {error}': 'Não foi possível ler esse arquivo. {error}',
   'Replace everything': 'Substituir tudo',
   'Every space on {device}, with its contacts, messages and hidden chats, will be replaced by what the backup holds. What is here now and not in the backup is gone for good. Then Erevos opens as it was when the backup was made, with the passwords used then.': 'Cada espaço {device}, com os contatos, mensagens e conversas ocultas dele, será substituído pelo que o backup contém. O que está aqui agora e não está no backup se perde de vez. Depois o Erevos abre como estava quando o backup foi feito, com as senhas daquela época.',
-  "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still sealed with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.":
+  "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still encrypted with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.":
     "Um backup guarda tudo o que o Erevos mantém {device}: cada espaço, com os contatos, mensagens, fotos, arquivos, mensagens de voz, conversas importadas e conversas ocultas dele, cada um ainda criptografado com a própria senha, e as configurações que vão com você para outro dispositivo. O backup também tem uma senha própria. As fotos, arquivos e mensagens de voz dele vão em arquivos próprios ao lado dele. Um backup automático também precisa de arquivos dos anteriores: mantenha a pasta inteira.",
   'Make a backup': 'Fazer um backup',
   'A browser saves a file only when you tap, so here Erevos makes no backups by itself. Make one now and then.': 'Um navegador só salva um arquivo quando você toca, então aqui o Erevos não faz backups sozinho. Faça um de vez em quando.',
@@ -156,7 +156,7 @@ export const settings: Record<string, string> = {
   'Change photo': 'Trocar foto',
   'Photo blur': 'Desfoque da foto',
   'How blurred the photo behind the screens is: blurred, the tiles and frames stand out better.': 'Quanto a foto atrás dos ecrãs fica desfocada: desfocada, os blocos e molduras destacam-se melhor.',
-  'Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then sealed. A veil over it keeps the text readable.': 'A sua foto, reduzida e redesenhada para que nada além da imagem fique, e depois selada. Um véu por cima mantém o texto legível.',
+  'Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then encrypted. A veil over it keeps the text readable.': 'A sua foto, reduzida e redesenhada para que nada além da imagem fique, e depois selada. Um véu por cima mantém o texto legível.',
   'Drawn faintly in the accent, behind every screen. Style default keeps {style}\'s own.': 'Desenhado de leve na cor de destaque, atrás de cada tela. “Como o estilo” mantém o de {style}.',
   'Messages': 'Mensagens',
   'Preview': 'Prévia',

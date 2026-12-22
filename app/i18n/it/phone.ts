@@ -20,7 +20,7 @@ export const phone: Record<string, string> = {
   Number: 'Numero',
   'Call on': 'Chiama con',
   "Without that, calls go on the phone's default SIM.": 'Altrimenti le chiamate partono dalla SIM predefinita del telefono.',
-  'Erevos keeps this SIM for the number, sealed in this space, and calls it on the same SIM next time.':
+  'Erevos keeps this SIM for the number, encrypted in this space, and calls it on the same SIM next time.':
     'Erevos ricorda questa SIM per il numero, sigillata in questo spazio, e la prossima volta lo chiama con la stessa SIM.',
   Keypad: 'Tastierino',
   Recents: 'Recenti',
@@ -90,7 +90,7 @@ export const phone: Record<string, string> = {
     'Android non consente a Erevos di mostrare una chiamata in arrivo sulla schermata di blocco: appare solo come avviso.',
   'This device has no phone part, so it cannot make calls.': 'Questo dispositivo non ha la parte telefono, quindi non può fare chiamate.',
   'Quick replies': 'Risposte rapide',
-  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not sealed, as the call screen shows them with Erevos locked.':
+  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not encrypted, as the call screen shows them with Erevos locked.':
     '«Message», sulla schermata di una chiamata che squilla, la rifiuta con una di queste, che il telefono invia a chi chiama come SMS. Sono conservate sul telefono, non sigillate, perché la schermata di chiamata le mostra con Erevos bloccato.',
   Remove: 'Rimuovi',
   'Add a reply': 'Aggiungi una risposta',
@@ -185,7 +185,7 @@ export const phone: Record<string, string> = {
   "Each button calls a code, as every network takes them; the answer shows in a message of Android.": "Ogni pulsante compone un codice, come li accetta ogni rete; la risposta compare in un messaggio di Android.",
   "To hide your number for one call only, type #31# before the number on the keypad.": "Per nascondere il tuo numero in una sola chiamata, digita #31# prima del numero sul tastierino.",
   "Speed dial": "Chiamata rapida",
-  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept sealed in this space.": "Tieni premuto un tasto da 2 a 9 a tastierino vuoto per chiamarne il numero. L’1 chiama la segreteria. Conservati cifrati in questo spazio.",
+  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept encrypted in this space.": "Tieni premuto un tasto da 2 a 9 a tastierino vuoto per chiamarne il numero. L’1 chiama la segreteria. Conservati cifrati in questo spazio.",
   "Set": "Imposta",
   "Speed dial works with Erevos unlocked.": "La chiamata rapida funziona con Erevos sbloccato.",
   "No number on {key}. Unlock Erevos to put one on it.": "Nessun numero sul {key}. Sblocca Erevos per metterne uno.",
@@ -194,7 +194,7 @@ export const phone: Record<string, string> = {
   "Speed dial {key}": "Chiamata rapida {key}",
   "A name or a number": "Un nome o un numero",
   "Use {number}": "Usa {number}",
-  "Held down on an empty keypad, the key calls this number. Erevos keeps it sealed in this space.": "Tenuto premuto a tastierino vuoto, il tasto chiama questo numero. Erevos lo conserva cifrato in questo spazio.",
+  "Held down on an empty keypad, the key calls this number. Erevos keeps it encrypted in this space.": "Tenuto premuto a tastierino vuoto, il tasto chiama questo numero. Erevos lo conserva cifrato in questo spazio.",
   "Type the https:// address of a list.": "Scrivi l’indirizzo https:// di una lista.",
   "Without Tor, the list's server sees this phone's internet address (IP address), though no number of yours: the list comes whole, and is matched on the phone.": "Senza Tor, il server della lista vede l’indirizzo internet di questo telefono (indirizzo IP), ma nessun tuo numero: la lista arriva intera e viene confrontata sul telefono.",
   "Download": "Scarica",

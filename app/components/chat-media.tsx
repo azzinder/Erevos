@@ -261,7 +261,7 @@ export function ChatMedia({ visible, items: found, name, onClose, onShow, start 
       const where = await saveFile(file, choose);
       if (!where) return;
       setViewing(null);
-      say(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
+      say(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where }));
     } catch (error) {
       setViewing(null);
       say(t('Not saved. {error}', { error: errorText(error) }));

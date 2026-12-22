@@ -21,7 +21,7 @@ export const phone: Record<string, string> = {
   Number: 'Número',
   'Call on': 'Ligar com',
   "Without that, calls go on the phone's default SIM.": 'Sem isso, as chamadas saem pelo chip padrão do celular.',
-  'Erevos keeps this SIM for the number, sealed in this space, and calls it on the same SIM next time.':
+  'Erevos keeps this SIM for the number, encrypted in this space, and calls it on the same SIM next time.':
     'O Erevos guarda este chip para o número, selado neste espaço, e liga para ele pelo mesmo chip da próxima vez.',
   Keypad: 'Teclado',
   Recents: 'Recentes',
@@ -90,7 +90,7 @@ export const phone: Record<string, string> = {
     'O Android não deixa o Erevos mostrar uma chamada recebida sobre a tela de bloqueio: ela aparece só como notificação.',
   'This device has no phone part, so it cannot make calls.': 'Este dispositivo não tem a parte de telefone, então não consegue fazer chamadas.',
   'Quick replies': 'Respostas rápidas',
-  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not sealed, as the call screen shows them with Erevos locked.':
+  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not encrypted, as the call screen shows them with Erevos locked.':
     '“Mensagem”, na tela de uma chamada que está tocando, recusa a chamada com uma destas respostas, que o celular envia por SMS a quem está ligando. Elas ficam guardadas no celular, sem selo, porque a tela de chamada as mostra com o Erevos bloqueado.',
   Remove: 'Remover',
   'Add a reply': 'Adicionar uma resposta',
@@ -185,7 +185,7 @@ export const phone: Record<string, string> = {
   "Each button calls a code, as every network takes them; the answer shows in a message of Android.": "Cada botão disca um código, como toda rede aceita; a resposta aparece numa mensagem do Android.",
   "To hide your number for one call only, type #31# before the number on the keypad.": "Para ocultar o seu número em uma só chamada, digite #31# antes do número no teclado.",
   "Speed dial": "Discagem rápida",
-  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept sealed in this space.": "Segure uma tecla de 2 a 9 com o teclado vazio para ligar para o número dela. O 1 liga para o correio de voz. Guardados criptografados neste espaço.",
+  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept encrypted in this space.": "Segure uma tecla de 2 a 9 com o teclado vazio para ligar para o número dela. O 1 liga para o correio de voz. Guardados criptografados neste espaço.",
   "Set": "Definir",
   "Speed dial works with Erevos unlocked.": "A discagem rápida funciona com o Erevos desbloqueado.",
   "No number on {key}. Unlock Erevos to put one on it.": "Nenhum número no {key}. Desbloqueie o Erevos para colocar um.",
@@ -194,7 +194,7 @@ export const phone: Record<string, string> = {
   "Speed dial {key}": "Discagem rápida {key}",
   "A name or a number": "Um nome ou um número",
   "Use {number}": "Usar {number}",
-  "Held down on an empty keypad, the key calls this number. Erevos keeps it sealed in this space.": "Segurada com o teclado vazio, a tecla liga para este número. O Erevos o guarda criptografado neste espaço.",
+  "Held down on an empty keypad, the key calls this number. Erevos keeps it encrypted in this space.": "Segurada com o teclado vazio, a tecla liga para este número. O Erevos o guarda criptografado neste espaço.",
   "Type the https:// address of a list.": "Digite o endereço https:// de uma lista.",
   "Without Tor, the list's server sees this phone's internet address (IP address), though no number of yours: the list comes whole, and is matched on the phone.": "Sem Tor, o servidor da lista vê o endereço de internet deste celular (endereço IP), mas nenhum número seu: a lista vem inteira e é comparada no celular.",
   "Download": "Baixar",

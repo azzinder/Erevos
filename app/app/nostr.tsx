@@ -120,7 +120,7 @@ export default function NostrScreen() {
         <Text variant="bodyStrong">{t('Texts through Nostr')}</Text>
         <Text tone="muted">
           {t(
-            'What you write to a contact whose Erevos reads on Nostr too goes through your servers first: your server, then their home servers, then your home server. Only when none of them takes it does it go through public Nostr servers. There it is end-to-end encrypted as always, and sealed once more for a key your contact gave this chat alone, by a key made for that message alone: the Nostr servers see neither who wrote it nor to whom, and your server does not see what went that way.',
+            'What you write to a contact whose Erevos reads on Nostr too goes through your servers first: your server, then their home servers, then your home server. Only when none of them takes it does it go through public Nostr servers. There it is end-to-end encrypted as always, and encrypted once more for a key your contact gave this chat alone, by a key made for that message alone: the Nostr servers see neither who wrote it nor to whom, and your server does not see what went that way.',
           )}
         </Text>
         <Row wrap>

@@ -671,9 +671,9 @@ export const messages: Record<string, string> = {
   'Delete sticker': 'Elimina sticker',
   'Delete this sticker of yours? Where it was sent, it stays.': 'Eliminare questo tuo sticker? Dove è stato inviato, resta.',
   'Tap to send, hold to delete': 'Tocca per inviare, tieni premuto per eliminare',
-  'Stickers you make from photos stay in this space, sealed, and go end-to-end encrypted as photos do. Hold one to delete it.':
+  'Stickers you make from photos stay in this space, encrypted, and go end-to-end encrypted as photos do. Hold one to delete it.':
     'Gli sticker che crei dalle foto restano in questo spazio, sigillati, e vengono inviati crittografati end-to-end come le foto. Tienine premuto uno per eliminarlo.',
-  'Stickers you make here stay in these hidden chats only, sealed, and go end-to-end encrypted as photos do. Hold one to delete it.':
+  'Stickers you make here stay in these hidden chats only, encrypted, and go end-to-end encrypted as photos do. Hold one to delete it.':
     'Gli sticker che crei qui restano solo in queste chat nascoste, sigillati, e vengono inviati crittografati end-to-end come le foto. Tienine premuto uno per eliminarlo.',
   "This sticker's picture is gone.": 'L’immagine di questo sticker non c’è più.',
   'Sending the sticker…': 'Invio dello sticker…',

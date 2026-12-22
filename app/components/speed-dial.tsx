@@ -52,7 +52,7 @@ export function SpeedDialPick({ slot, current, onClose, onPick }: {
       ))}
       {query.trim() && cards && hits.length === 0 && typed.replace(/\D/g, '').length < 3 ? <Text tone="muted">{t('No contact with a number matches.')}</Text> : null}
       <Text variant="caption" tone="faint">
-        {t('Held down on an empty keypad, the key calls this number. Erevos keeps it sealed in this space.')}
+        {t('Held down on an empty keypad, the key calls this number. Erevos keeps it encrypted in this space.')}
       </Text>
     </Sheet>
   );

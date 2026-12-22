@@ -309,7 +309,7 @@ export default function Contacts() {
         </View>
       </View>
       {only ? <Text tone="muted">{t('Only the contacts are open. Everything else in Erevos asks for the password again.')}</Text> : null}
-      {hidden ? <Text tone="muted">{t("Kept only here, sealed with the hidden chats: they show nowhere else, not even in the space's contacts.")}</Text> : null}
+      {hidden ? <Text tone="muted">{t("Kept only here, encrypted with the hidden chats: they show nowhere else, not even in the space's contacts.")}</Text> : null}
       <View style={[styles.search, glass]}>
         <SearchIcon color={colors.textFaint} />
         <TextInput
@@ -523,8 +523,8 @@ export default function Contacts() {
         ) : null}
         <Text variant="caption" tone="muted">
           {hidden
-            ? t('These are kept only in these hidden chats, sealed with them. A .vcf file saved from them is outside Erevos and not encrypted.')
-            : t("These are the phone's contacts, kept in Android's own contacts: every app allowed to read them sees them, and an account (Google) may sync them. Those with a lock are kept only in Erevos, sealed in this space.")}
+            ? t('These are kept only in these hidden chats, encrypted with them. A .vcf file saved from them is outside Erevos and not encrypted.')
+            : t("These are the phone's contacts, kept in Android's own contacts: every app allowed to read them sees them, and an account (Google) may sync them. Those with a lock are kept only in Erevos, encrypted in this space.")}
         </Text>
         <Button title={t('Done')} kind="secondary" compact onPress={() => setMenu(false)} />
       </Sheet>

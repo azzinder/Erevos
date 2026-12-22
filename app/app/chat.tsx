@@ -5654,7 +5654,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     try {
       const written = [...importedWritten(brought.map((m) => ({ ...m, via: SOURCE_LABELS[m.source] })), mediaText), ...messages.filter((m) => m.peer === selectedContact)];
       const where = await saveText(exportName(them, now), chatText(written, them, now));
-      if (where) setNote(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
+      if (where) setNote(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where }));
     } catch (error) {
       setNote(t('Not saved. {error}', { error: errorText(error) }));
     }
@@ -5665,7 +5665,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const where = await saveFile(file, choose);
       if (!where) return;
       setViewingImported(null);
-      setNote(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
+      setNote(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where }));
     } catch (error) {
       setViewingImported(null);
       setNote(t('Not saved. {error}', { error: errorText(error) }));
@@ -5678,7 +5678,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const where = await saveFile(message.file, choose);
       if (!where) return;
       setViewing(null);
-      setNote(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
+      setNote(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where }));
     } catch (error) {
       setViewing(null);
       setNote(t('Not saved. {error}', { error: errorText(error) }));
@@ -7548,7 +7548,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         </Field>
       ) : null}
       <Text variant="caption" tone="muted">
-        {t("With a second server, what you send goes through it first, sealed for your server. Your server then never sees your phone's address, and the second server never sees who a message is for. Taking messages still goes straight to your server.")}
+        {t("With a second server, what you send goes through it first, encrypted for your server. Your server then never sees your phone's address, and the second server never sees who a message is for. Taking messages still goes straight to your server.")}
       </Text>
       <Button title={t('Create my server queue')} compact onPress={createOwnQueue} />
       {hiddenKey ? (
@@ -8219,7 +8219,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 {opened === 'move' ? (
                   <View style={styles.rowMore}>
                     <Text variant="caption" tone="muted">
-                      {t('The chat leaves this list and goes into the hidden chats, sealed with their PIN. To open them, type the PIN in the search on the home screen and press Enter. Nothing shows that they exist.')}
+                      {t('The chat leaves this list and goes into the hidden chats, encrypted with their PIN. To open them, type the PIN in the search on the home screen and press Enter. Nothing shows that they exist.')}
                     </Text>
                     {/* #213: a moved chat is the same link, not a second one. */}
                     <Text variant="caption" tone="muted">
@@ -8310,7 +8310,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 {opened === 'space' ? (
                   <View style={styles.rowMore}>
                     <Text variant="caption" tone="muted">
-                      {t("The chat leaves this space with its messages, name, picture and look, and goes into the space whose password you type, sealed with that space's key. That space stays closed, and nothing here shows whether there is one. The safety number stays the same.")}
+                      {t("The chat leaves this space with its messages, name, picture and look, and goes into the space whose password you type, encrypted with that space's key. That space stays closed, and nothing here shows whether there is one. The safety number stays the same.")}
                     </Text>
                     <Input
                       value={passwordDraft}
@@ -9203,7 +9203,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                               <DetailRow title={t('Make a Wi-Fi with phones nearby')} checked={directOn} onPress={() => changeDirect(!directOn)} />
                               <Text variant="caption" tone="muted">
                                 {directOn
-                                  ? t('With no Wi-Fi in common, two Erevos phones near each other make a small Wi-Fi of their own (Wi-Fi Direct): faster than Bluetooth, and calls go over it with no internet. Anyone near can tell an Erevos phone is there and could join that Wi-Fi, getting only sealed bytes.')
+                                  ? t('With no Wi-Fi in common, two Erevos phones near each other make a small Wi-Fi of their own (Wi-Fi Direct): faster than Bluetooth, and calls go over it with no internet. Anyone near can tell an Erevos phone is there and could join that Wi-Fi, getting only encrypted bytes.')
                                   : t('Erevos phones meet only on a Wi-Fi they share, or over Bluetooth and Wi-Fi Aware.')}
                               </Text>
                             </>
@@ -9218,7 +9218,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                           <DetailRow title={t('Carry messages for others')} checked={carrying} onPress={() => changeCarrying(!carrying)} />
                           <Text variant="caption" tone="muted">
                             {carrying
-                              ? t("When the server cannot be reached, Erevos phones nearby give each other what they could not send, sealed for the contact's server. This phone keeps those it gets, three days at most, and hands them to that server through yours. It cannot read them, nor tell who they are from or for: it sees only the server's address.")
+                              ? t("When the server cannot be reached, Erevos phones nearby give each other what they could not send, encrypted for the contact's server. This phone keeps those it gets, three days at most, and hands them to that server through yours. It cannot read them, nor tell who they are from or for: it sees only the server's address.")
                               : t('Off: this phone keeps nothing for others. What it cannot send, phones nearby carry for you if theirs is on.')}
                           </Text>
                           {carrying ? (
@@ -9395,7 +9395,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   <ShieldIcon color={colors.accentText} size={30} />
                 </Halo>
                 <Text variant="caption" tone="muted" style={styles.divider}>
-                  {t('No messages yet. What you write here is end-to-end encrypted, and kept sealed on this phone.')}
+                  {t('No messages yet. What you write here is end-to-end encrypted, and kept encrypted on this phone.')}
                 </Text>
                 {/* Only with nothing typed, so nothing typed is lost to it. */}
                 {selectedContact && !editing && nothingTyped ? (

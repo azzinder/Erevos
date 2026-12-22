@@ -88,7 +88,7 @@ export const smsTools: Record<string, string> = {
   'With the names come the pictures your contacts have, in the list and in the conversation. They too are read only to show them.':
     'Uz imena dolaze i slike vaših kontakata, na popisu i u razgovoru. I one se čitaju samo da bi se prikazale.',
   'Archived, Spam and Trash': 'Arhiva, spam i otpad',
-  "In the list, hold an SMS conversation down to pin it to the top, archive it, mark it as spam, block it or delete it; a swipe to the side goes to the tab beside. This space keeps its own pins, archived conversations, Trash and spam marks, sealed with its password; the SMS stay in the phone's SMS, where another space sees them as they are.":
+  "In the list, hold an SMS conversation down to pin it to the top, archive it, mark it as spam, block it or delete it; a swipe to the side goes to the tab beside. This space keeps its own pins, archived conversations, Trash and spam marks, encrypted with its password; the SMS stay in the phone's SMS, where another space sees them as they are.":
     'Na popisu zadržite prst na SMS razgovoru da ga prikvačite na vrh, arhivirate, označite kao spam, blokirate ili obrišete; prevlačenje u stranu vodi na susjednu karticu. Ovaj prostor čuva vlastite prikvačene i arhivirane razgovore, otpad i oznake spama, zapečaćene njegovom lozinkom; SMS poruke ostaju u SMS porukama telefona, gdje ih drugi prostor vidi onakve kakve jesu.',
   'Spam filter': 'Filter spama',
   'It works on this phone alone, by rules, and sends nothing anywhere. An SMS from a number that is no contact and was never answered goes to Spam when it has a link with words that try to fool, like a parcel held or a prize, or one of your words below. A number you marked as spam always goes there, one you marked not spam never does.':
@@ -121,7 +121,7 @@ export const smsTools: Record<string, string> = {
 
   // The phone's SMS in backups (app/backup.tsx).
   "The phone's SMS": 'SMS poruke telefona',
-  "Backups can hold the phone's SMS and MMS too, with up to {mb} MB of their pictures, sealed with the backup's password. Restoring the backup puts back into the phone's SMS each one it does not have, and deletes none.":
+  "Backups can hold the phone's SMS and MMS too, with up to {mb} MB of their pictures, encrypted with the backup's password. Restoring the backup puts back into the phone's SMS each one it does not have, and deletes none.":
     'Rezervne kopije mogu obuhvatiti i SMS i MMS poruke telefona, s najviše {mb} MB njihovih slika, zapečaćene lozinkom rezervne kopije. Pri vraćanju rezervne kopije u SMS poruke telefona vraća se svaka poruka koju telefon nema, a nijedna se ne briše.',
   'Erevos reads them only while it is the SMS app: make it the SMS app under Settings → Phone and SMS → SMS.':
     'Erevos ih čita samo dok je SMS aplikacija: postavite ga kao SMS aplikaciju pod „Postavke → Telefon i SMS → SMS“.',
@@ -140,7 +140,7 @@ export const smsTools: Record<string, string> = {
   "The SMS could not go back into the phone's SMS: {error}": 'SMS poruke nisu se mogle vratiti u SMS poruke telefona: {error}',
   // The phone's calls and blocked numbers in backups (app/backup.tsx, lib/backup-calls.ts).
   "The phone's calls": 'Pozivi telefona',
-  "Backups can hold the phone's call history too, and Android's own list of blocked numbers, sealed with the backup's password. Restoring the backup adds to the phone each call and blocked number it does not have, and deletes none.":
+  "Backups can hold the phone's call history too, and Android's own list of blocked numbers, encrypted with the backup's password. Restoring the backup adds to the phone each call and blocked number it does not have, and deletes none.":
     'Rezervne kopije mogu obuhvatiti i popis poziva telefona i Androidov vlastiti popis blokiranih brojeva, zapečaćene lozinkom rezervne kopije. Pri vraćanju rezervne kopije telefonu se dodaje svaki poziv i svaki blokirani broj koji nema, a ništa se ne briše.',
   'Erevos reads them only while Android lets it read the call history: make it the phone app under Settings → Phone and SMS → Phone.':
     'Erevos ih čita samo dok mu Android dozvoljava da čita popis poziva: postavite ga kao aplikaciju za telefon pod „Postavke → Telefon i SMS → Telefon“.',

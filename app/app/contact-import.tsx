@@ -134,7 +134,7 @@ export default function ContactImport() {
     <Page>
       <Text variant="title">{t('Import contacts')}</Text>
       <Text tone="muted">{t('Choose a .vcf file (a vCard), as other phones and apps save their contacts. Erevos reads it here and sends it nowhere.')}</Text>
-      {hidden ? <Text tone="muted">{t("Kept only here, sealed with the hidden chats: they show nowhere else, not even in the space's contacts.")}</Text> : null}
+      {hidden ? <Text tone="muted">{t("Kept only here, encrypted with the hidden chats: they show nowhere else, not even in the space's contacts.")}</Text> : null}
       <Button title={t('Choose a .vcf file')} kind={read ? 'secondary' : 'primary'} disabled={done !== null} onPress={() => void choose()} />
 
       {read ? (
@@ -163,7 +163,7 @@ export default function ContactImport() {
                   </Row>
                   <Text variant="caption" tone="faint">
                     {sealed
-                      ? t("Sealed in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.")
+                      ? t("Encrypted in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.")
                       : account
                         ? t("In Android's contacts, synced with {account}: every app allowed to read contacts sees them.", { account: account.name })
                         : t("In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees them.")}

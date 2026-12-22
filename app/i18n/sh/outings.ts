@@ -262,7 +262,7 @@ export const outingsText: Record<string, string> = {
   "Keep the route of {outing}?": "Zadržati rutu izleta {outing}?",
   "Open Outings to keep it, encrypted, or delete it. Not answered within 7 days, it is deleted.": "Otvorite Izlete da je zadržite, šifrovanu, ili obrišete. Bez odgovora u roku od 7 dana, briše se.",
   "The route of {outing}": "Ruta izleta {outing}",
-  "Where this phone went, sealed in this space and sent nowhere. Not answered within 7 days, it is deleted.": "Kuda je išao ovaj telefon, šifrovano u ovom prostoru i nigdje poslato. Bez odgovora u roku od 7 dana, briše se.",
+  "Where this phone went, encrypted in this space and sent nowhere. Not answered within 7 days, it is deleted.": "Kuda je išao ovaj telefon, šifrovano u ovom prostoru i nigdje poslato. Bez odgovora u roku od 7 dana, briše se.",
   "Kept routes": "Zadržane rute",
   "Delete the route?": "Obrisati rutu?",
   "It cannot be brought back.": "Ne može se vratiti.",

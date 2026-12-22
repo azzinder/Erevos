@@ -150,8 +150,8 @@ export function ConnectPicker({ visible, among, identity = '', onPick, onClose, 
     <Sheet visible={visible} onClose={onClose} title={t('Connect to one of my contacts')}>
       <Text tone="muted">
         {among === 'space'
-          ? t("The Erevos contact takes the name of the one you choose, if it has none of its own, and its card shows the chat and calls. The link is sealed in Erevos, never in the phone's contacts.")
-          : t("Only these hidden chats' contacts. The Erevos contact takes the name of the one you choose, if it has none of its own. The link is sealed with the hidden chats.")}
+          ? t("The Erevos contact takes the name of the one you choose, if it has none of its own, and its card shows the chat and calls. The link is encrypted in Erevos, never in the phone's contacts.")
+          : t("Only these hidden chats' contacts. The Erevos contact takes the name of the one you choose, if it has none of its own. The link is encrypted with the hidden chats.")}
       </Text>
       <Input value={query} onChangeText={setQuery} placeholder={t('Search contacts')} accessibilityLabel={t('Search contacts')} autoCorrect={false} />
       {phoneHere && !allowed ? (

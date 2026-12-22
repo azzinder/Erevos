@@ -262,7 +262,7 @@ export const outingsText: Record<string, string> = {
   "Keep the route of {outing}?": "Route von {outing} behalten?",
   "Open Outings to keep it, encrypted, or delete it. Not answered within 7 days, it is deleted.": "Öffne Ausflüge, um sie verschlüsselt zu behalten oder zu löschen. Ohne Antwort binnen 7 Tagen wird sie gelöscht.",
   "The route of {outing}": "Die Route von {outing}",
-  "Where this phone went, sealed in this space and sent nowhere. Not answered within 7 days, it is deleted.": "Wo dieses Handy war, verschlüsselt in diesem Bereich und nirgendwohin gesendet. Ohne Antwort binnen 7 Tagen wird sie gelöscht.",
+  "Where this phone went, encrypted in this space and sent nowhere. Not answered within 7 days, it is deleted.": "Wo dieses Handy war, verschlüsselt in diesem Bereich und nirgendwohin gesendet. Ohne Antwort binnen 7 Tagen wird sie gelöscht.",
   "Kept routes": "Behaltene Routen",
   "Delete the route?": "Route löschen?",
   "It cannot be brought back.": "Sie lässt sich nicht zurückholen.",

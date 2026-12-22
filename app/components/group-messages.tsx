@@ -607,7 +607,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
       }));
     try {
       const where = await saveText(exportName(info.name, now), chatText(written, info.name, now));
-      if (where) onNote(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
+      if (where) onNote(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where }));
     } catch (error) {
       onNote(t('Not saved. {error}', { error: errorText(error) }));
     }

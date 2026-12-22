@@ -262,7 +262,7 @@ export const outingsText: Record<string, string> = {
   "Keep the route of {outing}?": "Να κρατηθεί η διαδρομή του {outing};",
   "Open Outings to keep it, encrypted, or delete it. Not answered within 7 days, it is deleted.": "Άνοιξε τις Εκδρομές για να την κρατήσεις, κρυπτογραφημένη, ή να τη σβήσεις. Αν δεν απαντήσεις σε 7 ημέρες, σβήνεται.",
   "The route of {outing}": "Η διαδρομή του {outing}",
-  "Where this phone went, sealed in this space and sent nowhere. Not answered within 7 days, it is deleted.": "Πού πήγε αυτό το κινητό, κρυπτογραφημένο σε αυτόν τον χώρο, χωρίς να σταλεί πουθενά. Αν δεν απαντήσεις σε 7 ημέρες, σβήνεται.",
+  "Where this phone went, encrypted in this space and sent nowhere. Not answered within 7 days, it is deleted.": "Πού πήγε αυτό το κινητό, κρυπτογραφημένο σε αυτόν τον χώρο, χωρίς να σταλεί πουθενά. Αν δεν απαντήσεις σε 7 ημέρες, σβήνεται.",
   "Kept routes": "Διαδρομές που κράτησες",
   "Delete the route?": "Να σβηστεί η διαδρομή;",
   "It cannot be brought back.": "Δεν μπορεί να ξαναγυρίσει.",

@@ -163,7 +163,7 @@ export function ChatHistory({ tools, name, messages, kept, goTo, drawMore, earli
       const { messages: shownNow, kept: keptNow } = now.current;
       const written = historyWritten(joined(shownNow(), keptNow ? await keptNow() : null));
       const where = await saveText(exportName(name, at), chatText(written, name, at));
-      if (where) say(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
+      if (where) say(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where }));
     } catch (error) {
       say(t('Not saved. {error}', { error: errorText(error) }));
     }

@@ -647,7 +647,7 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
           ) : null}
           <Text variant="caption" tone="faint">
             {look.wallpaper === 'photo'
-              ? t('Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then sealed. A veil over it keeps the text readable.')
+              ? t('Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then encrypted. A veil over it keeps the text readable.')
               : t("Drawn faintly in the accent, behind every screen. Style default keeps {style}'s own.", { style: styleName })}
           </Text>
           {photoError ? (

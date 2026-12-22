@@ -44,7 +44,7 @@ export function watchIntegrity(onNews: () => void): () => void {
 function alarm(news: News): void {
   if (news.kind === 'bad-loader') ask(
       t('Erevos was tampered with'),
-      t('The server sent this device a new service worker, the part of Erevos that checks its code, and no signed release lists it. Erevos goes on with the checked code while it is open, but once it is closed the browser may start the new one, which could show a fake Erevos. Do not open Erevos from this server again, and do not type your passwords into it, until whoever runs the server knows why. Your chats stay sealed with your password.'),
+      t('The server sent this device a new service worker, the part of Erevos that checks its code, and no signed release lists it. Erevos goes on with the checked code while it is open, but once it is closed the browser may start the new one, which could show a fake Erevos. Do not open Erevos from this server again, and do not type your passwords into it, until whoever runs the server knows why. Your chats stay encrypted with your password.'),
       [{ text: t('I understand') }],
     );
   else if (news.kind === 'refused')

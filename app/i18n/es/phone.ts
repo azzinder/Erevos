@@ -20,7 +20,7 @@ export const phone: Record<string, string> = {
   Number: 'Número',
   'Call on': 'Llamar con',
   "Without that, calls go on the phone's default SIM.": 'Si no, las llamadas salen por la SIM predeterminada del teléfono.',
-  'Erevos keeps this SIM for the number, sealed in this space, and calls it on the same SIM next time.':
+  'Erevos keeps this SIM for the number, encrypted in this space, and calls it on the same SIM next time.':
     'Erevos recuerda esta SIM para el número, sellada en este espacio, y la próxima vez lo llama con la misma SIM.',
   Keypad: 'Teclado',
   Recents: 'Recientes',
@@ -89,7 +89,7 @@ export const phone: Record<string, string> = {
     'Android no deja que Erevos muestre una llamada entrante sobre la pantalla de bloqueo: solo aparece como aviso.',
   'This device has no phone part, so it cannot make calls.': 'Este dispositivo no tiene función de teléfono, así que no puede hacer llamadas.',
   'Quick replies': 'Respuestas rápidas',
-  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not sealed, as the call screen shows them with Erevos locked.':
+  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not encrypted, as the call screen shows them with Erevos locked.':
     '«Mensaje», en la pantalla de una llamada que suena, la rechaza con una de estas, que el teléfono envía por SMS a quien llama. Se guardan en el teléfono sin sellar, porque la pantalla de llamada las muestra con Erevos bloqueado.',
   Remove: 'Quitar',
   'Add a reply': 'Añadir una respuesta',
@@ -184,7 +184,7 @@ export const phone: Record<string, string> = {
   "Each button calls a code, as every network takes them; the answer shows in a message of Android.": "Cada botón marca un código, como los acepta cualquier red; la respuesta aparece en un mensaje de Android.",
   "To hide your number for one call only, type #31# before the number on the keypad.": "Para ocultar tu número solo en una llamada, escribe #31# antes del número en el teclado.",
   "Speed dial": "Marcación rápida",
-  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept sealed in this space.": "Mantén pulsada una tecla del 2 al 9 con el teclado vacío para llamar a su número. El 1 llama al buzón de voz. Se guardan cifrados en este espacio.",
+  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept encrypted in this space.": "Mantén pulsada una tecla del 2 al 9 con el teclado vacío para llamar a su número. El 1 llama al buzón de voz. Se guardan cifrados en este espacio.",
   "Set": "Elegir",
   "Speed dial works with Erevos unlocked.": "La marcación rápida funciona con Erevos desbloqueado.",
   "No number on {key}. Unlock Erevos to put one on it.": "Ningún número en el {key}. Desbloquea Erevos para poner uno.",
@@ -193,7 +193,7 @@ export const phone: Record<string, string> = {
   "Speed dial {key}": "Marcación rápida {key}",
   "A name or a number": "Un nombre o un número",
   "Use {number}": "Usar {number}",
-  "Held down on an empty keypad, the key calls this number. Erevos keeps it sealed in this space.": "Mantenida pulsada con el teclado vacío, la tecla llama a este número. Erevos lo guarda cifrado en este espacio.",
+  "Held down on an empty keypad, the key calls this number. Erevos keeps it encrypted in this space.": "Mantenida pulsada con el teclado vacío, la tecla llama a este número. Erevos lo guarda cifrado en este espacio.",
   "Type the https:// address of a list.": "Escribe la dirección https:// de una lista.",
   "Without Tor, the list's server sees this phone's internet address (IP address), though no number of yours: the list comes whole, and is matched on the phone.": "Sin Tor, el servidor de la lista ve la dirección de internet de este teléfono (dirección IP), pero ningún número tuyo: la lista llega entera y se compara en el teléfono.",
   "Download": "Descargar",

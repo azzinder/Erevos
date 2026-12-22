@@ -21,7 +21,7 @@ export const phone: Record<string, string> = {
   Number: 'Broj',
   'Call on': 'Pozovi preko',
   "Without that, calls go on the phone's default SIM.": 'Bez toga pozivi idu preko zadane SIM kartice telefona.',
-  'Erevos keeps this SIM for the number, sealed in this space, and calls it on the same SIM next time.':
+  'Erevos keeps this SIM for the number, encrypted in this space, and calls it on the same SIM next time.':
     'Erevos pamti ovu SIM karticu za taj broj, zapečaćenu u ovom prostoru, i sljedeći put ga zove preko iste SIM kartice.',
   Keypad: 'Tastatura',
   Recents: 'Nedavni',
@@ -90,7 +90,7 @@ export const phone: Record<string, string> = {
     'Android ne dozvoljava Erevosu da dolazni poziv prikaže preko zaključanog ekrana: prikazuje se samo kao obavijest.',
   'This device has no phone part, so it cannot make calls.': 'Ovaj uređaj ne podržava telefoniju, pa ne može upućivati pozive.',
   'Quick replies': 'Brzi odgovori',
-  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not sealed, as the call screen shows them with Erevos locked.':
+  'Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not encrypted, as the call screen shows them with Erevos locked.':
     '„Poruka“ na ekranu poziva koji zvoni odbija poziv jednim od ovih odgovora, koji telefon šalje kao SMS onome koji zove. Čuvaju se na telefonu, nezapečaćeni, jer ih ekran za pozive prikazuje dok je Erevos zaključan.',
   Remove: 'Ukloni',
   'Add a reply': 'Dodaj odgovor',
@@ -185,7 +185,7 @@ export const phone: Record<string, string> = {
   "Each button calls a code, as every network takes them; the answer shows in a message of Android.": "Svako dugme bira kod, kako ga prima svaka mreža; odgovor se prikaže u poruci Androida.",
   "To hide your number for one call only, type #31# before the number on the keypad.": "Da sakrijete broj samo za jedan poziv, upišite #31# ispred broja na tastaturi.",
   "Speed dial": "Brzo biranje",
-  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept sealed in this space.": "Zadržite tipku od 2 do 9 na praznoj tastaturi da pozovete njen broj. 1 poziva govornu poštu. Čuvaju se šifrovano u ovom prostoru.",
+  "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept encrypted in this space.": "Zadržite tipku od 2 do 9 na praznoj tastaturi da pozovete njen broj. 1 poziva govornu poštu. Čuvaju se šifrovano u ovom prostoru.",
   "Set": "Postavi",
   "Speed dial works with Erevos unlocked.": "Brzo biranje radi kad je Erevos otključan.",
   "No number on {key}. Unlock Erevos to put one on it.": "Nema broja na {key}. Otključajte Erevos da stavite jedan.",
@@ -194,7 +194,7 @@ export const phone: Record<string, string> = {
   "Speed dial {key}": "Brzo biranje {key}",
   "A name or a number": "Ime ili broj",
   "Use {number}": "Koristi {number}",
-  "Held down on an empty keypad, the key calls this number. Erevos keeps it sealed in this space.": "Zadržana na praznoj tastaturi, tipka poziva ovaj broj. Erevos ga čuva šifrovano u ovom prostoru.",
+  "Held down on an empty keypad, the key calls this number. Erevos keeps it encrypted in this space.": "Zadržana na praznoj tastaturi, tipka poziva ovaj broj. Erevos ga čuva šifrovano u ovom prostoru.",
   "Type the https:// address of a list.": "Upišite https:// adresu liste.",
   "Without Tor, the list's server sees this phone's internet address (IP address), though no number of yours: the list comes whole, and is matched on the phone.": "Bez Tora, server liste vidi internet adresu ovog telefona (IP adresu), ali ne i vaše brojeve: lista stiže cijela i upoređuje se na telefonu.",
   "Download": "Preuzmi",

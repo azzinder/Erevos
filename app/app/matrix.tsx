@@ -217,8 +217,8 @@ export default function MatrixScreen() {
           ) : null}
           <Text variant="caption" tone="faint">
             {where === 'place'
-              ? t('Erevos signs in as a new device named Erevos, and keeps the sign-in sealed in these hidden chats only.')
-              : t('Erevos signs in as a new device named Erevos, and keeps the sign-in sealed in this space only.')}
+              ? t('Erevos signs in as a new device named Erevos, and keeps the sign-in encrypted in these hidden chats only.')
+              : t('Erevos signs in as a new device named Erevos, and keeps the sign-in encrypted in this space only.')}
           </Text>
         </Card>
         <MatrixRegister />

@@ -7,9 +7,9 @@
 export const linkContact: Record<string, string> = {
   'Add and connect to one of my contacts': 'Adicionar e vincular a um dos meus contatos',
   'Connect to one of my contacts': 'Vincular a um dos meus contatos',
-  "The Erevos contact takes the name of the one you choose, if it has none of its own, and its card shows the chat and calls. The link is sealed in Erevos, never in the phone's contacts.":
+  "The Erevos contact takes the name of the one you choose, if it has none of its own, and its card shows the chat and calls. The link is encrypted in Erevos, never in the phone's contacts.":
     'O contato do Erevos fica com o nome do que você escolher, se não tiver um próprio, e o cartão dele mostra a conversa e as chamadas. O vínculo fica selado no Erevos, nunca nos contatos do celular.',
-  "Only these hidden chats' contacts. The Erevos contact takes the name of the one you choose, if it has none of its own. The link is sealed with the hidden chats.":
+  "Only these hidden chats' contacts. The Erevos contact takes the name of the one you choose, if it has none of its own. The link is encrypted with the hidden chats.":
     'Só os contatos destas conversas ocultas. O contato do Erevos fica com o nome do que você escolher, se não tiver um próprio. O vínculo fica selado com as conversas ocultas.',
   'Linked to another Erevos contact. Choosing it links it here instead.':
     'Vinculado a outro contato do Erevos. Se você escolher, ele passa a ser vinculado aqui.',

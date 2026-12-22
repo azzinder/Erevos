@@ -463,7 +463,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       const where = await saveFile(viewing, choose);
       if (!where) return;
       setViewing(null);
-      say(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
+      say(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where }));
     } catch (error) {
       setViewing(null);
       say(t('Not saved. {error}', { error: errorText(error) }), true);
@@ -529,7 +529,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
         return;
       }
       const saved = await saveBytes(drawingName(note.at, 'png'), 'image/png', png, true);
-      if (saved) say(t('Saved in {where}. There it is outside Erevos, not sealed.', { where: saved }));
+      if (saved) say(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where: saved }));
     } catch (error) {
       say(t('Not saved. {error}', { error: errorText(error) }), true);
     }
@@ -778,7 +778,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       if (saved) {
         say(
           [
-            t('Saved in {where}. There it is outside Erevos, not sealed.', { where: saved }),
+            t('Saved in {where}. There it is outside Erevos, not encrypted.', { where: saved }),
             made.left > 0 ? plural(made.left, '{n} note stayed in Erevos: locked with a PIN, a voice message, or with a file too large.', '{n} notes stayed in Erevos: locked with a PIN, voice messages, or with files too large.') : '',
           ]
             .filter(Boolean)

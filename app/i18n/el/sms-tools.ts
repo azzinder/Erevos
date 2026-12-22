@@ -84,7 +84,7 @@ export const smsTools: Record<string, string> = {
   'With the names come the pictures your contacts have, in the list and in the conversation. They too are read only to show them.':
     'Μαζί με τα ονόματα έρχονται και οι εικόνες των επαφών σου, στη λίστα και στη συνομιλία. Κι αυτές διαβάζονται μόνο για να φανούν.',
   'Archived, Spam and Trash': 'Αρχειοθετημένες, ανεπιθύμητα και κάδος',
-  "In the list, hold an SMS conversation down to pin it to the top, archive it, mark it as spam, block it or delete it; a swipe to the side goes to the tab beside. This space keeps its own pins, archived conversations, Trash and spam marks, sealed with its password; the SMS stay in the phone's SMS, where another space sees them as they are.":
+  "In the list, hold an SMS conversation down to pin it to the top, archive it, mark it as spam, block it or delete it; a swipe to the side goes to the tab beside. This space keeps its own pins, archived conversations, Trash and spam marks, encrypted with its password; the SMS stay in the phone's SMS, where another space sees them as they are.":
     'Στη λίστα, κράτα πατημένη μια συνομιλία SMS για να την καρφιτσώσεις στην κορυφή, να την αρχειοθετήσεις, να τη σημειώσεις ως ανεπιθύμητη, να την αποκλείσεις ή να τη διαγράψεις· ένα σύρσιμο στο πλάι πηγαίνει στη διπλανή καρτέλα. Αυτός ο χώρος κρατά τα δικά του καρφιτσώματα, αρχειοθετημένες συνομιλίες, κάδο και σημάνσεις ανεπιθύμητων, κρυπτογραφημένα με τον κωδικό του· τα SMS μένουν στα SMS του τηλεφώνου, όπου ένας άλλος χώρος τα βλέπει όπως είναι.',
   'Spam filter': 'Φίλτρο ανεπιθύμητων',
   'It works on this phone alone, by rules, and sends nothing anywhere. An SMS from a number that is no contact and was never answered goes to Spam when it has a link with words that try to fool, like a parcel held or a prize, or one of your words below. A number you marked as spam always goes there, one you marked not spam never does.':
@@ -117,7 +117,7 @@ export const smsTools: Record<string, string> = {
 
   // The phone's SMS in backups (app/backup.tsx).
   "The phone's SMS": 'Τα SMS του τηλεφώνου',
-  "Backups can hold the phone's SMS and MMS too, with up to {mb} MB of their pictures, sealed with the backup's password. Restoring the backup puts back into the phone's SMS each one it does not have, and deletes none.":
+  "Backups can hold the phone's SMS and MMS too, with up to {mb} MB of their pictures, encrypted with the backup's password. Restoring the backup puts back into the phone's SMS each one it does not have, and deletes none.":
     'Τα αντίγραφα μπορούν να έχουν και τα SMS και τα MMS του τηλεφώνου, με έως {mb} MB από τις εικόνες τους, κρυπτογραφημένα με τον κωδικό του αντιγράφου. Η επαναφορά του αντιγράφου βάζει πίσω στα SMS του τηλεφώνου όσα δεν έχει, και δεν διαγράφει κανένα.',
   'Erevos reads them only while it is the SMS app: make it the SMS app under Settings → Phone and SMS → SMS.': 'Το Erevos τα διαβάζει μόνο όσο είναι η εφαρμογή SMS: κάνε το εφαρμογή SMS στις Ρυθμίσεις → Τηλέφωνο και SMS → SMS.',
   'Put the SMS in backups': 'Να μπαίνουν τα SMS στα αντίγραφα',
@@ -134,7 +134,7 @@ export const smsTools: Record<string, string> = {
   "The SMS could not go back into the phone's SMS: {error}": 'Τα SMS δεν μπόρεσαν να επιστρέψουν στα SMS του τηλεφώνου: {error}',
   // The phone's calls and blocked numbers in backups (app/backup.tsx, lib/backup-calls.ts).
   "The phone's calls": 'Οι κλήσεις του τηλεφώνου',
-  "Backups can hold the phone's call history too, and Android's own list of blocked numbers, sealed with the backup's password. Restoring the backup adds to the phone each call and blocked number it does not have, and deletes none.":
+  "Backups can hold the phone's call history too, and Android's own list of blocked numbers, encrypted with the backup's password. Restoring the backup adds to the phone each call and blocked number it does not have, and deletes none.":
     'Τα αντίγραφα μπορούν να έχουν και το ιστορικό κλήσεων του τηλεφώνου, και τη λίστα αποκλεισμένων αριθμών του ίδιου του Android, κρυπτογραφημένα με τον κωδικό του αντιγράφου. Η επαναφορά του αντιγράφου προσθέτει στο τηλέφωνο κάθε κλήση και κάθε αποκλεισμένο αριθμό που δεν έχει, και δεν διαγράφει τίποτα.',
   'Erevos reads them only while Android lets it read the call history: make it the phone app under Settings → Phone and SMS → Phone.':
     'Το Erevos τα διαβάζει μόνο όσο το Android το αφήνει να διαβάζει το ιστορικό κλήσεων: κάνε το εφαρμογή τηλεφώνου στις Ρυθμίσεις → Τηλέφωνο και SMS → Τηλέφωνο.',

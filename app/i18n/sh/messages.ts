@@ -671,9 +671,9 @@ export const messages: Record<string, string> = {
   'Delete sticker': 'Obriši naljepnicu',
   'Delete this sticker of yours? Where it was sent, it stays.': 'Obrisati ovu svoju naljepnicu? Tamo gdje je poslana, ostaje.',
   'Tap to send, hold to delete': 'Dodirnite za slanje, zadržite za brisanje',
-  'Stickers you make from photos stay in this space, sealed, and go end-to-end encrypted as photos do. Hold one to delete it.':
+  'Stickers you make from photos stay in this space, encrypted, and go end-to-end encrypted as photos do. Hold one to delete it.':
     'Naljepnice koje napravite od fotografija ostaju zapečaćene u ovom prostoru i šalju se šifrirane s kraja na kraj, kao fotografije. Zadržite prst na jednoj da je obrišete.',
-  'Stickers you make here stay in these hidden chats only, sealed, and go end-to-end encrypted as photos do. Hold one to delete it.':
+  'Stickers you make here stay in these hidden chats only, encrypted, and go end-to-end encrypted as photos do. Hold one to delete it.':
     'Naljepnice koje ovdje napravite ostaju zapečaćene samo u ovim skrivenim razgovorima i šalju se šifrirane s kraja na kraj, kao fotografije. Zadržite prst na jednoj da je obrišete.',
   "This sticker's picture is gone.": 'Slika ove naljepnice više ne postoji.',
   'Sending the sticker…': 'Slanje naljepnice…',

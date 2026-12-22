@@ -123,7 +123,7 @@ export function useImportFlow(archive: Archive | null, say: (text: string) => vo
           (files.count > 0 ? ' ' + plural(files.count, 'One photo or file came with them.', '{n} photos and files came with them.') : '') +
           (files.tooLarge > 0 ? ' ' + plural(files.tooLarge, 'One file larger than 4 GB stayed behind.', '{n} files larger than 4 GB stayed behind.') : '') +
           ' ' +
-          t('Delete the export file from the phone yourself: Erevos keeps its own sealed copy.'),
+          t('Delete the export file from the phone yourself: Erevos keeps its own encrypted copy.'),
       );
       setFound(null);
     } catch (error) {
@@ -205,7 +205,7 @@ function FoundFiles({ opened }: { opened: OpenedExport }) {
   return (
     <Text variant="caption" tone="muted">
       {files.count > 0
-        ? plural(files.count, 'With one photo or file, {size}, kept sealed here too.', 'With {n} photos and files, {size} in all, kept sealed here too.', {
+        ? plural(files.count, 'With one photo or file, {size}, kept encrypted here too.', 'With {n} photos and files, {size} in all, kept encrypted here too.', {
             size: fileSize(files.bytes),
           })
         : t('The photos and files are not in this file, so only their kind shows. A .zip exported with media brings them too.')}

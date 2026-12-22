@@ -90,7 +90,7 @@ export const parts: Record<string, string> = {
   'Turn off': 'Desativar',
   'Turn on': 'Ativar',
   'Erevos was tampered with': 'O Erevos foi adulterado',
-  'The server sent this device a new service worker, the part of Erevos that checks its code, and no signed release lists it. Erevos goes on with the checked code while it is open, but once it is closed the browser may start the new one, which could show a fake Erevos. Do not open Erevos from this server again, and do not type your passwords into it, until whoever runs the server knows why. Your chats stay sealed with your password.':
+  'The server sent this device a new service worker, the part of Erevos that checks its code, and no signed release lists it. Erevos goes on with the checked code while it is open, but once it is closed the browser may start the new one, which could show a fake Erevos. Do not open Erevos from this server again, and do not type your passwords into it, until whoever runs the server knows why. Your chats stay encrypted with your password.':
     'O servidor enviou a este dispositivo um novo service worker, a parte do Erevos que verifica o código dele, e nenhuma versão assinada o inclui. O Erevos continua com o código verificado enquanto estiver aberto, mas, depois de fechado, o navegador pode iniciar o novo, que poderia mostrar um Erevos falso. Não abra mais o Erevos por este servidor, nem digite suas senhas nele, até quem cuida do servidor saber o motivo. Suas conversas continuam seladas com a sua senha.',
   'I understand': 'Entendi',
   'Update refused': 'Atualização recusada',
@@ -211,7 +211,7 @@ export const parts: Record<string, string> = {
   "The web app's server answered {status}.": 'O servidor do app web respondeu {status}.',
   'The desktop app answered {status}.': 'O app para computador respondeu {status}.',
   'There is no room left on this device. Free some space and try again.': 'Não há mais espaço neste dispositivo. Libere um pouco de espaço e tente de novo.',
-  'This computer has no keyring to seal Erevos’s keys with, so Erevos keeps none. Start a keyring (KWallet, or GNOME Keyring with --password-store=gnome-libsecret), or start Erevos with --plain-secrets to keep them unsealed, readable by your user, and set a password lock.': 'Este computador não tem chaveiro para selar as chaves do Erevos, então o Erevos não guarda nenhuma. Inicie um chaveiro (KWallet, ou GNOME Keyring com --password-store=gnome-libsecret), ou inicie o Erevos com --plain-secrets para guardá-las sem selo, legíveis pelo seu usuário, e coloque um bloqueio com senha.',
+  'This computer has no keyring to encrypt Erevos’s keys with, so Erevos keeps none. Start a keyring (KWallet, or GNOME Keyring with --password-store=gnome-libsecret), or start Erevos with --plain-secrets to keep them unencrypted, readable by your user, and set a password lock.': 'Este computador não tem chaveiro para selar as chaves do Erevos, então o Erevos não guarda nenhuma. Inicie um chaveiro (KWallet, ou GNOME Keyring com --password-store=gnome-libsecret), ou inicie o Erevos com --plain-secrets para guardá-las sem selo, legíveis pelo seu usuário, e coloque um bloqueio com senha.',
   'The browser did not open its storage.': 'O navegador não abriu o armazenamento dele.',
 
   // LoRa and nearby phones (lib/lora.ts, lib/nearby.ts).
