@@ -59,7 +59,7 @@ export const devices: Record<string, string> = {
     'Δεν πηγαίνει τίποτα άλλο σε αυτήν, και ό,τι στέλνει δεν γίνεται δεκτό. Ό,τι έχει μένει σε αυτήν, πίσω από το δικό της κλείδωμα.',
   'Unlinked.': 'Αποσυνδέθηκε.',
   'Unlinked here. The phone was not told: unlink this device there too.': 'Αποσυνδέθηκε εδώ. Το τηλέφωνο δεν ενημερώθηκε: αποσύνδεσε αυτή τη συσκευή κι από εκεί.',
-  'Unlinked. The device was not told, and gets nothing more.': 'Αποσυνδέθηκε. Η συσκευή δεν ενημερώθηκε, και δεν παίρνει τίποτα πια.',
+  'Unlinked: it gets nothing more. The server did not answer, so the device was not told yet. Erevos tells it again by itself for two weeks.': 'Αποσυνδέθηκε: δεν παίρνει τίποτα πια. Ο server δεν απάντησε, οπότε η συσκευή δεν ενημερώθηκε ακόμα. Το Erevos θα της το ξαναλέει μόνο του για δύο εβδομάδες.',
   'The messages go to it now. What it has already is not kept twice.': 'Τα μηνύματα πηγαίνουν τώρα. Ό,τι έχει ήδη δεν κρατιέται δύο φορές.',
   'Messages to bring over': 'Μηνύματα που θα έρθουν',
   'Photos and files too': 'Και φωτογραφίες και αρχεία',
@@ -323,4 +323,10 @@ export const devices: Record<string, string> = {
   "Not confirmed yet": "Χωρίς επιβεβαίωση ακόμα",
   "{n} waits for it to take it": "{n} περιμένει να το πάρει",
   "{n} wait for it to take them": "{n} περιμένουν να τα πάρει",
+  "Your password, to link":
+    "Ο κωδικός σου, για τη σύνδεση",
+  "That is not the password of this space. Nothing was linked.":
+    "Αυτός δεν είναι ο κωδικός αυτού του χώρου. Δεν συνδέθηκε τίποτα.",
+  "Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.":
+    "Η σύνδεση δίνει στην άλλη συσκευή τις συνομιλίες αυτού του χώρου και ό,τι έρθει από εδώ και πέρα. Σύνδεσε μόνο δικό σου υπολογιστή, στον οποίο άνοιξες εσύ ο ίδιος το Erevos μόλις τώρα. Κανείς δεν το χρειάζεται αυτό από εσένα: ούτε για να μπεις σε ομάδα, ούτε για να σε βοηθήσει.",
 };

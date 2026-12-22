@@ -5,6 +5,7 @@
 import { readOffer, type FileOffer } from '../lib/attachments';
 import { isGroupId } from '../lib/group-signal';
 import { checkedGiven, checkedPlace, checkedSeat, checkedSynced, type GivenAccounts, type GroupSeat, type Place, type Synced } from '../lib/link-wire';
+import type { GoneBye, GoneDevice } from '../lib/lost-device';
 import { checkedErased, checkedMissed, checkedRemoved, checkedSiblings, type Missed, type Siblings } from '../lib/siblings';
 
 import { isIdList } from './attachment-files';
@@ -196,7 +197,7 @@ export type DevicesData = {
   came?: { n: number; last: boolean };
   /** On the primary (#137): the devices unlinked lately, by id, name and when, newest last, only to
    *  show in Linked devices that they were (lib/lost-device.ts, MAX_GONE). Missing before any. */
-  gone?: { id: string; name: string; at: number }[];
+  gone?: GoneDevice[];
   /** On the primary: the linked device the groups are held on (docs/sync.md, S6), by its id; none
    *  while they are on this phone. And where they are to go next once that device gave them back
    *  (`moveTo`: a device's id, '' for this phone). */
@@ -478,10 +479,22 @@ export async function keepDevicesFile(space: number, key: Uint8Array, data: Devi
 }
 
 // The devices unlinked lately, as kept (`gone`): each with an id, a name and a time, five at most.
-export function checkedGone(value: unknown): { id: string; name: string; at: number }[] {
+export function checkedGone(value: unknown): GoneDevice[] {
   if (!Array.isArray(value)) return [];
   return value
-    .filter((d): d is { id: string; name: string; at: number } => !!d && typeof d === 'object' && isText(d.id) && /^[0-9a-f]{1,64}$/.test(d.id) && isText(d.name) && d.name.length <= 200 && isTime(d.at) && d.at > 0)
+    .filter((d): d is { id: string; name: string; at: number; bye?: unknown } => !!d && typeof d === 'object' && isText(d.id) && /^[0-9a-f]{1,64}$/.test(d.id) && isText(d.name) && d.name.length <= 200 && isTime(d.at) && d.at > 0)
     .slice(-5)
-    .map((d) => ({ id: d.id, name: d.name, at: d.at }));
+    .map((d) => {
+      const bye = checkedBye(d.bye);
+      return { id: d.id, name: d.name, at: d.at, ...(bye ? { bye } : {}) };
+    });
+}
+
+// What still tells a device it was unlinked (lib/lost-device.ts GoneBye): a few sealed packets and its place.
+function checkedBye(value: unknown): GoneBye | null {
+  const v = value as { packets?: unknown; at?: unknown } | null;
+  if (!v || typeof v !== 'object' || !Array.isArray(v.packets)) return null;
+  const packets = v.packets.filter((p): p is string => isText(p) && p.length > 0 && p.length <= 16384).slice(0, 4);
+  const at = checkedPlace(v.at);
+  return packets.length > 0 && at ? { packets, at } : null;
 }

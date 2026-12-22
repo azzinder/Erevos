@@ -249,7 +249,27 @@ async function settled(folder: string, check: (at: number) => Promise<Checked | 
 // of the 12-20 review). Returns the backup's name, and how many parts it wrote, or null where the
 // folder's files cannot be listed: there nothing can be checked, and the folder keeps the newest
 // by their names (lock/backup.ts staleBackups) as before.
+// The automatic backup being written into its folder, kept from before its first file until it is
+// whole there: one the app closing cut short leaves parts that no backup names, which stayed until
+// the next one that went through, and on a nearly full disk kept that very one from going through.
+// They go before the next one is written (12-21 AI-assisted security review).
+const WRITING = 'erevos.backup-writing';
+
+async function dropCutShort(folder: string): Promise<void> {
+  const was = await secureGet(WRITING)
+    .then((kept) => JSON.parse(kept ?? 'null') as { folder?: unknown; stem?: unknown } | null)
+    .catch(() => null);
+  if (!was || was.folder !== folder || typeof was.stem !== 'string') return;
+  const stem = was.stem;
+  const there = await listBackupFiles(folder);
+  if (!there) return;
+  // Whole after all, as when only the last step was cut: it stays, for the check to look at.
+  if (!there.has(backupFileName(stem))) await deleteBackupFiles(folder, [...there.keys()].filter((name) => backupFileOf(name)?.stem === stem));
+  await secureDelete(WRITING);
+}
+
 async function intoFolder(folder: string, key: BackupKey, options: Omit<MakeOptions, 'parts'>, now: number, book: Book): Promise<{ name: string; parts: number } | null> {
+  await dropCutShort(folder).catch((error) => noteError('backup', error, true));
   const there = await listBackupFiles(folder);
   if (!there) {
     await writeBackup(folder, (parts) => makeBackup(key, { ...options, parts }), now, KEEP);
@@ -278,7 +298,8 @@ async function intoFolder(folder: string, key: BackupKey, options: Omit<MakeOpti
       }
     : undefined;
   let made: PartMade[] = [];
-  const written = await writeBackup(folder, (parts) => makeBackup(key, { ...options, parts, earlier, sound, made: (named) => (made = named) }), now, 0);
+  const written = await writeBackup(folder, (parts) => makeBackup(key, { ...options, parts, earlier, sound, made: (named) => (made = named) }), now, 0, (stem) => secureSet(WRITING, JSON.stringify({ folder, stem })));
+  await secureDelete(WRITING).catch(() => undefined);
   book.set(written.name, made);
   return { name: written.name, parts: written.parts };
 }

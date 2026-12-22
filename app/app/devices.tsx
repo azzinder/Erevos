@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, Share, useWindowDimensions, View } from 'react-native';
 
 import { QrCode } from '../components/QrCode';
+import { useOwnerCheck } from '../components/owner-check';
 import { QuickFromComputer, QuickToPhone } from '../components/quick-link';
 import { ScreenState } from '../components/screen-state';
 import { DeviceStatusChip, ToldLines } from '../components/device-status';
@@ -140,7 +141,10 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
   // it, with the relay typed, chosen or fallen back to.
   const [quick, setQuick] = useState<QuickCode | null>(null);
   const [another, setAnother] = useState(false);
-  const [period, setPeriod] = useState<Period>('all');
+  // From now on, unless its owner chooses more: what a link tapped by mistake hands over is then
+  // nothing of what was written before (12-21 AI-assisted security review).
+  const [period, setPeriod] = useState<Period>('none');
+  const owner = useOwnerCheck();
   const [files, setFiles] = useState(true);
   // On the phone, as a computer links (#135): the Collection and the SMS go to the linked devices
   // too, chosen here, on unless the owner turns them off; the space's only, not a hidden place's.
@@ -440,6 +444,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
   const link = () =>
     run(async () => {
       if (!links || !asked) return;
+      if (!(await owner.passes())) return;
       alsoWaits.current = Date.now();
       await links.link({ since: sinceOf(period), files }, t('Phone'));
       setAsked(null);
@@ -478,7 +483,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
   }
 
   function unlinked(told: boolean, own: boolean) {
-    setNote(told ? t('Unlinked.') : own ? t('Unlinked here. The phone was not told: unlink this device there too.') : t('Unlinked. The device was not told, and gets nothing more.'));
+    setNote(told ? t('Unlinked.') : own ? t('Unlinked here. The phone was not told: unlink this device there too.') : t('Unlinked: it gets nothing more. The server did not answer, so the device was not told yet. Erevos tells it again by itself for two weeks.'));
   }
 
   // The groups are held on the device unlinked, or on this one: unlinked all the same, they show as
@@ -577,6 +582,13 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
       ],
     );
   }
+
+  // Said wherever a code was read, as a link from anyone opens this screen with one read.
+  const linkWarning = (
+    <Text variant="caption" color={colors.danger}>
+      {t('Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.')}
+    </Text>
+  );
 
   const choosing = (
     <>
@@ -1052,7 +1064,14 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
                   links={links}
                   code={quick}
                   history={() => ({ since: sinceOf(period), files })}
-                  choosing={choosing}
+                  choosing={
+                    <>
+                      {linkWarning}
+                      {choosing}
+                      {owner.field}
+                    </>
+                  }
+                  allow={owner.passes}
                   linked={alsoOn}
                   done={() => {
                     setQuick(null);
@@ -1066,8 +1085,10 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
                 <Card>
                   <Text tone="muted">{t('Once you tap Link, {name} shows this code. Link only if it shows the same:', { name: asked.name || t('Computer') })}</Text>
                   <CodeBoxes code={asked.code} />
+                  {linkWarning}
                   <SectionTitle title={t('What goes to the computer')} />
                   {choosing}
+                  {owner.field}
                   <Button title={t('Link')} disabled={busy} onPress={() => void link()} />
                   <TextButton title={t('Cancel')} onPress={() => setAsked(null)} />
                 </Card>
@@ -1114,7 +1135,14 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
                   <TextButton title={t('Cancel')} onPress={() => setAgain(null)} />
                 </>
               ) : device.linked ? (
-                <MoreRow title={t('Bring over messages again')} onPress={() => setAgain(device.id)} />
+                <MoreRow
+                  title={t('Bring over messages again')}
+                  onPress={() => {
+                    // None is no choice here.
+                    if (period === 'none') setPeriod('all');
+                    setAgain(device.id);
+                  }}
+                />
               ) : null}
               {device.linked && EDITION === 'plus' ? <MoreRow title={t('Send the accounts')} onPress={() => sendAccounts(device)} /> : null}
             </>

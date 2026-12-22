@@ -33,6 +33,25 @@ export function restartSpaceRunning(): void {
   keepSpaceRunning(was.space, was.start);
 }
 
+/**
+ * Stops what goes on for the open space while a backup is restored over it: its networks, its
+ * receivers and what they keep in memory would else save, with the key from before, over what the
+ * restore just wrote (12-21 AI-assisted security review). The function it returns starts it again,
+ * as when the restore changed nothing; after a restore that went through the space closes instead.
+ */
+export function pauseSpaceRunning(): () => void {
+  const was = running;
+  if (!was) return () => undefined;
+  const wasGated = gated;
+  running = null;
+  was.stop();
+  return () => {
+    if (running) return;
+    keepSpaceRunning(was.space, was.start);
+    setSpaceGated(wasGated);
+  };
+}
+
 /** Stops what goes on for the open space, as it closes. */
 export function stopSpaceRunning(): void {
   const was = running;

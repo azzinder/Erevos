@@ -160,7 +160,7 @@ import { laterChanges, laterFrom, laterGone, type Scheduled } from './sync/later
 import { ASK_KIND, askDone, asksOf, oldAsks, READ_KIND, readsOf, SMS_KIND, smsChanges, smsShared, smsView, type SharedSmsAll, type SmsAsk } from './sync/sms';
 import { showMirrored } from './sms-mirror';
 import { cameAt } from './later';
-import { withGone, type GoneDevice } from './lost-device';
+import { BYE_LASTS, withGone, type GoneDevice } from './lost-device';
 
 // The account's other devices (docs/linked-devices.md): the phone that holds the account (the
 // primary) relays for a computer or a browser linked to it, and contacts see nothing new. Each link
@@ -2554,6 +2554,8 @@ export class Links implements Link, TakenFiles {
     if (!force && !this.data.primary && this.data.holder === peer.id) throw new GroupsHeldError(t('The groups are held on {name}. Move them back to this phone first, under Groups stay on.', { name: peer.name }));
     if (!this.data.primary && this.data.holder === peer.id) await this.run(() => this.groupsGone());
     let told = false;
+    // What says it, kept when the server does not take it now: sent again later (sayByes).
+    let unsaid: string[] = [];
     try {
       const here = await this.here();
       const bye = await this.run(async () => {
@@ -2561,6 +2563,7 @@ export class Links implements Link, TakenFiles {
         await this.keepPeer({ ...said, outbox: peer.outbox });
         return said.outbox;
       });
+      unsaid = bye;
       if (here) {
         const to = contactTarget(here.sends, peer.at);
         for (const packet of bye) await sendMessage(to, fromHex(peer.at.sender), fromBase64(packet), 'quiet');
@@ -2573,7 +2576,7 @@ export class Links implements Link, TakenFiles {
     if (this.data.primary) await this.forget();
     else {
       await this.run(async () => {
-        await this.save({ ...this.data, devices: this.data.devices.filter((d) => d.id !== peer.id), gone: withGone(this.data.gone, { id: peer.id, name: peer.name, at: Date.now() }) });
+        await this.save({ ...this.data, devices: this.data.devices.filter((d) => d.id !== peer.id), gone: withGone(this.data.gone, { id: peer.id, name: peer.name, at: Date.now(), ...(!told && unsaid.length > 0 ? { bye: { packets: unsaid.slice(0, 4), at: peer.at } } : {}) }) });
       });
       this.announce();
       // What was left on the relay only for it, and a call it has; the list no longer names it.
@@ -2583,6 +2586,36 @@ export class Links implements Link, TakenFiles {
       this.act(() => this.keepRelinks());
     }
     return told;
+  }
+
+  // On the phone: tells again each device unlinked while the server did not answer that it was
+  // unlinked, so it erases the account's chats by itself when it next goes online, as the screen
+  // says it will. Until the server takes it, for BYE_LASTS (12-21 AI-assisted security review).
+  private async sayByes(): Promise<void> {
+    if (this.data.primary) return;
+    const waiting = (this.data.gone ?? []).filter((g) => g.bye);
+    if (waiting.length === 0) return;
+    const here = await this.here();
+    const said = new Set<string>();
+    for (const gone of waiting) {
+      if (Date.now() - gone.at > BYE_LASTS) {
+        said.add(gone.id);
+        continue;
+      }
+      if (!here) continue;
+      try {
+        const to = contactTarget(here.sends, gone.bye!.at);
+        for (const packet of gone.bye!.packets) await sendMessage(to, fromHex(gone.bye!.at.sender), fromBase64(packet), 'quiet');
+        said.add(gone.id);
+      } catch {
+        // Again next time.
+      }
+    }
+    if (said.size === 0) return;
+    await this.run(async () => {
+      await this.save({ ...this.data, gone: (this.data.gone ?? []).map((g) => (said.has(g.id) ? { id: g.id, name: g.name, at: g.at } : g)) });
+    });
+    this.announce();
   }
 
   // On a linked device, unlinked: the account's chats go, contacts, messages and groups, and its
@@ -3988,6 +4021,7 @@ export class Links implements Link, TakenFiles {
       }).then(() => this.announce(), () => undefined);
     }
     if (!this.data.primary) this.act(() => this.keepRelinks());
+    if (!this.data.primary && this.data.gone?.some((g) => g.bye)) this.act(() => this.sayByes());
     // A device linked a day or more ago that says its endpoint as this version does but gave no
     // key, as one linked while this phone's Erevos was older: asked for it once as the space opens,
     // then once a day.

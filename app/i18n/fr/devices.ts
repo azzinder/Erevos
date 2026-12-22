@@ -61,7 +61,7 @@ export const devices: Record<string, string> = {
     'Plus rien ne lui est envoyé, et rien de ce qu’il envoie n’est accepté. Ce qu’il a reste sur lui, derrière son propre verrou.',
   'Unlinked.': 'Dissocié.',
   'Unlinked here. The phone was not told: unlink this device there too.': 'Dissocié ici. Le téléphone n’a pas été prévenu : dissocie aussi cet appareil depuis celui-ci.',
-  'Unlinked. The device was not told, and gets nothing more.': 'Dissocié. L’appareil n’a pas été prévenu, et ne reçoit plus rien.',
+  'Unlinked: it gets nothing more. The server did not answer, so the device was not told yet. Erevos tells it again by itself for two weeks.': 'Dissocié : il ne reçoit plus rien. Le serveur n’a pas répondu, l’appareil n’a donc pas encore été prévenu. Erevos le lui redit de lui-même pendant deux semaines.',
   'The messages go to it now. What it has already is not kept twice.': 'Les messages lui sont envoyés maintenant. Ce qu’il a déjà n’est pas gardé en double.',
   'Messages to bring over': 'Messages à transférer',
   'Photos and files too': 'Les photos et fichiers aussi',
@@ -325,4 +325,10 @@ export const devices: Record<string, string> = {
   "Not confirmed yet": "Pas encore confirmé",
   "{n} waits for it to take it": "{n} attend qu’il le prenne",
   "{n} wait for it to take them": "{n} attendent qu’il les prenne",
+  "Your password, to link":
+    "Votre mot de passe, pour associer",
+  "That is not the password of this space. Nothing was linked.":
+    "Ce n’est pas le mot de passe de cet espace. Rien n’a été associé.",
+  "Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.":
+    "L’association donne à l’autre appareil les discussions de cet espace et tout ce qui arrivera désormais. N’associez qu’un ordinateur à vous, sur lequel vous venez d’ouvrir Erevos vous-même. Personne n’a besoin de cela de votre part : ni pour rejoindre un groupe, ni pour vous aider.",
 };

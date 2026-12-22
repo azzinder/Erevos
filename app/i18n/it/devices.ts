@@ -60,7 +60,7 @@ export const devices: Record<string, string> = {
     'Non gli arriva più nulla, e niente di quello che invia viene accettato. Quello che ha resta lì, dietro il suo blocco.',
   'Unlinked.': 'Scollegato.',
   'Unlinked here. The phone was not told: unlink this device there too.': 'Scollegato qui. Il telefono non è stato avvisato: scollega questo dispositivo anche da lì.',
-  'Unlinked. The device was not told, and gets nothing more.': 'Scollegato. Il dispositivo non è stato avvisato, e non riceve più nulla.',
+  'Unlinked: it gets nothing more. The server did not answer, so the device was not told yet. Erevos tells it again by itself for two weeks.': 'Scollegato: non riceve più nulla. Il server non ha risposto, quindi il dispositivo non è ancora stato avvisato. Erevos glielo ripete da solo per due settimane.',
   'The messages go to it now. What it has already is not kept twice.': 'Ora i messaggi vengono trasferiti. Quelli che ha già non vengono salvati due volte.',
   'Messages to bring over': 'Messaggi da trasferire',
   'Photos and files too': 'Anche foto e file',
@@ -323,4 +323,10 @@ export const devices: Record<string, string> = {
   "Not confirmed yet": "Non ancora confermato",
   "{n} waits for it to take it": "{n} aspetta che lo prenda",
   "{n} wait for it to take them": "{n} aspettano che li prenda",
+  "Your password, to link":
+    "La tua password, per collegare",
+  "That is not the password of this space. Nothing was linked.":
+    "Questa non è la password di questo spazio. Non è stato collegato nulla.",
+  "Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.":
+    "Il collegamento dà all’altro dispositivo le chat di questo spazio e tutto ciò che arriverà d’ora in poi. Collega solo un computer tuo, su cui hai appena aperto Erevos tu stesso. Nessuno ha bisogno di questo da te: né per entrare in un gruppo, né per aiutarti.",
 };

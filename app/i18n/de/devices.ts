@@ -60,7 +60,7 @@ export const devices: Record<string, string> = {
     'Es geht nichts mehr dorthin, und nichts, was es sendet, wird angenommen. Was es hat, bleibt darauf, hinter seiner eigenen Sperre.',
   'Unlinked.': 'Getrennt.',
   'Unlinked here. The phone was not told: unlink this device there too.': 'Hier getrennt. Das Telefon hat es nicht erfahren: Trenne dieses Gerät auch dort.',
-  'Unlinked. The device was not told, and gets nothing more.': 'Getrennt. Das Gerät hat es nicht erfahren und bekommt nichts mehr.',
+  'Unlinked: it gets nothing more. The server did not answer, so the device was not told yet. Erevos tells it again by itself for two weeks.': 'Getrennt: Es bekommt nichts mehr. Der Server hat nicht geantwortet, daher hat das Gerät es noch nicht erfahren. Erevos sagt es ihm zwei Wochen lang von selbst erneut.',
   'The messages go to it now. What it has already is not kept twice.': 'Die Nachrichten gehen jetzt dorthin. Was es schon hat, wird nicht doppelt gespeichert.',
   'Messages to bring over': 'Nachrichten zum Übertragen',
   'Photos and files too': 'Auch Fotos und Dateien',
@@ -324,4 +324,10 @@ export const devices: Record<string, string> = {
   "Not confirmed yet": "Noch nicht bestätigt",
   "{n} waits for it to take it": "{n} wartet darauf, dass es sie holt",
   "{n} wait for it to take them": "{n} warten darauf, dass es sie holt",
+  "Your password, to link":
+    "Dein Passwort, zum Verbinden",
+  "That is not the password of this space. Nothing was linked.":
+    "Das ist nicht das Passwort dieses Bereichs. Nichts wurde verbunden.",
+  "Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.":
+    "Das Verbinden gibt dem anderen Gerät die Chats dieses Bereichs und alles, was ab jetzt kommt. Verbinde nur einen eigenen Computer, auf dem du Erevos gerade eben selbst geöffnet hast. Niemand braucht das von dir: weder um einer Gruppe beizutreten noch um dir zu helfen.",
 };

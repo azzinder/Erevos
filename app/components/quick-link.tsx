@@ -208,11 +208,14 @@ export function QuickFromComputer({
   linked,
   done,
   onNote,
+  allow,
 }: {
   links: Links;
   code: QuickCode;
   history: () => HistoryChoice;
   choosing: React.ReactNode;
+  /** Asked before anything is sent: whether whoever taps Link is the owner (components/owner-check.tsx). */
+  allow?: () => Promise<boolean>;
   /** Once linked, before the note: what else was chosen goes on (app/devices.tsx). */
   linked?: () => Promise<void>;
   done: () => void;
@@ -228,6 +231,7 @@ export function QuickFromComputer({
   useEffect(() => () => channel.current?.close(), []);
 
   async function link() {
+    if (allow && !(await allow())) return;
     setBusy(true);
     onNote('');
     try {

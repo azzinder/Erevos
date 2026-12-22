@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { mark, t } from './i18n';
+import type { Place } from './link-wire';
 
 // A lost device, said plainly (#137): what each device in Linked devices is now, and what unlinking a
 // lost one does at once and what it cannot do. The account's keys are never changed here: a device
@@ -35,7 +36,13 @@ export function deviceStatus(device: { linked: boolean }): DeviceStatus {
 }
 
 /** A device unlinked from this phone, kept a while only to show it was (lock/devices-data.ts `gone`). */
-export type GoneDevice = { id: string; name: string; at: number };
+export type GoneDevice = { id: string; name: string; at: number; bye?: GoneBye };
+
+/** What tells an unlinked device it was unlinked, when the server did not take it then: the sealed
+ *  packets, base64, and where the device reads. Sent again each time the space opens and now and
+ *  then while it is open, for BYE_LASTS, until the server takes it (12-21 AI-assisted security review). */
+export type GoneBye = { packets: string[]; at: Place };
+export const BYE_LASTS = 14 * 24 * 3600 * 1000;
 export const MAX_GONE = 5;
 
 /** `gone` with `device` last, once, and no more than MAX_GONE. */

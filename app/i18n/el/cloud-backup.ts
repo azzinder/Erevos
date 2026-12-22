@@ -486,4 +486,14 @@ export const cloudBackup: Record<string, string> = {
     "Ξεκίνα το άδειο",
   "Tap again to start it empty":
     "Πάτα ξανά για να ξεκινήσει άδειο",
+  "Pieces given to friends":
+    "Κομμάτια σε φίλους",
+  "You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends.":
+    "Έχεις δώσει σε φίλους κομμάτια του κωδικού αντιγράφων που έχεις τώρα. Με νέο κωδικό, εκείνα τα κομμάτια δεν ανοίγουν κανένα από τα αντίγραφα που θα γίνουν από εδώ και πέρα. Όρισέ τον και μετά δώσε νέα κομμάτια από τα «Δώσε κομμάτια σε φίλους».",
+  "Linked computers and browsers: on each, open Linked devices and tap Link again.":
+    "Συνδεδεμένοι υπολογιστές και browsers: σε καθέναν, άνοιξε τις Συνδεδεμένες συσκευές και πάτα «Σύνδεση ξανά».",
+  "The backup itself is larger than {size} MB, which is more than comes back from a server. Make it into a folder instead, or keep fewer messages.":
+    "Το ίδιο το αντίγραφο είναι μεγαλύτερο από {size} MB, περισσότερο από όσο επιστρέφει από server. Κάνε το σε φάκελο, ή κράτα λιγότερα μηνύματα.",
+  "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
+    "Η Συλλογή που κρατάς έξω από τα αντίγραφα: οι φωτογραφίες και τα αρχεία της σε αυτό το τηλέφωνο σβήνονται, και κανένα αντίγραφο δεν τα έχει. Αντίγραψέ τα πρώτα αλλού.",
 };

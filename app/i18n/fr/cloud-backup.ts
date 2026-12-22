@@ -485,4 +485,14 @@ export const cloudBackup: Record<string, string> = {
     "Repartir de zéro",
   "Tap again to start it empty":
     "Appuyez encore pour repartir de zéro",
+  "Pieces given to friends":
+    "Morceaux donnés à des amis",
+  "You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends.":
+    "Vous avez donné à des amis des morceaux du mot de passe de sauvegarde actuel. Avec un nouveau mot de passe, ces morceaux n’ouvrent aucune des sauvegardes faites désormais. Définissez-le, puis donnez de nouveaux morceaux dans « Donner des morceaux à des amis ».",
+  "Linked computers and browsers: on each, open Linked devices and tap Link again.":
+    "Ordinateurs et navigateurs associés : sur chacun, ouvrez Appareils associés et appuyez sur Associer à nouveau.",
+  "The backup itself is larger than {size} MB, which is more than comes back from a server. Make it into a folder instead, or keep fewer messages.":
+    "La sauvegarde elle-même dépasse {size} Mo, plus que ce qui revient d’un serveur. Faites-la plutôt dans un dossier, ou gardez moins de messages.",
+  "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
+    "La Collection que vous gardez hors des sauvegardes : ses photos et fichiers sur ce téléphone sont supprimés, et aucune sauvegarde ne les contient. Copiez-les d’abord ailleurs.",
 };

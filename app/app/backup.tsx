@@ -138,7 +138,10 @@ import {
 import { takeHandedServer } from "../lib/backup-pieces";
 import { pickFile, TooLargeError } from "../lib/pick-file";
 import { SHELL } from "../lib/shell";
+import { givenPieces } from "../lib/pieces-kept";
 import { holdReceiver } from "../lib/receiver";
+import { spaceChats } from "../lib/space-chats";
+import { pauseSpaceRunning } from "../lib/space-running";
 import {
   backupKey,
   backupNative,
@@ -1464,6 +1467,21 @@ export default function Backups() {
         setBusy(false);
       }
     } else if (asking.kind === "auto") {
+      // Pieces given to friends hold the password of before (lib/backup-pieces.ts): said before
+      // another one is set, as put together later they would open none of the new backups.
+      const givenBefore = auto
+        ? await spaceChats().then(({ e2e }) => givenPieces(e2e).length > 0, () => false)
+        : false;
+      if (
+        givenBefore &&
+        !(await confirm(
+          t("Pieces given to friends"),
+          t("You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends."),
+        ))
+      ) {
+        setAsking(null);
+        return true;
+      }
       await startAutoBackup(
         asking.every,
         asking.folder,
@@ -1540,6 +1558,7 @@ export default function Backups() {
           calls: calls ? (putCalls ? "put" : "left") : null,
           partsLeft: without,
           auto: CAN_AUTO_BACKUP,
+          collectionOut: (await openCollectionsLeftOut().catch(() => null))?.byChoice === true,
         }),
       );
       if (
@@ -1557,7 +1576,11 @@ export default function Backups() {
         // Nor does an automatic backup run meanwhile: one under way ends first, and none begins
         // until the restore is over (lib/backup-folder.ts holdAutoBackups).
         const releaseBackups = await holdAutoBackups();
+        // And all that goes on for the open space stops, its networks with what they hold in
+        // memory: started again only when the restore changed nothing (lib/space-running.ts).
+        let resumeSpace: () => void = pauseSpaceRunning();
         const release = () => {
+          resumeSpace();
           releaseBackups();
           releaseReceiver();
         };
@@ -1588,6 +1611,8 @@ export default function Backups() {
             say(errorText(error), true);
             return;
           }
+          // Restored: the space closes at the end, and nothing of it starts again before that.
+          resumeSpace = () => undefined;
           // The settings it held, followed at once, and the phone module's put back.
           await afterRestore(backupNative(backup), before);
           if (sms && putSms) {

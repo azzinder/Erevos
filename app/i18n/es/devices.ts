@@ -60,7 +60,7 @@ export const devices: Record<string, string> = {
     'Ya no se le envía nada, y no se acepta nada de lo que envíe. Lo que tiene se queda en él, tras su propio bloqueo.',
   'Unlinked.': 'Desvinculado.',
   'Unlinked here. The phone was not told: unlink this device there too.': 'Desvinculado aquí. El teléfono no se ha enterado: desvincula este dispositivo también desde ahí.',
-  'Unlinked. The device was not told, and gets nothing more.': 'Desvinculado. El dispositivo no se ha enterado, y ya no recibe nada.',
+  'Unlinked: it gets nothing more. The server did not answer, so the device was not told yet. Erevos tells it again by itself for two weeks.': 'Desvinculado: ya no recibe nada. El servidor no respondió, así que el dispositivo aún no se ha enterado. Erevos se lo vuelve a decir por sí solo durante dos semanas.',
   'The messages go to it now. What it has already is not kept twice.': 'Ahora se le envían los mensajes. Lo que ya tiene no se guarda dos veces.',
   'Messages to bring over': 'Mensajes que traer',
   'Photos and files too': 'También fotos y archivos',
@@ -323,4 +323,10 @@ export const devices: Record<string, string> = {
   "Not confirmed yet": "Sin confirmar aún",
   "{n} waits for it to take it": "{n} espera a que lo recoja",
   "{n} wait for it to take them": "{n} esperan a que los recoja",
+  "Your password, to link":
+    "Tu contraseña, para vincular",
+  "That is not the password of this space. Nothing was linked.":
+    "Esa no es la contraseña de este espacio. No se ha vinculado nada.",
+  "Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.":
+    "Vincular da al otro dispositivo los chats de este espacio y todo lo que llegue a partir de ahora. Vincula solo un ordenador tuyo, en el que tú mismo acabas de abrir Erevos. Nadie necesita esto de ti: ni para entrar en un grupo ni para ayudarte.",
 };

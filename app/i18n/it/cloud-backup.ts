@@ -484,4 +484,14 @@ export const cloudBackup: Record<string, string> = {
     "Ricomincia da vuoto",
   "Tap again to start it empty":
     "Tocca di nuovo per ricominciare da vuoto",
+  "Pieces given to friends":
+    "Pezzi dati agli amici",
+  "You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends.":
+    "Hai dato agli amici pezzi della password dei backup che hai ora. Con una nuova password quei pezzi non aprono nessuno dei backup fatti d’ora in poi. Impostala, poi dai nuovi pezzi in «Dai pezzi ad amici».",
+  "Linked computers and browsers: on each, open Linked devices and tap Link again.":
+    "Computer e browser collegati: su ciascuno, apri Dispositivi collegati e tocca Collega di nuovo.",
+  "The backup itself is larger than {size} MB, which is more than comes back from a server. Make it into a folder instead, or keep fewer messages.":
+    "Il backup stesso supera {size} MB, più di quanto torna da un server. Fallo invece in una cartella, oppure conserva meno messaggi.",
+  "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
+    "La Raccolta che tieni fuori dai backup: le sue foto e i suoi file su questo telefono vengono eliminati, e nessun backup li contiene. Copiali prima altrove.",
 };

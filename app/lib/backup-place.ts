@@ -135,8 +135,10 @@ async function deleteEntries(entries: readonly Entry[]): Promise<void> {
  * written at once, and the backup itself at the end, written last. With `keep`, deletes the older
  * backups there but the `keep` newest, with their parts.
  */
-export async function writeBackup(folder: string, make: (part: PartSink) => Promise<Uint8Array>, now = Date.now(), keep = 0): Promise<Written> {
+export async function writeBackup(folder: string, make: (part: PartSink) => Promise<Uint8Array>, now = Date.now(), keep = 0, began?: (stem: string) => Promise<void>): Promise<Written> {
   const stem = freeStem(backupStem(now), (await entriesOf(folder)).map((entry) => entry.name));
+  // Told the name it takes before its first file is written: one cut short by the app closing is then known (lib/backup-folder.ts).
+  await began?.(stem);
   const written: Entry[] = [];
   let bytes: Uint8Array;
   let file: Entry;

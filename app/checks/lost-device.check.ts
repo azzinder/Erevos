@@ -53,5 +53,8 @@ test('the screen: a lost computer is unlinked at once, groups and all; the compu
   assert.match(screen, /overall=\{overallOf\(device, shares, now\)\}/);
   const lib = readFileSync(new URL('../lib/devices.ts', import.meta.url), 'utf8');
   // Unlinked from the phone or by the device itself, it is kept a while as gone.
-  assert.equal(lib.match(/gone: withGone\(this\.data\.gone, \{ id: peer\.id, name: peer\.name, at: Date\.now\(\) \}\)/g)?.length, 2);
+  assert.equal(lib.match(/gone: withGone\(this\.data\.gone, \{ id: peer\.id, name: peer\.name, at: Date\.now\(\)/g)?.length, 2);
+  // One the server did not take the word for keeps it, and is told again later (12-21 review).
+  assert.match(lib, /\.\.\.\(!told && unsaid\.length > 0 \? \{ bye: \{ packets: unsaid\.slice\(0, 4\), at: peer\.at \} \} : \{\}\)/);
+  assert.match(lib, /this\.data\.gone\?\.some\(\(g\) => g\.bye\)\) this\.act\(\(\) => this\.sayByes\(\)\)/);
 });

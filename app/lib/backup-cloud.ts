@@ -764,6 +764,9 @@ export async function sendBare<S extends BareSent>(
           }
         }
       }, reuse);
+      // One too large to come back from there (CLOUD_RESTORE_MOST) could be neither read back
+      // now nor restored from inside Erevos later: said before it goes, not after every try.
+      if (place.read && bytes.length > CLOUD_RESTORE_MOST) throw new CloudError(t('The backup itself is larger than {size} MB, which is more than comes back from a server. Make it into a folder instead, or keep fewer messages.', { size: String(Math.floor(CLOUD_RESTORE_MOST / (1024 * 1024))) }));
       sent = bytes;
       // The backup itself the same way, under another random name. A name kept locked may yet hold
       // it whole, should the server end that upload after all: kept before another is taken, and

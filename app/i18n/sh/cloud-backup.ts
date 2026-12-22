@@ -484,4 +484,14 @@ export const cloudBackup: Record<string, string> = {
     "Počni prazno",
   "Tap again to start it empty":
     "Dodirnite ponovo da počne prazno",
+  "Pieces given to friends":
+    "Dijelovi dati prijateljima",
+  "You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends.":
+    "Dali ste prijateljima dijelove lozinke za kopije koju sada imate. S novom lozinkom ti dijelovi ne otvaraju nijednu kopiju napravljenu od sada. Postavite je, pa dajte nove dijelove pod „Dajte dijelove prijateljima“.",
+  "Linked computers and browsers: on each, open Linked devices and tap Link again.":
+    "Povezani računari i pregledači: na svakom otvorite Povezani uređaji i dodirnite Poveži ponovo.",
+  "The backup itself is larger than {size} MB, which is more than comes back from a server. Make it into a folder instead, or keep fewer messages.":
+    "Sama kopija je veća od {size} MB, više nego što se vraća sa servera. Napravite je u fascikli, ili čuvajte manje poruka.",
+  "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
+    "Zbirka koju držite izvan kopija: njene fotografije i datoteke na ovom telefonu se brišu, a nijedna kopija ih nema. Prvo ih kopirajte negdje drugdje.",
 };

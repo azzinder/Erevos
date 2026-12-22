@@ -21,11 +21,13 @@ export type RestoreAsked = {
   calls: 'put' | 'left' | null;
   partsLeft: boolean;
   auto: boolean;
+  /** A Collection open here is kept out of backups by choice: its files on this phone go with the restore. */
+  collectionOut?: boolean;
 };
 
 export type RestoreTold = { back: string[]; again: string[]; gone: string[] };
 
-export function restoreTold({ modules, sms, calls, partsLeft, auto }: RestoreAsked): RestoreTold {
+export function restoreTold({ modules, sms, calls, partsLeft, auto, collectionOut }: RestoreAsked): RestoreTold {
   const on = new Set(modules);
   const back = [
     partsLeft
@@ -42,10 +44,12 @@ export function restoreTold({ modules, sms, calls, partsLeft, auto }: RestoreAsk
   if (on.has('erevos')) {
     again.push(t('Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.'));
     again.push(t('A group that moved on much since then: ask to be added again.'));
+    again.push(t('Linked computers and browsers: on each, open Linked devices and tap Link again.'));
   }
   if (on.has('matrix')) again.push(t('Matrix, if the backup has it: the space signs in again, as a new device. Its Security Key opens the messages from before.'));
   if (on.has('xmpp')) again.push(t('XMPP, if the backup has it: it goes on as a new device, and every encrypted conversation begins again.'));
   if (auto) again.push(t('Automatic backups, on another phone: choose their folder again under Backups.'));
+  if (collectionOut) gone.push(t('The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.'));
   if (partsLeft) gone.push(t('The backup’s photos, files and voice messages: you chose to restore without them.'));
   if (sms === 'left') gone.push(t('The SMS in the backup: Erevos is not the SMS app.'));
   if (calls === 'left') gone.push(t('The calls in the backup: Erevos is not the phone app.'));

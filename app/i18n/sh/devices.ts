@@ -63,7 +63,7 @@ export const devices: Record<string, string> = {
   'Unlinked.': 'Odvojeno.',
   'Unlinked here. The phone was not told: unlink this device there too.':
     'Odvojeno ovdje. Telefon nije obaviješten: odvojite ovaj uređaj i tamo.',
-  'Unlinked. The device was not told, and gets nothing more.': 'Odvojeno. Uređaj nije obaviješten i više ništa ne prima.',
+  'Unlinked: it gets nothing more. The server did not answer, so the device was not told yet. Erevos tells it again by itself for two weeks.': 'Odvojeno: više ništa ne prima. Server nije odgovorio, pa uređaj još nije obaviješten. Erevos mu to sam ponovo javlja dvije sedmice.',
   'The messages go to it now. What it has already is not kept twice.':
     'Poruke sada idu na njega. Ono što već ima ne čuva se dva puta.',
   'Messages to bring over': 'Koje poruke prenijeti',
@@ -327,4 +327,10 @@ export const devices: Record<string, string> = {
   "Not confirmed yet": "Još nije potvrđeno",
   "{n} waits for it to take it": "{n} čeka da ga preuzme",
   "{n} wait for it to take them": "{n} čeka da ga preuzme | {n} čekaju da ih preuzme | {n} čeka da ih preuzme",
+  "Your password, to link":
+    "Vaša lozinka, za povezivanje",
+  "That is not the password of this space. Nothing was linked.":
+    "To nije lozinka ovog prostora. Ništa nije povezano.",
+  "Linking gives the other device this space’s chats, and all that comes from now on. Link only a computer of your own, on which you opened Erevos yourself just now. Nobody needs this from you: not to join a group, not to help you.":
+    "Povezivanje daje drugom uređaju razgovore ovog prostora i sve što stigne od sada. Povežite samo svoj računar, na kojem ste upravo sami otvorili Erevos. Ovo od vas nikome ne treba: ni da uđete u grupu, ni da vam pomogne.",
 };

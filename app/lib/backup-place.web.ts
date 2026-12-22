@@ -86,7 +86,7 @@ async function put(folder: string, name: string, bytes: Uint8Array, keep: number
  * Makes a backup into the folder: `make` makes it, giving each part as it is made, then the backup
  * itself. With `keep`, deletes the older backups there but the `keep` newest, with their parts.
  */
-export async function writeBackup(folder: string, make: (part: PartSink) => Promise<Uint8Array>, now = Date.now(), keep = 0): Promise<Written> {
+export async function writeBackup(folder: string, make: (part: PartSink) => Promise<Uint8Array>, now = Date.now(), keep = 0, began?: (stem: string) => Promise<void>): Promise<Written> {
   if (!SHELL) {
     const parts: globalThis.File[] = [];
     const stem = uniqueStem(now);
@@ -101,6 +101,7 @@ export async function writeBackup(folder: string, make: (part: PartSink) => Prom
     return { name, size: bytes.length, parts: parts.length, partsSize: parts.reduce((sum, part) => sum + part.size, 0), where: how === 'shared' ? t('the place you chose') : t('the downloads folder') };
   }
   const stem = SHELL === 'electron' ? freeStem(backupStem(now), await namesIn(folder)) : uniqueStem(now);
+  await began?.(stem);
   const written: string[] = [];
   let partsSize = 0;
   let bytes: Uint8Array;

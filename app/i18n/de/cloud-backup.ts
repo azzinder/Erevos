@@ -484,4 +484,14 @@ export const cloudBackup: Record<string, string> = {
     "Leer beginnen",
   "Tap again to start it empty":
     "Erneut tippen, um leer zu beginnen",
+  "Pieces given to friends":
+    "An Freunde gegebene Teile",
+  "You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends.":
+    "Du hast Freunden Teile des jetzigen Backup-Passworts gegeben. Mit einem neuen Passwort öffnen diese Teile keines der Backups, die ab jetzt erstellt werden. Lege es fest und gib dann unter „Teile an Freunde geben“ neue Teile aus.",
+  "Linked computers and browsers: on each, open Linked devices and tap Link again.":
+    "Verbundene Computer und Browser: Öffne auf jedem „Verbundene Geräte“ und tippe auf „Erneut verbinden“.",
+  "The backup itself is larger than {size} MB, which is more than comes back from a server. Make it into a folder instead, or keep fewer messages.":
+    "Das Backup selbst ist größer als {size} MB, mehr als von einem Server zurückkommt. Erstelle es stattdessen in einem Ordner oder behalte weniger Nachrichten.",
+  "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
+    "Die Sammlung, die du aus den Backups heraushältst: Ihre Fotos und Dateien auf diesem Telefon werden gelöscht, und kein Backup enthält sie. Kopiere sie vorher woandershin.",
 };
