@@ -57,8 +57,9 @@ SystemCallFilter=@system-service
 SystemCallErrorNumber=EPERM
 ProtectProc=invisible
 ProcSubset=pid
-# The relay runs a thread for each connection (5000 at most, EREVOS_RELAY_CONNS) and holds at
-# most 1 GiB of messages in memory: limits well above that, so a fault stops at the relay.
+# The relay runs a thread for each connection (512 at once, unless EREVOS_RELAY_MAX_CONNECTIONS
+# says otherwise: README.md, Settings) and holds at most 1 GiB of messages in memory: limits well
+# above that, so a fault stops at the relay.
 TasksMax=16384
 LimitNOFILE=65536
 MemoryMax=4G
