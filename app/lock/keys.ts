@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { ownerShown, ownersGone, pageOwner } from './damaged-files';
 import { markStart } from './start-mark';
 import { fromHex, randomBytes, toHex } from '../lib/crypto';
 import { forgetFoundPlace } from '../lib/place-last';
@@ -69,6 +70,9 @@ export function setCurrentSpace(space: number | null, key?: Uint8Array): void {
     forgetFoundPlace();
     // What its server did or did not reach was of that space, its Tor way too: not of the next (lib/road-reach.ts).
     reachAnew();
+    // A damaged page of its messages was its own: not named in the next space (damaged-files.ts).
+    ownersGone();
+    if (next !== undefined) ownerShown(pageOwner('space', next));
   }
   current = space === null || !key ? null : { space, key };
 }

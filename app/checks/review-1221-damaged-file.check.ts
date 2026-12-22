@@ -9,7 +9,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { randomBytes } from '../lib/crypto';
-import { DAMAGED, damagedFiles, startDamagedAnew } from '../lock/damaged-files';
+import { DAMAGED, damagedFiles, fileDamaged, ownerShown, ownersGone, pageOwner, startDamagedAnew } from '../lock/damaged-files';
+import { setOpenHiddenPlace, type OpenHiddenPlace } from '../lib/hidden-contacts';
+import { setCurrentSpace } from '../lock/keys';
 import { DamagedFileError, sealedFile } from '../lock/sealed-file';
 import { files, wipe } from './review-1221-common';
 
@@ -65,4 +67,35 @@ test('a file read whole again, as after a restore, is no longer named', async ()
   await again.save('space', 0, a, { words: ['back'] });
   await again.load('space', 0, a);
   assert.deepEqual(damagedFiles(), []);
+});
+
+test('a damaged page of messages is named only while its owner is open, and no other space can set it aside', async () => {
+  ownersGone();
+  const key = randomBytes(32);
+  // The second space is open; a page of its messages is found damaged.
+  setCurrentSpace(1, key);
+  files.set('erevos-page-one', 'x');
+  fileDamaged('erevos-page-one', true, pageOwner('space', 1));
+  assert.deepEqual(damagedFiles(), ['erevos-page-one']);
+  // It closes, and the first opens: nothing is named there, and starting anew touches nothing.
+  setCurrentSpace(null);
+  assert.deepEqual(damagedFiles(), []);
+  setCurrentSpace(0, key);
+  assert.deepEqual(damagedFiles(), []);
+  await startDamagedAnew();
+  assert.equal(files.get('erevos-page-one'), 'x');
+  assert.equal(files.has('erevos-page-one' + DAMAGED), false);
+  // The chats of another space read from here (a chat moves there), and hidden chats read while closed: unnamed.
+  fileDamaged('erevos-page-two', true, pageOwner('space', 1));
+  fileDamaged('erevos-page-three', true, pageOwner('hidden', 0));
+  assert.deepEqual(damagedFiles(), []);
+  // The hidden chats open: theirs is named, read before they opened; they close, and it is not.
+  setOpenHiddenPlace({ space: 0, pocket: 0 } as unknown as OpenHiddenPlace);
+  assert.deepEqual(damagedFiles(), ['erevos-page-three']);
+  setOpenHiddenPlace(null);
+  assert.deepEqual(damagedFiles(), []);
+  setCurrentSpace(null);
+  ownerShown(pageOwner('space', 1));
+  assert.deepEqual(damagedFiles(), []);
+  ownersGone();
 });

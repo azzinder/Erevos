@@ -10,7 +10,7 @@ import { isRelayAddress, type HeldAt } from '../lib/relay';
 import { isSafetyHours } from '../lib/safety';
 
 import { deleteChunks, isFileRef, type FileRef } from './attachment-files';
-import { fileDamaged, fileSound } from './damaged-files';
+import { fileDamaged, fileSound, pageOwner } from './damaged-files';
 import { letGoOfPages, PAGE, PAGE_PREFIX, sealedFile, sealedSize, type Holder } from './sealed-file';
 import { deleteClip, isVoiceRef, type VoiceRef } from './voice-clips';
 
@@ -603,7 +603,7 @@ export class History {
         // A damaged page: the others stay, and this one is said (damaged-files.ts), left as it is
         // and tried again the next time, never dropped from the list by itself.
         unread.push(id);
-        fileDamaged(PAGE_PREFIX + id, true);
+        fileDamaged(PAGE_PREFIX + id, true, pageOwner(holder, space));
       }
     }
     const history = new History(holder, space, key, pages, unread);

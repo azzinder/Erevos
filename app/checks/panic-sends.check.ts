@@ -245,3 +245,10 @@ test('once the space or a chat chosen goes otherwise through Tor, what was seale
     forgetSpaceChats();
   }
 });
+
+test('the panic password says first that nothing is set, then lets go of the keys, as the wipe does', () => {
+  const sends = readFileSync(new URL('../lock/panic-sends.ts', import.meta.url), 'utf8');
+  assert.match(sends, /await markStart\(\{ set: false, lock: false \}\)\.catch\(\(\) => undefined\);\s*try \{\s*device\?\.panicKeys\?\.\(\);/);
+  const wipe = readFileSync(new URL('../lib/panic.ts', import.meta.url), 'utf8');
+  assert.ok(wipe.indexOf('await markStart({ set: false, lock: false });') < wipe.indexOf('device?.panicKeys?.()'));
+});

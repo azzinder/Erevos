@@ -4,6 +4,8 @@
 
 import { useEffect, useState } from 'react';
 
+import { ownerShown, ownersGone, pageOwner } from '../lock/damaged-files';
+import { hiddenHolder } from '../lock/sealed-file';
 import type { Message } from '../lock/history';
 import type { ErevosPerson } from './contacts';
 
@@ -42,6 +44,12 @@ const listeners = new Set<() => void>();
 let screens = 0;
 
 export function setOpenHiddenPlace(open: OpenHiddenPlace | null): void {
+  // They closed, or others opened: a damaged page of their messages is named no longer (lock/damaged-files.ts).
+  if (open?.space !== place?.space || open?.pocket !== place?.pocket) {
+    const now = open ? pageOwner(hiddenHolder(open.pocket), open.space) : '';
+    ownersGone((owner) => owner.startsWith('hidden') && owner !== now);
+    if (now) ownerShown(now);
+  }
   place = open;
   for (const listener of listeners) listener();
 }

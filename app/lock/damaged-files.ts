@@ -19,13 +19,64 @@ export const DAMAGED = '.damaged';
 const damaged = new Set<string>();
 // Those kept as bytes, not text (a page of messages, history.ts): set aside as bytes too.
 const asBytes = new Set<string>();
+// Those that are one owner's alone: a page of the messages of a space, or of hidden chats of it.
+// They are named only while their owner is open on the screen (ownerShown, ownersGone): named
+// otherwise, they would show the notice in another space, stop its backups, and let it set aside
+// a file that is not its own, all of which would say that there is another space, or hidden
+// chats. Read while their owner is not open (hidden chats that receive while closed, the chats of
+// another space as a chat moves there), they wait unnamed, and are named if it opens.
+const owned = new Map<string, string>();
+const waiting = new Map<string, string>();
+const shown = new Set<string>();
 const listeners = new Set<() => void>();
 
-/** Names a file as there and unreadable. */
-export function fileDamaged(name: string, bytes = false): void {
+const told = () => {
+  for (const listener of [...listeners]) listener();
+};
+
+/** The owner of a page of messages: `holder` ('space', 'hidden', 'hidden2'…) of space `space`. */
+export const pageOwner = (holder: string, space: number): string => `${holder}:${space}`;
+
+/** `owner` opened on the screen: what was found damaged of its own is named now. */
+export function ownerShown(owner: string): void {
+  shown.add(owner);
+  let any = false;
+  for (const [name, whose] of [...waiting]) {
+    if (whose !== owner) continue;
+    waiting.delete(name);
+    damaged.add(name);
+    asBytes.add(name);
+    owned.set(name, owner);
+    any = true;
+  }
+  if (any) told();
+}
+
+/** The owners `gone` picks closed (all of them with none): their own files are named no longer, nor wait to be. */
+export function ownersGone(gone: (owner: string) => boolean = () => true): void {
+  for (const owner of [...shown]) if (gone(owner)) shown.delete(owner);
+  for (const [name, whose] of [...waiting]) if (gone(whose)) waiting.delete(name);
+  let any = false;
+  for (const [name, whose] of [...owned]) {
+    if (!gone(whose)) continue;
+    owned.delete(name);
+    asBytes.delete(name);
+    damaged.delete(name);
+    any = true;
+  }
+  if (any) told();
+}
+
+/** Names a file as there and unreadable; with `owner` (pageOwner), only while that owner is open. Owned files are kept as bytes. */
+export function fileDamaged(name: string, bytes = false, owner?: string): void {
+  if (owner && !shown.has(owner)) {
+    waiting.set(name, owner);
+    return;
+  }
   if (damaged.has(name)) return;
   damaged.add(name);
   if (bytes) asBytes.add(name);
+  if (owner) owned.set(name, owner);
   // A line in the log of Settings → Tests, when it is on: which kind of file, never which one (its
   // name's letters only), so that "my chats are gone" has a trace to start from.
   note('files', 'damaged', { kind: name.replace(/[^a-z-]+.*$/, '') });
@@ -35,6 +86,9 @@ export function fileDamaged(name: string, bytes = false): void {
 /** A file read whole again, as after a restore: no longer named. */
 export function fileSound(name: string): void {
   if (!damaged.delete(name)) return;
+  owned.delete(name);
+  asBytes.delete(name);
+  waiting.delete(name);
   for (const listener of [...listeners]) listener();
 }
 

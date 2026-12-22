@@ -15,7 +15,8 @@ import { device } from '../modules/erevos-device';
 // ones before it. Cleared by any right password, whoever knew one password (the second one, given
 // up under pressure) guessed at the other for ever with no wait: four guesses, one unlock with the
 // known one, again. Wrong tries are let go of with time instead, one for every FORGET_MS without
-// another, on the clock the owner cannot set: a slip of the finger is forgotten by the next day,
+// another, on the clock the owner cannot set (across a new start, the time since that start): a slip
+// of the finger is forgotten by the next day,
 // and a guesser who knows a password is held to about one guess an hour (12-21 AI-assisted
 // security review). The same holds for the PINs of chats and notes, each counted apart.
 //
@@ -42,8 +43,8 @@ const MAX_WAIT_MS = 3_600_000;
  *  while brings the count back under FREE_TRIES, and each further one takes one more off, so a
  *  search is never made to wait for long by searching, while guessing a PIN by searching stays at
  *  about one try a while. The while is measured on the clock the owner cannot set, like the waits:
- *  moving the date forward lets nothing go, and neither does a new start of the phone, after which
- *  how long passed cannot be known. The wait a search brings stays short for the same reason. */
+ *  moving the date forward lets nothing go, and after a new start of the phone only the time since
+ *  that start counts. The wait a search brings stays short for the same reason. */
 const SEARCH_FORGET_MS = 15 * 60_000;
 /** A wrong password or PIN is let go of after this long without another, one at a time (searches go by SEARCH_FORGET_MS). */
 export const FORGET_MS = 60 * 60_000;
@@ -53,7 +54,8 @@ const SEARCH_MAX_WAIT_MS = 5 * 60_000;
 export type Uptime = { up: number; boot: string };
 
 // This page's own start, for the clock of a page: another each time it opens.
-const RUN = `run:${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+/** (Exported for the checks.) */
+export const RUN = `run:${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
 
 function ownUptime(): Uptime | null {
   try {
@@ -157,11 +159,22 @@ export async function assertNotLockedOut(now = Date.now(), entry = KEY): Promise
   await save(entry, { ...tries, until: 0, wait: 0 });
 }
 
-// How long passed since the search's last wrong try: on the clock the owner cannot set when
-// there is one (nothing known across a new start), by the date and time only where there is none.
+// How long passed, at least, since the last wrong try: on the clock the owner cannot set when there
+// is one, by the date and time only where there is none. Across a new start nothing was let go of
+// before, so a slip of the finger a day, each after a new start, added up for ever. Now:
+// - the phone started again (Android): how long it was off cannot be known, but it has been on for
+//   clock.up since, and the last wrong try was before that, so that much passed at least. Who
+//   starts it again to guess gains nothing, and the date and time are still not trusted.
+// - a page opened again (the web app, a computer, Sailfish OS): its clock began with the page, and a
+//   password is typed seconds after, so that clock would never let anything go. Between two
+//   openings the date and time are all there is, and they are what counts there. Only for letting
+//   go of old tries: the wait itself still starts again with the page (assertNotLockedOut).
 function sinceLast(before: Tries, now: number, clock: Uptime | null): number {
-  if (clock) return before.lastBoot === clock.boot && before.lastUp !== undefined && clock.up >= before.lastUp ? clock.up - before.lastUp : 0;
-  return before.at !== undefined ? Math.max(0, now - before.at) : 0;
+  const byDate = before.at !== undefined ? Math.max(0, now - before.at) : 0;
+  if (!clock) return byDate;
+  if (before.lastBoot === undefined || before.lastUp === undefined) return 0;
+  if (before.lastBoot === clock.boot && clock.up >= before.lastUp) return clock.up - before.lastUp;
+  return clock.boot === RUN ? byDate : Math.max(0, clock.up);
 }
 
 /** What is left of a search's wrong tries `fails` after `since` ms without another. */

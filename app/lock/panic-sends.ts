@@ -8,6 +8,7 @@ import { carryTo, type Mark, type Relay } from '../lib/relay';
 import { device } from '../modules/erevos-device';
 import { secureGet, secureSet } from '../lib/secure';
 import { SLOTS } from './slots';
+import { markStart } from './start-mark';
 import { withSecret } from '../lib/wipe';
 
 // What the panic password sends before Erevos wipes itself (lock/config.ts PanicPasswordError):
@@ -172,6 +173,10 @@ export async function sendPanicSends(panicKey: Uint8Array, wait = PANIC_SEND_WAI
     // They are in memory now, sealed and addressed, and need no key of the phone's: so the keys
     // go here, before the seconds the sending may take, and nothing on the phone opens any more
     // should it be taken or turned off meanwhile (12-21 AI-assisted security review).
+    // Said first, outside the keystore, that nothing is set here any more (start-mark.ts), as the
+    // wipe itself says before its keys go: should Erevos close during the sending, the next start
+    // is an empty one, not "Erevos cannot read its keys".
+    await markStart({ set: false, lock: false }).catch(() => undefined);
     try {
       device?.panicKeys?.();
     } catch {
