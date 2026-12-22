@@ -30,7 +30,7 @@ import { FILE as NOSTR_PIECES } from './nostr-pieces-data';
 import { FILE as PHONE } from './phone-data';
 import { FILE as PUBLIC_GROUPS } from './public-group-data';
 import { prepareQueueEntries } from './queues-data';
-import { beginRestoring, endRestoring, markRestore, phoneId, thisPhone } from './restored';
+import { beginRestoring, endRestoring, markRestore, phoneId, restoreCutOff, thisPhone } from './restored';
 import { holdPages, POCKETS } from './sealed-file';
 import { markStart } from './start-mark';
 import { FILE as SMS, ORDER_FILE as SMS_ORDER, smsDataChanged } from './sms-data';
@@ -377,6 +377,14 @@ export class MissingPartError extends Error {
   constructor(part: string) {
     super(t('A file of this backup is missing: {name}. Nothing was changed.', { name: part }));
     this.part = part;
+  }
+}
+
+/** A restore failed, and not all the phone had could be put back: it may be part backup, part before. */
+export class HalfRestoredError extends Error {
+  constructor(error: unknown) {
+    super(t('The restore failed, and not everything could be put back as it was: some of what is here may be from the backup. Make room on the phone, then restore the same backup again. {error}', { error: error instanceof Error ? error.message : String(error) }));
+    this.name = 'HalfRestoredError';
   }
 }
 
@@ -948,8 +956,9 @@ async function heldBefore(entries: readonly Entry[]): Promise<Held[]> {
   return held;
 }
 
-/** Puts back what heldBefore read, each on its own: one that fails does not keep the rest from going back. */
-async function putBack(held: readonly Held[]): Promise<void> {
+/** Puts back what heldBefore read, each on its own: one that fails does not keep the rest from going back. Says whether all went back. */
+async function putBack(held: readonly Held[]): Promise<boolean> {
+  let whole = true;
   for (const { kind, name, value } of held) {
     try {
       if (kind === KIND_KEY) await (typeof value === 'string' ? secureSet(name, value) : secureDelete(name));
@@ -958,17 +967,29 @@ async function putBack(held: readonly Held[]): Promise<void> {
       else await writeBytes(name, value);
     } catch {
       // As much as can go back does.
+      whole = false;
     }
   }
+  return whole;
 }
 
 export async function restoreBackup(backup: Backup, read: PartReader | null = null, progress?: (done: number, all: number) => void, options: RestoreOptions = {}): Promise<Restored> {
   // Said to be under way before anything is written, and no more once it is over, done or failed
   // (a failure is said at once, and puts the phone back as it was): one cut off, by the app killed
-  // or the phone turned off, shows at the next start (lock/restored.ts restoreCutOff).
+  // or the phone turned off, shows at the next start (lock/restored.ts restoreCutOff). It stays said
+  // too after a failure that could not put all of it back, or of a phone an earlier restore left
+  // half one and half the other: only one that ends well mends that.
+  const half = (await restoreCutOff().catch(() => 0)) > 0;
   await beginRestoring();
+  let restored: Restored;
   try {
-    const restored = await restoreWhole(backup, read, progress, options);
+    restored = await restoreWhole(backup, read, progress, options);
+  } catch (error) {
+    if (!half && !(error instanceof HalfRestoredError)) await endRestoring().catch(() => undefined);
+    throw error;
+  }
+  // The backup is in place: nothing that fails from here on makes that a restore that failed.
+  try {
     // What the backup put back is said outside the keystore too (start-mark.ts): after a wipe, or
     // on a new phone, the mark said "nothing here", and keys lost later would have read as a first start.
     const lock = await loadLockConfig().then(
@@ -976,10 +997,11 @@ export async function restoreBackup(backup: Backup, read: PartReader | null = nu
       () => false,
     );
     await markStart(lock ? { lock: true } : { lock: false, set: true });
-    return restored;
-  } finally {
-    await endRestoring();
+  } catch {
+    // Said again as the lock is next kept (lock/config.ts).
   }
+  await endRestoring().catch(() => undefined);
+  return restored;
 }
 
 async function restoreWhole({ entries, parts }: Backup, read: PartReader | null, progress: ((done: number, all: number) => void) | undefined, { without }: RestoreOptions): Promise<Restored> {
@@ -1038,11 +1060,13 @@ async function restoreWhole({ entries, parts }: Backup, read: PartReader | null,
       else await deleteFile(name);
     }
   } catch (error) {
-    await putBack(before);
-    await putBack(gone);
-    // The photos, files and voice messages its parts brought go too: unseen, they would only take
-    // room, just when the phone is full.
+    // The photos, files and voice messages its parts brought go first: unseen, they would only take
+    // room, just when the phone is full and what it had is to be written back.
     for (const name of fresh) await deleteFile(name).catch(() => undefined);
+    // Both, whatever the first says; what failed once is tried once more, with the room the rest left.
+    const back = async () => [await putBack(before), await putBack(gone)].every(Boolean);
+    // With some of the backup in place, its mark stays too: its conversations move past their keys.
+    if (!(await back()) && !(await back())) throw new HalfRestoredError(error);
     await undo();
     throw error;
   }
@@ -1056,12 +1080,9 @@ async function restoreWhole({ entries, parts }: Backup, read: PartReader | null,
   await discardDrops().catch(() => undefined);
   // One made before the queues entries were, or that held fewer spaces, has none for some: each is
   // there again, sealed with a random key, before anything opens, so which are used shows nowhere.
-  await prepareQueueEntries();
-  if (heard) {
-    await prepareWatchEntries();
-    await prepareRingEntries();
-    await prepareDoors();
-  }
+  // The restore is done, so one that cannot be made now does not make it one that failed: they are
+  // made again as Erevos starts (lock/hidden.ts prepareHidden).
+  for (const prepare of [prepareQueueEntries, ...(heard ? [prepareWatchEntries, prepareRingEntries, prepareDoors] : [])]) await prepare().catch(() => undefined);
   smsDataChanged();
   return { left };
 }

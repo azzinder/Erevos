@@ -34,6 +34,7 @@ import {
   backupStem,
   DamagedPartError,
   earlierParts,
+  HalfRestoredError,
   freeStem,
   hardBackupKey,
   makeBackup,
@@ -301,6 +302,85 @@ t('a restore cut off midway (the app killed, the phone off) is still said at the
   store.set('erevos.restoring', String(Date.now()));
   await backupMade();
   assert.equal(await restoreCutOff(), 0);
+});
+
+// The phone full to the brim: what it had is written back only with the room the backup's own took.
+t('a failed restore frees what it brought before it puts the phone back, and one it cannot put back whole stays said', async () => {
+  await phone();
+  const file = await backUp(await backupKey('backup-pass'));
+  store.set('erevos.lock', 'the phone now');
+  const brought = [...blobs.keys()];
+  for (const name of brought) blobs.delete(name);
+  const opened = await openBackup(file, 'backup-pass');
+  const texts = opened.entries.filter((entry) => entry.kind === 1);
+  const last = texts.at(-1)!.name;
+  const first = texts[0].name;
+  files.set(first, 'the phone now');
+  const before = new Map(files);
+  const setText = files.set.bind(files);
+  // Fails at `last`; from then on the phone takes nothing back while anything the parts brought is there.
+  let full = false;
+  const roomOnceFreed = () => {
+    files.set = (name, value) => {
+      if (name === last && !full) {
+        full = true;
+        throw new Error('no room');
+      }
+      if (full && brought.some((b) => blobs.has(b))) throw new Error('no room yet');
+      return setText(name, value);
+    };
+  };
+  roomOnceFreed();
+  try {
+    await assert.rejects(restoreBackup(opened, fromShelf), /^Error: no room$/);
+  } finally {
+    files.set = setText;
+  }
+  assert.deepEqual(new Map(files), before);
+  assert.equal(await restoreCutOff(), 0);
+
+  // No room for one of them at all: said as such, and at the next start too, with the restore's mark kept.
+  const mark = await lastRestore();
+  full = false;
+  files.set = (name, value) => {
+    if (name === last) full = true;
+    if (full) throw new Error('no room');
+    return setText(name, value);
+  };
+  try {
+    await assert.rejects(restoreBackup(opened, fromShelf), (error) => error instanceof HalfRestoredError && /no room/.test(error.message));
+  } finally {
+    files.set = setText;
+  }
+  assert.ok((await restoreCutOff()) > 0);
+  assert.notEqual(await lastRestore(), mark);
+  // Another that fails, changing nothing, leaves it said: the phone is still half of each.
+  await assert.rejects(restoreBackup(opened, async () => null), /missing/);
+  assert.ok((await restoreCutOff()) > 0);
+  // One that ends well mends it.
+  await restoreBackup(await openBackup(file, 'backup-pass'), fromShelf);
+  assert.equal(await restoreCutOff(), 0);
+  assert.ok(await unlock(await loadLockConfig(), 'real-1111'));
+});
+
+t('once the backup is in place, what is made ready after it does not make the restore one that failed', async () => {
+  await phone();
+  const file = await backUp(await backupKey('backup-pass'));
+  const opened = await openBackup(file, 'backup-pass');
+  const setKey = store.set.bind(store);
+  const held = new Set(opened.entries.map((entry) => entry.name));
+  // Every key the backup does not hold, of those made ready after it, finds the keystore closed.
+  store.set = (name, value) => {
+    if (!held.has(name) && !/restor|phone-id/.test(name)) throw new Error('keystore closed');
+    return setKey(name, value);
+  };
+  try {
+    await restoreBackup(opened, fromShelf);
+  } finally {
+    store.set = setKey;
+  }
+  assert.equal(await restoreCutOff(), 0);
+  assert.ok(await unlock(await loadLockConfig(), 'real-1111'));
 });
 
 // Beside the percent, about how long the step still takes: only once it is fairly sure.

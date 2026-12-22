@@ -60,7 +60,7 @@ export function BackupBanner() {
   }, []);
   if (cutOff && !later) {
     const cutTitle = t('The restore did not finish');
-    const cutLine = t('Erevos closed while it restored a backup, so some of it may still be from before. Restore the same backup again: one tap opens Backups.');
+    const cutLine = t('A restore of a backup did not reach its end, so some of what is here may be from the backup and some from before. Restore the same backup again: one tap opens Backups.');
     return (
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, padding: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.5), backgroundColor: withAlpha(colors.danger, 0.12) }}>
         <Pressable onPress={() => router.push('/backup')} accessibilityRole="button" accessibilityLabel={`${cutTitle}. ${cutLine}`} style={({ pressed }) => [{ flex: 1, gap: 2 }, pressed && { opacity: 0.7 }]}>
