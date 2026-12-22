@@ -52,10 +52,10 @@ test('glass: the text, muted and faint inks read at 4.5:1 on their hardest point
       for (const palette of PALETTE_CHOICES) {
         for (const kept of GLASS_KINDS) {
           // Over a style's own scene the glass is in panes, whichever kind is kept (12-22).
-          const glassKind = shownGlassKind(style, 'glass', kept);
+          const glassKind = shownGlassKind(style, 'glass', kept, 'auto', 'wall');
           const customAccent = '#0EA5E9';
           const c = buildColors(style, scheme, palette, { customAccent, frameText: 'palette' });
-          const g = withLook(c, { look: 'glass', style, scheme, palette, customAccent, glassKind, blur: false });
+          const g = withLook(c, { look: 'glass', style, scheme, palette, customAccent, glassKind, glassBehind: 'wall', blur: false });
           const ground = inkGround(glassSide(scheme), rawAccent(style, scheme, palette, customAccent), true, glassKind);
           const where = `${style} ${scheme} ${palette} ${glassKind}`;
           for (const key of ['text', 'textMuted', 'textFaint'] as const) assert.ok(contrast(g[key], ground) >= 4.5, `${where}: ${key} on ${ground}`);

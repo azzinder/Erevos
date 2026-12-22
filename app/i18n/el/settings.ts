@@ -589,10 +589,12 @@ export const settings: Record<string, string> = {
     "Προσαρμογή",
   "Hide the choices":
     "Κρύψε τις επιλογές",
-  "Under {style} the glass lies in panes over its own scene.":
-    "Στο {style} το γυαλί μπαίνει σε τζάμια πάνω από τη δική του σκηνή.",
-  "Under Material You the glass's wallpaper takes the phone's own colors.":
-    "Στο Material You η ταπετσαρία του γυαλιού παίρνει τα χρώματα του ίδιου του τηλεφώνου.",
-  "Under Custom the glass's wallpaper takes your accent, in place of the background you chose.":
-    "Στο Προσαρμοσμένο η ταπετσαρία του γυαλιού παίρνει το χρώμα έμφασης που διάλεξες, στη θέση του φόντου σου.",
+  "Behind the glass":
+    "Πίσω από το γυαλί",
+  "Its own background":
+    "Το δικό του φόντο",
+  "The glass's wallpaper":
+    "Η ταπετσαρία του γυαλιού",
+  "Its own background: the glass lies in panes over the style's own scene, paper or color. The glass's wallpaper: it takes the place of that, in the style's accent.":
+    "Το δικό του φόντο: το γυαλί μπαίνει σε τζάμια πάνω από τη σκηνή, το χαρτί ή το χρώμα του ίδιου του στιλ. Η ταπετσαρία του γυαλιού: παίρνει τη θέση του, στο χρώμα έμφασης του στιλ.",
 };

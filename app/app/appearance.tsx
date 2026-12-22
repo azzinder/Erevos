@@ -42,7 +42,7 @@ import { READIES, READY_NAMES, readyOf, shownWallpaper, twinGround, type ReadyNa
 import { CLEAR_SIZES, type ClearSize } from '../theme/clear';
 import { useAppLook } from '../theme/chat-theme';
 import { useStyles, useTheme } from '../theme/context';
-import { GLASS_KINDS, LOOK_NAMES, sceneUnderGlass, type GlassKind, type LookName } from '../theme/glass';
+import { GLASS_BEHINDS, GLASS_KINDS, hasOwnGround, LOOK_NAMES, ownUnderGlass, type GlassBehind, type GlassKind, type LookName } from '../theme/glass';
 import { mark, t } from '../lib/i18n';
 import { READY_LABELS } from '../lib/ready-labels';
 import { pickWallpaper } from '../lib/pick-avatar';
@@ -62,6 +62,7 @@ import { BODY_WEIGHTS, BUBBLE_SHAPES, DEFAULT_LOOK, FONT_CHOICES, STRONG_WEIGHTS
 // Proper names of styles and palettes stay as they are; the rest is translated where it is shown.
 const LOOK_LABELS: Record<LookName, string> = { flat: mark('Flat'), glass: 'Glass' };
 const GLASS_KIND_LABELS: Record<GlassKind, string> = { cards: mark('Panes'), sheet: mark('One pane') };
+const GLASS_BEHIND_LABELS: Record<GlassBehind, string> = { own: mark('Its own background'), wall: mark("The glass's wallpaper") };
 const STYLE_LABELS: Record<StyleName, string> = { classic: 'Classic', modernist: 'Modernist', nocturne: 'Nocturne',
   neon: 'Neon',
   matrix: 'Matrix',
@@ -254,8 +255,10 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
   const ready = readyOf(look.style, look.customGround, look.customAccent);
   const custom = look.style === 'custom';
   const material = look.style === 'material';
-  // A style with a scene of its own keeps it behind the glass, in panes: no kind to choose there.
-  const scene = sceneUnderGlass(look.style, 'glass', shownWallpaper(look));
+  // A style with a ground of its own (a scene, Custom's, Material You's) keeps it behind the glass,
+  // in panes, or takes the glass's wallpaper: chosen under Look. Over its own, no kind to choose.
+  const ownGround = hasOwnGround(look.style);
+  const scene = ownUnderGlass(look.style, 'glass', shownWallpaper(look), look.glassBehind);
   const styleName = t(STYLE_LABELS[look.style]);
   const bubbles = bubbleStyles(look.bubbles, colors, look.textSize);
   const paletteStyle = nocturne ? look.prevStyle : look.style;
@@ -467,14 +470,18 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
               <Chip key={lk} label={t(LOOK_LABELS[lk])} selected={look.look === lk} onPress={() => setLook({ look: lk })} />
             ))}
           </Row>
-          {look.look === 'glass' && (scene || custom || material) ? (
-            <Text variant="caption" tone="faint">
-              {scene
-                ? t('Under {style} the glass lies in panes over its own scene.', { style: styleName })
-                : material
-                  ? t("Under Material You the glass's wallpaper takes the phone's own colors.")
-                  : t("Under Custom the glass's wallpaper takes your accent, in place of the background you chose.")}
-            </Text>
+          {look.look === 'glass' && ownGround ? (
+            <>
+              <SectionTitle title={t('Behind the glass')} />
+              <Row wrap>
+                {GLASS_BEHINDS.map((b) => (
+                  <Chip key={b} label={t(GLASS_BEHIND_LABELS[b])} selected={look.glassBehind === b} onPress={() => setLook({ glassBehind: b })} />
+                ))}
+              </Row>
+              <Text variant="caption" tone="faint">
+                {t("Its own background: the glass lies in panes over the style's own scene, paper or color. The glass's wallpaper: it takes the place of that, in the style's accent.")}
+              </Text>
+            </>
           ) : null}
           {look.look === 'glass' && !scene ? (
             <>

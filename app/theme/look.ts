@@ -8,7 +8,7 @@ import { secureGet, secureSet } from '../lib/secure';
 import { isPhotoRef, type PhotoRef } from '../lock/avatar-photos';
 
 import { DEFAULT_CUSTOM_GROUND, FRAME_TEXTS, isFixed, PALETTE_CHOICES, STYLES, THEMES, type FrameText, type PaletteChoice, type PaletteStyle, type StyleName, type ThemePref } from './colors';
-import { GLASS_KINDS, LOOK_NAMES, type GlassKind, type LookName } from './glass';
+import { GLASS_BEHINDS, GLASS_KINDS, LOOK_NAMES, type GlassBehind, type GlassKind, type LookName } from './glass';
 import { CLEAR_SIZES, type ClearSize } from './clear';
 import { READIES, readyOf, shownFont, shownWallpaper } from './readies';
 
@@ -30,6 +30,8 @@ export interface Look {
   /** Flat, or glass as on the LPHL site (glass.ts), in panes or one pane. */
   look: LookName;
   glassKind: GlassKind;
+  /** Behind the glass of a style with a ground of its own: that ground, or the glass's wallpaper. */
+  glassBehind: GlassBehind;
   /** How messages are drawn in a chat: round bubbles, square ones, or a line beside the text. */
   bubbles: BubbleShape;
   /** The Custom style's background; its accent is customAccent. */
@@ -133,6 +135,7 @@ export const DEFAULT_LOOK: Look = {
   prevStyle: 'modernist',
   look: 'glass',
   glassKind: 'cards',
+  glassBehind: 'own',
   bubbles: 'square',
   customGround: DEFAULT_CUSTOM_GROUND,
   // A new install starts on the style's own wallpaper. The Silk is gone (#158, his word on APK 128:
@@ -239,6 +242,7 @@ export function checkedLook(value: unknown): Look {
     prevStyle: pick(['classic', 'modernist'] as const, o.prevStyle, KEPT_LOOK.prevStyle),
     look: pick(LOOK_NAMES, o.look, KEPT_LOOK.look),
     glassKind: pick(GLASS_KINDS, o.glassKind, KEPT_LOOK.glassKind),
+    glassBehind: pick(GLASS_BEHINDS, o.glassBehind, KEPT_LOOK.glassBehind),
     bubbles: pick(BUBBLE_SHAPES, o.bubbles, KEPT_LOOK.bubbles),
     customGround: hex(o.customGround, KEPT_LOOK.customGround),
     // A photo wallpaper without its photo (as on the password screen's copy) is the style's own.

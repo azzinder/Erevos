@@ -589,10 +589,12 @@ export const settings: Record<string, string> = {
     "Anpassen",
   "Hide the choices":
     "Auswahl ausblenden",
-  "Under {style} the glass lies in panes over its own scene.":
-    "Bei {style} liegt das Glas in Scheiben über der eigenen Szene.",
-  "Under Material You the glass's wallpaper takes the phone's own colors.":
-    "Bei Material You nimmt der Hintergrund des Glases die Farben des Telefons an.",
-  "Under Custom the glass's wallpaper takes your accent, in place of the background you chose.":
-    "Bei „Eigener“ nimmt der Hintergrund des Glases deine Akzentfarbe an, anstelle der Grundfarbe, die du gewählt hast.",
+  "Behind the glass":
+    "Hinter dem Glas",
+  "Its own background":
+    "Eigener Hintergrund",
+  "The glass's wallpaper":
+    "Hintergrund des Glases",
+  "Its own background: the glass lies in panes over the style's own scene, paper or color. The glass's wallpaper: it takes the place of that, in the style's accent.":
+    "Eigener Hintergrund: Das Glas liegt in Scheiben über der Szene, dem Papier oder der Farbe des Stils. Hintergrund des Glases: Er tritt an dessen Stelle, in der Akzentfarbe des Stils.",
 };

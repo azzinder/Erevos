@@ -85,13 +85,14 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false, i
     const scheme = resolveScheme(look.style, look.theme, system, look.customGround);
     // As it is drawn: over a style's own scene the glass is in panes, whichever kind is kept.
     const wall = shownWallpaper(look);
-    const drawn = shownGlassKind(look.style, look.look, look.glassKind, wall);
+    const drawn = shownGlassKind(look.style, look.look, look.glassKind, wall, look.glassBehind);
     return {
       look: drawn === look.glassKind ? look : { ...look, glassKind: drawn },
       scheme,
       colors: look.clear ? clearColors(scheme, look.clearStrong) : withOwnBubbles(withLook(buildColors(look.style, scheme, look.palette, look), {
         look: look.look,
         glassKind: look.glassKind,
+        glassBehind: look.glassBehind,
         style: look.style,
         scheme,
         palette: look.palette,

@@ -18,6 +18,7 @@ import type { Wallpaper } from './look';
 import {
   contrast,
   deepAccent,
+  isScene,
   takesGlass,
   mixHex,
   NOCTURNE,
@@ -39,6 +40,15 @@ export type GlassSide = 'noon' | 'dusk';
  */
 export type GlassKind = 'cards' | 'sheet';
 export const GLASS_KINDS: GlassKind[] = ['cards', 'sheet'];
+/**
+ * What lies behind the glass of a style that has a ground of its own (a scene, Custom's background
+ * with the ready-made looks, Material You's): that ground, or the glass's wallpaper in the style's
+ * accent. The other styles have the wallpaper only. Requested by the maintainer (12-22).
+ */
+export type GlassBehind = 'own' | 'wall';
+export const GLASS_BEHINDS: GlassBehind[] = ['own', 'wall'];
+/** Whether a style has a ground of its own to keep behind the glass. */
+export const hasOwnGround = (style: StyleName): boolean => isScene(style) || style === 'custom' || style === 'material';
 
 /** glass.css §1, value for value (the panel's are the same). */
 const GLASS = {
@@ -126,6 +136,8 @@ export interface LookContext {
   wallpaper?: Wallpaper;
   /** The glass's kind (panes unless given). */
   glassKind?: GlassKind;
+  /** What lies behind the glass of a style with a ground of its own (that ground unless given). */
+  glassBehind?: GlassBehind;
   /** Whether the engine blurs behind bars and sheets (CAN_BLUR unless given). */
   blur?: boolean;
 }
@@ -222,16 +234,19 @@ export function withLook(c: Colors, ctx: LookContext): Colors {
   if (ctx.look !== 'glass' || !takesGlass(ctx.style)) return backdropKind(ctx.style, 'flat', ctx.wallpaper) ? { ...c, ground: 'transparent' } : c;
   const side = glassSide(ctx.scheme);
   const g = GLASS[side];
-  const kind = shownGlassKind(ctx.style, ctx.look, ctx.glassKind ?? 'cards', ctx.wallpaper);
+  const kind = shownGlassKind(ctx.style, ctx.look, ctx.glassKind ?? 'cards', ctx.wallpaper, ctx.glassBehind);
   const accent = rawAccent(ctx.style, ctx.scheme, ctx.palette, ctx.customAccent);
-  const [wallGround, fieldGround] = [inkGround(side, accent, false, kind), inkGround(side, accent, true, kind)];
+  // Over the style's own ground the inks are held to it, and not to the wallpaper that is not there.
+  const own = ownUnderGlass(ctx.style, ctx.look, ctx.wallpaper, ctx.glassBehind) ? ownGrounds(ctx.style, c) : undefined;
+  const [wallGround, fieldGround] = [inkGround(side, accent, false, kind, own), inkGround(side, accent, true, kind, own)];
   const text = legible(c.text, side === 'noon' ? '#000000' : '#FFFFFF', fieldGround, 4.5);
   const ink = (color: string, ratio = 4.5, ground = wallGround, tint?: Tint) => legible(color, text, ground, ratio, tint);
   const m = material(kind, side, text);
   return {
     ...c,
     ground: 'transparent',
-    background: g.bar,
+    // The bars' opaque colour: the glass's, or the style's own ground where that lies behind.
+    background: own ? c.background : g.bar,
     surface: m.card,
     surfaceAlt: m.field,
     surfacePressed: m.pressed,
@@ -424,8 +439,8 @@ const grounds = new Map<string, string>();
  * through the glows' centres and the edges, water lines included where they
  * show.
  */
-function hardest(side: GlassSide, accent: string, kind: GlassKind, on: 'text' | 'field' | 'card'): string {
-  const key = `${side}${accent}${kind}${on}`;
+function hardest(side: GlassSide, accent: string, kind: GlassKind, on: 'text' | 'field' | 'card', own?: string[]): string {
+  const key = `${side}${accent}${kind}${on}${own?.join('') ?? ''}`;
   const known = grounds.get(key);
   if (known) return known;
   const sheet = kind === 'sheet';
@@ -436,14 +451,24 @@ function hardest(side: GlassSide, accent: string, kind: GlassKind, on: 'text' | 
   const lay = (top: { rgb: RGB; alpha: number }, under: RGB) => over(top.rgb, top.alpha, under);
   let pick = '';
   let best = side === 'noon' ? Infinity : -Infinity;
-  for (const x of [0, 16, 50, 84, 100]) {
-    for (let y = 0; y <= 100; y += 0.5) {
-      let c = skyAt(w.sky, y);
-      for (const o of w.glows) {
-        const t = Math.hypot((x - o.x) / o.rx, (y - o.y) / o.ry) / (o.fade / 100);
-        if (t < 1) c = over(o.rgb, o.alpha * (1 - t), c);
+  // Over a style's own ground: its colours stand where the wallpaper's points would.
+  const points: RGB[] = [];
+  if (own) points.push(...own.map(rgbOf));
+  else {
+    for (const x of [0, 16, 50, 84, 100]) {
+      for (let y = 0; y <= 100; y += 0.5) {
+        let c = skyAt(w.sky, y);
+        for (const o of w.glows) {
+          const t = Math.hypot((x - o.x) / o.rx, (y - o.y) / o.ry) / (o.fade / 100);
+          if (t < 1) c = over(o.rgb, o.alpha * (1 - t), c);
+        }
+        if (!sheet && y >= WATER_FROM) c = over(w.lines.rgb, w.lines.alpha, c);
+        points.push(c);
       }
-      if (!sheet && y >= WATER_FROM) c = over(w.lines.rgb, w.lines.alpha, c);
+    }
+  }
+  {
+    for (const c of points) {
       const ground = lay(veil, c);
       const onCard = lay(card, ground);
       const candidates =
@@ -471,8 +496,17 @@ function hardest(side: GlassSide, accent: string, kind: GlassKind, on: 'text' | 
 }
 
 /** Where an ink is hardest to read under glass (see hardest), in a field when `inField`. */
-export function inkGround(side: GlassSide, accent: string, inField = false, kind: GlassKind = 'cards'): string {
-  return hardest(side, accent, kind, inField ? 'field' : 'text');
+export function inkGround(side: GlassSide, accent: string, inField = false, kind: GlassKind = 'cards', own?: string[]): string {
+  return hardest(side, accent, kind, inField ? 'field' : 'text', own);
+}
+
+/**
+ * The colours of a style's own ground, for the inks under glass: its background, and for a scene
+ * what it draws on it at its strongest, stood in for by the accent half way into the background
+ * (the grid's lines, the rain's letters and the light are fainter than that).
+ */
+export function ownGrounds(style: StyleName, c: Colors): string[] {
+  return isScene(style) ? [c.background, mixHex(c.background, c.primary, 0.5)] : [c.background];
 }
 
 /** A card at rest under glass where small text on it is hardest to read (see hardest). */
@@ -496,37 +530,40 @@ export function glowLayer(width: number): string {
  * ruled lines, Aurora's light, or the
  * glass's wallpaper (with its haze or its pane).
  */
-export type BackdropKind = 'glow' | 'wall' | 'grid' | 'rain' | 'ruled' | 'aurora' | 'pattern' | null;
+export type BackdropKind = 'glow' | 'wall' | 'grid' | 'rain' | 'ruled' | 'aurora' | 'pattern' | 'own' | null;
 /**
  * What lies behind the screens: a wallpaper chosen in Appearance, or else the style's own scene,
  * Nocturne's glow or the glass's wallpaper. A plain one takes the style's scene or glow away, but
  * the glass keeps its wallpaper, which its panes need to be glass at all.
  */
-export function backdropKind(style: StyleName, look: LookName, wallpaper: Wallpaper = 'auto'): BackdropKind {
-  if (wallpaper === 'plain') return look === 'glass' && takesGlass(style) ? 'wall' : null;
+export function backdropKind(style: StyleName, look: LookName, wallpaper: Wallpaper = 'auto', behind: GlassBehind = 'own'): BackdropKind {
+  const glass = look === 'glass' && takesGlass(style);
+  // Under glass the screens are clear, so a style's own ground is drawn behind them ('own').
+  const own = glass && behind === 'own' && hasOwnGround(style);
+  if (wallpaper === 'plain') return own ? 'own' : glass ? 'wall' : null;
   if (wallpaper !== 'auto') return 'pattern';
+  if (glass && !own) return 'wall';
   if (style === 'neon') return 'grid';
   if (style === 'matrix') return 'rain';
   if (style === 'paper') return 'ruled';
   if (style === 'aurora') return 'aurora';
-  if (look === 'glass') return 'wall';
+  if (own) return 'own';
   if (style === 'custom' || style === 'material') return null;
   return style === 'nocturne' ? 'glow' : null;
 }
 
 /**
- * Whether the glass lies over the style's own scene (Neon's grid, Matrix's rain, Paper's lines,
- * Aurora's light) and not over its wallpaper: then always in panes, under the same haze, as one
- * pane is the frosted wallpaper itself.
+ * Whether the glass lies over the style's own ground (its scene, Custom's background, Material
+ * You's, a pattern on it) and not over the glass's wallpaper: then always in panes, under the
+ * same haze, as one pane is the frosted wallpaper itself.
  */
-export function sceneUnderGlass(style: StyleName, look: LookName, wallpaper: Wallpaper = 'auto'): boolean {
-  const kind = backdropKind(style, look, wallpaper);
-  return look === 'glass' && (kind === 'grid' || kind === 'rain' || kind === 'ruled' || kind === 'aurora');
+export function ownUnderGlass(style: StyleName, look: LookName, wallpaper: Wallpaper = 'auto', behind: GlassBehind = 'own'): boolean {
+  return look === 'glass' && takesGlass(style) && behind === 'own' && hasOwnGround(style);
 }
 
-/** The kind of glass a look is drawn in: panes over a style's own scene, else the one chosen. */
-export function shownGlassKind(style: StyleName, look: LookName, kind: GlassKind, wallpaper: Wallpaper = 'auto'): GlassKind {
-  return sceneUnderGlass(style, look, wallpaper) ? 'cards' : kind;
+/** The kind of glass a look is drawn in: panes over a style's own ground, else the one chosen. */
+export function shownGlassKind(style: StyleName, look: LookName, kind: GlassKind, wallpaper: Wallpaper = 'auto', behind: GlassBehind = 'own'): GlassKind {
+  return ownUnderGlass(style, look, wallpaper, behind) ? 'cards' : kind;
 }
 
 /** The bars' opaque color for a side (headers on the web's address bar, theme-color). */

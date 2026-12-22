@@ -7,10 +7,10 @@ import { useContext, useState, type ReactNode } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { isDarkGround, rawAccent, takesGlass } from '../theme/colors';
+import { buildColors, isDarkGround, rawAccent, takesGlass } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { shownWallpaper } from '../theme/readies';
-import { backdropKind, frostedWall, glassHaze, glassPane, glassSide, glowLayer, paneFrame, sceneUnderGlass, wallLayers, type GlassSide } from '../theme/glass';
+import { backdropKind, frostedWall, glassHaze, glassPane, glassSide, glowLayer, ownUnderGlass, paneFrame, wallLayers, type GlassSide } from '../theme/glass';
 
 import { gradientStyle } from './glass';
 import { BlurScreen, WallTarget } from './glass-blur';
@@ -27,12 +27,13 @@ import { WallpaperView, type Pattern } from './wallpapers';
  * its side, tinted with the accent), with one pane over it or not.
  */
 export interface BackdropSpec {
-  kind: 'glow' | 'wall' | 'grid' | 'rain' | 'ruled' | 'aurora' | 'pattern';
+  kind: 'glow' | 'wall' | 'grid' | 'rain' | 'ruled' | 'aurora' | 'pattern' | 'own';
   side: GlassSide;
   accent: string;
   sheet: boolean;
-  /** A style's own scene under glass: the glass's haze lies over it. */
+  /** A style's own ground under glass: its colour, and the glass's haze lies over it. */
   hazed?: boolean;
+  own?: string;
   /** A wallpaper chosen in Appearance: which, on what ground, and whether glass lies over it. */
   pattern?: { name: Pattern; ground: string; dark: boolean; glass: boolean; photo: PhotoRef | null; blur: number };
 }
@@ -107,8 +108,13 @@ export function Backdrop({ spec, paneTop = 0, contentTop = 0, children }: {
         <View key="haze" pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: glassHaze(spec.side) }]} />
       ),
     ];
+  } else if (spec?.kind === 'own') {
+    // Custom's background, a ready-made look's paper or Material You's, under the glass's haze.
+    ground = spec.own;
+    layers = [<View key="haze" pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: glassHaze(spec.side) }]} />];
   } else if (spec && spec.kind !== 'pattern') {
     const Scene = { grid: NeonGrid, rain: MatrixRain, ruled: RuledPaper, aurora: AuroraLight }[spec.kind];
+    ground = spec.hazed ? spec.own : undefined;
     layers = [
       <Scene key={spec.kind} width={width} height={height} />,
       // Under glass the scene lies under the same haze as the glass's wallpaper, so the panes read on it.
@@ -179,18 +185,21 @@ export function useBackdropSpec(): BackdropSpec | null {
   const { look, scheme, colors } = useTheme();
   // The wallpaper chosen, or a ready-made look's own (theme/readies.ts).
   const wallpaper = shownWallpaper(look);
-  const kind = backdropKind(look.style, look.look, wallpaper);
+  const kind = backdropKind(look.style, look.look, wallpaper, look.glassBehind);
   if (!kind) return null;
+  const own = ownUnderGlass(look.style, look.look, wallpaper, look.glassBehind);
+  // The style's own ground as flat draws it: under glass the theme's background is the bars' colour.
+  const ownGround = own ? buildColors(look.style, scheme, look.palette, look).background : undefined;
   const side = glassSide(scheme);
   const accent = rawAccent(look.style, scheme, look.palette, look.customAccent);
   let pattern: BackdropSpec['pattern'];
   if (kind === 'pattern') {
     // Under glass the pattern lies where the glass's wallpaper would, on its ground; else on the style's.
     const glass = look.look === 'glass' && takesGlass(look.style);
-    const ground = glass ? wallLayers(side, accent).base : colors.background;
+    const ground = ownGround ?? (glass ? wallLayers(side, accent).base : colors.background);
     pattern = { name: wallpaper as Pattern, ground, dark: isDarkGround(ground), glass, photo: look.wallpaperPhoto, blur: look.wallpaperBlur };
   }
-  return { kind, side, accent, sheet: kind === 'wall' && look.glassKind === 'sheet', hazed: sceneUnderGlass(look.style, look.look, wallpaper), pattern };
+  return { kind, side, accent, sheet: kind === 'wall' && look.glassKind === 'sheet', hazed: own, own: ownGround, pattern };
 }
 
 /**

@@ -592,10 +592,12 @@ export const settings: Record<string, string> = {
     "Personalizar",
   "Hide the choices":
     "Ocultar las opciones",
-  "Under {style} the glass lies in panes over its own scene.":
-    "Con {style} el cristal va en paneles sobre su propia escena.",
-  "Under Material You the glass's wallpaper takes the phone's own colors.":
-    "Con Material You el fondo del cristal toma los colores del propio teléfono.",
-  "Under Custom the glass's wallpaper takes your accent, in place of the background you chose.":
-    "Con «Personalizado» el fondo del cristal toma tu color de acento, en lugar del fondo que elegiste.",
+  "Behind the glass":
+    "Detrás del cristal",
+  "Its own background":
+    "Su propio fondo",
+  "The glass's wallpaper":
+    "El fondo del cristal",
+  "Its own background: the glass lies in panes over the style's own scene, paper or color. The glass's wallpaper: it takes the place of that, in the style's accent.":
+    "Su propio fondo: el cristal va en paneles sobre la escena, el papel o el color del estilo. El fondo del cristal: ocupa su lugar, en el color de acento del estilo.",
 };

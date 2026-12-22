@@ -106,7 +106,7 @@ test('the weights reach the letters: names by bodyStrong, titles, the text; Clea
   assert.match(read('theme/context.tsx'), /await ensureChosenFonts\(shownFont\(changeLook\(current\.current, patch\)\)\);\n\s+const next = changeLook/);
   // And at a start, as the style's own are (FABLE! ν3).
   assert.match(read('app/_layout.tsx'), /await Promise\.all\(\[ensureStyleFonts\(next\.style\), ensureChosenFonts\(shownFont\(next\)\)\]\);/);
-  assert.match(read('components/backdrop.tsx'), /const wallpaper = shownWallpaper\(look\);\n\s+const kind = backdropKind\(look\.style, look\.look, wallpaper\);/);
+  assert.match(read('components/backdrop.tsx'), /const wallpaper = shownWallpaper\(look\);\n\s+const kind = backdropKind\(look\.style, look\.look, wallpaper, look\.glassBehind\);/);
   assert.match(fonts, /if \(look\.clear\) \{\n[^\n]*\n\s+shape\.fonts = clearFonts\(\);\n\s+shape\.weights = \{ name: null, title: null, body: null \};/);
 });
 

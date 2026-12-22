@@ -589,10 +589,12 @@ export const settings: Record<string, string> = {
     "Prilagodi",
   "Hide the choices":
     "Sakrij izbore",
-  "Under {style} the glass lies in panes over its own scene.":
-    "Uz {style} staklo je u pločama preko njegove scene.",
-  "Under Material You the glass's wallpaper takes the phone's own colors.":
-    "Uz Material You pozadina stakla uzima boje samog telefona.",
-  "Under Custom the glass's wallpaper takes your accent, in place of the background you chose.":
-    "Uz „Prilagođeno“ pozadina stakla uzima vašu boju naglaska, umesto pozadine koju ste izabrali.",
+  "Behind the glass":
+    "Iza stakla",
+  "Its own background":
+    "Sopstvena pozadina",
+  "The glass's wallpaper":
+    "Pozadina stakla",
+  "Its own background: the glass lies in panes over the style's own scene, paper or color. The glass's wallpaper: it takes the place of that, in the style's accent.":
+    "Sopstvena pozadina: staklo je u pločama preko scene, papira ili boje samog stila. Pozadina stakla: dolazi na njeno mesto, u boji naglaska stila.",
 };
