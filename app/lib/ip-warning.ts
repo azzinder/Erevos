@@ -40,10 +40,12 @@ export type IpKeep = { space: number; pocket: number; key: Uint8Array } | 'memor
  * (a chat, an account, a server), so each is said once; and, for a hidden place's, where it is kept.
  * `own`: only this phone's own server of that network (or the service's) sees the address, never
  * the contact's, as on Matrix, XMPP, Telegram, Signal, Messenger and Session; Erevos's relays
- * carry what goes to the contact's too. `tor`: of a chat set to go only through Tor, so it is said
+ * carry what goes to the contact's too. `reads`: with `own`, that server can also read what is
+ * written in this chat, which is not end-to-end encrypted there, as a usual Telegram chat, or one on
+ * Matrix or XMPP without encryption: said so, apart from the network's other chats. `tor`: of a chat set to go only through Tor, so it is said
  * whatever Direct connections says (lib/direct.ts).
  */
-export type IpWarning = { network: string; act: IpAct; of: string; keep?: IpKeep; own?: boolean; tor?: boolean };
+export type IpWarning = { network: string; act: IpAct; of: string; keep?: IpKeep; own?: boolean; reads?: boolean; tor?: boolean };
 
 /** Thrown where the owner chose not to go on at a warning: nothing failed, so nothing is said of it. */
 export class IpStop extends Error {
@@ -63,9 +65,10 @@ export const IP_GUIDE = '#ip';
  * What a warning is kept by, once said. What is sent is said once for the whole network, not for
  * each chat or group: once gone on from, a chat that goes without Tor shows only a quiet line
  * above where you write (components/ip-warning.tsx IpQuiet), with Tor for that chat beside it.
+ * Once more for the chats whose server can read them (`reads`), as those words say more.
  */
 export function ipKey(warning: IpWarning): string {
-  const of = warning.act === 'send' ? '*' : warning.of;
+  const of = warning.act === 'send' ? (warning.reads ? '*reads' : '*') : warning.of;
   return `${warning.network.trim().toLowerCase()}|${warning.act}|${of}`.slice(0, 200);
 }
 
@@ -75,6 +78,7 @@ export function ipWarningText(warning: IpWarning): { title: string; message: str
   const title = t('Your internet address can be seen');
   switch (warning.act) {
     case 'send':
+      if (warning.own && warning.reads) return { title, message: t("On {network}, what you send here can go without Tor. Your {network} server then sees this phone's internet address (IP address). It can also read what you write in this chat, as it is not end-to-end encrypted.", { network }) };
       if (warning.own) return { title, message: t("On {network}, what you send here can go without Tor. Your {network} server then sees this phone's internet address (IP address), though not what you wrote.", { network }) };
       return { title, message: t("On {network}, what you send here can go without Tor. The servers that carry it, yours and your contact's, can then see this phone's internet address (IP address), though not what you wrote.", { network }) };
     case 'call':

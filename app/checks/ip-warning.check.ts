@@ -40,6 +40,12 @@ test('a warning is kept by its network, what happens and what of; its words name
   assert.doesNotMatch(own, /contact/);
   assert.match(ipWarningText({ network: 'Erevos', act: 'send', of: '' }).message, /your contact's/);
   assert.equal(ipKey({ network: 'Signal', act: 'send', of: 'a', own: true }), ipKey({ network: 'Signal', act: 'send', of: 'a' }));
+  // Where that server can read the chat, they never say it cannot; and are said even so, apart from the others.
+  const readable = { network: 'Telegram', act: 'send' as const, of: 'a', own: true, reads: true };
+  assert.match(ipWarningText(readable).message, /Your Telegram server then sees .*It can also read what you write/);
+  assert.doesNotMatch(ipWarningText(readable).message, /though not/);
+  assert.equal(ipKey(readable), 'telegram|send|*reads');
+  assert.notEqual(ipKey(readable), ipKey({ ...readable, reads: undefined }));
   // Cancel is no failure: nothing to say of it.
   assert.equal(new IpStop().message, '');
 });
