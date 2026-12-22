@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { note } from '../lib/debug-log';
 import { deleteFile, readFile, writeFile } from '../lib/files';
 
 // A sealed file (sealed-file.ts) that is there and cannot be read is not an empty one: read as
@@ -22,6 +23,9 @@ const listeners = new Set<() => void>();
 export function fileDamaged(name: string): void {
   if (damaged.has(name)) return;
   damaged.add(name);
+  // A line in the log of Settings → Tests, when it is on: which kind of file, never which one (its
+  // name's letters only), so that "my chats are gone" has a trace to start from.
+  note('files', 'damaged', { kind: name.replace(/[^a-z-]+.*$/, '') });
   for (const listener of [...listeners]) listener();
 }
 
