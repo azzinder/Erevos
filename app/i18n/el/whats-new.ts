@@ -4,6 +4,32 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Lite 3.2.1**: with what Erevos 3.0.1 brought to its chats: told of messages after Android closes it, maps cut when asked, glass in every style, and the fixes of the security review.":
+    "**Erevos Lite 3.2.1**: με ό,τι έφερε το Erevos 3.0.1 στις συνομιλίες του: μαθαίνεις για μηνύματα και αφού το Android το κλείσει, χάρτες κομμένοι όταν τους ζητάς, γυαλί σε κάθε στυλ, και οι διορθώσεις του ελέγχου ασφαλείας.",
+  "**Told of messages after Android closes Erevos**: a small watcher of its own asks the open space's server whether messages came and says only how many, or that a call rings. Not through Tor, nor for hidden chats.":
+    "**Μαθαίνεις για μηνύματα και αφού το Android κλείσει το Erevos**: ένας μικρός δικός του παρατηρητής ρωτά τον server του ανοιχτού χώρου αν ήρθαν μηνύματα και λέει μόνο πόσα, ή ότι χτυπά κλήση. Όχι μέσω Tor, ούτε για κρυφές συνομιλίες.",
+  "**Maps cut when asked**: a continent, a country, a region or around a town, cut by an up-to-date server when you ask; with street names along the streets, three looks to choose from, and contour lines with shaded slopes.":
+    "**Χάρτες κομμένοι όταν τους ζητάς**: μια ήπειρος, μια χώρα, μια περιοχή ή γύρω από μια πόλη, που τους κόβει ένας ενημερωμένος server όταν τους ζητήσεις· με ονόματα οδών πάνω στους δρόμους, τρεις όψεις για να διαλέξεις, και ισοϋψείς με σκιασμένες πλαγιές.",
+  "**A place in a chat on Erevos's own map**: **Show on the map** opens it on the map kept on the phone; tapped, the map fills the screen, and two fingers bring it nearer.":
+    "**Ένας τόπος σε συνομιλία στον δικό του χάρτη του Erevos**: το **Δείξε στον χάρτη** τον ανοίγει στον χάρτη που φυλάγεται στο κινητό· με ένα πάτημα ο χάρτης γεμίζει την οθόνη, και δύο δάχτυλα τον φέρνουν πιο κοντά.",
+  "**Glass in every style**, with **Behind the glass** for what shows behind it; **Appearance** opens with the ready-made looks, and every other choice is under **Customize**.":
+    "**Γυαλί σε κάθε στυλ**, με το **Πίσω από το γυαλί** για ό,τι φαίνεται πίσω του· η **Εμφάνιση** ανοίγει με τις έτοιμες όψεις, και κάθε άλλη επιλογή είναι στην **Προσαρμογή**.",
+  "**On a TV**: TV channels and radio stations are passed on by the phone, and a video from the Collection that the TV could not play is first made into one it can.":
+    "**Στην τηλεόραση**: τα κανάλια TV και οι ραδιοφωνικοί σταθμοί περνούν από το κινητό, και ένα βίντεο της Συλλογής που η τηλεόραση δεν μπορούσε να παίξει γίνεται πρώτα ένα που μπορεί.",
+  "**Asked first**: the road through DNS never opens by itself before you said it may, Wi-Fi Direct starts off, and linking a device asks for the space's password where Erevos has a password lock.":
+    "**Ρωτά πρώτα**: ο δρόμος μέσω DNS δεν ανοίγει ποτέ μόνος του πριν πεις ότι μπορεί, το Wi-Fi Direct ξεκινά κλειστό, και η σύνδεση συσκευής ζητά τον κωδικό του χώρου όπου το Erevos έχει κλείδωμα με κωδικό.",
+  "**A damaged file is said**, not read as empty, and errors are told in plain words.":
+    "**Ένα χαλασμένο αρχείο λέγεται**, δεν διαβάζεται ως άδειο, και τα σφάλματα λέγονται με απλά λόγια.",
+  "**Delivery check code** in a chat's details: when your messages come late, give it to whoever runs the server; it never shows what you wrote.":
+    "**Κωδικός ελέγχου παράδοσης** στα στοιχεία μιας συνομιλίας: όταν τα μηνύματά σου αργούν, δώσ' τον σε όποιον τρέχει τον server· δεν δείχνει ποτέ τι έγραψες.",
+  "**Fixes from the AI-assisted security review of 12-21**, across the app, the core, the server and the computer app.":
+    "**Διορθώσεις από τον έλεγχο ασφαλείας με βοήθεια AI της 21-12**, στην εφαρμογή, τον πυρήνα, τον server και την εφαρμογή υπολογιστή.",
+  "**Safer backups**: an older backup is deleted only once the new one is checked whole where it was sent.":
+    "**Πιο ασφαλή αντίγραφα ασφαλείας**: ένα παλιότερο αντίγραφο σβήνεται μόνο αφού το νέο ελεγχθεί ολόκληρο εκεί που στάλθηκε.",
+  "**A spare release key**: a release signed with a second key, kept offline, is taken too, so a lost release key no longer ends the updates.":
+    "**Εφεδρικό κλειδί εκδόσεων**: γίνεται δεκτή και μια έκδοση υπογεγραμμένη με δεύτερο κλειδί, που φυλάγεται εκτός δικτύου, ώστε ένα χαμένο κλειδί εκδόσεων να μη σταματά πια τις ενημερώσεις.",
+  "**Moving to another edition** downloads and checks the other app first, and only then hands everything over.":
+    "**Η μετάβαση σε άλλη έκδοση** κατεβάζει και ελέγχει πρώτα την άλλη εφαρμογή, και μόνο μετά της παραδίδει τα πάντα.",
   "**Erevos Lite 3**: the first stable Erevos Lite, with what Erevos 3.0.0 brought to its chats: protection against quantum computers too, SOS and the Person-in-danger switch, a VPN for Erevos alone, QR codes and messages on paper, links without tracking, notes, and quicker chats.":
     "**Erevos Lite 3**: το πρώτο σταθερό Erevos Lite, με ό,τι έφερε το Erevos 3.0.0 στις συνομιλίες του: προστασία και από κβαντικούς υπολογιστές, SOS και Διακόπτης ανθρώπου σε κίνδυνο, VPN μόνο για το Erevos, κωδικοί QR και μηνύματα σε χαρτί, σύνδεσμοι χωρίς παρακολούθηση, σημειώσεις, και πιο γρήγορες συνομιλίες.",
   "**Protected against quantum computers too**: Erevos's chats, the connection to an up-to-date server, calls between two up-to-date Erevos and groups of up to 15 add post-quantum keys; each chat that has them says **PQ**, and checking in person checks those keys too.":

@@ -4,6 +4,32 @@
 
 // The German of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/de/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Lite 3.2.1**: with what Erevos 3.0.1 brought to its chats: told of messages after Android closes it, maps cut when asked, glass in every style, and the fixes of the security review.":
+    "**Erevos Lite 3.2.1**: mit dem, was Erevos 3.0.1 seinen Chats gebracht hat: von Nachrichten erfahren, auch nachdem Android es schließt, Karten auf Anfrage zugeschnitten, Glas in jedem Stil und die Korrekturen der Sicherheitsprüfung.",
+  "**Told of messages after Android closes Erevos**: a small watcher of its own asks the open space's server whether messages came and says only how many, or that a call rings. Not through Tor, nor for hidden chats.":
+    "**Von Nachrichten erfahren, auch nachdem Android Erevos schließt**: ein kleiner eigener Wächter fragt den Server des offenen Bereichs, ob Nachrichten gekommen sind, und sagt nur, wie viele, oder dass ein Anruf klingelt. Nicht über Tor und nicht für versteckte Chats.",
+  "**Maps cut when asked**: a continent, a country, a region or around a town, cut by an up-to-date server when you ask; with street names along the streets, three looks to choose from, and contour lines with shaded slopes.":
+    "**Karten auf Anfrage zugeschnitten**: ein Kontinent, ein Land, eine Region oder die Umgebung einer Stadt, von einem aktuellen Server zugeschnitten, wenn du fragst; mit Straßennamen entlang der Straßen, drei Ansichten zur Wahl und Höhenlinien mit schattierten Hängen.",
+  "**A place in a chat on Erevos's own map**: **Show on the map** opens it on the map kept on the phone; tapped, the map fills the screen, and two fingers bring it nearer.":
+    "**Ein Ort im Chat auf Erevos' eigener Karte**: **Auf der Karte zeigen** öffnet ihn auf der Karte, die auf dem Telefon liegt; angetippt füllt die Karte den Bildschirm, und zwei Finger holen sie näher.",
+  "**Glass in every style**, with **Behind the glass** for what shows behind it; **Appearance** opens with the ready-made looks, and every other choice is under **Customize**.":
+    "**Glas in jedem Stil**, mit **Hinter dem Glas** für das, was dahinter zu sehen ist; **Darstellung** öffnet mit den fertigen Looks, und jede andere Wahl steht unter **Anpassen**.",
+  "**On a TV**: TV channels and radio stations are passed on by the phone, and a video from the Collection that the TV could not play is first made into one it can.":
+    "**Auf dem Fernseher**: TV-Kanäle und Radiosender werden vom Telefon weitergereicht, und ein Video aus der Sammlung, das der Fernseher nicht abspielen konnte, wird zuerst in eines umgewandelt, das er kann.",
+  "**Asked first**: the road through DNS never opens by itself before you said it may, Wi-Fi Direct starts off, and linking a device asks for the space's password where Erevos has a password lock.":
+    "**Erst gefragt**: Der Weg über DNS öffnet sich nie von selbst, bevor du es erlaubt hast, Wi-Fi Direct ist anfangs aus, und das Verknüpfen eines Geräts fragt nach dem Passwort des Bereichs, wo Erevos eine Passwortsperre hat.",
+  "**A damaged file is said**, not read as empty, and errors are told in plain words.":
+    "**Eine beschädigte Datei wird gemeldet**, nicht als leer gelesen, und Fehler werden in einfachen Worten gesagt.",
+  "**Delivery check code** in a chat's details: when your messages come late, give it to whoever runs the server; it never shows what you wrote.":
+    "**Prüfcode für die Zustellung** in den Details eines Chats: Wenn deine Nachrichten spät kommen, gib ihn dem, der den Server betreibt; er zeigt nie, was du geschrieben hast.",
+  "**Fixes from the AI-assisted security review of 12-21**, across the app, the core, the server and the computer app.":
+    "**Korrekturen aus der KI-gestützten Sicherheitsprüfung vom 21.12.**, in der App, im Kern, im Server und in der Computer-App.",
+  "**Safer backups**: an older backup is deleted only once the new one is checked whole where it was sent.":
+    "**Sicherere Backups**: Ein älteres Backup wird erst gelöscht, wenn das neue dort, wohin es gesendet wurde, als vollständig geprüft ist.",
+  "**A spare release key**: a release signed with a second key, kept offline, is taken too, so a lost release key no longer ends the updates.":
+    "**Ein Ersatzschlüssel für Veröffentlichungen**: Auch eine Veröffentlichung, die mit einem zweiten, offline aufbewahrten Schlüssel signiert ist, wird angenommen, sodass ein verlorener Schlüssel die Updates nicht mehr beendet.",
+  "**Moving to another edition** downloads and checks the other app first, and only then hands everything over.":
+    "**Der Wechsel zu einer anderen Edition** lädt die andere App zuerst herunter und prüft sie, und übergibt erst dann alles.",
   "**Erevos Lite 3**: the first stable Erevos Lite, with what Erevos 3.0.0 brought to its chats: protection against quantum computers too, SOS and the Person-in-danger switch, a VPN for Erevos alone, QR codes and messages on paper, links without tracking, notes, and quicker chats.":
     "**Erevos Lite 3**: das erste stabile Erevos Lite, mit dem, was Erevos 3.0.0 seinen Chats brachte: Schutz auch vor Quantencomputern, SOS und der Schalter für Menschen in Gefahr, ein VPN nur für Erevos, QR-Codes und Nachrichten auf Papier, Links ohne Verfolgung, Notizen und schnellere Chats.",
   "**Protected against quantum computers too**: Erevos's chats, the connection to an up-to-date server, calls between two up-to-date Erevos and groups of up to 15 add post-quantum keys; each chat that has them says **PQ**, and checking in person checks those keys too.":

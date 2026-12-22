@@ -8,10 +8,40 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
+## 3.2.1 (2026-12-22)
+
+Erevos 3.0.1 for Erevos's own chats and calls, with what is below.
 
 ### For you
 
+- **Told of messages after Android closes Erevos**: a small watcher of its own says how many came, or that a call
+  rings; not through Tor, nor for hidden chats.
+- **Maps cut when asked**, a continent, a country, a region or around a town, with street names, three looks,
+  contour lines and shaded slopes; and a place sent in a chat shows on Erevos's own map.
+- **Glass in every style**, and **Appearance** opens with the ready-made looks.
+- **The DNS road asks first**, Wi-Fi Direct starts off, and a damaged file is said, not read as empty.
+
+### Under the hood
+
+- Fixes from the AI-assisted security review of 12-21; backups are checked whole before an older one goes, and a
+  spare release key is taken.
+
+## 3.0.1 (2026-12-22)
+
+The first release after Erevos 3.0.0: maps cut when asked, word of messages after Android closes Erevos, glass in
+every style, and the fixes of a security review.
+
+### For you
+
+- **Maps cut when asked** (**Maps without internet**, **New map**): a continent, a country, a region, or 10 to
+  100 km around a town, cut by the server out of the world map when you ask, fetched in pieces and kept encrypted
+  on the phone; what you type to find a place never leaves the phone. It needs an up-to-date server.
+- **Maps say more**: street names along the streets; a look to choose, **Usual**, **For walking** or
+  **Plain grey**; and the lie of the land, contour lines and shaded slopes, asked beside a map.
+- **A place sent in a chat** has **Show on the map**, which opens Erevos's own map under it; tapped, the map fills
+  the screen, one finger moves it and two bring it nearer.
+- **On a TV**: a TV channel or a radio station is fetched by the phone and passed on to the TV, which is never
+  told its link, and a video the TV could not play is first made into one it can.
 - **Delivery check code** in a chat's details, under **Their phone**: if your messages reach the server but come
   late, give it to whoever runs the server, who then sees how that one chat's messages wait there and when the
   contact's phone last asked, even if they hide when they were last seen, never what you wrote; they know the
@@ -41,14 +71,22 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Backups**: an older backup goes only once the new one is checked whole where it was sent, a folder, a server
+  or Google Drive, also one sent by hand; parts used again are read back first.
+- **After a restore**, the conversations put back are held, and the chat's newest prekeys go to the contact so
+  that theirs starts a new one.
+- A message that waited to go shows when it was written, and says again which of theirs came and were read.
+- Android's own backup and device transfer take nothing of Erevos. On the computer, what a page may use is
+  decided by where it is asked from.
+- Tor bridges and the VPN's DNS road are built with Go 1.26.12, and coupons with rsa 0.10.
 - **A spare release key**: the apps, the computer app's stick and the web app take a release signed with a second
   key too, kept offline, so a lost release key no longer ends the updates (`docs/what-if.md`).
-- The findings of the AI-assisted security review of 12-21, both passes, are fixed across the app, the core, the
-  server and the computer app: backups keep the settings of now, a restore stops what runs first, SPQR follows no one
-  into another generation, low-order keys are refused, an outing's **I'm fine** is watched by every phone, a wipe
-  deletes the keys first, links from outside open only the screens made for them, a link's preview fetches only
-  public addresses, a correction in the clear rewrites nothing that came encrypted (Matrix, XMPP), the server still
-  hands over what it holds with its disk full, and the computer app's Electron fuses are set. See
+- Fixes from the AI-assisted security review of 12-21, both passes, across the app, the core, the server and the
+  computer app: backups keep the settings of now, a restore stops what runs first, SPQR follows no one into another
+  generation once past its first epoch, low-order keys are refused, an outing's **I'm fine** is watched by every
+  phone, a wipe deletes the keys first, links from outside open only the screens made for them, a link's preview
+  fetches only public addresses, a correction in the clear rewrites nothing that came encrypted (Matrix, XMPP), the
+  server still hands over what it holds with its disk full, and the computer app's Electron fuses are set. See
   `docs/threat-model.md` and `docs/what-if.md`.
 - The server's panel says how quickly phones take what comes to them, and whether late messages are the
   server's fault or a phone's, totals only; and with a chat's check code, what the server knows of that one queue.

@@ -4,6 +4,32 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Lite 3.2.1**: with what Erevos 3.0.1 brought to its chats: told of messages after Android closes it, maps cut when asked, glass in every style, and the fixes of the security review.":
+    "**Erevos Lite 3.2.1**: sa onim što je Erevos 3.0.1 donio njegovim razgovorima: saznaješ za poruke i nakon što ga Android zatvori, karte izrezane kad ih zatražiš, staklo u svakom stilu, i ispravke sigurnosnog pregleda.",
+  "**Told of messages after Android closes Erevos**: a small watcher of its own asks the open space's server whether messages came and says only how many, or that a call rings. Not through Tor, nor for hidden chats.":
+    "**Saznaješ za poruke i nakon što Android zatvori Erevos**: mali vlastiti čuvar pita server otvorenog prostora jesu li stigle poruke i kaže samo koliko, ili da zvoni poziv. Ne preko Tora, niti za skrivene razgovore.",
+  "**Maps cut when asked**: a continent, a country, a region or around a town, cut by an up-to-date server when you ask; with street names along the streets, three looks to choose from, and contour lines with shaded slopes.":
+    "**Karte izrezane kad ih zatražiš**: kontinent, država, regija ili okolina grada, koje ažuran server izreže kad ih zatražiš; s imenima ulica duž ulica, tri izgleda na izbor, i izohipsama sa osjenčanim padinama.",
+  "**A place in a chat on Erevos's own map**: **Show on the map** opens it on the map kept on the phone; tapped, the map fills the screen, and two fingers bring it nearer.":
+    "**Mjesto iz razgovora na Erevosovoj vlastitoj karti**: **Prikaži na karti** ga otvara na karti koja se čuva na telefonu; na dodir karta ispuni ekran, a dva prsta je približe.",
+  "**Glass in every style**, with **Behind the glass** for what shows behind it; **Appearance** opens with the ready-made looks, and every other choice is under **Customize**.":
+    "**Staklo u svakom stilu**, uz **Iza stakla** za ono što se vidi iza njega; **Izgled** se otvara s gotovim izgledima, a svaki drugi izbor je pod **Prilagodi**.",
+  "**On a TV**: TV channels and radio stations are passed on by the phone, and a video from the Collection that the TV could not play is first made into one it can.":
+    "**Na televizoru**: TV kanale i radio stanice prosljeđuje telefon, a video iz Kolekcije koji televizor nije mogao pustiti prvo se pretvori u onaj koji može.",
+  "**Asked first**: the road through DNS never opens by itself before you said it may, Wi-Fi Direct starts off, and linking a device asks for the space's password where Erevos has a password lock.":
+    "**Prvo pita**: put preko DNS-a se nikad ne otvara sam prije nego što kažeš da smije, Wi-Fi Direct počinje isključen, a povezivanje uređaja traži lozinku prostora tamo gdje Erevos ima zaključavanje lozinkom.",
+  "**A damaged file is said**, not read as empty, and errors are told in plain words.":
+    "**Oštećena datoteka se kaže**, ne čita se kao prazna, a greške se govore jednostavnim riječima.",
+  "**Delivery check code** in a chat's details: when your messages come late, give it to whoever runs the server; it never shows what you wrote.":
+    "**Kod za provjeru isporuke** u detaljima razgovora: kad tvoje poruke kasne, daj ga onome ko vodi server; nikad ne pokazuje šta si napisao.",
+  "**Fixes from the AI-assisted security review of 12-21**, across the app, the core, the server and the computer app.":
+    "**Ispravke iz sigurnosnog pregleda uz pomoć AI od 21-12**, u aplikaciji, jezgru, serveru i aplikaciji za računar.",
+  "**Safer backups**: an older backup is deleted only once the new one is checked whole where it was sent.":
+    "**Sigurnije rezervne kopije**: starija kopija se briše tek kad se nova provjeri cijela tamo gdje je poslana.",
+  "**A spare release key**: a release signed with a second key, kept offline, is taken too, so a lost release key no longer ends the updates.":
+    "**Rezervni ključ izdanja**: prihvata se i izdanje potpisano drugim ključem, koji se čuva van mreže, tako da izgubljen ključ izdanja više ne prekida ažuriranja.",
+  "**Moving to another edition** downloads and checks the other app first, and only then hands everything over.":
+    "**Prelazak na drugo izdanje** prvo preuzme i provjeri drugu aplikaciju, i tek onda joj sve preda.",
   "**Erevos Lite 3**: the first stable Erevos Lite, with what Erevos 3.0.0 brought to its chats: protection against quantum computers too, SOS and the Person-in-danger switch, a VPN for Erevos alone, QR codes and messages on paper, links without tracking, notes, and quicker chats.":
     "**Erevos Lite 3**: prvi stabilni Erevos Lite, s onim što je Erevos 3.0.0 donio njegovim razgovorima: zaštita i od kvantnih računala, SOS i prekidač za osobu u opasnosti, VPN samo za Erevos, QR kodovi i poruke na papiru, linkovi bez praćenja, bilješke, i brži razgovori.",
   "**Protected against quantum computers too**: Erevos's chats, the connection to an up-to-date server, calls between two up-to-date Erevos and groups of up to 15 add post-quantum keys; each chat that has them says **PQ**, and checking in person checks those keys too.":
