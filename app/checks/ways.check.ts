@@ -279,3 +279,9 @@ test('home shows the banner under the Ways line, only with a server: a tap opens
   // It changes by itself as its time comes, with nothing read anew.
   assert.match(banner, /const at = goesBannerChanges\(banner\);\s*if \(at === null\) return;\s*const timer = setTimeout\(\(\) => setBanner\(\(was\) => nextGoesBanner\(was, goes, Date\.now\(\)\)\)/);
 });
+
+test('Wi-Fi Direct is off unless the person turned it on, on every phone', () => {
+  const links = read('../lib/nearby-links.ts');
+  assert.match(links, /direct: direct === 'on', aware:/);
+  assert.doesNotMatch(links, /direct !== 'off'/);
+});

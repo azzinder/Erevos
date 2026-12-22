@@ -34,8 +34,10 @@ import { spaceChatsNow } from './space-chats';
 
 // Whether this phone carries messages from phones nearby to their relays, whether it looks for
 // Erevos on the same Wi-Fi, whether it makes one with Wi-Fi Direct, and whether it looks with
-// Wi-Fi Aware: for the whole phone, on unless turned off. On a Samsung phone Wi-Fi Direct and
-// Wi-Fi Aware are off unless turned on, as Samsung asks to turn off its own sharing for them.
+// Wi-Fi Aware: for the whole phone, on unless turned off. Wi-Fi Direct is off unless turned on, on
+// every phone (the maintainer's decision, 2026-12-22): with it a stranger nearby gets a network link
+// to the phone, so the person turns it on knowing that. On a Samsung phone Wi-Fi Aware is off unless
+// turned on too, as Samsung asks to turn off its own sharing for it.
 // And whether it looks for phones nearby at all, Bluetooth, Wi-Fi Aware, the same Wi-Fi and Wi-Fi
 // Direct alike: off unless turned on (the owner's word, 2026-11-20), as on the same Wi-Fi the links
 // held a call back for up to a minute before it rang. A LoRa radio set stays linked either way.
@@ -216,7 +218,7 @@ export async function nearbySettings(): Promise<{ on: boolean; carrying: boolean
   // give it is sealed for their contact's relay, kept three days at most, and handed on through
   // this phone's relay, which a stranger nearby can make it do.
   nearbyLast = nearbyNow ?? near === 'on';
-  return { on: nearbyLast, carrying: carry !== 'off', lan: lan !== 'off', direct: SAMSUNG ? direct === 'on' : direct !== 'off', aware: SAMSUNG ? aware === 'on' : aware !== 'off' };
+  return { on: nearbyLast, carrying: carry !== 'off', lan: lan !== 'off', direct: direct === 'on', aware: SAMSUNG ? aware === 'on' : aware !== 'off' };
 }
 
 /** Looks for phones nearby, or no longer: the links start or stop at once. Throws as setCarryingKept, having started or stopped them. */
