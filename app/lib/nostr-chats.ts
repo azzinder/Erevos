@@ -97,11 +97,11 @@ export function nostrOnlyWay(e2e: E2E, identity: string, sealed: ForNostr & { fi
   if (!wraps) return null;
   return async () => {
     const tor = e2e.torChat(identity);
-    if (!nostrReady(tor)) throw new RelayUnreachableError(t('Tor is not ready.'));
+    if (!nostrReady(tor)) throw new RelayUnreachableError(t('Tor is not ready.'), 'tor');
     try {
       for (const wrap of wraps) await publishNostr(to, wrap, tor);
     } catch (error) {
-      throw new RelayUnreachableError(t('No Nostr server took it: {reason}', { reason: error instanceof Error ? error.message : String(error) }));
+      throw new RelayUnreachableError(t('No Nostr server took it: {reason}', { reason: error instanceof Error ? error.message : String(error) }), 'nostr');
     }
     const tag = sealed.tag ?? '';
     if (tag) {

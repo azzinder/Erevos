@@ -48,7 +48,7 @@ export async function offerOnNostr(source: Source, meta: Omit<FileMeta, 'size'>,
   } catch (error) {
     // Nothing could take it now: it can wait, and go later.
     if (error instanceof FileTooLargeError) throw error;
-    throw new RelayUnreachableError(t('No Nostr server or file server took it: {reason}', { reason: error instanceof Error ? error.message : String(error) }));
+    throw new RelayUnreachableError(t('No Nostr server or file server took it: {reason}', { reason: error instanceof Error ? error.message : String(error) }), 'nostr');
   }
 }
 

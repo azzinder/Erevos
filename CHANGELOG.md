@@ -16,6 +16,8 @@ and 0.1.15 never came out.
   from the phone, the computer says so, with how to bring it again. Until now it only counted what came.
 - **Last seen counts your linked computer**: a message written on a linked device that goes through your phone now
   tells your contact when Erevos was open there, not only when it was last open on the phone (#261).
+- **What waits says why**: a message, photo, sticker, file or voice message marked Waiting now says under it when it was
+  last tried and what stopped it, with how many pieces of a photo or file had gone. It is kept only while Erevos runs.
 
 ### Under the hood
 

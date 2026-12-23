@@ -355,7 +355,7 @@ test('Κ7 2, 3: the chat as a thread, one thing for a screen reader, and what di
   assert.deepEqual([vanishTick(58, false), vanishTick(58, true), vanishTick(600, false)], [1000, 10_000, 10_000]);
   const lines = read('components/chat-thread-lines.tsx');
   // The time at the left, the who line and the dot are for the eye; the bubble says it all at once.
-  assert.match(lines, /accessibilityLabel=\{clear \? clearSpoken\(message, name\) : undefined\}/);
+  assert.match(lines, /accessibilityLabel=\{clear \? clearSpoken\(message, name, why\) : undefined\}/);
   assert.match(lines, /<ClearThread message=\{message\} colors=\{colors\}>/);
   assert.match(lines, /borderColor: message\.mine \? colors\.primary : colors\.text,\n\s+backgroundColor: message\.mine \? colors\.primary : colors\.background,/);
   assert.match(lines, /\{clear && message\.until \? <ClearVanish /);

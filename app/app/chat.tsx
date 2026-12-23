@@ -25,6 +25,7 @@ import { pastedLink } from '../lib/open-link';
 import { nearbyOn as nearbyOnNow, nearbySettings, setAwareKept, setCarryingKept, setDirectKept, setLanKept, setNearbyKept } from '../lib/nearby-links';
 import { MAX_SLOW, Nearby, nearby, SMS_LINK, TooLargeForSlowWayError, TooLargeForSmsError, type Delivery, type NearHeard } from '../lib/nearby';
 import { openHeldIn, openPlaceNearby, placeNear, unopenedNearby, type PlaceOpener } from '../lib/place-nearby';
+import { forgetWhy, tryFailed, type Step } from '../lib/waiting-why';
 import { canWait, dropHeld, handOverHidden, heldAfter, heldFor, keepUnsent, newWay, onTriesDue, Owed, OwedError, sendWaiting, takeBack, type SendPlace, type Unsent, type Went } from '../lib/waiting';
 import { currentCall, soon } from '../lib/call';
 import { currentGroupCall } from '../lib/group-call';
@@ -3180,6 +3181,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     setMessages((list) => list.filter((m) => m.id !== message.id && !(message.tag && m.peer === message.peer && m.tag === message.tag)));
     if (!message.tag) return Promise.resolve();
     owed.current.forget(message.peer.slice(CONTACT_PREFIX.length), message.tag);
+    forgetWhy(message.tag);
     return history.current?.remove(message.peer, message.tag).catch((error) => setNote(errorText(error))) ?? Promise.resolve();
   }
 
@@ -4338,6 +4340,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         return;
       }
       // Nothing could take it now: it waits, and goes by itself (lib/waiting.ts).
+      tryFailed(sealedAs, error);
       addMessage(to, text, true, sealedAs, lasts || timerOf(to), undefined, undefined, WAITING, Date.now(), { quiet, ...parts });
       const reason = waitingReason(error, to, t('It is too long for LoRa.'));
       setNote(
@@ -5053,6 +5056,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         return;
       }
       try {
+        tryFailed(sealedAs, error);
         addMessage(peer, '', true, sealedAs, lasts || timerOf(peer), await saveClip(audio, ms), undefined, WAITING, Date.now(), parts);
         setReplying(null);
         setNote(
@@ -5427,10 +5431,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const parts: Parts = forwarded ? { forwarded } : answering(peer);
     const identity = peer.slice(CONTACT_PREFIX.length);
     const sealedAs = newTag();
+    // How far it came, for the line that says why it waits (lib/waiting-why.ts).
+    const step: Step = { file: { done: 0, count: 0 } };
     try {
       if (picked.source.size > MAX_FILE) throw new TooLargeError();
       setNote(picked.sticker ? t('Sending the sticker…') : what === 'photo' ? t('Sending the photo…') : t('Sending the file…'));
       const progress = (done: number, count: number) => {
+        step.file = { done, count };
         if (count > 1) {
           const percent = Math.floor((done / count) * 100);
           // Through the server each piece is encrypted as it goes; through Nostr it was before (keepFile).
@@ -5441,7 +5448,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       let sent: { ref: FileRef; offer: FileOffer };
       if (toNostr) {
         const torChat = isTorChat(peer);
-        if (!nostrReady(torChat)) throw new RelayUnreachableError(t('Tor is not ready.'));
+        if (!nostrReady(torChat)) throw new RelayUnreachableError(t('Tor is not ready.'), 'tor');
         if (!goesInPieces(meta, picked.source.size) && picked.source.size > NOSTR_FILE_LIMIT) throw new NostrFileTooLargeError();
         // Through Nostr it is encrypted whole first, then goes: each with its own count (#145 Θ3).
         const ref = await keepFile(picked.source, meta, (done, count) => {
@@ -5459,6 +5466,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } else sent = await sendFile(torOwn(own!, to), picked.source, meta, progress);
       kept = sent.ref;
       offer = sent.offer;
+      delete step.file;
       const sealed = await e2e.sealFile(identity, sent.offer, ownQueue?.senderHex ?? '', { lasts, at: here(), re: parts.re, forwarded, tag: sealedAs });
       // In hidden chats, owed to their phone should it take it only later.
       const way = await handOver(e2e, target, identity, sealed, [sealed.packet], 'message', false, !!hiddenKey);
@@ -5492,6 +5500,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         return;
       }
       // It waits, kept here only, and goes to the relay later (lib/waiting.ts).
+      const failedAt = Date.now();
       const reason = toNostr
         ? t('Photos and files go through Nostr, which cannot be reached.')
         : nearby.hasSlow() && !hiddenKey
@@ -5508,7 +5517,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             setNote(what === 'photo' ? t('Encrypting the photo, {percent}%', { percent }) : t('Encrypting the file, {percent}%', { percent }));
           }
         });
-        addMessage(peer, '', true, newTag(), lasts || timerOf(peer), undefined, ref, WAITING, Date.now(), parts);
+        const waitsAs = newTag();
+        tryFailed(waitsAs, error, step, failedAt);
+        addMessage(peer, '', true, waitsAs, lasts || timerOf(peer), undefined, ref, WAITING, Date.now(), parts);
         setReplying(null);
         const waits = toNostr
           ? what === 'photo' ? t('The photo waits, and goes by itself once Nostr can take it.') : t('The file waits, and goes by itself once Nostr can take it.')

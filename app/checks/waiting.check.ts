@@ -11,6 +11,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { connect, createServer, type AddressInfo, type Socket } from 'node:net';
 import { test } from 'node:test';
 
 import { bytesSource, keepFile, offerRef, readFile, takeFile } from '../lib/attachments';
@@ -18,10 +19,11 @@ import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
 import { nearby, Nearby } from '../lib/nearby';
-import { createQueue, fromHex, receiveMessage, toHex } from '../lib/relay';
+import { createQueue, fromHex, receiveMessage, RelayError, RelayUnreachableError, setAnswerScale, toHex } from '../lib/relay';
 import { forgetSpaceChats, spaceChats } from '../lib/space-chats';
 import { cameAt, canPick, firstLater, LATEST, laterTheirs, quickTimes, SENT_WITHIN, showsAt, stepLater } from '../lib/later';
 import { keepUnsent, nextDue, sendWaiting, takeBack, type SendPlace } from '../lib/waiting';
+import { forgetWhy, kindOf, tryFailed, whyLine, whyWaits, type Why } from '../lib/waiting-why';
 import { isTag, WAITING } from '../lock/history';
 import { setCurrentSpace } from '../lock/keys';
 import { markRestore } from '../lock/restored';
@@ -453,4 +455,116 @@ test('over LoRa, a text too much for it with its link’s preview goes without t
   } finally {
     done();
   }
+});
+
+// A way to the relay at `url` that can break: `after` so many bytes go up on a connection, it says
+// nothing more, or ends. Whole again with `after` null.
+async function breakable(url: string) {
+  const way = { url: '', after: null as number | null, how: 'silent' as 'silent' | 'ends', opened: 0, close: () => undefined as void };
+  const sockets = new Set<Socket>();
+  const server = createServer((phone) => {
+    way.opened += 1;
+    const relay = connect(Number(new URL(url).port), '127.0.0.1');
+    let up = 0;
+    for (const [from, to] of [[phone, relay], [relay, phone]]) {
+      sockets.add(from);
+      from.on('error', () => undefined);
+      from.on('close', () => to.destroy());
+      from.on('data', (bytes) => {
+        if (from === phone) up += bytes.length;
+        if (way.after === null || up <= way.after) to.write(bytes);
+        else if (way.how === 'ends') phone.destroy();
+      });
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  way.url = `ws://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  way.close = () => {
+    sockets.forEach((socket) => socket.destroy());
+    server.close();
+  };
+  return way;
+}
+
+test('a photo that waits says why its last try failed: the server silent, the connection cut on the way, and nothing once it went, once (#261)', { skip: !coreReady || !relayReady }, async () => {
+  const { bob, alice, peer, toAlice, link, done } = await twoPhones();
+  const relay = await startRelay();
+  const way = await breakable(relay);
+  try {
+    const ids = await createQueue({ url: relay });
+    const place: SendPlace = { sends: { url: way.url }, own: { url: way.url }, senderHex: toHex(ids.senderId), here: { relay, relayKey: '' }, ownKey: '', relayUp: true };
+    const photo = randomBytes(2_500_000);
+    const ref = await keepFile(bytesSource(photo), { name: 'p.jpg', mime: 'image/jpeg', kind: 'photo' });
+    assert.equal(ref.count, 3);
+    const [first, second] = ['a1a1a1a1a1a1', 'b2b2b2b2b2b2'];
+    await bob.history.add({ peer, text: '', mine: true, at: 1, tag: first, mark: WAITING, file: ref });
+    await bob.history.add({ peer, text: 'after it', mine: true, at: 2, tag: second, mark: WAITING });
+    // No way for it: never tried, and the one after it waits for it.
+    assert.deepEqual(await sendWaiting(bob, nowhere), []);
+    assert.deepEqual([whyWaits(first), whyWaits(second)], [{ kind: 'untried' }, { kind: 'behind' }]);
+    // The server takes the first piece, then says nothing.
+    link(true);
+    setAnswerScale(0.01);
+    way.after = 1_500_000;
+    const start = Date.now();
+    // Cut while it went up, it holds back none of the others.
+    assert.deepEqual((await sendWaiting(bob, place, start)).map((w) => w.tag), [second]);
+    assert.equal(whyWaits(second), null);
+    const late = whyWaits(first) as Extract<Why, { at: number }>;
+    assert.deepEqual({ ...late, at: 0 }, { kind: 'late', at: 0, done: 1, count: 3 });
+    assert.ok(late.at >= start && late.at <= Date.now());
+    // Passed over until its wait is over, it still says what its last try did.
+    const opened = way.opened;
+    assert.deepEqual(await sendWaiting(bob, place, start + 1000), []);
+    assert.equal(way.opened, opened);
+    assert.deepEqual(whyWaits(first), late);
+    // The connection ends after two pieces.
+    setAnswerScale(null);
+    way.after = 2_400_000;
+    way.how = 'ends';
+    assert.deepEqual(await sendWaiting(bob, place, start + 31_000), []);
+    assert.deepEqual({ ...whyWaits(first), at: 0 }, { kind: 'lost', at: 0, done: 2, count: 3 });
+    assert.equal(bob.history.waiting().find((m) => m.tag === first)?.mark, WAITING);
+    // Whole again, tried twice at once: it goes once, and says nothing more.
+    way.after = null;
+    const [one, two] = await Promise.all([sendWaiting(bob, place, start + 200_000), sendWaiting(bob, place, start + 200_000)]);
+    assert.equal(one, two);
+    assert.equal(one.filter((w) => w.tag === first).length, 1);
+    assert.deepEqual([whyWaits(first), whyWaits(second)], [null, null]);
+    assert.deepEqual(await sendWaiting(bob, place, start + 400_000), []);
+    const came: string[] = [];
+    for (const packet of toAlice) {
+      const got = await alice.receive(packet).catch(() => null);
+      if (got?.kind === 'message' && got.file) {
+        came.push(got.tag);
+        assert.deepEqual(await readFile(await takeFile({ url: relay }, offerRef(got.file))), photo);
+      }
+    }
+    assert.deepEqual(came, [first]);
+  } finally {
+    setAnswerScale(null);
+    way.close();
+    done();
+  }
+});
+
+test('a server that is not there, or full, is told apart, and the line says when and why, never where (#261)', () => {
+  const at = new Date(2026, 11, 22, 14, 27).getTime();
+  const say = (error: unknown, step = {}) => {
+    tryFailed('c3c3c3c3c3c3', error, step, at);
+    return whyLine(whyWaits('c3c3c3c3c3c3')!, at + 60_000);
+  };
+  try {
+    assert.equal(say(new RelayUnreachableError('cannot reach the server at wss://secret.example')), 'Last try 14:27: the server could not be reached');
+    assert.equal(say(new RelayError('full', 2)), 'Last try 14:27: too many messages already wait for them on the server');
+    assert.equal(say(new RelayError('full', 2), { file: { done: 4, count: 9 } }), 'Last try 14:27: the server has no room for files now, with 4 of 9 pieces sent');
+    assert.equal(say(new RelayError('full', 2), { file: { done: 0, count: 1 } }), 'Last try 14:27: the server has no room for files now');
+    assert.equal(say(new Error('disk at /data/secret')), 'Last try 14:27: something went wrong on this phone');
+    assert.equal(kindOf(new RelayError('day', 7)), 'day-full');
+    // Another day's says the day too.
+    assert.doesNotMatch(whyLine(whyWaits('c3c3c3c3c3c3')!, at + 48 * 3600_000), /^Last try 14:27:/);
+  } finally {
+    forgetWhy('c3c3c3c3c3c3');
+  }
+  assert.equal(whyWaits('c3c3c3c3c3c3'), null);
 });

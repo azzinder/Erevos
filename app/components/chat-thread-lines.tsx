@@ -5,7 +5,7 @@
 // The lines of a chat's thread, the rows of its details, and the chat screen's styles
 // (app/chat.tsx).
 
-import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { memo, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { Animated, Image, Platform, Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type TextStyle } from 'react-native';
 import { shownLine } from '../lib/call-lines';
 import { voiceDuration } from '../lib/voice';
@@ -45,6 +45,8 @@ import { t, locale, plural, useLang } from '../lib/i18n';
 import { caption, clearWhere, pad, threadCaption, timerLabel, type Message } from '../lib/chat-screen';
 import { partLeft, secondsLeft, THREAD_DOT, THREAD_LINE, timeColumn, vanishTick } from '../lib/clear-chat';
 import { dayLabel } from '../lib/day-mark';
+import { onWhy, whyLine, whyWaits } from '../lib/waiting-why';
+import { WAITING } from '../lock/history';
 
 // A round button under the picture in a chat's details, with its name under it.
 export function QuickAction({ title, sign, on = false, onPress }: { title: string; sign: string; on?: boolean; onPress: () => void }) {
@@ -302,9 +304,9 @@ function ClearWho({ message, name, colors }: { message: Message; name: string; c
 }
 
 /** What a screen reader says of a message in Clear view, as one thing (Κ7 2): «You, 15:12, read by them: …». */
-export function clearSpoken(message: Message, name: string): string {
+export function clearSpoken(message: Message, name: string, why = ''): string {
   const where = clearWhere(message);
-  const head = [message.mine ? t('You') : name, message.at ? clock(message.at) : '', where].filter(Boolean).join(', ');
+  const head = [message.mine ? t('You') : name, message.at ? clock(message.at) : '', where, why].filter(Boolean).join(', ');
   return `${head}: ${message.voice ? t('Voice message, {n} sec.', { n: Math.round(message.voice.ms / 1000) }) : messageLine(message)}`;
 }
 
@@ -450,6 +452,9 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
   const lifted = useLifted();
   const ink = message.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
   const clear = isClearColors(colors);
+  // Ours that waits says what stopped its last try, as it happens (lib/waiting-why.ts).
+  const held = useSyncExternalStore(onWhy, () => (message.mine && message.mark === WAITING && !message.sending ? whyWaits(message.tag) : null), () => null);
+  const why = held ? whyLine(held) : '';
   // A Thread (12-12): no bubble; the time, a line and a dot at the left, who wrote it above.
   const thread = useThreadView();
   // A sticker, built in or made from a photo, shows on its own, with no bubble.
@@ -518,7 +523,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               acts.menu(message);
             }}
             // Clear view: one thing for a screen reader, who, when, where it is, and what it says (Κ7 2).
-            accessibilityLabel={clear ? clearSpoken(message, name) : undefined}
+            accessibilityLabel={clear ? clearSpoken(message, name, why) : undefined}
             accessibilityHint={message.voice ? t('Tap to play, hold for more') : message.file ? t('Tap to open, hold for more') : t('Hold for more')}
             style={[
               styles.bubble,
@@ -628,6 +633,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
             )}
             {message.preview && !message.voice && !message.file && !stranger ? <PreviewCard preview={message.preview} ink={ink} /> : null}
             <CaptionLine message={message} waits={waits} style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]} />
+            {why ? <Text style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{why}</Text> : null}
             {clear && message.until ? <ClearVanish until={message.until} lasts={message.lasts} colors={colors} /> : null}
             {thread && message.until ? <ThreadVanish until={message.until} lasts={message.lasts} /> : null}
           </Pressable>

@@ -22,6 +22,7 @@ import { carriedFor, contactTarget, sealedTarget, sendSealed, sentMark, type Spa
 import { t } from './i18n';
 import { inTurn, needsRearm, ownerLooks, safetyDue, safetyStopped } from './safety';
 import { sealPanicSends } from './panic-seal';
+import { forgetWhy, passedOver, SoundGoneError, tryFailed, type Step } from './waiting-why';
 
 type Chats = Pick<SpaceChats, 'e2e' | 'history'>;
 
@@ -217,31 +218,42 @@ async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): 
   const stuck = new Set<string>();
   for (const message of history.waiting()) {
     const { peer, tag } = message;
-    if (stuck.has(peer) || !peer.startsWith(CONTACT_PREFIX)) continue;
+    if (!peer.startsWith(CONTACT_PREFIX)) continue;
+    if (stuck.has(peer)) {
+      if (message.at <= now) passedOver(tag, 'behind');
+      continue;
+    }
+    // How far this try came, for the line that says why it failed (lib/waiting-why.ts).
+    const step: Step = {};
     const identity = peer.slice(CONTACT_PREFIX.length);
     const tried = tries.get(tag);
     if (message.at > now) {
       if ((tried && tried.next > now) || !place.relayUp || !place.sends) continue;
       try {
-        const { lasts, held, heldFor, resend } = await holdLater(e2e, place, identity, message);
+        const { lasts, held, heldFor, resend } = await holdLater(e2e, place, identity, message, step);
         tries.delete(tag);
+        forgetWhy(tag);
         if (await history.sent(peer, tag, lasts, { held, heldFor, resend })) went.push({ peer, tag, lasts, held, heldFor });
-      } catch {
+      } catch (error) {
+        tryFailed(tag, error, step);
         const count = (tried?.count ?? 0) + 1;
         tries.set(tag, { count, next: now + Math.min(LONGEST_WAIT, FIRST_WAIT * 2 ** (count - 1)) });
       }
       continue;
     }
     if ((tried && tried.next > now) || !canGo(e2e, place, identity, message)) {
+      passedOver(tag, 'untried');
       stuck.add(peer);
       continue;
     }
     try {
-      const { lasts, bare } = await sendOne(e2e, place, identity, message);
+      const { lasts, bare } = await sendOne(e2e, place, identity, message, step);
       tries.delete(tag);
+      forgetWhy(tag);
       await pieceWent(e2e, tag).catch(() => undefined);
       if (await history.sent(peer, tag, lasts, { bare })) went.push({ peer, tag, lasts, ...(bare ? { bare: true as const } : {}) });
     } catch (error) {
+      tryFailed(tag, error, step);
       const count = (tried?.count ?? 0) + 1;
       tries.set(tag, { count, next: now + Math.min(LONGEST_WAIT, FIRST_WAIT * 2 ** (count - 1)) });
       // Nothing could take it now: the ones after it wait too, so they go in their order. One that
@@ -272,7 +284,7 @@ export function nextDue(history: Pick<Chats['history'], 'waiting'>, now = Date.n
  * It does not say where we are (our queue, our relay): when it comes, that may have changed since,
  * and their phone goes on writing where we last said.
  */
-export async function holdLater(e2e: E2E, place: SendPlace, identity: string, message: Message): Promise<{ lasts: number; held: HeldAt; heldFor: string; resend?: Resend }> {
+export async function holdLater(e2e: E2E, place: SendPlace, identity: string, message: Message, step: Step = {}): Promise<{ lasts: number; held: HeldAt; heldFor: string; resend?: Resend }> {
   const queue = e2e.queueOf(identity);
   const sends = place.sends;
   if (!sends || !queue?.sender) throw new NoWayError();
@@ -283,14 +295,15 @@ export async function holdLater(e2e: E2E, place: SendPlace, identity: string, me
   let packets: Uint8Array[];
   if (message.voice) {
     const audio = await loadClip(message.voice);
-    if (!audio) throw new Error(t("This voice message's sound is gone."));
+    if (!audio) throw new SoundGoneError();
     const voice = await e2e.sealVoice(identity, audio, message.voice.ms, '', options);
     sealed = voice;
     packets = voice.packets;
   } else if (message.file) {
     if (!place.own) throw new NoWayError();
     // A chat that goes only through Tor sends its files on its own circuits too.
-    const offer = await uploadFile(e2e.torChat(identity) ? { ...place.own, torChat: circuitOf(identity) } : place.own, message.file, undefined, message.at);
+    const offer = await uploadFile(e2e.torChat(identity) ? { ...place.own, torChat: circuitOf(identity) } : place.own, message.file, goingUp(step, message.file), message.at);
+    delete step.file;
     const file = await e2e.sealFile(identity, offer, '', options);
     sealed = file;
     packets = [file.packet];
@@ -531,11 +544,19 @@ function throughRelay(place: SendPlace, queue: { sender: string; relay: string; 
   }
 }
 
+// Notes in `step` that a file starts to go up, and returns what notes each piece the server took.
+function goingUp(step: Step, { count }: { count: number }): (done: number, of: number) => void {
+  step.file = { done: 0, count };
+  return (done, of) => {
+    step.file = { done, count: of };
+  };
+}
+
 // Seals the message, with its tag, and hands it on as the chat does: nearby when they are, and
 // through the relay, after the conversation's first packet if the relay has not taken that yet.
 // A text only LoRa could take, but too much for it with its link's preview, is sealed again
 // without the preview, for LoRa. Returns how long it lasts once read, and whether it went so (`bare`).
-async function sendOne(e2e: E2E, place: SendPlace, identity: string, message: Message): Promise<{ lasts: number; bare: boolean }> {
+async function sendOne(e2e: E2E, place: SendPlace, identity: string, message: Message, step: Step): Promise<{ lasts: number; bare: boolean }> {
   // It says when it was written, as it shows here (`sent`): sealed only now, it would show on their
   // phone as new, after what came since (#257).
   const options = { at: place.here, tag: message.tag, lasts: message.lasts ?? 0, re: message.re, forwarded: message.forwarded, sent: message.at };
@@ -544,7 +565,7 @@ async function sendOne(e2e: E2E, place: SendPlace, identity: string, message: Me
   let worthCarrying = true;
   if (message.voice) {
     const audio = await loadClip(message.voice);
-    if (!audio) throw new Error(t("This voice message's sound is gone."));
+    if (!audio) throw new SoundGoneError();
     const voice = await e2e.sealVoice(identity, audio, message.voice.ms, place.senderHex, options);
     sealed = voice;
     packets = voice.packets;
@@ -555,7 +576,8 @@ async function sendOne(e2e: E2E, place: SendPlace, identity: string, message: Me
     const toNostr = !place.own || !queue?.sender || !place.senderHex || !place.sends ? e2e.nostrPlace(identity) : null;
     // A chat that goes only through Tor sends its files through Tor too, whatever the space's way.
     const tor = e2e.torChat(identity);
-    const offer = toNostr ? await offerOnNostr(refSource(message.file), message.file, toNostr, undefined, tor) : await uploadFile(tor ? { ...place.own!, torChat: circuitOf(identity) } : place.own!, message.file);
+    const offer = toNostr ? await offerOnNostr(refSource(message.file), message.file, toNostr, goingUp(step, message.file), tor) : await uploadFile(tor ? { ...place.own!, torChat: circuitOf(identity) } : place.own!, message.file, goingUp(step, message.file));
+    delete step.file;
     const file = await e2e.sealFile(identity, offer, place.senderHex, options);
     sealed = file;
     packets = [file.packet];
