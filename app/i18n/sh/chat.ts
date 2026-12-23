@@ -545,4 +545,5 @@ export const chat: Record<string, string> = {
   "An earlier message to them goes first": "Prvo ide ranija poruka toj osobi",
   "Last try {when}: {reason}": "Posljednji pokušaj {when}: {reason}",
   "Last try {when}: {reason}, with {done} of {count} pieces sent": "Posljednji pokušaj {when}: {reason}, poslano {done} od {count} dijelova",
+  "The connection was lost while it was going.": "Veza je prekinuta tijekom slanja.",
 };

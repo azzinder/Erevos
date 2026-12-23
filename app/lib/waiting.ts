@@ -14,7 +14,7 @@ import type { E2E, Where } from './e2e';
 import { loraSent } from './lora-sent';
 import { nearby, NoWayError, TooLargeForSlowWayError, type NearHeard } from './nearby';
 import { toBase64, fromBase64 } from './crypto';
-import { canHoldAt, canTryLater, CannotHoldError, dropLater, fromHex, isQueueFull, RelayError, sameRelay, sendMessage, sendMessageLater, type HeldAt, type Mark, type Relay } from './relay';
+import { canHoldAt, canTryLater, CannotHoldError, dropLater, fromHex, isCut, isQueueFull, RelayError, sameRelay, sendMessage, sendMessageLater, type HeldAt, type Mark, type Relay } from './relay';
 import { circuitOf } from './tor-chats';
 import { nostrOnlyWay, orNostr, type ForNostr } from './nostr-chats';
 import { nostrReady } from './nostr';
@@ -257,8 +257,9 @@ async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): 
       const count = (tried?.count ?? 0) + 1;
       tries.set(tag, { count, next: now + Math.min(LONGEST_WAIT, FIRST_WAIT * 2 ** (count - 1)) });
       // Nothing could take it now: the ones after it wait too, so they go in their order. One that
-      // failed of itself (its sound gone, say) holds none of the others back.
-      if (canWait(error)) stuck.add(peer);
+      // failed of itself (its sound gone, say), or a file cut on its way up, which a weak network does
+      // to a photo and not to words, holds none of the others back.
+      if (canWait(error) && !isCut(error)) stuck.add(peer);
     }
   }
   // What the panic password sends, sealed again when due (lib/panic-seal.ts), as the owner looks:

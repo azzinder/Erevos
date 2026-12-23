@@ -1352,7 +1352,7 @@ Markierungen.
 - **Wartet:** Eine Nachricht, die nichts annehmen konnte, weil der Server nicht erreichbar und das andere Telefon nicht
   in der Nähe ist, bleibt im Chat als **Wartet** markiert und geht von selbst, der Reihe nach, sobald der Server oder
   das andere Telefon in der Nähe sie annehmen kann, solange ein Bereich offen ist; dann zeigt sie **✓**. Ein Text
-  wartet sofort. Eine Sprachnachricht, ein Foto oder eine Datei fragt zuerst: **Warten lassen** oder **Löschen**. Eine
+  wartet sofort. Eine Sprachnachricht, ein Foto oder eine Datei fragt zuerst: **Warten lassen** oder **Löschen**. Dasselbe fragt ein Foto oder eine Datei, wenn die Verbindung beim Senden abbricht. Eine
   wartende Nachricht wird nur auf diesem Telefon gelöscht. In versteckten Chats wartet sie auch, geht aber nur über
   deren Server, nie an das Telefon in der Nähe oder über LoRa: solange sie offen sind, oder, mit eingeschaltetem
   **Empfangen, wenn geschlossen**, solange der Bereich offen ist. Wenn die Warteschlange des Kontakts auf dem Server

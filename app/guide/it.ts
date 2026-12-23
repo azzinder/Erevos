@@ -1280,7 +1280,7 @@ resta a **✓**. I gruppi pubblici non hanno segni. Un computer collegato a ques
 - **In attesa:** un messaggio che niente ha potuto prendere, perché il server non è raggiungibile e il suo telefono non
   è vicino, resta nella chat segnato **In attesa**, e parte da solo, in ordine, appena il server o il suo telefono vicino
   può prenderlo, mentre uno spazio è aperto; allora mostra **✓**. Un testo aspetta subito. Un messaggio vocale, una foto
-  o un file prima chiede: **Lascia in attesa** o **Elimina**. Un messaggio in attesa si elimina solo su questo telefono.
+  o un file prima chiede: **Lascia in attesa** o **Elimina**. Lo stesso chiede una foto o un file se la connessione cade durante l’invio. Un messaggio in attesa si elimina solo su questo telefono.
   Anche nelle chat nascoste aspetta, ma passa solo dal loro server, mai dal telefono vicino o via LoRa: mentre sono
   aperte, oppure, con **Ricevere da chiuse** attivo, mentre lo spazio è aperto. Quando la coda del contatto sul server è
   piena, un testo, un messaggio vocale, una foto o un file va comunque ai suoi dispositivi collegati, se ne ha, appare

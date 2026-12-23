@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 import { connect, createServer, type AddressInfo, type Socket } from 'node:net';
 import { test } from 'node:test';
 
-import { bytesSource, keepFile, offerRef, readFile, takeFile } from '../lib/attachments';
+import { bytesSource, keepFile, offerRef, readFile, sendFile, takeFile } from '../lib/attachments';
 import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
@@ -22,7 +22,7 @@ import { nearby, Nearby } from '../lib/nearby';
 import { createQueue, fromHex, receiveMessage, RelayError, RelayUnreachableError, setAnswerScale, toHex } from '../lib/relay';
 import { forgetSpaceChats, spaceChats } from '../lib/space-chats';
 import { cameAt, canPick, firstLater, LATEST, laterTheirs, quickTimes, SENT_WITHIN, showsAt, stepLater } from '../lib/later';
-import { keepUnsent, nextDue, sendWaiting, takeBack, type SendPlace } from '../lib/waiting';
+import { canWait, keepUnsent, nextDue, sendWaiting, takeBack, type SendPlace } from '../lib/waiting';
 import { forgetWhy, kindOf, tryFailed, whyLine, whyWaits, type Why } from '../lib/waiting-why';
 import { isTag, WAITING } from '../lock/history';
 import { setCurrentSpace } from '../lock/keys';
@@ -567,4 +567,50 @@ test('a server that is not there, or full, is told apart, and the line says when
     forgetWhy('c3c3c3c3c3c3');
   }
   assert.equal(whyWaits('c3c3c3c3c3c3'), null);
+});
+
+test('a photo sent as the connection drops can wait, whichever piece it was at, and no server is called old for it (#261)', { skip: !relayReady }, async () => {
+  const relay = await startRelay();
+  const send = async (after: number, how: 'silent' | 'ends', size: number, way = null as Awaited<ReturnType<typeof breakable>> | null) => {
+    const own = way ?? (await breakable(relay));
+    own.after = after;
+    own.how = how;
+    setAnswerScale(how === 'silent' ? 0.01 : null);
+    const kept = blobs.size + files.size;
+    try {
+      await sendFile({ url: own.url }, bytesSource(randomBytes(size)), { name: 'p.jpg', mime: 'image/jpeg', kind: 'photo' });
+      return null;
+    } catch (error) {
+      // Nothing of it stays here: what waits is kept anew (keepFile).
+      assert.equal(blobs.size + files.size, kept);
+      return error as Error;
+    } finally {
+      setAnswerScale(null);
+      if (!way) own.close();
+    }
+  };
+  // At the second of three pieces, and silent at the only one: it waits, and the server is not old.
+  for (const error of [await send(1_500_000, 'ends', 2_500_000), await send(1_500_000, 'silent', 2_500_000), await send(10_000, 'silent', 60_000)]) {
+    assert.ok(error && canWait(error), String(error));
+    assert.doesNotMatch(error.message, /older/);
+  }
+  // Closed at the first piece by one that never took any: perhaps old, and it waits all the same.
+  const way = await breakable(relay);
+  try {
+    const first = await send(10_000, 'ends', 60_000, way);
+    assert.ok(first && canWait(first), String(first));
+    assert.match(first.message, /older/);
+    assert.equal(kindOf(first), 'lost');
+    // Once it took one, a cut at the first piece is only that.
+    way.after = null;
+    await sendFile({ url: way.url }, bytesSource(randomBytes(60_000)), { name: 'p.jpg', mime: 'image/jpeg', kind: 'photo' });
+    const again = await send(10_000, 'ends', 60_000, way);
+    assert.ok(again && canWait(again), String(again));
+    assert.doesNotMatch(again.message, /older/);
+  } finally {
+    way.close();
+  }
+  // What the server itself says stays as it was: no room may wait, no such file may not.
+  assert.equal(canWait(new RelayError('full', 2)), true);
+  assert.equal(canWait(new RelayError('gone', 1)), false);
 });

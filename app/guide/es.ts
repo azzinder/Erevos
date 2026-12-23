@@ -1281,7 +1281,7 @@ marcas. Un ordenador vinculado a este teléfono muestra las mismas marcas.
 - **En espera:** un mensaje que nada pudo recoger, porque el servidor no está disponible y su teléfono no está cerca, se
   queda en el chat marcado como **En espera**, y sale solo, en orden, en cuanto el servidor o su teléfono cercano pueden
   recibirlo, mientras haya un espacio abierto; entonces muestra **✓**. Un texto espera directamente. Un mensaje de voz,
-  una foto o un archivo pregunta antes: **Dejar en espera** o **Eliminar**. Un mensaje en espera se elimina solo en este
+  una foto o un archivo pregunta antes: **Dejar en espera** o **Eliminar**. Lo mismo pregunta una foto o un archivo si se pierde la conexión mientras lo envías. Un mensaje en espera se elimina solo en este
   teléfono. En los chats ocultos también espera, pero sale solo por su servidor, nunca al teléfono cercano ni por LoRa:
   mientras están abiertos, o, con **Recibir estando cerrados** activado, mientras el espacio está abierto. Cuando la
   cola del contacto en el servidor está llena, un texto, mensaje de voz, foto o archivo sigue yendo a sus dispositivos

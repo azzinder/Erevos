@@ -1190,7 +1190,7 @@ message stays at **✓**. Public groups have no marks. A computer linked to this
 - **Waiting:** a message nothing could take, as the server cannot be reached and their phone is not near, stays in
   the chat marked **Waiting**, and goes by itself, in order, once the server or their phone nearby can take it, while a
   space is open; then it shows **✓**. A text waits at once. A voice message, photo or file asks first: **Keep it
-  waiting** or **Delete it**. A waiting message is deleted on this phone only. In hidden chats it waits too, but goes
+  waiting** or **Delete it**. A photo or file whose connection drops while you send it asks the same. A waiting message is deleted on this phone only. In hidden chats it waits too, but goes
   through their server only, never to the phone nearby or over LoRa: while they are open, or, with **Receive while
   closed** on, while the space is open. When the contact's queue on the server is full, a text, voice message, photo or file still goes to their linked
   devices, if they have any, shows as sent, and is tried again for their phone while hidden chats stay open: closed

@@ -1270,7 +1270,7 @@ este celular mostra as mesmas marcas.
 - **Aguardando:** uma mensagem que nada pôde pegar, porque o servidor não está acessível e o celular da pessoa não está
   perto, fica na conversa marcada **Aguardando**, e vai sozinha, em ordem, assim que o servidor ou o celular da pessoa por
   perto puder pegá-la, enquanto um espaço estiver aberto; então ela mostra **✓**. Um texto aguarda na hora. Uma
-  mensagem de voz, foto ou arquivo pergunta antes: **Deixar aguardando** ou **Apagar**. Uma mensagem aguardando é
+  mensagem de voz, foto ou arquivo pergunta antes: **Deixar aguardando** ou **Apagar**. Uma foto ou arquivo pergunta o mesmo se a conexão cair durante o envio. Uma mensagem aguardando é
   apagada só neste celular. Nas conversas ocultas ela também aguarda, mas vai só pelo servidor delas, nunca para o celular
   por perto nem por LoRa: enquanto elas estão abertas, ou, com **Receber quando fechadas** ativado, enquanto o espaço
   está aberto. Quando a fila do contato no servidor está cheia, um texto, mensagem de voz, foto ou arquivo ainda vai para

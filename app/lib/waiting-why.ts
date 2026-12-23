@@ -61,7 +61,7 @@ export function kindOf(error: unknown, step: Step = {}): WhyKind {
   // With the app's VPN down and nothing let out without it, that is why nothing answers.
   if (error instanceof RelayUnreachableError) return vpnHolds() ? 'vpn' : (error.how ?? 'unreachable');
   if (error instanceof RelayError) {
-    // A connection that ended while a piece went up (lib/relay.ts older).
+    // A connection that ended while a piece went up (lib/relay.ts cutOnFile).
     if (error.ended) return kindOf(error.ended, step);
     if (isDayFull(error)) return 'day-full';
     if (isQueueFull(error)) return step.file ? 'files-full' : 'inbox-full';

@@ -1230,7 +1230,7 @@ ostaje na **✓**. Javne grupe nemaju oznake. Računar povezan s ovim telefonom 
 - **Na čekanju:** poruka koju ništa nije moglo preuzeti, jer server nije dostupan, a telefon te osobe nije u blizini,
   ostaje u razgovoru označena s **Na čekanju** i odlazi sama, redom, čim je server ili telefon te osobe u blizini može
   preuzeti, dok je neki prostor otvoren; tada prikazuje **✓**. Tekst odmah čeka. Glasovna poruka, fotografija ili
-  datoteka prvo pita: **Neka čeka** ili **Obriši je**. Poruka na čekanju briše se samo na ovom telefonu. U skrivenim
+  datoteka prvo pita: **Neka čeka** ili **Obriši je**. Isto pita i fotografija ili datoteka ako se veza prekine tijekom slanja. Poruka na čekanju briše se samo na ovom telefonu. U skrivenim
   razgovorima i ona čeka, ali ide samo preko njihovog servera, nikad na telefon u blizini ili preko LoRa veze: dok su
   otvoreni, ili, s uključenim **Primanje dok su zatvoreni**, dok je prostor otvoren. Kad je red kontakta na serveru
   pun, tekst, glasovna poruka, fotografija ili datoteka ipak ide na njegove povezane uređaje, ako ih ima, prikazuje se

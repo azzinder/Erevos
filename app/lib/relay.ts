@@ -202,8 +202,10 @@ export type Fallback = { relay: Relay; senderId?: Uint8Array };
 export class RelayError extends Error {
   /** The relay's status byte when it refused the request, such as NOT_FOUND. */
   status?: number;
-  /** What ended the connection, when it ended while a piece of a file went (older). */
+  /** What ended the connection, when this says so in other words (cutOnFile). */
   ended?: RelayUnreachableError;
+  /** The connection ended while a piece of a file went or came: it may go later. */
+  cut?: true;
 
   constructor(message: string, status?: number) {
     super(message);
@@ -300,8 +302,13 @@ export function isRelayAddress(url: string): boolean {
  * (full, could not save it, could not reach the next relay, or a free place there used its day).
  */
 export function canTryLater(error: unknown): boolean {
-  if (error instanceof RelayUnreachableError) return true;
+  if (error instanceof RelayUnreachableError || isCut(error)) return true;
   return error instanceof RelayError && (error.status === FULL || error.status === FAILED || error.status === UNREACHABLE || error.status === DAY_FULL);
+}
+
+/** Whether the connection ended while a piece of a file went or came. */
+export function isCut(error: unknown): boolean {
+  return error instanceof RelayError && error.cut === true;
 }
 
 /** Whether the relay said a free place there (an open place) used all it may today: new chats,
@@ -2467,8 +2474,7 @@ export function relayPath(url: string, path: '/sealed' | '/files' | '/join' | '/
 
 /** Relay addresses that differ only in case or a trailing slash are the same relay. */
 export function sameRelay(a: string, b: string): boolean {
-  const plain = (url: string) => url.trim().replace(/\/+$/, '').toLowerCase();
-  return plain(a) === plain(b);
+  return plainUrl(a) === plainUrl(b);
 }
 
 /** One connection to a relay for many requests, each answered before the next goes. */
@@ -2478,7 +2484,11 @@ export class RelaySession {
   private readonly channel: Channel | null;
   private last: Promise<unknown> = Promise.resolve();
 
-  private constructor(line: Line, channel: Channel | null) {
+  /** The relay's address. */
+  readonly url: string;
+
+  private constructor(url: string, line: Line, channel: Channel | null) {
+    this.url = url;
     this.line = line;
     this.channel = channel;
   }
@@ -2496,7 +2506,7 @@ export class RelaySession {
     if (pin) {
       try {
         const { line, channel, reply } = await openChannel(relay, pin, throughTor, null);
-        if (reply[0] === OK) return new RelaySession(line, channel);
+        if (reply[0] === OK) return new RelaySession(relay.url, line, channel);
         line.close();
         throw new RelayUnreachableError(t('cannot reach the server at {url}, or the token is wrong', { url: relay.url }));
       } catch (error) {
@@ -2506,7 +2516,7 @@ export class RelaySession {
     const line = await plainLine(relay, throughTor);
     // No channel there: a relay from before them, or none could be reached.
     if (pin) noChannelAt(relay.url);
-    return new RelaySession(line, null);
+    return new RelaySession(relay.url, line, null);
   }
 
   /** Sends one request after the ones before it are answered, and returns its reply. */
@@ -2590,11 +2600,25 @@ function checkFile(reply: Uint8Array, what: string): void {
   throw new RelayError(`${what}: unexpected reply ${reply[0]}`, reply[0]);
 }
 
-// A relay from before files closes the connection at a file request.
-function older(error: unknown): unknown {
+// Relays that answered a request of files since Erevos started, by address: none of them is older than files.
+const takeFiles = new Set<string>();
+const plainUrl = (url: string) => url.trim().replace(/\/+$/, '').toLowerCase();
+
+// What a file's request that failed says. A relay from before files closes the connection at one,
+// but so does a network that drops while a photo goes up. So a server is said to be older only when
+// it closed the connection and never answered a request of files, and either way what was going may
+// wait and go later (canTryLater), as after any connection lost.
+function cutOnFile(error: unknown, url: string): unknown {
+  if (error instanceof RelayUnreachableError && (error.how !== 'lost' || takeFiles.has(plainUrl(url)))) {
+    error.cut = true;
+    return error;
+  }
   if (error instanceof RelayError && error.status === undefined) {
     const said = new RelayError(t('{reason}. A server older than this app cannot take files: update it.', { reason: error.message }));
-    if (error instanceof RelayUnreachableError) said.ended = error;
+    if (error instanceof RelayUnreachableError) {
+      said.ended = error;
+      said.cut = true;
+    }
     return said;
   }
   return error;
@@ -2613,8 +2637,9 @@ export async function putChunk(session: RelaySession, chunk: Uint8Array, from = 
   new DataView(bytes.buffer).setUint32(head, chunk.length);
   bytes.set(chunk, head + 4);
   const reply = await session.call(bytes).catch((error) => {
-    throw older(error);
+    throw cutOnFile(error, session.url);
   });
+  takeFiles.add(plainUrl(session.url));
   checkFile(reply, 'send');
   if (reply.length !== 25) throw new RelayError('send: unexpected reply');
   return reply.slice(1);
@@ -2636,8 +2661,9 @@ function fileRequest(op: number, id: Uint8Array, via?: string): Uint8Array {
 /** Takes one chunk, from our relay or, with `via`, from that relay through ours. Null if it is gone. */
 export async function getChunk(session: RelaySession, id: Uint8Array, via?: string): Promise<Uint8Array | null> {
   const reply = await session.call(fileRequest(FILE_GET, id, via)).catch((error) => {
-    throw older(error);
+    throw cutOnFile(error, session.url);
   });
+  takeFiles.add(plainUrl(session.url));
   if (reply[0] === NOT_FOUND) return null;
   checkFile(reply, 'receive');
   const length = reply.length >= 5 ? new DataView(reply.buffer, reply.byteOffset, reply.byteLength).getUint32(1) : -1;

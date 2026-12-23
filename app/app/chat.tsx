@@ -226,7 +226,7 @@ import {
   createQueue,
   fromHex,
   isLentToken,
-  isQueueNotFound,
+  isCut, isQueueNotFound,
   lendTicket,
   listInvites,
   makeInvite,
@@ -5501,7 +5501,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       }
       // It waits, kept here only, and goes to the relay later (lib/waiting.ts).
       const failedAt = Date.now();
-      const reason = toNostr
+      const reason = isCut(error)
+        ? t('The connection was lost while it was going.')
+        : toNostr
         ? t('Photos and files go through Nostr, which cannot be reached.')
         : nearby.hasSlow() && !hiddenKey
           ? t('Photos and files go through the server, which cannot be reached, and LoRa takes only text.')

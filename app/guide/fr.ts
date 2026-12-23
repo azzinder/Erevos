@@ -1348,7 +1348,7 @@ dont l’{=Erevos} est plus ancien que ces marques ne dit rien, donc il reste so
 - **En attente :** un message que rien n’a pu prendre, parce que le serveur est injoignable et que son téléphone n’est
   pas proche, reste dans la discussion marqué **En attente**, et part tout seul, dans l’ordre, dès que le serveur ou son
   téléphone à proximité peut le prendre, tant qu’un espace est ouvert ; il affiche alors **✓**. Un texte attend
-  aussitôt. Un message vocal, une photo ou un fichier demande d’abord : **Laisser en attente** ou **Supprimer**. Un
+  aussitôt. Un message vocal, une photo ou un fichier demande d’abord : **Laisser en attente** ou **Supprimer**. Une photo ou un fichier demande la même chose si la connexion se perd pendant l’envoi. Un
   message en attente n’est supprimé que sur ce téléphone. Dans les discussions masquées, il attend aussi, mais ne passe
   que par leur serveur, jamais vers le téléphone à proximité ni par LoRa : tant qu’elles sont ouvertes, ou, avec
   **Recevoir une fois fermées** activé, tant que l’espace est ouvert. Quand la file d’attente du contact sur le serveur

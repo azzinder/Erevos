@@ -544,4 +544,5 @@ export const chat: Record<string, string> = {
   "An earlier message to them goes first": "Uma mensagem anterior para essa pessoa vai primeiro",
   "Last try {when}: {reason}": "Última tentativa {when}: {reason}",
   "Last try {when}: {reason}, with {done} of {count} pieces sent": "Última tentativa {when}: {reason}, com {done} de {count} partes enviadas",
+  "The connection was lost while it was going.": "A conexão caiu durante o envio.",
 };

@@ -545,4 +545,5 @@ export const chat: Record<string, string> = {
   "An earlier message to them goes first": "Προηγείται ένα παλιότερο μήνυμα προς την ίδια επαφή",
   "Last try {when}: {reason}": "Τελευταία προσπάθεια {when}: {reason}",
   "Last try {when}: {reason}, with {done} of {count} pieces sent": "Τελευταία προσπάθεια {when}: {reason}, είχαν σταλεί {done} από {count} κομμάτια",
+  "The connection was lost while it was going.": "Η σύνδεση χάθηκε την ώρα που έφευγε.",
 };
