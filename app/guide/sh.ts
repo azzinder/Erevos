@@ -1236,6 +1236,11 @@ ostaje na **✓**. Javne grupe nemaju oznake. Računar povezan s ovim telefonom 
   pun, tekst, glasovna poruka, fotografija ili datoteka ipak ide na njegove povezane uređaje, ako ih ima, prikazuje se
   kao poslana i ponovo se pokušava poslati na njegov telefon dok su skriveni razgovori otvoreni: ako se zatvore prije
   nego što je otišla, njegov telefon je nikad ne dobija.
+- **Zašto čeka:** ispod poruke označene s **Na čekanju** jedan red kaže kad se posljednji put pokušala poslati i šta
+  ju je zaustavilo, kao **Posljednji pokušaj 14:27: server nije odgovorio na vrijeme**, a za fotografiju ili datoteku
+  u dijelovima i koliko ih je već otišlo. **Još nije pokušano otkad je Erevos otvoren** kaže da još nije bilo načina
+  da se pokuša, a **Prvo ide ranija poruka toj osobi** da čeka svoj red. Razlog se čuva samo dok Erevos radi, nikad se
+  ne zapisuje na telefon i ne imenuje nijedan server.
 - **Pošalji kasnije:** zadržite prst na strelici za slanje i izaberite **Kasnije…**, ili dodirnite **+**, a zatim
   **Pošalji kasnije**. Izaberite vrijeme jednim dodirom (**Za 1 sat**, **Večeras u 20:00**, **Sutra u 09:00**) ili
   dan, sat i minute, do godinu dana unaprijed, pa **Pošalji kasnije**. Poruka ostaje u razgovoru označena sa

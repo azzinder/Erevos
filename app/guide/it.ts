@@ -1286,6 +1286,11 @@ resta a **✓**. I gruppi pubblici non hanno segni. Un computer collegato a ques
   piena, un testo, un messaggio vocale, una foto o un file va comunque ai suoi dispositivi collegati, se ne ha, appare
   come inviato, e viene ritentato per il suo telefono finché le chat nascoste restano aperte: se si chiudono prima che
   parta, il suo telefono non lo riceve mai.
+- **Perché aspetta:** sotto un messaggio segnato **In attesa**, una riga dice quando è stato provato l’ultima volta e
+  che cosa l’ha fermato, come **Ultimo tentativo 14:27: il server non ha risposto in tempo**, e, per una foto o un
+  file in parti, quante erano partite. **Non ancora provato da quando Erevos è aperto** dice che non c’è ancora stato
+  modo di provarlo, e **Prima parte un messaggio precedente a questa persona** che aspetta il suo turno. Il motivo
+  resta solo finché Erevos è in funzione, non viene mai scritto sul telefono e non nomina alcun server.
 - **Invia più tardi:** tieni premuta la freccia di invio e scegli **Più tardi…**, oppure tocca **+** e poi **Invia più
   tardi**. Scegli un’ora con un tocco (**Tra 1 ora**, **Stasera 20:00**, **Domani 09:00**) o il giorno, l’ora e i
   minuti, fino a un anno avanti, poi **Invia più tardi**. Il messaggio resta nella chat segnato **Programmato** con la

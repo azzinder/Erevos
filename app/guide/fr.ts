@@ -1355,6 +1355,12 @@ dont l’{=Erevos} est plus ancien que ces marques ne dit rien, donc il reste so
   est pleine, un texte, un message vocal, une photo ou un fichier va tout de même à ses appareils associés, s’il en a,
   s’affiche comme envoyé, et est retenté pour son téléphone tant que les discussions masquées restent ouvertes : si
   elles sont fermées avant qu’il soit parti, son téléphone ne le reçoit jamais.
+- **Pourquoi il attend :** sous un message marqué **En attente**, une ligne dit quand il a été essayé pour la dernière
+  fois et ce qui l’a arrêté, comme **Dernier essai 14:27 : le serveur n’a pas répondu à temps**, et, pour une photo ou
+  un fichier en morceaux, combien étaient partis. **Pas encore essayé depuis l’ouverture d’Erevos** dit qu’il n’y a
+  pas encore eu moyen de l’essayer, et **Un message plus ancien à cette personne part d’abord**, qu’il attend son
+  tour. La raison n’est gardée que tant qu’Erevos tourne, n’est jamais écrite sur le téléphone et ne nomme aucun
+  serveur.
 - **Envoyer plus tard :** maintiens la flèche d’envoi et choisis **Plus tard…**, ou appuie sur **+** puis sur **Envoyer
   plus tard**. Choisis une heure d’un appui (**Dans 1 heure**, **Ce soir 20:00**, **Demain 09:00**) ou le jour, l’heure
   et les minutes, jusqu’à un an à l’avance, puis **Envoyer plus tard**. Le message reste dans la discussion marqué

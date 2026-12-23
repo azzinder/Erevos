@@ -1364,6 +1364,12 @@ Markierungen.
   voll ist, geht ein Text, eine Sprachnachricht, ein Foto oder eine Datei trotzdem an seine verknüpften Geräte, falls er
   welche hat, erscheint als gesendet und wird für sein Telefon erneut versucht, solange die versteckten Chats offen
   bleiben: Werden sie geschlossen, bevor sie gegangen ist, bekommt sein Telefon sie nie.
+- **Warum sie wartet:** Unter einer als **Wartet** markierten Nachricht sagt eine Zeile, wann sie zuletzt versucht
+  wurde und was sie aufgehalten hat, etwa **Letzter Versuch 14:27: der Server hat nicht rechtzeitig geantwortet**, und
+  bei einem Foto oder einer Datei in Teilen, wie viele schon gesendet waren. **Noch nicht versucht, seit Erevos
+  geöffnet wurde** heißt, dass es noch keinen Weg für einen Versuch gab, und **Eine frühere Nachricht an diese Person
+  geht zuerst**, dass sie wartet, bis sie an der Reihe ist. Der Grund bleibt nur, solange Erevos läuft, wird nie auf
+  dem Telefon gespeichert und nennt keinen Server.
 - **Später senden:** Halte den Sendepfeil gedrückt und wähle **Später…**, oder tippe auf **+** und dann auf
   **Später senden**. Wähle eine Zeit mit einem Tippen (**In 1 Stunde**, **Heute Abend 20:00**, **Morgen 09:00**) oder
   den Tag, die Stunde und Minuten, bis zu einem Jahr im Voraus, dann **Später senden**. Die Nachricht bleibt im Chat
