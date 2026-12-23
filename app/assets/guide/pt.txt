@@ -1279,7 +1279,7 @@ este celular mostra as mesmas marcas.
 - **Por que aguarda:** abaixo de uma mensagem marcada **Aguardando**, uma linha diz quando ela foi tentada pela última
   vez e o que a impediu, como **Última tentativa 14:27: o servidor não respondeu a tempo**, e, para uma foto ou
   arquivo em partes, quantas já tinham ido. **Ainda não foi tentado desde que o Erevos abriu** diz que ainda não houve
-  como tentar, e **Uma mensagem anterior para essa pessoa vai primeiro**, que ela espera a sua vez. O motivo fica só
+  como tentar, e **Uma mensagem anterior para essa pessoa vai primeiro**, que ela espera a sua vez. Assim que outra mensagem para essa pessoa sai, o que espera por ela sai logo depois. O motivo fica só
   enquanto o Erevos está rodando, nunca é gravado no celular e não diz o nome de nenhum servidor.
 - **Enviar mais tarde:** segure a seta de enviar e escolha **Mais tarde…**, ou toque em **+** e depois em **Enviar mais
   tarde**. Escolha um horário com um toque (**Daqui a 1 hora**, **Hoje à noite 20:00**, **Amanhã 09:00**) ou o dia, a

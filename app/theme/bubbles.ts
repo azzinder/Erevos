@@ -237,8 +237,10 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
       theirsTail: {},
       mineText: { color: colors.text, ...sized },
       theirsText: { color: colors.text, ...sized },
-      mineTime: { color: colors.textMuted },
-      theirsTime: { color: colors.textMuted },
+      // As wide as the line, set at its right: as wide as its words alone, Android at times broke it before
+      // the last word, which then did not show (#263, «Reached the» for «Reached the server»).
+      mineTime: { color: colors.textMuted, alignSelf: 'stretch', textAlign: 'right' },
+      theirsTime: { color: colors.textMuted, alignSelf: 'stretch', textAlign: 'right' },
     };
   }
   // Clear view (Κ4): flat, every message at the left; theirs in a framed box, ours with a thick line at

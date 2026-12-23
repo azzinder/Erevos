@@ -1203,7 +1203,7 @@ message stays at **✓**. Public groups have no marks. A computer linked to this
 - **Why it waits:** under a message marked **Waiting**, a line says when it was last tried and what stopped it, as
   **Last try 14:27: the server did not answer in time**, and for a photo or file in pieces how many had gone. **Not
   tried yet since Erevos opened** says that there was no way to try it yet, and **An earlier message to them goes
-  first** that it waits its turn. The reason is kept only while Erevos runs, never written on the phone, and names no
+  first** that it waits its turn. Once another message to them goes, what waits for them goes right after it. The reason is kept only while Erevos runs, never written on the phone, and names no
   server.
 - **Send later:** hold the send arrow down and choose **Later…**, or tap **+** and then **Send later**. Choose a time
   at a tap (**In 1 hour**, **Tonight 20:00**, **Tomorrow 09:00**) or the day, hour and minutes, up to a year ahead, then **Send later**. The message stays in the chat marked

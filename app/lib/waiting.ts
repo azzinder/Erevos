@@ -133,8 +133,9 @@ export type SendPlace = { sends: Relay | null; own: Relay | null; senderHex: str
  */
 export type Went = { peer: string; tag: string; lasts: number; held?: HeldAt; heldFor?: string; bare?: true; at?: number };
 
-// Failed tries so far, by tag, and when the next may be.
-const tries = new Map<string, { count: number; next: number }>();
+// Failed tries so far, by tag, and when the next may be. `way`: nothing could take it then, rather
+// than it failing of itself or a file cut on its way up.
+const tries = new Map<string, { count: number; next: number; way: boolean }>();
 // What is called when the earliest of those is due (onTriesDue), and its timer: with no internet,
 // nothing else might happen to try again, as when a LoRa radio restarted under the first try (#113).
 const triesDue = new Set<() => void>();
@@ -190,6 +191,20 @@ export function sendWaiting(chats: Chats, place: SendPlace, now = Date.now()): P
   return run;
 }
 
+/**
+ * One of ours to `peer` just went (`place`, the way it took): there is a way to them again, so what
+ * waits for them goes at once, not after the wait its failed tries left it with (#263). A round
+ * under way may be held by a connection that died, and leave such a wait as it ends: this goes once
+ * it ended. A file cut on its way up, and what failed of itself, keep their wait. Returns those that went.
+ */
+export async function goAfter(chats: Chats, place: SendPlace, peer: string): Promise<Went[]> {
+  const waits = () => chats.history.waiting().filter((message) => message.peer === peer);
+  if (waits().length === 0) return [];
+  await sending.get(chats.history)?.catch(() => undefined);
+  for (const { tag } of waits()) if (tries.get(tag)?.way) tries.delete(tag);
+  return sendWaiting(chats, place);
+}
+
 async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): Promise<Went[]> {
   const went: Went[] = [];
   // A new conversation a backup put back could not start yet, as with a chat moved into hidden chats
@@ -237,7 +252,7 @@ async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): 
       } catch (error) {
         tryFailed(tag, error, step);
         const count = (tried?.count ?? 0) + 1;
-        tries.set(tag, { count, next: now + Math.min(LONGEST_WAIT, FIRST_WAIT * 2 ** (count - 1)) });
+        tries.set(tag, { count, next: now + Math.min(LONGEST_WAIT, FIRST_WAIT * 2 ** (count - 1)), way: canWait(error) && !isCut(error) });
       }
       continue;
     }
@@ -255,7 +270,7 @@ async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): 
     } catch (error) {
       tryFailed(tag, error, step);
       const count = (tried?.count ?? 0) + 1;
-      tries.set(tag, { count, next: now + Math.min(LONGEST_WAIT, FIRST_WAIT * 2 ** (count - 1)) });
+      tries.set(tag, { count, next: now + Math.min(LONGEST_WAIT, FIRST_WAIT * 2 ** (count - 1)), way: canWait(error) && !isCut(error) });
       // Nothing could take it now: the ones after it wait too, so they go in their order. One that
       // failed of itself (its sound gone, say), or a file cut on its way up, which a weak network does
       // to a photo and not to words, holds none of the others back.
@@ -414,7 +429,7 @@ async function holdAll({ e2e, history }: Chats, place: SendPlace, now: number): 
     } catch {
       // Held where it was: tried again later.
       const count = (tried?.count ?? 0) + 1;
-      tries.set(tag, { count, next: now + Math.min(LONGEST_WAIT, FIRST_WAIT * 2 ** (count - 1)) });
+      tries.set(tag, { count, next: now + Math.min(LONGEST_WAIT, FIRST_WAIT * 2 ** (count - 1)), way: false });
       continue;
     }
     tries.delete(tag);

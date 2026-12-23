@@ -26,7 +26,7 @@ import { nearbyOn as nearbyOnNow, nearbySettings, setAwareKept, setCarryingKept,
 import { MAX_SLOW, Nearby, nearby, SMS_LINK, TooLargeForSlowWayError, TooLargeForSmsError, type Delivery, type NearHeard } from '../lib/nearby';
 import { openHeldIn, openPlaceNearby, placeNear, unopenedNearby, type PlaceOpener } from '../lib/place-nearby';
 import { forgetWhy, tryFailed, type Step } from '../lib/waiting-why';
-import { canWait, dropHeld, handOverHidden, heldAfter, heldFor, keepUnsent, newWay, onTriesDue, Owed, OwedError, sendWaiting, takeBack, type SendPlace, type Unsent, type Went } from '../lib/waiting';
+import { canWait, dropHeld, goAfter, handOverHidden, heldAfter, heldFor, keepUnsent, newWay, onTriesDue, Owed, OwedError, sendWaiting, takeBack, type SendPlace, type Unsent, type Went } from '../lib/waiting';
 import { currentCall, soon } from '../lib/call';
 import { currentGroupCall } from '../lib/group-call';
 import { inMatrixCall, onMatrixCallChange } from '../lib/matrix-calls';
@@ -4310,6 +4310,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       });
       shown();
       addMessage(to, text, true, tag, timer, undefined, undefined, 0, Date.now(), { ...(bare ? { ...answer, ...withoutPreview(carried) } : parts), ...wayParts(way), ...(loraLater ? { loraLater } : {}) });
+      waitingGoes(to, way);
       const sent = sentNote(way, quiet ? t('Sent without sound') : t('Sent'), label(to, contacts));
       const said = timer ? t('{sent} It disappears from both phones {time} after it is read.', { sent, time: timerLabel(timer) }) : sent;
       const without = way === 'sms' ? t('It went without the link’s preview, which is too much for SMS.') : t('It went without the link’s preview, which is too much for LoRa.');
@@ -4478,7 +4479,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // a contact's phone is tried again first (Owed), shown as sent already. In both, what a relay
   // holds for later for a contact whose queue moved is held anew, and what it holds for one deleted
   // or blocked is dropped.
-  const sendWaitingNow = useRef((_relayUp: boolean) => Promise.resolve([] as Went[]));
+  const sendWaitingNow = useRef((_relayUp: boolean, _after?: string) => Promise.resolve([] as Went[]));
   // What went through the server with no word yet that it came goes over LoRa too, when due
   // (lib/lora-later.ts), shown as gone over LoRa too.
   const loraLaterNow = useRef(() => Promise.resolve());
@@ -4488,7 +4489,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const overLora = await sendLoraLater(kept, loraLaterSend).catch(() => []);
     if (overLora.length > 0) setMessages((list) => list.map((m) => (overLora.some((o) => o.peer === m.peer && o.tag === m.tag) ? { ...m, route: 'relay-lora' as const } : m)));
   };
-  sendWaitingNow.current = async (relayUp) => {
+  // One to `peer` went, `way`: what waited for them goes right after it (lib/waiting.ts goAfter, #263).
+  function waitingGoes(peer: string, way: Delivery) {
+    if (way === 'relay' || way === 'relay-lora' || way === 'nostr') void sendWaitingNow.current(way !== 'nostr', peer);
+  }
+  sendWaitingNow.current = async (relayUp, after) => {
     const kept = history.current;
     if (!e2e || !kept) return [];
     // With the relay down, hidden chats' wait, but for what goes through Nostr.
@@ -4496,7 +4501,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // wait to be heard of again, as their phone says nothing of a copy it has (Owed.retry `heard`).
     const heard = (identity: string, tag: string) => kept.messages().some((m) => m.mine && m.tag === tag && m.peer === `${CONTACT_PREFIX}${identity}` && (m.mark ?? 0) >= 1);
     if (hiddenKey && relayUp) await owed.current.retry(e2e, relayTarget(), Date.now(), heard).catch(() => undefined);
-    const went = await sendWaiting({ e2e, history: kept }, waitingPlace(relayUp)).catch(() => [] as Went[]);
+    const chats = { e2e, history: kept };
+    const went = await (after ? goAfter(chats, waitingPlace(relayUp), after) : sendWaiting(chats, waitingPlace(relayUp))).catch(() => [] as Went[]);
     await loraLaterNow.current();
     if (went.length > 0) {
       setMessages((list) =>
@@ -5030,6 +5036,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // In hidden chats, owed to their phone should it take it only later; a walkie-talkie message is for now only.
       const way = await handOver(e2e, relayTarget(), identity, sealed, sealed.packets, 'message', true, !!hiddenKey && !talk);
       addMessage(peer, '', true, sealed.tag, sealed.timer, await saveClip(audio, ms), undefined, 0, Date.now(), { ...parts, ...wayParts(way) });
+      waitingGoes(peer, way);
       setReplying(null);
       // Writing to a message request accepts it.
       setContacts(e2e.contacts());
@@ -5471,6 +5478,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // In hidden chats, owed to their phone should it take it only later.
       const way = await handOver(e2e, target, identity, sealed, [sealed.packet], 'message', false, !!hiddenKey);
       addMessage(peer, '', true, sealed.tag, sealed.timer, undefined, sent.ref, 0, Date.now(), { ...parts, ...wayParts(way) });
+      waitingGoes(peer, way);
       setReplying(null);
       kept = null;
       // Writing to a message request accepts it.

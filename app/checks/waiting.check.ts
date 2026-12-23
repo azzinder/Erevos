@@ -9,7 +9,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { connect, createServer, type AddressInfo, type Socket } from 'node:net';
 import { test } from 'node:test';
@@ -22,7 +22,7 @@ import { nearby, Nearby } from '../lib/nearby';
 import { createQueue, fromHex, receiveMessage, RelayError, RelayUnreachableError, setAnswerScale, toHex } from '../lib/relay';
 import { forgetSpaceChats, spaceChats } from '../lib/space-chats';
 import { cameAt, canPick, firstLater, LATEST, laterTheirs, quickTimes, SENT_WITHIN, showsAt, stepLater } from '../lib/later';
-import { canWait, keepUnsent, nextDue, sendWaiting, takeBack, type SendPlace } from '../lib/waiting';
+import { canWait, goAfter, handOverHidden, keepUnsent, nextDue, sendWaiting, takeBack, type SendPlace } from '../lib/waiting';
 import { forgetWhy, kindOf, tryFailed, whyLine, whyWaits, type Why } from '../lib/waiting-why';
 import { isTag, WAITING } from '../lock/history';
 import { setCurrentSpace } from '../lock/keys';
@@ -460,10 +460,12 @@ test('over LoRa, a text too much for it with its link’s preview goes without t
 // A way to the relay at `url` that can break: `after` so many bytes go up on a connection, it says
 // nothing more, or ends. Whole again with `after` null.
 async function breakable(url: string) {
-  const way = { url: '', after: null as number | null, how: 'silent' as 'silent' | 'ends', opened: 0, close: () => undefined as void };
+  const way = { url: '', after: null as number | null, how: 'silent' as 'silent' | 'ends', opened: 0, close: () => undefined as void, stuck: () => undefined as void };
   const sockets = new Set<Socket>();
+  let round = 0;
   const server = createServer((phone) => {
     way.opened += 1;
+    const mine = round;
     const relay = connect(Number(new URL(url).port), '127.0.0.1');
     let up = 0;
     for (const [from, to] of [[phone, relay], [relay, phone]]) {
@@ -472,6 +474,8 @@ async function breakable(url: string) {
       from.on('close', () => to.destroy());
       from.on('data', (bytes) => {
         if (from === phone) up += bytes.length;
+        // From before `stuck`: silent for good.
+        if (mine !== round) return;
         if (way.after === null || up <= way.after) to.write(bytes);
         else if (way.how === 'ends') phone.destroy();
       });
@@ -479,6 +483,9 @@ async function breakable(url: string) {
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   way.url = `ws://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  way.stuck = () => {
+    round += 1;
+  };
   way.close = () => {
     sockets.forEach((socket) => socket.destroy());
     server.close();
@@ -613,4 +620,104 @@ test('a photo sent as the connection drops can wait, whichever piece it was at, 
   // What the server itself says stays as it was: no room may wait, no such file may not.
   assert.equal(canWait(new RelayError('full', 2)), true);
   assert.equal(canWait(new RelayError('gone', 1)), false);
+});
+
+// Hidden chats of Bob's with Alice through a relay whose connections can fail (`way`), and what of
+// his came to her there.
+async function hiddenThrough() {
+  const phones = await twoPhones();
+  const { bob, alice, peer } = phones;
+  const way = await breakable(await startRelay());
+  const relay = { url: way.url };
+  const bobIds = await createQueue(relay);
+  const aliceIds = await createQueue(relay);
+  await bob.e2e.receive((await alice.seal(alice.contacts()[0].identity, 'my queue', toHex(aliceIds.senderId), { at: { relay: way.url, relayKey: '' } })).packet);
+  const place: SendPlace = { sends: relay, own: relay, senderHex: toHex(bobIds.senderId), here: { relay: way.url, relayKey: '' }, ownKey: '', relayUp: true, hidden: true };
+  const identity = peer.slice('contact:'.length);
+  const says = async (text: string) => {
+    const sealed = await bob.e2e.seal(identity, text, place.senderHex, { at: place.here });
+    assert.equal(await handOverHidden(bob.e2e, relay, identity, { sealed, packets: [sealed.packet] }, 'message', false), 'relay');
+  };
+  const came = async () => {
+    const texts: string[] = [];
+    for (let packet = await receiveMessage(relay, aliceIds.recipientId); packet; packet = await receiveMessage(relay, aliceIds.recipientId)) {
+      const got = await alice.receive(packet);
+      if (got.kind === 'message') texts.push(got.text);
+    }
+    return texts;
+  };
+  const done = () => {
+    setAnswerScale(null);
+    way.close();
+    phones.done();
+  };
+  return { bob, peer, way, place, says, came, done };
+}
+
+test('what waited after a cut connection goes right after the next one that goes, once, though asked twice (#263)', { skip: !coreReady || !relayReady }, async () => {
+  const { bob, peer, way, place, says, came, done } = await hiddenThrough();
+  try {
+    await bob.history.add({ peer, text: 'one', mine: true, at: Date.now() - 2000, tag: 'a3a3a3a3a3a3', mark: WAITING });
+    await bob.history.add({ peer, text: 'two', mine: true, at: Date.now() - 1000, tag: 'b3b3b3b3b3b3', mark: WAITING });
+    way.after = 0;
+    way.how = 'ends';
+    assert.deepEqual(await sendWaiting(bob, place), []);
+    way.after = null;
+    // The server answers again, but a look alone still waits out the failed try.
+    assert.deepEqual(await sendWaiting(bob, place), []);
+    await says('three');
+    // Another contact's word says nothing of the way to this one.
+    assert.deepEqual(await goAfter(bob, place, 'contact:other'), []);
+    await Promise.all([goAfter(bob, place, peer), goAfter(bob, place, peer)]);
+    assert.deepEqual(bob.history.waiting(), []);
+    assert.deepEqual(await goAfter(bob, place, peer), []);
+    assert.deepEqual(await came(), ['three', 'one', 'two']);
+  } finally {
+    done();
+  }
+});
+
+test('what waits goes right after the next one though a try of it still hung on a silent server (#263)', { skip: !coreReady || !relayReady }, async () => {
+  const { bob, peer, way, place, says, came, done } = await hiddenThrough();
+  try {
+    await bob.history.add({ peer, text: 'one', mine: true, at: Date.now() - 2000, tag: 'c3c3c3c3c3c3', mark: WAITING });
+    setAnswerScale(0.03);
+    way.after = 0;
+    const opened = way.opened;
+    const hung = sendWaiting(bob, place);
+    while (way.opened === opened) await new Promise((r) => setTimeout(r, 5));
+    await new Promise((r) => setTimeout(r, 100));
+    // That connection stays silent; the ones after it are answered.
+    way.stuck();
+    way.after = null;
+    await says('two');
+    const went = await goAfter(bob, place, peer);
+    assert.deepEqual(await hung, []);
+    assert.deepEqual(went.map((w) => w.tag), ['c3c3c3c3c3c3']);
+    assert.deepEqual(await came(), ['two', 'one']);
+  } finally {
+    done();
+  }
+});
+
+test('the next one that goes makes no wait shorter for a file cut on its way up (#263)', { skip: !coreReady || !relayReady }, async () => {
+  const { bob, peer, way, place, says, done } = await hiddenThrough();
+  try {
+    const ref = await keepFile(bytesSource(randomBytes(2_500_000)), { name: 'p.jpg', mime: 'image/jpeg', kind: 'photo' });
+    await bob.history.add({ peer, text: '', mine: true, at: Date.now() - 2000, tag: 'd3d3d3d3d3d3', mark: WAITING, file: ref });
+    way.after = 1_500_000;
+    way.how = 'ends';
+    assert.deepEqual(await sendWaiting(bob, place), []);
+    way.after = null;
+    await says('words');
+    assert.deepEqual(await goAfter(bob, place, peer), []);
+    assert.equal(bob.history.waiting().length, 1);
+  } finally {
+    done();
+  }
+});
+
+test('the chat sends what waits after each text, voice message and file that went (#263)', () => {
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.equal(chat.match(/^ +waitingGoes\((?:to|peer), way\);$/gm)?.length, 3);
 });

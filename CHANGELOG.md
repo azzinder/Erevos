@@ -20,6 +20,9 @@ and 0.1.15 never came out.
   last tried and what stopped it, with how many pieces of a photo or file had gone. It is kept only while Erevos runs.
 - **A photo cut on its way can wait**: when the connection drops while a photo or file goes up, Erevos asks to keep it
   waiting, and it goes by itself later. Until now it said that the server was too old, and did not keep it.
+- **What waits goes with the next one**: once a message to a contact goes, those waiting for the same contact go right
+  after it. Until now they could stay Waiting for up to half an hour more, though the server answered again (#263).
+- **Where a message is shows whole in Thread view**: its last word was at times missing (#263).
 
 ### Under the hood
 

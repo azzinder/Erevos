@@ -1359,7 +1359,7 @@ dont l’{=Erevos} est plus ancien que ces marques ne dit rien, donc il reste so
   fois et ce qui l’a arrêté, comme **Dernier essai 14:27 : le serveur n’a pas répondu à temps**, et, pour une photo ou
   un fichier en morceaux, combien étaient partis. **Pas encore essayé depuis l’ouverture d’Erevos** dit qu’il n’y a
   pas encore eu moyen de l’essayer, et **Un message plus ancien à cette personne part d’abord**, qu’il attend son
-  tour. La raison n’est gardée que tant qu’Erevos tourne, n’est jamais écrite sur le téléphone et ne nomme aucun
+  tour. Dès qu’un autre message à cette personne part, ce qui attend pour elle part juste après. La raison n’est gardée que tant qu’Erevos tourne, n’est jamais écrite sur le téléphone et ne nomme aucun
   serveur.
 - **Envoyer plus tard :** maintiens la flèche d’envoi et choisis **Plus tard…**, ou appuie sur **+** puis sur **Envoyer
   plus tard**. Choisis une heure d’un appui (**Dans 1 heure**, **Ce soir 20:00**, **Demain 09:00**) ou le jour, l’heure
