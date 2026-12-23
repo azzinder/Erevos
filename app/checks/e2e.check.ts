@@ -1398,6 +1398,41 @@ t('a chat timer travels with the messages, the later setting wins, and old messa
   await assert.rejects(alice.e2e.setTimer('00'.repeat(32), 60));
 });
 
+t('what a linked device wrote says when Erevos was open there, when that is later than on the phone (#261)', async () => {
+  const alice = await chat('space', 0);
+  const bob = await chat('space', 1);
+  const { identity: bobId } = await alice.e2e.addContact(bob.code, alice.from);
+  const { identity: aliceId } = message(await bob.e2e.receive(alice.e2e.pending()[0].first));
+  await alice.e2e.firstSent(bobId);
+  await bob.e2e.acceptRequest(aliceId);
+  const now = Date.now();
+  const phoneAt = now - 41 * 60_000;
+  const deviceAt = now - 60_000;
+  alice.e2e.setLastSeen({ on: true, at: () => phoneAt });
+  bob.e2e.setLastSeen({ on: true, at: () => 0 });
+  const wrote = async (ls?: number) => {
+    const plaintext = utf8Encode(JSON.stringify({ text: 'x', tag: newTag(), timer: 0, timerAt: 0, st: now, ...(ls === undefined ? {} : { ls }) }));
+    return message(await bob.e2e.receive((await alice.e2e.sealAs(bobId, plaintext, alice.from, { relay: '', relayKey: '' })).packet));
+  };
+
+  // One that says nothing of it, or was open there before the phone was: the phone's time.
+  await wrote();
+  assert.equal(bob.e2e.lastSeen(aliceId), phoneAt);
+  await wrote(phoneAt - 60_000);
+  assert.equal(bob.e2e.lastSeen(aliceId), phoneAt);
+  // Open there later: that time, and what the phone says after it does not take it back.
+  await wrote(deviceAt);
+  assert.equal(bob.e2e.lastSeen(aliceId), deviceAt);
+  await bob.e2e.receive((await alice.e2e.seal(bobId, 'from the phone', alice.from)).packet);
+  assert.equal(bob.e2e.lastSeen(aliceId), deviceAt);
+  // A clock ahead there counts as now, and turned off on the phone, the device's time is not said.
+  await wrote(now + 60 * 60_000);
+  assert.ok(bob.e2e.lastSeen(aliceId) <= Date.now());
+  alice.e2e.setLastSeen({ on: false, at: () => phoneAt });
+  await wrote(deviceAt);
+  assert.equal(bob.e2e.lastSeen(aliceId), 0);
+});
+
 t('last seen goes inside messages, both ways, and is forgotten once turned off', async () => {
   const alice = await chat('space', 0);
   const bob = await chat('space', 1);

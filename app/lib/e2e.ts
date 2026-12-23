@@ -2782,14 +2782,17 @@ export class E2E {
 
   // What a message to a contact says of when this space was last open: nothing from hidden chats, to
   // a chat that appears offline, or to a request not accepted; 0 once turned off; else the time, once known.
-  private saysSeen(contact: Contact): { ls?: number } {
+  // `device`: what a linked device said of itself in a message this phone seals for it (sealAs): open
+  // there later than here, that is when Erevos was last open (#261).
+  private saysSeen(contact: Contact, device = 0): { ls?: number } {
     const way = this.seenWay;
     if (!way || contact.hide || contact.request) return {};
     if (!way.on) return { ls: 0 };
     const at = way.at();
     if (at <= 0) return {};
+    // This phone's own time only: what the device's says does not count as this phone's told (closeDue).
     this.seenTold.set(contact.identity, Math.max(at, this.seenTold.get(contact.identity) ?? 0));
-    return { ls: at };
+    return { ls: Math.max(at, Math.min(device, Date.now())) };
   }
 
   // A contact's message, as it says when their Erevos was last open: kept, the latest, never later
@@ -4048,7 +4051,7 @@ export class E2E {
         got: first ? tags([...message.got, ...contact.heldGot.filter((tag) => !contact.heldRead.includes(tag))]) : message.got,
         read: first ? tags([...message.read, ...contact.heldRead]) : message.read,
         ...(leaving ? {} : this.saysDevices(contact)),
-        ...this.saysSeen(contact),
+        ...this.saysSeen(contact, message.ls),
         // When it is sealed, or, written on a linked device, when the device sealed it for the phone.
         ...(message.tag ? { st: message.st && message.st <= now ? message.st : now } : {}),
         // Theirs not heard back from a while: they may no longer read where this chat writes.

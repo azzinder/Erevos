@@ -14,6 +14,8 @@ and 0.1.15 never came out.
 
 - **A linked device says when older messages did not come**: if a part of the history was lost or damaged on its way
   from the phone, the computer says so, with how to bring it again. Until now it only counted what came.
+- **Last seen counts your linked computer**: a message written on a linked device that goes through your phone now
+  tells your contact when Erevos was open there, not only when it was last open on the phone (#261).
 
 ### Under the hood
 
