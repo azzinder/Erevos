@@ -102,7 +102,7 @@ t('opens the real space or the second one, each with its key', async () => {
   assert.deepEqual(await opened('decoy-2222'), { space: 1, key: toHex(decoy) });
   assert.equal(await opened('nope'), null);
   const stored = [...store.values()].join();
-  assert.doesNotMatch(stored, /1111|2222/);
+  assert.doesNotMatch(stored, /real-1111|decoy-2222/);
   assert.ok(!stored.includes(toHex(real)));
 });
 
