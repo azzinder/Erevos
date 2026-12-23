@@ -225,9 +225,25 @@ served_end() {
     for try in 1 2; do
         if echo | timeout 8 openssl s_client -servername "$1" -connect "$1:443" 2>/dev/null |
             openssl x509 -noout -enddate 2>/dev/null; then return 0; fi
-        [ "$try" = 2 ] || sleep 1
+        [ "$try" = 2 ] || again || break
     done
     return 0
+}
+# How another server answers, as "code seconds"; code 000 when it does not,
+# which is asked twice too.
+reached() {
+    for try in 1 2; do
+        out=$(curl -s -o /dev/null --max-time 8 -w '%{http_code} %{time_total}' "$1" 2>/dev/null || true)
+        case ${out%% *} in [1-5][0-9][0-9]) break ;; esac
+        [ "$try" = 2 ] || again || break
+    done
+    printf '%s' "$out"
+}
+# A moment before a second try; none once this run has taken a minute, so
+# that many names down at once do not keep a first answer waiting.
+again() {
+    [ $(($(date +%s) - now)) -lt 60 ] || return 1
+    sleep 1
 }
 
 # The slow part, kept ten minutes: certificates, other servers, updates.
@@ -244,7 +260,7 @@ slow() {
     sep=
     for pair in $reach; do
         name=${pair%%=*}; url=${pair#*=}
-        out=$(curl -s -o /dev/null --max-time 8 -w '%{http_code} %{time_total}' "$url" 2>/dev/null || true)
+        out=$(reached "$url")
         code=${out% *}; secs=${out#* }
         ok=false; ms=null; http=null
         case $code in [1-5][0-9][0-9]) ok=true; http=$code; ms=$(awk -v s="$secs" 'BEGIN { printf "%d", s * 1000 }') ;; esac
