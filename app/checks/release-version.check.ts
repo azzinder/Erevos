@@ -18,17 +18,18 @@ import { laterThan, VERSION_NAME } from '../lib/version-name';
 
 import { ROOT } from './words';
 
-const workflow = readFileSync(join(ROOT, '..', '.github', 'workflows', 'release.yml'), 'utf8').split('\n');
+const linesOf = (name: string) => readFileSync(join(ROOT, '..', '.github', 'workflows', name), 'utf8').split('\n');
+const workflow = linesOf('release.yml');
 
 /** The script of the step whose `id:` is `id`, as GitHub runs it. */
-function stepScript(id: string): string {
-  const at = workflow.findIndex((line) => line.trim() === `id: ${id}`);
+function stepScript(id: string, from = workflow): string {
+  const at = from.findIndex((line) => line.trim() === `id: ${id}`);
   assert.ok(at >= 0, id);
-  const run = workflow.findIndex((line, i) => i > at && line.trim() === 'run: |');
+  const run = from.findIndex((line, i) => i > at && line.trim() === 'run: |');
   const indent = (line: string) => line.length - line.trimStart().length;
   const body: string[] = [];
-  for (const line of workflow.slice(run + 1)) {
-    if (line.trim() && indent(line) <= indent(workflow[run])) break;
+  for (const line of from.slice(run + 1)) {
+    if (line.trim() && indent(line) <= indent(from[run])) break;
     body.push(line);
   }
   const least = Math.min(...body.filter((line) => line.trim()).map(indent));
@@ -142,8 +143,8 @@ test('the app reads the names the workflow gives, in the same order', () => {
 });
 
 // The build number step, with a gh of its own: PUBLISHED lists "<tag>:<build>" of the published
-// releases with a version.json, DRAFTS the drafts' tags, RUNS erevosgram.yml's run names, and
-// FAIL makes the call naming it fail.
+// releases with a version.json, DRAFTS the drafts' tags, RUNS erevosgram.yml's run names,
+// TESTS test-apk.yml's, and FAIL makes the call naming it fail.
 const numberDir = join(dir, 'number');
 mkdirSync(numberDir);
 writeFileSync(
@@ -159,6 +160,7 @@ writeFileSync(
     '  *"select(.draft | not)"*) [ "$FAIL" = releases ] && exit 1; for p in $PUBLISHED; do echo "${p%%:*}"; done ;;',
     '  *"select(.draft)"*) for d in $DRAFTS; do echo "$d" | sed "s/^build-//"; done ;;',
     '  *erevosgram.yml/runs*) [ "$FAIL" = runs ] && exit 1; printf "%s\\n" "$RUNS" ;;',
+    '  *test-apk.yml/runs*) [ "$FAIL" = tests ] && exit 1; printf "%s\\n" "$TESTS" ;;',
     '  *) exit 1 ;;',
     'esac',
     'exit 0',
@@ -167,9 +169,10 @@ writeFileSync(
 );
 chmodSync(join(numberDir, 'gh'), 0o755);
 writeFileSync(join(numberDir, 'number.sh'), stepScript('number'));
+writeFileSync(join(numberDir, 'lite.sh'), stepScript('number', linesOf('release-lite.yml')));
 
 /** The build number the version job gives run `run`; an error's words when it refuses. */
-function numbered(run: number, builds: { published?: string; drafts?: string; runs?: string[]; built?: string; fail?: string; lite?: string } = {}): string {
+function numbered(run: number, builds: { published?: string; drafts?: string; runs?: string[]; tests?: string[]; built?: string; fail?: string; lite?: string } = {}, script = 'number.sh'): string {
   const output = join(numberDir, 'output');
   writeFileSync(output, '');
   const env = {
@@ -178,6 +181,7 @@ function numbered(run: number, builds: { published?: string; drafts?: string; ru
     PUBLISHED: builds.published ?? '',
     DRAFTS: builds.drafts ?? '',
     RUNS: (builds.runs ?? []).join('\n'),
+    TESTS: (builds.tests ?? []).join('\n'),
     FAIL: builds.fail ?? '',
     LITE: builds.lite ?? '',
     LITE_RELEASES_REPO: 'azzinder/erevos-lite-releases',
@@ -187,7 +191,8 @@ function numbered(run: number, builds: { published?: string; drafts?: string; ru
     GH_REPO: 'example/erevos',
   };
   try {
-    execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', join(numberDir, 'number.sh')], { env, stdio: 'pipe' });
+    // As GitHub runs a step that names no shell: with -e, and no pipefail of its own.
+    execFileSync('bash', ['-e', join(numberDir, script)], { env, stdio: 'pipe' });
   } catch (e) {
     const out = String((e as { stdout?: Buffer }).stdout ?? '');
     return out.match(/::error::(.*)/)?.[1] ?? out;
@@ -203,6 +208,8 @@ test("a build's number is the run's, unless an Erevos or Erevos+ build already t
   assert.equal(numbered(80, { published: 'v7.0.0-rc.10:66 v7.1.0-beta.5:67' }), '80');
   // An Erevos+ or ErevosGram build under way or never published, by its run's name.
   assert.equal(numbered(67, { runs: ['erevosgram', 'Erevos+ 7.1.1-beta.1, build 71', '7.1.0-EGram-beta1'] }), '72');
+  // A test APK of Erevos, on a phone and in no release: the next release must install over it.
+  assert.equal(numbered(30, { published: 'v3.1.1:160', tests: ['Erevos 3.0.2 test, build 162'] }), '163');
   // A build of this workflow under way, by its draft.
   assert.equal(numbered(67, { drafts: 'build-69' }), '70');
   assert.equal(numbered(67, { published: 'v7.1.0-beta.5:67', drafts: 'build-65', runs: ['Erevos+ 7.1.0-beta.5, build 67'] }), '68');
@@ -217,9 +224,57 @@ test("a build's number is the run's, unless an Erevos or Erevos+ build already t
 });
 
 test('a build whose number is not sure does not go out', () => {
-  for (const fail of ['releases', 'download', 'runs', 'lite']) {
+  for (const fail of ['releases', 'download', 'runs', 'tests', 'lite']) {
     assert.match(numbered(67, { published: 'v7.0.0-rc.10:66', fail }), /Not every build so far could be read/, fail);
   }
+  for (const fail of ['releases', 'download', 'runs', 'tests']) {
+    assert.match(numbered(67, { published: 'v7.0.0-rc.10:66', fail }, 'lite.sh'), /Not every build so far could be read/, `lite: ${fail}`);
+  }
+});
+
+test("Erevos Lite's number is above Erevos's test APKs too", () => {
+  assert.equal(numbered(30, { published: 'v3.1.1:160', tests: ['Erevos 3.0.2 test, build 162'], lite: 'v3.2.1:157' }, 'lite.sh'), '163');
+});
+
+// A test APK (test-apk.yml): from main only, above every build out, and never when they cannot be read.
+writeFileSync(join(numberDir, 'test-apk.sh'), stepScript('check', linesOf('test-apk.yml')));
+
+/** What test-apk.yml's first step says of a test APK: '' when it may be built, else why not. */
+function tried(build: string, more: Record<string, string> = {}): string {
+  const env = {
+    ...process.env,
+    PATH: `${numberDir}:${process.env.PATH}`,
+    PUBLISHED: 'v3.0.1:156 v3.1.1:160',
+    FAIL: '',
+    GITHUB_REF_NAME: 'main',
+    GH_REPO: 'example/erevos',
+    EREVOS_VERSION: '3.0.2',
+    EREVOS_BUILD: build,
+    ANDROID_KEYSTORE_BASE64: 'x',
+    ANDROID_KEYSTORE_PASSWORD: 'x',
+    ANDROID_KEY_ALIAS: 'x',
+    ANDROID_KEY_PASSWORD: 'x',
+    ...more,
+  };
+  try {
+    execFileSync('bash', ['-e', join(numberDir, 'test-apk.sh')], { env, stdio: 'pipe' });
+    return '';
+  } catch (e) {
+    return String((e as { stdout?: Buffer }).stdout ?? '').match(/::error::(.*)/)?.[1] ?? 'stopped';
+  }
+}
+
+test('a test APK is built from main only, above every build out, with the release key', () => {
+  assert.equal(tried('162'), '');
+  assert.match(tried('160'), /not above 160, .* choose 161 or more/);
+  assert.match(tried('9'), /not above 160/);
+  for (const odd of ['', '0', '1.5', '162; true']) assert.match(tried(odd), /Not a build number/, odd);
+  assert.match(tried('162', { EREVOS_VERSION: '3.0' }), /Not a version/);
+  assert.match(tried('162', { GITHUB_REF_NAME: 'other' }), /only from main/);
+  assert.match(tried('162', { ANDROID_KEY_ALIAS: '' }), /ANDROID_KEY_ALIAS is missing/);
+  // GitHub not answering, for the list or for one build: no build.
+  for (const FAIL of ['releases', 'download']) assert.notEqual(tried('162', { FAIL }), '', FAIL);
+  assert.match(tried('162', { PUBLISHED: '' }), /No build out could be read/);
 });
 
 test("the Sailfish RPM's version has no -: 4.0.0~rc.1, which RPM puts before 4.0.0; and 3.x an epoch", () => {

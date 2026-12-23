@@ -1,0 +1,178 @@
+# SPDX-FileCopyrightText: 2026 azzinder
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+name: test-apk
+# Each run's title ends in its build number, which release.yml and release-lite.yml read, so that a
+# release after it has a higher one and installs over it.
+run-name: Erevos ${{ inputs.version }} test, build ${{ inputs.build }}
+
+# An Android APK of the plain Erevos to try on a phone before a release, and nothing else: it goes
+# into no release and no download repository, and Updates never offers it. Built from main the way
+# the release workflow's apk job builds it (release.yml) and signed with the same release key, so
+# it installs over the Erevos on the phone and keeps everything, and the next release installs over
+# it. The APK is kept as the run's artifact for three days. Only by hand: Actions, test-apk, Run
+# workflow. Erevos+ has its own (erevosgram.yml in its repository).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version it shows, e.g. 3.0.2.
+        required: true
+      build:
+        description: Its build number, above every build already out.
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: test-apk
+  cancel-in-progress: false
+
+env:
+  EXPO_NO_TELEMETRY: "1"
+  # The plain Erevos, as release.yml builds it (docs/editions.md).
+  EREVOS_EDITION: erevos
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      EREVOS_VERSION: ${{ inputs.version }}
+      EREVOS_BUILD: ${{ inputs.build }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Check the branch, the version, the build number and the release key
+        id: check
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [ "$GITHUB_REF_NAME" = main ] || { echo "::error::Test APKs are built only from main, not from $GITHUB_REF_NAME"; exit 1; }
+          if [[ ! "$EREVOS_VERSION" =~ ^[1-9][0-9]*\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.[1-9][0-9]*)?$ ]]; then
+            echo "::error::Not a version: $EREVOS_VERSION. It looks like 3.0.2, or 4.0.0-rc.1."; exit 1
+          fi
+          [[ "$EREVOS_BUILD" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Not a build number: $EREVOS_BUILD"; exit 1; }
+          # Above every build out, Erevos's and Erevos+'s (their releases' version.json): Android
+          # refuses one below the phone's own. One that cannot be read stops it here.
+          highest=0
+          for repo in "$GH_REPO" azzinder/erevos-releases; do
+            tags=$(gh api "repos/$repo/releases?per_page=100" --jq '.[] | select(.draft | not) | select(any(.assets[]; .name == "version.json")) | .tag_name')
+            for tag in $tags; do
+              n=$(gh release download "$tag" --repo "$repo" -p version.json -O - | jq -er .build)
+              if [ "$n" -gt "$highest" ]; then highest=$n; fi
+            done
+          done
+          [ "$highest" -gt 0 ] || { echo "::error::No build out could be read"; exit 1; }
+          if [ "$EREVOS_BUILD" -le "$highest" ]; then
+            echo "::error::Build $EREVOS_BUILD is not above $highest, the highest build already out: choose $((highest + 1)) or more."; exit 1
+          fi
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            [ -n "${!name}" ] || { echo "::error::The secret $name is missing."; exit 1; }
+          done
+
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/share/powershell
+          sudo docker image prune --all --force
+          df -h /
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable, 2026-10-21
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android
+      - run: cargo install cargo-ndk --version 4.1.2 --locked
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: transports/go.mod
+          cache-dependency-path: transports/go.sum
+
+      - name: Generate the Android project
+        working-directory: app
+        run: |
+          npm ci
+          npx expo prebuild --platform android --no-install
+
+      # As in the releases (release-android.yml says why): before the release key is there.
+      - name: Fetch Gradle and its plugins
+        working-directory: app/android
+        run: |
+          install -D -m 644 "$GITHUB_WORKSPACE/scripts/maven-central-mirror.gradle" ~/.gradle/init.d/maven-central-mirror.gradle
+          refresh=""
+          for wait in 15 30 60 0; do
+            ./gradlew --version --no-daemon && ./gradlew help --no-daemon $refresh -PreactNativeArchitectures=arm64-v8a && exit 0
+            [ "$wait" = 0 ] && break
+            echo "::warning::Gradle, or a plugin it needs, could not be fetched; again in $wait s"
+            sleep "$wait"
+            refresh=--refresh-dependencies
+          done
+          exit 1
+
+      - name: Set up the release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > app/android/app/release.keystore
+          keytool -list -v -keystore app/android/app/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" |
+            sed -n 's/^[[:space:]]*SHA256: //p' | tr -d ':' | tr 'A-F' 'a-f' > release-fingerprint
+          [ -s release-fingerprint ] || { echo "::error::The release key's fingerprint could not be read"; exit 1; }
+          echo "Release key SHA-256: $(cat release-fingerprint)"
+
+      - name: Build the release APK
+        working-directory: app/android
+        # About 25 minutes; one that hangs stops here (release.yml).
+        timeout-minutes: 50
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a
+
+      - name: Check the APK
+        run: |
+          cp app/android/app/build/outputs/apk/release/app-release.apk erevos-android.apk
+          rm -f app/android/app/release.keystore
+          unzip -l erevos-android.apk 'lib/arm64-v8a/*' | grep -q 'erevos' \
+            || { echo "::error::The Erevos core is missing from the APK"; unzip -l erevos-android.apk 'lib/*'; exit 1; }
+          unzip -v erevos-android.apk 'lib/arm64-v8a/liblyrebird.so' | grep -q 'Defl.*liblyrebird' \
+            || { echo "::error::lyrebird (Tor bridges) is missing from the APK, or not compressed in it"; unzip -v erevos-android.apk 'lib/*'; exit 1; }
+          apksigner="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner"
+          "$apksigner" verify --print-certs erevos-android.apk | tee signature
+          if grep -i 'certificate SHA-1 digest' signature | tr -d ':' | grep -qi 5e8f16062ea3cd2c4a0d547876baa6f38cabf625; then
+            echo "::error::The APK is signed with the debug key"; exit 1
+          fi
+          grep -i 'certificate SHA-256 digest' signature | tr -d ':' | tr 'A-F' 'a-f' | grep -q "$(cat release-fingerprint)" \
+            || { echo "::error::The APK is not signed with the release key"; exit 1; }
+          # The plain Erevos, with the build number asked for, which phones compare.
+          aapt2="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt2"
+          "$aapt2" dump badging erevos-android.apk | head -1 | tee badging
+          grep -q "versionCode='$EREVOS_BUILD'" badging || { echo "::error::The APK is not build $EREVOS_BUILD"; exit 1; }
+          grep -q "name='app.erevos' " badging || { echo "::error::The APK is not the plain Erevos"; exit 1; }
+          sha256sum erevos-android.apk
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: erevos-android
+          path: erevos-android.apk
+          retention-days: 3

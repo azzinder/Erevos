@@ -108,7 +108,7 @@ test('lyrebird runs inside the app; the native libraries stay compressed in the 
   assert.match(repo('transports/inproc/jni_android.go'), /\/\/export Java_expo_modules_erevoscore_ErevosTransports_start/);
   // Tor takes them as transports already listening, never as a program it starts.
   assert.match(repo('crates/erevos-tor/src/lib.rs'), /\.proxy_addr\(\*at\)/);
-  for (const workflow of ['release.yml', 'release-lite.yml', 'release-android.yml']) {
+  for (const workflow of ['release.yml', 'release-lite.yml', 'release-android.yml', 'test-apk.yml']) {
     const text = repo(`.github/workflows/${workflow}`);
     // Compressed, so the download stays small (the owner's choice, 2026-12-10).
     assert.doesNotMatch(text, /Stored\.\*liblyrebird/, workflow);

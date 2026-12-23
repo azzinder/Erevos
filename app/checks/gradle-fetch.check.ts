@@ -65,7 +65,7 @@ function assertLoop(text: string, gradle: string, arch: string, inWorkflow: bool
 }
 
 test('the releases fetch Gradle and its plugins first, tried four times, before the release key is there', () => {
-  for (const name of ['release.yml', 'release-lite.yml', 'release-android.yml']) {
+  for (const name of ['release.yml', 'release-lite.yml', 'release-android.yml', 'test-apk.yml']) {
     const workflow = read(`.github/workflows/${name}`);
     assert.equal(workflow.split(`- name: ${FETCH}\n`).length, 2, `${name}: one step ${FETCH}`);
     assert.equal(at(workflow, 'Fetch Gradle'), -1, `${name}: the old step is gone`);

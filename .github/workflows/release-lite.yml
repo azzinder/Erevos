@@ -120,6 +120,8 @@ jobs:
           # Lite never share a number. (Erevos+, built in its own repository, reads Erevos's
           # download repository, not Erevos Lite's: its package is another, so one number in both
           # would still install.)
+          # With pipefail, as GitHub's shell has none here: a list that fails is not an empty one.
+          set -o pipefail
           builds=$(mktemp)
           if ! {
             printf '%s\n' $EREVOS_BUILT &&
@@ -127,6 +129,8 @@ jobs:
               while read -r tag; do gh release download "$tag" --repo "$GH_REPO" -p version.json -O - | jq -r '.build // empty' || exit 1; done &&
             gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.draft) | .tag_name | select(startswith("build-")) | ltrimstr("build-")' &&
             gh api "repos/$GH_REPO/actions/workflows/erevosgram.yml/runs?per_page=100" --jq '.workflow_runs[].display_title' |
+              sed -n 's/.*, build \([1-9][0-9]*\)$/\1/p' &&
+            gh api "repos/$GH_REPO/actions/workflows/test-apk.yml/runs?per_page=100" --jq '.workflow_runs[].display_title' |
               sed -n 's/.*, build \([1-9][0-9]*\)$/\1/p' &&
             gh api "repos/$RELEASES_REPO/releases?per_page=100" --jq '.[] | select(.draft | not) | select(any(.assets[]; .name == "version.json")) | .tag_name' |
               while read -r tag; do gh release download "$tag" --repo "$RELEASES_REPO" -p version.json -O - | jq -r '.build // empty' || exit 1; done &&
