@@ -82,4 +82,7 @@ fi
 version=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$release/release.json')).version)")
 mkdir -p "$root/pwa/releases/$version"
 cp "$release/release.json" "$release/release.sig" "$root/pwa/releases/$version/"
+if [ -f "$release/release.pq.sig" ]; then
+	cp "$release/release.pq.sig" "$root/pwa/releases/$version/"
+fi
 echo "Kept the signed list of release $version in pwa/releases/$version: commit it, so every release stays on record."

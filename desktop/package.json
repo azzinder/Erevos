@@ -36,6 +36,7 @@
       "vault.js",
       "secrets.js",
       "unzip.js",
+      "ml-dsa.js",
       "portable-update.js",
       "unlock-words.js",
       "permissions.js",

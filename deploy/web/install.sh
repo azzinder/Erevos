@@ -140,7 +140,7 @@ $domain {
 		Permissions-Policy "$media, geolocation=(), payment=(), usb=()"
 		-Server
 	}
-	@fresh path /sw.js /boot.js /release.json /release.sig /android-update.json /index.html / /i /i/ /i/index.html /c /c/ /c/index.html
+	@fresh path /sw.js /boot.js /release.json /release.sig /release.pq.sig /android-update.json /index.html / /i /i/ /i/index.html /c /c/ /c/index.html
 	header @fresh Cache-Control "no-cache"
 	@call path /element-call /element-call/*
 	respond @call 404
@@ -164,7 +164,7 @@ $call {
 		-Server
 	}
 	@served path /element-call/* /sw.js /release.json /release.sig
-	@fresh path /sw.js /release.json /release.sig /element-call/start.html /element-call/start.js /element-call/index.html /element-call/erevos-call.js /element-call/config.json
+	@fresh path /sw.js /release.json /release.sig /element-call/release.pq.sig /element-call/start.html /element-call/start.js /element-call/index.html /element-call/erevos-call.js /element-call/config.json
 	header @fresh Cache-Control "no-cache"
 	handle @served {
 		file_server

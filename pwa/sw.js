@@ -32,6 +32,12 @@ const KEY = '__EREVOS_PUBLIC_KEY__';
 // The spare release key's public half (pwa/release-key-spare.pub; empty where a build has none):
 // kept offline, for when the first key is lost or stolen. A release signed with either is taken.
 const SPARE = '__EREVOS_SPARE_KEY__';
+// The post-quantum halves of the two (ML-DSA-65), once the repository has them: then a release needs
+// both signatures of the same key, so that a quantum computer built later, which could make
+// Ed25519's, still signs nothing. What checks them is desktop/ml-dsa.js, put here by build.mjs.
+const KEY_PQ = '__EREVOS_PUBLIC_KEY_PQ__';
+const SPARE_PQ = '__EREVOS_SPARE_KEY_PQ__';
+const ML_DSA = '__EREVOS_ML_DSA__';
 // Which web app this is (pwa/build.mjs --edition): 'erevos-web', the plain Erevos, or
 // 'erevosplus-web', Erevos+. A worker takes only releases of its own app, so a server can never
 // turn one into the other, even with a release signed with the same key.
@@ -43,6 +49,7 @@ const CALL_ORIGIN = '__EREVOS_CALL_ORIGIN__';
 const LOADER = '/sw.js';
 const RELEASE = '/release.json';
 const SIGNATURE = '/release.sig';
+const PQ_SIGNATURE = 'release.pq.sig';
 const META = 'erevos-meta';
 const STATE = '/__erevos/state';
 const CHECK_EVERY_MS = 6 * 3600 * 1000;
@@ -120,7 +127,13 @@ let publicKeys = null;
 
 /** The keys a release may be signed with: the release key, and the spare where this build has one. */
 async function theKeys() {
-  publicKeys ??= Promise.all((SPARE.length === 44 ? [KEY, SPARE] : [KEY]).map((key) => crypto.subtle.importKey('raw', fromBase64(key), { name: 'Ed25519' }, false, ['verify'])));
+  publicKeys ??= Promise.all(
+    (SPARE.length === 44 ? [[KEY, KEY_PQ], [SPARE, SPARE_PQ]] : [[KEY, KEY_PQ]]).map(async ([key, pq]) => ({
+      ed25519: await crypto.subtle.importKey('raw', fromBase64(key), { name: 'Ed25519' }, false, ['verify']),
+      // 2604 letters: the 1952 bytes of an ML-DSA-65 key. build.mjs puts one here, or nothing.
+      pq: pq.length === 2604 ? fromBase64(pq) : null,
+    })),
+  );
   return publicKeys;
 }
 
@@ -230,22 +243,46 @@ async function floorSet(version) {
   }
 }
 
+/**
+ * The post-quantum signature of the release the server offers; empty, which checks for nothing, when
+ * what it gives is not one. Throws, as release.sig does, when the server does not answer: that is a
+ * server to ask again, not a release to refuse.
+ */
+async function pqSignature() {
+  if (!(await theKeys()).some(({ pq }) => pq)) return new Uint8Array(0);
+  const from = ON_CALL_ORIGIN ? `${ELEMENT_CALL}${PQ_SIGNATURE}` : `/${PQ_SIGNATURE}`;
+  const response = await fetch(from, { cache: 'no-store' });
+  if (!response.ok && response.status !== 404) throw new Error(`${PQ_SIGNATURE}: ${response.status}`);
+  try {
+    return fromBase64(await response.text());
+  } catch {
+    return new Uint8Array(0);
+  }
+}
+
 /** The release the server offers now, once its signature is checked. Throws RefusedError if it is not signed with the key. */
 async function fetchRelease() {
-  const [body, signature] = await Promise.all([
+  const [body, signature, second] = await Promise.all([
     fetch(RELEASE, { cache: 'no-store' }).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`release.json: ${r.status}`)))),
     fetch(SIGNATURE, { cache: 'no-store' }).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`release.sig: ${r.status}`)))),
+    pqSignature(),
   ]);
   let signed = false;
+  let half = false;
   try {
     const raw = fromBase64(signature);
-    for (const key of await theKeys()) signed ||= await crypto.subtle.verify({ name: 'Ed25519' }, key, raw, body);
+    for (const { ed25519, pq } of await theKeys()) {
+      if (signed || !(await crypto.subtle.verify({ name: 'Ed25519' }, ed25519, raw, body))) continue;
+      signed = !pq || ML_DSA.verifyRelease(pq, new Uint8Array(body), second);
+      half ||= !signed;
+    }
   } catch (error) {
     if (error instanceof DOMException && error.name === 'NotSupportedError') {
       throw new RefusedError('This browser cannot check Ed25519 signatures. Erevos needs iOS 17, Safari 17, Chrome 137, Firefox 129 or later.');
     }
     throw new RefusedError('The release signature could not be read.');
   }
+  if (!signed && half) throw new RefusedError('The server offered a release without the post-quantum signature of the Erevos release key.');
   if (!signed) throw new RefusedError('The server offered a release that is not signed with the Erevos release key.');
   const release = JSON.parse(new TextDecoder().decode(body));
   if (release && typeof release.app === 'string' && release.app !== APP) throw new RefusedError(`The server offered a release of ${release.app}, not of this web app (${APP}).`);

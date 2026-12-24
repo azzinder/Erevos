@@ -356,14 +356,14 @@ test('a spare release key is known everywhere the release key is: the app, the c
   assert.equal(spare, SPARE_KEY);
   assert.notEqual(SPARE_KEY, RELEASE_KEY);
   assert.equal(Buffer.from(SPARE_KEY, 'base64').length, 32);
-  assert.deepEqual([...RELEASE_KEYS], [RELEASE_KEY, SPARE_KEY]);
+  assert.deepEqual(RELEASE_KEYS.map(({ key }) => key), [RELEASE_KEY, SPARE_KEY]);
   const desktop = readFileSync(join(PWA, '../desktop/portable-update.js'), 'utf8');
   assert.ok(desktop.includes(`const SPARE_KEY = '${SPARE_KEY}';`));
-  assert.match(desktop, /const publicKey = \(\) => \[keyOf\(RELEASE_KEY\), keyOf\(SPARE_KEY\)\];/);
+  assert.match(desktop, /const publicKey = \(\) => \[\s*\{ key: keyOf\(RELEASE_KEY\), pq: RELEASE_KEY_PQ \},\s*\{ key: keyOf\(SPARE_KEY\), pq: SPARE_KEY_PQ \},\s*\];/);
   // The web app's worker takes a release signed with either, and the build writes the spare into it.
   const worker = readFileSync(join(PWA, 'sw.js'), 'utf8');
   assert.match(worker, /const SPARE = '__EREVOS_SPARE_KEY__';/);
-  assert.match(worker, /for \(const key of await theKeys\(\)\) signed \|\|= await crypto\.subtle\.verify/);
+  assert.match(worker, /for \(const \{ ed25519, pq \} of await theKeys\(\)\)/);
   const build = readFileSync(join(PWA, 'build.mjs'), 'utf8');
   assert.match(build, /\.replace\('__EREVOS_SPARE_KEY__', spareKey\)/);
 });

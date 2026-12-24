@@ -82,6 +82,18 @@ if (Buffer.from(publicKey, 'base64').length !== 32) fail(`${keyFile} does not ho
 const spareFile = keyFile.replace(/\.pub$/, '-spare.pub');
 const spareKey = spareFile !== keyFile && fs.existsSync(spareFile) ? fs.readFileSync(spareFile, 'utf8').trim() : '';
 if (spareKey && (Buffer.from(spareKey, 'base64').length !== 32 || spareKey.length !== 44)) fail(`${spareFile} does not hold an Ed25519 public key (32 bytes, base64).`);
+// Their post-quantum halves (release.mjs keygen-pq), once both are made: with one alone, the other
+// key would be the way around it.
+const pqOf = (file) => {
+  const from = `${file.replace(/\.pub$/, '')}-pq.pub`;
+  if (!fs.existsSync(from)) return '';
+  const key = fs.readFileSync(from, 'utf8').trim();
+  if (key.length !== 2604 || Buffer.from(key, 'base64').length !== 1952) fail(`${from} does not hold an ML-DSA-65 public key (1952 bytes, base64).`);
+  return key;
+};
+const publicKeyPq = pqOf(keyFile);
+const spareKeyPq = spareKey ? pqOf(spareFile) : '';
+if (spareKey && !publicKeyPq !== !spareKeyPq) fail(`Only one of ${keyFile} and ${spareFile} has a post-quantum half: make the other with release.mjs keygen-pq.`);
 if (spareKey && spareKey === publicKey) fail(`${spareFile} holds the release key itself: the spare must be another key.`);
 if (!fs.existsSync(path.join(from, 'index.html'))) fail(`${from} has no index.html: is it the web build?`);
 if (!fs.existsSync(path.join(from, 'core', 'erevos_ffi_bg.wasm'))) fail(`${from} has no core/erevos_ffi_bg.wasm: build the core first (app/scripts/build-web-core.mjs).`);
@@ -155,7 +167,7 @@ if (!withoutCalls) {
   }
 }
 const worker = fs.readFileSync(path.join(here, 'sw.js'), 'utf8');
-for (const mark of ['__EREVOS_PUBLIC_KEY__', '__EREVOS_SPARE_KEY__', '__EREVOS_WEB_APP__', '__EREVOS_APP_ORIGIN__', '__EREVOS_CALL_ORIGIN__']) {
+for (const mark of ['__EREVOS_PUBLIC_KEY__', '__EREVOS_SPARE_KEY__', '__EREVOS_PUBLIC_KEY_PQ__', '__EREVOS_SPARE_KEY_PQ__', '__EREVOS_ML_DSA__', '__EREVOS_WEB_APP__', '__EREVOS_APP_ORIGIN__', '__EREVOS_CALL_ORIGIN__']) {
   if (!worker.includes(`'${mark}'`)) fail(`pwa/sw.js has lost its mark ${mark}.`);
 }
 // The same worker on both origins: it serves on each only that origin's files.
@@ -164,6 +176,9 @@ write(
   worker
     .replace('__EREVOS_PUBLIC_KEY__', publicKey)
     .replace('__EREVOS_SPARE_KEY__', spareKey)
+    .replace('__EREVOS_PUBLIC_KEY_PQ__', publicKeyPq)
+    .replace('__EREVOS_SPARE_KEY_PQ__', spareKeyPq)
+    .replace("'__EREVOS_ML_DSA__'", () => `(() => {\nconst module = {};\n${fs.readFileSync(path.join(here, '..', 'desktop', 'ml-dsa.js'), 'utf8')}\nreturn module.exports;\n})()`)
     .replace('__EREVOS_WEB_APP__', webApp)
     .replace('__EREVOS_APP_ORIGIN__', withoutCalls ? '' : appOrigin)
     .replace('__EREVOS_CALL_ORIGIN__', withoutCalls ? '' : callOrigin),

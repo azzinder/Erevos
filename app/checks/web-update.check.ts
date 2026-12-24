@@ -14,6 +14,9 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
+import { accountPqKey, accountSignPq, newAccount } from '../lib/core';
+import { useWasmCore } from './wasm-core';
+
 const WORKER = readFileSync(join(import.meta.dirname, '../../pwa/sw.js'), 'utf8');
 const APP = 'https://erevos.example';
 
@@ -28,6 +31,8 @@ function release(version: number, files: Record<string, string>, app = 'erevos-w
 }
 
 type Release = ReturnType<typeof release>;
+
+const ML_DSA = readFileSync(join(import.meta.dirname, '../../desktop/ml-dsa.js'), 'utf8');
 
 const OLD = release(9, { '/index.html': 'page 9', '/app.js': 'app 9', '/sw.js': 'worker', '/chunk.js': 'chunk 9' });
 const NEW = release(10, { '/index.html': 'page 10', '/app.js': 'app 10', '/sw.js': 'worker', '/chunk.js': 'chunk 10' });
@@ -55,8 +60,8 @@ function indexedDBOf(kept: Map<string, unknown>) {
 
 // The worker installed by a browser, its server offering `offered`, which a test may change, or
 // make wait (`held`) before it answers for the release.
-function browser(first: Release, app = 'erevos-web', spare = '', { caches, floor } = disk()) {
-  const server = { offered: first, held: null as Promise<void> | null };
+function browser(first: Release, app = 'erevos-web', spare = '', { caches, floor } = disk(), pq = '') {
+  const server = { offered: first, held: null as Promise<void> | null, second: null as Response | null };
   const open = async (name: string) => {
     if (!caches.has(name)) caches.set(name, new Map());
     const store = caches.get(name)!;
@@ -70,6 +75,7 @@ function browser(first: Release, app = 'erevos-web', spare = '', { caches, floor
     const offered = server.offered;
     if (path === '/release.json') return new Response(offered.body);
     if (path === '/release.sig') return new Response(offered.signature);
+    if (path === '/release.pq.sig' && server.second) return server.second.clone();
     return path in offered.files ? new Response(offered.files[path]) : new Response('', { status: 404 });
   };
   const listeners: Record<string, (event: unknown) => void> = {};
@@ -79,7 +85,7 @@ function browser(first: Release, app = 'erevos-web', spare = '', { caches, floor
     skipWaiting: async () => undefined,
     location: { origin: APP },
   };
-  const worker = WORKER.replace('__EREVOS_PUBLIC_KEY__', KEY).replace('__EREVOS_SPARE_KEY__', spare || '__EREVOS_SPARE_KEY__').replace('__EREVOS_WEB_APP__', app).replace('__EREVOS_APP_ORIGIN__', '').replace('__EREVOS_CALL_ORIGIN__', '');
+  const worker = WORKER.replace('__EREVOS_PUBLIC_KEY__', KEY).replace('__EREVOS_SPARE_KEY__', spare || '__EREVOS_SPARE_KEY__').replace('__EREVOS_WEB_APP__', app).replace('__EREVOS_APP_ORIGIN__', '').replace('__EREVOS_CALL_ORIGIN__', '').replace('__EREVOS_PUBLIC_KEY_PQ__', pq).replace("'__EREVOS_ML_DSA__'", () => `(() => { const module = {}; ${ML_DSA}; return module.exports; })()`);
   vm.runInNewContext(worker, { self, caches: { open, keys: async () => [...caches.keys()], delete: async (name: string) => caches.delete(name) }, Response, URL, crypto, TextEncoder, TextDecoder, DOMException, setTimeout, fetch, atob, ...(floor ? { indexedDB: indexedDBOf(floor) } : {}) });
   const fire = async (type: string) => {
     let work: Promise<unknown> = Promise.resolve();
@@ -221,4 +227,35 @@ test('with its cache emptied, Erevos opens the first time, not the second; with 
   const alone = browser(NEW, 'erevos-web', '', kept);
   alone.server.held = Promise.reject(new Error('no network'));
   assert.equal(await alone.open('/'), '503 Erevos is not installed yet. Could not reach the server: no network');
+});
+
+const core = useWasmCore();
+
+test('once the key has a post-quantum half, a release without it is refused, and a server that does not answer is asked again', { skip: !core }, async () => {
+  const account = await newAccount();
+  const second = async (offered: Release) => new Response(Buffer.from(await accountSignPq(account, 'release', offered.body)).toString('base64'));
+  const pq = Buffer.from((await accountPqKey(account)).slice(0, 1952)).toString('base64');
+  const kept = disk();
+  // Installed by a worker from before, which knows one half; then the one that knows both.
+  const before = browser(OLD, 'erevos-web', '', kept);
+  await before.fire('install');
+  await before.fire('activate');
+  const b = browser(OLD, 'erevos-web', '', kept, pq);
+  b.server.offered = NEW;
+  // The server silent about the second signature: nothing taken, nothing refused for good.
+  b.server.second = new Response('', { status: 503 });
+  let now = await b.ask('check');
+  assert.equal(now.pending, null);
+  assert.deepEqual(now.refused, []);
+  // None there, the app's page in its place, or another release's: refused, and the old one stays.
+  for (const wrong of [null, new Response('<!doctype html>'), await second(OLD)]) {
+    b.server.second = wrong;
+    now = await b.ask('check');
+    assert.equal(now.pending, null);
+    assert.match(JSON.stringify(now.refused), /without the post-quantum signature/);
+  }
+  assert.equal(await b.open('/'), '200 page 9');
+  b.server.second = await second(NEW);
+  assert.equal((await b.ask('check')).pending?.version, 10);
+  assert.equal(await b.open('/'), '200 page 10');
 });

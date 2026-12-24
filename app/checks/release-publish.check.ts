@@ -133,11 +133,12 @@ const git = (where: string, ...args: string[]) =>
 before(() => {
   if (skip) return;
   dir = mkdtempSync(join(tmpdir(), 'erevos-publish-'));
-  for (const folder of ['bin', 'root/pwa', 'root/deploy/web', 'source', 'downloads', 'server']) mkdirSync(join(dir, folder), { recursive: true });
+  for (const folder of ['bin', 'root/pwa', 'root/desktop', 'root/deploy/web', 'source', 'downloads', 'server']) mkdirSync(join(dir, folder), { recursive: true });
   own = androidKey(dir, 'own');
   other = androidKey(dir, 'other');
   for (const file of ['release.mjs', 'apk.mjs']) copyFileSync(join(ROOT, 'pwa', file), join(dir, 'root/pwa', file));
   for (const file of ['publish.sh', 'publish-android.sh', 'publish-sums.sh', 'release-check.sh']) copyFileSync(join(ROOT, 'deploy/web', file), join(dir, 'root/deploy/web', file));
+  copyFileSync(join(ROOT, 'desktop/ml-dsa.js'), join(dir, 'root/desktop/ml-dsa.js'));
   // In deploy.sh's place, one that keeps what it is given.
   writeFileSync(join(dir, 'root/deploy/web/deploy.sh'), `#!/bin/sh\nrm -rf '${join(dir, 'deployed')}'\ncp -r "$3" '${join(dir, 'deployed')}'\n`, { mode: 0o755 });
   // In ssh's place, one that runs it here, with this folder's server.

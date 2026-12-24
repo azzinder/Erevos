@@ -8,7 +8,7 @@ import { httpFor } from './net-http';
 import { hostOf } from './relay-host';
 import { secureGet, secureSet } from './secure';
 import { channelOf, channelsOf, loadChannel, wireOf, type Channel, type ChannelName } from './update-channel';
-import { RELEASE_KEYS, readChannelStatement, signedWith, type Keys } from './update-signature';
+import { hasPq, RELEASE_KEYS, readChannelStatement, signedWith, type Keys } from './update-signature';
 import { VERSION_NAME } from './version-name';
 import { LPHL_RELAY, LPHL_WEB } from './servers';
 
@@ -107,12 +107,13 @@ export function mayAsk({ url, tor }: { url: string; tor: string }, ownTor = fals
 
 /**
  * The release the server's files say, when both are signed with `key` and say a build and a name:
- * android-update.json (`statement`), release.json (`body`, its bytes) and release.sig (`sig`).
+ * android-update.json (`statement`), release.json (`body`, its bytes), release.sig (`sig`) and, once
+ * the key has a post-quantum half, release.pq.sig (`pqSig`).
  * Null for anything else.
  */
-export async function toldBy(statement: string, body: Uint8Array, sig: string, key: Keys = RELEASE_KEYS): Promise<Told | null> {
+export async function toldBy(statement: string, body: Uint8Array, sig: string, key: Keys = RELEASE_KEYS, pqSig = ''): Promise<Told | null> {
   if (!canVerify()) return null;
-  let s: { statement?: unknown; signature?: unknown };
+  let s: { statement?: unknown; signature?: unknown; pq?: unknown };
   let release: { label?: unknown };
   try {
     s = JSON.parse(statement) as typeof s;
@@ -123,16 +124,16 @@ export async function toldBy(statement: string, body: Uint8Array, sig: string, k
   if (typeof s?.statement !== 'string' || typeof s.signature !== 'string' || typeof release?.label !== 'string') return null;
   const build = STATEMENT.exec(s.statement)?.[1];
   if (!build || !VERSION_NAME.test(release.label)) return null;
-  const signed = (bytes: Uint8Array, signature: string) => {
+  const signed = (bytes: Uint8Array, signature: string, pq: unknown) => {
     let raw: Uint8Array;
     try {
       raw = fromBase64(signature.trim());
     } catch {
       return Promise.resolve(false);
     }
-    return raw.length === 64 ? signedWith(key, bytes, raw) : Promise.resolve(false);
+    return raw.length === 64 ? signedWith(key, bytes, raw, pq) : Promise.resolve(false);
   };
-  if (!(await signed(utf8Encode(s.statement), s.signature)) || !(await signed(body, sig))) return null;
+  if (!(await signed(utf8Encode(s.statement), s.signature, s.pq)) || !(await signed(body, sig, pqSig))) return null;
   return { build: Number(build), name: release.label };
 }
 
@@ -165,8 +166,9 @@ async function fetched(get: NoticeGet, name: string): Promise<Uint8Array> {
  * it so through Tor (app/updates.tsx), as GitHub's answers through Tor send it on elsewhere.
  */
 export async function latestTold(get: NoticeGet, key: Keys = RELEASE_KEYS): Promise<Told | null> {
-  const [statement, body, sig] = await Promise.all([fetched(get, 'android-update.json'), fetched(get, 'release.json'), fetched(get, 'release.sig')]);
-  return toldBy(utf8Decode(statement), body, utf8Decode(sig), key);
+  const pq = hasPq(key) ? get(`${NOTICE_SERVER}release.pq.sig`).then(({ status, bytes }) => (status === 200 ? utf8Decode(bytes) : '')) : '';
+  const [statement, body, sig, pqSig] = await Promise.all([fetched(get, 'android-update.json'), fetched(get, 'release.json'), fetched(get, 'release.sig'), pq]);
+  return toldBy(utf8Decode(statement), body, utf8Decode(sig), key, pqSig);
 }
 
 /**

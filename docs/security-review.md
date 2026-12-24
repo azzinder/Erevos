@@ -57,7 +57,7 @@ Left for later: Nostr (`crates/erevos-nostr`), Tor (`crates/erevos-tor`), import
 | Storage and backups | PBKDF2-SHA256 200,000 rounds then Argon2id (32 MiB, 3 passes), AES-256-GCM, @noble libraries with native AES-GCM and PBKDF2 where there are | `app/lib/crypto.ts`, `app/lock/` |
 | Nostr | secp256k1, BIP-340, NIP-44 v2 and NIP-59 gift wraps, written here on k256 and chacha20 | `crates/erevos-nostr` |
 | Web Push | RFC 8291 (P-256 ECDH, AES-128-GCM), VAPID | `crates/erevos-relay/src/push.rs` |
-| Updates and web releases | Ed25519, key kept offline on the release computer | `app/lib/update-signature.ts`, `pwa/README.md`, `deploy/web/publish.sh` |
+| Updates and web releases | Ed25519, key kept offline on the release computer; beside it ML-DSA-65 (FIPS 204), both wanted, once the release computer has made that half (`RELEASE_KEY_PQ` is not empty). Checked by the core in the apps, and by `desktop/ml-dsa.js`, written here, checking only, in the web app's worker, the release tool and the portable app. The APK's own signature is Android's, classical | `app/lib/update-signature.ts`, `desktop/ml-dsa.js`, `pwa/README.md`, `deploy/web/publish.sh` |
 
 ## Places that most need a second look
 

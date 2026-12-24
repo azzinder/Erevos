@@ -18,9 +18,12 @@ release signed with either is taken, by apps from the release that first knew th
   installed web app, no Check for updates on Android, no portable stick.
   Nothing already installed stops working, and no data is lost.
 - **Before it happens.** Keep two encrypted copies of each key in two different places, the spare
-  not where the first is, and try once that a copy can be put back.
+  not where the first is, and try once that a copy can be put back. Where a key has a post-quantum
+  half (`<key file>.pq`, `keygen-pq`), it goes with it in every copy: one without the other signs
+  nothing the apps take.
 - **After.** Make a new spare at once (`node pwa/release.mjs keygen <file> pwa/release-key-spare.pub`
-  after moving the old public half into `pwa/release-key.pub` and the apps' `RELEASE_KEY`), and
+  after moving the old public half into `pwa/release-key.pub` and the apps' `RELEASE_KEY`; the same
+  with `keygen-pq` for the post-quantum halves, where there are), and
   release it signed with the key that is left. Those on an app from before the spare are told by
   another road (the website, a message) to install anew: the web app from its address after
   clearing the site's data, Android from the releases page over the installed app (Android's own

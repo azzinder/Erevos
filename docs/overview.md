@@ -395,7 +395,8 @@ cryptography. Do not rely on it to protect anyone yet.
   window leaves it running in the system tray (on a Mac, in the Dock), unless turned off: it goes
   on waiting at the relay, rings calls with a ring of its own and says how many messages are not
   read. Matrix calls and the panic button work there.
-- **Any browser**: the web app. Its releases are signed with an offline Ed25519 key, and its
+- **Any browser**: the web app. Its releases are signed with an offline key (Ed25519, and
+  ML-DSA-65 beside it once that half is made), and its
   service worker runs only signed releases. See [pwa/README.md](../pwa/README.md) for what that
   protects and what it does not. Calls ring while it is open; the panic button and Matrix calls
   work there.

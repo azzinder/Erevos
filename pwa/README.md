@@ -229,6 +229,22 @@ while the first is safe. What to do when the first is lost or stolen: `docs/what
 `release.mjs verify` and `verify-sums` take either too, and warn when it was the spare. The
 fingerprint people compare stays the first key's.
 
+Each of the two can have a **post-quantum half** (ML-DSA-65), made beside it, on a computer whose Node
+is 24.8 or later (`node --version`):
+
+    node pwa/release.mjs keygen-pq ~/.erevos/web-release.key
+    node pwa/release.mjs keygen-pq ~/.erevos/web-release-spare.key pwa/release-key-spare-pq.pub
+
+The private half is `<key file>.pq`, under the same passphrase: keep copies of it where the key's are.
+The public halves are `pwa/release-key-pq.pub` and `pwa/release-key-spare-pq.pub`, and go in the app
+(`RELEASE_KEY_PQ`, `SPARE_KEY_PQ` in `app/lib/update-signature.ts`) and in the computer app (the same
+names in `desktop/portable-update.js`) too: a check says when one of them is missing. Make both, or
+none: with one alone, the other key would be the way around it, so nothing builds or signs. From the
+first release that carries them on, the apps take a release only with both signatures of the same key:
+`release.sig` and `release.pq.sig` for the web app's list, `signature` and `pq` in each statement.
+Apps from before check the first alone, and go on as they did. The signing commands stay the same.
+Until the halves are made, a release has the Ed25519 signature alone.
+
 Then, for each release: every GitHub release, `v2.0.0` and up (`.github/workflows/release.yml`),
 carries the web app built from the same commit as the other packages, numbered like them, but not
 signed (`erevos-web.tar.gz`). On the computer with the key:
@@ -278,9 +294,10 @@ app makes no Matrix calls and needs no second address.
 - `c/`: the page a contact link for a website opens, `/c#<contact link>`.
 - `element-call.mjs`: makes Element Call ready for its frame, for the web app and the computer.
 - `build.mjs`: makes the web app from the web build, with the icons from `brand/`.
-- `release.mjs`: `keygen`, `sign`, `verify`.
+- `release.mjs`: `keygen`, `keygen-pq`, `sign`, `verify`.
+- `../desktop/ml-dsa.js`: checks the post-quantum signatures where there is no core; `build.mjs` puts it in `sw.js`.
 - `apk.mjs`: checks an APK on the release computer before its hash is signed.
-- `release-key.pub`, `release-key-spare.pub`: the public halves of the release key and its spare (made by `keygen`).
+- `release-key.pub`, `release-key-spare.pub`: the public halves of the release key and its spare (made by `keygen`); `release-key-pq.pub`, `release-key-spare-pq.pub`: their post-quantum halves, once made (`keygen-pq`).
 - `releases/`: the signed list of every release served.
 - In the app: `lib/web-store.ts` (storage), `lib/integrity.web.ts` and
   `components/integrity-card.tsx` (what the worker says), `lib/hand-over.web.ts` (files out through

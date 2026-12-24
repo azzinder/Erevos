@@ -61,3 +61,19 @@ jobs:
           node ../pwa/build.mjs dist web-app --key "$keys/release.pub" --version 1
           node ../pwa/release.mjs sign web-app "$keys/release.key" --android 1 "$(printf '%064d' 0)"
           node ../pwa/release.mjs verify web-app "$keys/release.pub"
+      # The same with the key's post-quantum half, which the release tool makes and signs with only
+      # on a Node that has ML-DSA.
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+      - name: Sign the web app with both halves of a key, and check it
+        env:
+          EREVOS_RELEASE_PASSPHRASE: only-for-this-check
+        run: |
+          node --import ./checks/register.mjs --test checks/release-pq.check.ts
+          keys=$(mktemp -d)
+          node ../pwa/release.mjs keygen "$keys/release.key" "$keys/release.pub"
+          node ../pwa/release.mjs keygen-pq "$keys/release.key" "$keys/release-pq.pub"
+          node ../pwa/build.mjs dist web-app-pq --key "$keys/release.pub" --version 1
+          node ../pwa/release.mjs sign web-app-pq "$keys/release.key" --android 1 "$(printf '%064d' 0)"
+          node ../pwa/release.mjs verify web-app-pq "$keys/release.pub"

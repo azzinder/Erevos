@@ -23,12 +23,16 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { verifyRelease } = require('./ml-dsa');
 const { unzip } = require('./unzip');
 
 /** The release key's public half, as pwa/release-key.pub and app/lib/update-signature.ts RELEASE_KEY have it. */
 const RELEASE_KEY = 'pjWWvp05rToqI0/s1RBLqST1pOf8OnLzMW2m3L8NhGA=';
 /** The spare release key's public half, as pwa/release-key-spare.pub and app/lib/update-signature.ts SPARE_KEY have it: kept offline, for when the first is lost or stolen. */
 const SPARE_KEY = '+ljaNdXQQjtstTmRgCPTtQe8fK4S00TPL8zuxu1kKuE=';
+/** The post-quantum halves of the two (pwa/release-key-pq.pub, pwa/release-key-spare-pq.pub), empty until they are made: then the list needs both signatures of the same key. */
+const RELEASE_KEY_PQ = '';
+const SPARE_KEY_PQ = '';
 /** Where the release computer serves the signed list, as app/lib/servers.ts LPHL_WEB. */
 const WEB = 'https://erevos-web.lphl.nekten.eu';
 const FILE = 'erevos-portable-x64.zip';
@@ -44,9 +48,16 @@ const KEPT = new Set(['data', NEW, OLD, `${NEW}.zip`, `${NEW}.zip.part`]);
 
 const keyOf = (raw) => crypto.createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(raw, 'base64')]), format: 'der', type: 'spki' });
 /** The keys a release may be signed with: either one is enough. */
-const publicKey = () => [keyOf(RELEASE_KEY), keyOf(SPARE_KEY)];
-/** Whether `signature` is `data` signed with `key`, or with one of them. */
-const signedWith = (key, data, signature) => (Array.isArray(key) ? key : [key]).some((one) => crypto.verify(null, data, one, signature));
+const publicKey = () => [
+  { key: keyOf(RELEASE_KEY), pq: RELEASE_KEY_PQ },
+  { key: keyOf(SPARE_KEY), pq: SPARE_KEY_PQ },
+];
+/** Whether `signature`, and `pqSignature` where the key has a post-quantum half, are `data` signed with `key`, or with one of them. */
+const signedWith = (key, data, signature, pqSignature) =>
+  (Array.isArray(key) ? key : [key]).some((one) => {
+    const { key: ed25519, pq = '' } = one instanceof crypto.KeyObject ? { key: one } : one;
+    return crypto.verify(null, data, ed25519, signature) && (!pq || verifyRelease(Buffer.from(pq, 'base64'), data, pqSignature));
+  });
 
 /**
  * The SHA-256 of the portable zip of `version`, when `sumsText` is the SHA256SUMS the release key
@@ -65,7 +76,7 @@ function signedHash(sumsText, sigText, version, key = publicKey()) {
   if (!match) return { why: 'not yet' };
   if (match[1] !== version) return { why: 'not yet' };
   const signature = Buffer.from(typeof signed.signature === 'string' ? signed.signature : '', 'base64');
-  if (signature.length !== 64 || !signedWith(key, Buffer.from(signed.statement), signature)) return { why: 'refused' };
+  if (signature.length !== 64 || !signedWith(key, Buffer.from(signed.statement), signature, Buffer.from(typeof signed.pq === 'string' ? signed.pq : '', 'base64'))) return { why: 'refused' };
   if (crypto.createHash('sha256').update(sumsText).digest('hex') !== match[2]) return { why: 'refused' };
   for (const line of sumsText.split('\n')) {
     const found = /^([0-9a-f]{64}) [ *]?(\S+)$/.exec(line.trim());
@@ -301,4 +312,4 @@ class PortableUpdate {
   }
 }
 
-module.exports = { PortableUpdate, signedHash, cmdScript, swapNow, plainForCmd, RELEASE_KEY, SPARE_KEY, FILE };
+module.exports = { PortableUpdate, signedHash, cmdScript, swapNow, plainForCmd, RELEASE_KEY, SPARE_KEY, RELEASE_KEY_PQ, SPARE_KEY_PQ, FILE };

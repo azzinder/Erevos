@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { t } from './i18n';
-import { canVerify, verifySignature } from './core';
+import { canSignPq, canVerify, pqVerify, verifySignature } from './core';
 import { fromBase64, utf8Encode } from './crypto';
 import { LPHL_WEB } from './servers';
 import { wireOf, type ChannelName } from './update-channel';
@@ -30,18 +30,52 @@ export const RELEASE_KEY = 'pjWWvp05rToqI0/s1RBLqST1pOf8OnLzMW2m3L8NhGA=';
  */
 export const SPARE_KEY = '+ljaNdXQQjtstTmRgCPTtQe8fK4S00TPL8zuxu1kKuE=';
 
-/** The keys a release may be signed with: either one is enough. */
-export const RELEASE_KEYS: readonly string[] = [RELEASE_KEY, SPARE_KEY];
+/**
+ * The post-quantum halves of the two (ML-DSA-65), as pwa/release-key-pq.pub and
+ * pwa/release-key-spare-pq.pub have them; empty until the release computer has made them
+ * (release.mjs keygen-pq). From then on a release needs both signatures of the same key, so that a
+ * quantum computer built later, which could make the Ed25519 one, still signs nothing.
+ */
+export const RELEASE_KEY_PQ = '';
+export const SPARE_KEY_PQ = '';
 
-/** A key, or several of which one is enough. */
-export type Keys = string | readonly string[];
+/** A release key: its Ed25519 public half and, once it has one, its ML-DSA-65 one. */
+export type ReleaseKey = { key: string; pq: string };
 
-/** Whether `signature` is `data` signed with `key`, or with one of them. */
-export async function signedWith(key: Keys, data: Uint8Array, signature: Uint8Array): Promise<boolean> {
-  for (const one of typeof key === 'string' ? [key] : key) {
-    if (await verifySignature(fromBase64(one), data, signature).catch(() => false)) return true;
+/** The keys a release may be signed with: either one is enough, with both its halves. */
+export const RELEASE_KEYS: readonly ReleaseKey[] = [
+  { key: RELEASE_KEY, pq: RELEASE_KEY_PQ },
+  { key: SPARE_KEY, pq: SPARE_KEY_PQ },
+];
+
+/** A key, or several of which one is enough; a string is one with no post-quantum half. */
+export type Keys = string | ReleaseKey | readonly (string | ReleaseKey)[];
+
+const eachOf = (key: Keys): readonly ReleaseKey[] => (typeof key === 'string' || 'key' in key ? [key] : key).map((one) => (typeof one === 'string' ? { key: one, pq: '' } : one));
+
+/** Whether any of these keys has a post-quantum half, and so signs twice. */
+export const hasPq = (key: Keys): boolean => eachOf(key).some(({ pq }) => pq !== '');
+
+/**
+ * Whether `signature` is `data` signed with `key`, or with one of them; where that key has a
+ * post-quantum half, `pq` (base64, whatever the server gave) must be its signature too.
+ */
+export async function signedWith(key: Keys, data: Uint8Array, signature: Uint8Array, pq?: unknown): Promise<boolean> {
+  for (const one of eachOf(key)) {
+    if (!(await verifySignature(fromBase64(one.key), data, signature).catch(() => false))) continue;
+    if (one.pq === '' || (await signedPq(one.pq, data, pq))) return true;
   }
   return false;
+}
+
+async function signedPq(key: string, data: Uint8Array, signature: unknown): Promise<boolean> {
+  if (typeof signature !== 'string' || !canSignPq()) return false;
+  try {
+    // As the core signs any statement, under the name `release` (pwa/release.mjs signPq).
+    return await pqVerify(fromBase64(key), 'release', data, fromBase64(signature.trim()));
+  } catch {
+    return false;
+  }
 }
 
 /** Where the release computer serves the statement: beside the web app. */
@@ -61,12 +95,12 @@ export async function signsRelease(text: string, release: Release, key: Keys = R
   } catch {
     return false;
   }
-  const d = (data ?? {}) as Partial<Record<'statement' | 'signature', unknown>>;
+  const d = (data ?? {}) as Partial<Record<'statement' | 'signature' | 'pq', unknown>>;
   if (typeof d.statement !== 'string' || typeof d.signature !== 'string') return false;
   if (d.statement !== statementOf(release.build, release.apk.sha256)) return false;
   const signature = fromBase64(d.signature);
   if (signature.length !== 64) return false;
-  return signedWith(key, utf8Encode(d.statement), signature);
+  return signedWith(key, utf8Encode(d.statement), signature, d.pq);
 }
 
 /**
@@ -116,7 +150,7 @@ const V2 = /^erevos android update v2\nchannel (erevos|erevos-beta|plus|plus-bet
 /** A channel's statement as it reads, when signed by `key`: its channel as published (wireOf), name, build and SHA-256; null for anything else. */
 export async function readChannelStatement(text: string, key: Keys = RELEASE_KEYS): Promise<{ channel: string; name: string; build: number; sha256: string } | null> {
   if (!canVerify()) return null;
-  let d: Partial<Record<'statement' | 'signature', unknown>>;
+  let d: Partial<Record<'statement' | 'signature' | 'pq', unknown>>;
   try {
     d = (JSON.parse(text) ?? {}) as typeof d;
   } catch {
@@ -131,7 +165,7 @@ export async function readChannelStatement(text: string, key: Keys = RELEASE_KEY
   } catch {
     return null;
   }
-  if (signature.length !== 64 || !(await signedWith(key, utf8Encode(d.statement), signature))) return null;
+  if (signature.length !== 64 || !(await signedWith(key, utf8Encode(d.statement), signature, d.pq))) return null;
   return { channel: m[1]!, name: m[2]!, build: Number(m[3]), sha256: m[4]! };
 }
 
