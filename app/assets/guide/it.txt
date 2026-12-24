@@ -3923,8 +3923,12 @@ due scelte: **Nessun blocco** e **Password**.
   se il telefono viene spento e riacceso durante un’attesa, la aspetta di nuovo dall’inizio, perché il tempo già
   atteso non si può conoscere. Nella web app e su un computer funziona allo stesso modo finché Erevos resta aperto, e
   ricomincia dall’inizio quando Erevos si apre di nuovo. Una password giusta termina l’attesa, ma non cancella i tentativi sbagliati precedenti: vengono dimenticati uno alla volta, uno per ogni ora senza un altro tentativo sbagliato. Dopo che il telefono è stato spento e riacceso, per questo conta solo il tempo da cui è acceso; nella web app e su un computer, la data e l’ora tra due aperture.
-- **Sequenza:** accanto a **Password** sulla schermata di blocco, per una sequenza che puoi impostare (vedi [Chat
-  nascoste](#hidden)). Non apre mai lo spazio, e senza una impostata non apre nulla.
+- **Sequenza:** accanto a **Password** sulla schermata di blocco. Attivala qui, sotto **Sequenza**, con la tua
+  password, e disegnane una due volte: apre questo spazio, anche quando Erevos si è bloccato da solo. Un’altra,
+  impostata nelle chat nascoste, apre solo quelle (vedi [Chat nascoste](#hidden)): ognuna apre il suo, nello stesso
+  campo, e senza nessuna impostata non si apre nulla. Dopo che Erevos o il telefono è ripartito, prima serve una volta
+  la password o l’impronta. Chi ti guarda mentre la disegni, o legge i segni sul vetro, può aprire Erevos: dove è
+  troppo, lasciala disattivata. Togliendo il blocco va via anche lei, e i backup la lasciano fuori.
 - **Che cosa è sigillato:** i contatti di ogni spazio, le chiavi delle sue conversazioni, i suoi messaggi, le sue
   impostazioni del server e il suo aspetto sono conservati sul telefono sigillati con una chiave che solo la sua password
   apre. Se il telefono non dà più a Erevos le chiavi che teneva nel keystore del telefono, come può succedere dopo un aggiornamento di sistema, Erevos non riparte da solo come nuovo: dice **Erevos non riesce a leggere le sue chiavi**, non scrive nulla, e **Vai avanti** porta alla configurazione, dove si può ripristinare un backup.

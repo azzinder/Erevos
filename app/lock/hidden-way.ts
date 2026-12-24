@@ -15,6 +15,8 @@ import { assertNotLockedOut, countedCheck, oneCheckAtATime, recordWrongPassword,
 // The way into hidden chats from the lock screen (lock/gate.tsx), with no password: a pattern
 // drawn, or, for who hears the screen read and cannot draw one, a PIN given for the lock screen.
 // It opens only the hidden chats it was set in; their space stays locked (app/_layout.tsx).
+// Another one, set in the lock settings (app/security.tsx), opens the space itself: it is kept, tried
+// and counted together with theirs, as one pocket more (SPACE_WAY).
 //
 // It is kept as the hidden chats' own PINs are (hidden.ts): a password slot per space and pocket,
 // in 'erevos.hidden-way' (the first pocket) or 'erevos.hidden-way.<p>', there from the first start
@@ -41,8 +43,10 @@ export type WayKind = 'pattern' | 'pin';
 export const WAY_PIN_LEAST = 6;
 
 const WAY = 'erevos.hidden-way';
-/** The keystore entries: one per pocket, each with a slot for every space. */
-export const WAY_KEYS: string[] = Array.from({ length: POCKETS }, (_, pocket) => (pocket ? `${WAY}.${pocket}` : WAY));
+/** In place of a pocket: what opens the space itself, not hidden chats. Its slot seals the space's key. */
+export const SPACE_WAY = POCKETS;
+/** The keystore entries: one per pocket and one for the space itself, each with a slot for every space. */
+export const WAY_KEYS: string[] = Array.from({ length: POCKETS + 1 }, (_, pocket) => (pocket ? `${WAY}.${pocket}` : WAY));
 
 const stores: SlotStore<Slot>[] = WAY_KEYS.map((key) => ({ key, fake: () => unusedSlot(ITER), valid: isSlot }));
 
@@ -76,11 +80,11 @@ function saltFor(kind: WayKind, hiddenKey: StoreKey): Uint8Array {
   return salt;
 }
 
-/** Tries it on every pocket of the space, all of them every time, so it takes as long whatever opens. */
+/** Tries it on every pocket of the space and on the space itself, all of them every time, so it takes as long whatever opens. */
 async function tryWays(space: number, spaceKey: StoreKey, kind: WayKind, text: string): Promise<HiddenPlace | null> {
   const secret = secretOf(spaceKey, kind, text);
   let found: HiddenPlace | null = null;
-  for (let pocket = 0; pocket < POCKETS; pocket++) {
+  for (let pocket = 0; pocket < stores.length; pocket++) {
     const key = await trySlot(await getSlot(stores[pocket], space), secret);
     if (key && !found) found = { key, pocket };
   }
@@ -89,7 +93,8 @@ async function tryWays(space: number, spaceKey: StoreKey, kind: WayKind, text: s
 
 /**
  * What was drawn, or typed, on the lock screen in front of `space`: the hidden chats it opens, or
- * null. Counted (WAY_TRIES): throws LockedOutError while it must wait, alike whether any is set.
+ * the space itself (`pocket` SPACE_WAY), or null. Counted (WAY_TRIES): throws LockedOutError
+ * while it must wait, alike whether any is set.
  * `places`: false while Erevos's own chats are off (lib/modules.ts), when hidden chats open nowhere.
  */
 export function openWay(space: number, spaceKey: StoreKey, kind: WayKind, text: string, places = true, now = Date.now()): Promise<HiddenPlace | null> {
@@ -98,7 +103,7 @@ export function openWay(space: number, spaceKey: StoreKey, kind: WayKind, text: 
     now,
     async () => {
       const place = await tryWays(space, spaceKey, kind, text);
-      return places ? place : null;
+      return places || place?.pocket === SPACE_WAY ? place : null;
     },
     (place) => !!place,
   );
@@ -116,9 +121,9 @@ export class WeakWayError extends Error {
 }
 
 /**
- * Sets what opens the open hidden chats `place` at the lock, in place of any set before. It must
- * open no other hidden chats of the space (SamePasswordError): as that is told, it counts as a
- * wrong try, or the pattern of another place could be found by guessing here.
+ * Sets what opens the open hidden chats `place` at the lock, or the space (`pocket` SPACE_WAY, with
+ * its own key), in place of any set before. It must open nothing else there (SamePasswordError): as
+ * that is told, it counts as a wrong try, or the pattern of another place could be found by guessing here.
  */
 export function setWay(space: number, spaceKey: StoreKey, place: HiddenPlace, kind: WayKind, text: string, now = Date.now()): Promise<void> {
   return oneCheckAtATime(async () => {
@@ -139,12 +144,12 @@ export async function setPattern(space: number, spaceKey: StoreKey, place: Hidde
   await setWay(space, spaceKey, place, 'pattern', patternText(path), now);
 }
 
-/** Nothing opens the hidden chats in a space's `pocket` at the lock any more. */
+/** Nothing opens the hidden chats in a space's `pocket`, or the space (SPACE_WAY), at the lock any more. */
 export async function removeWay(space: number, pocket: number): Promise<void> {
   await clearSlot(stores[pocket], space);
 }
 
-/** What is set for the open hidden chats `place`, or null: told only to who holds their key. */
+/** What is set for the open hidden chats `place`, or for the space (SPACE_WAY), or null: told only to who holds their key. */
 export async function wayOf(space: number, place: HiddenPlace): Promise<WayKind | null> {
   const salt = fromBase64((await getSlot(stores[place.pocket], space)).salt);
   if (salt.length !== HALF * 2) return null;

@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 // The Portuguese of the pattern that opens hidden chats from the lock screen (lock/gate.tsx,
-// components/hidden-way-sheet.tsx, app/chat.tsx) (i18n/pt/index.ts).
+// components/hidden-way-sheet.tsx, app/chat.tsx, app/security.tsx) (i18n/pt/index.ts).
 export const patternLock: Record<string, string> = {
   "Open Erevos with its password first": "Abra antes o Erevos com a senha",
   "These hidden chats are open from the lock screen, and the rest of Erevos is still locked. For this, close them, open Erevos with its password, and then open them with their PIN.":
@@ -47,4 +47,21 @@ export const patternLock: Record<string, string> = {
     "Primeiro a senha. O padrão funciona depois que você abrir o Erevos uma vez com a senha.",
   "With a screen reader, type a PIN here instead of a pattern.": "Com um leitor de tela, digite aqui um PIN no lugar de um padrão.",
   "Draw your pattern": "Desenhe o seu padrão",
+  // The one that opens the space itself (app/security.tsx).
+  "On: this space opens from the lock screen with your pattern, or the PIN you gave for it, too. The password always works.":
+    "Ativado: este espaço também abre pela tela de bloqueio com o seu padrão, ou com o PIN que você definiu para ela. A senha funciona sempre.",
+  "Open this space with a pattern drawn on the lock screen instead of typing the password. The password always works too.":
+    "Abra este espaço com um padrão na tela de bloqueio em vez de digitar a senha. A senha também funciona sempre.",
+  "Each time Erevos starts, the password or the fingerprint comes first, once. Whoever sees you draw it can draw it too.":
+    "Cada vez que o Erevos inicia, primeiro vem uma vez a senha ou a impressão digital. Quem vir você desenhar pode desenhá-lo também.",
+  "The pattern is saved. It works from the lock screen. Your password stays and works as before.":
+    "O padrão foi salvo. Ele funciona na tela de bloqueio. Sua senha continua e funciona como antes.",
+  "Erevos will open from the lock screen with neither a pattern nor a PIN. Your password stays and works as before.":
+    "O Erevos não vai abrir pela tela de bloqueio nem com um padrão nem com um PIN. Sua senha continua e funciona como antes.",
+  "With a screen reader on, the lock screen takes a PIN in place of a pattern. It is one you give here.":
+    "Com um leitor de tela, a tela de bloqueio pede um PIN no lugar de um padrão. Você o define aqui.",
+  "Whoever knows it opens Erevos without your password.":
+    "Quem o souber abre o Erevos sem a sua senha.",
+  "Whoever watches you draw it, or sees the marks your finger left on the glass, could draw it too, and open Erevos without your password.":
+    "Quem vir você desenhar, ou vir as marcas que o seu dedo deixou no vidro, pode desenhá-lo também e abrir o Erevos sem a sua senha.",
 };

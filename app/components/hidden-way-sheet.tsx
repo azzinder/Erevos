@@ -10,7 +10,7 @@ import { t } from '../lib/i18n';
 import { easyPattern, isPattern, PATTERN_LEAST } from '../lib/pattern';
 import { SamePasswordError } from '../lock/config';
 import type { HiddenPlace } from '../lock/hidden';
-import { removeWay, setPattern, setWay, WAY_PIN_LEAST, wayOf, type WayKind } from '../lock/hidden-way';
+import { removeWay, setPattern, setWay, SPACE_WAY, WAY_PIN_LEAST, wayOf, type WayKind } from '../lock/hidden-way';
 import { currentSpace } from '../lock/keys';
 import { LockedOutError, lockedOutMessage } from '../lock/tries';
 import { useColors } from '../theme/context';
@@ -22,9 +22,11 @@ import { Button, Row, Sheet, Text } from './ui';
 // What the lock screen takes for the open hidden chats (lock/hidden-way.ts), set from inside them:
 // a pattern drawn twice, the line showing the first time and not the second, as on the lock
 // screen; or, with a screen reader on, a PIN typed twice (in a browser, which does not say whether
-// one is on, by a button). Their own PIN stays as it is.
+// one is on, by a button). Their own PIN stays as it is. For the space itself (`pocket` SPACE_WAY)
+// the lock settings open it, once its password was given (app/security.tsx).
 export function HiddenWaySheet({ place, onClose }: { place: HiddenPlace; onClose: () => void }) {
   const colors = useColors();
+  const own = place.pocket === SPACE_WAY;
   const heard = useScreenReader();
   const [typed, setTyped] = useState(false);
   const reader = Platform.OS === 'web' ? typed : heard;
@@ -67,7 +69,7 @@ export function HiddenWaySheet({ place, onClose }: { place: HiddenPlace; onClose
       await setPattern(space, key, place, path);
       if (!live.current) return;
       setSet('pattern');
-      setSaved(t('The pattern is saved. It works from the lock screen. Your PIN stays and works as before.'));
+      setSaved(own ? t('The pattern is saved. It works from the lock screen. Your password stays and works as before.') : t('The pattern is saved. It works from the lock screen. Your PIN stays and works as before.'));
     } catch (e) {
       if (!live.current) return;
       setFirst(null);
@@ -85,7 +87,7 @@ export function HiddenWaySheet({ place, onClose }: { place: HiddenPlace; onClose
   }
 
   async function remove() {
-    if (!(await confirm(t('Remove from the lock screen'), t('Nothing will open these hidden chats from the lock screen. Their PIN stays and works as before.'), t('Remove')))) return;
+    if (!(await confirm(t('Remove from the lock screen'), own ? t('Erevos will open from the lock screen with neither a pattern nor a PIN. Your password stays and works as before.') : t('Nothing will open these hidden chats from the lock screen. Their PIN stays and works as before.'), t('Remove')))) return;
     try {
       await removeWay(currentSpace().space, place.pocket);
       if (!live.current) return;
@@ -126,8 +128,8 @@ export function HiddenWaySheet({ place, onClose }: { place: HiddenPlace; onClose
         {error ? <Text variant="label" color={colors.danger}>{error}</Text> : null}
         {!saved ? (
           <>
-            <Text>{t('With a screen reader on, the lock screen takes a PIN in place of a pattern. It is one you give here, and may be the same as the PIN of these hidden chats.')}</Text>
-            <Text tone="muted">{t('Whoever knows it opens these hidden chats without your password. The rest of Erevos stays locked.')}</Text>
+            <Text>{own ? t('With a screen reader on, the lock screen takes a PIN in place of a pattern. It is one you give here.') : t('With a screen reader on, the lock screen takes a PIN in place of a pattern. It is one you give here, and may be the same as the PIN of these hidden chats.')}</Text>
+            <Text tone="muted">{own ? t('Whoever knows it opens Erevos without your password.') : t('Whoever knows it opens these hidden chats without your password. The rest of Erevos stays locked.')}</Text>
           </>
         ) : null}
         <Row wrap>
@@ -149,7 +151,9 @@ export function HiddenWaySheet({ place, onClose }: { place: HiddenPlace; onClose
         {busy ? t('One moment…') : error || (first ? ' ' : t('Dots: {n}', { n: dots }))}
       </Text>
       <Text variant="caption" tone="muted">
-        {t('Whoever watches you draw it, or sees the marks your finger left on the glass, could draw it too, and open these hidden chats without your password. The rest of Erevos stays locked.')}
+        {own
+          ? t('Whoever watches you draw it, or sees the marks your finger left on the glass, could draw it too, and open Erevos without your password.')
+          : t('Whoever watches you draw it, or sees the marks your finger left on the glass, could draw it too, and open these hidden chats without your password. The rest of Erevos stays locked.')}
       </Text>
       <Row wrap>
         {removing}

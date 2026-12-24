@@ -3727,8 +3727,12 @@ Erevosa** ima dva izbora: **Bez zaključavanja** i **Lozinka**.
   prekida; ako se telefon isključi i ponovo uključi tokom čekanja, čeka ponovo od početka, jer se vrijeme koje je već
   proteklo ne može znati. U web-aplikaciji i na računaru ide isto dok god Erevos ostaje otvoren, a počinje ponovo od
   početka kad se Erevos opet otvori. Tačna lozinka prekida čekanje, ali ne briše pogrešne pokušaje prije nje: zaboravljaju se jedan po jedan, jedan za svaki sat bez novog pogrešnog pokušaja. Nakon što se telefon isključi i uključi, za to se računa samo vrijeme otkad je uključen; u web-aplikaciji i na računaru, datum i vrijeme između dva otvaranja.
-- **Uzorak:** pored **Lozinka** na ekranu za zaključavanje, za uzorak koji možete postaviti (vidi [Skriveni
-  razgovori](#hidden)). Nikad ne otvara prostor, a bez postavljenog ne otvara ništa.
+- **Uzorak:** pored **Lozinka** na ekranu za zaključavanje. Uključite ga ovdje, pod **Uzorak**, svojom lozinkom, i
+  nacrtajte ga dvaput: otvara ovaj prostor, i kad se Erevos sam zaključa. Drugi, postavljen u skrivenim razgovorima,
+  otvara samo njih (vidi [Skriveni razgovori](#hidden)): svaki otvara svoje, u istom polju, a bez postavljenog se ne
+  otvara ništa. Nakon što se Erevos ili telefon pokrene, prvo jednom ide lozinka ili otisak prsta. Ko vas gleda dok ga
+  crtate, ili pročita tragove na staklu, može otvoriti Erevos: gdje je to previše, ostavite ga isključenim.
+  Uklanjanjem zaključavanja uklanja se i on, a sigurnosne kopije ga izostavljaju.
 - **Šta je zapečaćeno:** kontakti svakog prostora, ključevi njegovih razgovora, njegove poruke, postavke servera i
   izgled čuvaju se na telefonu zapečaćeni ključem koji otvara samo njegova lozinka. Ako telefon više ne daje Erevosu ključeve koje je čuvao u spremištu ključeva telefona, kao što se može desiti nakon ažuriranja sistema, Erevos ne počinje sam kao nov: kaže **Erevos ne može pročitati svoje ključeve**, ništa ne zapisuje, a **Nastavi** vodi u podešavanje, gdje se može vratiti rezervna kopija.
 - **Popis odmah:** početni ekran čuva zapečaćenu kopiju svojih prvih redova, pa se popis prikaže čim se prostor

@@ -3919,8 +3919,12 @@ opciones: **Sin bloqueo** y **Contraseña**.
   teléfono se apaga y se enciende durante una espera, vuelve a esperarla desde el principio, porque no se puede saber
   el tiempo ya esperado. En la app web y en un ordenador va igual mientras Erevos sigue abierto, y empieza de nuevo
   desde el principio cuando Erevos se abre otra vez. Una contraseña correcta termina la espera, pero no borra los intentos fallidos anteriores: se olvidan de uno en uno, uno por cada hora sin otro intento fallido. Tras apagar y encender el teléfono, para eso solo cuenta el tiempo que lleva encendido desde entonces; en la app web y en un ordenador, la fecha y la hora entre dos aperturas.
-- **Patrón:** junto a **Contraseña** en la pantalla de bloqueo, para un patrón que puedes poner (ve [Chats
-  ocultos](#hidden)). Nunca abre el espacio, y sin ninguno puesto no abre nada.
+- **Patrón:** junto a **Contraseña** en la pantalla de bloqueo. Actívalo aquí, en **Patrón**, con tu contraseña, y
+  dibuja uno dos veces: abre este espacio, también cuando Erevos se bloquea solo. Otro, puesto dentro de los chats
+  ocultos, abre solo esos (ve [Chats ocultos](#hidden)): cada uno abre lo suyo, en el mismo campo, y sin ninguno
+  puesto no se abre nada. Después de que Erevos o el teléfono arranque, primero va una vez la contraseña o la huella.
+  Quien te vea dibujarlo, o lea las marcas en el cristal, puede abrir Erevos: donde eso sea demasiado, déjalo
+  desactivado. Al quitar el bloqueo se quita también, y las copias de seguridad no lo llevan.
 - **Lo que está sellado:** los contactos de cada espacio, las claves de sus conversaciones, sus mensajes, sus ajustes
   del servidor y su aspecto se guardan en el teléfono sellados con una clave que solo abre su contraseña. Si el teléfono ya no le da a Erevos las claves que guardaba en el almacén de claves del teléfono, como puede pasar tras una actualización del sistema, Erevos no empieza como nuevo por sí solo: dice **Erevos no puede leer sus claves**, no escribe nada, y **Seguir** lleva a la configuración, donde se puede restaurar una copia.
 - **La lista al instante:** la pantalla de inicio guarda una copia sellada de sus primeras filas, así que la lista

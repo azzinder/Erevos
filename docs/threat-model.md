@@ -328,7 +328,9 @@ someone who holds the unlocked phone and looks closely, or who is let into one s
   wrong tries make the next one wait, up to an hour, and a copy of the phone's storage gives
   nothing to guess it by without the space's key. Whoever has that key, or copies the phone's
   memory while the space goes on behind the lock, can guess it offline. It is off until set from
-  inside the hidden chats.
+  inside the hidden chats. One that opens the space itself, set in the lock settings with its
+  password, is kept alike and has the same two risks for all of the space, though not for its
+  hidden chats.
 - **The camera that opens without the password** leaves what it took as files that wait, and a
   public key made from the space opened last. The setting says so.
 - **The size of what the phone keeps** grows with every space together. The entries of the

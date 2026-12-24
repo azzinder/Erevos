@@ -17,7 +17,7 @@ import { useColors, useTheme } from '../theme/context';
 import { BiometricError, biometricOffered, biometricOfferedBefore, biometricRenewWanted, renewBiometric, skipBiometricRenew, unlockWithBiometric } from './biometric';
 import { PanicPasswordError, unlock, type LockConfig, type Unlocked } from './config';
 import type { HiddenPlace } from './hidden';
-import { openPattern, openWay, WAY_PIN_LEAST } from './hidden-way';
+import { openPattern, openWay, SPACE_WAY, WAY_PIN_LEAST } from './hidden-way';
 import { currentSpace } from './keys';
 import { sendPanicSends } from './panic-sends';
 import { LockedOutError, lockedOutMessage } from './tries';
@@ -48,7 +48,7 @@ export function PasswordGate({ config, space, onUnlock, onHidden }: {
   /** The space that goes on behind the password screen, or none since Erevos started. */
   space?: number;
   onUnlock: (space: Unlocked) => Promise<void>;
-  /** The hidden chats a pattern opened. */
+  /** The hidden chats a pattern opened. One set for the space opens it as its password does. */
   onHidden: (place: HiddenPlace) => void;
 }) {
   const [way, setWay] = useState<'password' | 'pattern'>('password');
@@ -233,7 +233,7 @@ export function PasswordGate({ config, space, onUnlock, onHidden }: {
           />
         </View>
         {way === 'pattern' ? (
-          <WayGate space={space} onHidden={onHidden} />
+          <WayGate space={space} onUnlock={onUnlock} onHidden={onHidden} />
         ) : (
           <>
             <Text tone="muted" style={styles.body}>
@@ -285,7 +285,7 @@ export function PasswordGate({ config, space, onUnlock, onHidden }: {
  * a browser does not say whether one is on, so there a button changes to the PIN.
  * It takes none until the password, or the fingerprint, opened Erevos once since it started.
  */
-function WayGate({ space, onHidden }: { space?: number; onHidden: (place: HiddenPlace) => void }) {
+function WayGate({ space, onUnlock, onHidden }: { space?: number; onUnlock: (space: Unlocked) => Promise<void>; onHidden: (place: HiddenPlace) => void }) {
   const heard = useScreenReader();
   const [typed, setTyped] = useState(false);
   const reader = Platform.OS === 'web' ? typed : heard;
@@ -310,11 +310,13 @@ function WayGate({ space, onHidden }: { space?: number; onHidden: (place: Hidden
     setBusy(true);
     setError('');
     let place: HiddenPlace | null = null;
+    let behind: Unlocked | null = null;
     try {
       const open = currentSpace();
       if (open.space === space) {
         const on = moduleOn('erevos');
         place = typeof given === 'string' ? await openWay(space, open.key, kind, given, on) : await openPattern(space, open.key, given, on);
+        if (place?.pocket === SPACE_WAY) behind = { space, key: open.key };
       }
       if (!place) setError(kind === 'pin' ? t('Wrong PIN.') : t('Wrong pattern'));
     } catch (e) {
@@ -323,7 +325,9 @@ function WayGate({ space, onHidden }: { space?: number; onHidden: (place: Hidden
       setPin('');
       setBusy(false);
     }
-    if (place && live.current) onHidden(place);
+    if (!place || !live.current) return;
+    if (behind) await onUnlock(behind);
+    else onHidden(place);
   }
 
   if (!ready) {

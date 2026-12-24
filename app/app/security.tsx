@@ -47,21 +47,23 @@ import {
   saveRingInBackground,
 } from '../lib/background';
 import { BiometricError, biometricOn, turnOffBiometric, turnOnBiometric } from '../lock/biometric';
-import { dropOthersLockedSpeed, loadLockConfig, lockWithPassword, removePasswordLock, removeSecondPassword, setLockPassword, type LockConfig } from '../lock/config';
+import { dropOthersLockedSpeed, loadLockConfig, lockWithPassword, ownSpaceKey, removePasswordLock, removeSecondPassword, setLockPassword, type LockConfig } from '../lock/config';
 import { useLock } from '../lock/context';
-import { prepareHidden, removeHiddenPassword, setHiddenPassword } from '../lock/hidden';
+import { prepareHidden, removeHiddenPassword, setHiddenPassword, type HiddenPlace } from '../lock/hidden';
+import { removeWay, SPACE_WAY, wayOf, type WayKind } from '../lock/hidden-way';
 import { POCKETS } from '../lock/sealed-file';
 import { currentSpace, newSpaceKey } from '../lock/keys';
 import { EMPTY_SPACE, loadCurrentSpaceData, prepareSpaces, saveSpaceData, updateCurrentSpaceData } from '../lock/space-data';
 import { biometricSealer } from '../modules/erevos-biometric';
 import { useTheme } from '../theme/context';
+import { HiddenWaySheet } from '../components/hidden-way-sheet';
 import { ScreenState } from '../components/screen-state';
 import { plainError } from '../lib/error-text';
 
 // What the password sheet sets: this space's own password, its second password, or the
 // password of its hidden chats. Or it asks for this space's password, to turn on unlocking with
-// a fingerprint or face.
-type Editing = 'own' | 'second' | 'hidden' | 'biometric' | null;
+// a fingerprint or face, or with a pattern.
+type Editing = 'own' | 'second' | 'hidden' | 'biometric' | 'pattern' | null;
 
 // The parts of this screen that open alone from Settings (lib/settings.ts), by their titles.
 const PARTS = {
@@ -97,6 +99,9 @@ export default function Security() {
   // Whether a fingerprint or face opens Erevos: null where the phone cannot.
   const [biometric, setBiometric] = useState<boolean | null>(null);
   // How long in the background before the lock (lib/relock-after.ts), for the whole phone.
+  // What opens this space at the lock besides (lock/hidden-way.ts), and whether one is being set.
+  const [way, setWayShown] = useState<WayKind | null>(null);
+  const [drawing, setDrawing] = useState<HiddenPlace | null>(null);
   const [relock, setRelock] = useState<RelockAfter>(relockAfter());
 
   // When this phone keeps Erevos out of screenshots: never, with a password lock, always (lib/screen-privacy.ts, #190).
@@ -124,6 +129,7 @@ export default function Security() {
   const reload = async () => {
     setConfig(await loadLockConfig());
     setBiometric(biometricSealer.available() ? await biometricOn(biometricSealer) : null);
+    setWayShown(await wayOf(space, { key: currentSpace().key, pocket: SPACE_WAY }).catch(() => null));
     setRelock(await loadRelockAfter());
     setScreenPrivate(await loadScreenPrivacyMode());
     setCleans(await loadCleansLinks());
@@ -179,6 +185,8 @@ export default function Security() {
   async function turnOff() {
     const ok = await confirm(t('Turn off the lock'), t('Erevos will open without a password. The second password stops working too.'));
     if (!ok) return;
+    // Should the lock come back, no pattern from before waits in it.
+    await removeWay(space, SPACE_WAY);
     await removePasswordLock(space, currentSpace().key);
     // What the locked camera took for the spaces that no longer open goes (lib/camera-drops.ts).
     await dropsOfClosedSpaces(space, currentSpace().key).catch(() => undefined);
@@ -186,6 +194,16 @@ export default function Security() {
     setPasswordLock(false);
     await reload();
     setNote(t('The lock is off.'));
+  }
+
+  async function turnOffPattern() {
+    try {
+      await removeWay(space, SPACE_WAY);
+      setNote(t('Removed from the lock screen.'));
+    } catch {
+      setNote(t('Not saved. Try again.'));
+    }
+    await reload();
   }
 
   async function removeSecond() {
@@ -228,6 +246,13 @@ export default function Security() {
       }
       setEditing(null);
       await reload();
+      return;
+    }
+    if (editing === 'pattern') {
+      // Only its owner sets one, not whoever holds the phone with Erevos open.
+      if (!(await ownSpaceKey(space, password))) return false;
+      setEditing(null);
+      setDrawing({ key, pocket: SPACE_WAY });
       return;
     }
     if (editing === 'hidden') {
@@ -334,6 +359,22 @@ export default function Security() {
                   </Row>
                 </Card>
               ) : null}
+
+              <Card>
+                <Text variant="bodyStrong">{t('Pattern')}</Text>
+                <Text variant="caption" tone="muted" style={hint}>
+                  {way
+                    ? t('On: this space opens from the lock screen with your pattern, or the PIN you gave for it, too. The password always works.')
+                    : t('Open this space with a pattern drawn on the lock screen instead of typing the password. The password always works too.')}
+                </Text>
+                <Text variant="caption" tone="muted" style={hint}>
+                  {t('Each time Erevos starts, the password or the fingerprint comes first, once. Whoever sees you draw it can draw it too.')}
+                </Text>
+                <Row wrap>
+                  <Button title={way ? t('Draw a new pattern') : t('Turn on')} kind="secondary" compact onPress={() => setEditing('pattern')} />
+                  {way ? <Button title={t('Turn off')} kind="secondary" compact onPress={() => void turnOffPattern()} /> : null}
+                </Row>
+              </Card>
 
               <Card>
                 <Text variant="bodyStrong">{t('Second password')}</Text>
@@ -505,18 +546,29 @@ export default function Security() {
             ? t('Set hidden chats PIN, place {n}', { n: place + 1 })
             : editing === 'biometric'
               ? t('Fingerprint or face')
+              : editing === 'pattern'
+              ? t('Pattern')
               : editing === 'second'
                 ? t('Set second password')
                 : locked
                   ? t('Change password')
                   : t('Set password')
         }
-        repeat={editing !== 'biometric'}
+        repeat={editing !== 'biometric' && editing !== 'pattern'}
         warnWeak
-        submitLabel={editing === 'biometric' ? t('Turn on') : t('Save')}
+        submitLabel={editing === 'biometric' ? t('Turn on') : editing === 'pattern' ? t('Continue') : t('Save')}
         onClose={() => setEditing(null)}
         onSubmit={submit}
       />
+      {drawing ? (
+        <HiddenWaySheet
+          place={drawing}
+          onClose={() => {
+            setDrawing(null);
+            void reload();
+          }}
+        />
+      ) : null}
     </Page>
   );
 }

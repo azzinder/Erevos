@@ -3629,8 +3629,12 @@ choices: **No lock** and **Password**.
   on, which no one can set, so moving the date and time forward does not end it; turned off and on during a wait, the
   phone waits it again from its beginning, as the time already waited cannot be known. In the web app and on a
   computer it goes the same way while Erevos stays open, and starts again from its beginning when Erevos opens anew. A right password ends the wait, but does not clear the wrong tries before it: they are let go of one at a time, one for each hour without another wrong try. After the phone was turned off and on, only the time it has been on since counts for that; in the web app and on a computer, the date and time between two openings.
-- **Pattern:** beside **Password** on the lock screen, for a pattern you may set (see [Hidden chats](#hidden)). It
-  never opens the space, and without one set it opens nothing.
+- **Pattern:** beside **Password** on the lock screen. Turn it on under **Pattern** here, with your password, and draw
+  one twice: it opens this space, also after Erevos locks by itself. Another one, set inside hidden chats, opens only
+  those (see [Hidden chats](#hidden)): each opens its own, in the same field, and with none set it opens nothing.
+  After Erevos or the phone starts, the password or the fingerprint comes first, once. Whoever watches you draw it, or
+  reads the marks on the glass, can open Erevos: where that is too much, leave it off. Turning the lock off removes
+  it, and backups leave it out.
 - **What is sealed:** each space's contacts, the keys of its conversations, its messages, its server settings and its
   look are kept on the phone sealed with a key that only its password opens. If the phone no longer gives Erevos the keys it kept in the phone's keystore, as can happen after a system update, Erevos does not start as new by itself: it says **Erevos cannot read its keys**, writes nothing, and **Go on** leads to the setup, where a backup can be restored.
 - **The list at once:** the home screen keeps a sealed copy of its first rows, so the list shows as soon as the space

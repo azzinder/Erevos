@@ -21,7 +21,7 @@ import { ownerLooks, ownerTouched, setShownCheck } from '../lib/safety';
 import { hiddenAlone, onHiddenAloneChange, setHiddenAlone, setSpaceGated, spaceGated, stopSpaceRunning } from '../lib/space-running';
 import { SamePasswordError, setLockPassword, unlock, loadLockConfig } from '../lock/config';
 import { openHidden, prepareHidden, removeHiddenPassword, setHiddenPassword } from '../lock/hidden';
-import { openPattern, openWay, prepareWays, removeWay, setPattern, setWay, WAY_KEYS, wayOf, WeakWayError } from '../lock/hidden-way';
+import { openPattern, openWay, prepareWays, removeWay, setPattern, setWay, SPACE_WAY, WAY_KEYS, wayOf, WeakWayError } from '../lock/hidden-way';
 import { POCKETS } from '../lock/sealed-file';
 import { SLOTS } from '../lock/slots';
 import { FREE_TRIES, KEY_TRIES, LockedOutError, setUptimeForChecks, WAY_TRIES } from '../lock/tries';
@@ -153,7 +153,7 @@ t('nothing kept tells whether a pattern is set, and trying one takes the same wo
   const countNone = store.get(WAY_TRIES)!.replace(/\d+/g, '0');
   await setPattern(0, spaceKey, { key: hidden, pocket: 2 }, GOOD, later());
   assert.equal(shape(), none);
-  assert.equal(without, POCKETS);
+  assert.equal(without, POCKETS + 1);
   assert.equal(await work(() => openPattern(0, spaceKey, OTHER, true, later())), without, 'wrong');
   assert.equal(store.get(WAY_TRIES)!.replace(/\d+/g, '0'), countNone, 'counted alike');
   assert.equal(await work(() => openPattern(0, spaceKey, GOOD, true, later())), without, 'right');
@@ -401,7 +401,7 @@ test('the lock screen offers a pattern to everyone, opens on the password, and n
   for (const words of said) assert.doesNotMatch(words, /hidden/i);
   // A pattern opens nothing while no space goes on behind.
   assert.match(gate, /if \(busy \|\| !ready\) return;/);
-  assert.match(gate, /if \(place && live\.current\) onHidden\(place\);/);
+  assert.match(gate, /else onHidden\(place\);/);
   // Its field shows no line there.
   for (const pad of gate.matchAll(/<PatternPad[^>]*/g)) assert.doesNotMatch(pad[0], /\bline\b|onDots/);
 });
@@ -439,4 +439,57 @@ test('hidden chats opened with a pattern close to the password screen at once, w
   const layout = read('app/_layout.tsx');
   assert.match(layout, /if \(!onlyHidden\) return;\n\s+let opened = openHiddenPlace\(\) !== null;\n\s+return onHiddenPlaceChange\(/);
   assert.match(layout, /else if \(opened && !gating\.current && current\.kind === 'open' && current\.only === 'hidden'\) relock\(\)\.catch\(fail\);/);
+});
+
+t('a pattern set for the space opens the space, one of its hidden chats only them, and neither can be both', async () => {
+  await prepareHidden();
+  const own = { key: spaceKey, pocket: SPACE_WAY };
+  const place = { key: hidden, pocket: 1 };
+  assert.equal(await wayOf(0, own), null);
+  await setPattern(0, spaceKey, place, GOOD, at);
+  // The hidden chats' own pattern is refused for the space, in the words of any other refusal, and counted.
+  await assert.rejects(setPattern(0, spaceKey, own, GOOD, later()), SamePasswordError);
+  assert.equal(await wayOf(0, own), null);
+  await setPattern(0, spaceKey, own, OTHER, later());
+  await assert.rejects(setPattern(0, spaceKey, place, OTHER, later()), SamePasswordError);
+  assert.equal(await wayOf(0, own), 'pattern');
+  const opened = await openPattern(0, spaceKey, OTHER, true, later());
+  assert.deepEqual(opened && { pocket: opened.pocket, key: keyHex(opened.key) }, { pocket: SPACE_WAY, key: toHex(spaceKey) });
+  assert.equal((await openPattern(0, spaceKey, GOOD, true, later()))?.pocket, 1);
+  // With Erevos's own chats off the space still opens, its hidden chats do not.
+  assert.equal((await openPattern(0, spaceKey, OTHER, false, later()))?.pocket, SPACE_WAY);
+  assert.equal(await openPattern(0, spaceKey, GOOD, false, later()), null);
+  // Not from another space, nor without the space's key: after a start, until the password came.
+  assert.equal(await openPattern(1, spaceKey, OTHER, true, later()), null);
+  assert.equal(await openPattern(0, randomBytes(32), OTHER, true, later()), null);
+  // Taken away, twice: only the hidden chats' one is left.
+  await removeWay(0, SPACE_WAY);
+  await removeWay(0, SPACE_WAY);
+  assert.equal(await openPattern(0, spaceKey, OTHER, true, later()), null);
+  assert.equal((await openPattern(0, spaceKey, GOOD, true, later()))?.pocket, 1);
+});
+
+t('a pattern of the space that could not be saved leaves the one before', async () => {
+  await prepareHidden();
+  const own = { key: spaceKey, pocket: SPACE_WAY };
+  await setPattern(0, spaceKey, own, GOOD, at);
+  const set = store.set.bind(store);
+  store.set = (name: string, value: string) => {
+    if (name === WAY_KEYS[SPACE_WAY]) throw new Error('full');
+    return set(name, value);
+  };
+  try {
+    await assert.rejects(setPattern(0, spaceKey, own, OTHER, later()), /full/);
+  } finally {
+    store.set = set;
+  }
+  assert.equal(await openPattern(0, spaceKey, OTHER, true, later()), null);
+  assert.equal((await openPattern(0, spaceKey, GOOD, true, later()))?.pocket, SPACE_WAY);
+});
+
+test('the pattern of the space is set only with its password, opens as the password does, and goes with the lock', () => {
+  const security = read('app/security.tsx');
+  assert.match(security, /if \(!\(await ownSpaceKey\(space, password\)\)\) return false;\n\s+setEditing\(null\);\n\s+setDrawing\(/);
+  assert.match(security, /await removeWay\(space, SPACE_WAY\);\n\s+await removePasswordLock\(/);
+  assert.match(read('lock/gate.tsx'), /if \(!place \|\| !live\.current\) return;\n\s+if \(behind\) await onUnlock\(behind\);\n\s+else onHidden\(place\);/);
 });

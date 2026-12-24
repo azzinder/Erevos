@@ -4141,8 +4141,13 @@ Unter **Einstellungen** → **Datenschutz und Sicherheit** → **Sperre und zwei
   du Datum und Uhrzeit vorstellst; wird das Telefon während des Wartens aus- und wieder eingeschaltet, wartet es
   erneut von vorn, da sich die schon gewartete Zeit nicht wissen lässt. In der Web-App und auf einem Computer läuft es
   genauso, solange Erevos offen bleibt, und beginnt von vorn, wenn Erevos neu geöffnet wird. Ein richtiges Passwort beendet das Warten, löscht aber die falschen Versuche davor nicht: Sie werden einzeln vergessen, einer für jede Stunde ohne weiteren falschen Versuch. Nach dem Aus- und Einschalten des Telefons zählt dafür nur die Zeit, die es seitdem an ist; in der Web-App und auf einem Computer Datum und Uhrzeit zwischen zwei Öffnungen.
-- **Muster:** neben **Passwort** auf dem Sperrbildschirm, für ein Muster, das du festlegen kannst (siehe [Versteckte
-  Chats](#hidden)). Es öffnet nie den Bereich, und ohne ein festgelegtes öffnet es nichts.
+- **Muster:** neben **Passwort** auf dem Sperrbildschirm. Schalte es hier unter **Muster** mit deinem Passwort ein und
+  zeichne zweimal eines: Es öffnet diesen Bereich, auch wenn sich Erevos von selbst gesperrt hat. Ein anderes, in den
+  versteckten Chats festgelegt, öffnet nur diese (siehe [Versteckte Chats](#hidden)): Jedes öffnet das Seine, im
+  selben Feld, und ohne ein festgelegtes öffnet sich nichts. Nach einem Start von Erevos oder des Telefons kommt
+  zuerst einmal das Passwort oder der Fingerabdruck. Wer dir beim Zeichnen zusieht oder die Spuren auf dem Glas liest,
+  kann Erevos öffnen: Wo das zu viel ist, lass es aus. Mit der Sperre geht auch das Muster weg, und Backups lassen es
+  weg.
 - **Was versiegelt ist:** Die Kontakte jedes Bereichs, die Schlüssel seiner Unterhaltungen, seine Nachrichten, seine
   Servereinstellungen und sein Aussehen werden auf dem Telefon versiegelt aufbewahrt, mit einem Schlüssel, den nur sein
   Passwort öffnet. Gibt das Telefon Erevos die Schlüssel nicht mehr, die es im Schlüsselspeicher des Telefons aufbewahrt hat, wie es nach einem Systemupdate vorkommen kann, startet Erevos nicht von selbst wie neu: Es sagt **Erevos kann seine Schlüssel nicht lesen**, schreibt nichts, und **Weiter** führt zur Einrichtung, wo sich ein Backup wiederherstellen lässt.

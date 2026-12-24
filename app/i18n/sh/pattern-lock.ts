@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 // The Serbo-Croatian of the pattern that opens hidden chats from the lock screen (lock/gate.tsx,
-// components/hidden-way-sheet.tsx, app/chat.tsx) (i18n/sh/index.ts).
+// components/hidden-way-sheet.tsx, app/chat.tsx, app/security.tsx) (i18n/sh/index.ts).
 export const patternLock: Record<string, string> = {
   "Open Erevos with its password first": "Prvo otvorite Erevos lozinkom",
   "These hidden chats are open from the lock screen, and the rest of Erevos is still locked. For this, close them, open Erevos with its password, and then open them with their PIN.":
@@ -47,4 +47,21 @@ export const patternLock: Record<string, string> = {
     "Prvo lozinka. Uzorak radi nakon što jednom otvorite Erevos lozinkom.",
   "With a screen reader, type a PIN here instead of a pattern.": "Uz čitač ekrana, ovdje upišite PIN umjesto uzorka.",
   "Draw your pattern": "Nacrtajte svoj uzorak",
+  // The one that opens the space itself (app/security.tsx).
+  "On: this space opens from the lock screen with your pattern, or the PIN you gave for it, too. The password always works.":
+    "Uključeno: ovaj prostor se s ekrana za zaključavanje otvara i vašim uzorkom, ili PIN-om koji ste za to postavili. Lozinka uvijek radi.",
+  "Open this space with a pattern drawn on the lock screen instead of typing the password. The password always works too.":
+    "Otvorite ovaj prostor uzorkom na ekranu za zaključavanje umjesto upisivanja lozinke. I lozinka uvijek radi.",
+  "Each time Erevos starts, the password or the fingerprint comes first, once. Whoever sees you draw it can draw it too.":
+    "Svaki put kad se Erevos pokrene, prvo jednom ide lozinka ili otisak prsta. Ko vas vidi dok ga crtate može ga i sam nacrtati.",
+  "The pattern is saved. It works from the lock screen. Your password stays and works as before.":
+    "Uzorak je sačuvan. Radi s ekrana za zaključavanje. Vaša lozinka ostaje i radi kao prije.",
+  "Erevos will open from the lock screen with neither a pattern nor a PIN. Your password stays and works as before.":
+    "Erevos se s ekrana za zaključavanje neće otvarati ni uzorkom ni PIN-om. Vaša lozinka ostaje i radi kao prije.",
+  "With a screen reader on, the lock screen takes a PIN in place of a pattern. It is one you give here.":
+    "Uz čitač ekrana, ekran za zaključavanje prima PIN umjesto uzorka. Postavljate ga ovdje.",
+  "Whoever knows it opens Erevos without your password.":
+    "Ko ga zna, otvara Erevos bez vaše lozinke.",
+  "Whoever watches you draw it, or sees the marks your finger left on the glass, could draw it too, and open Erevos without your password.":
+    "Ko vas vidi dok ga crtate, ili vidi tragove prsta na staklu, mogao bi ga i sam nacrtati i otvoriti Erevos bez vaše lozinke.",
 };

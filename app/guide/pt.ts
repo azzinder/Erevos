@@ -3894,8 +3894,12 @@ duas opções: **Sem bloqueio** e **Senha**.
   ligado durante uma espera, ele a espera de novo desde o começo, pois o tempo já esperado não pode ser conhecido. No
   app web e num computador ela funciona do mesmo jeito enquanto o Erevos continua aberto, e recomeça do começo quando
   o Erevos abre de novo. Uma senha certa encerra a espera, mas não apaga as tentativas erradas anteriores: elas são esquecidas uma a uma, uma para cada hora sem outra tentativa errada. Depois que o celular foi desligado e ligado, para isso só conta o tempo em que ele está ligado desde então; no app web e num computador, a data e a hora entre duas aberturas.
-- **Padrão:** ao lado de **Senha** na tela de bloqueio, para um padrão que você pode definir (veja [Conversas
-  ocultas](#hidden)). Ele nunca abre o espaço, e sem nenhum definido não abre nada.
+- **Padrão:** ao lado de **Senha** na tela de bloqueio. Ative-o aqui, em **Padrão**, com a sua senha, e desenhe um
+  duas vezes: ele abre este espaço, também quando o Erevos se bloqueou sozinho. Outro, definido dentro das conversas
+  ocultas, abre só essas (veja [Conversas ocultas](#hidden)): cada um abre o que é seu, no mesmo campo, e sem nenhum
+  definido nada abre. Depois que o Erevos ou o celular inicia, primeiro vem uma vez a senha ou a impressão digital.
+  Quem vir você desenhar, ou ler as marcas no vidro, pode abrir o Erevos: onde isso for demais, deixe-o desativado.
+  Tirar o bloqueio tira também o padrão, e os backups o deixam de fora.
 - **O que é selado:** os contatos de cada espaço, as chaves das conversas dele, as mensagens, as configurações do
   servidor e a aparência dele ficam no celular selados com uma chave que só a senha dele abre. Se o celular não dá mais ao Erevos as chaves que ele guardava no armazenamento de chaves do celular, como pode acontecer depois de uma atualização do sistema, o Erevos não começa como novo sozinho: diz **O Erevos não consegue ler as suas chaves**, não grava nada, e **Prosseguir** leva à configuração, onde um backup pode ser restaurado.
 - **A lista na hora:** a tela inicial guarda uma cópia selada das primeiras linhas dela, para que a lista apareça

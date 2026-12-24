@@ -18,6 +18,8 @@ and 0.1.15 never came out.
   of hidden chats. It works after Erevos was opened once with the password or the fingerprint since it started, and
   with a screen reader on it takes a PIN set for it instead. Whoever watches you draw it, or sees the marks on the
   glass, could draw it too: the guide says both.
+- **Your other chats open with a pattern too**: under **Lock and second password**, turn on **Pattern** with your
+  password. It opens the space, and the one of hidden chats opens only them, both drawn in the same field.
 - **A linked device says when older messages did not come**: if a part of the history was lost or damaged on its way
   from the phone, the computer says so, with how to bring it again. Until now it only counted what came.
 - **Last seen counts your linked computer**: a message written on a linked device that goes through your phone now
@@ -50,7 +52,7 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
-- The pattern is kept as hidden chats' PINs are, in one slot per place, there from the first start and random until
+- The pattern is kept as hidden chats' PINs are, in one slot per place and one for the space, there from the first start and random until
   set, but made with a value from the space's key too: a copy of the phone's storage gives nothing to guess it by
   without that key (`lock/hidden-way.ts`, docs/protocol.md). Its wrong tries are counted apart from the password's, and
   no backup holds it.

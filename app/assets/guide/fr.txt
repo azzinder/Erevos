@@ -4107,8 +4107,13 @@ d’Erevos** a deux choix : **Pas de verrou** et **Mot de passe**.
   l’heure n’y met pas fin ; si le téléphone est éteint puis rallumé pendant une attente, il la refait depuis son
   début, car le temps déjà attendu ne peut pas être connu. Dans l’app web et sur un ordinateur, c’est pareil tant
   qu’Erevos reste ouvert, et cela repart de son début quand Erevos s’ouvre de nouveau. Un bon mot de passe met fin à l’attente, mais n’efface pas les essais erronés précédents : ils sont oubliés un par un, un pour chaque heure sans nouvel essai erroné. Après un arrêt et un rallumage du téléphone, seul le temps écoulé depuis qu’il est allumé compte pour cela ; dans l’app web et sur un ordinateur, la date et l’heure entre deux ouvertures.
-- **Schéma :** à côté de **Mot de passe** sur l’écran de verrouillage, pour un schéma que tu peux définir (voir
-  [Discussions masquées](#hidden)). Il n’ouvre jamais l’espace, et sans schéma défini il n’ouvre rien.
+- **Schéma :** à côté de **Mot de passe** sur l’écran de verrouillage. Active-le ici, sous **Schéma**, avec ton mot de
+  passe, et dessines-en un deux fois : il ouvre cet espace, aussi quand Erevos s’est verrouillé tout seul. Un autre,
+  défini dans les discussions masquées, n’ouvre que celles-ci (voir [Discussions masquées](#hidden)) : chacun ouvre ce
+  qui est à lui, dans le même champ, et sans schéma défini rien ne s’ouvre. Après un démarrage d’Erevos ou du
+  téléphone, le mot de passe ou l’empreinte vient d’abord, une fois. Qui te regarde le dessiner, ou lit les traces sur
+  le verre, peut ouvrir Erevos : là où c’est trop, laisse-le désactivé. Enlever le verrou l’enlève aussi, et les
+  sauvegardes le laissent de côté.
 - **Ce qui est scellé :** les contacts de chaque espace, les clés de ses conversations, ses messages, ses réglages de
   serveur et son apparence sont gardés sur le téléphone scellés avec une clé que seul son mot de passe ouvre. Si le téléphone ne donne plus à Erevos les clés qu’il gardait dans le magasin de clés du téléphone, comme cela peut arriver après une mise à jour du système, Erevos ne repart pas de lui-même comme neuf : il dit **Erevos ne peut pas lire ses clés**, n’écrit rien, et **Continuer** mène à la configuration, où une sauvegarde peut être restaurée.
 - **La liste tout de suite :** l’écran d’accueil garde une copie scellée de ses premières lignes, si bien que la liste
