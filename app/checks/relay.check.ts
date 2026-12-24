@@ -730,6 +730,28 @@ test('a far relay that was away when its key was asked is asked again with the n
   }
 });
 
+test('a message sealed to a kept ML-KEM key that a far relay has no more still goes when it cannot give the new one now', { skip: !ready }, async () => {
+  forgetRelayKeys();
+  const quiet = await withoutPqKey(far, 'silent');
+  try {
+    const own = await startRelay(true, 'own-token');
+    const ids = await createQueue({ url: far });
+    const key = (await relayKey({ url: far }))!;
+    const to: Relay = { url: quiet.url, key, via: { url: own, token: 'own-token' } };
+    keepPqKey(quiet.url, key, new Uint8Array(1184));
+    await sendMessage(to, ids.senderId, Uint8Array.of(1));
+    assert.equal(quiet.asked(), 1);
+    assert.deepEqual(await receiveMessage({ url: far }, ids.recipientId), Uint8Array.of(1));
+    assert.equal(await receiveMessage({ url: far }, ids.recipientId), null, 'once');
+    // A queue that is not there is said so, and only then.
+    keepPqKey(quiet.url, key, new Uint8Array(1184));
+    await assert.rejects(sendMessage(to, randomBytes(24), Uint8Array.of(2)), isQueueNotFound);
+  } finally {
+    quiet.stop();
+    forgetRelayKeys();
+  }
+});
+
 test('a kept ML-KEM key of the own relay is asked for again once a run, and a largest message carried sealed with it is taken', { skip: !ready }, async () => {
   forgetRelayKeys();
   try {

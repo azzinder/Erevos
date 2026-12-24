@@ -40,9 +40,11 @@ const SECRET_INFO = utf8Encode('erevos panic sends v1');
 
 /**
  * What is sent: through which server, and each packet sealed for the relay at `url`. The packets
- * of one contact share a group (`g`) and go in their order; the groups go all at once.
+ * of one contact share a group (`g`) and go in their order; the groups go all at once. `small`: the
+ * same packet sealed with that relay's X25519 key alone, sent when the relay does not open the first,
+ * sealed to an ML-KEM key it may have no more: nobody is there to be told or to ask for the new one.
  */
-export type PanicSends = { own: Relay; packets: { url: string; sealed: Uint8Array; mark?: Mark; g?: number }[] };
+export type PanicSends = { own: Relay; packets: { url: string; sealed: Uint8Array; mark?: Mark; g?: number; small?: Uint8Array }[] };
 
 const NOTHING: PanicSends = { own: { url: '' }, packets: [] };
 
@@ -64,7 +66,7 @@ export function anyPublic(): Promise<Uint8Array> {
 // What is sent, as words: the server's address and token only, and the packets.
 function written(sends: PanicSends): Uint8Array {
   const own = { u: sends.own.url, ...(sends.own.token ? { t: sends.own.token } : {}), ...(sends.own.tor ? { o: 1 } : {}), ...(sends.own.torOnly ? { y: 1 } : {}) };
-  return utf8Encode(JSON.stringify({ o: own, p: sends.packets.map((p) => [p.url, toBase64(p.sealed), p.mark ?? '', p.g ?? 0]) }));
+  return utf8Encode(JSON.stringify({ o: own, p: sends.packets.map((p) => [p.url, toBase64(p.sealed), p.mark ?? '', p.g ?? 0, ...(p.small ? [toBase64(p.small)] : [])]) }));
 }
 
 function read(bytes: Uint8Array): PanicSends {
@@ -76,7 +78,7 @@ function read(bytes: Uint8Array): PanicSends {
       if (!Array.isArray(p) || typeof p[0] !== 'string' || typeof p[1] !== 'string') return [];
       const mark = p[2] === 'message' || p[2] === 'quiet' ? (p[2] as Mark) : undefined;
       const g = typeof p[3] === 'number' && Number.isInteger(p[3]) ? p[3] : 0;
-      return [{ url: p[0], sealed: fromBase64(p[1]), ...(mark ? { mark } : {}), g }];
+      return [{ url: p[0], sealed: fromBase64(p[1]), ...(mark ? { mark } : {}), g, ...(typeof p[4] === 'string' ? { small: fromBase64(p[4]) } : {}) }];
     });
     return { own, packets };
   } catch {
@@ -180,8 +182,14 @@ export async function sendPanicSends(panicKey: StoreKey, wait = PANIC_SEND_WAIT,
     await Promise.all(
       groups.map(async ({ own, packets }) => {
         // In order: a contact's packets after the conversation's first; one that does not go stops the rest of theirs.
+        let small = false;
         for (const p of packets) {
-          const took = await carry(own, p.url, p.sealed, p.mark).catch(() => false);
+          let took: boolean | null = small && p.small ? null : await carry(own, p.url, p.sealed, p.mark).catch(() => false);
+          // Once their relay did not open one, the rest go with the smaller at once: there is little time.
+          if (!took && p.small) {
+            small = true;
+            took = await carry(own, p.url, p.small, p.mark).catch(() => false);
+          }
           if (!took) return;
           went++;
         }

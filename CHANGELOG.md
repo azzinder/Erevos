@@ -41,8 +41,9 @@ and 0.1.15 never came out.
   no backup holds it.
 - **What goes to a contact's server through another is post-quantum in more cases**: its outer encryption, which hides
   which queue a message is for, now takes the other server's ML-KEM key from the first message after Erevos starts, from
-  a place lent on a server, for messages carried by phones nearby, and for the panic password's sends when all of them
-  fit so. The key is kept with each space's chats. A server from before it gets what it got until now (protocol.md §7.3).
+  a place lent on a server, for messages carried by phones nearby once that server was reached since Erevos started,
+  and for the panic password's sends, with the older encryption beside in case that server has a new key by then. The
+  key is kept with each space's chats. A server from before it gets what it got until now (protocol.md §7.3).
 - A message sealed to a key that a server has since changed is sealed again and sent at once, instead of failing first.
 - The core's frame encryptor for calls lays out its C++ table as WebRTC's 64-bit ARM build reads it, 32 bits a
   function (`crates/erevos-ffi/src/call_frames.rs`), and the build holds `org.jitsi:webrtc` at the version looked at.

@@ -137,9 +137,10 @@ Notes:
   DTLS-SRTP alone (elliptic-curve keys) and could be opened. The connection to the server is
   post-quantum between an app and a server of this version or newer: the channel to the server's own
   key takes a fresh ML-KEM-768 key on every connection, and the second seal is X25519 with ML-KEM-768
-  once the far server gave its key (protocol.md §7.1, §7.3), also from a lent place and for requests
-  nearby phones carry. With an older server, and for a request carried to a server whose key this
-  phone never had, the relay's TLS (unless both ends take X25519MLKEM768) and the second seal (X25519) could be opened
+  once the far server gave its key (protocol.md §7.1, §7.3), also from a lent place, and for requests
+  nearby phones carry once that server gave its key, or took a message sealed with it, since Erevos
+  started. With an older server, for other requests carried nearby, and for what the panic password
+  sends when a server does not take it post-quantum or there is no room for both, the relay's TLS (unless both ends take X25519MLKEM768) and the second seal (X25519) could be opened
   down to what is inside them, which for chats and small groups is post-quantum as above, so they
   would show who wrote to which queue and when, not what. **Tor**
   (arti) builds its circuits with ntor (X25519): opened later, a circuit shows which relay a phone

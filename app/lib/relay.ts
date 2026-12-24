@@ -1395,10 +1395,18 @@ async function sendOne(relay: Relay, senderId: Uint8Array, message: Uint8Array, 
     // Not there, or sealed to an ML-KEM key that relay has no more (its seed file lost, or not moved
     // with it): it says the same of both. Asked for the key again, and sent again if that is new.
     pqKeys.delete(pq.at);
+    pqThisRun.delete(pq.at);
+    // One it cannot be asked for now goes sealed as before, which says for certain whether the queue
+    // is there: a queue taken for gone is let go of.
     const again = await sendRequest(relay, senderId, message);
-    if (!again.pq || sameBytes(again.pq.key, pq.key)) throw error;
+    if (again.pq && sameBytes(again.pq.key, pq.key)) throw error;
     check(await request(forSender(again.to, senderId), marked(again.bytes, mark)), 'send');
+    if (again.pq) pqThisRun.add(again.pq.at);
+    sentTo(relay, senderId);
+    return;
   }
+  // It opened what was sealed with that key, so it has it.
+  if (pq) pqThisRun.add(pq.at);
   sentTo(relay, senderId);
 }
 
@@ -1447,8 +1455,9 @@ const joined = (a: Uint8Array, b: Uint8Array) => {
 const pqKeys = new Map<string, Uint8Array>();
 const noPqKey = new Map<string, number>();
 const notPq = new Map<string, number>();
-// Those a relay gave this run: the own relay's is asked once in each, as what phones nearby carry there
-// with one it has no more would be lost.
+// Those a relay gave, or opened a message with, this run: only with these is sealed what phones nearby
+// carry, as with one a relay has no more it would be lost and nobody told. The own relay's is asked once
+// in each run for that.
 const pqThisRun = new Set<string>();
 // Those in noPqKey as they could not be asked, not as they have none.
 const pqAway = new Set<string>();
@@ -1473,6 +1482,14 @@ export function pqKeyOf(url: string, key: Uint8Array): Uint8Array | null {
   return canRelayPq() ? (pqKeys.get(pqAt(url, key)) ?? null) : null;
 }
 
+/** Whether that relay gave its key (pqKeyOf), or opened a message sealed with it, this run: not only kept since. */
+export function pqKeyFresh(url: string, key: Uint8Array): boolean {
+  return pqThisRun.has(pqAt(url, key));
+}
+
+/** Whether a message of `length` bytes, sealed post-quantum, is no longer than a relay or a carrier from before it takes. */
+export const pqSealFits = (length: number) => length <= MAX_MESSAGE - PQ_CIPHERTEXT_LEN;
+
 /** Takes the ML-KEM key kept for a relay since it proved it (pqKeyOf), unless this run has one already. */
 export function keepPqKey(url: string, key: Uint8Array, pq: Uint8Array): void {
   const at = pqAt(url, key);
@@ -1492,7 +1509,7 @@ async function pqKeyFor(relay: Relay, key: Uint8Array, straight: Relay | null, s
   const first = forSender(straight ?? relay.via!, senderId);
   const known = pqKeys.get(pqAt(relay.url, key));
   // A first relay from before it takes a sealed send no longer than it knew: the largest go as before.
-  if (known && (length <= MAX_MESSAGE - PQ_CIPHERTEXT_LEN || pqProven.has(relayHome(first.url)))) return known;
+  if (known && (pqSealFits(length) || pqProven.has(relayHome(first.url)))) return known;
   if ((noPqKey.get(pqAt(relay.url, key)) ?? 0) > Date.now()) return null;
   if (!(await answersPq(first))) return null;
   return askPqKey(first, relay.url, key, !straight);

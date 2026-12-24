@@ -194,7 +194,52 @@ test('sealed before, it still opens on their phone after messages of theirs and 
   await writePanicSends(2, await anyPublic(), { own: { url: '' }, packets: [] });
 });
 
-test('the SOS is sealed for their relay post-quantum when all of it fits, and with the smaller when that would leave a contact out', { skip: !ready }, async () => {
+test('the SOS and the ask to delete arrive though their relay has the ML-KEM key kept for it no more', { skip: !ready || !relayReady }, async () => {
+  const bobsRelay = await startRelay(true);
+  const alicesRelay = await startRelay();
+  const alice = await E2E.open('space', 0, randomBytes(32));
+  const bob = await E2E.open('space', 1, randomBytes(32));
+  const queue = await createQueue({ url: bobsRelay });
+  const key = await relayKey({ url: bobsRelay });
+  const code = parseContact(contactLink({ senderHex: toHex(queue.senderId), relayUrl: bobsRelay, key: toBase64Url(bob.bundle), relayKey: toBase64Url(key!) }))!;
+  const { identity: bobId } = await alice.addContact(code, '');
+  forgetFoundPlace();
+  const place = { sends: { url: alicesRelay }, own: { url: alicesRelay }, senderHex: '', here: { relay: '', relayKey: '' }, ownKey: '', relayUp: true };
+  // Kept from before that relay lost its seed.
+  keepPqKey(bobsRelay, key!, new Uint8Array(1184));
+  try {
+    const sends = await sealedSends(alice, place, { ...NO_SOS, to: [bobId], words: 'Help', erase: [bobId] });
+    assert.equal(sends.packets.length, 3);
+    assert.ok(sends.packets.every((p) => p.small && p.sealed.length - p.small.length === 1088));
+    const panicKey = randomBytes(32);
+    await writePanicSends(3, await panicPublic(panicKey), sends);
+    assert.equal(await sendPanicSends(panicKey), 3);
+    const got: Received[] = [];
+    for (let raw; (raw = await receiveMessage({ url: bobsRelay }, queue.recipientId)); ) got.push(await bob.receive(raw));
+    assert.equal(got.length, 3, 'each once');
+    assert.deepEqual(message(got[1]).erase, { all: true });
+    assert.match(message(got[2]).text, /^🆘 Help/);
+  } finally {
+    forgetRelayKeys();
+    await writePanicSends(3, await anyPublic(), { own: { url: '' }, packets: [] });
+  }
+});
+
+test('the smaller goes only when the first was not taken, then for the rest of that contact at once', { skip: !ready }, async () => {
+  const key = randomBytes(32);
+  const packets = [0, 0, 1].map((g, i) => ({ url: `wss://r${g}.example`, sealed: Uint8Array.of(1, i), small: Uint8Array.of(2, i), g }));
+  await writePanicSends(0, await panicPublic(key), { own: { url: 'wss://own.example' }, packets });
+  const carried: string[] = [];
+  const went = await sendPanicSends(key, 1000, async (_own, url, sealed) => {
+    carried.push(sealed.join());
+    return !url.includes('r0') || sealed[0] === 2;
+  });
+  assert.equal(went, 3);
+  assert.deepEqual(carried.sort(), ['1,0', '1,2', '2,0', '2,1']);
+  await writePanicSends(0, await anyPublic(), { own: { url: '' }, packets: [] });
+});
+
+test('the SOS is sealed for their relay post-quantum for as many contacts as fit so, and with the smaller where that would leave one out', { skip: !ready }, async () => {
   const relay = 'wss://theirs.example';
   const relays = await sealPublic(randomBytes(32));
   // An ML-KEM key of zeros is one it seals to.
@@ -205,14 +250,18 @@ test('the SOS is sealed for their relay post-quantum when all of it fits, and wi
     const e2e = { contacts: () => contacts, onLinkedDevice: () => false, seal: async () => ({ relay, relayKey: toBase64Url(relays), sender: toHex(randomBytes(24)), packet: randomBytes(600) }) } as unknown as Parameters<typeof sealedSends>[0];
     const sends = await sealedSends(e2e, place, { ...NO_SOS, to: contacts.map((c) => c.identity), words: 'Help' });
     assert.equal(fitting(sends).packets.length, count, 'none left out');
+    assert.ok(sends.packets.every((p) => (p.sealed.length - 600 === 1161) === !!p.small));
     return sends.packets.map((p) => p.sealed.length - 600);
   };
   forgetRelayKeys();
   assert.deepEqual(await to(3), [73, 73, 73]);
   keepPqKey(relay, relays, pq);
   assert.deepEqual(await to(3), [1161, 1161, 1161]);
-  // As many as fit only with the smaller.
-  assert.deepEqual(await to(20), Array(20).fill(73));
+  // Those that do not all fit so: the first do, the rest with the smaller, and none is left out.
+  const many = await to(20);
+  const pqs = many.filter((n) => n === 1161).length;
+  assert.ok(pqs >= 2 && pqs < 20, `${pqs}`);
+  assert.deepEqual(many, [...Array(pqs).fill(1161), ...Array(20 - pqs).fill(73)]);
   forgetRelayKeys();
 });
 

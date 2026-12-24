@@ -524,22 +524,32 @@ test('what is carried is sealed post-quantum once the contact\'s relay gave its 
   await other.seal((await other.addContact(parseContact(contactLink({ senderHex: toHex(queue.senderId), relayUrl: alicesRelay, key: toBase64Url(bob.bundle), relayKey: toBase64Url((await relayKey({ url: alicesRelay }))!) }))!, '')).identity, 'x', '');
   assert.ok(!((await loadE2EData('space', 2, hiddenKey)).relayPq ?? []).some(({ h }) => h === bobsRelay), 'only of its own contacts');
 
-  // Started again with no relay to reach: as post-quantum as before.
+  // Started again with no relay to reach: that relay may have its key no more, and who carries it could
+  // tell nobody, so it goes with X25519 alone, till it gave the key again or opened a message with it.
   forgetRelayKeys();
   assert.equal(pqKeyOf(bobsRelay, relays!), null);
   alice = await E2E.open('space', 0, key);
   const three = await alice.seal(bobId, 'three', '');
-  const [pq] = await carriedFor(three, [three.packet], { url: '', key: '' });
-  const [classic] = await carriedFor(three, [three.packet], { url: '', key: '' }, undefined, true);
-  assert.equal(pq.sealed.length - three.packet.length, 1161);
-  assert.equal(classic.sealed.length - three.packet.length, 73);
+  const over = async (packet: Uint8Array, how?: Parameters<typeof carriedFor>[4]) => (await carriedFor(three, [packet], { url: '', key: '' }, undefined, how))[0].sealed.length - packet.length;
+  assert.ok(pqKeyOf(bobsRelay, relays!));
+  assert.deepEqual([await over(three.packet), await over(three.packet, 'kept'), await over(three.packet, 'classic')], [73, 1161, 73]);
+  const [before] = await carriedFor(three, [three.packet], { url: '', key: '' });
+  assert.equal(await carryTo({ url: alicesRelay }, before.url, before.sealed), true);
+  const four = await alice.seal(bobId, 'four', '');
+  await sendMessage({ url: bobsRelay, key: relays!, via: { url: alicesRelay } }, queue.senderId, four.packet);
+  const five = await alice.seal(bobId, 'five', '');
+  const [pq] = await carriedFor(five, [five.packet], { url: '', key: '' });
+  assert.equal(pq.sealed.length - five.packet.length, 1161);
   assert.equal(await carryTo({ url: alicesRelay }, pq.url, pq.sealed), true);
+  // The largest go with X25519 alone: a phone with an Erevos from before carries none longer.
+  const most = 64 * 1024 - 1088;
+  assert.deepEqual([await over(randomBytes(most)), await over(randomBytes(most + 1)), await over(randomBytes(64 * 1024))], [1161, 73, 73]);
   const got: string[] = [];
   for (let raw; (raw = await receiveMessage({ url: bobsRelay }, queue.recipientId)); ) {
     const r = await bob.receive(raw);
     if (r.kind === 'message' && r.text) got.push(r.text);
   }
-  assert.deepEqual(got, ['one', 'three']);
+  assert.deepEqual(got, ['one', 'three', 'four', 'five']);
 
   // Damaged where it is kept: left out, and the chats open.
   const data = await loadE2EData('space', 0, key);
