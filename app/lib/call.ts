@@ -657,7 +657,7 @@ export class Call {
     const call = new Call(signal.id, false, signal.sdp, { ...options, video: signal.video });
     call.theyChange = signal.reoffer === true;
     call.theyTakeRecording = signal.rec === true;
-    call.theirHalf = signal.fk ?? '';
+    call.theirHalf = signal.fk2 ?? '';
     current = call;
     call.wait(RING_MS, 'missed', true);
     call.say({ id: call.id, kind: 'ringing' });
@@ -779,7 +779,7 @@ export class Call {
       const sdp = await this.ourSdp(connection);
       // Hung up while it connected.
       if ((this.state as CallState) === 'ended') return;
-      await this.options.events.send({ id: this.id, kind: 'answer', sdp, reoffer: true, ...(this.half ? { fk: this.half } : {}), ...this.takesRecording() });
+      await this.options.events.send({ id: this.id, kind: 'answer', sdp, reoffer: true, ...(this.half ? { fk2: this.half } : {}), ...this.takesRecording() });
     } catch {
       this.end('failed', true);
     }
@@ -821,7 +821,7 @@ export class Call {
       this.wait(CONNECT_MS, 'failed', true);
       // Their half of the frame key, answering ours: each side's frames are encrypted once more,
       // set before their description is, so no frame goes, or comes, before.
-      if (this.half && signal.fk) this.keys = frameKeys(this.id, this.half, signal.fk, true);
+      if (this.half && signal.fk2) this.keys = frameKeys(this.id, this.half, signal.fk2, true);
       // No half in their answer: their Erevos is from before; WebRTC's own encryption alone.
       else this.half = '';
       const connection = this.connection;
@@ -1157,7 +1157,7 @@ export class Call {
       await connection.setLocalDescription(await connection.createOffer());
       const sdp = this.sent(await this.ourSdp(connection));
       if (this.state === 'ended') return;
-      await this.options.events.send({ id: this.id, kind: 'offer', video: this.video, sdp, at: callNow(), reoffer: true, ...(this.half ? { fk: this.half } : {}), ...this.takesRecording() });
+      await this.options.events.send({ id: this.id, kind: 'offer', video: this.video, sdp, at: callNow(), reoffer: true, ...(this.half ? { fk2: this.half } : {}), ...this.takesRecording() });
       // Gone: their phone may ring for it until it is OFFER_FRESH_MS old (calls.ts), so this waits
       // that long for it to say so, unless it said so already, or answered.
       if (this.state === 'calling') this.wait(OFFER_FRESH_MS + RINGING_BACK_MS, 'missed', true);

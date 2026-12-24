@@ -13,7 +13,7 @@ import { fromHex, randomBytes, toHex, utf8Encode } from './crypto';
 // with X25519 alone: a quantum computer could one day break it on a recording of the call. The
 // second one needs the chat's key as well (docs/protocol.md §10).
 //
-// Each side puts half of the key's seed in its call signal (`fk` in the offer and in the answer,
+// Each side puts half of the key's seed in its call signal (`fk2` in the offer and in the answer,
 // lib/call-signal.ts), which goes sealed in the chat; each direction gets a key of its own from
 // both halves (frameKeys). A side from before says none, and the call goes with WebRTC's own
 // encryption alone, as it always did; the call screen says which (Call.postQuantum).

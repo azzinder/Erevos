@@ -270,7 +270,7 @@ export class GroupCall {
         if (ours?.offered && !ours.answered && this.options.me < from) return;
         if (ours) this.drop(from);
         if (this.peerMap.size >= MAX_GROUP_CALL - 1) return;
-        void this.answerOffer(from, signal.sdp, signal.fk ?? '');
+        void this.answerOffer(from, signal.sdp, signal.fk2 ?? '');
         break;
       }
       case 'answer': {
@@ -278,7 +278,7 @@ export class GroupCall {
         if (!peer?.offered || peer.answered) return;
         peer.answered = true;
         // Their half answers ours: the frames are encrypted once more, set before their description is.
-        if (peer.half && signal.fk) peer.keys = frameKeys(this.pairId(this.options.me, from), peer.half, signal.fk, true);
+        if (peer.half && signal.fk2) peer.keys = frameKeys(this.pairId(this.options.me, from), peer.half, signal.fk2, true);
         else peer.half = '';
         const connection = peer.connection;
         const take = () => connection.setRemoteDescription({ type: 'answer', sdp: remoteSdp(signal.sdp, peer.direct) });
@@ -416,7 +416,7 @@ export class GroupCall {
       // With a frame key: pictures as VP8 only, which the frames need (lib/call-frames.ts).
       const sdp = peer.half ? vp8Only(described) : described;
       if (this.peerMap.get(identity) !== peer) return;
-      await this.options.events.send({ id: this.id, kind: 'offer', to: identity, sdp, ...(peer.half ? { fk: peer.half } : {}) });
+      await this.options.events.send({ id: this.id, kind: 'offer', to: identity, sdp, ...(peer.half ? { fk2: peer.half } : {}) });
     } catch {
       if (this.peerMap.get(identity) === peer) this.drop(identity);
     }
@@ -444,7 +444,7 @@ export class GroupCall {
       await this.seal(peer);
       const sdp = await describedSdp(peer.connection, peer.direct);
       if (this.peerMap.get(identity) !== peer) return;
-      await this.options.events.send({ id: this.id, kind: 'answer', to: identity, sdp, ...(peer.half ? { fk: peer.half } : {}) });
+      await this.options.events.send({ id: this.id, kind: 'answer', to: identity, sdp, ...(peer.half ? { fk2: peer.half } : {}) });
     } catch {
       if (this.peerMap.get(identity) === peer) this.drop(identity);
     }

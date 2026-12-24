@@ -195,14 +195,24 @@ test('pictures go as VP8 only; the sound, the addresses and the rest as they wer
 });
 
 test('a call signal keeps a half that is one, and drops one that is not', () => {
-  const fk = newFrameHalf();
-  const offer = decodeCall({ id: '0123456789abcdef', kind: 'offer', video: false, sdp: 'v=0', at: 1, fk });
-  assert.equal(offer?.kind === 'offer' && offer.fk, fk);
-  const bad = decodeCall({ id: '0123456789abcdef', kind: 'answer', sdp: 'v=0', fk: 'zz' });
-  assert.ok(bad && !('fk' in bad));
-  const group = decodeGroupCall({ id: '0123456789abcdef', kind: 'answer', to: '11'.repeat(32), sdp: 'v=0', fk });
-  assert.equal(group?.kind === 'answer' && group.fk, fk);
-  assert.ok(!('fk' in (decodeGroupCall({ id: '0123456789abcdef', kind: 'offer', to: '11'.repeat(32), sdp: 'v=0', fk: 7 }) ?? {})));
+  const fk2 = newFrameHalf();
+  const offer = decodeCall({ id: '0123456789abcdef', kind: 'offer', video: false, sdp: 'v=0', at: 1, fk2 });
+  assert.equal(offer?.kind === 'offer' && offer.fk2, fk2);
+  const bad = decodeCall({ id: '0123456789abcdef', kind: 'answer', sdp: 'v=0', fk2: 'zz' });
+  assert.ok(bad && !('fk2' in bad));
+  const group = decodeGroupCall({ id: '0123456789abcdef', kind: 'answer', to: '11'.repeat(32), sdp: 'v=0', fk2 });
+  assert.equal(group?.kind === 'answer' && group.fk2, fk2);
+  assert.ok(!('fk2' in (decodeGroupCall({ id: '0123456789abcdef', kind: 'offer', to: '11'.repeat(32), sdp: 'v=0', fk2: 7 }) ?? {})));
+});
+
+// Android phones up to 3.0.1 end as a call with a half connects (#264), and theirs came as `fk`: that
+// name is neither read nor sent, so a call with one of them goes as with an Erevos that has none.
+test('the half of an Erevos that ends with one is not taken', () => {
+  const half = newFrameHalf();
+  const theirs = decodeCall({ id: '0123456789abcdef', kind: 'offer', video: false, sdp: 'v=0\r\noffer', at: Date.now(), reoffer: true, fk: half });
+  assert.ok(theirs?.kind === 'offer' && !('fk' in theirs) && !('fk2' in theirs));
+  const group = decodeGroupCall({ id: '0123456789abcdef', kind: 'offer', to: '11'.repeat(32), sdp: 'v=0', fk: half });
+  assert.ok(group?.kind === 'offer' && !('fk' in group) && !('fk2' in group));
 });
 
 // A stand-in for WebRTC that can encrypt frames: what keys it was given, and when.
@@ -233,7 +243,7 @@ test('two new Erevos agree a frame key in their call signals, and set it before 
   const call = Call.start({ peer: 'contact:a', video: true, relay: TURN, rtc: caller.rtc, events: ours.events, frames: true });
   await settle();
   const offer = ours.sent[0];
-  assert.ok(offer?.kind === 'offer' && isFrameHalf(offer.fk));
+  assert.ok(offer?.kind === 'offer' && isFrameHalf(offer.fk2));
   assert.equal(call.postQuantum, null);
   call.hangUp();
 
@@ -241,13 +251,13 @@ test('two new Erevos agree a frame key in their call signals, and set it before 
   const theirs = framesRtc();
   const them = events();
   const half = newFrameHalf();
-  const ringing = Call.incoming({ id: '0123456789abcdef', kind: 'offer', video: false, sdp: vp8Only(CHROME), at: Date.now(), reoffer: true, fk: half }, { peer: 'contact:b', relay: TURN, rtc: theirs.rtc, events: them.events, frames: true })!;
+  const ringing = Call.incoming({ id: '0123456789abcdef', kind: 'offer', video: false, sdp: vp8Only(CHROME), at: Date.now(), reoffer: true, fk2: half }, { peer: 'contact:b', relay: TURN, rtc: theirs.rtc, events: them.events, frames: true })!;
   await ringing.answer(false);
   const answer = them.sent.find((s) => s.kind === 'answer');
-  assert.ok(answer?.kind === 'answer' && isFrameHalf(answer.fk));
+  assert.ok(answer?.kind === 'answer' && isFrameHalf(answer.fk2));
   // Set once their offer was, and again after our answer; before the answer went.
   assert.ok(theirs.given.length >= 2 && theirs.given[0].described);
-  const keys = frameKeys('0123456789abcdef', half, answer.fk!, false);
+  const keys = frameKeys('0123456789abcdef', half, answer.fk2!, false);
   assert.deepEqual(theirs.given[0].keys, keys);
   assert.equal(ringing.postQuantum, true);
   ringing.hangUp();
@@ -259,12 +269,12 @@ test('the caller sets the keys from their answer before their description', asyn
   const call = Call.start({ peer: 'contact:a', video: false, relay: TURN, rtc: caller.rtc, events: ours.events, frames: true });
   await settle();
   const offer = ours.sent[0];
-  assert.ok(offer?.kind === 'offer' && offer.fk);
-  const fk = newFrameHalf();
-  call.receive({ id: call.id, kind: 'answer', sdp: 'v=0\r\nanswer', reoffer: true, fk });
+  assert.ok(offer?.kind === 'offer' && offer.fk2);
+  const fk2 = newFrameHalf();
+  call.receive({ id: call.id, kind: 'answer', sdp: 'v=0\r\nanswer', reoffer: true, fk2 });
   await settle();
   assert.equal(caller.given[0].described, false);
-  assert.deepEqual(caller.given[0].keys, frameKeys(call.id, offer.fk!, fk, true));
+  assert.deepEqual(caller.given[0].keys, frameKeys(call.id, offer.fk2!, fk2, true));
   assert.equal(caller.connections[0].remote?.sdp, 'v=0\r\nanswer');
   assert.equal(call.postQuantum, true);
 });
@@ -287,7 +297,7 @@ test('with an Erevos from before, the call goes as it always did, and says it is
   const ringing = Call.incoming({ id: '0123456789abcdef', kind: 'offer', video: false, sdp: 'v=0\r\noffer', at: Date.now(), reoffer: true }, { peer: 'contact:b', relay: TURN, rtc: theirs.rtc, events: them.events, frames: true })!;
   await ringing.answer(false);
   const answer = them.sent.find((s) => s.kind === 'answer');
-  assert.ok(answer && !('fk' in answer));
+  assert.ok(answer && !('fk2' in answer));
   assert.equal(theirs.given.length, 0);
 });
 
@@ -297,23 +307,23 @@ test('no half where the phone cannot, in a call not of Erevos\'s own, or for pic
     const ours = events();
     const call = Call.start({ peer: 'contact:a', video: true, relay: TURN, rtc: made.rtc, events: ours.events, frames });
     await settle();
-    assert.ok(ours.sent[0]?.kind === 'offer' && !('fk' in ours.sent[0]));
+    assert.ok(ours.sent[0]?.kind === 'offer' && !('fk2' in ours.sent[0]));
     assert.equal(call.postQuantum, frames ? null : null);
     call.hangUp();
   }
   const theirs = framesRtc();
   const them = events();
-  const ringing = Call.incoming({ id: '0123456789abcdef', kind: 'offer', video: true, sdp: CHROME, at: Date.now(), reoffer: true, fk: newFrameHalf() }, { peer: 'contact:b', relay: TURN, rtc: theirs.rtc, events: them.events, frames: true })!;
+  const ringing = Call.incoming({ id: '0123456789abcdef', kind: 'offer', video: true, sdp: CHROME, at: Date.now(), reoffer: true, fk2: newFrameHalf() }, { peer: 'contact:b', relay: TURN, rtc: theirs.rtc, events: them.events, frames: true })!;
   await ringing.answer(false);
   const answer = them.sent.find((s) => s.kind === 'answer');
-  assert.ok(answer && !('fk' in answer));
+  assert.ok(answer && !('fk2' in answer));
   assert.equal(theirs.given.length, 0);
 });
 
 test('keys that could not be set end the call, rather than send what the other side cannot open', async () => {
   const theirs = framesRtc(true, false);
   const them = events();
-  const ringing = Call.incoming({ id: '0123456789abcdef', kind: 'offer', video: false, sdp: 'v=0\r\noffer', at: Date.now(), reoffer: true, fk: newFrameHalf() }, { peer: 'contact:b', relay: TURN, rtc: theirs.rtc, events: them.events, frames: true })!;
+  const ringing = Call.incoming({ id: '0123456789abcdef', kind: 'offer', video: false, sdp: 'v=0\r\noffer', at: Date.now(), reoffer: true, fk2: newFrameHalf() }, { peer: 'contact:b', relay: TURN, rtc: theirs.rtc, events: them.events, frames: true })!;
   await ringing.answer(false);
   assert.equal(ringing.state, 'ended');
   assert.equal(ringing.ended?.reason, 'failed');
@@ -343,13 +353,13 @@ test('in a group call each connection agrees a frame key of its own', async () =
   await groupCallSignal(calls, GROUP, BOB, { id: call.id, kind: 'join' }, made.rtc);
   await settle();
   const offer = sent.find((s) => s.kind === 'offer');
-  assert.ok(offer?.kind === 'offer' && isFrameHalf(offer.fk));
+  assert.ok(offer?.kind === 'offer' && isFrameHalf(offer.fk2));
   assert.equal(call.framesAll, false);
-  const fk = newFrameHalf();
-  await groupCallSignal(calls, GROUP, BOB, { id: call.id, kind: 'answer', to: ME, sdp: 'v=0\r\nbob', fk }, made.rtc);
+  const fk2 = newFrameHalf();
+  await groupCallSignal(calls, GROUP, BOB, { id: call.id, kind: 'answer', to: ME, sdp: 'v=0\r\nbob', fk2 }, made.rtc);
   await settle();
   assert.equal(made.given[0].described, false);
-  assert.deepEqual(made.given[0].keys, frameKeys(`${call.id} ${ME} ${BOB}`, offer.fk!, fk, true));
+  assert.deepEqual(made.given[0].keys, frameKeys(`${call.id} ${ME} ${BOB}`, offer.fk2!, fk2, true));
   made.connections[0].connect(new FakeStream([new FakeTrack('audio')]));
   assert.equal(call.framesAll, true);
   assert.equal(call.peers()[0].frames, true);
@@ -360,12 +370,12 @@ test('a group member answering an offer with a half answers with its own; one fr
   const { calls, sent } = groupPlace();
   const made = framesRtc();
   const call = await startGroupCall(calls, GROUP, false, null, made.rtc);
-  const fk = newFrameHalf();
-  await groupCallSignal(calls, GROUP, BOB, { id: call.id, kind: 'offer', to: ME, sdp: 'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n', fk }, made.rtc);
+  const fk2 = newFrameHalf();
+  await groupCallSignal(calls, GROUP, BOB, { id: call.id, kind: 'offer', to: ME, sdp: 'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n', fk2 }, made.rtc);
   await settle();
   const answer = sent.find((s) => s.kind === 'answer');
-  assert.ok(answer?.kind === 'answer' && isFrameHalf(answer.fk));
-  assert.deepEqual(made.given[0].keys, frameKeys(`${call.id} ${BOB} ${ME}`, fk, answer.fk!, false));
+  assert.ok(answer?.kind === 'answer' && isFrameHalf(answer.fk2));
+  assert.deepEqual(made.given[0].keys, frameKeys(`${call.id} ${BOB} ${ME}`, fk2, answer.fk2!, false));
   assert.equal(call.peers()[0].frames, true);
   call.hangUp();
 
@@ -376,6 +386,6 @@ test('a group member answering an offer with a half answers with its own; one fr
   await groupCallSignal(other.calls, GROUP, BOB, { id: again.id, kind: 'join' }, plain.rtc);
   await settle();
   const offer = other.sent.find((s) => s.kind === 'offer');
-  assert.ok(offer && !('fk' in offer));
+  assert.ok(offer && !('fk2' in offer));
   assert.equal(again.framesAll, null);
 });

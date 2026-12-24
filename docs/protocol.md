@@ -566,11 +566,12 @@ agrees the SRTP keys with X25519 (ECDHE) alone, so a call recorded now could be 
 computer later. Between two Erevos that can, each frame of sound and picture is encrypted again,
 before WebRTC's own encryption and packetization, with keys only the chat's encryption carried:
 
-- **Halves.** The caller's offer carries `fk`, 32 random bytes (hex); an answer to such an offer
-  carries the answering side's own `fk`. A side that cannot (a browser without
+- **Halves.** The caller's offer carries `fk2`, 32 random bytes (hex); an answer to such an offer
+  carries the answering side's own `fk2`. A side that cannot (a browser without
   `RTCRtpScriptTransform`, a 32-bit phone, a call of XMPP or Matrix, an Erevos from before) sends
   none, and the call goes with DTLS-SRTP alone, as before. The answering side answers with a half only
-  when the offer's pictures are VP8 only (below).
+  when the offer's pictures are VP8 only (below). Up to 3.0.1 the field was `fk`, which is neither sent
+  nor read now: with a half, an Android phone of those versions ended as the call connected (#264).
 - **Keys.** `seed = offer half ‖ answer half`; `HKDF-SHA256(seed, salt "erevos call frames v1",
   info "<call id> caller" | "<call id> answering", 32)`: one key for what the caller sends, one for what
   the answering side sends. In a group call the id is `"<call id> <offerer> <answerer>"` (identities,

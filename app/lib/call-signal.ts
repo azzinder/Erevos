@@ -15,7 +15,7 @@ import { isFrameHalf } from './call-frames';
 // (`rec`, lib/screen-recording.ts); one from before says nothing, and is told nothing.
 //
 // The offer and the answer of a phone that can also carry each half of a key that encrypts the
-// call's frames once more (`fk`, lib/call-frames.ts): that key comes from the chat's post-quantum
+// call's frames once more (`fk2`, lib/call-frames.ts): that key comes from the chat's post-quantum
 // encryption alone, which DTLS-SRTP's does not. A phone from before says none, and reads none.
 //
 // The descriptions hold every address to try (no trickling one at a time): the relay is only
@@ -32,10 +32,10 @@ export type CallSignal =
   // `at`: when the call was made, milliseconds, so a phone that only sees it later does not ring.
   // `reoffer`: the phone that offers, or answers, takes a new description of the call once it goes
   // on (below); one from before says nothing of it, and is sent none.
-  // `fk`: this side's half of the frame key (lib/call-frames.ts), hex; none from a phone that cannot.
+  // `fk2`: this side's half of the frame key (lib/call-frames.ts), hex; none from a phone that cannot.
   // `rec`: it takes `recording` below.
-  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk?: string; rec?: true }
-  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk?: string; rec?: true }
+  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk2?: string; rec?: true }
+  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk2?: string; rec?: true }
   // Ringing on their phone now: the caller hears it ring rather than wait in silence.
   | { id: string; kind: 'ringing' }
   // `by`: from the caller, which device of the account called answered (`taken`) or turned it down:
@@ -53,7 +53,7 @@ export type CallSignal =
 export const MAX_SDP = 12_000;
 
 // The frame key's half, and whether it takes word of recording.
-const also = (v: Record<string, unknown>) => ({ ...(isFrameHalf(v.fk) ? { fk: v.fk } : {}), ...(v.rec === true ? { rec: true as const } : {}) });
+const also = (v: Record<string, unknown>) => ({ ...(isFrameHalf(v.fk2) ? { fk2: v.fk2 } : {}), ...(v.rec === true ? { rec: true as const } : {}) });
 
 const ENDS: CallEnd[] = ['hangup', 'decline', 'busy', 'missed', 'failed', 'taken'];
 const isBy = (v: unknown): v is string => typeof v === 'string' && (v === '' || /^[0-9a-f]{64}$/.test(v));

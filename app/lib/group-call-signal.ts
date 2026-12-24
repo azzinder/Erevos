@@ -28,9 +28,9 @@ export type GroupCallSignal =
   | { id: string; kind: 'here'; video: boolean; rec?: true }
   | { id: string; kind: 'leave' }
   // `to`: the identity of the member it is for, hex.
-  // `fk`: this side's half of the key that encrypts the connection's frames once more (lib/call-frames.ts).
-  | { id: string; kind: 'offer'; to: string; sdp: string; fk?: string }
-  | { id: string; kind: 'answer'; to: string; sdp: string; fk?: string };
+  // `fk2`: this side's half of the key that encrypts the connection's frames once more (lib/call-frames.ts).
+  | { id: string; kind: 'offer'; to: string; sdp: string; fk2?: string }
+  | { id: string; kind: 'answer'; to: string; sdp: string; fk2?: string };
 
 const isIdentity = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const isSdp = (value: unknown): value is string =>
@@ -51,7 +51,7 @@ export function decodeGroupCall(value: unknown): GroupCallSignal | null {
       return { id, kind: v.kind };
     case 'offer':
     case 'answer':
-      return isIdentity(v.to) && isSdp(v.sdp) ? { id, kind: v.kind, to: v.to, sdp: v.sdp, ...(isFrameHalf(v.fk) ? { fk: v.fk } : {}) } : null;
+      return isIdentity(v.to) && isSdp(v.sdp) ? { id, kind: v.kind, to: v.to, sdp: v.sdp, ...(isFrameHalf(v.fk2) ? { fk2: v.fk2 } : {}) } : null;
     default:
       return null;
   }
