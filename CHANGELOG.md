@@ -45,6 +45,9 @@ and 0.1.15 never came out.
   and for the panic password's sends, with the older encryption beside in case that server has a new key by then. The
   key is kept with each space's chats. A server from before it gets what it got until now (protocol.md §7.3).
 - A message sealed to a key that a server has since changed is sealed again and sent at once, instead of failing first.
+- **Tor's connection to its first relay is post-quantum where that relay can be** (Android): it offers X25519MLKEM768
+  first, and a relay without it is reached as before. Tor's circuits themselves are not post-quantum yet. The server's
+  door for XMPP pushes offers it too.
 - The core's frame encryptor for calls lays out its C++ table as WebRTC's 64-bit ARM build reads it, 32 bits a
   function (`crates/erevos-ffi/src/call_frames.rs`), and the build holds `org.jitsi:webrtc` at the version looked at.
   The half of the frame key goes as `fk2`, not `fk`, so that no older Android Erevos sets up its own and ends.

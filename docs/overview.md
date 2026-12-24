@@ -440,7 +440,7 @@ phones (a Pixel and two other Android phones) and computers:
 - `crates/erevos-xmpp`: OMEMO 0.3 and OMEMO 2 for XMPP accounts; the app talks to the XMPP server
   (`app/lib/xmpp*.ts`).
 - `crates/erevos-tls`: X25519MLKEM768 for the TLS the Rust crates speak (relay to relay, through
-  Tor, the VPN's proxy): RustCrypto's ML-KEM beside ring's X25519, offered first.
+  Tor and to its first relay, the VPN's proxy): libcrux's ML-KEM beside ring's X25519, offered first.
 - `crates/erevos-tor`: connections through Tor with Arti, for Android: relays, Nostr relays and the
   servers of Matrix and XMPP.
 - `crates/erevos-relay`: the relay server: queues over TCP and WebSocket, an optional bearer

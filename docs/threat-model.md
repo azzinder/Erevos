@@ -109,7 +109,7 @@ Notes:
   there is none, or nothing) stays classic: the phone then seals version 1 without saying so and asks
   again later, within the hour. The own relay sees anyway which
   relay the send is for; only someone who also recorded the send and has a quantum computer later
-  gains from it, and only down to what is inside, post-quantum for chats as below. TLS between relays, through Tor to a relay, and to a VPN proxy offers
+  gains from it, and only down to what is inside, post-quantum for chats as below. TLS between relays, through Tor to a relay, to Tor's first relay, and to a VPN proxy offers
   X25519MLKEM768 first (crates/erevos-tls); the phone's own TLS (Android, browsers) offers it where
   the platform does, and the servers take it once their TLS proxy (OpenSSL 3.5 or newer) does.
   Not audited.
@@ -145,7 +145,10 @@ Notes:
   would show who wrote to which queue and when, not what. **Tor**
   (arti) builds its circuits with ntor (X25519): opened later, a circuit shows which relay a phone
   reached through it, and the relay traffic inside, end-to-end encrypted as above; the Tor Project
-  works on post-quantum circuit handshakes, and Erevos takes them when arti has them. A WireGuard
+  works on post-quantum circuit handshakes, and Erevos takes them when arti has them. The TLS from
+  the phone to the first relay of its circuits, or to a plain bridge, offers X25519MLKEM768 first, so
+  with a relay that takes it someone who records the phone's own line cannot open the circuit's
+  handshakes later; the relays themselves still could. A WireGuard
   VPN (crates/erevos-vpn) is classical unless its file gives a PresharedKey that was itself agreed
   post-quantum. Signatures matter only while they are checked: a quantum computer built later
   cannot change what was checked before, but could start a conversation as someone, since PQXDH

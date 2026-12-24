@@ -239,6 +239,9 @@ pub fn start(state_dir: &Path, cache_dir: &Path, bridges: Bridges) -> Result<()>
     }
     let runtime = runtime()?;
     let _inside = runtime.enter();
+    // Arti's TLS to the first relay of its circuits, or a bridge, takes rustls's default provider: ours
+    // offers X25519MLKEM768 first, and what a relay without it takes after.
+    erevos_tls::install();
     let config = configure(state_dir, cache_dir, &bridges);
     // The connections open the way Tor went before are closed, and made again the new way.
     if client.is_some() {
@@ -1104,6 +1107,55 @@ mod tests {
         assert!(configured(&lines, Some("obfs4 127.0.0.1:41001\nsnowflake 127.0.0.1:41002")).is_ok());
         for line in lines {
             assert!(line.parse::<BridgeConfigBuilder>().is_ok(), "{line}");
+        }
+    }
+
+    // Arti's TLS to the first relay, against one that has X25519MLKEM768 and one from before it.
+    #[test]
+    fn tls_to_the_first_relay_is_post_quantum_when_it_can_be() {
+        use rustls::pki_types::pem::PemObject as _;
+        use rustls::pki_types::{CertificateDer, PrivateKeyDer};
+        use rustls::NamedGroup;
+        use tokio_rustls::rustls;
+        use tor_rtcompat::tls::TlsConnector as _;
+        use tor_rtcompat::{NetStreamProvider as _, TlsProvider as _};
+
+        // A certificate made for checks: Arti looks at a relay's only later, in Tor's own handshake.
+        let keys = concat!(env!("CARGO_MANIFEST_DIR"), "/../erevos-relay/testdata");
+        // Tor as the app starts it, with nothing to reach.
+        let dir = std::env::temp_dir().join("erevos-tor-tls-check");
+        let _ = start(&dir.join("state"), &dir.join("cache"), Bridges { lines: vec![], via: Some("socks5://erevos:none@127.0.0.1:9".to_string()), ..Default::default() });
+        stop();
+
+        let before = {
+            let mut provider = erevos_tls::provider();
+            provider.kx_groups.retain(|group| group.name() != NamedGroup::X25519MLKEM768);
+            provider
+        };
+        for (relay, group) in [(erevos_tls::provider(), NamedGroup::X25519MLKEM768), (before, NamedGroup::X25519)] {
+            let config = rustls::ServerConfig::builder_with_provider(Arc::new(relay))
+                .with_safe_default_protocol_versions()
+                .unwrap()
+                .with_no_client_auth()
+                .with_single_cert(
+                    CertificateDer::pem_file_iter(format!("{keys}/xmpp-test-cert.pem")).unwrap().map(|cert| cert.unwrap()).collect(),
+                    PrivateKeyDer::from_pem_file(format!("{keys}/xmpp-test-key.pem")).unwrap(),
+                )
+                .unwrap();
+            let runtime = runtime().unwrap();
+            runtime.block_on(async {
+                let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+                let at = listener.local_addr().unwrap();
+                let taken = tokio::spawn(async move {
+                    let (stream, _) = listener.accept().await.unwrap();
+                    let stream = tokio_rustls::TlsAcceptor::from(Arc::new(config)).accept(stream).await.unwrap();
+                    stream.get_ref().1.negotiated_key_exchange_group().unwrap().name()
+                });
+                let arti = PreferredRuntime::current().unwrap();
+                let stream = arti.connect(&at, &Default::default()).await.unwrap();
+                let _tls = arti.tls_connector().negotiate_unvalidated(stream, "relay.example").await.unwrap();
+                assert_eq!(taken.await.unwrap(), group);
+            });
         }
     }
 

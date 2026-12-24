@@ -156,7 +156,8 @@ impl XmppPush {
         }
         let key = PrivateKeyDer::from_pem_file(&self.key).map_err(|e| bad("key", &e))?;
         let config = rustls::ServerConfig::builder_with_provider(Arc::new(
-            rustls::crypto::ring::default_provider(),
+            // Post-quantum first, for an XMPP server that has it.
+            erevos_tls::provider(),
         ))
         .with_safe_default_protocol_versions()
         .map_err(|e| bad("TLS", &e))?

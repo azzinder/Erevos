@@ -4,7 +4,7 @@
 
 //! Post-quantum TLS for the connections Erevos's own crates make with rustls:
 //! a relay to another relay (`FORWARD`, `FILE_VIA`, `KEY_VIA`), the app to a
-//! relay through Tor, and the app's VPN proxy. The key exchange
+//! relay through Tor, Tor's own to its first relay, and the app's VPN proxy. The key exchange
 //! X25519MLKEM768 (the hybrid of X25519 and ML-KEM-768, FIPS 203, that
 //! browsers and OpenSSL 3.5 offer first) goes first in the list, and plain
 //! X25519 and the NIST curves after it, so a server that does not have it is
@@ -49,6 +49,17 @@ pub fn provider() -> CryptoProvider {
     let mut provider = default_provider();
     provider.kx_groups.insert(0, X25519MLKEM768);
     provider
+}
+
+/// Makes `provider()` the one this process's rustls takes when it is given none, as Arti does for its
+/// connections to Tor's relays. Once is enough, and more does nothing. Whether it is the one in use:
+/// not so when another was made the default before, or a configuration was built with none, which
+/// makes rustls's own the default for good.
+pub fn install() -> bool {
+    let _ = provider().install_default();
+    CryptoProvider::get_default().is_some_and(|provider| {
+        provider.kx_groups.first().is_some_and(|group| group.name() == NamedGroup::X25519MLKEM768)
+    })
 }
 
 /// A client configuration with `provider()`, TLS 1.3 and 1.2, the given
