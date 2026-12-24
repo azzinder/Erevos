@@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 import { contactLink, parseContact } from '../lib/contact-code';
-import { setCore, type Core } from '../lib/core';
+import { sealPublic, setCore, type Core } from '../lib/core';
 import { fromHex, randomBytes } from '../lib/crypto';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
 import { MAX_SPENT, overSpent, sealedSends, spentSince, torSaid } from '../lib/panic-seal';
@@ -25,7 +25,7 @@ import { loadSos, saveSos } from '../lib/sos-kept';
 import { forgetSpaceChats, spaceChats } from '../lib/space-chats';
 import { setCurrentSpace } from '../lock/keys';
 import { foundAt, forgetFoundPlace, lastFoundPlace } from '../lib/place-last';
-import { createQueue, receiveMessage, relayKey, sendMessage, setThroughTor, toHex } from '../lib/relay';
+import { createQueue, forgetRelayKeys, keepPqKey, receiveMessage, relayKey, sendMessage, setThroughTor, toHex } from '../lib/relay';
 import { secureGet } from '../lib/secure';
 import { NO_SOS, readSos } from '../lib/sos';
 import { anyPublic, fitting, openPanicSends, PANIC_SENDS_SIZE, panicPublic, panicSendsKey, preparePanicSends, sendPanicSends, writePanicSends } from '../lock/panic-sends';
@@ -192,6 +192,28 @@ test('sealed before, it still opens on their phone after messages of theirs and 
   // Its key was spent before theirs: kept by Bob's phone as skipped, it opens still.
   assert.ok(after.some((r) => r.kind === 'message' && /^🆘 Help/.test(r.text) && r.more?.sos === true));
   await writePanicSends(2, await anyPublic(), { own: { url: '' }, packets: [] });
+});
+
+test('the SOS is sealed for their relay post-quantum when all of it fits, and with the smaller when that would leave a contact out', { skip: !ready }, async () => {
+  const relay = 'wss://theirs.example';
+  const relays = await sealPublic(randomBytes(32));
+  // An ML-KEM key of zeros is one it seals to.
+  const pq = new Uint8Array(1184);
+  const place = { sends: { url: 'wss://own.example' }, own: { url: 'wss://own.example' }, senderHex: '', here: { relay: '', relayKey: '' }, ownKey: '', relayUp: true };
+  const to = async (count: number) => {
+    const contacts = Array.from({ length: count }, (_, i) => ({ identity: i.toString(16).padStart(64, '0') }));
+    const e2e = { contacts: () => contacts, onLinkedDevice: () => false, seal: async () => ({ relay, relayKey: toBase64Url(relays), sender: toHex(randomBytes(24)), packet: randomBytes(600) }) } as unknown as Parameters<typeof sealedSends>[0];
+    const sends = await sealedSends(e2e, place, { ...NO_SOS, to: contacts.map((c) => c.identity), words: 'Help' });
+    assert.equal(fitting(sends).packets.length, count, 'none left out');
+    return sends.packets.map((p) => p.sealed.length - 600);
+  };
+  forgetRelayKeys();
+  assert.deepEqual(await to(3), [73, 73, 73]);
+  keepPqKey(relay, relays, pq);
+  assert.deepEqual(await to(3), [1161, 1161, 1161]);
+  // As many as fit only with the smaller.
+  assert.deepEqual(await to(20), Array(20).fill(73));
+  forgetRelayKeys();
 });
 
 test('keys spent for it are counted for each contact since the last message of ours that went, and capped', () => {

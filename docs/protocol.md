@@ -413,13 +413,23 @@ ordinary `SEND` allows.
 comes from a 64-byte `seed` of fresh randomness, made on first start and kept in `<key file>.pq`
 beside the X25519 key file, never from the X25519 secret: a quantum computer that finds that
 secret from `R_dest` would otherwise find the ML-KEM key too. A relay whose seed file is lost
-makes a new one; a phone whose send sealed to the old key fails asks again. Before its first sealed send to a relay in a run, a phone
+makes a new one; a phone whose send sealed to the old key is not taken asks again and, when the key
+is another, sends once more. Before its first sealed send to a relay whose key it has not, a phone
 asks its own relay for `KEY_VIA` to it, with a fresh X25519 key `a`; the far relay answers
 `K_dest ‖ proof`, `proof = HKDF(salt = none, X25519(R_dest_secret, a_pub), info = "erevos relay
 seal ml-kem key" ‖ a_pub ‖ R_dest ‖ SHA-256(K_dest), 32)`. The phone takes `K_dest` only when the
-proof matches, so the relay in between cannot put a key of its own in its place. Only an own relay
-that answered its channel post-quantum is asked; one whose far relay gave no key is not asked
-again for an hour.
+proof matches, so the relay in between cannot put a key of its own in its place. From a place lent on
+another relay, which connects nowhere for it, the phone asks the far relay itself for `PQ_KEY` on its
+`/sealed` path, where the message goes too. A chat that goes only through Tor asks on its own
+circuits. Only a relay that answers its channel post-quantum is asked, and one not seen to this run is
+asked its `KEY` first, so the first send of a run is version 2 already. A far relay that said it has
+no key is not asked again for an hour, one that could not be asked for five minutes, or until a send
+to it fails; meanwhile sends to it are version 1.
+
+The keys of its contacts' relays are kept with each place's chats (`E2EData.relayPq`), so what is
+sealed with no relay to reach (requests nearby phones carry, `lib/nearby.ts`, and what the panic
+password sends) is version 2 too. Nothing kept with one place names the relays of another's contacts.
+The phone's own relay is asked for its key again once a run.
 
 ```text
 (ct, ss) = ML-KEM-768.Encaps(K_dest)
@@ -430,8 +440,9 @@ sealed   = 2 ‖ e_pub(32) ‖ ct(1088) ‖ ChaCha20-Poly1305(key, nonce = 0, AD
 ```
 
 The overhead is 1161 bytes, and `MAX_SEALED` takes a whole message so sealed. A relay opens both
-versions. Sends from a place lent on the far relay, and requests sealed to a relay that nearby
-phones carry (`lib/nearby.ts`, `lib/sms-relay.ts`), stay version 1.
+versions. Version 1 stays for a relay whose ML-KEM key the phone never had, for the panic password's
+sends when all of them fit their entry only so (`lib/panic-seal.ts`), and for the answer to an SMS
+invite, sealed to a phone's key and not a relay's (`lib/sms-relay.ts`).
 
 Group messages reuse this seal to a key each member names for itself (`about.seal`), with a
 sender id of zeros, so each member's copy looks different on the relay (`app/lib/groups.ts

@@ -102,11 +102,12 @@ Notes:
   check can strip the offer, so the channel goes classic, once per run for each relay (the app
   refuses a classic answer from a relay that answered post-quantum earlier in the run). Two-hop
   sends are sealed post-quantum too once the far relay gave its ML-KEM key, proved with its X25519
-  key, through the phone's own relay; the ML-KEM key is made from randomness of its own, kept in a
-  file beside the relay's key file, so finding the X25519 secret gives nothing of it. Sends from a
-  lent place and requests carried by nearby phones stay classic, and so does a send whose own relay
-  did not pass the far relay's key on (it answered that there is none, or nothing): the phone then
-  seals version 1 without saying so and asks again an hour later. The own relay sees anyway which
+  key, through the phone's own relay, or straight from it for a lent place; the ML-KEM key is made from randomness of its own, kept in a
+  file beside the relay's key file, so finding the X25519 secret gives nothing of it. Requests
+  carried by nearby phones, and what the panic password sends, are sealed so too when the phone has had
+  that relay's key before. A send whose own relay did not pass the far relay's key on (it answered that
+  there is none, or nothing) stays classic: the phone then seals version 1 without saying so and asks
+  again later, within the hour. The own relay sees anyway which
   relay the send is for; only someone who also recorded the send and has a quantum computer later
   gains from it, and only down to what is inside, post-quantum for chats as below. TLS between relays, through Tor to a relay, and to a VPN proxy offers
   X25519MLKEM768 first (crates/erevos-tls); the phone's own TLS (Android, browsers) offers it where
@@ -136,9 +137,9 @@ Notes:
   DTLS-SRTP alone (elliptic-curve keys) and could be opened. The connection to the server is
   post-quantum between an app and a server of this version or newer: the channel to the server's own
   key takes a fresh ML-KEM-768 key on every connection, and the second seal is X25519 with ML-KEM-768
-  once the far server gave its key (protocol.md §7.1, §7.3). With an older server, from a lent place,
-  for requests nearby phones carry, and for the first send of a run before the own server answered,
-  the relay's TLS (unless both ends take X25519MLKEM768) and the second seal (X25519) could be opened
+  once the far server gave its key (protocol.md §7.1, §7.3), also from a lent place and for requests
+  nearby phones carry. With an older server, and for a request carried to a server whose key this
+  phone never had, the relay's TLS (unless both ends take X25519MLKEM768) and the second seal (X25519) could be opened
   down to what is inside them, which for chats and small groups is post-quantum as above, so they
   would show who wrote to which queue and when, not what. **Tor**
   (arti) builds its circuits with ntor (X25519): opened later, a circuit shows which relay a phone

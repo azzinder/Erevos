@@ -39,6 +39,11 @@ and 0.1.15 never came out.
   set, but made with a value from the space's key too: a copy of the phone's storage gives nothing to guess it by
   without that key (`lock/hidden-way.ts`, docs/protocol.md). Its wrong tries are counted apart from the password's, and
   no backup holds it.
+- **What goes to a contact's server through another is post-quantum in more cases**: its outer encryption, which hides
+  which queue a message is for, now takes the other server's ML-KEM key from the first message after Erevos starts, from
+  a place lent on a server, for messages carried by phones nearby, and for the panic password's sends when all of them
+  fit so. The key is kept with each space's chats. A server from before it gets what it got until now (protocol.md §7.3).
+- A message sealed to a key that a server has since changed is sealed again and sent at once, instead of failing first.
 - The core's frame encryptor for calls lays out its C++ table as WebRTC's 64-bit ARM build reads it, 32 bits a
   function (`crates/erevos-ffi/src/call_frames.rs`), and the build holds `org.jitsi:webrtc` at the version looked at.
   The half of the frame key goes as `fk2`, not `fk`, so that no older Android Erevos sets up its own and ends.

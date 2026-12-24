@@ -831,7 +831,19 @@ export type E2EData = {
    *  contact is deleted: one added again keeps that key, and takes a start from here only signed by
    *  it. Missing when none. */
   pqTold?: string[];
+  /** The ML-KEM keys the relays of this chat's contacts proved (lib/relay.ts pqKeyOf), so what is
+   *  sealed for one is post-quantum also when nothing can be asked: by the relay's home address
+   *  (`h`), with its X25519 key (`k`, base64url) and the ML-KEM key (`p`, base64). Of contacts'
+   *  relays only, so no other place's are named here. Missing when none. */
+  relayPq?: RelayPq[];
 };
+
+export type RelayPq = { h: string; k: string; p: string };
+
+/** The most relays kept in E2EData.relayPq. */
+export const MAX_RELAY_PQ = 16;
+// An ML-KEM-768 key (1184 bytes), base64.
+const RELAY_PQ_CHARS = 1580;
 
 /** The most kept in E2EData.pqTold, the oldest let go first. */
 export const MAX_PQ_TOLD = 2000;
@@ -1222,6 +1234,11 @@ function checkedOwn(value: unknown): Own | null {
   return { identity: v.identity, bundle: v.bundle, list: checkedList(v.list), ...(typeof v.ab === 'string' && /^[A-Za-z0-9_-]{86}$/.test(v.ab) ? { ab: v.ab } : {}), ...(checkedOwnPass(v.ap) ? { ap: checkedOwnPass(v.ap)! } : {}) };
 }
 
+function isRelayPq(v: unknown): v is RelayPq {
+  const one = v as Partial<Record<keyof RelayPq, unknown>> | null;
+  return !!one && isRelay(one.h) && isRelayKey(one.k) && isBase64(one.p) && one.p.length === RELAY_PQ_CHARS;
+}
+
 /** What was stored, with anything of the wrong shape left out. */
 function checked(value: unknown): E2EData {
   const v = (value ?? {}) as Partial<Record<keyof E2EData, unknown>>;
@@ -1263,6 +1280,7 @@ function checked(value: unknown): E2EData {
     ...(Array.isArray(v.ready) && v.ready.length > 0 ? { ready: v.ready.map(checkedReady).filter((r): r is Ready => r !== null).slice(-MAX_READY) } : {}),
     ...(Array.isArray(v.gone) && v.gone.length > 0 ? { gone: v.gone.map(checkedOldMine).filter((g): g is OldMine => g !== null).slice(-MAX_GONE) } : {}),
     ...(Array.isArray(v.pqTold) && v.pqTold.some((h) => isHex(h) && h.length === 32) ? { pqTold: v.pqTold.filter((h): h is string => isHex(h) && h.length === 32).slice(-MAX_PQ_TOLD) } : {}),
+    ...(Array.isArray(v.relayPq) && v.relayPq.some(isRelayPq) ? { relayPq: v.relayPq.filter(isRelayPq).slice(-MAX_RELAY_PQ).map(({ h, k, p }) => ({ h, k, p })) } : {}),
   };
 }
 

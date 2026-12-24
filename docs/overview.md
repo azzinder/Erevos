@@ -310,8 +310,10 @@ cryptography. Do not rely on it to protect anyone yet.
   a restore, each chat skips 900 sending keys ahead before it sends, so that no message key (which
   also gives the nonce) is used twice. More than 900 messages sent to one contact between the backup
   and the restore would still meet used keys.
-- **Groups** use MLS (RFC 9420) through OpenMLS, with the classical ciphersuite
-  `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`. Group messages are **not** post-quantum. Only the
+- **Groups** use MLS (RFC 9420) through OpenMLS. A private group of up to 15 members is post-quantum
+  (`MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519`) once every member's Erevos can. A public group,
+  a bigger one, and one with a member on an older Erevos use the classical
+  `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` and are **not** post-quantum. Only the
   group's keeper (its maker, or a public group's owner) commits. Every week each phone's keys in
   each group are made new: the keeper's with a commit of its own, a member's by the keeper putting
   it in anew, in one commit, with a key package the member gives for that. So a member whose group

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedPhoneSaid, checkedSpare, isPhoneNumber, sameNumber, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_CHAINS, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_INVITE_KEYS, MAX_PQ_TOLD, MAX_INVITED, MAX_LINES, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type PhoneSaid, type Ready, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
+import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedPhoneSaid, checkedSpare, isPhoneNumber, sameNumber, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_CHAINS, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_INVITE_KEYS, MAX_PQ_TOLD, MAX_RELAY_PQ, MAX_INVITED, MAX_LINES, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type PhoneSaid, type Ready, type RelayPq, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
 import { chatNotifyChanged, checkedChatNotify, type ChatNotify } from '../lock/chat-notify';
 import type { ChatPin } from '../lock/chat-pin';
 import { COPIES_LAST, EMPTY_FANOUT, keepFanoutFile, loadFanoutData, MAX_COPIES, MAX_COPIES_EACH, saveFanoutData, type Copy, type FanoutData } from '../lock/fanout-data';
@@ -24,7 +24,7 @@ import { keyName, newSmallKey, randomNumber, sealSmall, type Small } from './sma
 import { fromBase64, fromBase64Url, fromBase64UrlStrict, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
 import { packed, unpacked } from './packing';
 import { circuitOf, tellTorChats } from './tor-chats';
-import { canTryLater, chatTorChanged, isQueueFull, sameRelay } from './relay';
+import { canTryLater, chatTorChanged, isQueueFull, keepPqKey, pqKeyOf, relayHome, sameRelay } from './relay';
 import { holdsPlace, invitesToSettle } from './invite-place';
 import { TooLargeForSlowWayError } from './nearby';
 import type { Look } from '../theme/look';
@@ -172,6 +172,25 @@ const PQ_STATEMENT_CHARS = 7015;
 // core's padding.rs) with what the conversation adds.
 const OPENING_FITS = 16000;
 /** What the start of a conversation is signed as, with ML-DSA (startSaid). */
+// `data` with the ML-KEM keys this phone has of its contacts' relays (E2EData.relayPq): only of
+// theirs, so nothing kept here names another place's.
+function withRelayPq(data: E2EData): E2EData {
+  const kept = data.relayPq ?? [];
+  const found = new Map<string, RelayPq>();
+  for (const { relay, relayKey } of data.contacts) {
+    if (!relay || !relayKey) continue;
+    const h = relayHome(relay);
+    const at = `${h} ${relayKey}`;
+    if (found.has(at)) continue;
+    const key = pqKeyOf(relay, fromBase64Url(relayKey));
+    if (key) found.set(at, { h, k: relayKey, p: toBase64(key) });
+  }
+  const relayPq = [...found.values()].slice(0, MAX_RELAY_PQ);
+  if (relayPq.length === kept.length && relayPq.every((one, i) => one.p === kept[i].p && one.k === kept[i].k && one.h === kept[i].h)) return data;
+  const { relayPq: _, ...rest } = data;
+  return relayPq.length ? { ...rest, relayPq } : rest;
+}
+
 // How E2EData.pqTold names one given this chat's ML-DSA key: the first 16 bytes of the SHA-256 of
 // their identity, hex, so the list of those deleted says no identity outright.
 function toldOf(identity: string): string {
@@ -1457,6 +1476,7 @@ export class E2E {
       data = { ...data, contacts: stamped };
       await store(data);
     }
+    for (const one of data.relayPq ?? []) keepPqKey(one.h, fromBase64Url(one.k), fromBase64(one.p));
     const restore = await lastRestore();
     const account = fromBase64(data.account);
     const accountSealed = core.isSealedState(account);
@@ -2480,6 +2500,7 @@ export class E2E {
 
   /** Keeps `data` in memory first, so even if saving fails no later call seals from the state before it. */
   private async save(data: E2EData): Promise<void> {
+    data = withRelayPq(data);
     this.data = data;
     this.link?.changed(data.contacts);
     this.tellTor(data.contacts);

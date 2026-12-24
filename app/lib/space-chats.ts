@@ -9,7 +9,7 @@ import { randomBytes } from './crypto';
 import { E2E, fromBase64Url } from './e2e';
 import type { Carried } from './nearby';
 import { sparesOf, type Spare } from '../lock/e2e-data';
-import { fromHex, sameRelay, sendMessage, type Fallback, type Mark, type Relay } from './relay';
+import { fromHex, pqKeyOf, sameRelay, sendMessage, type Fallback, type Mark, type Relay } from './relay';
 import { VoiceAssembler } from './voice';
 import { sweepPieces, type PiecePlace } from './nostr-pieces';
 import { keepPiecesFile } from '../lock/nostr-pieces-data';
@@ -285,20 +285,24 @@ export async function sendSealed(
  * the relay their messages say, or our own (`own`, with its key) when they say none. Empty when
  * that relay's key is not known, they have no relay queue, or the core cannot seal for a relay.
  * `mark` goes with the last, as sendSealed does, and the ones before are quiet: this phone says it
- * as it hands its own over.
+ * as it hands its own over. `classic`: sealed with the relay's X25519 key alone, which is smaller.
  */
 export async function carriedFor(
   contact: { sender: string; relay: string; relayKey: string },
   packets: Uint8Array[],
   own: { url: string; key: string },
   mark?: Mark,
+  classic = false,
 ): Promise<Carried[]> {
   const url = (contact.relay || own.url).trim();
   const key = contact.relayKey || (url && sameRelay(url, own.url) ? own.key : '');
   if (!contact.sender || !url || !key || !canRelaySeal()) return [];
   const relayKey = fromBase64Url(key);
+  // Post-quantum with that relay's ML-KEM key, when this phone has it: it cannot be asked for now.
+  const pq = classic ? null : pqKeyOf(url, relayKey);
+  const sealTo = pq ? Uint8Array.from([...relayKey, ...pq]) : relayKey;
   const sender = fromHex(contact.sender);
   return Promise.all(
-    packets.map(async (packet, i) => ({ url, sealed: await relaySeal(relayKey, sender, packet), ...(mark ? { mark: i === packets.length - 1 ? mark : ('quiet' as const) } : {}) })),
+    packets.map(async (packet, i) => ({ url, sealed: await relaySeal(sealTo, sender, packet), ...(mark ? { mark: i === packets.length - 1 ? mark : ('quiet' as const) } : {}) })),
   );
 }

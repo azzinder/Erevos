@@ -4,10 +4,11 @@
 
 import { WAITING, type History } from '../lock/history';
 import { currentSpace } from '../lock/keys';
-import { anyPublic, writePanicSends, type PanicSends } from '../lock/panic-sends';
+import { anyPublic, fitting, writePanicSends, type PanicSends } from '../lock/panic-sends';
 import { canRelaySeal, canSealOpen } from './core';
 import { fromHex, toHex } from './crypto';
 import type { E2E, Extra } from './e2e';
+import type { Carried } from './nearby';
 import { contentOf } from './chat-parts';
 import { lastFoundPlace } from './place-last';
 import { onChatTor, onTorWay, torOff, type Mark } from './relay';
@@ -159,6 +160,8 @@ export async function sealedSends(e2e: Pick<E2E, 'contacts' | 'seal' | 'onLinked
   const text = sosText(settings.words, found?.place ?? null, false, found?.at ?? 0);
   const sosMore = contentOf({ sos: true, ...(found ? { place: found.place } : {}) });
   const packets: PanicSends['packets'] = [];
+  // The same packets sealed for their relays with X25519 alone, which takes less room.
+  const small: PanicSends['packets'] = [];
   // Each contact's in one group, in order: the conversation's first packet while the relay has not
   // taken it yet, the ask to delete, then the SOS, so the SOS stays on their phone. Those the SOS
   // goes to first, should not all fit.
@@ -167,7 +170,7 @@ export async function sealedSends(e2e: Pick<E2E, 'contacts' | 'seal' | 'onLinked
   const order = [...sos, ...[...erase].filter((identity) => !sos.includes(identity))];
   for (const [g, identity] of order.entries()) {
     const firsts = new Set<string>();
-    const group: PanicSends['packets'] = [];
+    const group: Sealed[] = [];
     const spend = () => {
       const was = spent[identity] ?? [0, 0];
       spent[identity] = [was[0], was[1] + 1];
@@ -175,23 +178,31 @@ export async function sealedSends(e2e: Pick<E2E, 'contacts' | 'seal' | 'onLinked
     if (erase.has(identity)) group.push(...(await sealedFor(e2e, place, identity, '', { erase: { all: true } }, 'quiet', firsts, spend)));
     // Marked an SOS with its place, so it rings and shows on a map on their phone (lib/sos-alarm.ts).
     if (sos.includes(identity)) group.push(...(await sealedFor(e2e, place, identity, text, { more: sosMore }, 'message', firsts, spend)));
-    packets.push(...group.map((p) => ({ ...p, g })));
+    packets.push(...group.map((p) => ({ ...p.sealed, g })));
+    small.push(...group.map((p) => ({ ...p.small, g })));
   }
   const first = place.sends.via ?? place.sends;
   // Through Tor only where the space goes through it: never straight then (lib/relay.ts torOnly).
   const torOnly = !torOff() || !!first.torOnly;
-  return { own: { url: first.url, ...(first.token ? { token: first.token } : {}), ...(first.tor ? { tor: true } : {}), ...(torOnly ? { torOnly: true } : {}) }, packets };
+  const own = { url: first.url, ...(first.token ? { token: first.token } : {}), ...(first.tor ? { tor: true } : {}), ...(torOnly ? { torOnly: true } : {}) };
+  // Post-quantum for their relays when all of it fits so; else the smaller, as whom it reaches comes
+  // first: what is inside is each chat's own encryption either way.
+  return fitting({ own, packets }).packets.length === packets.length ? { own, packets } : { own, packets: small };
 }
 
 // One message to a contact, sealed for them and then for their relay; none when it cannot be (no
 // relay queue of theirs, no key for their relay, no conversation).
-async function sealedFor(e2e: Pick<E2E, 'seal'>, place: SendPlace, identity: string, text: string, extra: Extra, mark: Mark, firsts: Set<string>, spend: () => void) {
+type Sealed = { sealed: Carried; small: Carried };
+async function sealedFor(e2e: Pick<E2E, 'seal'>, place: SendPlace, identity: string, text: string, extra: Extra, mark: Mark, firsts: Set<string>, spend: () => void): Promise<Sealed[]> {
   try {
     const sealed = await e2e.seal(identity, text, place.senderHex, { ...extra, at: place.here });
     spend();
     const first = sealed.first && !firsts.has(identity) ? [sealed.first] : [];
     firsts.add(identity);
-    return await carriedFor(sealed, [...first, sealed.packet], { url: place.here.relay, key: place.ownKey }, mark);
+    const all = [...first, sealed.packet];
+    const own = { url: place.here.relay, key: place.ownKey };
+    const small = await carriedFor(sealed, all, own, mark, true);
+    return (await carriedFor(sealed, all, own, mark)).map((one, i) => ({ sealed: one, small: small[i] }));
   } catch {
     return [];
   }

@@ -11,12 +11,12 @@ import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { createServer } from 'node:net';
+import { connect, createServer, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
-import { sealPublic, setCore, type Core } from '../lib/core';
+import { relaySeal, sealPublic, setCore, type Core } from '../lib/core';
 import { randomBytes, toHex } from '../lib/crypto';
 import {
   askRelayKey,
@@ -43,6 +43,9 @@ import {
   relayCheck,
   relayClockOffset,
   relaySealPq,
+  carryTo,
+  keepPqKey,
+  pqKeyOf,
   relayKey,
   RelayError,
   RelayKeyError,
@@ -567,7 +570,7 @@ async function madeOnRestarted(url: string): Promise<Awaited<ReturnType<typeof c
   }
 }
 
-test('a far relay with a new ML-KEM key (its seed file lost) is asked again after one failed send', { skip: !ready }, async () => {
+test('a far relay with a new ML-KEM key (its seed file lost) is asked again and the message goes', { skip: !ready }, async () => {
   forgetRelayKeys();
   try {
     const own = await startRelay(true, 'own-token');
@@ -597,11 +600,157 @@ test('a far relay with a new ML-KEM key (its seed file lost) is asked again afte
     const again = await madeOnRestarted(there);
     assert.notDeepEqual(readFileSync(seed), old);
     assert.deepEqual(await relayKey({ url: there }), key);
-    // Sealed to the old key, the first send fails; the next asks for the new key and goes.
-    await assert.rejects(sendMessage({ url: there, key, via: ownRelay }, again.senderId, Uint8Array.of(2)));
-    await sendMessage({ url: there, key, via: ownRelay }, again.senderId, Uint8Array.of(3));
+    // Sealed to the old key it is not taken: the new key is asked for, and the same send goes, once.
+    await sendMessage({ url: there, key, via: ownRelay }, again.senderId, Uint8Array.of(2));
     assert.equal(relaySealPq(there), true);
-    assert.deepEqual(await receiveMessage({ url: there }, again.recipientId), Uint8Array.of(3));
+    assert.deepEqual(await receiveMessage({ url: there }, again.recipientId), Uint8Array.of(2));
+    assert.equal(await receiveMessage({ url: there }, again.recipientId), null);
+    // A queue that is not there says so still, with the key as it was.
+    await assert.rejects(sendMessage({ url: there, key, via: ownRelay }, randomBytes(24), Uint8Array.of(3)), RelayError);
+    assert.equal(relaySealPq(there), true);
+  } finally {
+    forgetRelayKeys();
+  }
+});
+
+/**
+ * A way to the relay at `url` on which a request for its ML-KEM key (PQ_KEY) finds a relay from
+ * before it, which closes the connection, or one that never answers it; all else passes.
+ */
+async function withoutPqKey(url: string, how: 'closes' | 'silent'): Promise<{ url: string; asked: () => number; stop: () => void }> {
+  let asked = 0;
+  const sockets: Socket[] = [];
+  const server = createServer((from) => {
+    const to = connect(Number(new URL(url).port), '127.0.0.1');
+    sockets.push(from, to);
+    let frame = Buffer.alloc(0);
+    let shaken = false;
+    let judged = false;
+    from.on('data', (data: Buffer) => {
+      if (judged) return void to.write(data);
+      frame = Buffer.concat([frame, data]);
+      // The handshake, then the first frame's op, masked as a client's are.
+      if (!shaken) {
+        const head = frame.indexOf('\r\n\r\n');
+        if (head < 0) return;
+        to.write(frame.subarray(0, head + 4));
+        frame = frame.subarray(head + 4);
+        shaken = true;
+      }
+      if (frame.length < 15) return;
+      const at = 2 + ((frame[1] & 127) === 126 ? 2 : (frame[1] & 127) === 127 ? 8 : 0);
+      if ((frame[at] ^ frame[at + 4]) === 40) {
+        asked++;
+        if (how === 'closes') from.destroy();
+        return;
+      }
+      judged = true;
+      to.write(frame);
+    });
+    to.on('data', (data) => from.write(data));
+    for (const [one, other] of [[from, to], [to, from]]) one.on('error', () => undefined).on('close', () => other.destroy());
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as { port: number };
+  return {
+    url: `ws://127.0.0.1:${port}`,
+    asked: () => asked,
+    stop: () => {
+      server.close();
+      for (const socket of sockets) socket.destroy();
+    },
+  };
+}
+
+test('the first send of a run through the own relay is sealed post-quantum already', { skip: !ready }, async () => {
+  const own = await startRelay(true, 'own-token');
+  const ids = await createQueue({ url: far });
+  const farKey = (await relayKey({ url: far }))!;
+  const ownKey = (await relayKey({ url: own, token: 'own-token' }))!;
+  forgetRelayKeys();
+  try {
+    // As after a start: nothing asked of either yet, and several at once ask for the key once.
+    assert.equal(relayChannelPq(own), false);
+    const to: Relay = { url: far, key: farKey, via: { url: own, token: 'own-token', key: ownKey } };
+    await Promise.all([1, 2, 3].map((n) => sendMessage(to, ids.senderId, Uint8Array.of(n))));
+    assert.equal(relaySealPq(far), true);
+    const got = [];
+    for (let i = 0; i < 3; i++) got.push((await receiveMessage({ url: far }, ids.recipientId))![0]);
+    assert.deepEqual(got.sort(), [1, 2, 3]);
+  } finally {
+    forgetRelayKeys();
+  }
+});
+
+for (const how of ['closes', 'silent'] as const) {
+  test(`a far relay that ${how === 'closes' ? 'closes at the ask for its ML-KEM key, as one from before it,' : 'never answers the ask for its ML-KEM key'} still gets the message, sealed as before, and is not asked with each`, { skip: !ready }, async () => {
+    forgetRelayKeys();
+    const old = await withoutPqKey(far, how);
+    try {
+      const own = await startRelay(true, 'own-token');
+      const ids = await createQueue({ url: far });
+      const key = (await relayKey({ url: far }))!;
+      const to: Relay = { url: old.url, key, via: { url: own, token: 'own-token' } };
+      await sendMessage(to, ids.senderId, Uint8Array.of(1));
+      await sendMessage(to, ids.senderId, Uint8Array.of(2));
+      assert.equal(relaySealPq(old.url), false);
+      assert.equal(old.asked(), 1);
+      for (const n of [1, 2]) assert.deepEqual(await receiveMessage({ url: far }, ids.recipientId), Uint8Array.of(n));
+    } finally {
+      old.stop();
+      forgetRelayKeys();
+    }
+  });
+}
+
+test('a far relay that was away when its key was asked is asked again with the next try, so that one goes post-quantum', { skip: !ready }, async () => {
+  forgetRelayKeys();
+  try {
+    const own = await startRelay(true, 'own-token');
+    const there = await startRelay(true);
+    const child = relays[relays.length - 1];
+    const key = (await relayKey({ url: there }))!;
+    const to: Relay = { url: there, key, via: { url: own, token: 'own-token' } };
+    child.kill();
+    await new Promise((r) => child.once('exit', r));
+    await assert.rejects(sendMessage(to, randomBytes(24), Uint8Array.of(1)), RelayError);
+    assert.equal(relaySealPq(there), false);
+    assert.equal(await startRelayOnce(true, '', [Number(child.spawnargs[1].split(':')[1]), Number(new URL(there).port)]), there);
+    const ids = await madeOnRestarted(there);
+    await sendMessage(to, ids.senderId, Uint8Array.of(2));
+    assert.equal(relaySealPq(there), true);
+    assert.deepEqual(await receiveMessage({ url: there }, ids.recipientId), Uint8Array.of(2));
+    // The own relay away: nothing goes and nothing is sealed as before for it.
+    forgetRelayKeys();
+    const gone: Relay = { url: there, key, via: { url: `ws://127.0.0.1:${await freePort()}`, token: 'own-token' } };
+    await assert.rejects(sendMessage(gone, ids.senderId, Uint8Array.of(3)), RelayUnreachableError);
+    assert.equal(await receiveMessage({ url: there }, ids.recipientId), null);
+  } finally {
+    forgetRelayKeys();
+  }
+});
+
+test('a kept ML-KEM key of the own relay is asked for again once a run, and a largest message carried sealed with it is taken', { skip: !ready }, async () => {
+  forgetRelayKeys();
+  try {
+    const key = (await relayKey({ url: far }))!;
+    // Kept from before that relay lost its seed.
+    const stale = randomBytes(1184);
+    keepPqKey(far, key, stale);
+    keepPqKey(far, key, randomBytes(12));
+    assert.deepEqual(pqKeyOf(far, key), stale);
+    const ids = await createQueue({ url: far });
+    await sendMessage({ url: far }, ids.senderId, Uint8Array.of(1));
+    for (let i = 0; i < 100 && pqKeyOf(far, key) === stale; i++) await new Promise((r) => setTimeout(r, 50));
+    const pq = pqKeyOf(far, key)!;
+    assert.notDeepEqual(pq, stale);
+    // One kept never takes the place of the one asked for.
+    keepPqKey(far, key, stale);
+    assert.equal(pqKeyOf(far, key), pq);
+    assert.deepEqual(await receiveMessage({ url: far }, ids.recipientId), Uint8Array.of(1));
+    const full = randomBytes(64 * 1024);
+    assert.equal(await carryTo({ url: near }, far, await relaySeal(Uint8Array.from([...key, ...pq]), ids.senderId, full)), true);
+    assert.deepEqual(await receiveMessage({ url: far }, ids.recipientId), full);
   } finally {
     forgetRelayKeys();
   }

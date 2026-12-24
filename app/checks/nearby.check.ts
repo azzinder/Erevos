@@ -21,8 +21,9 @@ import { contactLink, parseContact } from '../lib/contact-code';
 import { setCore, type Core } from '../lib/core';
 import { randomBytes, toBase64 } from '../lib/crypto';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
+import { loadE2EData, saveE2EData } from '../lock/e2e-data';
 import { framesOf, isCarriable, Nearby, NoWayError, type Carried } from '../lib/nearby';
-import { ackThrough, carryTo, createQueue, readForOthers, receiveMessage, receiveThrough, relayKey, sendMessage, toHex, type Mark } from '../lib/relay';
+import { ackThrough, carryTo, createQueue, forgetRelayKeys, pqKeyOf, readForOthers, receiveMessage, receiveThrough, relayKey, sendMessage, toHex, type Mark } from '../lib/relay';
 import { carriedFor } from '../lib/space-chats';
 import { files } from './files-memory';
 import { ready as relayReady, relayNote, startRelay } from './real-relay';
@@ -498,6 +499,53 @@ test('with no relay to reach, a phone nearby carries the message to the contact\
   assert.equal(await carryTo({ url: carolsRelay }, carolsRelay, randomBytes(120)), false);
   // A contact whose link has no key for their relay cannot be carried for.
   assert.deepEqual(await carriedFor({ ...sealed, relayKey: '' }, all, { url: '', key: '' }), []);
+});
+
+test('what is carried is sealed post-quantum once the contact\'s relay gave its key, also after a restart with nothing to reach; no other place keeps that relay', { skip: !ready || !relayReady }, async () => {
+  files.clear();
+  const bobsRelay = await startRelay(true);
+  const alicesRelay = await startRelay(true);
+  const key = randomBytes(32);
+  const hiddenKey = randomBytes(32);
+  let alice = await E2E.open('space', 0, key);
+  const other = await E2E.open('space', 2, hiddenKey);
+  const bob = await E2E.open('space', 1, randomBytes(32));
+  const queue = await createQueue({ url: bobsRelay });
+  const relays = await relayKey({ url: bobsRelay });
+  const code = parseContact(contactLink({ senderHex: toHex(queue.senderId), relayUrl: bobsRelay, key: toBase64Url(bob.bundle), relayKey: toBase64Url(relays!) }))!;
+  const { identity: bobId } = await alice.addContact(code, '');
+  assert.equal((await loadE2EData('space', 0, key)).relayPq, undefined);
+  // One message through her own relay, and the next kept what was learned.
+  const one = await alice.seal(bobId, 'one', '');
+  for (const packet of [one.first!, one.packet]) await sendMessage({ url: bobsRelay, key: relays!, via: { url: alicesRelay } }, queue.senderId, packet);
+  await alice.seal(bobId, 'two', '');
+  const kept = (await loadE2EData('space', 0, key)).relayPq!;
+  assert.deepEqual(kept.map(({ h, k }) => [h, k]), [[bobsRelay, toBase64Url(relays!)]]);
+  await other.seal((await other.addContact(parseContact(contactLink({ senderHex: toHex(queue.senderId), relayUrl: alicesRelay, key: toBase64Url(bob.bundle), relayKey: toBase64Url((await relayKey({ url: alicesRelay }))!) }))!, '')).identity, 'x', '');
+  assert.ok(!((await loadE2EData('space', 2, hiddenKey)).relayPq ?? []).some(({ h }) => h === bobsRelay), 'only of its own contacts');
+
+  // Started again with no relay to reach: as post-quantum as before.
+  forgetRelayKeys();
+  assert.equal(pqKeyOf(bobsRelay, relays!), null);
+  alice = await E2E.open('space', 0, key);
+  const three = await alice.seal(bobId, 'three', '');
+  const [pq] = await carriedFor(three, [three.packet], { url: '', key: '' });
+  const [classic] = await carriedFor(three, [three.packet], { url: '', key: '' }, undefined, true);
+  assert.equal(pq.sealed.length - three.packet.length, 1161);
+  assert.equal(classic.sealed.length - three.packet.length, 73);
+  assert.equal(await carryTo({ url: alicesRelay }, pq.url, pq.sealed), true);
+  const got: string[] = [];
+  for (let raw; (raw = await receiveMessage({ url: bobsRelay }, queue.recipientId)); ) {
+    const r = await bob.receive(raw);
+    if (r.kind === 'message' && r.text) got.push(r.text);
+  }
+  assert.deepEqual(got, ['one', 'three']);
+
+  // Damaged where it is kept: left out, and the chats open.
+  const data = await loadE2EData('space', 0, key);
+  await saveE2EData('space', 0, key, { ...data, relayPq: [{ ...kept[0], p: 'AAAA' }, null, { h: 'x' }] as never });
+  assert.equal((await loadE2EData('space', 0, key)).relayPq, undefined);
+  forgetRelayKeys();
 });
 
 test('a phone with internet that carries for others says so to the phones beside it, and passes their relay requests on', async () => {

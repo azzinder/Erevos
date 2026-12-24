@@ -16,7 +16,8 @@ import { afterEach, test } from 'node:test';
 
 import { autoRoutes, BUILT_IN, bridgeLines, bridgeProblem, checkedBridges, LEARNED_DAYS, NO_BRIDGES, readBridgeLines } from '../lib/bridges';
 import { coreReason, setCore, type Core } from '../lib/core';
-import { createQueue, forgetRelayKeys, pinRelay, RelayError, relayCheck, RelaySession, setThroughTor, setTorReady, throughTor, TOR_REST_MS, torFor } from '../lib/relay';
+import { createQueue, forgetRelayKeys, pinRelay, RelayError, relayCheck, RelaySession, sendMessage, setThroughTor, setTorChats, setTorStarter, setTorReady, throughTor, TOR_REST_MS, torFor } from '../lib/relay';
+import { toHex } from '../lib/crypto';
 import { applyTor, AUTO_WAIT, autoState, ensureTor, leaveTor, NoBridgesError, setTorMemory, torStatus } from '../lib/tor';
 import { EMPTY_SPACE, torWayOf } from '../lock/space-data';
 
@@ -354,4 +355,42 @@ test("a space's Tor way: none unless turned on, the way one kept stays; from bef
   assert.equal(torWayOf('off'), 'off');
   assert.equal(torWayOf('messages'), 'messages');
   assert.equal(torWayOf('anything'), 'off');
+});
+
+test("the ask for a contact's relay's ML-KEM key goes on the circuits of a chat that goes only through Tor, as its message does", async () => {
+  const ways: (string | undefined)[] = [];
+  const sender = new Uint8Array(24).fill(5);
+  const core = fakeCore([], true) as unknown as Record<string, unknown>;
+  setCore({
+    ...core,
+    relaySeal: async () => new Uint8Array(200),
+    sealPublic: async () => new Uint8Array(32).fill(9),
+    relayPqKey: async () => new Uint8Array(1184),
+    relayChannelKeys: async () => new Uint8Array(64),
+    torOpen: async () => {
+      ways.push(undefined);
+      return Uint8Array.of(0, 0, 0, 0, 0, 0, 0, 7);
+    },
+    torOpenOn: async (_url: string, _token: string, way: string) => {
+      ways.push(way);
+      return Uint8Array.of(0, 0, 0, 0, 0, 0, 0, 7);
+    },
+    torRequest: async () => {
+      ways.push(undefined);
+      return Uint8Array.of(0);
+    },
+  } as unknown as Core);
+  forgetRelayKeys();
+  setTorReady(true);
+  setTorStarter(async () => undefined);
+  setTorChats(new Map([[toHex(sender), 'chat-1']]), new Set());
+  try {
+    const via = { url: 'wss://own.example.org', key: new Uint8Array(32).fill(2) };
+    await sendMessage({ url: 'wss://theirs.example.org', key: new Uint8Array(32).fill(3), via }, sender, Uint8Array.of(1)).catch(() => undefined);
+    assert.ok(ways.length > 0);
+    assert.ok(ways.every((way) => way?.includes('chat-1')), JSON.stringify(ways));
+  } finally {
+    setTorChats(new Map(), new Set());
+    forgetRelayKeys();
+  }
 });

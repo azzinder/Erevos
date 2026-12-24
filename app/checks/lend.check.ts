@@ -23,6 +23,7 @@ import { toBase64Url } from '../lib/e2e';
 import {
   borrowPlace,
   callRelay,
+  relaySealPq,
   canHoldAt,
   carryTo,
   createQueue,
@@ -107,6 +108,8 @@ test('from a lent place, messages to a contact on another relay go straight to i
   // As lib/space-chats.ts makes it for a contact on another relay: sealed for theirs, through ours.
   await sendMessage({ url: other.url, key, via: ours }, queue.senderId, text('to another relay'));
   assert.deepEqual(await receiveMessage(other, queue.recipientId), text('to another relay'));
+  // Sealed with that relay's ML-KEM key too, asked on the same path.
+  assert.equal(relaySealPq(other.url), true);
   // And a message carried for a phone nearby.
   assert.equal(await carryTo(ours, other.url, await relaySeal(key, queue.senderId, text('carried'))), true);
   assert.deepEqual(await receiveMessage(other, queue.recipientId), text('carried'));
