@@ -4,6 +4,8 @@
 
 #include "alerts.h"
 
+#include "edition.h"
+
 #ifdef EREVOS_WATCH_TEST
 #include <QTextStream>
 #else
@@ -16,13 +18,13 @@ namespace {
 #ifndef EREVOS_WATCH_TEST
 // The categories of the two notices (notificationcategories/), and where a tap goes: Erevos's own
 // D-Bus name, which starts it when it is not running (app.erevos.service).
-const char MessageCategory[] = "x-erevos.message";
-const char CallCategory[] = "x-erevos.call";
-const char Icon[] = "erevos";
+const char MessageCategory[] = "x-" EREVOS_PROGRAM ".message";
+const char CallCategory[] = "x-" EREVOS_PROGRAM ".call";
+const char Icon[] = EREVOS_PROGRAM;
 
 QVariant openErevos()
 {
-    return Notification::remoteAction(QStringLiteral("default"), QString(), QStringLiteral("app.erevos"), QStringLiteral("/app/erevos"),
+    return Notification::remoteAction(QStringLiteral("default"), QString(), QStringLiteral(EREVOS_SERVICE), QStringLiteral(EREVOS_OBJECT),
                                       QStringLiteral("app.erevos"), QStringLiteral("show"));
 }
 
@@ -30,7 +32,7 @@ Notification *notice(const char *category, QObject *parent)
 {
     Notification *made = new Notification(parent);
     made->setCategory(QString::fromLatin1(category));
-    made->setAppName(QStringLiteral("Erevos"));
+    made->setAppName(QStringLiteral(EREVOS_APP_NAME));
     made->setAppIcon(QString::fromLatin1(Icon));
     made->setRemoteAction(openErevos());
     return made;

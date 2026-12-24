@@ -43,6 +43,8 @@ jobs:
       - run: node checks/build-core.mjs
       # The two-hop checks run two real relays.
       - run: cargo build -p erevos-relay
+      # Sailfish OS's helper is built and run by its check, which is skipped without these.
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends qtbase5-dev qt5-qmake libssl-dev dbus
       - run: npm run check
       - run: node scripts/build-web-core.mjs
       - run: npx expo export --platform web --output-dir dist

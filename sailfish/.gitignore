@@ -4,6 +4,7 @@ RPMS/
 *.o
 Makefile
 /erevos
+/erevos-plus
 moc_*
 .qmake.stash
 documentation.list

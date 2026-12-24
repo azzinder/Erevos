@@ -15,7 +15,7 @@ docker run --rm -v "$PWD:/home/mersdk/src" -w /home/mersdk/src \
   bash -lc 'mb2 -t SailfishOS-5.0.0.43-aarch64 build' 2>&1 | tee "$log"
 status=${PIPESTATUS[0]}
 if [ "$status" != 0 ]; then
-  if grep -q '^Epoch:' rpm/erevos.spec &&
+  if grep -q '^Epoch:' rpm/*.spec &&
     grep -q 'None of the selected test suites operate on the selected test levels' "$log" &&
     ls RPMS/*.aarch64.rpm >/dev/null 2>&1; then
     echo "::warning::mb2 found no package to check (the spec has an Epoch); the RPM was built"

@@ -4,6 +4,7 @@
 
 #include "shellserver.h"
 
+#include "edition.h"
 #include "lanlink.h"
 #include "watchlink.h"
 
@@ -59,6 +60,14 @@ const int MostLink = 8192;
 
 // The one address /__latest reads, the same as app/lib/updates.ts LATEST_URL, and how much of it.
 const char LatestUrl[] = "https://github.com/azzinder/erevos-releases/releases/latest/download/version.json";
+#ifdef EREVOS_PLUS
+// Erevos+'s own channels (app/lib/update-channel.ts wireOf), as on a computer (desktop/main.js): its
+// releases are never the latest, Erevos's are.
+const QStringList Channels = {QStringLiteral("erevos-plus"), QStringLiteral("erevos-plus-beta")};
+#else
+const QStringList Channels;
+#endif
+const char ChannelUrl[] = "https://github.com/azzinder/erevos-releases/releases/download/channel-%1/version.json";
 const qint64 LatestMost = 64 * 1024;
 
 // What the same Wi-Fi said lately, kept for the page to take, and how long a page waits to hear more.
@@ -333,7 +342,7 @@ void ShellServer::shell(QTcpSocket *socket, const Request &request, const QUrlQu
     else if (path == "/__file") file(socket, request, value("name"));
     else if (path == "/__files") files(socket, value("prefix"));
     else if (path == "/__folder") {
-        const QString folder = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/Erevos");
+        const QString folder = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/" EREVOS_APP_NAME);
         QDir().mkpath(folder);
         QJsonObject answer;
         answer.insert(QStringLiteral("path"), folder);
@@ -341,7 +350,7 @@ void ShellServer::shell(QTcpSocket *socket, const Request &request, const QUrlQu
     } else if (path == "/__backup") backup(socket, request, query);
     else if (path == "/__save") save(socket, request, value("name"), value("pieces") == QLatin1String("1"));
     else if (path == "/__saving") saving(socket, request, query);
-    else if (path == "/__latest") latest(socket);
+    else if (path == "/__latest") latest(socket, query);
     else if (path == "/__watch") watch(socket, request);
     else if (path == "/__lan") lan(socket, request, query);
     else if (path == "/__wipe") wipe(socket, request, query);
@@ -411,7 +420,7 @@ void ShellServer::backup(QTcpSocket *socket, const Request &request, const QUrlQ
     const QString folder = query.queryItemValue(QStringLiteral("folder"), QUrl::FullyDecoded);
     const QString name = query.queryItemValue(QStringLiteral("name"), QUrl::FullyDecoded);
     const int keep = query.queryItemValue(QStringLiteral("keep")).toInt();
-    const QString allowed = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/Erevos");
+    const QString allowed = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/" EREVOS_APP_NAME);
     if (request.method != "PUT") {
         respond(socket, 405);
         return;
@@ -555,11 +564,17 @@ void ShellServer::dropSaving()
     QDir(m_data.filePath(QStringLiteral("saving"))).removeRecursively();
 }
 
-void ShellServer::latest(QTcpSocket *socket)
+void ShellServer::latest(QTcpSocket *socket, const QUrlQuery &query)
 {
+    const bool ofChannel = query.hasQueryItem(QStringLiteral("channel"));
+    const QString channel = query.queryItemValue(QStringLiteral("channel"));
+    if (ofChannel && !Channels.contains(channel)) {
+        respond(socket, 400);
+        return;
+    }
     // Only when the owner taps Check for updates; GitHub answers with a redirect to the file.
     // FollowRedirectsAttribute: Sailfish OS has Qt 5.6, before RedirectPolicyAttribute.
-    QNetworkRequest request(QUrl(QString::fromLatin1(LatestUrl)));
+    QNetworkRequest request(QUrl(ofChannel ? QString::fromLatin1(ChannelUrl).arg(channel) : QString::fromLatin1(LatestUrl)));
     request.setAttribute(QNetworkRequest::FollowRedirectsAttribute, true);
     request.setRawHeader("Cache-Control", "no-cache");
     QNetworkReply *reply = m_net.get(request);
@@ -630,7 +645,7 @@ void ShellServer::wipe(QTcpSocket *socket, const Request &request, const QUrlQue
     bool left = false;
     // The automatic backups, when the owner chose it: only those Erevos named, with their parts, in its own folder.
     if (query.queryItemValue(QStringLiteral("backups")) == QLatin1String("1")) {
-        QDir backups(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/Erevos"));
+        QDir backups(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/" EREVOS_APP_NAME));
         for (const QString &entry : backups.entryList(QDir::Files)) {
             if (BackupName.match(entry).hasMatch() && !backups.remove(entry)) left = true;
         }

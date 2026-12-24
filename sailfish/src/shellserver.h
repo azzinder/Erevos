@@ -39,7 +39,8 @@ class WatchLink;
 //                     DELETE drops it. Until done it is in the app's own folder (saving/), deleted
 //                     when Erevos closes or starts, and with the panic button
 //   /__latest         the latest release's version.json (app/lib/updates.ts), asked for here:
-//                     GitHub's downloads do not answer a page's own requests
+//                     GitHub's downloads do not answer a page's own requests; ?channel= asks for
+//                     one of Erevos+'s channels, in Erevos+ only
 //   /__watch          the open space's queues, for erevos-watch to wait on while Erevos is not in
 //                     front, or closed (app/lib/shell-watch.ts, watchlink.h); DELETE: no more
 //   /__lan            Erevos on the same Wi-Fi (lanlink.h), as on a computer: PUT ?on=1 or 0
@@ -93,7 +94,7 @@ private:
     void save(QTcpSocket *socket, const Request &request, const QString &name, bool pieces);
     void saving(QTcpSocket *socket, const Request &request, const QUrlQuery &query);
     void dropSaving();
-    void latest(QTcpSocket *socket);
+    void latest(QTcpSocket *socket, const QUrlQuery &query);
     void watch(QTcpSocket *socket, const Request &request);
     void lan(QTcpSocket *socket, const Request &request, const QUrlQuery &query);
     void wipe(QTcpSocket *socket, const Request &request, const QUrlQuery &query);

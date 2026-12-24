@@ -3,6 +3,18 @@
 The app's web build, with its core in WebAssembly, shown by Sailfish WebView (Gecko) in a Silica
 window. The code is installed with the package; nothing is fetched from a server.
 
+Erevos and Erevos+ ([docs/editions.md](../docs/editions.md)) are apps of their own there, side by side,
+each with its own data. The sources here name the plain Erevos; `set-edition.mjs plus` makes them Erevos+'s
+before the build (`src/edition.h`, `edition.pri`):
+
+| | Erevos | Erevos+ |
+|---|---|---|
+| Package and program | `erevos` | `erevos-plus` |
+| The page's address | `127.0.0.1:47823` | `127.0.0.1:47824` |
+| Data | `~/.local/share/erevos` | `~/.local/share/erevos-plus` |
+| Backups | `Documents/Erevos` | `Documents/Erevos+` |
+| D-Bus, and the helper's | `app.erevos`, `app.erevos.watch` | `app.erevos.plus`, `app.erevos.plus.watch` |
+
 ## How it fits together
 
 - `src/shellserver.cpp`: a small HTTP server on `127.0.0.1:47823`, inside the app. It serves the
@@ -53,7 +65,9 @@ minute at a time. It never asks anything that takes a message: the app finds it 
 
 - Each connection's first answer is heard, not told of: what was there came while Erevos was in
   front, or before the connection was made. After that, what came is counted as the app counts it
-  (`newsSince`), and one notice (category `x-erevos.message`) says how many, never who or what.
+  (`newsSince`), and one notice (category `x-erevos.message`) says how many, never who or what: at
+  once, then at most every 10 seconds, however many come.
+- A relay that takes the connection and says nothing is let go of after 30 seconds and tried again.
 - A call whose ring the relay counts while the helper waits rings with the profile's ringtone
   (ngfd's `ringtone` event) and a notice of its own (`x-erevos.call`), for 45 seconds at most. The
   page does not ring then too (`page-ring.web.ts`).
@@ -78,7 +92,8 @@ To check it on a computer, build it with `qmake CONFIG+=watch_test` (Qt 5 and Op
 Sailfish libraries): it then writes what it would show and ring, and `EREVOS_WATCH_TEST_CA` names
 a certificate authority to trust beside the computer's, for a relay behind TLS there, and
 `EREVOS_WATCH_TEST_CALLER` the program it takes calls from instead of `erevos` (`dbus-send`, say),
-and `EREVOS_WATCH_TEST_BOOSTERS` where its boosters are instead.
+and `EREVOS_WATCH_TEST_BOOSTERS` where its boosters are instead. `app/checks/sailfish-watch.check.ts`
+does so against a relay that is silent, breaks off or floods, where there is Qt 5 and D-Bus.
 
 ## Build
 
@@ -86,7 +101,8 @@ On Linux, with Node, Rust with the `wasm32-unknown-unknown` target and wasm-bind
 
     sailfish/build-web.sh
 
-Then the RPM, with the Sailfish SDK's build image (Docker):
+It builds the plain Erevos, or the edition `EREVOS_EDITION` names (`erevos` or `plus`), and gives this folder
+its names; from Erevos+ back to Erevos, `git checkout` and `git clean` it first. Then the RPM, with the Sailfish SDK's build image (Docker):
 
     cd sailfish
     docker run --rm -v "$PWD:/home/mersdk/src" -w /home/mersdk/src \

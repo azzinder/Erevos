@@ -11,17 +11,18 @@
 
 #include <sailfishapp.h>
 
+#include "edition.h"
 #include "shellserver.h"
 #include "watchlink.h"
 
-// Erevos on Sailfish OS: the app's web build (installed in /usr/share/erevos/web), served to
+// Erevos on Sailfish OS: the app's web build (installed in /usr/share/erevos/web, or Erevos+'s in /usr/share/erevos-plus/web), served to
 // Sailfish WebView by ShellServer, which also keeps the app's data (src/shellserver.h). While it is
 // not in front, or closed, its helper erevos-watch waits at the relay for it (src/watchlink.h).
 int main(int argc, char *argv[])
 {
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
-    app->setOrganizationName(QStringLiteral("erevos"));
-    app->setApplicationName(QStringLiteral("erevos"));
+    app->setOrganizationName(QStringLiteral(EREVOS_PROGRAM));
+    app->setApplicationName(QStringLiteral(EREVOS_PROGRAM));
 
     WatchLink watch;
     if (!watch.offer()) qWarning("erevos: could not take its name on D-Bus: a tap on a notice will not open it");
@@ -29,7 +30,7 @@ int main(int argc, char *argv[])
     const QString web = SailfishApp::pathTo(QStringLiteral("web")).toLocalFile();
     const QString data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     ShellServer server(web, data, &watch);
-    if (!server.listen(47823)) qFatal("erevos: could not listen on 127.0.0.1");
+    if (!server.listen(EREVOS_PORT)) qFatal("erevos: could not listen on 127.0.0.1");
 
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->rootContext()->setContextProperty(QStringLiteral("shell"), &server);

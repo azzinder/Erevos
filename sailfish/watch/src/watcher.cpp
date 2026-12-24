@@ -6,7 +6,9 @@
 
 #include "alerts.h"
 #include "awake.h"
+#include "edition.h"
 #include "relayline.h"
+#include "testms.h"
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -43,6 +45,9 @@ const int MostWaits = 32;
 const int MostWords = 999;
 const int MostWordLength = 300;
 const int MostUrlLength = 512;
+// How soon the notice of messages may sound again: whoever knows a queue's address
+// can send to it without end, and each would sound. The first says so at once.
+const int TellEvery = 10 * 1000;
 
 qint64 wallNow()
 {
@@ -50,9 +55,16 @@ qint64 wallNow()
     return QDateTime::currentMSecsSinceEpoch();
 }
 
+/** Whether `url` is one of a server the helper may go to. */
+bool isServer(const QString &url)
+{
+    const QString scheme = url.section(QLatin1Char(':'), 0, 0).toLower();
+    return url.size() <= MostUrlLength && (scheme == QLatin1String("ws") || scheme == QLatin1String("wss"));
+}
+
 // Where the boosters of mapplauncherd are. Erevos started from the home screen, or by a tap on a
 // notice (data/app.erevos.service), runs in one: `invoker --type=silica-qt5` hands it to a
-// booster, which has Qt loaded already, loads /usr/bin/erevos as a library and calls its main. So
+// booster, which has Qt loaded already, loads /usr/bin/erevos (Erevos+: erevos-plus) as a library and calls its main. So
 // the process's own program (/proc/…/exe) is the booster, not Erevos.
 const char Boosters[] = "/usr/libexec/mapplauncherd/booster-";
 
@@ -288,7 +300,7 @@ void Wait::failed(const QString &why)
 
 void Wait::later(int ms)
 {
-    m_retry.start(ms);
+    m_retry.start(testMs("EREVOS_WATCH_TEST_PAUSE", ms));
 }
 
 Watcher::Watcher(Alerts *alerts, QObject *parent)
@@ -309,6 +321,8 @@ Watcher::Watcher(Alerts *alerts, QObject *parent)
     // The network changed: once it settles, each connection is made again on it.
     m_settle.setSingleShot(true);
     m_settle.setInterval(2000);
+    m_telling.setSingleShot(true);
+    connect(&m_telling, &QTimer::timeout, this, &Watcher::tellCount);
     connect(&m_settle, &QTimer::timeout, this, [this]() {
         if (m_front) return;
         for (Wait *wait : m_waits) wait->again();
@@ -320,7 +334,7 @@ bool Watcher::fromErevos()
     if (!calledFromDBus()) return true;
     const QString caller = message().service();
     if (m_callers.contains(caller)) return true;
-    QString erevos = QCoreApplication::applicationDirPath() + QStringLiteral("/erevos");
+    QString erevos = QCoreApplication::applicationDirPath() + QStringLiteral("/" EREVOS_PROGRAM);
     QString boosters = QString::fromLatin1(Boosters);
 #ifdef EREVOS_WATCH_TEST
     // The check on a computer calls it from its own program, or from one it loads as a booster.
@@ -364,9 +378,7 @@ bool Watcher::watch(const QString &json)
         const QString url = one.value(QStringLiteral("url")).toString().trimmed();
         const QString key = one.value(QStringLiteral("key")).toString();
         const QJsonArray queues = one.value(QStringLiteral("queues")).toArray();
-        const QString scheme = url.section(QLatin1Char(':'), 0, 0).toLower();
-        fine = url.size() <= MostUrlLength && (scheme == QLatin1String("ws") || scheme == QLatin1String("wss")) && (key.isEmpty() || isHex(key, 64))
-            && !queues.isEmpty() && queues.size() <= Wait::MostQueues;
+        fine = isServer(url) && (key.isEmpty() || isHex(key, 64)) && !queues.isEmpty() && queues.size() <= Wait::MostQueues;
         QList<QByteArray> ids;
         for (const QJsonValue &queue : queues) {
             const QString hex = queue.toString();
@@ -391,7 +403,7 @@ bool Watcher::watch(const QString &json)
     m_waits = made;
     for (Wait *wait : m_waits) connect(wait, &Wait::came, this, &Watcher::came);
     m_alerts->setWords(said);
-    if (m_waits.isEmpty()) {
+    if (!watching()) {
         stop();
         return true;
     }
@@ -415,8 +427,7 @@ void Watcher::front(bool inFront)
     }
     m_settle.stop();
     m_awake->stop();
-    m_count = 0;
-    m_alerts->clear();
+    clearCount();
 }
 
 void Watcher::stop()
@@ -429,8 +440,7 @@ void Watcher::stop()
     m_waits.clear();
     m_settle.stop();
     m_awake->stop();
-    m_count = 0;
-    m_alerts->clear();
+    clearCount();
     emit idle();
 }
 
@@ -441,7 +451,7 @@ bool Watcher::watching() const
 
 void Watcher::startAll()
 {
-    if (m_waits.isEmpty()) return;
+    if (!watching()) return;
     for (Wait *wait : m_waits) wait->start();
     m_awake->start();
 }
@@ -450,8 +460,36 @@ void Watcher::came(int count, bool ringing)
 {
     if (m_front) return;
     m_count = qMin(m_count + count, 1000000);
-    if (count > 0) m_alerts->tell(m_count);
+    if (count > 0) {
+        m_untold = true;
+        tellCount();
+    }
     if (ringing) m_alerts->ring();
+}
+
+void Watcher::tellCount()
+{
+    if (!m_untold) return;
+    // By the wall clock, as the timer stands still while the phone sleeps: beat() looks again then.
+    const int every = testMs("EREVOS_WATCH_TEST_TELL", TellEvery);
+    const qint64 passed = wallNow() - m_toldAt;
+    if (m_toldAt != 0 && passed >= 0 && passed < every) {
+        if (!m_telling.isActive()) m_telling.start(int(every - passed));
+        return;
+    }
+    m_telling.stop();
+    m_untold = false;
+    m_toldAt = wallNow();
+    m_alerts->tell(m_count);
+}
+
+void Watcher::clearCount()
+{
+    m_telling.stop();
+    m_untold = false;
+    m_toldAt = 0;
+    m_count = 0;
+    m_alerts->clear();
 }
 
 void Watcher::beat()
@@ -459,6 +497,7 @@ void Watcher::beat()
     const qint64 now = wallNow();
     for (Wait *wait : m_waits)
         if (wait->overdue(now)) wait->again();
+    tellCount();
 }
 
 void Watcher::online(bool on)

@@ -4,6 +4,8 @@
 
 #include "watchlink.h"
 
+#include "edition.h"
+
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -15,8 +17,9 @@
 #include <QRegularExpression>
 
 namespace {
-const char Helper[] = "app.erevos.watch";
-const char HelperPath[] = "/app/erevos/watch";
+const char Helper[] = EREVOS_SERVICE ".watch";
+const char HelperPath[] = EREVOS_OBJECT "/watch";
+const char HelperProgram[] = "/" EREVOS_PROGRAM "-watch";
 const char HelperInterface[] = "app.erevos.Watch";
 
 /** The program process `pid` runs, as /proc says, without the " (deleted)" of one replaced since it started. */
@@ -53,8 +56,8 @@ WatchLink::WatchLink(QObject *parent)
 bool WatchLink::offer()
 {
     QDBusConnection bus = QDBusConnection::sessionBus();
-    return bus.registerObject(QStringLiteral("/app/erevos"), this, QDBusConnection::ExportScriptableSlots)
-        && bus.registerService(QStringLiteral("app.erevos"));
+    return bus.registerObject(QStringLiteral(EREVOS_OBJECT), this, QDBusConnection::ExportScriptableSlots)
+        && bus.registerService(QStringLiteral(EREVOS_SERVICE));
 }
 
 void WatchLink::give(const QByteArray &list)
@@ -108,9 +111,9 @@ void WatchLink::call(const QString &method, const QVariantList &arguments)
     connect(started, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *answer) {
         answer->deleteLater();
         m_starting = false;
-        m_owner = heldBy(QString::fromLatin1(Helper), QCoreApplication::applicationDirPath() + QStringLiteral("/erevos-watch"));
+        m_owner = heldBy(QString::fromLatin1(Helper), QCoreApplication::applicationDirPath() + QString::fromLatin1(HelperProgram));
         if (m_owner.isEmpty()) {
-            qWarning("erevos: app.erevos.watch is not erevos-watch: nothing is given to it");
+            qWarning("erevos: %s is not its helper: nothing is given to it", Helper);
             m_calls.clear();
             m_given = false;
             return;

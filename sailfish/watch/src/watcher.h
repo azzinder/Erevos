@@ -99,9 +99,10 @@ private:
     qint64 m_askedAt = 0;
 };
 
-// The helper's D-Bus object (app.erevos.watch, /app/erevos/watch): the app gives it the queues of
-// its open space to wait on while it is not in front, with the words to say, and nothing else: no
-// key, no token, no name. Nothing is ever given back. Only Erevos may call it: any app of the
+// The helper's D-Bus object (app.erevos.watch, /app/erevos/watch; Erevos+'s, app.erevos.plus.watch,
+// /app/erevos/plus/watch): the app gives it the queues of its open space to wait on while it is not
+// in front, with the words to say, and nothing else: no key, no token, no name. Nothing is ever
+// given back. Only Erevos may call it: any app of the
 // phone can call a name on the session bus, so a call is taken only from a process that runs
 // erevos, beside this helper, as D-Bus and /proc say (fromErevos).
 class Watcher : public QObject, protected QDBusContext
@@ -138,6 +139,10 @@ private slots:
 
 private:
     void startAll();
+    /** The notice says how many came, once it may: at once, or a little after it last said so. */
+    void tellCount();
+    /** No notice of messages, and none to come. */
+    void clearCount();
     /** Whether the D-Bus call being answered comes from Erevos; if not, it is answered AccessDenied. */
     bool fromErevos();
 
@@ -150,6 +155,10 @@ private:
     QTimer m_settle;
     bool m_front = true;
     int m_count = 0;
+    // Whether the notice does not say m_count yet, when it last said a count, and until it may again.
+    bool m_untold = false;
+    qint64 m_toldAt = 0;
+    QTimer m_telling;
 };
 
 #endif

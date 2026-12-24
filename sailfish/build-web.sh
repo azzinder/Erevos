@@ -8,10 +8,18 @@
 # copies the icons into sailfish/icons. Needs what app/scripts/build-web-core.mjs needs (Rust with
 # the wasm32-unknown-unknown target and wasm-bindgen-cli 0.2.129) and Node. Then build the RPM
 # with the Sailfish SDK (README.md).
+#
+# EREVOS_EDITION says which app it is, as for the web build itself (app/app.config.js): the plain
+# Erevos, unless it is `plus`, Erevos+. The package gets its names from the same (set-edition.mjs), so the
+# page and the shell around it are always of one edition.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(dirname "$here")
+EREVOS_EDITION=${EREVOS_EDITION:-erevos}
+export EREVOS_EDITION
+node "$here/set-edition.mjs" "$EREVOS_EDITION"
+program=$(sed -n 's/^EREVOS_PROGRAM = //p' "$here/edition.pri")
 
 cd "$root/app"
 npm ci --no-audit --no-fund
@@ -33,6 +41,6 @@ fs.writeFileSync(file, html.replace("<script src=\"/_expo/", "<script src=\"/pol
 # The icons are the artwork in brand/, as they are.
 for size in 86 108 128 172; do
   mkdir -p "$here/icons/${size}x${size}"
-  cp "$root/brand/png/sailfish/icon-$size.png" "$here/icons/${size}x${size}/erevos.png"
+  cp "$root/brand/png/sailfish/icon-$size.png" "$here/icons/${size}x${size}/$program.png"
 done
-echo "Web build in $here/web, icons in $here/icons."
+echo "Web build of $program in $here/web, icons in $here/icons."

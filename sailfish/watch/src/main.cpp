@@ -8,6 +8,7 @@
 #include <QTimer>
 
 #include "alerts.h"
+#include "edition.h"
 #include "watcher.h"
 
 // erevos-watch: while Erevos on Sailfish OS is not in front, or closed, waits at the relay on the
@@ -18,22 +19,22 @@
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
-    app.setOrganizationName(QStringLiteral("erevos"));
-    app.setApplicationName(QStringLiteral("erevos-watch"));
+    app.setOrganizationName(QStringLiteral(EREVOS_PROGRAM));
+    app.setApplicationName(QStringLiteral(EREVOS_PROGRAM "-watch"));
 
     Alerts alerts;
     Watcher watcher(&alerts);
 
     QDBusConnection bus = QDBusConnection::sessionBus();
-    if (!bus.registerObject(QStringLiteral("/app/erevos/watch"), &watcher, QDBusConnection::ExportScriptableSlots))
+    if (!bus.registerObject(QStringLiteral(EREVOS_OBJECT "/watch"), &watcher, QDBusConnection::ExportScriptableSlots))
         qFatal("erevos-watch: could not offer its object on D-Bus");
-    if (!bus.registerService(QStringLiteral("app.erevos.watch"))) {
+    if (!bus.registerService(QStringLiteral(EREVOS_SERVICE ".watch"))) {
         qWarning("erevos-watch: already running");
         return 1;
     }
 
     // Erevos closed, or ended any other way: it is not in front any more.
-    QDBusServiceWatcher erevos(QStringLiteral("app.erevos"), bus, QDBusServiceWatcher::WatchForUnregistration);
+    QDBusServiceWatcher erevos(QStringLiteral(EREVOS_SERVICE), bus, QDBusServiceWatcher::WatchForUnregistration);
     QObject::connect(&erevos, &QDBusServiceWatcher::serviceUnregistered, &watcher, [&watcher]() { watcher.front(false); });
 
     // Nothing to wait on: it ends, once the answer to the call that said so is out. Erevos starts

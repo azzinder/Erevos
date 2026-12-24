@@ -10,14 +10,14 @@
 #include <QByteArray>
 #include <QObject>
 #include <QScopedPointer>
-#include <QSslSocket>
-#include <QUrl>
+#include <QString>
+#include <QTimer>
 
 class Channel;
+class WebSocket;
 
 // One connection to a relay's `/read` path, as the app's WebSocket is (app/lib/relay.ts), asking one
-// request at a time on it: a small WebSocket client of its own, as Sailfish OS's Qt WebSockets (5.5)
-// cannot offer the subprotocol of a channel. With the relay's key it opens a channel to it first
+// request at a time on it (websocket.h). With the relay's key it opens a channel to it first
 // (channel.h) and asks nothing unless the relay proves that key; without one it asks as it is, as
 // the app does of a relay it never saw prove a key. It asks with no token: on `/read` knowing a
 // queue is what reads it.
@@ -30,7 +30,7 @@ public:
     RelayLine(const QString &relay, const QByteArray &key, QObject *parent = nullptr);
     ~RelayLine() override;
 
-    /** Connects; `ready` once requests may go, `failed` otherwise. */
+    /** Connects; `ready` once requests may go, `failed` otherwise, as when nothing answers for 30 seconds. */
     void open();
     /** Sends `request`; `answered` with its reply. False when the line is not ready, or a request waits. */
     bool ask(const QByteArray &request);
@@ -43,25 +43,18 @@ signals:
     void failed(const QString &why);
 
 private slots:
-    void connected();
-    void readSome();
-    void lost();
+    void opened();
+    void message(const QByteArray &data);
+    void fail(const QString &why);
 
 private:
-    enum State { Closed, Connecting, Upgrading, Proving, Ready, Asking };
+    enum State { Closed, Connecting, Proving, Ready, Asking };
 
-    void fail(const QString &why);
-    void upgraded();
-    void message(const QByteArray &data);
-    void sendFrame(int opcode, const QByteArray &payload);
-
-    QUrl m_url;
     QByteArray m_key;
-    QSslSocket m_socket;
+    WebSocket *m_socket;
     QScopedPointer<Channel> m_channel;
-    QByteArray m_nonce;
-    QByteArray m_buffer;
-    QByteArray m_message;
+    // Something took the connection and then says nothing: let go of, to be tried again.
+    QTimer m_opening;
     State m_state = Closed;
     bool m_first = true;
 };

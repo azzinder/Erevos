@@ -4,6 +4,8 @@
 
 #include "awake.h"
 
+#include "testms.h"
+
 #ifndef EREVOS_WATCH_TEST
 #include <keepalive/backgroundactivity.h>
 #endif
@@ -18,7 +20,7 @@ Awake::Awake(QObject *parent)
     : QObject(parent)
 {
 #ifdef EREVOS_WATCH_TEST
-    m_timer.setInterval(BeatSeconds * 1000);
+    m_timer.setInterval(testMs("EREVOS_WATCH_TEST_BEAT", BeatSeconds * 1000));
     connect(&m_timer, &QTimer::timeout, this, &Awake::woke);
 #else
     m_activity = new BackgroundActivity(this);
