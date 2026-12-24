@@ -184,6 +184,19 @@ export class GroupCall {
     return [...this.peerMap.values()].every((peer) => peer.frames === true);
   }
 
+  /**
+   * Whether the call is post-quantum in a group that is (`group`) or is not: every connection's frames
+   * are encrypted with keys said in the group, so the call is as the group. Null while that is not
+   * known: of the group, or with nobody else in yet, or not connected.
+   */
+  postQuantumIn(group: boolean | undefined): boolean | null {
+    if (group === undefined) return null;
+    if (!group) return false;
+    const peers = [...this.peerMap.values()];
+    if (peers.some((peer) => peer.state === 'connected' && peer.frames !== true)) return false;
+    return peers.length > 0 && peers.every((peer) => peer.frames === true) ? true : null;
+  }
+
   /** Whether our camera's picture goes to the others: not in a video call joined with voice only. */
   get hasCamera(): boolean {
     return (this.local?.getVideoTracks().length ?? 0) > 0;

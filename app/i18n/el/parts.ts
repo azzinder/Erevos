@@ -282,5 +282,7 @@ export const parts: Record<string, string> = {
   "End-to-end encrypted, post-quantum": "Κρυπτογραφημένο από άκρη σε άκρη, μετακβαντικά",
   "End-to-end encrypted, not post-quantum": "Κρυπτογραφημένο από άκρη σε άκρη, όχι μετακβαντικά",
   "Group video call · end-to-end encrypted, post-quantum": "Ομαδική βιντεοκλήση · κρυπτογραφημένη από άκρη σε άκρη, μετακβαντικά",
+  "Group video call · end-to-end encrypted, not post-quantum": "Ομαδική βιντεοκλήση · κρυπτογραφημένη από άκρη σε άκρη, όχι μετακβαντικά",
   "Group voice call · end-to-end encrypted, post-quantum": "Ομαδική φωνητική κλήση · κρυπτογραφημένη από άκρη σε άκρη, μετακβαντικά",
+  "Group voice call · end-to-end encrypted, not post-quantum": "Ομαδική φωνητική κλήση · κρυπτογραφημένη από άκρη σε άκρη, όχι μετακβαντικά",
 };

@@ -355,6 +355,10 @@ test('in a group call each connection agrees a frame key of its own', async () =
   const offer = sent.find((s) => s.kind === 'offer');
   assert.ok(offer?.kind === 'offer' && isFrameHalf(offer.fk2));
   assert.equal(call.framesAll, false);
+  // Not said before it is known: the group's kind, or how the one still connecting goes.
+  assert.equal(call.postQuantumIn(undefined), null);
+  assert.equal(call.postQuantumIn(true), null);
+  assert.equal(call.postQuantumIn(false), false);
   const fk2 = newFrameHalf();
   await groupCallSignal(calls, GROUP, BOB, { id: call.id, kind: 'answer', to: ME, sdp: 'v=0\r\nbob', fk2 }, made.rtc);
   await settle();
@@ -362,6 +366,8 @@ test('in a group call each connection agrees a frame key of its own', async () =
   assert.deepEqual(made.given[0].keys, frameKeys(`${call.id} ${ME} ${BOB}`, offer.fk2!, fk2, true));
   made.connections[0].connect(new FakeStream([new FakeTrack('audio')]));
   assert.equal(call.framesAll, true);
+  assert.equal(call.postQuantumIn(true), true);
+  assert.equal(call.postQuantumIn(false), false);
   assert.equal(call.peers()[0].frames, true);
   call.hangUp();
 });
@@ -388,4 +394,8 @@ test('a group member answering an offer with a half answers with its own; one fr
   const offer = other.sent.find((s) => s.kind === 'offer');
   assert.ok(offer && !('fk2' in offer));
   assert.equal(again.framesAll, null);
+  // In a post-quantum group too, a connection without them is not: said once it is made.
+  assert.equal(again.postQuantumIn(true), null);
+  plain.connections[0].connect(new FakeStream([new FakeTrack('audio')]));
+  assert.equal(again.postQuantumIn(true), false);
 });

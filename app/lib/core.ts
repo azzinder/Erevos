@@ -493,7 +493,11 @@ export function canSealOpen(): boolean {
   return typeof core?.sealPublic === 'function' && typeof core?.sealOpen === 'function';
 }
 
-/** The public key for a 32-byte secret, for others to seal to with `relaySeal`. */
+/**
+ * The public key for a 32-byte secret, for others to seal to with `relaySeal`; for a secret of 96, an
+ * X25519 one and the 64-byte seed of an ML-KEM key, both public keys (1216 bytes), so what is sealed is
+ * post-quantum. A core from before that refuses it.
+ */
 export function sealPublic(secret: Uint8Array): Promise<Uint8Array> {
   const it = need();
   if (!it.sealPublic) throw new NoCoreError();

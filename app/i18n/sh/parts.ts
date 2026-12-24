@@ -280,5 +280,7 @@ export const parts: Record<string, string> = {
   "End-to-end encrypted, post-quantum": "Šifrirano s kraja na kraj, postkvantno",
   "End-to-end encrypted, not post-quantum": "Šifrirano s kraja na kraj, nije postkvantno",
   "Group video call · end-to-end encrypted, post-quantum": "Grupni video poziv · šifrirano s kraja na kraj, postkvantno",
+  "Group video call · end-to-end encrypted, not post-quantum": "Grupni video poziv · šifrirano s kraja na kraj, nije postkvantno",
   "Group voice call · end-to-end encrypted, post-quantum": "Grupni glasovni poziv · šifrirano s kraja na kraj, postkvantno",
+  "Group voice call · end-to-end encrypted, not post-quantum": "Grupni glasovni poziv · šifrirano s kraja na kraj, nije postkvantno",
 };

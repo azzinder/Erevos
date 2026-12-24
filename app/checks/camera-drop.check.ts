@@ -17,7 +17,7 @@ import { test } from 'node:test';
 import { bytesSource, readFile as readKept } from '../lib/attachments';
 import { dropsOfClosedSpaces, keepDropped, onDropKept, onDropsTaken, takeDrops } from '../lib/camera-drops';
 import { relaySeal, sealPublic, setCore, type Core } from '../lib/core';
-import { randomBytes, toBase64, toHex, utf8Encode } from '../lib/crypto';
+import { fromBase64, randomBytes, toBase64, toHex, utf8Encode } from '../lib/crypto';
 import { forgetPendingChunks } from '../lib/pending-chunks';
 import { PREFIX, type FileRef } from '../lock/attachment-files';
 import {
@@ -153,6 +153,30 @@ test('it comes into the Collection of the space it was taken for, once, and into
   // And every chunk on the phone is one the Collection names.
   const named = new Set((await loadCollection(first)).items.flatMap((item) => [item.file, ...(item.thumb ? [item.thumb] : [])]).flatMap((ref) => Array.from({ length: ref.count }, (_, n) => `${PREFIX}${ref.id}-${n}`)));
   assert.deepEqual(chunks().sort(), [...named].sort());
+});
+
+test('its key is post-quantum; a note and a key from an Erevos before that still work, and a damaged key takes nothing', { skip: !coreReady }, async () => {
+  const { first, second } = await phone();
+  const x25519 = await sealPublic(dropSecret(first.key).slice(0, 32));
+  // The key kept before, until its space opens again, and what was taken for it.
+  store.set(CAMERA_DROP_KEY, toHex(x25519));
+  assert.equal(toHex((await dropKey())!), toHex(x25519));
+  const picture = (name: string) => ({ name, mime: 'image/jpeg', kind: 'photo' }) as const;
+  await keepDropped((await dropKey())!, bytesSource(photo(1000)), picture('before.jpg'));
+  await publishDropKey(first.key);
+  const to = (await dropKey())!;
+  assert.equal(to.length, 1216);
+  await keepDropped(to, bytesSource(photo(2000)), picture('after.jpg'));
+  const versions = (await waitingDrops()).map((name) => fromBase64(JSON.parse(files.get(name)!).sealed)[0]);
+  assert.deepEqual(versions.sort(), [1, 2]);
+  assert.equal(await takeDrops(second), 0);
+  assert.equal(await takeDrops(first), 2);
+  assert.deepEqual((await loadCollection(first)).items.map((item) => item.file.name).sort(), ['after.jpg', 'before.jpg']);
+  // Cut short where it is kept: no camera without the password, until its space opens again.
+  store.set(CAMERA_DROP_KEY, store.get(CAMERA_DROP_KEY)!.slice(0, 1000));
+  assert.equal(await dropKey(), null);
+  await publishDropKey(first.key);
+  assert.equal((await dropKey())!.length, 1216);
 });
 
 test('what is taken for the space opened last is not the next space’s: each takes its own', { skip: !coreReady }, async () => {

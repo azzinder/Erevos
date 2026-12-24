@@ -41,7 +41,7 @@ export function groupRecordingSays(call: GroupCall, name: (identity: string) => 
   return said;
 }
 
-export function GroupCallScreen({ call, groupName, postQuantum = false, name, speaker, onSpeaker, onAnswer, onClose }: {
+export function GroupCallScreen({ call, groupName, postQuantum, name, speaker, onSpeaker, onAnswer, onClose }: {
   call: GroupCall;
   groupName: string;
   /** The group is post-quantum (lib/groups.ts): with every connection's frames encrypted once more, so is the call (lib/call-frames.ts). */
@@ -57,6 +57,7 @@ export function GroupCallScreen({ call, groupName, postQuantum = false, name, sp
   const insets = useSafeAreaInsets();
   const [now, setNow] = useState(Date.now());
   const { state } = call;
+  const pq = call.postQuantumIn(postQuantum);
   const peers = call.peers();
   const pictures = call.video && !call.videoPaused && state === 'in';
   const camera = call.local?.getVideoTracks()[0];
@@ -128,13 +129,17 @@ export function GroupCallScreen({ call, groupName, postQuantum = false, name, sp
               <Text variant="caption" color="rgba(255,255,255,0.6)">
                 {call.videoPaused
                   ? t('Pictures pause with more than {n} in the call', { n: MAX_VIDEO })
-                  : postQuantum && call.framesAll === true
+                  : pq === true
                     ? call.video
                       ? t('Group video call · end-to-end encrypted, post-quantum')
                       : t('Group voice call · end-to-end encrypted, post-quantum')
-                    : call.video
-                      ? t('Group video call · end-to-end encrypted')
-                      : t('Group voice call · end-to-end encrypted')}
+                    : pq === false
+                      ? call.video
+                        ? t('Group video call · end-to-end encrypted, not post-quantum')
+                        : t('Group voice call · end-to-end encrypted, not post-quantum')
+                      : call.video
+                        ? t('Group video call · end-to-end encrypted')
+                        : t('Group voice call · end-to-end encrypted')}
               </Text>
             ) : null}
             {state === 'in' ? <RecordingNotice said={groupRecordingSays(call, name)} /> : null}

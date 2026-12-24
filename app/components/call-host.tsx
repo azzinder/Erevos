@@ -272,7 +272,7 @@ export function CallHost() {
         <GroupCallScreen
           call={call}
           groupName={names.group || t('Group')}
-          postQuantum={names.pq === true}
+          postQuantum={names.pq}
           name={(identity) => group.place.name?.(identity) ?? memberName(identity, names.contacts, (i) => names.said?.[i] ?? '')}
           speaker={speaker}
           onSpeaker={(on) => {

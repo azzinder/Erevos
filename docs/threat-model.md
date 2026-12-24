@@ -150,7 +150,9 @@ Notes:
   with a relay that takes it someone who records the phone's own line cannot open the circuit's
   handshakes later; the relays themselves still could. A WireGuard
   VPN (crates/erevos-vpn) is classical unless its file gives a PresharedKey that was itself agreed
-  post-quantum. Signatures matter only while they are checked: a quantum computer built later
+  post-quantum. What the panic
+  password sends waits on the phone sealed to an X25519 key, which is kept only inside the space it was
+  set in: without it such a computer has nothing to start from. Signatures matter only while they are checked: a quantum computer built later
   cannot change what was checked before, but could start a conversation as someone, since PQXDH
   authenticates with X25519, or sign a device list of its own. So each account also has an
   ML-DSA key its contacts keep from the first time it comes inside their conversation, and starts

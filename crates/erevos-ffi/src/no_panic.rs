@@ -148,6 +148,7 @@ fn sealed_and_paired_bytes_never_panic() {
     let sealed = erevos_core::relay_seal::RelayKey::generate();
     let relay_sealed = relay_seal(&sealed.public(), &[3; 24], b"hi").unwrap();
     never_panics("seal_open", &relay_sealed, 21, |b| drop(seal_open(&secret, b)));
+    never_panics("seal_public", &[5u8; 96], 30, |b| drop(seal_public(b)));
     never_panics("relay_channel_keys", &public, 22, |b| drop(relay_channel_keys(&sealed.public(), &secret, b)));
     let hello = [&[erevos_core::relay_channel::HELLO][..], &public].concat();
     let (pq_answer, _) = erevos_core::relay_channel::accept_pq(&sealed, &hello).unwrap();

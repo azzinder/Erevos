@@ -23,12 +23,13 @@ import { keyHkdf, type StoreKey } from '../lib/store-key';
 // (lib/attachments.ts keepFile), with a key of its own made at random; a photo never lies plain on
 // the phone, and a video only in the camera's cache while it is recorded, as with Erevos open
 // (lib/camera-cache.ts). That key, with the file's name, type and size, is then sealed for a public
-// key, by the core's relaySeal (X25519, HKDF-SHA-256, ChaCha20-Poly1305: crates/erevos-core
-// relay_seal.rs), into a note kept beside the chunks, `erevos-drop-<id>`. Whoever holds the phone
+// key, by the core's relaySeal (X25519 with ML-KEM-768, HKDF-SHA-256, ChaCha20-Poly1305:
+// crates/erevos-core relay_seal.rs), into a note kept beside the chunks, `erevos-drop-<id>`. Whoever holds the phone
 // can add notes, and read none.
 //
 // The public key is that of the space opened last (`erevos.camera-drop`, in the keystore, outside
-// every space, as it is read with Erevos locked). Its secret is made from the space's key
+// every space, as it is read with Erevos locked), so whoever copies the phone has it: post-quantum
+// too, or a quantum computer built later would open the notes with it. Its secret is made from the space's key
 // (dropSecret), so it is nowhere on the phone, and only that space's password gives it. As the
 // space opens, its notes are opened, what they name goes into its Collection, and the notes go
 // (lib/camera-drops.ts takeDrops). A note another space's key does not open stays as it is,
@@ -62,7 +63,8 @@ export const DROP_PREFIX = 'erevos-drop-';
 export const CAMERA_OPEN_KEY = OPEN;
 export const CAMERA_DROP_KEY = KEY;
 
-const HEX_KEY = /^[0-9a-f]{64}$/;
+// The X25519 half, and with it the ML-KEM-768 one: only the first in a key kept by an Erevos from before.
+const HEX_KEY = /^[0-9a-f]{64}(?:[0-9a-f]{2368})?$/;
 const ID = /^[0-9a-f]{32}$/;
 const NOTE = /^erevos-drop-[0-9a-f]{32}$/;
 // What relaySeal carries beside the message, 24 bytes: here it says what the message is, and a
@@ -80,9 +82,20 @@ const MOST_NOTE = 16 * 1024;
 /** What a note holds: the file as it lies in its chunks, its small picture if it has one, and when it was taken. */
 export type Dropped = { file: FileRef; thumb: FileRef | null; at: number };
 
-/** The secret half of a space's key for the locked camera: made from the space's key, kept nowhere. */
+/**
+ * The secret half of a space's key for the locked camera: made from the space's key, kept nowhere.
+ * An X25519 secret, the one from before, so what was sealed to it alone opens still, and the seed
+ * of an ML-KEM-768 key, each made apart: who finds the first from its public key has nothing of
+ * the second.
+ */
 export function dropSecret(spaceKey: StoreKey): Uint8Array {
-  return keyHkdf(spaceKey, utf8Encode('erevos camera drop v1'));
+  const parts = ['erevos camera drop v1', 'erevos camera drop ml-kem d', 'erevos camera drop ml-kem z'].map((info) => keyHkdf(spaceKey, utf8Encode(info)));
+  const secret = new Uint8Array(96);
+  parts.forEach((part, i) => {
+    secret.set(part, 32 * i);
+    part.fill(0);
+  });
+  return secret;
 }
 
 /** Whether this build can seal for a public key and open it again (a core from before it cannot). */

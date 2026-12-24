@@ -281,5 +281,7 @@ export const parts: Record<string, string> = {
   "End-to-end encrypted, post-quantum": "Cifrado de extremo a extremo, poscuántico",
   "End-to-end encrypted, not post-quantum": "Cifrado de extremo a extremo, no poscuántico",
   "Group video call · end-to-end encrypted, post-quantum": "Videollamada de grupo · cifrada de extremo a extremo, poscuántica",
+  "Group video call · end-to-end encrypted, not post-quantum": "Videollamada de grupo · cifrada de extremo a extremo, no poscuántica",
   "Group voice call · end-to-end encrypted, post-quantum": "Llamada de voz de grupo · cifrada de extremo a extremo, poscuántica",
+  "Group voice call · end-to-end encrypted, not post-quantum": "Llamada de voz de grupo · cifrada de extremo a extremo, no poscuántica",
 };

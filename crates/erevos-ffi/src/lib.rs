@@ -482,19 +482,38 @@ pub fn translate_let_go(_nothing: &[u8]) -> Result<Vec<u8>> {
 #[cfg(feature = "speech")]
 static TRANSLATORS: std::sync::Mutex<Vec<(String, erevos_speech::Translator)>> = std::sync::Mutex::new(Vec::new());
 
-/// The public key for a 32-byte secret, for others to seal to with `relay_seal`
-/// (an SMS invite's key, which opens the answer to it).
+/// The public key for a `secret` of 32 bytes, for others to seal to with
+/// `relay_seal`. For one of 96, an X25519 secret and then the 64-byte seed of
+/// an ML-KEM-768 key made apart from it, the X25519 public key and then the
+/// ML-KEM one (1216 bytes): what is sealed to it is post-quantum.
 pub fn seal_public(secret: &[u8]) -> Result<Vec<u8>> {
-    let secret = <[u8; 32]>::try_from(secret).map_err(|_| "a secret key is 32 bytes".to_string())?;
-    Ok(erevos_core::relay_seal::RelayKey::from_secret_bytes(secret).public().to_vec())
+    let key = seal_key(secret)?;
+    Ok([key.public().as_slice(), &key.pq_public().unwrap_or_default()].concat())
 }
 
-/// Opens what `relay_seal` sealed to the public key of `secret`: the 24-byte
+/// Opens what `relay_seal` sealed to the public key of `secret` (32 bytes, or
+/// 96, which opens what was sealed to its X25519 half alone too): the 24-byte
 /// sender id, then the message.
 pub fn seal_open(secret: &[u8], sealed: &[u8]) -> Result<Vec<u8>> {
-    let secret = <[u8; 32]>::try_from(secret).map_err(|_| "a secret key is 32 bytes".to_string())?;
-    let (sender, message) = erevos_core::relay_seal::RelayKey::from_secret_bytes(secret).open(sealed).map_err(fail)?;
+    let (sender, message) = seal_key(secret)?.open(sealed).map_err(fail)?;
     Ok([sender.as_slice(), &message].concat())
+}
+
+// The key of `seal_public` and `seal_open`.
+fn seal_key(secret: &[u8]) -> Result<erevos_core::relay_seal::RelayKey> {
+    use zeroize::Zeroize;
+    let bad = || "a secret key is 32 bytes, or 96 with a post-quantum one".to_string();
+    let (x25519, seed) = secret.split_at_checked(32).ok_or_else(bad)?;
+    let mut x25519 = <[u8; 32]>::try_from(x25519).map_err(|_| bad())?;
+    let key = erevos_core::relay_seal::RelayKey::from_secret_bytes(x25519);
+    x25519.zeroize();
+    if seed.is_empty() {
+        return Ok(key);
+    }
+    let mut seed = <[u8; erevos_core::relay_seal::PQ_SEED_LEN]>::try_from(seed).map_err(|_| bad())?;
+    let key = key.with_pq_seed(&seed);
+    seed.zeroize();
+    Ok(key)
 }
 
 /// The keys of a channel to a relay (erevos_core::relay_channel), once the
@@ -1464,6 +1483,30 @@ mod tests {
         assert_eq!(seal_open(&secret, &sealed).unwrap(), [[3u8; 24].as_slice(), b"hi"].concat());
         assert!(seal_open(&[8; 32], &sealed).is_err());
         assert!(seal_public(&[1; 31]).is_err());
+    }
+
+    #[test]
+    fn a_secret_with_a_seed_opens_post_quantum_and_what_came_to_its_first_half_alone() {
+        let mut secret = [5u8; 96];
+        secret[32..].fill(6);
+        let public = seal_public(&secret).unwrap();
+        assert_eq!(public.len(), 32 + erevos_core::relay_seal::PQ_KEY_LEN);
+        assert_eq!(public[..32], seal_public(&secret[..32]).unwrap());
+        let sealed = relay_seal(&public, &[3; 24], b"note").unwrap();
+        assert_eq!(sealed.len(), 4 + erevos_core::relay_seal::OVERHEAD_PQ);
+        assert_eq!(seal_open(&secret, &sealed).unwrap(), [&[3u8; 24][..], b"note"].concat());
+        // With the X25519 half alone, all a quantum computer finds from the public key, or another seed: nothing.
+        assert!(seal_open(&secret[..32], &sealed).is_err());
+        let mut other = secret;
+        other[40] ^= 1;
+        assert!(seal_open(&other, &sealed).is_err());
+        // Sealed to the first half, as before.
+        let before = relay_seal(&public[..32], &[3; 24], b"old").unwrap();
+        assert_eq!(seal_open(&secret, &before).unwrap()[24..], *b"old");
+        for length in [0, 31, 33, 64, 95, 97] {
+            assert!(seal_public(&vec![1; length]).is_err());
+            assert!(seal_open(&vec![1; length], &sealed).is_err());
+        }
     }
 
     #[test]

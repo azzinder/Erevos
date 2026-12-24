@@ -560,11 +560,16 @@ key    = Seal_A( Seal_K( hex(spaceKey) ) )
 
 ```text
 d      = HKDF-SHA256(ikm = spaceKey, salt = none, info = "erevos camera drop v1", 32)
-D_pub  = X25519 public key of d    (keystore entry erevos.camera-drop, never in a backup)
+seed   = HKDF-SHA256(spaceKey, none, "erevos camera drop ml-kem d", 32) ‖
+         HKDF-SHA256(spaceKey, none, "erevos camera drop ml-kem z", 32)
+D_pub  = X25519 public key of d ‖ ML-KEM-768 key of seed    (keystore entry erevos.camera-drop, never in a backup)
 note   = { v: 1, files: [{ id, count }...], sealed: relaySeal(D_pub, mark, JSON { file, thumb, at }) }
 ```
 
-  `d` is made again as the space opens and is kept nowhere, so the locked camera holds no key
+  The note is sealed as version 2 of 7.3, so whoever copies the phone, `D_pub` with it, does not open
+  it with a quantum computer built later: the seed is not made from `d`, which such a computer would
+  find. One sealed as version 1, to the X25519 key alone, by an Erevos from before opens still.
+  `d` and the seed are made again as the space opens and are kept nowhere, so the locked camera holds no key
   that opens anything, not even what it just took. A note the open space's `d` does not open stays
   for its own space. The switch `erevos.camera-open` is the phone's, the same in every space; a
   backup restored deletes the notes with their chunks, and `D_pub`.
