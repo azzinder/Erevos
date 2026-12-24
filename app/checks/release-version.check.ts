@@ -155,7 +155,7 @@ writeFileSync(
     // Erevos Lite's download repository: missing (404) until LITE names its releases.
     '  *"--jq .full_name"*) [ "$FAIL" = lite ] && exit 1; [ -z "$LITE" ] && { echo "gh: Not Found (HTTP 404)" >&2; exit 1; }; echo "$LITE_RELEASES_REPO" ;;',
     '  "release download "*erevos-lite-releases*) for p in $LITE; do [ "${p%%:*}" = "$3" ] && printf \'{"name": "x", "build": %s}\\n\' "${p##*:}"; done ;;',
-    '  *erevos-lite-releases/releases*) for p in $LITE; do echo "${p%%:*}"; done ;;',
+    '  *erevos-lite-releases/releases*) [ "$FAIL" = lite ] && exit 1; for p in $LITE; do echo "${p%%:*}"; done ;;',
     '  "release download "*) [ "$FAIL" = download ] && exit 1; for p in $PUBLISHED; do [ "${p%%:*}" = "$3" ] && printf \'{"name": "x", "build": %s}\\n\' "${p##*:}"; done ;;',
     '  *"select(.draft | not)"*) [ "$FAIL" = releases ] && exit 1; for p in $PUBLISHED; do echo "${p%%:*}"; done ;;',
     '  *"select(.draft)"*) for d in $DRAFTS; do echo "$d" | sed "s/^build-//"; done ;;',
@@ -245,7 +245,9 @@ function tried(build: string, more: Record<string, string> = {}): string {
     ...process.env,
     PATH: `${numberDir}:${process.env.PATH}`,
     PUBLISHED: 'v3.0.1:156 v3.1.1:160',
+    LITE: 'v3.2.1:157',
     FAIL: '',
+    EREVOS_EDITION: 'erevos',
     GITHUB_REF_NAME: 'main',
     GH_REPO: 'example/erevos',
     EREVOS_VERSION: '3.0.2',
@@ -273,8 +275,28 @@ test('a test APK is built from main only, above every build out, with the releas
   assert.match(tried('162', { GITHUB_REF_NAME: 'other' }), /only from main/);
   assert.match(tried('162', { ANDROID_KEY_ALIAS: '' }), /ANDROID_KEY_ALIAS is missing/);
   // GitHub not answering, for the list or for one build: no build.
-  for (const FAIL of ['releases', 'download']) assert.notEqual(tried('162', { FAIL }), '', FAIL);
-  assert.match(tried('162', { PUBLISHED: '' }), /No build out could be read/);
+  for (const FAIL of ['releases', 'download', 'lite']) assert.notEqual(tried('162', { FAIL }), '', FAIL);
+  assert.match(tried('162', { PUBLISHED: '', LITE: '' }), /No build out could be read/);
+});
+
+test('a test APK of Erevos Lite has a version of its own, 3.2.x, and a number above its releases too', () => {
+  const lite = { EREVOS_EDITION: 'lite', EREVOS_VERSION: '3.2.2' };
+  assert.equal(tried('163', lite), '');
+  assert.match(tried('163', { ...lite, LITE: 'v3.2.1:157 v3.2.2:170' }), /not above 170/);
+  assert.match(tried('163', { ...lite, EREVOS_VERSION: '3.0.2' }), /Not a version of Erevos Lite/);
+  assert.match(tried('163', { EREVOS_VERSION: '3.2.2' }), /is Erevos Lite's/);
+  assert.match(tried('163', { ...lite, FAIL: 'lite' }), /stopped/);
+  for (const EREVOS_EDITION of ['', 'plus']) assert.match(tried('163', { EREVOS_EDITION }), /Not an edition built here/);
+});
+
+test("a test APK of Erevos Lite is looked at as its release is: its app, and nothing of the Phone or the SMS", () => {
+  const [trial, release] = ['test-apk.yml', 'release-lite.yml'].map((name) => linesOf(name).map((line) => line.trim()));
+  // Once in the apk job and once in the F-Droid one.
+  const looks = [...new Set(release.filter((line) => /^if (grep -E "SMS|unzip -p)/.test(line)))];
+  assert.equal(looks.length, 2);
+  for (const look of looks) assert.ok(trial.includes(look), look);
+  assert.ok(trial.some((line) => line.includes("expoAutolinking.exclude = \\['erevos-phone', 'erevos-sms'\\]")));
+  assert.ok(trial.some((line) => line.includes('lite) app=app.erevos.lite ;; *) app=app.erevos ;;')));
 });
 
 test("the Sailfish RPM's version has no -: 4.0.0~rc.1, which RPM puts before 4.0.0; and 3.x an epoch", () => {

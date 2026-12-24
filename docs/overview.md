@@ -502,9 +502,9 @@ unless an Erevos+ build already took it or one above it: Erevos and Erevos+ are 
 Android and install over each other, so every build of either has a number above all before it.
 
 `.github/workflows/test-apk.yml` (by hand: Actions, test-apk, Run workflow) builds only the Android APK
-from main, to try on a phone before a release: signed with the same release key, kept as the run's
-artifact for three days, in no release, and never offered by **Check for updates**. The next release
-has a number above it and installs over it.
+of Erevos or of Erevos Lite from main, to try on a phone before a release: signed with the same
+release key, kept as the run's artifact for three days, in no release, and never offered by **Check
+for updates**. The next release has a number above it and installs over it.
 
 A test release before a version is named as in `4.0.0-rc.1` (a release candidate; also
 `-alpha.<n>` and `-beta.<n>`): it comes after 3.x and before 4.0.0, the one after it is

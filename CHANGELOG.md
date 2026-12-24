@@ -35,6 +35,7 @@ and 0.1.15 never came out.
 - The log for testing notes when a call's offer, ringing and answer were ready, left this phone and by which way, and
   when the other side's were read, of the space's own calls only and never who: with the logs of both phones, where the
   seconds before it rings go shows (#265).
+- The workflow for an APK to try before a release builds Erevos Lite's too (`test-apk.yml`, edition lite).
 - When a linked device has no room left for what the phone sends, the rest of its history goes to it later instead of
   being missed; and when nothing in the last part was for it, it no longer waits for one for good.
 - On Linux, a keystore kept as it is with `--plain-secrets` is sealed with the keyring at the first start that finds

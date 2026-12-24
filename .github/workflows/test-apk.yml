@@ -5,20 +5,27 @@
 name: test-apk
 # Each run's title ends in its build number, which release.yml and release-lite.yml read, so that a
 # release after it has a higher one and installs over it.
-run-name: Erevos ${{ inputs.version }} test, build ${{ inputs.build }}
+run-name: ${{ inputs.edition == 'lite' && 'Erevos Lite' || 'Erevos' }} ${{ inputs.version }} test, build ${{ inputs.build }}
 
-# An Android APK of the plain Erevos to try on a phone before a release, and nothing else: it goes
-# into no release and no download repository, and Updates never offers it. Built from main the way
-# the release workflow's apk job builds it (release.yml) and signed with the same release key, so
-# it installs over the Erevos on the phone and keeps everything, and the next release installs over
-# it. The APK is kept as the run's artifact for three days. Only by hand: Actions, test-apk, Run
-# workflow. Erevos+ has its own (erevosgram.yml in its repository).
+# An Android APK of the plain Erevos, or of Erevos Lite, to try on a phone before a release, and
+# nothing else: it goes into no release and no download repository, and Updates never offers it.
+# Built from main the way the release workflow's apk job builds it (release.yml, release-lite.yml)
+# and signed with the same release key, so it installs over the same app on the phone and keeps
+# everything, and the next release installs over it. The APK is kept as the run's artifact for
+# three days. Only by hand: Actions, test-apk, Run workflow. Erevos+ has its own
+# (erevosgram.yml in its repository).
 
 on:
   workflow_dispatch:
     inputs:
+      edition:
+        description: Which app, erevos or lite.
+        type: choice
+        options: [erevos, lite]
+        default: erevos
+        required: true
       version:
-        description: The version it shows, e.g. 3.0.2.
+        description: The version it shows, e.g. 3.0.2, or 3.2.2 for Erevos Lite.
         required: true
       build:
         description: Its build number, above every build already out.
@@ -27,13 +34,13 @@ on:
 permissions: {}
 
 concurrency:
-  group: test-apk
+  group: test-apk-${{ inputs.edition }}
   cancel-in-progress: false
 
 env:
   EXPO_NO_TELEMETRY: "1"
-  # The plain Erevos, as release.yml builds it (docs/editions.md).
-  EREVOS_EDITION: erevos
+  # As release.yml or release-lite.yml builds it (docs/editions.md).
+  EREVOS_EDITION: ${{ inputs.edition }}
 
 jobs:
   apk:
@@ -44,6 +51,7 @@ jobs:
     env:
       EREVOS_VERSION: ${{ inputs.version }}
       EREVOS_BUILD: ${{ inputs.build }}
+      APK: ${{ inputs.edition == 'lite' && 'erevos-lite-android.apk' || 'erevos-android.apk' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
@@ -61,11 +69,17 @@ jobs:
           if [[ ! "$EREVOS_VERSION" =~ ^[1-9][0-9]*\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.[1-9][0-9]*)?$ ]]; then
             echo "::error::Not a version: $EREVOS_VERSION. It looks like 3.0.2, or 4.0.0-rc.1."; exit 1
           fi
+          # The second number says the edition: 3.2.x is Erevos Lite, and nothing else is.
+          case "$EREVOS_EDITION" in
+            erevos) [[ ! "$EREVOS_VERSION" =~ ^[0-9]+\.2\. ]] || { echo "::error::$EREVOS_VERSION is Erevos Lite's: choose lite, or a version like 3.0.2."; exit 1; } ;;
+            lite) [[ "$EREVOS_VERSION" =~ ^[0-9]+\.2\. ]] || { echo "::error::Not a version of Erevos Lite: $EREVOS_VERSION. It looks like 3.2.2."; exit 1; } ;;
+            *) echo "::error::Not an edition built here: $EREVOS_EDITION"; exit 1 ;;
+          esac
           [[ "$EREVOS_BUILD" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Not a build number: $EREVOS_BUILD"; exit 1; }
-          # Above every build out, Erevos's and Erevos+'s (their releases' version.json): Android
-          # refuses one below the phone's own. One that cannot be read stops it here.
+          # Above every build out, Erevos's, Erevos+'s and Erevos Lite's (their releases'
+          # version.json): Android refuses one below the phone's own. One that cannot be read stops it here.
           highest=0
-          for repo in "$GH_REPO" azzinder/erevos-releases; do
+          for repo in "$GH_REPO" azzinder/erevos-releases azzinder/erevos-lite-releases; do
             tags=$(gh api "repos/$repo/releases?per_page=100" --jq '.[] | select(.draft | not) | select(any(.assets[]; .name == "version.json")) | .tag_name')
             for tag in $tags; do
               n=$(gh release download "$tag" --repo "$repo" -p version.json -O - | jq -er .build)
@@ -111,6 +125,9 @@ jobs:
         run: |
           npm ci
           npx expo prebuild --platform android --no-install
+          # Erevos Lite leaves the Phone and the SMS out (plugins/with-edition-modules.js).
+          [ "$EREVOS_EDITION" != lite ] || grep -q "expoAutolinking.exclude = \['erevos-phone', 'erevos-sms'\]" android/settings.gradle \
+            || { echo "::error::settings.gradle does not leave out the Phone and the SMS"; cat android/settings.gradle; exit 1; }
 
       # As in the releases (release-android.yml says why): before the release key is there.
       - name: Fetch Gradle and its plugins
@@ -151,28 +168,39 @@ jobs:
 
       - name: Check the APK
         run: |
-          cp app/android/app/build/outputs/apk/release/app-release.apk erevos-android.apk
+          cp app/android/app/build/outputs/apk/release/app-release.apk "$APK"
           rm -f app/android/app/release.keystore
-          unzip -l erevos-android.apk 'lib/arm64-v8a/*' | grep -q 'erevos' \
-            || { echo "::error::The Erevos core is missing from the APK"; unzip -l erevos-android.apk 'lib/*'; exit 1; }
-          unzip -v erevos-android.apk 'lib/arm64-v8a/liblyrebird.so' | grep -q 'Defl.*liblyrebird' \
-            || { echo "::error::lyrebird (Tor bridges) is missing from the APK, or not compressed in it"; unzip -v erevos-android.apk 'lib/*'; exit 1; }
+          unzip -l "$APK" 'lib/arm64-v8a/*' | grep -q 'erevos' \
+            || { echo "::error::The Erevos core is missing from the APK"; unzip -l "$APK" 'lib/*'; exit 1; }
+          unzip -v "$APK" 'lib/arm64-v8a/liblyrebird.so' | grep -q 'Defl.*liblyrebird' \
+            || { echo "::error::lyrebird (Tor bridges) is missing from the APK, or not compressed in it"; unzip -v "$APK" 'lib/*'; exit 1; }
           apksigner="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner"
-          "$apksigner" verify --print-certs erevos-android.apk | tee signature
+          "$apksigner" verify --print-certs "$APK" | tee signature
           if grep -i 'certificate SHA-1 digest' signature | tr -d ':' | grep -qi 5e8f16062ea3cd2c4a0d547876baa6f38cabf625; then
             echo "::error::The APK is signed with the debug key"; exit 1
           fi
           grep -i 'certificate SHA-256 digest' signature | tr -d ':' | tr 'A-F' 'a-f' | grep -q "$(cat release-fingerprint)" \
             || { echo "::error::The APK is not signed with the release key"; exit 1; }
-          # The plain Erevos, with the build number asked for, which phones compare.
+          # The app asked for, with the build number asked for, which phones compare.
           aapt2="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt2"
-          "$aapt2" dump badging erevos-android.apk | head -1 | tee badging
+          "$aapt2" dump badging "$APK" | head -1 | tee badging
           grep -q "versionCode='$EREVOS_BUILD'" badging || { echo "::error::The APK is not build $EREVOS_BUILD"; exit 1; }
-          grep -q "name='app.erevos' " badging || { echo "::error::The APK is not the plain Erevos"; exit 1; }
-          sha256sum erevos-android.apk
+          case "$EREVOS_EDITION" in lite) app=app.erevos.lite ;; *) app=app.erevos ;; esac
+          grep -q "name='$app' " badging || { echo "::error::The APK is not $app"; exit 1; }
+          if [ "$EREVOS_EDITION" = lite ]; then
+            # As release-lite.yml: neither the Phone's and the SMS's permissions nor their code.
+            "$aapt2" dump permissions "$APK" | tee permissions
+            if grep -E "SMS|MMS|WAP_PUSH|CALL_LOG|CALL_PHONE|READ_PHONE_STATE|BIND_INCALL_SERVICE|BIND_SCREENING_SERVICE|CELL_BROADCASTS" permissions; then
+              echo "::error::Erevos Lite asks for a permission of the Phone or the SMS"; exit 1
+            fi
+            if unzip -p "$APK" 'classes*.dex' | grep -aqE 'expo/modules/(erevossms|erevosphone)/'; then
+              echo "::error::The Phone's or the SMS's code is in Erevos Lite"; exit 1
+            fi
+          fi
+          sha256sum "$APK"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: erevos-android
-          path: erevos-android.apk
+          name: ${{ inputs.edition == 'lite' && 'erevos-lite-android' || 'erevos-android' }}
+          path: ${{ env.APK }}
           retention-days: 3
