@@ -2356,7 +2356,12 @@ und gehen an jedes Mitglied wie in jeder Gruppe, und kein Server erfährt, wer d
   funktioniert nicht mehr. Wann sie endet, wird beim Erstellen der Gruppe festgelegt und ändert sich nie. Der eigene
   Bildschirm der Gruppe sagt, wann sie endet. Ein Mitglied mit einem älteren {=Erevos} behält sie, und bis dahin kann
   jeder eine Kopie oder ein Bildschirmfoto behalten haben.
-- **Bis zu 100 Mitglieder,** da die ganze Gruppe in die eine Nachricht passen muss, die jemanden hereinlässt.
+- **Bis zu 30 Mitglieder, oder 100, wenn du sie wachsen lässt.** Eine jetzt erstellte Gruppe ist Post-Quanten-sicher und
+  fasst 30. Wer in eine volle Gruppe möchte, wartet, und der Bildschirm der Gruppe fragt dich, was geschehen soll:
+  **Wachsen lassen** bringt sie auf bis zu 100 Mitglieder, und was ab dann geschrieben wird, ist nicht
+  Post-Quanten-sicher; **Post-Quanten bleiben** hält sie bei 30, und wer wartet, kommt nicht herein. Zum Wachsen braucht
+  sie eine Antwort vom Telefon jedes Mitglieds: Bis dahin steht dort **Die Gruppe wird bald wachsen** und wer noch fehlt,
+  und du kannst es dir noch anders überlegen. Eine früher erstellte öffentliche Gruppe fasst 100.
 - **Jedes Telefon in einer öffentlichen Gruppe braucht diese Version von {=Erevos}.** Aus Kontakten gemachte Gruppen
   funktionieren wie bisher.
 

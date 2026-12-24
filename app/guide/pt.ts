@@ -2209,7 +2209,11 @@ servidor fica sabendo quem está nele.
   próprio celular, com as mensagens, fotos e arquivos, da próxima vez que estiver aberto, e o link deixa de funcionar.
   Quando ele termina é definido ao criar o grupo e nunca muda. A tela do próprio grupo diz quando ele termina. Um
   membro com um {=Erevos} mais antigo o mantém, e até lá qualquer um pode ter guardado uma cópia ou uma captura de tela.
-- **Até 100 membros,** pois o grupo inteiro tem de caber na única mensagem que deixa alguém entrar.
+- **Até 30 membros, ou 100 se você deixar crescer.** Um grupo criado agora é pós-quântico e comporta 30. Quem pede para
+  entrar num grupo cheio espera, e a tela do grupo pergunta a você o que fazer: **Deixar crescer** o leva até 100 membros,
+  e o que for escrito a partir daí não é pós-quântico; **Continuar pós-quântico** o mantém em 30, e quem espera não
+  entra. Para crescer, ele precisa de uma resposta do celular de cada membro: até lá a tela diz **O grupo está prestes a
+  crescer** e quem falta, e você ainda pode mudar de ideia. Um grupo público criado antes comporta 100.
 - **Todo celular num grupo público precisa desta versão do {=Erevos}.** Os grupos feitos com contatos funcionam como
   antes.
 

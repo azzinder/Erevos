@@ -2120,7 +2120,11 @@ na kraj pomoću MLS-a i idu svakom članu kao u svakoj grupi, a nijedan server n
   svog telefona, s porukama, fotografijama i datotekama, sljedeći put kad je otvoren, i njen link prestaje raditi. Kad
   ističe određuje se kad se grupa pravi i nikad se ne mijenja. Ekran same grupe kaže kad ističe. Član sa starijim
   Erevosom je zadržava, a do tada je svako mogao sačuvati kopiju ili snimak ekrana.
-- **Najviše 100 članova,** jer cijela grupa mora stati u jednu poruku koja nekoga pušta unutra.
+- **Najviše 30 članova, ili 100 ako je pustite da raste.** Grupa koja se pravi sada je postkvantna i prima 30. Ko traži da
+  uđe u punu grupu čeka, a ekran grupe vas pita šta da se uradi: **Pusti je da raste** je vodi do 100 članova, i ono što
+  se piše od tada nije postkvantno; **Neka ostane postkvantna** je drži na 30, i oni koji čekaju ne ulaze. Da bi porasla
+  treba joj odgovor s telefona svakog člana: do tada na ekranu piše **Grupa će uskoro porasti** i ko nedostaje, i još
+  možete da se predomislite. Javna grupa napravljena ranije prima 100.
 - **Svaki telefon u javnoj grupi treba ovu verziju Erevosa.** Grupe napravljene od kontakata rade kao i prije.
 
 **Zašto:** samo telefon vlasnika mijenja grupu i pušta ljude, pa se promjene nikad ne sudaraju i nijedan server ne

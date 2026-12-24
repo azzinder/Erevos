@@ -2221,7 +2221,11 @@ sabe quién está en él.
   funcionar. Cuándo termina se fija al crear el grupo y no cambia nunca. La pantalla del propio grupo dice cuándo
   termina. Un miembro con un {=Erevos} anterior lo conserva, y hasta entonces cualquiera puede haber guardado una copia o
   una captura de pantalla.
-- **Hasta 100 miembros,** ya que todo el grupo tiene que caber en el único mensaje que deja entrar a alguien.
+- **Hasta 30 miembros, o 100 si lo dejas crecer.** Un grupo creado ahora es poscuántico y admite 30. Quien pide entrar en
+  uno lleno espera, y la pantalla del grupo te pregunta qué hacer: **Dejarlo crecer** lo lleva hasta 100 miembros, y lo
+  que se escriba desde entonces no es poscuántico; **Seguir poscuántico** lo mantiene en 30, y quienes esperan no entran.
+  Para crecer necesita una respuesta del teléfono de cada miembro: hasta entonces la pantalla dice **El grupo está a
+  punto de crecer** y quién falta, y aún puedes cambiar de idea. Un grupo público creado antes admite 100.
 - **Todos los teléfonos de un grupo público necesitan esta versión de {=Erevos}.** Los grupos creados a partir de
   contactos funcionan como antes.
 

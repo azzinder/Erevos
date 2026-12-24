@@ -2225,7 +2225,11 @@ come in qualsiasi gruppo, e nessun server sa chi ne fa parte.
   smette di funzionare. Quando finisce si decide alla creazione del gruppo e non cambia mai. La schermata del gruppo
   stesso dice quando finisce. Un membro con un {=Erevos} più vecchio lo tiene, e fino ad allora chiunque può averne
   tenuto una copia o uno screenshot.
-- **Fino a 100 membri,** perché l’intero gruppo deve stare nell’unico messaggio che fa entrare qualcuno.
+- **Fino a 30 membri, o 100 se lo lasci crescere.** Un gruppo creato ora è post-quantistico e ne contiene 30. Chi chiede di
+  entrare in uno pieno aspetta, e la schermata del gruppo ti chiede cosa fare: **Lascialo crescere** lo porta fino a 100
+  membri, e ciò che si scrive da allora non è post-quantistico; **Resta post-quantistico** lo tiene a 30, e chi aspetta
+  non entra. Per crescere serve una risposta dal telefono di ogni membro: fino ad allora la schermata dice **Il gruppo sta
+  per crescere** e chi manca, e puoi ancora cambiare idea. Un gruppo pubblico creato prima ne contiene 100.
 - **Ogni telefono in un gruppo pubblico ha bisogno di questa versione di {=Erevos}.** I gruppi creati dai contatti
   funzionano come prima.
 

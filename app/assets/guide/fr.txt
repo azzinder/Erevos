@@ -2335,7 +2335,12 @@ et aucun serveur n’apprend qui en fait partie.
   lien ne fonctionne plus. Sa fin est fixée à la création du groupe et ne change jamais. L’écran du groupe lui-même
   indique quand il prend fin. Un membre sur un {=Erevos} plus ancien le garde, et d’ici là chacun a pu en garder une
   copie ou une capture d’écran.
-- **Jusqu’à 100 membres,** car tout le groupe doit tenir dans l’unique message qui fait entrer quelqu’un.
+- **Jusqu’à 30 membres, ou 100 si tu le laisses grandir.** Un groupe créé maintenant est post-quantique et en contient 30.
+  Qui demande à entrer dans un groupe plein attend, et l’écran du groupe te demande quoi faire : **Le laisser grandir**
+  le porte jusqu’à 100 membres, et ce qui s’écrit ensuite n’est pas post-quantique ; **Rester post-quantique** le garde à
+  30, et ceux qui attendent n’entrent pas. Pour grandir, il lui faut une réponse du téléphone de chaque membre : d’ici là,
+  l’écran dit **Le groupe va grandir** et qui manque, et tu peux encore changer d’avis. Un groupe public créé avant en
+  contient 100.
 - **Chaque téléphone d’un groupe public a besoin de cette version d’{=Erevos}.** Les groupes faits à partir de contacts
   fonctionnent comme avant.
 

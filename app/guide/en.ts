@@ -2049,7 +2049,11 @@ and go to each member as in any group, and no server learns who is in it.
   messages, photos and files, the next time it is open, and its link stops working. When it ends is set as the group
   is made, and never changes. The group's own screen says when it ends. A member on an older {=Erevos} keeps it, and
   anyone may have kept a copy or a screenshot before then.
-- **Up to 100 members,** as the whole group has to fit in the one message that lets someone in.
+- **Up to 30 members, or 100 if you let it grow.** A group made now is post-quantum and holds 30. Whoever asks to join
+  a full one waits, and you are asked, on the group's own screen, what to do: **Let it grow** takes it up to 100 members,
+  and what is written from then on is not post-quantum; **Stay post-quantum** keeps it at 30, and those who wait are not
+  let in. To grow it needs an answer from every member's phone: until then the screen says **The group is about to
+  grow** and who is missing, and you can still change your mind. A public group made before holds 100.
 - **Every phone in a public group needs this version of {=Erevos}.** Groups made from contacts work as before.
 
 **Why:** only the owner's phone changes the group and lets people in, so changes never race and no server has to put
