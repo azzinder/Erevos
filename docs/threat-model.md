@@ -124,9 +124,11 @@ Notes:
   never move. Between two Erevos that have it, the post-quantum ratchet (spqr.md) also mixes a
   fresh ML-KEM-768 secret into the conversation every few dozen messages, so against someone who
   only recorded it, what comes after each epoch began needs ML-KEM broken too. A private group of
-  up to 15 members is post-quantum (X-Wing MLS, protocol.md §8): made so, or moved once every
+  up to 30 members is post-quantum (X-Wing MLS, protocol.md §8): made so, or moved once every
   member's Erevos can. A public group, a bigger one, and one with a member on an older Erevos stay
-  classic, and someone who recorded them could open them with such a computer. Until the classic
+  classic, and someone who recorded them could open them with such a computer. A group's packets are
+  sealed once more for each member, with X25519 alone: opened later, that shows only that they are a
+  group's, not what they say. Until the classic
   group a group moved from is forgotten (14 days), a phone taken then still holds its keys.
   A call agrees its own keys (DTLS-SRTP) with X25519 alone; between two Erevos new enough its frames
   are also encrypted with keys sealed in the chat (protocol.md §10), so a recorded call holds as long

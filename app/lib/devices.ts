@@ -4561,7 +4561,7 @@ export class Links implements Link, TakenFiles {
       if (!bytes || bytes.length > MAX_HELD_GROUPS) throw new HeldError();
       const data = checkedGroupData(JSON.parse(utf8Decode(bytes)) as unknown);
       if (!data.state || !data.seal) throw new HeldError();
-      held = { state: data.state, seal: data.seal, orphans: data.orphans, given: data.given, groups: data.groups };
+      held = { state: data.state, seal: data.seal, orphans: data.orphans, given: data.given, pieces: data.pieces, welcomes: data.welcomes, groups: data.groups };
     } catch (error) {
       if (error instanceof HeldError || error instanceof FileGoneError || error instanceof FileDamagedError || error instanceof SyntaxError) await answer('nohold');
       return;

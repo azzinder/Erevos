@@ -50,8 +50,8 @@ export const groups: Record<string, string> = {
     "Postkvantna grupa ima najviše {count} članova.",
   "{who} has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.":
     "{who}: ima stariju verziju aplikacije, koja ne može ući u postkvantnu grupu. Dodajte tu osobu ponovo kada ažurira aplikaciju.",
-  "The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.":
-    "Grupa nije postkvantna: sa pozvanima, ima više od 15 članova. Kvantni računar napravljen kasnije mogao bi da otvori njene poruke.",
+  "The group is not post-quantum: with those asked to join, it has more than 30 members. A quantum computer built later could open its messages.":
+    "Grupa nije postkvantna: sa pozvanima, ima više od 30 članova. Kvantni računar napravljen kasnije mogao bi da otvori njene poruke.",
   "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
     "Grupa nije postkvantna: nijedna javna grupa nije. Kvantni računar napravljen kasnije mogao bi da otvori njene poruke.",
   "The group is not post-quantum yet: it becomes so once every member has an app new enough.":

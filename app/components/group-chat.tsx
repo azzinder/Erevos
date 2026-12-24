@@ -1189,7 +1189,7 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
                 {info.pq
                   ? t('The group is post-quantum: not even a quantum computer will open its messages later.')
                   : members.length + info.asked.length > MOST_PQ_MEMBERS
-                    ? t('The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.')
+                    ? t('The group is not post-quantum: with those asked to join, it has more than 30 members. A quantum computer built later could open its messages.')
                     : t('The group is not post-quantum yet: it becomes so once every member has an app new enough.')}
               </Text>
             )}

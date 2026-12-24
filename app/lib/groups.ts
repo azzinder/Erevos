@@ -13,6 +13,8 @@ import {
   MAX_CONTACT_ASKS,
   MAX_QUIET,
   MAX_CONTACT_KEY,
+  GATHERING_LASTS,
+  MAX_GATHERING,
   MAX_GIVEN,
   MAX_GIVEN_EACH,
   MAX_GROUP_DESC,
@@ -24,7 +26,9 @@ import {
   MAX_OUTBOX,
   MAX_MOVED_WELCOME,
   MAX_PQ_KEY,
+  MAX_WELCOMES,
   type About,
+  type Gathering,
   type Group,
   type GroupData,
   type GroupMessage,
@@ -43,7 +47,7 @@ import { decodeGroupCall, type GroupCallSignal } from './group-call-signal';
 import type { GroupContacts } from './group-contacts';
 import { laterRules, ruledOut } from './group-rules';
 import { groupPartsOf, markedOf, MAX_SEEN_TAGS, seenOf, withMarked, withSeen, type Marked, type Seen } from './group-parts';
-import { cleanGroupName, isGroupId, type GroupSignal } from './group-signal';
+import { cleanGroupName, isGroupId, isPiece, MOST_SIGNAL, piecesOf, whole, type GroupSignal } from './group-signal';
 import { t, mark } from './i18n';
 import type { GroupAsk } from './link-wire';
 import { moderated } from './public-rules';
@@ -137,7 +141,14 @@ export const MAX_GROUP_TEXT = 4000;
 export const RENEW_EVERY = 7 * 24 * 3600_000;
 /** The most members a post-quantum group has (crates/erevos-group MOST_PQ_MEMBERS): a group made
  *  with more stays classic, as does a classic one that has more. */
-export const MOST_PQ_MEMBERS = 15;
+export const MOST_PQ_MEMBERS = 30;
+// The most an Erevos from before welcomes in pieces came can be in: a welcome to more does not fit in
+// one message.
+const MOST_WHOLE = 15;
+// The most of a group message in one packet, before it is sealed for its member: the relay takes
+// 64 KiB. More goes in pieces of this many bytes.
+const MOST_PACKET = 64 * 1024 - 256;
+const PACKET_PIECE = 45_000;
 // How long a welcome to the post-quantum group is kept waiting for its commit before this phone
 // asks the admin to put it in anyway (#228).
 const MOVED_WAIT = 24 * 60 * 60 * 1000;
@@ -207,7 +218,7 @@ const LEFT_SENDERS_LAST = 30 * 24 * 60 * 60 * 1000;
  * S6): moved, never copied. Each group as kept, without its messages, which the other has as it was
  * told them, nor its PIN and notifications, which stay on each.
  */
-export type HeldGroups = Pick<GroupData, 'state' | 'seal' | 'orphans' | 'given'> & { groups: Group[] };
+export type HeldGroups = Pick<GroupData, 'state' | 'seal' | 'orphans' | 'given' | 'pieces' | 'welcomes'> & { groups: Group[] };
 
 /** A group as the screens show it. */
 export type GroupInfo = Pick<Group, 'id' | 'name' | 'admin' | 'status'> & {
@@ -251,7 +262,8 @@ type Said =
   // The admin asks for post-quantum key packages, to move the classic group to a post-quantum one
   // (#228); a member answers with one. An Erevos from before hears neither.
   | { t: 'pq?' }
-  | { t: 'pq'; kp: string }
+  // `big`: it puts a welcome together from pieces (lib/group-signal.ts), as a group of more than 15 needs.
+  | { t: 'pq'; kp: string; big?: true }
   | DescSaid
   | RulesSaid
   | ContactSaid
@@ -290,7 +302,7 @@ function decodeSaid(bytes: Uint8Array): Said | null {
       return { t: 'renew', kp: v.kp, ...pq };
     }
     if (v.t === 'pq?') return { t: 'pq?' };
-    if (v.t === 'pq' && typeof v.kp === 'string' && v.kp.length <= MAX_PQ_KEY && /^[A-Za-z0-9+/]+={0,2}$/.test(v.kp)) return { t: 'pq', kp: v.kp };
+    if (v.t === 'pq' && typeof v.kp === 'string' && v.kp.length <= MAX_PQ_KEY && /^[A-Za-z0-9+/]+={0,2}$/.test(v.kp)) return { t: 'pq', kp: v.kp, ...(v.big === true ? { big: true as const } : {}) };
     if (v.t === 'contact' && typeof v.to === 'string' && /^[0-9a-f]{64}$/.test(v.to) && typeof v.key === 'string' && v.key.length <= MAX_CONTACT_KEY && /^[A-Za-z0-9_-]+$/.test(v.key)) {
       if (v.back === undefined) return { t: 'contact', to: v.to, key: v.key };
       if (v.back === true) return { t: 'contact', to: v.to, key: v.key, back: true };
@@ -385,6 +397,28 @@ function decodeRenewed(bytes: Uint8Array): { group: string; welcome: Uint8Array;
     const v = JSON.parse(utf8Decode(bytes.subarray(0, end))) as Record<string, unknown>;
     const welcome = bytes.slice(end + 1);
     return v.v === 1 && (v.kind === 'renewed' || v.kind === 'moved') && isGroupId(v.group) && welcome.length > 0 ? { group: v.group, welcome, kind: v.kind } : null;
+  } catch {
+    return null;
+  }
+}
+
+// A piece of a group message too large for one packet, sealed for the member as the whole would be:
+// a line of JSON, a 0, then its bytes. An Erevos from before takes none.
+function encodePiece({ id, n, of, data }: { id: string; n: number; of: number; data: Uint8Array }): Uint8Array {
+  const head = utf8Encode(JSON.stringify({ v: 1, kind: 'piece', id, n, of }));
+  const out = new Uint8Array(head.length + 1 + data.length);
+  out.set(head, 0);
+  out.set(data, head.length + 1);
+  return out;
+}
+
+function decodePiece(bytes: Uint8Array): { id: string; n: number; of: number; data: Uint8Array } | null {
+  const end = bytes[0] === 0x7b ? bytes.indexOf(0) : -1;
+  if (end < 0) return null;
+  try {
+    const v = JSON.parse(utf8Decode(bytes.subarray(0, end))) as Record<string, unknown>;
+    const data = bytes.slice(end + 1);
+    return v.v === 1 && v.kind === 'piece' && isPiece(v) && data.length > 0 ? { id: v.id, n: v.n, of: v.of, data } : null;
   } catch {
     return null;
   }
@@ -552,6 +586,8 @@ export class Groups {
         seal: this.data.seal,
         orphans: this.data.orphans,
         given: this.data.given,
+        ...(this.data.pieces ? { pieces: this.data.pieces } : {}),
+        ...(this.data.welcomes ? { welcomes: this.data.welcomes } : {}),
         groups: this.data.groups.map(({ messages: _messages, pin: _pin, notify: _notify, look: _look, ...g }) => ({ ...g, messages: [] })),
       };
       // Where its members write to it till the other device makes its keys new: kept on a while.
@@ -559,8 +595,9 @@ export class Groups {
       const left = [...(this.data.left ?? []).filter((l) => l.at >= keep), ...[...(await this.sendersNow())].map((sender) => ({ sender, at: now }))];
       const json = JSON.stringify(held);
       if (json.length > MAX_HELD_GROUPS) throw new Error(t('The groups are too large to move.'));
+      const { pieces: _pieces, welcomes: _welcomes, ...here } = this.data;
       await this.save({
-        ...this.data,
+        ...here,
         state: '',
         seal: '',
         orphans: [],
@@ -595,7 +632,7 @@ export class Groups {
       const held = checkedGroupData(JSON.parse(handed.held) as unknown);
       const { handed: _handed, ...rest } = this.data;
       this.data = rest;
-      await this.takeIn({ state: held.state, seal: held.seal, orphans: held.orphans, given: held.given, groups: held.groups });
+      await this.takeIn({ state: held.state, seal: held.seal, orphans: held.orphans, given: held.given, pieces: held.pieces, welcomes: held.welcomes, groups: held.groups });
     });
   }
 
@@ -618,7 +655,7 @@ export class Groups {
       return { ...rest, keysAt: 0, messages: kept?.messages ?? [], ...(kept?.pin ? { pin: kept.pin } : {}), ...(kept?.notify ? { notify: kept.notify } : {}), ...(kept?.look ? { look: kept.look } : {}) };
     });
     const state = toBase64(await this.intoVault(fromBase64(held.state)));
-    await this.save({ ...this.data, state, seal: held.seal, orphans: held.orphans, given: held.given, groups });
+    await this.save({ ...this.data, state, seal: held.seal, orphans: held.orphans, given: held.given, ...(held.pieces ? { pieces: held.pieces } : {}), ...(held.welcomes ? { welcomes: held.welcomes } : {}), groups });
     this.changed();
   }
 
@@ -1573,6 +1610,8 @@ export class Groups {
       // Everyone who was in, the member taken out too, so its phone knows.
       await this.deliver(id, before, removed.commit, transport);
       const gone = before.find((m) => m.leaf === leaf)?.about?.id ?? '';
+      // A welcome still waiting to go to it opens nothing now.
+      if (this.data.welcomes) await this.save({ ...this.data, welcomes: this.data.welcomes.filter((w) => w.to !== gone || w.group !== id) });
       await this.note(id, 'left', gone);
     });
   }
@@ -1621,6 +1660,7 @@ export class Groups {
    *  who are contacts now. */
   flush(transport: GroupTransport): Promise<void> {
     return this.run(async () => {
+      for (const { to, group } of this.data.welcomes ?? []) await this.sendWelcome(to, group, transport).catch(() => undefined);
       for (const group of this.data.groups) {
         if (group.outbox.length === 0) continue;
         const left: Group['outbox'] = [];
@@ -1702,7 +1742,7 @@ export class Groups {
     if (!admin) return;
     // Saying where this phone reads now, as a renewal's does: the group it moves to sends there.
     const made = await core.pqGroup.keyPackage(await this.state());
-    const sealed = await core.group.seal(made.state, fromHex(id), encodeSaid({ t: 'pq', kp: toBase64(made.keyPackage) }));
+    const sealed = await core.group.seal(made.state, fromHex(id), encodeSaid({ t: 'pq', kp: toBase64(made.keyPackage), big: true }));
     await this.save({ ...this.withGroup({ ...this.find(id)!, pqGiven: Date.now() }), state: toBase64(sealed.state) });
     await this.deliver(id, [admin], sealed.message, transport, true);
   }
@@ -1710,11 +1750,13 @@ export class Groups {
   // On the admin's phone: a member's post-quantum key package to move the group with (#228), from
   // the member it says it is and signed with the key that member signs with in the group: kept
   // till every member gave one, and then the group moves.
-  private async tookPq(id: string, from: string, kp: string, transport: GroupTransport) {
+  private async tookPq(id: string, from: string, kp: string, big: boolean, transport: GroupTransport) {
     const group = this.find(id);
     if (!group?.admin || group.pq || group.status !== 'in' || !core.canPqGroups() || this.isPublic(id)) return;
     if (!(await this.pqFits(kp, from, await this.signingKeys(id)))) return;
-    await this.save(this.withGroup({ ...group, pqKeys: { ...group.pqKeys, [from]: kp } }));
+    const { pqBig: _, ...rest } = group;
+    const able = [...(group.pqBig ?? []).filter((who) => who !== from), ...(big ? [from] : [])];
+    await this.save(this.withGroup({ ...rest, pqKeys: { ...group.pqKeys, [from]: kp }, ...(able.length > 0 ? { pqBig: able } : {}) }));
     await this.tryMove(id, transport);
   }
 
@@ -1765,6 +1807,8 @@ export class Groups {
     }
     const keys = others.map((m) => (m.about ? fitting[m.about.id] : undefined));
     if (keys.some((k) => !k)) return;
+    // More than 15: only with members who all put its welcomes together from pieces.
+    if (members.length + group.asked.length > MOST_WHOLE && others.some((m) => !group.pqBig?.includes(m.about!.id))) return;
     let made: Awaited<ReturnType<typeof core.pqGroup.move>>;
     try {
       made = await core.pqGroup.move(this.kept(), fromHex(id), keys.map((k) => fromBase64(k!)));
@@ -1774,7 +1818,7 @@ export class Groups {
       await this.save(this.withGroup(rest));
       return;
     }
-    const { pqKeys: _, ...rest } = group;
+    const { pqKeys: _, pqBig: _big, ...rest } = group;
     await this.save({ ...this.withGroup({ ...rest, pq: true, movedAt: Date.now(), keysAt: Date.now() }), state: toBase64(made.state) });
     if (others.length > 0) await this.deliver(id, others, encodeRenewed(id, made.welcome, 'moved'), transport, true);
     await this.note(id, mark('The group is post-quantum now: not even a quantum computer will open its messages later.'));
@@ -1982,15 +2026,56 @@ export class Groups {
     const skip = all ? new Set<string>() : this.unreached(id);
     for (const member of members) {
       if (member.me || !member.about || skip.has(member.about.id)) continue;
-      const packet = await this.sealFor(member.about, message);
-      try {
-        await transport.post(member.about, packet, mark);
-      } catch {
-        failed.push({ to: member.about, packet: toBase64(packet), mark });
+      // One too large for a packet, as a welcome to many is: in pieces.
+      for (const part of message.length > MOST_PACKET ? piecesOf(message, PACKET_PIECE).map(encodePiece) : [message]) {
+        const packet = await this.sealFor(member.about, part);
+        try {
+          await transport.post(member.about, packet, mark);
+        } catch {
+          failed.push({ to: member.about, packet: toBase64(packet), mark });
+        }
       }
     }
     const group = this.find(id);
     if (failed.length > 0 && group) await this.save(this.withGroup({ ...group, outbox: [...group.outbox, ...failed].slice(-MAX_OUTBOX) }));
+  }
+
+  // Keeps a piece that came, from `from`, and says the whole once all of it is here: null till then,
+  // or when it is not what its name says. The caller lets go of it once it took it (`gathered`), so
+  // one this phone stops at is there again with the last piece.
+  private async gather(from: string, piece: { id: string; n: number; of: number; data: Uint8Array }): Promise<Uint8Array | null> {
+    const now = Date.now();
+    const kept = (this.data.pieces ?? []).filter((p) => now - p.at < GATHERING_LASTS);
+    const same = (p: Gathering) => p.id === piece.id && p.from === from && p.of === piece.of;
+    const was = kept.find(same);
+    const set: Gathering = { id: piece.id, from, of: piece.of, at: was?.at ?? now, got: { ...was?.got, [piece.n]: toBase64(piece.data) } };
+    await this.save({ ...this.data, pieces: [...kept.filter((p) => !same(p)), set].slice(-MAX_GATHERING) });
+    const got = Array.from({ length: set.of }, (_, n) => set.got[n]);
+    if (got.some((p) => p === undefined)) return null;
+    const made = whole(piece.id, got.map(fromBase64));
+    if (!made) await this.gathered(piece.id, from);
+    return made;
+  }
+
+  private async gathered(id: string, from: string) {
+    const { pieces, ...rest } = this.data;
+    const left = (pieces ?? []).filter((p) => p.id !== id || p.from !== from);
+    await this.save({ ...rest, ...(left.length > 0 ? { pieces: left } : {}) });
+  }
+
+  // On the admin's phone: the welcome kept for a contact it put in a group (GroupData.welcomes), in
+  // their chat, in pieces when it is too large for one message. It goes from there once it left.
+  private async sendWelcome(to: string, id: string, transport: GroupTransport) {
+    const kept = this.data.welcomes?.find((w) => w.to === to && w.group === id);
+    const group = this.find(id);
+    if (kept && group?.status === 'in') {
+      const data = fromBase64(kept.data);
+      if (data.length <= MOST_SIGNAL) await transport.signal(to, { group: id, kind: 'welcome', data, name: group.name });
+      else for (const piece of piecesOf(data, MOST_SIGNAL)) await transport.signal(to, { group: id, kind: 'piece', ...piece, name: group.name });
+    }
+    const { welcomes, ...rest } = this.data;
+    const left = (welcomes ?? []).filter((w) => w.to !== to || w.group !== id);
+    await this.save({ ...rest, ...(left.length > 0 ? { welcomes: left } : {}) });
   }
 
   private async sealFor(about: About, message: Uint8Array): Promise<Uint8Array> {
@@ -2014,7 +2099,7 @@ export class Groups {
       id,
       open
         ? mark('The group is not post-quantum: no public group is. A quantum computer built later could open its messages.')
-        : mark('The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.'),
+        : mark('The group is not post-quantum: with those asked to join, it has more than 30 members. A quantum computer built later could open its messages.'),
     );
   }
 
@@ -2056,16 +2141,26 @@ export class Groups {
       if (request) return;
       if (signal.kind === 'ask') {
         // A post-quantum group's ask is answered with a post-quantum key package, once, even after
-        // a classic one went for it from before this phone could (#228).
+        // a classic one went for it from before this phone could (#228), or one that said nothing of
+        // pieces (`big`), which a group of more than 15 does not take.
         const pq = signal.pq === true && core.canPqGroups();
-        const given = `${signal.group}:${identity}${pq ? ':pq' : ''}`;
+        const given = `${signal.group}:${identity}${pq ? ':big' : ''}`;
         // Each contact has a few of their own, so no one fills the list for the others; full all
         // the same, its oldest goes (the slice below), never the new ask.
-        const theirs = this.data.given.filter((g) => g.endsWith(`:${identity}`) || g.endsWith(`:${identity}:pq`)).length;
+        const theirs = this.data.given.filter((g) => g.startsWith(identity, 33)).length;
         if (this.find(signal.group) || this.data.given.includes(given) || theirs >= MAX_GIVEN_EACH) return;
         const made = pq ? await core.pqGroup.keyPackage(await this.state()) : await core.group.keyPackage(await this.state());
         await this.save({ ...this.data, state: toBase64(made.state), given: [...this.data.given, given].slice(-MAX_GIVEN) });
-        await transport.signal(identity, { group: signal.group, kind: 'keys', data: made.keyPackage, ...(pq ? { pq: true as const } : {}) });
+        await transport.signal(identity, { group: signal.group, kind: 'keys', data: made.keyPackage, ...(pq ? { pq: true as const, big: true as const } : {}) });
+        return;
+      }
+      if (signal.kind === 'piece') {
+        // Only from a contact this phone gave a key package for the group, as a welcome.
+        if (this.find(signal.group)?.status === 'in' || !this.data.given.includes(`${signal.group}:${identity}:big`)) return;
+        const data = await this.gather(identity, signal);
+        if (!data) return;
+        await this.welcomed(identity, { group: signal.group, kind: 'welcome', data, name: signal.name }, transport);
+        await this.gathered(signal.id, identity);
         return;
       }
       if (signal.kind === 'keys') {
@@ -2090,10 +2185,18 @@ export class Groups {
           if (about?.id !== identity) return;
         }
         const before = await this.membersIn(group.id);
+        // Of more than 15, only who puts its welcome together from pieces.
+        if (group.pq && !signal.big && before.length >= MOST_WHOLE) {
+          await this.save(this.withGroup({ ...group, asked: group.asked.filter((i) => i !== identity) }));
+          await this.note(group.id, 'needs newer', identity);
+          return;
+        }
         const added = await core.group.add(this.kept(), fromHex(group.id), signal.data);
-        await this.save({ ...this.withGroup({ ...group, asked: group.asked.filter((i) => i !== identity) }), state: toBase64(added.state) });
+        // The welcome is kept with the change that puts them in, till it left (sendWelcome).
+        const welcomes = [...(this.data.welcomes ?? []).filter((w) => w.to !== identity || w.group !== group.id), { to: identity, group: group.id, data: toBase64(added.welcome) }].slice(-MAX_WELCOMES);
+        await this.save({ ...this.withGroup({ ...group, asked: group.asked.filter((i) => i !== identity) }), state: toBase64(added.state), welcomes });
         // The welcome first: whatever the others then write comes after it.
-        await transport.signal(identity, { group: group.id, kind: 'welcome', data: added.welcome, name: group.name });
+        await this.sendWelcome(identity, group.id, transport).catch(() => undefined);
         await this.deliver(group.id, before, added.commit, transport);
         await this.note(group.id, 'joined', identity);
         // A classic group asked to move asks its newcomer too (#228); the others gave already.
@@ -2102,42 +2205,46 @@ export class Groups {
         await this.describeAgain(group.id, transport).catch(() => undefined);
         return;
       }
-      // A welcome: only from the contact this phone gave a key package for the group.
-      if (this.find(signal.group)?.status === 'in' || !(this.data.given.includes(`${signal.group}:${identity}`) || this.data.given.includes(`${signal.group}:${identity}:pq`))) return;
-      if (!isGroupId(signal.group)) return;
-      // A group that moved to a post-quantum one is known here by its first id too (#228).
-      const joined = core.canPqGroups() ? await core.pqGroup.joinAs(await this.state(), fromHex(signal.group), signal.data) : await core.group.join(await this.state(), signal.data);
-      if (toHex(joined.id) !== signal.group) return;
-      // Its admin, at leaf 0, has to be the contact who asked this phone in: else a contact could
-      // make a group as someone else, and be asked for contact links as them.
-      const admin = (await this.membersIn(signal.group, joined.state)).find((m) => m.leaf === 0);
-      if (admin?.about?.id !== identity) return;
-      const pq = core.canPqGroups() && (await core.pqGroup.is(joined.state, joined.id).catch(() => false));
-      const at = Date.now();
-      const group: Group = {
-        id: signal.group,
-        name: signal.name || 'Group',
-        admin: false,
-        status: 'in',
-        asked: [],
-        later: [],
-        outbox: [],
-        messages: [
-          { at, from: '', text: `${identity}|added you`, tag: '', note: true },
-          ...(pq ? [{ at, from: '', text: mark('The group is post-quantum: not even a quantum computer will open its messages later.'), tag: '', note: true }] : []),
-        ],
-        readAt: 0,
-        keysAt: at,
-        ...(pq ? { pq: true as const } : {}),
-      };
-      await this.save({ ...this.withGroup(group), state: toBase64(joined.state), given: this.data.given.filter((g) => !g.startsWith(`${signal.group}:`)) });
-      if (!pq) await this.sayClassic(signal.group);
-      this.changed();
-      // What came for it before the welcome.
-      const orphans = this.data.orphans;
-      await this.save({ ...this.data, orphans: [] });
-      for (const orphan of orphans) await this.openLocked(fromBase64(orphan), transport);
+      await this.welcomed(identity, signal, transport);
     });
+  }
+
+  // A welcome: only from the contact this phone gave a key package for the group.
+  private async welcomed(identity: string, signal: Extract<GroupSignal, { kind: 'welcome' }>, transport: GroupTransport): Promise<void> {
+    if (this.find(signal.group)?.status === 'in' || !this.data.given.some((g) => g.startsWith(`${signal.group}:${identity}`))) return;
+    if (!isGroupId(signal.group)) return;
+    // A group that moved to a post-quantum one is known here by its first id too (#228).
+    const joined = core.canPqGroups() ? await core.pqGroup.joinAs(await this.state(), fromHex(signal.group), signal.data) : await core.group.join(await this.state(), signal.data);
+    if (toHex(joined.id) !== signal.group) return;
+    // Its admin, at leaf 0, has to be the contact who asked this phone in: else a contact could
+    // make a group as someone else, and be asked for contact links as them.
+    const admin = (await this.membersIn(signal.group, joined.state)).find((m) => m.leaf === 0);
+    if (admin?.about?.id !== identity) return;
+    const pq = core.canPqGroups() && (await core.pqGroup.is(joined.state, joined.id).catch(() => false));
+    const at = Date.now();
+    const group: Group = {
+      id: signal.group,
+      name: signal.name || 'Group',
+      admin: false,
+      status: 'in',
+      asked: [],
+      later: [],
+      outbox: [],
+      messages: [
+        { at, from: '', text: `${identity}|added you`, tag: '', note: true },
+        ...(pq ? [{ at, from: '', text: mark('The group is post-quantum: not even a quantum computer will open its messages later.'), tag: '', note: true }] : []),
+      ],
+      readAt: 0,
+      keysAt: at,
+      ...(pq ? { pq: true as const } : {}),
+    };
+    await this.save({ ...this.withGroup(group), state: toBase64(joined.state), given: this.data.given.filter((g) => !g.startsWith(`${signal.group}:`)) });
+    if (!pq) await this.sayClassic(signal.group);
+    this.changed();
+    // What came for it before the welcome.
+    const orphans = this.data.orphans;
+    await this.save({ ...this.data, orphans: [] });
+    for (const orphan of orphans) await this.openLocked(fromBase64(orphan), transport);
   }
 
   /** A group message from the relay. Says whether it was one for this phone. */
@@ -2159,17 +2266,31 @@ export class Groups {
       } catch {
         return false;
       }
-      const renewed = decodeRenewed(message);
-      if (renewed) {
-        // One that puts this phone in the post-quantum group anew, once it is in it, is a renewal's.
-        if (renewed.kind === 'moved' && !this.find(renewed.group)?.pq) await this.moved(renewed.group, renewed.welcome, transport);
-        else await this.rejoined(renewed.group, renewed.welcome, transport);
+      const piece = decodePiece(message);
+      if (piece) {
+        const all = await this.gather('', piece);
+        if (all) {
+          await this.unsealedCame(all, transport);
+          await this.gathered(piece.id, '');
+        }
         return true;
       }
-      if (await this.unsealed(message, transport)) return true;
-      await this.openLocked(message, transport);
+      await this.unsealedCame(message, transport);
       return true;
     });
+  }
+
+  // A group message, out of the seal made for this phone.
+  private async unsealedCame(message: Uint8Array, transport: GroupTransport): Promise<void> {
+    const renewed = decodeRenewed(message);
+    if (renewed) {
+      // One that puts this phone in the post-quantum group anew, once it is in it, is a renewal's.
+      if (renewed.kind === 'moved' && !this.find(renewed.group)?.pq) await this.moved(renewed.group, renewed.welcome, transport);
+      else await this.rejoined(renewed.group, renewed.welcome, transport);
+      return;
+    }
+    if (await this.unsealed(message, transport)) return;
+    await this.openLocked(message, transport);
   }
 
   protected async openLocked(message: Uint8Array, transport: GroupTransport): Promise<void> {
@@ -2224,7 +2345,7 @@ export class Groups {
         return;
       }
       if (said.t === 'pq') {
-        if (now.admin) await this.tookPq(id, from, said.kp, transport);
+        if (now.admin) await this.tookPq(id, from, said.kp, said.big === true, transport);
         return;
       }
       if (said.t === 'call') {

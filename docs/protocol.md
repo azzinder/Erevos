@@ -25,7 +25,7 @@ HKDF-SHA256 (RFC 5869), `HMAC` is HMAC-SHA256. Sizes are in bytes.
 | KDF | HKDF-SHA256 | `hkdf`, `sha2` |
 | Message AEAD | ChaCha20-Poly1305 | `chacha20poly1305` |
 | Sealed packets (app) | AES-256-GCM, HKDF/HMAC-SHA256 | `@noble/hashes`, platform AES |
-| Groups | MLS (RFC 9420), `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (X-Wing, post-quantum, up to 15 members) or `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` | OpenMLS 0.9 |
+| Groups | MLS (RFC 9420), `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (X-Wing, post-quantum, up to 30 members) or `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` | OpenMLS 0.9 |
 | Password slots | PBKDF2-SHA256 200,000 rounds, then Argon2id 32 MiB, 3 passes | platform / `@noble/hashes` |
 
 All secrets in the Rust core are zeroized on drop. The core keeps no state between calls: the app
@@ -457,16 +457,29 @@ sealFor`).
 `crates/erevos-group/src/lib.rs`, `app/lib/groups.ts`, `app/lib/group-signal.ts`, [public-groups.md](public-groups.md)
 
 - **Ciphersuite** `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (`0x004F`, X-Wing:
-  ML-KEM-768 with X25519, draft-ietf-mls-pq-ciphersuites) for a private group made with up to 15
+  ML-KEM-768 with X25519, draft-ietf-mls-pq-ciphersuites) for a private group made with up to 30
   members (`MOST_PQ_MEMBERS`); `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` for a public group,
   a bigger one, and every group made before. Every message, commits included, is an MLS
   `PrivateMessage`. Messages from up to 5 past epochs still open.
 - **Post-quantum groups (#228).** The admin of a post-quantum group asks its contacts with
   `pq: true`, and takes only a post-quantum key package back: an older Erevos answers with a
-  classic one, which is refused with a note to the admin. 15 members keeps each commit and welcome
-  under the relay's 64 KiB and the 1:1 signal's 48,000 base64 characters (an X-Wing key package is
-  about 2.6 KB, a commit for 15 members about 41 KB).
-- **Moving a classic group.** Each `RENEW_EVERY`, the admin of a classic private group of up to 15
+  classic one, which is refused with a note to the admin. 30 members keeps each commit
+  under the relay's 64 KiB (an X-Wing key package is about 3 KB, a commit for 30 members about 44 KB).
+- **Welcomes in pieces.** A Welcome grows past one message: about 60 KB for a newcomer to a group
+  of 30, 95 KB for the one that moves a classic group. One over 36,000 bytes goes to a newcomer, in
+  their chat, as signals of kind `piece` (`id`, `n`, `of`, `data`, `name`); a group message over
+  64 KiB less 256 bytes goes to a member as packets of 45,000 bytes at most, each a line of JSON
+  (`{v:1, kind:'piece', id, n, of}`), a 0 and its bytes, sealed for the member as any. `id` is the
+  first 16 bytes of the whole's SHA-256, and `of` is 8 at most: what the pieces make is taken only
+  when it has that hash, then checked as if it came whole. They come in any order, or twice, and are
+  kept, with who sent them, across restarts: at most 8 unfinished at a time, for 14 days. From a chat
+  they are taken only from a contact given a key package for that group. A newcomer's Welcome is kept
+  on the admin's phone with the commit that puts them in, until all of it left. An older Erevos takes
+  no pieces: a key package says `big: true` when its phone does, and without it nobody is put in as
+  the 16th member or later, nor a classic group of more than 15 moved. A member on an older Erevos,
+  in before, still reads the group, its commits being whole; only a new Welcome to it, after its keys
+  were made new in a group of nearly 30, may wait until it updates.
+- **Moving a classic group.** Each `RENEW_EVERY`, the admin of a classic private group of up to 30
   members, counting the contacts asked to join and not in yet, asks the members for post-quantum key packages (group message `pq?`); each answers with
   one (`pq`), sealed for the admin alone, at most once a day; a newcomer to the group is asked as it
   joins. Once every member gave one signed with the key it signs with in the group now, and saying
@@ -484,7 +497,7 @@ sealFor`).
   putting it in anew with that key package then waits for its Welcome (`Renewing`, `rejoin`), as
   a renewal's does. A contact asked to join after the move takes the post-quantum group and knows
   it by the group's first id (`join_as`). Contacts asked to join and not in yet do not hold the move, and are asked again for
-  post-quantum key packages once it is done. A group that stays classic (more than 15 with those
+  post-quantum key packages once it is done. A group that stays classic (more than 30 with those
   asked, or public) says so once, as a note in its chat, on each phone. The app keeps the group's first id; the state maps it
   to the new MLS group. The classic group is kept 14 days (`SETTLE_AFTER`, longer than a member
   waits to ask for new keys) to open what members wrote there before the move reached them

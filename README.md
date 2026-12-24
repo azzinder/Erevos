@@ -56,7 +56,7 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 | | |
 |---|---|
-| **Talk** | Messages, voice and video calls and groups, end-to-end encrypted and post-quantum (PQXDH with ML-KEM-768, ML-DSA signatures, the double ratchet; calls and MLS groups of up to 15 members too), with no phone number, email or user name. You add people with a QR code, a link, a code, or by touching two phones together (NFC), and a green shield shows who you verified in person. «Typing…» in chats and groups, polls, sketches, a nudge, voice messages you can read as words, reminders from any message or calendar file, any chat exported as a text file, voice messages heard once, and messages on paper as QR codes, encrypted, carried by hand. Long chats open at once, and a chat says when your messages wait at the server. |
+| **Talk** | Messages, voice and video calls and groups, end-to-end encrypted and post-quantum (PQXDH with ML-KEM-768, ML-DSA signatures, the double ratchet; calls and MLS groups of up to 30 members too), with no phone number, email or user name. You add people with a QR code, a link, a code, or by touching two phones together (NFC), and a green shield shows who you verified in person. «Typing…» in chats and groups, polls, sketches, a nudge, voice messages you can read as words, reminders from any message or calendar file, any chat exported as a text file, voice messages heard once, and messages on paper as QR codes, encrypted, carried by hand. Long chats open at once, and a chat says when your messages wait at the server. |
 | **Choose how you are seen** | **SPEED**, where typing and calls go straight from phone to phone; **ANONYMOUS**, where only the server sees your address; or **INVISIBLE**, everything through Tor. Or a **VPN for Erevos alone**: WireGuard from your provider's .conf or QR code, or a SOCKS5, HTTPS or Shadowsocks proxy, also from a QR code, with «Never without the VPN» and a backup proxy, that leaves the phone's own VPN free and hides your address from the servers (your VPN provider still sees it); on a phone, calls and Tor go through it too. Hidden chats, a second password for a hidden space, a PIN for each chat, screenshots blocked when you want, and a panic button that can delete chosen chats on the other phones too. **SOS** to the contacts you chose in one tap, with where you are, and a **person-in-danger switch** whose words go by themselves if you do not open Erevos. |
 | **With or without internet** | Through a server that reads nothing, through Nostr, or with no internet at all: Bluetooth, Wi-Fi, other Erevos phones that carry the message, encrypted SMS, LoRa radios (Meshtastic, by Bluetooth or a USB-C cable), and a road inside DNS, through Erevos's own Soar server, that opens when nothing else gets out, once you have said it may. Notifications while Erevos is closed come through a UnifiedPush app of your choice, and on Android a small watcher says how many Erevos messages came after Android closes the app. |
 | **Outdoors** | Outings: live location, a map of the members, SOS to everyone, «I'm fine» on a timer and a base phone that bridges LoRa and the internet. Offline maps with street names, paths, peaks and contour lines, cut by our server when you ask: a continent, a country, a region or around a town. They are kept encrypted on the phone, and passed from phone to phone on an outing. |
@@ -155,7 +155,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 214.
 | Feature | Lite | Erevos | Erevos+ |
 |---|:-:|:-:|:-:|
 | Text, photos, videos, files and voice messages, end-to-end encrypted | ✓ | ✓ | ✓ |
-| Post-quantum: chats, calls and groups of up to 15 members, with ML-KEM and ML-DSA signatures <sub>Calls between apps new enough; Erevos+: its own chats, and Signal one-to-one</sub> | ✓ | ✓ | ✓ |
+| Post-quantum: chats, calls and groups of up to 30 members, with ML-KEM and ML-DSA signatures <sub>Calls between apps new enough; Erevos+: its own chats, and Signal one-to-one</sub> | ✓ | ✓ | ✓ |
 | Long chats open at once and scroll lightly: only what is near the screen is drawn <sub>Erevos+: the other networks too</sub> | ✓ | ✓ | ✓ |
 | ✓ sent, ✓✓ arrived, ✓✓✓ read | ✓ | ✓ | ✓ |
 | «Typing…», «online», and offline to whoever you choose | ✓ | ✓ | ✓ |
@@ -208,7 +208,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 214.
 
 | Feature | Lite | Erevos | Erevos+ |
 |---|:-:|:-:|:-:|
-| Private groups encrypted with MLS, with @mentions and a description <sub>Post-quantum up to 15 members; inside a hidden place too</sub> | ✓ | ✓ | ✓ |
+| Private groups encrypted with MLS, with @mentions and a description <sub>Post-quantum up to 30 members; inside a hidden place too</sub> | ✓ | ✓ | ✓ |
 | A colour for each person in a group | ✓ | ✓ | ✓ |
 | Public groups up to 100 members, with admins <sub>A different «face» in each public group</sub> | ✓ | ✓ | ✓ |
 | One-off groups that end at a set time | ✓ | ✓ | ✓ |
@@ -436,7 +436,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 214.
 - **Not everything has been tried on real phones.** The newest features among them; the changelog and the guide say which.
 - **A server sees some things.** Not what you write, but when messages arrive and, unless the space is on INVISIBLE, the address
   your phone connects from.
-- **Not everything is post-quantum.** Chats, calls between apps new enough, groups of up to 15 members (an older group
+- **Not everything is post-quantum.** Chats, calls between apps new enough, groups of up to 30 members (an older group
   once every member's app can) and the connection to a server as new as the app are; larger and public groups, Tor and
   WireGuard's own keys are not ([threat model](docs/threat-model.md)).
 - **SMS are not private.** When Erevos is your SMS app, your carrier sees SMS as with any app.

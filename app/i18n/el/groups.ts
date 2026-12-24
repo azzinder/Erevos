@@ -50,8 +50,8 @@ export const groups: Record<string, string> = {
     "Μια μετακβαντική ομάδα έχει έως {count} μέλη.",
   "{who} has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.":
     "{who}: έχει παλιότερη έκδοση της εφαρμογής, που δεν μπαίνει σε μετακβαντική ομάδα. Κάνε ξανά την προσθήκη μόλις την ενημερώσει.",
-  "The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.":
-    "Η ομάδα δεν είναι μετακβαντική: μαζί με όσους έχουν προσκληθεί, έχει πάνω από 15 μέλη. Ένας κβαντικός υπολογιστής που θα φτιαχτεί αργότερα θα μπορούσε να ανοίξει τα μηνύματά της.",
+  "The group is not post-quantum: with those asked to join, it has more than 30 members. A quantum computer built later could open its messages.":
+    "Η ομάδα δεν είναι μετακβαντική: μαζί με όσους έχουν προσκληθεί, έχει πάνω από 30 μέλη. Ένας κβαντικός υπολογιστής που θα φτιαχτεί αργότερα θα μπορούσε να ανοίξει τα μηνύματά της.",
   "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
     "Η ομάδα δεν είναι μετακβαντική: καμία δημόσια ομάδα δεν είναι. Ένας κβαντικός υπολογιστής που θα φτιαχτεί αργότερα θα μπορούσε να ανοίξει τα μηνύματά της.",
   "The group is not post-quantum yet: it becomes so once every member has an app new enough.":

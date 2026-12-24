@@ -50,8 +50,8 @@ export const groups: Record<string, string> = {
     "Um grupo pós-quântico tem no máximo {count} membros.",
   "{who} has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.":
     "{who} tem uma versão anterior do app, que não pode entrar em um grupo pós-quântico. Adicione essa pessoa de novo quando ela atualizar o app.",
-  "The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.":
-    "O grupo não é pós-quântico: com os convidados, tem mais de 15 membros. Um computador quântico construído depois poderia abrir as mensagens dele.",
+  "The group is not post-quantum: with those asked to join, it has more than 30 members. A quantum computer built later could open its messages.":
+    "O grupo não é pós-quântico: com os convidados, tem mais de 30 membros. Um computador quântico construído depois poderia abrir as mensagens dele.",
   "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
     "O grupo não é pós-quântico: nenhum grupo público é. Um computador quântico construído depois poderia abrir as mensagens dele.",
   "The group is not post-quantum yet: it becomes so once every member has an app new enough.":

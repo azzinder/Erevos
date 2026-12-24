@@ -1063,11 +1063,11 @@ impl Member {
 
 /// The most members a public group has, so its welcome fits in one relay message.
 pub const MOST_MEMBERS: usize = 100;
-/// The most members a post-quantum group has, so a newcomer's welcome fits in one message of a
-/// contact's chat (lib/group-signal.ts MAX_DATA), and the welcome that moves a classic group in one
-/// relay message: its keys are about forty times a classic one's. A private group with more stays
-/// classic.
-pub const MOST_PQ_MEMBERS: usize = 15;
+/// The most members a post-quantum group has, so each commit, which goes to every member, fits in
+/// one relay message: its keys are about forty times a classic one's. Past 15, its welcomes go in
+/// pieces (lib/groups.ts), which an Erevos from before does not put together. A private group with
+/// more stays classic.
+pub const MOST_PQ_MEMBERS: usize = 30;
 
 #[cfg(test)]
 mod kept;
@@ -1743,11 +1743,15 @@ mod tests {
         let newcomer = Member::new(&[b'n'; 400]).unwrap();
         let (again, welcome) = alice.add(&id, &[&newcomer.key_package_pq().unwrap()]).unwrap();
         // The relay takes 64 KiB a message: room for its sealing, and the moving welcome's line.
-        for sent in [&remove, &update, &again, &moved] {
+        let renewing = members[3].key_package_pq().unwrap();
+        for sent in [&remove, &update, &again] {
             assert!(sent.len() < 60_000, "{}", sent.len());
         }
-        // A newcomer's goes in a contact's chat, as base64: 48 000 letters at most there.
-        assert!(welcome.len() * 4 / 3 < 47_000, "{}", welcome.len());
+        // Its welcomes go in pieces, four of 45 000 bytes at most.
+        for sent in [&moved, &welcome] {
+            assert!(sent.len() < 150_000, "{}", sent.len());
+        }
+        assert!(renewing.len() < 4_000);
     }
 
     #[test]

@@ -32,8 +32,11 @@ and 0.1.15 never came out.
 - **Calls no longer close Erevos** (Android): as an Erevos call connected, Erevos ended by itself on 64-bit ARM
   phones, which nearly all are, when both sides had the calls encrypted once more, post-quantum (#264). A call with
   someone who has not updated yet goes without that second encryption, still end-to-end encrypted, and says so.
-- **A group call says when it is not post-quantum**: in a public group, a group of more than 15, or with someone whose
+- **A group call says when it is not post-quantum**: in a public group, a group of more than 30, or with someone whose
   app cannot yet. Until now it only said when it was.
+- **Post-quantum groups of up to 30 members**: until now up to 15. An older private group of 16 to 30 becomes
+  post-quantum by itself, once every member has updated. To be put in as the 16th member or later, a contact needs this
+  version; until they have it, the group's admin is told.
 
 ### Under the hood
 
@@ -41,6 +44,8 @@ and 0.1.15 never came out.
   set, but made with a value from the space's key too: a copy of the phone's storage gives nothing to guess it by
   without that key (`lock/hidden-way.ts`, docs/protocol.md). Its wrong tries are counted apart from the password's, and
   no backup holds it.
+- **An invitation to a private group is not lost on the way**: what lets a contact in is kept on the admin's phone until
+  it leaves, and tried again. Until now, with the connection cut at that moment, they were in the group and never knew.
 - **What the locked camera takes is post-quantum on the phone**: the key that Erevos keeps to encrypt it while locked
   has an ML-KEM-768 half too. Nothing to do: it is made the next time a space opens, and what was taken before opens.
 - **What goes to a contact's server through another is post-quantum in more cases**: its outer encryption, which hides
