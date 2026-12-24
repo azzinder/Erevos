@@ -20,7 +20,10 @@
 //! On Android, WebRTC (Google's, built by Jitsi, react-native-webrtc 155) takes a frame encryptor
 //! only as a C++ object (webrtc::FrameEncryptorInterface, api/crypto/frame_encryptor_interface.h,
 //! and its decryptor), which `native` below makes by hand, with its table of virtual functions laid
-//! out as the C++ compiler lays it out for 64-bit ARM and x86 (the Itanium C++ ABI).
+//! out as that WebRTC reads it: on 64-bit x86 as the Itanium C++ ABI has it, a pointer for each
+//! function; on 64-bit ARM, where Chromium's build turns on clang's relative tables, 32 bits for each,
+//! how far the function is from the table. A new WebRTC is looked at again before it is taken
+//! (`native::RELATIVE`): the wrong table ends the app as a call connects (#264).
 
 use aes_gcm::aead::{AeadInPlace, KeyInit};
 use aes_gcm::{Aes256Gcm, Nonce, Tag};
@@ -125,7 +128,7 @@ pub mod native {
 
     use super::*;
     use std::ffi::c_void;
-    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::atomic::{AtomicI32, AtomicUsize, Ordering};
 
     /// std::span<const uint8_t> and std::span<uint8_t> as libc++ lays them out: a pointer and a length,
     /// passed by value as two words.
@@ -175,6 +178,43 @@ pub mod native {
 
     // Only read; the pointers in it are functions and null.
     unsafe impl Sync for Table {}
+
+    /// Whether this phone's WebRTC reads relative tables. Read in the libjingle_peerconnection_so.so of
+    /// org.jitsi:webrtc 155.0.1: before it calls a virtual function, arm64-v8a does
+    /// `ldrsw x9, [x8]; add x8, x8, x9`, x86_64 `call *(%rax)`. app/checks/call-frames.check.ts holds
+    /// the version this was read in.
+    pub const RELATIVE: bool = cfg!(target_arch = "aarch64");
+
+    /// The same table as clang's relative C++ ABI has it (-fexperimental-relative-c++-abi-vtables): the
+    /// same eight places, 32 bits each, a function's being its address less that of the first
+    /// function's place, where the object's first word points. It stays in this library beside the
+    /// functions, so that 32 bits reach them.
+    #[repr(C, align(8))]
+    struct Relative([AtomicI32; 8]);
+
+    static SEALS_RELATIVE: Relative = Relative([const { AtomicI32::new(0) }; 8]);
+    static OPENS_RELATIVE: Relative = Relative([const { AtomicI32::new(0) }; 8]);
+
+    impl Relative {
+        /// Where an object's first word points, with the functions of `table` written in; None when
+        /// one is out of reach. Written each time, always the same.
+        fn of(&'static self, table: &Table) -> Option<*const c_void> {
+            let start = &self.0[2] as *const AtomicI32;
+            let functions = [
+                table.add_ref as usize,
+                table.release as usize,
+                table.destroy as usize,
+                table.destroy_deleting as usize,
+                table.work as usize,
+                table.most as usize,
+            ];
+            for (place, function) in self.0[2..].iter().zip(functions) {
+                let far = i32::try_from(function.wrapping_sub(start as usize) as isize).ok()?;
+                place.store(far, Ordering::Release);
+            }
+            Some(start as *const c_void)
+        }
+    }
 
     #[repr(C)]
     pub struct Crypt {
@@ -290,9 +330,15 @@ pub mod native {
     /// A new encryptor (`seals`) or decryptor with `key`, as WebRTC's C++ takes it, with one reference;
     /// 0 when the key is not 32 bytes.
     pub fn make(key: &[u8], seals: bool) -> i64 {
+        make_with(key, seals, RELATIVE)
+    }
+
+    fn make_with(key: &[u8], seals: bool, relative: bool) -> i64 {
         let Some(cipher) = cipher(key) else { return 0 };
-        let table = if seals { &SEALS } else { &OPENS };
-        let crypt = Box::new(Crypt { table: &table.add_ref as *const _ as *const c_void, refs: AtomicUsize::new(1), cipher });
+        let (table, short) = if seals { (&SEALS, &SEALS_RELATIVE) } else { (&OPENS, &OPENS_RELATIVE) };
+        let first = if relative { short.of(table) } else { Some(&table.add_ref as *const _ as *const c_void) };
+        let Some(first) = first else { return 0 };
+        let crypt = Box::new(Crypt { table: first, refs: AtomicUsize::new(1), cipher });
         Box::into_raw(crypt) as i64
     }
 
@@ -314,15 +360,56 @@ pub mod native {
         type Decrypt = unsafe extern "C" fn(*mut Crypt, i32, *const c_void, Span, Span, SpanMut) -> Opened;
 
         // Called as WebRTC calls them: through the object's first word.
-        unsafe fn slot(crypt: i64, at: usize) -> *const c_void {
+        unsafe fn slot(crypt: i64, at: usize, relative: bool) -> *const c_void {
+            if relative {
+                let table = *(crypt as *const *const i32);
+                return (table as *const u8).offset(*table.add(at) as isize) as *const c_void;
+            }
             let table = *(crypt as *const *const *const c_void);
             *table.add(at)
         }
 
+        // As the WebRTC of 64-bit x86 reads the table.
         #[test]
         fn through_the_table() {
+            through(false);
+        }
+
+        // As the WebRTC of 64-bit ARM phones does (#264).
+        #[test]
+        fn through_the_relative_table() {
+            through(true);
+        }
+
+        // What WebRTC's own code for setFrameEncryptor does on a phone, instruction by instruction
+        // (org.jitsi:webrtc 155.0.1, arm64-v8a, Java_J_N_Mv2l6tww): AddRef, the sender's own function,
+        // Release. The object is what the app makes there, not one of a layout the test chose.
+        #[cfg(target_arch = "aarch64")]
+        #[test]
+        fn as_an_arm_phone_calls_it() {
+            let s = make(&[7u8; 32], true);
+            unsafe {
+                let refs = || (*(s as *const Crypt)).refs.load(Ordering::SeqCst);
+                for (offset, after) in [(0usize, 2usize), (4, 1)] {
+                    std::arch::asm!(
+                        "ldr x8, [x0]",
+                        "ldrsw x9, [x8, x10]",
+                        "add x8, x8, x9",
+                        "blr x8",
+                        in("x10") offset,
+                        in("x0") s,
+                        clobber_abi("C"),
+                    );
+                    assert_eq!(refs(), after);
+                }
+                let_go(s);
+            }
+        }
+
+        fn through(relative: bool) {
             let key = [7u8; 32];
-            let (s, o) = (make(&key, true), make(&key, false));
+            let (s, o) = (make_with(&key, true, relative), make_with(&key, false, relative));
+            let slot = |crypt, at| unsafe { slot(crypt, at, relative) };
             unsafe {
                 let frame = [0u8, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
                 let most: unsafe extern "C" fn(*mut Crypt, i32, usize) -> usize = std::mem::transmute(slot(s, 5));

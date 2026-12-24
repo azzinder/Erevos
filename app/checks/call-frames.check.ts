@@ -75,6 +75,20 @@ test('the head stays as it was; anything changed, cut short or with another key 
   assert.equal(await openFrame(key, new Uint8Array(FRAME_OVERHEAD - 1)), null);
 });
 
+// The core lays out the C++ table by hand as one build of WebRTC reads it, and another build may read
+// it another way: on 64-bit ARM phones the wrong one ended Erevos as a call connected (#264). Before
+// the version here changes, look at how the new library calls a virtual function (RELATIVE there).
+test('the WebRTC of the Android app is the one whose tables the core was made for', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const core = read('../../crates/erevos-ffi/src/call_frames.rs');
+  const known = /org\.jitsi:webrtc (\d+\.\d+\.\d+): before it calls a virtual function/.exec(core.replace(/\s*\/\/\/ /g, ' '))?.[1];
+  assert.ok(known);
+  assert.match(core, /RELATIVE: bool = cfg!\(target_arch = "aarch64"\)/);
+  const gradle = read('../modules/erevos-core/android/build.gradle');
+  assert.equal(/compileOnly 'org\.jitsi:webrtc:([^']+)'/.exec(gradle)?.[1], known);
+  assert.equal(/implementation\('org\.jitsi:webrtc'\) \{\s*version \{ strictly '([^']+)' \}/.exec(gradle)?.[1], known);
+});
+
 // The worker as a browser runs it: frames through RTCRtpScriptTransform's streams.
 function worker() {
   const said: unknown[] = [];

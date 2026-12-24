@@ -587,7 +587,9 @@ before WebRTC's own encryption and packetization, with keys only the chat's encr
   VP8 only for video (with rtx, red and ulpfec of what stays), as the head of other codecs is not known;
   a change of the call offering other pictures is refused.
 - **Where.** Android: WebRTC's C++ `FrameEncryptorInterface` and `FrameDecryptorInterface`, made by
-  the core with their table of virtual functions laid out by hand for 64-bit ARM and x86, set through
+  the core with their table of virtual functions laid out by hand as that WebRTC reads it (64-bit ARM:
+  relative, 32 bits a function; x86: a pointer each; the version is held, `RELATIVE` in
+  `crates/erevos-ffi/src/call_frames.rs`), set through
   WebRTC's Java `RtpSender.setFrameEncryptor` and `RtpReceiver.setFrameDecryptor` on the connection
   react-native-webrtc made (`CallFrames.kt`). Browser and computer: `RTCRtpScriptTransform` with
   `public/call-frames-worker.js`. The same bytes everywhere (checks/call-frames.check.ts, the core's

@@ -55,8 +55,15 @@ dependencies {
   // Where React Native's fetch and WebSocket go, for the VPN of the app alone (ErevosVpn.kt).
   implementation 'com.facebook.react:react-android'
   // WebRTC's FrameEncryptor and FrameDecryptor (CallFrames.kt), from the WebRTC react-native-webrtc
-  // brings into the app already (its 155.+, now this one): only built against here, not carried twice.
+  // brings into the app already: only built against here, not carried twice. It asks for 155.+, and this
+  // holds the whole app at one: the core lays out C++ tables as this very build reads them, and
+  // another could end the app as a call connects (RELATIVE in crates/erevos-ffi/src/call_frames.rs).
   compileOnly 'org.jitsi:webrtc:155.0.1'
+  constraints {
+    implementation('org.jitsi:webrtc') {
+      version { strictly '155.0.1' }
+    }
+  }
 }
 
 def buildRustCore = tasks.register('buildRustCore', Exec) {
