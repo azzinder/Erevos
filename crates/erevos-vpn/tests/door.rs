@@ -9,7 +9,7 @@
 
 use std::collections::VecDeque;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -17,6 +17,7 @@ use base64::Engine;
 use boringtun::noise::{Tunn, TunnResult};
 use boringtun::x25519::{PublicKey, StaticSecret};
 use erevos_vpn::conf::{Conf, Net};
+use libcrux_ml_kem::mlkem1024::{self, MlKem1024PublicKey};
 use erevos_vpn::{Kind, Proxy, Settings, Vpn, Way};
 use smoltcp::iface::{Config, Interface, SocketSet};
 use smoltcp::phy::{Device, DeviceCapabilities, Medium, RxToken, TxToken};
@@ -66,8 +67,28 @@ impl Device for Queue {
 const FAR: Ipv4Addr = Ipv4Addr::new(10, 9, 0, 1);
 const NEAR: Ipv4Addr = Ipv4Addr::new(10, 9, 0, 2);
 
+/// What the provider's service that agrees post-quantum keys does, at SERVICE inside the tunnel.
+#[derive(Clone, Copy, PartialEq)]
+enum Agrees {
+    /// No such service: its address answers nothing.
+    No,
+    Yes,
+    /// It takes the connection and says nothing.
+    Silent,
+    /// It answers, and then knows nothing of the key it agreed.
+    Forgets,
+}
+
+/// Mullvad's address for its name server and that service.
+const SERVICE: Ipv4Addr = Ipv4Addr::new(10, 64, 0, 1);
+
 /// The provider's server, made here.
 struct Far {
+    /// How many keys were agreed, and whether it is to forget the last, as one started again.
+    agreed: Arc<AtomicUsize>,
+    forget: Arc<AtomicBool>,
+    /// What came for an echo through the first tunnel, whose keys are X25519's alone.
+    plain: Arc<AtomicUsize>,
     at: SocketAddr,
     public: [u8; 32],
     /// Where the packets that came out of the tunnel were going.
@@ -101,21 +122,84 @@ fn answer(ask: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// The service's answer to a whole request, once it is one, and the tunnel it agreed: HTTP/2 with
+/// gRPC in it, as far as this one call goes. The key it encapsulates to is where the app put it.
+fn agree(asked: &[u8], secret: &StaticSecret) -> Option<(Vec<u8>, Tunn)> {
+    let mut at = 24;
+    assert!(b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n".starts_with(&asked[..asked.len().min(24)]));
+    let mut message = Vec::new();
+    loop {
+        let head = asked.get(at..at + 9)?;
+        let length = usize::from(head[1]) << 8 | usize::from(head[2]);
+        let body = asked.get(at + 9..at + 9 + length)?;
+        at += 9 + length;
+        if head[3] == 0 {
+            message.extend_from_slice(body);
+            if head[4] & 1 == 1 {
+                break;
+            }
+        }
+    }
+    // Five bytes of gRPC; the two WireGuard keys, 32 bytes each; then the kind of key and the key.
+    let ephemeral: [u8; 32] = message[5 + 34 + 2..5 + 68].try_into().unwrap();
+    let kind = message.windows(11).position(|part| part == b"ML-KEM-1024").unwrap();
+    let key: [u8; 1568] = message[message.len() - 1568..].try_into().unwrap();
+    assert_eq!(kind + 11 + 3 + 1568, message.len());
+    let (ciphertext, shared) = mlkem1024::encapsulate(&MlKem1024PublicKey::from(key), rand::random());
+    let length = |n: usize| [(n & 0x7f) as u8 | 0x80, (n >> 7) as u8];
+    let mut inner = vec![0x0a];
+    inner.extend(length(1568));
+    inner.extend_from_slice(ciphertext.as_slice());
+    let mut body = vec![0x0a];
+    body.extend(length(inner.len()));
+    body.extend(inner);
+    let mut data = vec![0];
+    data.extend((body.len() as u32).to_be_bytes());
+    data.extend(body);
+    let mut out = vec![0, 0, 0, 4, 0, 0, 0, 0, 0]; // Its settings,
+    out.extend([0, 0, 8, 6, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8]); // a ping,
+    out.extend([0, 0, 1, 1, 4, 0, 0, 0, 1, 0x88]); // status 200,
+    for piece in data.chunks(1000) {
+        out.extend([0, (piece.len() >> 8) as u8, piece.len() as u8, 0, 0, 0, 0, 0, 1]); // the message in pieces,
+        out.extend_from_slice(piece);
+    }
+    out.extend([0, 0, 1, 1, 5, 0, 0, 0, 1, 0x88]); // and the trailers.
+    Some((out, Tunn::new(secret.clone(), PublicKey::from(ephemeral), Some(shared), None, 8, None)))
+}
+
 async fn far(near_public: [u8; 32]) -> Far {
+    far_that(near_public, Agrees::No).await
+}
+
+async fn far_that(near_public: [u8; 32], agrees: Agrees) -> Far {
     let secret = StaticSecret::from(rand::random::<[u8; 32]>());
     let public = PublicKey::from(&secret).to_bytes();
     let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
     let at = socket.local_addr().unwrap();
     let went = Arc::new(Mutex::new(Vec::new()));
     let seen = went.clone();
+    let (agreed, forget, plain) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicBool::new(false)), Arc::new(AtomicUsize::new(0)));
+    let (count, forgets, plainly) = (agreed.clone(), forget.clone(), plain.clone());
     let task = tokio::spawn(async move {
-        let mut tunn = Tunn::new(secret, PublicKey::from(near_public), None, None, 7, None);
+        let mut tunn = Tunn::new(secret.clone(), PublicKey::from(near_public), None, None, 7, None);
+        // As Mullvad's: the first tunnel and the agreed one are two, and a handshake of one puts the
+        // other aside.
+        let mut aside: Option<Tunn> = None;
+        let mut on_agreed = false;
+        let mut asked: Vec<u8> = Vec::new();
+        let mut answered = false;
         let mut card = Queue { rx: VecDeque::new(), tx: VecDeque::new() };
         let mut iface = Interface::new(Config::new(HardwareAddress::Ip), &mut card, StackInstant::now());
-        iface.update_ip_addrs(|addrs| addrs.push(IpCidr::new(IpAddress::Ipv4(FAR), 24)).unwrap());
+        iface.update_ip_addrs(|addrs| {
+            addrs.push(IpCidr::new(IpAddress::Ipv4(FAR), 24)).unwrap();
+            if agrees != Agrees::No {
+                addrs.push(IpCidr::new(IpAddress::Ipv4(SERVICE), 32)).unwrap();
+            }
+        });
         iface.routes_mut().add_default_ipv4_route(Ipv4Addr::new(0, 0, 0, 1)).unwrap();
         let mut sockets = SocketSet::new(vec![]);
         let echoes: Vec<_> = (0..4).map(|_| sockets.add(tcp::Socket::new(tcp::SocketBuffer::new(vec![0; 65536]), tcp::SocketBuffer::new(vec![0; 65536])))).collect();
+        let service = sockets.add(tcp::Socket::new(tcp::SocketBuffer::new(vec![0; 8192]), tcp::SocketBuffer::new(vec![0; 8192])));
         let mut names = udp::Socket::new(
             udp::PacketBuffer::new(vec![udp::PacketMetadata::EMPTY; 8], vec![0; 4096]),
             udp::PacketBuffer::new(vec![udp::PacketMetadata::EMPTY; 8], vec![0; 4096]),
@@ -129,6 +213,24 @@ async fn far(near_public: [u8; 32]) -> Far {
             let mut outbox: Vec<Vec<u8>> = Vec::new();
             while let Ok((n, from)) = socket.try_recv_from(&mut datagram) {
                 peer = Some(from);
+                if forgets.swap(false, Ordering::SeqCst) {
+                    if on_agreed {
+                        tunn = aside.take().unwrap();
+                        on_agreed = false;
+                    }
+                    aside = None;
+                }
+                // A handshake begins with a 1, and only the tunnel it is for can read it.
+                if datagram[0] == 1 {
+                    if let Some(other) = aside.as_mut() {
+                        if let TunnResult::WriteToNetwork(packet) = other.decapsulate(None, &datagram[..n], &mut out) {
+                            outbox.push(packet.to_vec());
+                            std::mem::swap(&mut tunn, other);
+                            on_agreed = !on_agreed;
+                            continue;
+                        }
+                    }
+                }
                 let mut first = true;
                 loop {
                     let result = if first { tunn.decapsulate(None, &datagram[..n], &mut out) } else { tunn.decapsulate(None, &[], &mut out) };
@@ -139,7 +241,11 @@ async fn far(near_public: [u8; 32]) -> Far {
                             continue;
                         }
                         TunnResult::WriteToTunnelV4(packet, _) => {
-                            seen.lock().unwrap().push(Ipv4Addr::new(packet[16], packet[17], packet[18], packet[19]));
+                            let to = Ipv4Addr::new(packet[16], packet[17], packet[18], packet[19]);
+                            seen.lock().unwrap().push(to);
+                            if !on_agreed && !(to == SERVICE && packet[9] == 6 && packet[22..24] == 1337u16.to_be_bytes()) {
+                                plainly.fetch_add(1, Ordering::SeqCst);
+                            }
                             card.rx.push_back(packet.to_vec());
                         }
                         _ => {}
@@ -148,6 +254,34 @@ async fn far(near_public: [u8; 32]) -> Far {
                 }
             }
             iface.poll(StackInstant::now(), &mut card, &mut sockets);
+            if agrees != Agrees::No {
+                let service = sockets.get_mut::<tcp::Socket>(service);
+                // Its answer arrived: ready for the next one to ask.
+                if answered && service.send_queue() == 0 {
+                    service.abort();
+                }
+                if !service.is_open() {
+                    asked.clear();
+                    answered = false;
+                    service.listen(1337).unwrap();
+                }
+                while service.can_recv() {
+                    service
+                        .recv(|piece| {
+                            asked.extend_from_slice(piece);
+                            (piece.len(), ())
+                        })
+                        .unwrap();
+                }
+                if agrees != Agrees::Silent && !answered && service.may_send() {
+                    if let Some((reply, new)) = (asked.len() > 24).then(|| agree(&asked, &secret)).flatten() {
+                        answered = true;
+                        service.send_slice(&reply).unwrap();
+                        count.fetch_add(1, Ordering::SeqCst);
+                        aside = (agrees == Agrees::Yes).then_some(new);
+                    }
+                }
+            }
             for echo in &echoes {
                 let echo = sockets.get_mut::<tcp::Socket>(*echo);
                 if !echo.is_open() {
@@ -195,7 +329,7 @@ async fn far(near_public: [u8; 32]) -> Far {
             tokio::time::sleep(Duration::from_millis(1)).await;
         }
     });
-    Far { at, public, went, task }
+    Far { agreed, forget, plain, at, public, went, task }
 }
 
 fn near_keys() -> ([u8; 32], [u8; 32]) {
@@ -921,4 +1055,96 @@ async fn a_kind_of_address_the_file_does_not_name_is_not_reached_and_names_follo
     assert_eq!(code, 200, "{head}");
     assert!(echoes(&mut stream, b"what the file names, inside").await);
     far.task.abort();
+}
+
+/// The VPN with a provider that `agrees`, its file as Mullvad gives it.
+async fn agreeing(agrees: Agrees) -> (Far, Vpn) {
+    let (near_secret, near_public) = near_keys();
+    let far = far_that(near_public, agrees).await;
+    let conf = Conf { dns: vec![IpAddr::V4(SERVICE)], ..conf(near_secret, far.public, far.at) };
+    let vpn = Vpn::open(Settings { way: Way::Wire(conf), never_without: true, home_direct: false, spare: None }).await.unwrap();
+    (far, vpn)
+}
+
+async fn until(most: u64, mut holds: impl FnMut() -> bool) -> bool {
+    let end = Instant::now() + Duration::from_secs(most);
+    while !holds() {
+        if Instant::now() > end {
+            return false;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    true
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_post_quantum_key_is_agreed_before_anything_goes() {
+    let (far, vpn) = agreeing(Agrees::Yes).await;
+    // Asked for at once: it waits for the key, and goes with it.
+    let (code, head, mut stream) = connect(&vpn, "10.9.0.1:7").await;
+    assert_eq!(code, 200, "{head}");
+    assert!(echoes(&mut stream, &vec![5; 100_000]).await);
+    assert!(vpn.status().quantum && vpn.status().up);
+    assert_eq!(far.agreed.load(Ordering::SeqCst), 1);
+    assert_eq!(far.plain.load(Ordering::SeqCst), 0, "nothing went with X25519 alone");
+
+    // The network changed, or the button: a new key, and the connection open before goes on.
+    vpn.again();
+    assert!(until(8, || far.agreed.load(Ordering::SeqCst) == 2 && vpn.status().quantum).await);
+    assert!(echoes(&mut stream, b"still here").await);
+    assert_eq!(far.plain.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_server_that_forgot_the_key_agrees_another() {
+    let (far, vpn) = agreeing(Agrees::Yes).await;
+    let (code, _, mut stream) = connect(&vpn, "10.9.0.1:7").await;
+    assert_eq!(code, 200);
+    assert!(echoes(&mut stream, b"one").await);
+    far.forget.store(true, Ordering::SeqCst);
+    // What is sent now is not heard; the tunnel notices, starts over, and the same bytes arrive.
+    let mut ended = false;
+    let begun = Instant::now();
+    while begun.elapsed() < Duration::from_secs(40) && !ended {
+        ended = far.agreed.load(Ordering::SeqCst) == 2 || !echoes(&mut stream, b"two").await;
+    }
+    assert!(until(20, || far.agreed.load(Ordering::SeqCst) == 2 && vpn.status().quantum && vpn.status().up).await);
+    let (code, _, mut stream) = connect(&vpn, "10.9.0.1:7").await;
+    assert_eq!(code, 200);
+    assert!(echoes(&mut stream, b"three").await);
+    assert_eq!(far.plain.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_provider_that_agrees_none_still_carries_and_is_not_called_post_quantum() {
+    // One with nothing at that address, one that says nothing, one that forgets what it agreed.
+    let each = [Agrees::No, Agrees::Silent, Agrees::Forgets].map(|agrees| {
+        tokio::spawn(async move {
+            let (far, vpn) = agreeing(agrees).await;
+            let begun = Instant::now();
+            let (code, head, mut stream) = connect(&vpn, "10.9.0.1:7").await;
+            assert_eq!(code, 200, "{head}");
+            assert!(begun.elapsed() < Duration::from_secs(13));
+            assert!(echoes(&mut stream, b"hello").await);
+            assert!(vpn.status().up && !vpn.status().quantum);
+            assert_eq!(far.agreed.load(Ordering::SeqCst), usize::from(agrees == Agrees::Forgets));
+        })
+    });
+    for one in each {
+        one.await.unwrap();
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn while_the_key_is_agreed_nothing_goes_the_direct_way() {
+    let Some(outside) = outside().await else { return };
+    let (near_secret, near_public) = near_keys();
+    let far = far_that(near_public, Agrees::Silent).await;
+    let conf = Conf { dns: vec![IpAddr::V4(SERVICE)], ..conf(near_secret, far.public, far.at) };
+    // Even with a direct way allowed when the VPN is down: a server that is there is waited for.
+    let vpn = Vpn::open(Settings { way: Way::Wire(conf), never_without: false, home_direct: false, spare: None }).await.unwrap();
+    let asked = tokio::time::timeout(Duration::from_secs(9), connect(&vpn, &outside.at.to_string())).await;
+    assert_eq!(outside.came.load(Ordering::SeqCst), 0);
+    drop(asked);
+    assert!(until(10, || vpn.status().up).await);
 }

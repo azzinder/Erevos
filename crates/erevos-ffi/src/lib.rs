@@ -868,7 +868,8 @@ pub mod vpn {
     }
 
     /// How it is: `{"on": false}`, or `{"on": true, "kind", "up", "handshake" (seconds since),
-    /// "rtt" (ms), "sent", "received", "endpoint", "names", "port", "spare" (the spare proxy carries it)}`.
+    /// "rtt" (ms), "sent", "received", "endpoint", "names", "port", "spare" (the spare proxy carries it),
+    /// "quantum" (the tunnel has a key agreed post-quantum with the provider)}`.
     pub fn status() -> String {
         match erevos_vpn::status() {
             None => json!({ "on": false }).to_string(),
@@ -884,6 +885,7 @@ pub mod vpn {
                 "names": now.names,
                 "port": now.port,
                 "spare": now.spare,
+                "quantum": now.quantum,
             })
             .to_string(),
         }

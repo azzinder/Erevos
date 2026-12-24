@@ -438,7 +438,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 214.
   your phone connects from.
 - **Not everything is post-quantum.** Chats, calls between apps new enough, groups of up to 30 members (an older group
   once every member's app can) and the connection to a server as new as the app are; larger groups, public groups made before, Tor and
-  WireGuard's own keys are not ([threat model](docs/threat-model.md)).
+  WireGuard's own keys are not, but with Mullvad a post-quantum one is agreed beside them ([threat model](docs/threat-model.md)).
 - **SMS are not private.** When Erevos is your SMS app, your carrier sees SMS as with any app.
 
 In plain words: [the servers Erevos talks to](docs/servers.md), what each sees and keeps

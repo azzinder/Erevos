@@ -2419,8 +2419,9 @@ enquanto você não a definir.
   casa: um servidor ou um disco em casa, que uma VPN normalmente não consegue alcançar.
 - **Pós-quântico:** as chaves do próprio WireGuard não são: quem gravar o túnel agora poderia abri-lo com um
   computador quântico construído depois, até o que o Erevos envia lá dentro, que é criptografado à parte, de forma
-  pós-quântica nas conversas e nos grupos pequenos. Um arquivo com **PresharedKey** mistura também essa chave, e a
-  tela diz qual você tem.
+  pós-quântica nas conversas e nos grupos pequenos. Um arquivo com **PresharedKey** mistura também essa chave. Com
+  um arquivo da **Mullvad**, o {=Erevos} combina sozinho uma chave pós-quântica com o servidor dela antes que qualquer
+  outra coisa passe; se o servidor não responder em alguns segundos, o túnel funciona sem ela. A tela diz qual você tem.
 - **Num computador** o app aceita um proxy SOCKS5 ou HTTPS, ainda não um arquivo WireGuard, e ali nada passa por
   fora de um proxy que não responde. **Num navegador** o Erevos não consegue definir uma VPN para si: use a extensão
   de navegador do seu provedor de VPN, que faz o mesmo só para o navegador.

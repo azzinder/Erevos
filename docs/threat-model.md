@@ -153,7 +153,9 @@ Notes:
   with a relay that takes it someone who records the phone's own line cannot open the circuit's
   handshakes later; the relays themselves still could. A WireGuard
   VPN (crates/erevos-vpn) is classical unless its file gives a PresharedKey that was itself agreed
-  post-quantum. What the panic
+  post-quantum, or its provider agrees one inside the tunnel, as Mullvad does (ML-KEM-1024, `agree.rs`):
+  then nothing else goes through before that, unless the server does not answer within seconds. Whoever
+  can hold back the phone's packets can bring that about; the VPN's screen says which it is. What the panic
   password sends waits on the phone sealed to an X25519 key, which is kept only inside the space it was
   set in: without it such a computer has nothing to start from. **Releases** are signed with Ed25519, and with ML-DSA-65 beside it, both
   wanted, once the release computer has made that half of its keys (pwa/README.md); the key Android itself

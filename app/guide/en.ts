@@ -2259,7 +2259,9 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
   straight: a server or a disk at home, which a VPN usually cannot reach.
 - **Post-quantum:** WireGuard's own keys are not: someone who records the tunnel now could open it with a quantum
   computer built later, down to what Erevos sends inside, which is encrypted on its own, post-quantum in chats and
-  small groups. A file with a **PresharedKey** mixes that key in too, and the screen says which you have.
+  small groups. A file with a **PresharedKey** mixes that key in too. With a file from **Mullvad** {=Erevos} agrees a
+  post-quantum key with its server by itself, before anything else goes through; if the server does not answer in a
+  few seconds, the tunnel works without it. The screen says which you have.
 - **On a computer** the desktop app takes a SOCKS5 or HTTPS proxy, not a WireGuard file yet, and there nothing ever
   goes around a proxy that does not answer. **In a browser** Erevos cannot set a VPN for itself: use your VPN
   provider's browser extension, which does the same for the browser alone.

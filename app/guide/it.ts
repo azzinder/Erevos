@@ -2441,8 +2441,10 @@ imposti.
   rete di casa: un server o un disco a casa, che una VPN di solito non riesce a raggiungere.
 - **Post-quantistico:** le chiavi proprie di WireGuard non lo sono: chi registra il tunnel ora potrebbe aprirlo con un
   computer quantistico costruito in futuro, fino a ciò che Erevos invia dentro, cifrato a parte, in modo
-  post-quantistico nelle chat e nei gruppi piccoli. Un file con una **PresharedKey** mescola anche quella chiave, e lo
-  schermo dice quale hai.
+  post-quantistico nelle chat e nei gruppi piccoli. Un file con una **PresharedKey** mescola anche quella chiave. Con
+  un file di **Mullvad** {=Erevos} concorda da sé una chiave post-quantistica con il suo server, prima che passi
+  qualsiasi altra cosa; se il server non risponde entro pochi secondi, il tunnel funziona senza. Lo schermo dice
+  quale hai.
 - **Su un computer** l’app accetta un proxy SOCKS5 o HTTPS, non ancora un file WireGuard, e lì nulla aggira mai un
   proxy che non risponde. **In un browser** Erevos non può impostare una VPN per sé: usa l’estensione per browser
   del tuo fornitore di VPN, che fa lo stesso solo per il browser.

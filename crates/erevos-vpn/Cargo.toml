@@ -17,6 +17,8 @@ tokio = { version = "1", features = ["rt-multi-thread", "time", "sync", "macros"
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
 webpki-roots = "1"
 base64 = "0.22"
+# The post-quantum key agreed with a provider that has one (src/agree.rs).
+libcrux-ml-kem = { version = "=0.0.13", default-features = false, features = ["mlkem1024"] }
 rand = { version = "0.10", default-features = false, features = ["thread_rng"] }
 # Shadowsocks 2022 (#247, src/shadow.rs): pure Rust, no C.
 aes-gcm = { version = "0.10", default-features = false, features = ["aes", "alloc"] }

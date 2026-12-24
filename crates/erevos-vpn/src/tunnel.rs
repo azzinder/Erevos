@@ -28,6 +28,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt, DuplexStream};
 use tokio::net::UdpSocket;
 use tokio::sync::{mpsc, oneshot, Notify};
 
+use crate::agree::{self, Agreed};
 use crate::conf::Conf;
 
 /// How long a connection may take to open.
@@ -44,6 +45,12 @@ const HEARD_WITHIN: Duration = Duration::from_secs(15);
 const PROBE_EVERY: Duration = Duration::from_secs(75);
 /// The name asked then, when the server's own address in the file is not a name.
 const PROBE_NAME: &str = "example.com";
+/// How long a provider may take to agree a post-quantum key (`agree`), and the tunnel made with it to
+/// be answered. Past either the file's own tunnel goes on, as with a provider that agrees none.
+const AGREE_WITHIN: Duration = Duration::from_secs(6);
+const SWITCH_WITHIN: Duration = Duration::from_secs(5);
+/// When it is asked again after that.
+const AGREE_AGAIN: Duration = Duration::from_secs(600);
 /// One piece of a stream.
 const PIECE: usize = 16 * 1024;
 /// The name servers when the file names none: Quad9's, asked through the tunnel like any other.
@@ -65,6 +72,10 @@ pub struct Live {
     pub endpoint: Option<SocketAddr>,
     /// The name server in use.
     pub names: Option<IpAddr>,
+    /// The server answers, and a post-quantum key is being agreed with it before anything else goes.
+    pub agreeing: bool,
+    /// The tunnel in use has a key agreed post-quantum.
+    pub quantum: bool,
 }
 
 enum Cmd {
@@ -118,12 +129,17 @@ impl Tunnel {
         self.live.lock().map(|live| live.up).unwrap_or(false)
     }
 
-    /// Waits until the tunnel is up, for at most `most`.
+    /// Waits until the tunnel is up, for at most `most`; longer while its server is there and a
+    /// post-quantum key is being agreed, which has an end of its own.
     pub async fn wait_up(&self, most: Duration) -> bool {
-        let until = Instant::now() + most;
+        let mut until = Instant::now() + most;
+        let last = until + AGREE_WITHIN + SWITCH_WITHIN;
         loop {
             if self.up() {
                 return true;
+            }
+            if !most.is_zero() && self.live.lock().is_ok_and(|live| live.agreeing) {
+                until = last;
             }
             if Instant::now() >= until {
                 return false;
@@ -293,10 +309,47 @@ pub(crate) fn name_servers(conf: &Conf) -> Vec<IpAddr> {
     asked
 }
 
-async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Arc<Notify>, live: Arc<Mutex<Live>>) {
+/// How far a post-quantum key with the provider is.
+enum Agreeing {
+    /// Not a provider that agrees one, or its file has one already.
+    Never,
+    /// As soon as the server answers.
+    Wanted,
+    Asking(oneshot::Receiver<Option<Agreed>>),
+    /// The tunnel with the new key, waiting for its first answer.
+    Switching(Instant),
+    Agreed,
+    /// Not this time.
+    Failed(Instant),
+}
+
+/// The file's own tunnel.
+fn plain(conf: &Conf) -> Tunn {
     let secret = StaticSecret::from(conf.private_key);
-    let peer = PublicKey::from(conf.public_key);
-    let mut tunn = Tunn::new(secret, peer, conf.preshared, Some(conf.keepalive), rand::random::<u32>() >> 8, None);
+    Tunn::new(secret, PublicKey::from(conf.public_key), conf.preshared, Some(conf.keepalive), rand::random::<u32>() >> 8, None)
+}
+
+/// The tunnel with the keys agreed inside the file's own.
+fn agreed_tunnel(conf: &Conf, agreed: Agreed) -> Tunn {
+    let secret = StaticSecret::from(agreed.private_key);
+    Tunn::new(secret, PublicKey::from(conf.public_key), Some(agreed.preshared), Some(conf.keepalive), rand::random::<u32>() >> 8, None)
+}
+
+/// Whether an IPv4 packet, as the stack makes them (no options), is TCP for `to`. The port counts:
+/// the provider's name server is at the same address, and what is asked of it waits like the rest.
+fn is_for(packet: &[u8], to: SocketAddr) -> bool {
+    let IpAddr::V4(ip) = to.ip() else { return false };
+    packet.first() == Some(&0x45) && packet.get(9) == Some(&6) && packet.get(16..20) == Some(&ip.octets()[..]) && packet.get(22..24) == Some(&to.port().to_be_bytes()[..])
+}
+
+async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Arc<Notify>, live: Arc<Mutex<Live>>) {
+    let mut tunn = plain(&conf);
+    let service = agree::service(&conf);
+    let mut agreeing = if service.is_some() { Agreeing::Wanted } else { Agreeing::Never };
+    // Nothing but the agreement itself goes through the file's own tunnel meanwhile.
+    let mut hold = service.is_some();
+    // What the tunnel asks of itself, beside `orders`.
+    let mut own: VecDeque<Cmd> = VecDeque::new();
 
     let has_v4 = conf.addresses.iter().any(|net| net.addr.is_ipv4());
     let has_v6 = conf.addresses.iter().any(|net| net.addr.is_ipv6());
@@ -394,9 +447,63 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
             }
         }
 
+        // The post-quantum key: asked for once the server answers, and the tunnel changed to it.
+        // The app's connections go on over the change, as only what carries them is another.
+        if let Some(service) = service {
+            let shaken = tunn.stats().0.is_some();
+            let quiet = unheard.is_some_and(|since| since.elapsed() >= HEARD_WITHIN);
+            let next = match &mut agreeing {
+                Agreeing::Wanted if shaken => {
+                    let (reply, line) = oneshot::channel();
+                    own.push_back(Cmd::Connect(service, reply));
+                    let (done, answer) = oneshot::channel();
+                    let (parent, woke) = (conf.private_key, wake.clone());
+                    tokio::spawn(async move {
+                        let asked = async { agree::ask(line.await.map_err(|_| gone())??, parent).await };
+                        let agreed = tokio::time::timeout(AGREE_WITHIN, asked).await.ok().and_then(Result::ok);
+                        let _ = done.send(agreed);
+                        woke.notify_one();
+                    });
+                    Some(Agreeing::Asking(answer))
+                }
+                Agreeing::Asking(answer) => match answer.try_recv() {
+                    Ok(Some(agreed)) => {
+                        tunn = agreed_tunnel(&conf, agreed);
+                        shake = true;
+                        unheard = None;
+                        Some(Agreeing::Switching(Instant::now()))
+                    }
+                    Err(oneshot::error::TryRecvError::Empty) => None,
+                    Ok(None) | Err(oneshot::error::TryRecvError::Closed) => Some(Agreeing::Failed(Instant::now())),
+                },
+                Agreeing::Switching(_) if shaken => Some(Agreeing::Agreed),
+                Agreeing::Switching(since) if since.elapsed() >= SWITCH_WITHIN => {
+                    tunn = plain(&conf);
+                    shake = true;
+                    unheard = None;
+                    Some(Agreeing::Failed(Instant::now()))
+                }
+                // The server let go of it (it started again, say), or is not there: from the start.
+                Agreeing::Agreed if quiet || !shaken => {
+                    tunn = plain(&conf);
+                    shake = true;
+                    unheard = None;
+                    hold = true;
+                    Some(Agreeing::Wanted)
+                }
+                Agreeing::Failed(at) if at.elapsed() >= AGREE_AGAIN && shaken => Some(Agreeing::Wanted),
+                _ => None,
+            };
+            if let Some(next) = next {
+                busy = true;
+                hold &= !matches!(next, Agreeing::Agreed | Agreeing::Failed(_));
+                agreeing = next;
+            }
+        }
+
         // What the app asks.
         loop {
-            match orders.try_recv() {
+            match own.pop_front().map_or_else(|| orders.try_recv(), Ok) {
                 Ok(Cmd::Connect(to, reply)) => {
                     busy = true;
                     let fits = if to.is_ipv4() { has_v4 } else { has_v6 };
@@ -441,6 +548,13 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
                     udp = bind(endpoint).await;
                     found_at = Instant::now();
                     shake = true;
+                    // A server keeps a tunnel agreed before only while it is used: it is agreed anew.
+                    if service.is_some() {
+                        tunn = plain(&conf);
+                        agreeing = Agreeing::Wanted;
+                        hold = true;
+                        unheard = None;
+                    }
                 }
                 Ok(Cmd::Stop) | Err(mpsc::error::TryRecvError::Disconnected) => {
                     for line in lines.drain(..) {
@@ -615,6 +729,10 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
             if out.len() < packet.len() + 64 {
                 continue;
             }
+            // Held: the stack sends it again, and it goes when the key is agreed.
+            if hold && !service.is_some_and(|service| is_for(&packet, service)) {
+                continue;
+            }
             if let TunnResult::WriteToNetwork(sealed) = tunn.encapsulate(&packet, &mut out) {
                 outbox.push(sealed.to_vec());
                 unheard.get_or_insert_with(Instant::now);
@@ -665,9 +783,11 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
         // How it is, said at once: whoever waits for "up" is waiting to send.
         {
             let (handshake, sent, received, _, rtt) = tunn.stats();
-            let up = handshake.is_some() && unheard.is_none_or(|since| since.elapsed() < HEARD_WITHIN);
+            let up = !hold && handshake.is_some() && unheard.is_none_or(|since| since.elapsed() < HEARD_WITHIN);
             if let Ok(mut live) = live.lock() {
                 live.up = up;
+                live.agreeing = hold && !matches!(agreeing, Agreeing::Wanted);
+                live.quantum = matches!(agreeing, Agreeing::Agreed);
                 live.handshake = handshake;
                 live.rtt = rtt;
                 live.sent = sent;

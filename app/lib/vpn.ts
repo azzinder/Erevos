@@ -190,6 +190,8 @@ export type VpnLive = {
   held: boolean;
   /** WireGuard does not answer, and the spare proxy carries what is sent (then `up` says whether the proxy answers). */
   spare: boolean;
+  /** The tunnel has a key agreed post-quantum with the provider, inside the file's own tunnel. */
+  quantum: boolean;
   /** Seconds since WireGuard's last handshake. */
   handshake: number | null;
   /** WireGuard's round trip to the server, in milliseconds. */
@@ -202,7 +204,7 @@ export type VpnLive = {
   names: string;
 };
 
-const NOT_LIVE: VpnLive = { on: false, up: false, held: false, spare: false, handshake: null, rtt: null, sent: 0, received: 0, endpoint: '', names: '' };
+const NOT_LIVE: VpnLive = { on: false, up: false, held: false, spare: false, quantum: false, handshake: null, rtt: null, sent: 0, received: 0, endpoint: '', names: '' };
 
 /** How the VPN is now, asked of whoever runs it. */
 export async function vpnLive(): Promise<VpnLive> {
@@ -215,6 +217,7 @@ export async function vpnLive(): Promise<VpnLive> {
       up: v.up === true,
       held: v.held === true,
       spare: v.spare === true,
+      quantum: v.quantum === true,
       handshake: num(v.handshake),
       rtt: num(v.rtt),
       sent: num(v.sent) ?? 0,

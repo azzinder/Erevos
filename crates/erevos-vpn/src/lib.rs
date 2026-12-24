@@ -24,9 +24,13 @@
 //!   like) goes straight, unless the file names that network on purpose;
 //! - a proxy: everything else through it, by name.
 //!
+//! With a provider that agrees a post-quantum key inside its tunnel ([`agree`]), nothing but that
+//! goes through until it has, or has not within a few seconds.
+//!
 //! A call can use no door: [`forward`] lends it a port on `127.0.0.1` that leads to its call
 //! server alone, by the same rules.
 
+mod agree;
 pub mod conf;
 pub mod door;
 pub mod forward;
@@ -111,6 +115,8 @@ pub struct Status {
     pub received: usize,
     pub endpoint: Option<String>,
     pub names: Option<String>,
+    /// The tunnel's keys hold one agreed post-quantum with the provider.
+    pub quantum: bool,
     pub port: u16,
     /// WireGuard does not answer and the spare proxy carries what is sent (then `up` says whether the proxy answers).
     pub spare: bool,
@@ -343,6 +349,7 @@ impl Vpn {
                     received: live.received,
                     endpoint: live.endpoint.map(|addr| addr.to_string()),
                     names: live.names.map(|ip| ip.to_string()),
+                    quantum: live.quantum,
                     port: self.port,
                 }
             }
