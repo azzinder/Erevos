@@ -11,12 +11,13 @@ import { askThread } from '../components/group-messages';
 import { KeyFace } from '../components/key-face';
 import { LinkedText } from '../components/linked-text';
 import { messageLine, shareGroupLink } from '../components/public-group';
+import { GROW_ASK, GrowingCard } from '../components/group-growing';
 import { QrCode } from '../components/QrCode';
 import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text, TextButton } from '../components/ui';
 import { confirm } from '../lib/alert';
 import { MAX_GROUP_NAME } from '../lib/group-signal';
-import { MAX_GROUP_DESC, type GroupInfo } from '../lib/groups';
-import { t } from '../lib/i18n';
+import { GREW, MAX_GROUP_DESC, MOST_PQ_MEMBERS, type GroupInfo } from '../lib/groups';
+import { plural, t } from '../lib/i18n';
 import type { PublicGroups, PublicInfo, PublicMember } from '../lib/public-groups';
 import { publicName } from '../lib/public-rules';
 import { spaceGroups, spaceGroupTransport } from '../lib/space-groups';
@@ -125,7 +126,33 @@ export default function PublicGroupScreen() {
               ? t('A public group you are an admin of.')
               : t('A public group. Anyone with its link can ask to join.')}
       </Text>
-      {out ? null : <Text tone="muted">{t('The group is not post-quantum: no public group is. A quantum computer built later could open its messages.')}</Text>}
+      {out ? null : (
+        <Text tone="muted">
+          {group.pq
+            ? t('The group is post-quantum: not even a quantum computer will open its messages later.')
+            : group.grown
+              ? t(GREW)
+              : t('The group is not post-quantum: a quantum computer built later could open its messages.')}
+        </Text>
+      )}
+      {!out && info.owner && group.growing ? (
+        <GrowingCard
+          answered={members.filter((m) => !m.me && group.growing!.includes(m.key)).length}
+          waits={members.filter((m) => !m.me && !group.growing!.includes(m.key)).map((m) => name(m.key))}
+          busy={busy}
+          onStay={() => void run((from) => from.grow(id, false, spaceGroupTransport))}
+        />
+      ) : !out && info.owner && group.pq && (info.held > 0 || info.stays) ? (
+        <Card>
+          <Text variant="bodyStrong">{t('More than {count} members', { count: MOST_PQ_MEMBERS })}</Text>
+          {info.held > 0 ? <Text>{plural(info.held, '{n} more asks to join, and waits for your answer.', '{n} more ask to join, and wait for your answer.')}</Text> : null}
+          <Text tone="muted">{GROW_ASK()}</Text>
+          <Row wrap>
+            {info.held > 0 ? <Button title={t('Stay post-quantum')} compact disabled={busy} onPress={() => void run((from) => from.stay(id, spaceGroupTransport))} /> : null}
+            <Button title={t('Let it grow')} kind="secondary" compact disabled={busy} onPress={() => void run((from) => from.grow(id, true, spaceGroupTransport))} />
+          </Row>
+        </Card>
+      ) : null}
       {!out && info.ends > 0 ? (
         <Text tone="muted">
           {t('A burner group: it ends on {day} at {time}, and then every member’s Erevos deletes it, with its messages, photos and files.', { day: dayText(info.ends), time: clock(info.ends) })}

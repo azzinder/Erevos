@@ -28,8 +28,9 @@ export type DoorKept = {
   key: string;
 };
 
-/** A request waiting for an admin's yes, on the owner's phone: who, the name they gave, and their key package (base64). */
-export type Waiting = { key: string; name: string; about: About; keyPackage: string; at: number };
+/** A request waiting on the owner's phone, for an admin's yes or, with `held`, for room: who, the
+ *  name they gave, and their key packages (base64), `pq` for a post-quantum group. */
+export type Waiting = { key: string; name: string; about: About; keyPackage: string; pq?: string; at: number; held?: true };
 
 /** Someone who asks to join, as the owner's phone told the admins. */
 export type Asked = { key: string; name: string; at: number };
@@ -38,8 +39,9 @@ export type Asked = { key: string; name: string; at: number };
 export type MarkKept = { key: string; on: boolean; at: number; by: string };
 export type BanKept = MarkKept & { sender: string; seal: string; name: string };
 
-/** Who was owner and admin in an epoch, by their keys: what an admin's step written then is weighed by. */
-export type Epoch = { epoch: number; keeper: string; admins: string[] };
+/** Who was owner and admin in an epoch, by their keys: what an admin's step written then is weighed
+ *  by. `grown`: an epoch of the group after it grew (lib/groups.ts `grow`), which counts its own. */
+export type Epoch = { epoch: number; keeper: string; admins: string[]; grown?: true };
 
 export type PublicGroup = {
   /** The group's id, hex, as in group-data.ts. */
@@ -67,6 +69,8 @@ export type PublicGroup = {
   again: string[];
   /** When the group ends (ms), as its rules say: then this phone deletes it (lib/public-groups.ts endDue). Missing: it lasts. */
   ends?: number;
+  /** On the owner's phone: the group stays post-quantum, and who asks past what it holds is told it is full. */
+  stays?: true;
 };
 
 /** A request to join this phone sent: the group, the door it went to, the key made for it, the
@@ -117,7 +121,7 @@ function checkedWaiting(value: unknown): Waiting | null {
   const v = (value ?? {}) as Partial<Record<keyof Waiting, unknown>>;
   const about = checkedAbout(v.about);
   if (!isKey(v.key) || !isText(v.name) || !about || !isBase64(v.keyPackage) || !isTime(v.at)) return null;
-  return { key: v.key, name: v.name, about, keyPackage: v.keyPackage, at: v.at };
+  return { key: v.key, name: v.name, about, keyPackage: v.keyPackage, at: v.at, ...(isBase64(v.pq) && v.pq ? { pq: v.pq } : {}), ...(v.held === true ? { held: true as const } : {}) };
 }
 
 function checkedAsked(value: unknown): Asked | null {
@@ -128,7 +132,7 @@ function checkedAsked(value: unknown): Asked | null {
 function checkedEpoch(value: unknown): Epoch | null {
   const v = (value ?? {}) as Partial<Record<keyof Epoch, unknown>>;
   if (!isTime(v.epoch) || !isKey(v.keeper) || !Array.isArray(v.admins)) return null;
-  return { epoch: v.epoch, keeper: v.keeper, admins: v.admins.filter(isKey) };
+  return { epoch: v.epoch, keeper: v.keeper, admins: v.admins.filter(isKey), ...(v.grown === true ? { grown: true as const } : {}) };
 }
 
 function checkedGroup(value: unknown): PublicGroup | null {
@@ -150,6 +154,7 @@ function checkedGroup(value: unknown): PublicGroup | null {
     names: checkedNames(v.names),
     again: list(v.again, (i) => (isKey(i) ? i : null), MAX_LIST),
     ...(isTime(v.ends) && v.ends > 0 ? { ends: v.ends } : {}),
+    ...(v.stays === true ? { stays: true as const } : {}),
   };
 }
 

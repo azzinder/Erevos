@@ -52,8 +52,34 @@ export const groups: Record<string, string> = {
     "{who}: ima stariju verziju aplikacije, koja ne može ući u postkvantnu grupu. Dodajte tu osobu ponovo kada ažurira aplikaciju.",
   "The group is not post-quantum: with those asked to join, it has more than 30 members. A quantum computer built later could open its messages.":
     "Grupa nije postkvantna: sa pozvanima, ima više od 30 članova. Kvantni računar napravljen kasnije mogao bi da otvori njene poruke.",
-  "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
-    "Grupa nije postkvantna: nijedna javna grupa nije. Kvantni računar napravljen kasnije mogao bi da otvori njene poruke.",
+  "The group is not post-quantum: a quantum computer built later could open its messages.":
+    "Grupa nije postkvantna: kvantni računar napravljen kasnije mogao bi da otvori njene poruke.",
+  "The group is not post-quantum any more: its admin let it grow past 30 members. What was written before stays protected. A quantum computer built later could open what is written from now on.":
+    "Grupa više nije postkvantna: njen administrator je pustio da pređe 30 članova. Ono što je pisano ranije ostaje zaštićeno. Kvantni računar napravljen kasnije mogao bi da otvori ono što se piše od sada.",
+  "More than {count} members":
+    "Više od {count} članova",
+  "A post-quantum group has {count} members at most. With more, a quantum computer built later could open what is written in it.":
+    "Postkvantna grupa ima najviše {count} članova. Sa više njih, kvantni računar napravljen kasnije mogao bi da otvori ono što se u njoj piše.",
+  "Make it anyway":
+    "Ipak je napravi",
+  "Let it grow":
+    "Pusti je da raste",
+  "Stay post-quantum":
+    "Neka ostane postkvantna",
+  "The group is about to grow":
+    "Grupa će uskoro porasti",
+  "A post-quantum group has {count} members at most. It can grow up to {most}, but then it is not post-quantum: a quantum computer built later could open what is written from then on. What was written before stays protected. This cannot be undone.":
+    "Postkvantna grupa ima najviše {count} članova. Može da poraste do {most}, ali tada nije postkvantna: kvantni računar napravljen kasnije mogao bi da otvori ono što se od tada piše. Ono što je pisano ranije ostaje zaštićeno. Ovo se ne može poništiti.",
+  "It grows once every member’s phone answered: {n} of {of} did. Until then it stays post-quantum.":
+    "Raste čim odgovori telefon svakog člana: odgovorilo je {n} od {of}. Do tada ostaje postkvantna.",
+  "Waiting for: {names}. Each needs Erevos open, and up to date. Or take them out.":
+    "Čeka se: {names}. Svakome treba otvoren i ažuriran Erevos. Ili ih izbaci iz grupe.",
+  "Only the phone that holds the group lets it grow.":
+    "Samo telefon koji drži grupu pušta je da raste.",
+  "{n} more asks to join, and waits for your answer.":
+    "Još {n} traži da uđe i čeka tvoj odgovor.",
+  "{n} more ask to join, and wait for your answer.":
+    "Još {n} traži da uđe i čeka tvoj odgovor. | Još {n} traže da uđu i čekaju tvoj odgovor. | Još {n} traži da uđe i čeka tvoj odgovor.",
   "The group is not post-quantum yet: it becomes so once every member has an app new enough.":
     "Grupa još nije postkvantna: postaće čim svi članovi budu imali dovoljno novu verziju aplikacije.",
 };

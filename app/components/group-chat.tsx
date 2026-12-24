@@ -22,6 +22,7 @@ import { useGlassBlur } from './glass';
 import { GlassUnder, useGlassGround } from './glass-blur';
 import { GroupLiveCard } from './group-live-card';
 import { useGroupMedia } from './group-media';
+import { GROW_ASK, GrowingCard } from './group-growing';
 import { useGroupMessages } from './group-messages';
 import { useGroupsWhere } from './groups-at';
 import { BackIcon, MoreIcon, ShieldIcon } from './icons';
@@ -49,8 +50,8 @@ import { callsOffHere, callsOffNote } from '../lib/modes';
 import { currentGroupCall } from '../lib/group-call';
 import { groupCallGoingOn, joinGroupCall, onGroupCallChange, startGroupCall } from '../lib/group-calls';
 import { MAX_GROUP_NAME } from '../lib/group-signal';
-import { canPqGroups } from '../lib/core';
-import { ASK_AGAIN, MAX_GROUP_DESC, MAX_GROUP_TEXT, memberName, MOST_PQ_MEMBERS, noteText, type GroupInfo, type GroupMember } from '../lib/groups';
+import { canGrowGroups, canPqGroups } from '../lib/core';
+import { ASK_AGAIN, MAX_GROUP_DESC, MAX_GROUP_TEXT, memberName, GREW, MOST_PQ_MEMBERS, noteText, type GroupInfo, type GroupMember } from '../lib/groups';
 import { leftOff } from '../lib/left-off';
 import { namesFor, typingMention, withMention } from '../lib/mentions';
 import { takeShared } from '../lib/share-in';
@@ -1159,12 +1160,21 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
                 title={t('Ask them')}
                 compact
                 disabled={busy || chosen.size === 0}
-                onPress={() =>
-                  void run(async () => {
-                    await (await groupsAt.groups()).add(info.id, [...chosen], groupsAt.transport);
-                    onClose();
-                  })
-                }
+                onPress={() => {
+                  const ask = [...chosen];
+                  // Past what a post-quantum group holds, its admin says whether it grows.
+                  const grows = info.pq && !info.growing && !linked && canGrowGroups() && members.length + info.asked.length + ask.length > MOST_PQ_MEMBERS;
+                  if (!grows) {
+                    void run(async () => {
+                      await (await groupsAt.groups()).add(info.id, ask, groupsAt.transport);
+                      onClose();
+                    });
+                    return;
+                  }
+                  void closeThenConfirm(t('More than {count} members', { count: MOST_PQ_MEMBERS }), GROW_ASK(), t('Let it grow')).then((ok) => {
+                    if (ok) void run(async () => (await groupsAt.groups()).grow(info.id, true, groupsAt.transport, ask));
+                  });
+                }}
               />
               <TextButton title={t('Back')} onPress={() => setAdding(null)} />
             </Row>
@@ -1188,10 +1198,20 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
               <Text variant="caption" tone="muted">
                 {info.pq
                   ? t('The group is post-quantum: not even a quantum computer will open its messages later.')
+                  : info.grown
+                    ? t(GREW)
                   : members.length + info.asked.length > MOST_PQ_MEMBERS
                     ? t('The group is not post-quantum: with those asked to join, it has more than 30 members. A quantum computer built later could open its messages.')
                     : t('The group is not post-quantum yet: it becomes so once every member has an app new enough.')}
               </Text>
+            )}
+            {out || !info.growing ? null : (
+              <GrowingCard
+                answered={members.filter((m) => !m.me && m.about && info.growing!.includes(m.about.id)).length}
+                waits={members.filter((m) => !m.me && !(m.about && info.growing!.includes(m.about.id))).map((m) => name(m.about?.id ?? ''))}
+                busy={busy}
+                onStay={() => void run(async () => (await groupsAt.groups()).grow(info.id, false, groupsAt.transport))}
+              />
             )}
             {out ? null : (
               <Button

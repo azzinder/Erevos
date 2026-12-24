@@ -19,9 +19,10 @@ export type GroupSignal =
   | { group: string; kind: 'ask'; pq?: true }
   | { group: string; kind: 'keys'; data: Uint8Array; pq?: true; big?: true }
   // `name`: the group's name, as the admin gave it.
-  | { group: string; kind: 'welcome'; data: Uint8Array; name: string }
+  // `grown`: it was post-quantum, and grew past what such a group holds.
+  | { group: string; kind: 'welcome'; data: Uint8Array; name: string; grown?: true }
   // A welcome too large for one message, in pieces: the `n`th of `of`, of the one named `id`.
-  | { group: string; kind: 'piece'; id: string; n: number; of: number; data: Uint8Array; name: string };
+  | { group: string; kind: 'piece'; id: string; n: number; of: number; data: Uint8Array; name: string; grown?: true };
 
 /** The longest a group's name is. */
 export const MAX_GROUP_NAME = 40;
@@ -68,8 +69,8 @@ export function cleanGroupName(text: string): string {
 export function encodeGroup(signal: GroupSignal): Record<string, unknown> {
   if (signal.kind === 'ask') return { group: signal.group, kind: 'ask', ...(signal.pq ? { pq: true } : {}) };
   if (signal.kind === 'keys') return { group: signal.group, kind: 'keys', data: toBase64(signal.data), ...(signal.pq ? { pq: true } : {}), ...(signal.big ? { big: true } : {}) };
-  if (signal.kind === 'piece') return { group: signal.group, kind: 'piece', id: signal.id, n: signal.n, of: signal.of, data: toBase64(signal.data), name: signal.name };
-  return { group: signal.group, kind: 'welcome', data: toBase64(signal.data), name: signal.name };
+  if (signal.kind === 'piece') return { group: signal.group, kind: 'piece', id: signal.id, n: signal.n, of: signal.of, data: toBase64(signal.data), name: signal.name, ...(signal.grown ? { grown: true } : {}) };
+  return { group: signal.group, kind: 'welcome', data: toBase64(signal.data), name: signal.name, ...(signal.grown ? { grown: true } : {}) };
 }
 
 /** A group signal from an opened message, or null when it is not one. */
@@ -89,7 +90,8 @@ export function decodeGroup(value: unknown): GroupSignal | null {
   if (data.length === 0) return null;
   if (v.kind === 'keys') return { group, kind: 'keys', data, ...pq, ...(v.big === true ? { big: true as const } : {}) };
   const name = typeof v.name === 'string' ? cleanGroupName(v.name) : '';
-  if (v.kind === 'welcome') return { group, kind: 'welcome', data, name };
-  if (v.kind === 'piece' && isPiece(v)) return { group, kind: 'piece', id: v.id, n: v.n, of: v.of, data, name };
+  const grown = v.grown === true ? { grown: true as const } : {};
+  if (v.kind === 'welcome') return { group, kind: 'welcome', data, name, ...grown };
+  if (v.kind === 'piece' && isPiece(v)) return { group, kind: 'piece', id: v.id, n: v.n, of: v.of, data, name, ...grown };
   return null;
 }

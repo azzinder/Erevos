@@ -170,6 +170,11 @@ export interface Core {
   groupRenewalPq?(state: Uint8Array, id: Uint8Array, about: Uint8Array): Promise<Uint8Array>;
   groupSettle?(state: Uint8Array, id: Uint8Array): Promise<Uint8Array>;
   groupIn?(state: Uint8Array, message: Uint8Array): Promise<Uint8Array>;
+  /** Public groups that are post-quantum, and a post-quantum group that grows to a classic one: missing in a build made before them. */
+  groupKeyPackageAsPq?(state: Uint8Array, key: Uint8Array, about: Uint8Array): Promise<Uint8Array>;
+  groupCreatePublicPq?(state: Uint8Array, key: Uint8Array, about: Uint8Array, rules: Uint8Array): Promise<Uint8Array>;
+  groupGrow?(state: Uint8Array, id: Uint8Array, keyPackages: Uint8Array): Promise<Uint8Array>;
+  groupJoinPublicAs?(state: Uint8Array, id: Uint8Array, welcome: Uint8Array): Promise<Uint8Array>;
   /** Relay requests through Tor: only in the Android app, and not in a build made before it. Bridges one per line. */
   torStart?(bridges: string): Promise<void>;
   torStatus?(): Promise<string>;
@@ -1211,6 +1216,10 @@ const GROUP_STATE_CALLS: ReadonlySet<string> = new Set([
   'groupSelfUpdateAs',
   'groupRejoin',
   'groupKeyPackagePq',
+  'groupKeyPackageAsPq',
+  'groupCreatePublicPq',
+  'groupGrow',
+  'groupJoinPublicAs',
   'groupCreatePq',
   'groupPq',
   'groupMove',
@@ -1431,6 +1440,26 @@ export function canPqGroups(): boolean {
   );
 }
 
+/** Whether this build's core has post-quantum public groups, and groups that grow past what a post-quantum one holds. */
+export function canGrowGroups(): boolean {
+  return (
+    canPqGroups() &&
+    canPublicGroup() &&
+    typeof core?.groupKeyPackageAsPq === 'function' &&
+    typeof core?.groupCreatePublicPq === 'function' &&
+    typeof core?.groupGrow === 'function' &&
+    typeof core?.groupJoinPublicAs === 'function'
+  );
+}
+
+type GrowCalls = Required<Pick<Core, 'groupKeyPackageAsPq' | 'groupCreatePublicPq' | 'groupGrow' | 'groupJoinPublicAs'>>;
+
+function growCalls(): GrowCalls {
+  const it = need();
+  if (!canGrowGroups()) throw new NoCoreError();
+  return vaulted(it) as GrowCalls;
+}
+
 type PqCalls = Required<Pick<Core, 'groupKeyPackagePq' | 'groupCreatePq' | 'groupPq' | 'groupMove' | 'groupJoinMoved' | 'groupJoinAs' | 'groupRenewalPq' | 'groupSettle' | 'groupIn'>>;
 
 function pqCalls(): PqCalls {
@@ -1461,19 +1490,24 @@ export const pqGroup = {
     const [next, welcome] = splitParts(await pqCalls().groupMove(state, id, joinParts(keyPackages)), 2);
     return { state: next, welcome };
   },
-  /** A member takes the post-quantum group its admin moved the group to, from the welcome. */
+  /** The admin moves a post-quantum group to a classic one, which holds more, with every member's classic key package: the welcome. */
+  grow: async (state: Uint8Array, id: Uint8Array, keyPackages: Uint8Array[]) => {
+    const [next, welcome] = splitParts(await growCalls().groupGrow(state, id, joinParts(keyPackages)), 2);
+    return { state: next, welcome };
+  },
+  /** A member takes the group of the other kind its admin moved the group to, from the welcome. */
   joinMoved: async (state: Uint8Array, id: Uint8Array, welcome: Uint8Array) => pqCalls().groupJoinMoved(state, id, welcome),
   /** Joins a group from the admin's welcome, known by `id`: its own, or the first id of a group that moved to it. */
   joinAs: async (state: Uint8Array, id: Uint8Array, welcome: Uint8Array) => {
     const [next, joined] = splitParts(await pqCalls().groupJoinAs(state, id, welcome), 2);
     return { state: next, id: joined };
   },
-  /** A post-quantum key package for the admin to put this member, still in the classic group the group moved from, in the post-quantum one with. */
+  /** A key package of the other kind for the admin to put this member, still in the group the group moved from, in the one it moved to with. */
   renewal: async (state: Uint8Array, id: Uint8Array, about: Uint8Array) => {
     const [next, keyPackage] = splitParts(await pqCalls().groupRenewalPq(state, id, about), 2);
     return { state: next, keyPackage };
   },
-  /** Forgets the classic group a group moved from. */
+  /** Forgets the group a group moved from. */
   settle: async (state: Uint8Array, id: Uint8Array) => pqCalls().groupSettle(state, id),
   /** The id the app knows the group a message is for by: the one it first had, if it moved. */
   of: async (state: Uint8Array, message: Uint8Array) => pqCalls().groupIn(state, message),
@@ -1517,13 +1551,19 @@ export const publicGroup = {
     const [next, key] = splitParts(await publicCalls().groupNewSigner(state), 2);
     return { state: next, key };
   },
-  keyPackage: async (state: Uint8Array, key: Uint8Array, about: Uint8Array) => {
-    const [next, keyPackage] = splitParts(await publicCalls().groupKeyPackageAs(state, key, about), 2);
+  /** With `pq` (canGrowGroups), for a post-quantum group. */
+  keyPackage: async (state: Uint8Array, key: Uint8Array, about: Uint8Array, pq = false) => {
+    const [next, keyPackage] = splitParts(await (pq ? growCalls().groupKeyPackageAsPq(state, key, about) : publicCalls().groupKeyPackageAs(state, key, about)), 2);
     return { state: next, keyPackage };
   },
-  create: async (state: Uint8Array, key: Uint8Array, about: Uint8Array, rules: Uint8Array) => {
-    const [next, id] = splitParts(await publicCalls().groupCreatePublic(state, key, about, rules), 2);
+  create: async (state: Uint8Array, key: Uint8Array, about: Uint8Array, rules: Uint8Array, pq = false) => {
+    const [next, id] = splitParts(await (pq ? growCalls().groupCreatePublicPq(state, key, about, rules) : publicCalls().groupCreatePublic(state, key, about, rules)), 2);
     return { state: next, id };
+  },
+  /** Joins a public group from its owner's welcome, known by `id`: its own, or the first id of one that grew. */
+  joinAs: async (state: Uint8Array, id: Uint8Array, welcome: Uint8Array) => {
+    const [next, joined] = splitParts(await growCalls().groupJoinPublicAs(state, id, welcome), 2);
+    return { state: next, id: joined };
   },
   rules: async (state: Uint8Array, id: Uint8Array): Promise<PublicRules> => {
     const [epoch, keeper, rules] = splitParts(await publicCalls().groupRules(state, id), 3);

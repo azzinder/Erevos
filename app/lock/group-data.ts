@@ -143,13 +143,14 @@ export type Group = {
   /** On the admin's phone: when it last asked the members for post-quantum key packages, to move
    *  the classic group with (lib/groups.ts `askPq`). */
   pqAsked?: number;
-  /** On the admin's phone: the post-quantum key packages members gave to move the group with,
-   *  base64, by identity, till every member gave one. Missing when none. */
+  /** On the admin's phone: the key packages of the other kind members gave to move the group with,
+   *  base64, by identity, till every member gave one: post-quantum ones in a classic group, classic
+   *  ones in a post-quantum group that is to grow. Missing when none. */
   pqKeys?: Record<string, string>;
   /** Those of them who can be in a post-quantum group of more than 15 (lib/group-signal.ts `big`).
    *  Missing when none. */
   pqBig?: string[];
-  /** On a member's phone: when it last gave the admin a post-quantum key package. */
+  /** On a member's phone: when it last gave the admin a key package to move the group with. */
   pqGiven?: number;
   /** When the group moved to a post-quantum one, while the classic one it moved from is kept to
    *  open what members wrote there before they moved (lib/groups.ts SETTLE_AFTER). */
@@ -161,6 +162,14 @@ export type Group = {
   /** Once the group said in its chat that it is not post-quantum, and why: too many members, or
    *  public (lib/groups.ts `sayClassic`). Said once. */
   classicSaid?: true;
+  /** Classic because it grew: it was post-quantum, and its admin let it have more members than such
+   *  a group holds (lib/groups.ts `grow`). It is not moved back. */
+  grown?: true;
+  /** On the admin's phone, in a post-quantum group: it is to grow, once every member gave a classic
+   *  key package (`pqKeys`, asked for at `pqAsked`). Missing otherwise. */
+  growing?: true;
+  /** On the admin's phone: contacts to ask once the group grew, by identity. Missing when none. */
+  after?: string[];
 };
 
 /** The longest post-quantum key package kept to move a group with, base64: about 3.6 KB. */
@@ -170,6 +179,8 @@ export const MAX_PQ_KEY = 8192;
 export const MAX_MOVED_WELCOME = 200_000;
 // The most kept: a post-quantum group's most members (crates/erevos-group MOST_PQ_MEMBERS), less its admin.
 const MAX_PQ_KEYS = 29;
+/** The most contacts kept to ask once a group grew. */
+export const MAX_AFTER = 100;
 
 /** A group's rules, as its admin said them: `photos` 'admin' while only the admin sends photos and videos. */
 export type GroupRules = { photos: 'admin' | 'all'; at: number };
@@ -204,8 +215,10 @@ export type GroupData = {
 
 export type Gathering = { id: string; from: string; of: number; at: number; got: Record<string, string> };
 
-/** The most welcomes gathered from pieces at a time, and how long one waits for the rest. */
-export const MAX_GATHERING = 8;
+/** The most welcomes gathered from pieces at a time, those of one contact, so none pushes out
+ *  another's, and how long one waits for the rest. */
+export const MAX_GATHERING = 16;
+export const MAX_GATHERING_EACH = 4;
 export const GATHERING_LASTS = 14 * 24 * 3600_000;
 // The most of one piece, base64, and of welcomes that wait to go.
 const MAX_PIECE = 90_000;
@@ -254,6 +267,7 @@ const MAX_MARKS = 100;
 const isText = (v: unknown): v is string => typeof v === 'string';
 const isBase64 = (v: unknown): v is string => isText(v) && /^[A-Za-z0-9+/]*={0,2}$/.test(v);
 const isHex = (v: unknown, length: number): v is string => isText(v) && v.length === length && /^[0-9a-f]*$/.test(v);
+const isMember = (v: unknown): v is string => isHex(v, 64);
 const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const isContactKey = (v: unknown): v is string => isText(v) && v.length <= MAX_CONTACT_KEY && /^[A-Za-z0-9_-]*$/.test(v);
 
@@ -402,6 +416,9 @@ export function checkedGroup(value: unknown): Group | null {
     ...(isTime(v.movedAt) ? { movedAt: v.movedAt } : {}),
     ...(typeof v.movedWelcome === 'string' && v.movedWelcome.length > 0 && v.movedWelcome.length <= MAX_MOVED_WELCOME && isBase64(v.movedWelcome) ? { movedWelcome: v.movedWelcome } : {}),
     ...(v.classicSaid === true ? { classicSaid: true as const } : {}),
+    ...(v.grown === true ? { grown: true as const } : {}),
+    ...(v.growing === true ? { growing: true as const } : {}),
+    ...(Array.isArray(v.after) && v.after.some(isMember) ? { after: v.after.filter(isMember).slice(0, MAX_AFTER) } : {}),
   };
 }
 

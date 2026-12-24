@@ -17,11 +17,11 @@ import { before, test } from 'node:test';
 import { ready, relayNote, startRelay } from './real-relay';
 import * as core from '../lib/core';
 import { setCore, type Core } from '../lib/core';
-import { fromBase64, fromHex, randomBytes, toHex, utf8Encode } from '../lib/crypto';
+import { fromBase64, fromHex, randomBytes, setBase64, toHex, utf8Encode } from '../lib/crypto';
 import { fromBase64Url, toBase64Url } from '../lib/e2e';
 import { decodeGroup, encodeGroup, type GroupSignal } from '../lib/group-signal';
 import type { GroupContacts } from '../lib/group-contacts';
-import { noteText, RENEW_EVERY, type GroupMember, type GroupTransport } from '../lib/groups';
+import { MOST_PQ_MEMBERS, noteText, RENEW_EVERY, type GroupMember, type GroupTransport } from '../lib/groups';
 import { setLang } from '../lib/i18n';
 import { relayDoors } from '../lib/public-doors';
 import { PublicGroups } from '../lib/public-groups';
@@ -31,6 +31,8 @@ import {
   decodeRules,
   encodeAnswer,
   encodeMod,
+  encodePublicAbout,
+  encodeRequest,
   encodeRules,
   isAnswer,
   joinLink,
@@ -51,10 +53,15 @@ import { EMPTY_GROUPS, type About, type GroupData } from '../lock/group-data';
 import { DEFAULT_LOOK } from '../theme/look';
 import { EMPTY_PUBLIC, loadPublicGroupData, savePublicGroupData, type PublicData } from '../lock/public-group-data';
 
+// A native base64, as the app has on a phone: a large group's state is read and written often.
+setBase64({ encode: (bytes) => Buffer.from(bytes).toString('base64'), decode: (text) => new Uint8Array(Buffer.from(text, 'base64')) });
+
 const built = new URL('./.core/erevos_ffi.js', import.meta.url);
+let wasmCore: Core | null = null;
 if (existsSync(built)) {
   const wasm = createRequire(import.meta.url)(built.pathname) as Record<string, (...args: never[]) => unknown>;
-  setCore(Object.fromEntries(Object.entries(wasm).map(([name, call]) => [name, async (...args: never[]) => call(...args)])) as unknown as Core);
+  wasmCore = Object.fromEntries(Object.entries(wasm).map(([name, call]) => [name, async (...args: never[]) => call(...args)])) as unknown as Core;
+  setCore(wasmCore);
 } else {
   console.log('Skipping the public group checks: build the core first with node checks/build-core.mjs');
 }
@@ -138,8 +145,8 @@ function network() {
 }
 
 const texts = (p: Phone, id: string) => p.groups.messages(id).filter((m) => !m.note).map((m) => m.text);
-// A public group says once that it is not post-quantum (#228).
-const CLASSIC = 'The group is not post-quantum: no public group is. A quantum computer built later could open its messages.';
+// A public group says once that it is post-quantum.
+const PQ = 'The group is post-quantum: not even a quantum computer will open its messages later.';
 const notes = (p: Phone, id: string) => p.groups.messages(id).filter((m) => m.note).map((m) => noteText(m.text, (key) => p.groups.nameIn(id, key)));
 const linkOf = (p: Phone, id: string) => parseJoinLink(p.groups.publicInfo(id)!.link)!;
 const keyOf = async (p: Phone, id: string, name: string) => (await p.groups.publicMembers(id)).find((m) => m.name === name)!.key;
@@ -211,8 +218,8 @@ test('anyone with the link joins while the owner is away, and reads only from th
   assert.equal(alice.groups.nameIn(id, bobKey), `Bob · ${bobKey.slice(0, 4)}`);
   assert.equal(alice.groups.nameOf(bobKey), `Bob · ${bobKey.slice(0, 4)}`, 'as the home screen names him');
   assert.equal(alice.groups.nameOf(bob.identity), null);
-  assert.deepEqual(notes(alice, id), ['You made the group.', CLASSIC, `Bob · ${bobKey.slice(0, 4)} joined.`]);
-  assert.deepEqual(notes(bob, id), ['You joined the group.']);
+  assert.deepEqual(notes(alice, id), ['You made the group.', PQ, `Bob · ${bobKey.slice(0, 4)} joined.`]);
+  assert.deepEqual(notes(bob, id), ['You joined the group.', PQ]);
   // Bob knows the group by the key made for it, not by who he is in his chats.
   assert.notEqual(bobKey, bob.identity);
   assert.ok(!JSON.stringify([alice.pub, alice.data.groups]).includes(bob.identity));
@@ -545,9 +552,9 @@ test('keys in a public group are made new every week, with the same members, nam
   }
   assert.deepEqual(await Promise.all([alice, bob, carol].map(shown)), before);
   // The week on, each has said once that the group is not post-quantum; nothing else is new.
-  const notClassic = (list: string[]) => list.filter((n) => n !== CLASSIC);
-  assert.deepEqual([alice, bob, carol].map((p) => notClassic(notes(p, id))), said.map(notClassic));
-  for (const p of [alice, bob, carol]) assert.equal(notes(p, id).filter((n) => n === CLASSIC).length, 1, p.name);
+  const notPq = (list: string[]) => list.filter((n) => n !== PQ);
+  assert.deepEqual([alice, bob, carol].map((p) => notPq(notes(p, id))), said.map(notPq));
+  for (const p of [alice, bob, carol]) assert.equal(notes(p, id).filter((n) => n === PQ).length, 1, p.name);
   await bob.groups.send(id, 'still here', bob.transport);
   await net.settle();
   assert.ok(texts(alice, id).includes('still here'));
@@ -624,6 +631,158 @@ test('members of a public group do not ask each other for contact links', live, 
   await bob.groups.send(id, 'still in', bob.transport);
   await net.settle();
   assert.ok(texts(alice, id).includes('still in'));
+});
+
+const isPq = (p: Phone, id: string) => core.pqGroup.is(fromBase64(p.data.state), fromHex(id));
+const infoOf = (p: Phone, id: string) => p.groups.publicInfo(id)!;
+const GREW = 'The group is not post-quantum any more';
+const grew = (p: Phone, id: string) => notes(p, id).filter((n) => n.startsWith(GREW)).length;
+
+test('a public group is post-quantum from the start, and an Erevos from before, with no key package for it, is turned away', live, async () => {
+  const net = network();
+  const { alice, id } = await club(net, [await net.phone('Bob', two)]);
+  assert.equal(await isPq(alice, id), true);
+  // Carol's Erevos knows nothing of post-quantum public groups.
+  const carol = await net.phone('Carol', one);
+  const all = wasmCore!;
+  setCore({ ...all, groupKeyPackageAsPq: undefined } as Core);
+  try {
+    await carol.groups.ask(linkOf(alice, id), 'Carol');
+  } finally {
+    setCore(all);
+  }
+  await net.settle();
+  assert.equal(status(carol, id), 'out');
+  assert.ok(notes(carol, id).includes('Your request to join was turned down.'));
+  assert.equal((await alice.groups.publicMembers(id)).length, 2);
+  // Updated, she comes in.
+  await carol.groups.ask(linkOf(alice, id), 'Carol');
+  await net.settle();
+  assert.equal(status(carol, id), 'in');
+  assert.equal(await isPq(carol, id), true);
+});
+
+test('a request whose two key packages say two members is not let in a post-quantum group', live, async () => {
+  const net = network();
+  const { alice, id } = await club(net, []);
+  const mallory = await net.phone('Mallory', one);
+  const link = linkOf(alice, id);
+  const about = async (key: Uint8Array, name: string) => encodePublicAbout({ id: toHex(key), sender: toHex(mallory.queue.senderId), relay: one, relayKey: '', seal: toBase64Url(await core.sealPublic(randomBytes(32))), name });
+  const seed = await core.group.create(new Uint8Array(0));
+  const first = await core.publicGroup.newSigner(seed);
+  const second = await core.publicGroup.newSigner(first.state);
+  const classic = await core.publicGroup.keyPackage(second.state, first.key, await about(first.key, 'M'));
+  const other = await core.publicGroup.keyPackage(classic.state, second.key, await about(second.key, 'N'), true);
+  const sealed = await core.relaySeal(fromBase64Url(link.key), new Uint8Array(24), encodeRequest(id, classic.keyPackage, other.keyPackage));
+  await sendMessage({ url: one }, fromHex(link.door), sealed);
+  await net.settle();
+  assert.equal((await alice.groups.publicMembers(id)).length, 1);
+});
+
+test('a public group that grows keeps its rules: an admin, a mute, steps written before it, a member whose welcome was lost, and a new one', live, async () => {
+  const net = network();
+  const [bob, carol, dave] = [await net.phone('Bob', two), await net.phone('Carol', one), await net.phone('Dave', two)];
+  const { alice, id } = await club(net, [bob, carol, dave]);
+  await alice.groups.setAdmin(id, await keyOf(alice, id, 'Bob'), true, alice.transport);
+  await alice.groups.mute(id, await keyOf(alice, id, 'Carol'), true, alice.transport);
+  await net.settle();
+  await assert.rejects(bob.groups.grow(id, true, bob.transport), /Only the phone that holds/);
+  await alice.groups.grow(id, true, alice.transport);
+  // Carol, muted, answers too. Dave's phone is off, then on; Alice hears the last answer, and before
+  // the others hear it moved, Bob lifts the mute from the group as it was.
+  await net.settle([alice, bob, carol]);
+  assert.equal(await isPq(alice, id), true);
+  await net.settle([dave]);
+  await net.settle([alice]);
+  assert.equal(await isPq(alice, id), false);
+  await bob.groups.mute(id, await keyOf(bob, id, 'Carol'), false, bob.transport);
+  // Dave's welcome is lost.
+  while (await receiveMessage(dave.own, dave.queue.recipientId));
+  await net.settle();
+  for (const p of [alice, bob, carol]) {
+    assert.equal(await isPq(p, id), false, p.name);
+    assert.equal(grew(p, id), 1, p.name);
+    assert.deepEqual((await p.groups.publicMembers(id)).map((m) => [m.name, m.role, m.muted]), [['Alice', 'owner', false], ['Bob', 'admin', false], ['Carol', 'member', false], ['Dave', 'member', false]], p.name);
+  }
+  await carol.groups.send(id, 'heard again', carol.transport);
+  await net.settle();
+  assert.ok(texts(bob, id).includes('heard again'));
+  assert.equal(await isPq(dave, id), true);
+  await dave.groups.renewKeys(dave.transport, Date.now() + RENEW_EVERY + 1000);
+  await net.settle();
+  assert.equal(await isPq(dave, id), false);
+  await dave.groups.send(id, 'back', dave.transport);
+  await net.settle();
+  assert.ok(texts(carol, id).includes('back'));
+  // By the same link, one more joins the group as it is now, and an admin's step still counts.
+  const erin = await net.phone('Erin', one);
+  await erin.groups.ask(linkOf(bob, id), 'Erin');
+  await net.settle();
+  assert.equal(status(erin, id), 'in');
+  assert.equal(grew(erin, id), 1);
+  await bob.groups.takeOut(id, await keyOf(bob, id, 'Erin'), bob.transport);
+  await net.settle();
+  assert.equal(status(erin, id), 'out');
+  // Kept, read back, and the owner still lets people in.
+  assert.equal(infoOf(alice, id).stays, false);
+  await alice.groups.handOver(id, await keyOf(alice, id, 'Bob'), alice.transport);
+  await net.settle();
+  assert.equal(infoOf(bob, id).owner, true);
+  await erin.groups.ask(linkOf(bob, id), 'Erin');
+  await net.settle();
+  assert.equal(status(erin, id), 'in');
+});
+
+test('handed over while it was to grow, whether it does is for the new owner', live, async () => {
+  const net = network();
+  const [bob, carol] = [await net.phone('Bob', one), await net.phone('Carol', one)];
+  const { alice, id } = await club(net, [bob, carol]);
+  await alice.groups.grow(id, true, alice.transport);
+  await net.settle([alice, bob]);
+  await alice.groups.handOver(id, await keyOf(alice, id, 'Bob'), alice.transport);
+  await net.settle();
+  const growing = (p: Phone) => p.groups.list().find((g) => g.id === id)!.growing;
+  assert.equal(growing(alice), undefined);
+  assert.equal(growing(bob), undefined);
+  assert.equal(await isPq(bob, id), true);
+  assert.equal(infoOf(bob, id).owner, true);
+});
+
+test('the 31st who asks to join waits while the owner is asked: full if it stays, in once it grows', live, async () => {
+  const net = network();
+  const others = await Promise.all(Array.from({ length: MOST_PQ_MEMBERS - 1 }, (_, i) => net.phone(`m${i}`, one)));
+  const alice = await net.phone('Alice', one);
+  const id = await alice.groups.createPublic('Crowd', 'Alice', false, alice.transport);
+  for (const p of others) await p.groups.ask(linkOf(alice, id), p.name);
+  // Let in one after the other, each phone looking at its queue at the end.
+  await net.settle([alice]);
+  await net.settle();
+  assert.equal((await alice.groups.publicMembers(id)).length, MOST_PQ_MEMBERS);
+  const [late, later] = [await net.phone('late', one), await net.phone('later', one)];
+  await late.groups.ask(linkOf(alice, id), 'late');
+  await net.settle();
+  assert.equal(infoOf(alice, id).held, 1);
+  assert.deepEqual(infoOf(alice, id).waiting, []);
+  assert.equal(status(late, id), undefined);
+  assert.equal(late.groups.asking().length, 1);
+  // It stays: the one who waits is told, and so is the next at once.
+  await alice.groups.stay(id, alice.transport);
+  await net.settle();
+  assert.ok(notes(late, id).includes('The group is full: its owner could not let you in.'));
+  await later.groups.ask(linkOf(alice, id), 'later');
+  await net.settle();
+  assert.equal(infoOf(alice, id).held, 0);
+  assert.equal(status(later, id), 'out');
+  // The owner lets it grow after all: whoever asks then waits no more than for the members' answers.
+  await alice.groups.grow(id, true, alice.transport);
+  await net.settle();
+  assert.equal(await isPq(alice, id), false);
+  for (const p of [late, later]) await p.groups.ask(linkOf(alice, id), p.name);
+  await net.settle();
+  assert.equal((await alice.groups.publicMembers(id)).length, MOST_PQ_MEMBERS + 2);
+  await late.groups.send(id, 'the 31st', late.transport);
+  await net.settle();
+  for (const p of [alice, others[0], others.at(-1)!, later]) assert.ok(texts(p, id).includes('the 31st'), p.name);
 });
 
 test('a link is read back as made, and anything else is not one', () => {

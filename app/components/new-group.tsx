@@ -4,9 +4,11 @@
 
 import { useEffect, useState } from 'react';
 
-import { canGroup } from '../lib/core';
+import { confirm } from '../lib/alert';
+import { canGroup, canPqGroups } from '../lib/core';
 import { t } from '../lib/i18n';
 import { MAX_GROUP_NAME } from '../lib/group-signal';
+import { MOST_PQ_MEMBERS } from '../lib/groups';
 import { useTheme } from '../theme/context';
 import { ContactPicker, groupableContacts, type Pick } from './contact-picker';
 import { useGroupsWhere } from './groups-at';
@@ -43,6 +45,15 @@ export function NewGroupForm({ onMade }: { onMade: (id: string) => void }) {
   }
 
   async function make() {
+    // More than a post-quantum group holds: said before it is made, as it is not one then.
+    if (canPqGroups() && chosen.size + 1 > MOST_PQ_MEMBERS) {
+      const ok = await confirm(
+        t('More than {count} members', { count: MOST_PQ_MEMBERS }),
+        t('A post-quantum group has {count} members at most. With more, a quantum computer built later could open what is written in it.', { count: MOST_PQ_MEMBERS }),
+        t('Make it anyway'),
+      );
+      if (!ok) return;
+    }
     setBusy(true);
     setNote('');
     try {

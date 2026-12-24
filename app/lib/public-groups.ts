@@ -24,7 +24,7 @@ import { fromBase64, fromHex, randomBytes, toBase64, toHex, utf8Decode } from '.
 import { fromBase64Url, toBase64Url } from './e2e';
 import type { Marked } from './group-parts';
 import { cleanGroupName } from './group-signal';
-import { Groups, type GroupTransport, type Me } from './groups';
+import { GREW, Groups, MOST_PQ_MEMBERS, type GroupTransport, type Me } from './groups';
 import { mark, t } from './i18n';
 import {
   decodeAnswer,
@@ -72,6 +72,7 @@ import { withSecret } from './wipe';
 
 // The sender id inside the seal to a door: not used, the request says who asks.
 const NO_SENDER = new Uint8Array(24);
+const PQ_NOTE = mark('The group is post-quantum: not even a quantum computer will open its messages later.');
 // Requests taken from a door at each look, at most: the rest wait for the next.
 const DOOR_BATCH = 20;
 
@@ -104,6 +105,11 @@ export type PublicInfo = {
   bans: Asked[];
   /** When it ends and is deleted on every phone (ms), or 0 for never. */
   ends: number;
+  /** On the owner's phone: how many asked to join a post-quantum group that is full, and wait for
+   *  room or for it to grow. */
+  held: number;
+  /** On the owner's phone: it chose that the group stays post-quantum, though full. */
+  stays: boolean;
 };
 
 // A member as the MLS state has it, with the key it signs with and what it says about itself.
@@ -130,6 +136,8 @@ const fresh = (id: string, me: string): PublicGroup => ({
 });
 
 const ruleDoor = (door: DoorKept): Door => ({ door: door.sender, relay: door.relay, relayKey: door.relayKey, key: door.key });
+
+const sameEpoch = (e: Epoch, at: number, grown: true | undefined) => e.epoch === at && !e.grown === !grown;
 
 const lastEpoch = (kept: PublicGroup): Epoch | null => kept.epochs[kept.epochs.length - 1] ?? null;
 
@@ -262,9 +270,11 @@ export class PublicGroups extends Groups {
       owner,
       admin,
       muted: marked(kept.mutes, kept.me),
-      waiting: owner ? kept.waiting.map(({ key, name, at }) => ({ key, name, at })) : admin ? kept.asked : [],
+      waiting: owner ? kept.waiting.filter((w) => !w.held).map(({ key, name, at }) => ({ key, name, at })) : admin ? kept.asked : [],
       bans: kept.bans.filter((b) => b.on).map((b) => ({ key: b.key, name: b.name || kept.names[b.key] || '', at: b.at })),
       ends: kept.ends ?? 0,
+      held: owner ? kept.waiting.filter((w) => w.held).length : 0,
+      stays: owner && kept.stays === true,
     };
   }
 
@@ -284,7 +294,8 @@ export class PublicGroups extends Groups {
       const key = toHex(signer.key);
       const about = await this.aboutAs(key, myName);
       const rules: Rules = { ...NO_RULES, approve, door: ruleDoor(door), ...(ends > 0 ? { ends } : {}) };
-      const made = await core.publicGroup.create(signer.state, signer.key, encodePublicAbout(about), encodeRules(rules));
+      const pq = core.canGrowGroups();
+      const made = await core.publicGroup.create(signer.state, signer.key, encodePublicAbout(about), encodeRules(rules), pq);
       const id = toHex(made.id);
       const group: Group = {
         id,
@@ -294,9 +305,13 @@ export class PublicGroups extends Groups {
         asked: [],
         later: [],
         outbox: [],
-        messages: [{ at: Date.now(), from: '', text: mark('You made the group.'), tag: '', note: true }],
+        messages: [
+          { at: Date.now(), from: '', text: mark('You made the group.'), tag: '', note: true },
+          ...(pq ? [{ at: Date.now(), from: '', text: PQ_NOTE, tag: '', note: true as const }] : []),
+        ],
         readAt: Date.now(),
         keysAt: Date.now(),
+        ...(pq ? { pq: true as const } : {}),
       };
       await this.save({ ...this.withGroup(group), state: toBase64(made.state) });
       await this.keepGroup({ ...fresh(id, key), door, approve, names: { [key]: about.name }, ...(ends > 0 ? { ends } : {}) });
@@ -326,8 +341,12 @@ export class PublicGroups extends Groups {
       if (!chosen) throw new Error(t('Choose the name the group sees.'));
       const signer = await core.publicGroup.newSigner(await this.state());
       const key = toHex(signer.key);
-      const made = await core.publicGroup.keyPackage(signer.state, signer.key, encodePublicAbout(await this.aboutAs(key, chosen)));
-      const sealed = await core.relaySeal(fromBase64Url(link.key), NO_SENDER, encodeRequest(link.group, made.keyPackage));
+      const about = encodePublicAbout(await this.aboutAs(key, chosen));
+      const classic = await core.publicGroup.keyPackage(signer.state, signer.key, about);
+      // One of each kind: only the owner's phone knows which the group takes by then.
+      const pq = core.canGrowGroups() ? await core.publicGroup.keyPackage(classic.state, signer.key, about, true) : null;
+      const made = pq ?? classic;
+      const sealed = await core.relaySeal(fromBase64Url(link.key), NO_SENDER, encodeRequest(link.group, classic.keyPackage, pq?.keyPackage));
       // Kept first: the welcome needs what made the key package.
       await this.save({ ...this.data, state: toBase64(made.state) });
       try {
@@ -363,6 +382,7 @@ export class PublicGroups extends Groups {
         await this.run(() => this.openDoor(id, transport)).catch(() => undefined);
         continue;
       }
+      if (this.record(id)?.waiting.some((w) => w.held)) await this.run(() => this.letHeld(id, transport)).catch(() => undefined);
       for (let i = 0; i < DOOR_BATCH; i++) {
         const door = this.record(id)?.door;
         if (!door) break;
@@ -419,13 +439,26 @@ export class PublicGroups extends Groups {
     if (!about || !plain || about.id !== key) return;
     if (this.banned(kept, plain)) return this.answer(id, plain, 'no', transport);
     if ((await this.seats(id)).some((s) => s.key === key)) return;
-    const waiting: Waiting = { key, name: about.name, about: plain, keyPackage: toBase64(asked.keyPackage), at: Date.now() };
+    const waiting: Waiting = { key, name: about.name, about: plain, keyPackage: toBase64(asked.keyPackage), ...(asked.pq && (await this.sameKeys(asked.pq, key, plain)) ? { pq: toBase64(asked.pq) } : {}), at: Date.now() };
+    // An Erevos from before gives no post-quantum key package: it does not go in such a group.
+    if (this.find(id)!.pq && !waiting.pq) return this.answer(id, plain, 'no', transport);
     if (!kept.approve) return this.admit(id, waiting, transport);
     if (kept.waiting.some((w) => w.key === key)) return;
     if (kept.waiting.length >= MAX_WAITING) return this.answer(id, plain, 'no', transport);
     await this.keepGroup({ ...kept, waiting: [...kept.waiting, waiting] });
     await this.say(id, { do: 'asks', key, name: about.name, at: waiting.at }, transport, true);
     this.changed();
+  }
+
+  // Whether the other key package of a request says the same member as its first.
+  private async sameKeys(keyPackage: Uint8Array, key: string, about: About): Promise<boolean> {
+    try {
+      const read = await core.publicGroup.packageAbout(keyPackage);
+      const said = readPublicAbout(read.about);
+      return toHex(read.key) === key && said?.id === key && said.sender === about.sender && said.relay === about.relay && said.seal === about.seal;
+    } catch {
+      return false;
+    }
   }
 
   private banned(kept: PublicGroup, about: About): boolean {
@@ -445,10 +478,58 @@ export class PublicGroups extends Groups {
   private async admit(id: string, come: Waiting, transport: GroupTransport) {
     const seats = await this.seats(id);
     const again = seats.filter((s) => !s.me && s.about?.sender === come.about.sender && s.about.seal === come.about.seal);
-    if (seats.length - again.length >= MOST_MEMBERS) return this.answer(id, come.about, 'full', transport);
+    const group = this.find(id)!;
+    if (group.pq && !come.pq) return this.answer(id, come.about, 'no', transport);
     const kept = this.record(id)!;
+    if (seats.length - again.length >= (group.pq ? MOST_PQ_MEMBERS : MOST_MEMBERS)) {
+      // A full post-quantum group: they wait while its owner says whether it grows (`grow`, `stay`).
+      if (!group.pq || kept.stays || kept.waiting.length >= MAX_WAITING) return this.answer(id, come.about, 'full', transport);
+      await this.keepGroup({ ...kept, waiting: [...kept.waiting.filter((w) => w.key !== come.key), { ...come, held: true }] });
+      this.changed();
+      return;
+    }
     if (again.length && !kept.again.includes(come.key)) await this.keepGroup({ ...kept, again: [...kept.again, come.key].slice(-MAX_AGAIN) });
     await this.commitPublic(id, transport, { add: [come] });
+  }
+
+  // On the owner's phone: lets in those who wait for room, as far as there is any.
+  private async letHeld(id: string, transport: GroupTransport) {
+    for (const come of this.record(id)?.waiting.filter((w) => w.held) ?? []) {
+      const group = this.find(id);
+      if (!group?.admin || group.status !== 'in') return;
+      if (group.pq && (await this.seats(id)).length >= MOST_PQ_MEMBERS) return;
+      const kept = this.record(id)!;
+      if (this.banned(kept, come.about)) await this.answer(id, come.about, 'no', transport);
+      else await this.admit(id, come, transport);
+      // Let in, or answered: `admit` keeps only who still waits, which here none does.
+      const now = this.record(id)!;
+      await this.keepGroup({ ...now, waiting: now.waiting.filter((w) => w.key !== come.key) });
+    }
+    this.changed();
+  }
+
+  /** On the owner's phone: a full post-quantum group stays one, and who waits for room, or asks from then on, is told it is full. */
+  stay(id: string, transport: GroupTransport): Promise<void> {
+    return this.run(async () => {
+      const kept = this.record(id);
+      if (!kept || !this.find(id)?.admin) throw new Error(t('Only the group’s owner does that.'));
+      const held = kept.waiting.filter((w) => w.held);
+      await this.keepGroup({ ...kept, stays: true, waiting: kept.waiting.filter((w) => !w.held) });
+      for (const w of held) await this.answer(id, w.about, 'full', transport);
+      this.changed();
+    });
+  }
+
+  protected async grew(id: string, transport: GroupTransport) {
+    if (!this.isPublic(id)) return super.grew(id, transport);
+    if (this.find(id)?.grown && this.record(id)?.waiting.some((w) => w.held)) await this.letHeld(id, transport);
+  }
+
+  protected async classicKeys(id: string): Promise<{ state: Uint8Array; keyPackage: Uint8Array }> {
+    const kept = this.record(id);
+    if (!kept) return super.classicKeys(id);
+    const about = await this.renewedAbout(id);
+    return core.publicGroup.keyPackage(this.kept(), fromHex(kept.me), about);
   }
 
   // On the owner's phone, one let in anew spoke: the seats that say the same of themselves, from
@@ -473,18 +554,19 @@ export class PublicGroups extends Groups {
     const gone = new Set([...kept.outs, ...kept.bans.filter((b) => b.on).map((b) => b.key)]);
     const remove = [...new Set([...(change.remove ?? []), ...seats.filter((s) => !s.me && gone.has(s.key)).map((s) => s.leaf)])];
     const add = change.add ?? [];
+    const { pq, grown } = this.find(id)!;
     const before = await this.membersIn(id);
     const made = await core.publicGroup.commit(
       this.kept(),
       fromHex(id),
-      add.map((w) => fromBase64(w.keyPackage)),
+      add.map((w) => fromBase64(pq ? w.pq! : w.keyPackage)),
       remove,
       { keeper: change.keeper ?? ruled.keeper, rules: encodeRules(rules) },
     );
     await this.save({ ...this.data, state: toBase64(made.state) });
     const name = this.find(id)!.name;
     for (const w of add) {
-      await this.deliver(id, [{ leaf: -1, about: w.about, me: false }], encodeAnswer({ group: id, kind: 'welcome', name, welcome: made.welcome }), transport, true);
+      await this.deliver(id, [{ leaf: -1, about: w.about, me: false }], encodeAnswer({ group: id, kind: 'welcome', name, welcome: made.welcome, ...(grown ? { grown } : {}) }), transport, true);
     }
     await this.deliver(id, before, made.commit, transport, true);
     const after = new Set((await this.seats(id)).map((s) => s.key));
@@ -494,6 +576,8 @@ export class PublicGroups extends Groups {
     // Those an admin took out have a note of that already.
     for (const s of seats) if (!after.has(s.key) && !gone.has(s.key)) await this.note(id, 'left', s.key);
     await this.refresh(id, transport);
+    // One taken out was maybe the last whose answer it waited for to grow.
+    await this.tryGrow(id, transport).catch(() => undefined);
   }
 
   // What the group's rules say now, kept here: who owns it and who are its admins in this epoch,
@@ -507,7 +591,7 @@ export class PublicGroups extends Groups {
     const rules = decodeRules(now.rules) ?? NO_RULES;
     const seats = await this.seats(id);
     const keeper = seats.find((s) => s.leaf === now.keeper)?.key ?? '';
-    const epoch: Epoch = { epoch: now.epoch, keeper, admins: rules.admins };
+    const epoch: Epoch = { epoch: now.epoch, keeper, admins: rules.admins, ...(group.grown ? { grown: true as const } : {}) };
     const last = lastEpoch(kept);
     const keys = new Set(seats.map((s) => s.key));
     const names = { ...kept.names };
@@ -525,7 +609,7 @@ export class PublicGroups extends Groups {
       outs: kept.outs.filter((key) => keys.has(key)),
       asked: kept.asked.filter((a) => !keys.has(a.key)),
       waiting: kept.waiting.filter((w) => !keys.has(w.key)),
-      epochs: last?.epoch === epoch.epoch ? [...kept.epochs.slice(0, -1), epoch] : [...kept.epochs, epoch].slice(-MAX_EPOCHS),
+      epochs: last && sameEpoch(last, epoch.epoch, epoch.grown) ? [...kept.epochs.slice(0, -1), epoch] : [...kept.epochs, epoch].slice(-MAX_EPOCHS),
       names: trimNames(names),
     });
     if (last) {
@@ -540,7 +624,11 @@ export class PublicGroups extends Groups {
     if (!owner && door) {
       // Handed over: the new owner's phone makes a door of its own.
       await this.doors.close(door).catch(() => undefined);
-      await this.keepGroup({ ...this.record(id)!, door: null, waiting: [] });
+      const { stays: _, ...rest } = this.record(id)!;
+      await this.keepGroup({ ...rest, door: null, waiting: [] });
+      // Whether it grows is for the new owner to say, and to ask for.
+      const { growing: _growing, pqKeys: _keys, pqAsked: _asked, after: _after, ...now } = this.find(id)!;
+      if (_growing) await this.save(this.withGroup(now));
     }
     this.changed();
   }
@@ -549,7 +637,7 @@ export class PublicGroups extends Groups {
     await super.openLocked(message, transport);
     let id: string;
     try {
-      id = toHex(await core.group.of(message));
+      id = toHex(core.canPqGroups() ? await core.pqGroup.of(this.kept(), message) : await core.group.of(message));
     } catch {
       return;
     }
@@ -557,7 +645,8 @@ export class PublicGroups extends Groups {
     if (!kept || !this.data.state || this.find(id)?.status !== 'in') return;
     // A commit moved the group to a new epoch: its rules may have changed.
     const ruled = await core.publicGroup.rules(this.kept(), fromHex(id)).catch(() => null);
-    if (ruled && ruled.epoch !== lastEpoch(kept)?.epoch) await this.refresh(id, transport, ruled);
+    const last = lastEpoch(kept);
+    if (ruled && !(last && sameEpoch(last, ruled.epoch, this.find(id)?.grown))) await this.refresh(id, transport, ruled);
   }
 
   protected async heard(id: string, opened: { sender: number; about: Uint8Array; text: Uint8Array }, message: Uint8Array, transport: GroupTransport): Promise<boolean> {
@@ -565,13 +654,16 @@ export class PublicGroups extends Groups {
     const from = readPublicAbout(opened.about);
     if (!from) return true;
     const at = await core.publicGroup.epoch(message).catch(() => -1);
+    // Written in the group as it is now, or in the one it grew from: each counts its own epochs.
+    const grown = toHex(await core.group.of(message)) !== id || undefined;
+    const ofIt = (e: Epoch) => sameEpoch(e, at, grown);
     // A message that waited for a commit opens before the commit's rules are kept here.
-    if (!this.record(id)!.epochs.some((e) => e.epoch === at)) {
+    if (!this.record(id)!.epochs.some(ofIt)) {
       const ruled = await core.publicGroup.rules(this.kept(), fromHex(id)).catch(() => null);
-      if (ruled?.epoch === at) await this.refresh(id, transport, ruled);
+      if (ruled?.epoch === at && !grown === !this.find(id)?.grown) await this.refresh(id, transport, ruled);
     }
     const kept = this.record(id)!;
-    const epoch = kept.epochs.find((e) => e.epoch === at) ?? null;
+    const epoch = kept.epochs.find(ofIt) ?? null;
     let said: Record<string, unknown>;
     try {
       said = JSON.parse(utf8Decode(opened.text)) as Record<string, unknown>;
@@ -584,8 +676,8 @@ export class PublicGroups extends Groups {
       if (mod) await this.moderate(id, mod, from.id, epoch, transport);
       return true;
     }
-    // Asking the owner for new keys, which a muted member does too.
-    if (said.t === 'renew') return false;
+    // Asking the owner for new keys, or letting the group grow, which a muted member does too.
+    if (said.t === 'renew' || said.t === 'grow?' || said.t === 'grow') return false;
     // Members of a public group do not ask for each other's contact links: that would tie the key
     // made for the group to who they are.
     if (said.t === 'contact') return true;
@@ -631,11 +723,12 @@ export class PublicGroups extends Groups {
     }
     let joined: Awaited<ReturnType<typeof core.group.join>>;
     try {
-      joined = await core.group.join(this.kept(), answer.welcome);
+      joined = core.canGrowGroups() ? await core.publicGroup.joinAs(this.kept(), fromHex(answer.group), answer.welcome) : await core.group.join(this.kept(), answer.welcome);
     } catch {
       return true;
     }
     if (toHex(joined.id) !== answer.group) return true;
+    const pq = core.canGrowGroups() && (await core.pqGroup.is(joined.state, joined.id).catch(() => false));
     const now: Group = {
       id: answer.group,
       name: answer.name || asking.title || 'Group',
@@ -644,9 +737,14 @@ export class PublicGroups extends Groups {
       asked: [],
       later: [],
       outbox: [],
-      messages: this.trimmed([...(group?.messages ?? []), { at: Date.now(), from: '', text: mark('You joined the group.'), tag: '', note: true }]),
+      messages: this.trimmed([
+        ...(group?.messages ?? []),
+        { at: Date.now(), from: '', text: mark('You joined the group.'), tag: '', note: true },
+        ...(pq ? [{ at: Date.now(), from: '', text: PQ_NOTE, tag: '', note: true as const }] : answer.grown ? [{ at: Date.now(), from: '', text: GREW, tag: '', note: true as const }] : []),
+      ]),
       readAt: 0,
       keysAt: Date.now(),
+      ...(pq ? { pq: true as const } : answer.grown ? { grown: true as const } : {}),
       // What this phone kept for it, joined before, stays: its own PIN, its notifications and its look.
       ...(group?.pin ? { pin: group.pin } : {}),
       ...(group?.notify ? { notify: group.notify } : {}),

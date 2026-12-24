@@ -52,8 +52,34 @@ export const groups: Record<string, string> = {
     "{who}: έχει παλιότερη έκδοση της εφαρμογής, που δεν μπαίνει σε μετακβαντική ομάδα. Κάνε ξανά την προσθήκη μόλις την ενημερώσει.",
   "The group is not post-quantum: with those asked to join, it has more than 30 members. A quantum computer built later could open its messages.":
     "Η ομάδα δεν είναι μετακβαντική: μαζί με όσους έχουν προσκληθεί, έχει πάνω από 30 μέλη. Ένας κβαντικός υπολογιστής που θα φτιαχτεί αργότερα θα μπορούσε να ανοίξει τα μηνύματά της.",
-  "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
-    "Η ομάδα δεν είναι μετακβαντική: καμία δημόσια ομάδα δεν είναι. Ένας κβαντικός υπολογιστής που θα φτιαχτεί αργότερα θα μπορούσε να ανοίξει τα μηνύματά της.",
+  "The group is not post-quantum: a quantum computer built later could open its messages.":
+    "Η ομάδα δεν είναι μετακβαντική: ένας κβαντικός υπολογιστής που θα φτιαχτεί αργότερα θα μπορούσε να ανοίξει τα μηνύματά της.",
+  "The group is not post-quantum any more: its admin let it grow past 30 members. What was written before stays protected. A quantum computer built later could open what is written from now on.":
+    "Η ομάδα δεν είναι πια μετακβαντική: ο διαχειριστής της την άφησε να περάσει τα 30 μέλη. Ό,τι γράφτηκε πριν μένει προστατευμένο. Ένας κβαντικός υπολογιστής που θα φτιαχτεί αργότερα θα μπορούσε να ανοίξει ό,τι γράφεται από εδώ και πέρα.",
+  "More than {count} members":
+    "Πάνω από {count} μέλη",
+  "A post-quantum group has {count} members at most. With more, a quantum computer built later could open what is written in it.":
+    "Μια μετακβαντική ομάδα έχει το πολύ {count} μέλη. Με περισσότερα, ένας κβαντικός υπολογιστής που θα φτιαχτεί αργότερα θα μπορούσε να ανοίξει ό,τι γράφεται σε αυτή.",
+  "Make it anyway":
+    "Φτιάξ’ την έτσι κι αλλιώς",
+  "Let it grow":
+    "Να μεγαλώσει",
+  "Stay post-quantum":
+    "Να μείνει μετακβαντική",
+  "The group is about to grow":
+    "Η ομάδα πρόκειται να μεγαλώσει",
+  "A post-quantum group has {count} members at most. It can grow up to {most}, but then it is not post-quantum: a quantum computer built later could open what is written from then on. What was written before stays protected. This cannot be undone.":
+    "Μια μετακβαντική ομάδα έχει το πολύ {count} μέλη. Μπορεί να φτάσει τα {most}, αλλά τότε δεν είναι μετακβαντική: ένας κβαντικός υπολογιστής που θα φτιαχτεί αργότερα θα μπορούσε να ανοίξει ό,τι γράφεται από τότε και μετά. Ό,τι γράφτηκε πριν μένει προστατευμένο. Αυτό δεν αναιρείται.",
+  "It grows once every member’s phone answered: {n} of {of} did. Until then it stays post-quantum.":
+    "Μεγαλώνει μόλις απαντήσει το κινητό κάθε μέλους: απάντησαν {n} από τα {of}. Ως τότε μένει μετακβαντική.",
+  "Waiting for: {names}. Each needs Erevos open, and up to date. Or take them out.":
+    "Περιμένει: {names}. Το καθένα χρειάζεται ανοιχτό και ενημερωμένο Erevos. Αλλιώς βγάλε τους από την ομάδα.",
+  "Only the phone that holds the group lets it grow.":
+    "Μόνο το κινητό που κρατά την ομάδα την αφήνει να μεγαλώσει.",
+  "{n} more asks to join, and waits for your answer.":
+    "{n} ακόμη ζητά να μπει και περιμένει την απάντησή σου.",
+  "{n} more ask to join, and wait for your answer.":
+    "{n} ακόμη ζητούν να μπουν και περιμένουν την απάντησή σου.",
   "The group is not post-quantum yet: it becomes so once every member has an app new enough.":
     "Η ομάδα δεν είναι ακόμη μετακβαντική: θα γίνει μόλις όλα τα μέλη έχουν αρκετά νέα έκδοση της εφαρμογής.",
 };

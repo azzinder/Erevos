@@ -14,7 +14,7 @@ import { mark, t } from './i18n';
 // request to join with the owner's answer to it. Each is read back checked, as what comes from
 // anyone with the link may be anything.
 
-/** The most members a public group has: its welcome, with the group's whole tree, fits in one relay message (crates/erevos-group). */
+/** The most members a classic public group has: its welcome, with the group's whole tree, fits in one relay message (crates/erevos-group). A post-quantum one has MOST_PQ_MEMBERS (lib/groups.ts). */
 export const MOST_MEMBERS = 100;
 /** The longest the rules are in the group: the oldest bans and mutes drop out past it. */
 export const MAX_RULES = 4000;
@@ -184,30 +184,34 @@ export function decodeMod(v: Record<string, unknown>): Mod | null {
   return null;
 }
 
-/** A request to join, before it is sealed to the door's key: the group, and the key package. */
-export function encodeRequest(group: string, keyPackage: Uint8Array): Uint8Array {
-  return utf8Encode(JSON.stringify({ v: 1, group, kp: toBase64(keyPackage) }));
+/** A request to join, before it is sealed to the door's key: the group, and a key package of each
+ *  kind, `pq` for a post-quantum group; an Erevos from before gives only the classic one. */
+export function encodeRequest(group: string, keyPackage: Uint8Array, pq?: Uint8Array): Uint8Array {
+  return utf8Encode(JSON.stringify({ v: 1, group, kp: toBase64(keyPackage), ...(pq ? { pq: toBase64(pq) } : {}) }));
 }
 
-export function decodeRequest(bytes: Uint8Array): { group: string; keyPackage: Uint8Array } | null {
+export function decodeRequest(bytes: Uint8Array): { group: string; keyPackage: Uint8Array; pq?: Uint8Array } | null {
   try {
     const v = JSON.parse(utf8Decode(bytes)) as Record<string, unknown>;
     if (v.v !== 1 || !isGroupId(v.group) || typeof v.kp !== 'string' || v.kp.length > 8000) return null;
     const keyPackage = fromBase64(v.kp);
-    return keyPackage.length > 0 ? { group: v.group, keyPackage } : null;
+    if (keyPackage.length === 0) return null;
+    const pq = typeof v.pq === 'string' && v.pq.length > 0 && v.pq.length <= 8000 ? { pq: fromBase64(v.pq) } : {};
+    return { group: v.group, keyPackage, ...pq };
   } catch {
     return null;
   }
 }
 
-/** The owner's answer to whoever asked: the welcome, with the group's name, or no (`full`: the group has MOST_MEMBERS). */
-export type Answer = { group: string; kind: 'welcome'; name: string; welcome: Uint8Array } | { group: string; kind: 'no' | 'full' };
+/** The owner's answer to whoever asked: the welcome, with the group's name, or no
+ *  (`full`: the group has all the members it takes). `grown`: it was post-quantum, and grew. */
+export type Answer = { group: string; kind: 'welcome'; name: string; welcome: Uint8Array; grown?: true } | { group: string; kind: 'no' | 'full' };
 
 /** The answer as it goes, sealed for its member like a group message: a line of JSON, then a zero
  *  byte and the welcome as it is, so a welcome as big as the group's tree still fits. It starts
  *  with "{", which no MLS message does. */
 export function encodeAnswer(answer: Answer): Uint8Array {
-  const head = utf8Encode(JSON.stringify(answer.kind === 'welcome' ? { v: 1, group: answer.group, kind: 'welcome', name: answer.name } : { v: 1, group: answer.group, kind: answer.kind }));
+  const head = utf8Encode(JSON.stringify(answer.kind === 'welcome' ? { v: 1, group: answer.group, kind: 'welcome', name: answer.name, ...(answer.grown ? { grown: true } : {}) } : { v: 1, group: answer.group, kind: answer.kind }));
   const welcome = answer.kind === 'welcome' ? answer.welcome : new Uint8Array(0);
   const out = new Uint8Array(head.length + 1 + welcome.length);
   out.set(head, 0);
@@ -227,7 +231,7 @@ export function decodeAnswer(bytes: Uint8Array): Answer | null {
     if (v.kind === 'no' || v.kind === 'full') return { group: v.group, kind: v.kind };
     const welcome = bytes.slice(end + 1);
     if (v.kind !== 'welcome' || welcome.length === 0) return null;
-    return { group: v.group, kind: 'welcome', name: typeof v.name === 'string' ? cleanName(v.name) : '', welcome };
+    return { group: v.group, kind: 'welcome', name: typeof v.name === 'string' ? cleanName(v.name) : '', welcome, ...(v.grown === true ? { grown: true as const } : {}) };
   } catch {
     return null;
   }

@@ -120,7 +120,12 @@ group's but the door and the messages on their way.
 
 ## Limits
 
-- **100 members.** The welcome holds the group's whole tree, and has to fit in one relay message
+- **30 members while post-quantum, 100 after.** A group made with this version is post-quantum
+  (protocol.md §8), and holds 30. The 31st who asks waits at the owner's phone, 50 at most, while the
+  owner is asked. **Stay post-quantum** answers those who wait, and whoever asks after, that the group
+  is full. **Let it grow** makes it classic, once every member's phone gave a key package for that; its
+  screen says who has not answered, and the owner may take them out. Who waits comes in as room is made.
+- **100 members** in a classic group. The welcome holds the group's whole tree, and has to fit in one relay message
   (64 KiB): at 100 members it is about 54 KB (crates/erevos-group, its test of the most members).
   The owner's phone turns away anyone past that.
 - **Every message goes to every member,** sealed for each, from the sender's phone: with 100 members
@@ -134,7 +139,9 @@ group's but the door and the messages on their way.
 Private groups, made from contacts, work as before: the admin is leaf 0, the only one who commits,
 contacts are asked and join through their chat, and every member signs with the key of its own
 that it has in every private group. Their key packages say nothing new, so phones on an older
-Erevos join them as before. A public group needs this Erevos on every phone in it.
+Erevos join them as before. A public group needs this Erevos on every phone in it: whoever asks to
+join a post-quantum one from an older Erevos, which gives a classic key package alone, is turned away.
+A public group made before stays classic.
 
 ## What a public group gives away
 

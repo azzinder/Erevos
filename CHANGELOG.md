@@ -32,8 +32,13 @@ and 0.1.15 never came out.
 - **Calls no longer close Erevos** (Android): as an Erevos call connected, Erevos ended by itself on 64-bit ARM
   phones, which nearly all are, when both sides had the calls encrypted once more, post-quantum (#264). A call with
   someone who has not updated yet goes without that second encryption, still end-to-end encrypted, and says so.
-- **A group call says when it is not post-quantum**: in a public group, a group of more than 30, or with someone whose
+- **A group call says when it is not post-quantum**: in a group that is not post-quantum, or with someone whose
   app cannot yet. Until now it only said when it was.
+- **Public groups are post-quantum too, up to 30 members**: every public group made from now on. Someone with an older
+  Erevos cannot join one until they update. Public groups made before stay as they are.
+- **A group about to pass 30 members asks first**: whoever runs it chooses whether it stays post-quantum, with 30 members
+  at most, or grows up to 100 and is not post-quantum from then on. What was written before stays protected, and every
+  member's chat says that it changed. Making a group with more than 30 asks too.
 - **Post-quantum groups of up to 30 members**: until now up to 15. An older private group of 16 to 30 becomes
   post-quantum by itself, once every member has updated. To be put in as the 16th member or later, a contact needs this
   version; until they have it, the group's admin is told.

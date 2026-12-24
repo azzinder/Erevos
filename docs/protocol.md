@@ -458,8 +458,9 @@ sealFor`).
 
 - **Ciphersuite** `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (`0x004F`, X-Wing:
   ML-KEM-768 with X25519, draft-ietf-mls-pq-ciphersuites) for a private group made with up to 30
-  members (`MOST_PQ_MEMBERS`); `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` for a public group,
-  a bigger one, and every group made before. Every message, commits included, is an MLS
+  members (`MOST_PQ_MEMBERS`) and every public group made with this version;
+  `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` for a bigger one, one that grew past 30 (below), and
+  every public group made before. Every message, commits included, is an MLS
   `PrivateMessage`. Messages from up to 5 past epochs still open.
 - **Post-quantum groups (#228).** The admin of a post-quantum group asks its contacts with
   `pq: true`, and takes only a post-quantum key package back: an older Erevos answers with a
@@ -472,25 +473,26 @@ sealFor`).
   (`{v:1, kind:'piece', id, n, of}`), a 0 and its bytes, sealed for the member as any. `id` is the
   first 16 bytes of the whole's SHA-256, and `of` is 8 at most: what the pieces make is taken only
   when it has that hash, then checked as if it came whole. They come in any order, or twice, and are
-  kept, with who sent them, across restarts: at most 8 unfinished at a time, for 14 days. From a chat
+  kept, with who sent them, across restarts: at most 16 unfinished at a time, 4 from one contact, for 14 days. From a chat
   they are taken only from a contact given a key package for that group. A newcomer's Welcome is kept
   on the admin's phone with the commit that puts them in, until all of it left. An older Erevos takes
   no pieces: a key package says `big: true` when its phone does, and without it nobody is put in as
   the 16th member or later, nor a classic group of more than 15 moved. A member on an older Erevos,
-  in before, still reads the group, its commits being whole; only a new Welcome to it, after its keys
-  were made new in a group of nearly 30, may wait until it updates.
+  in before, still reads the group, its commits being whole. Its ask for new keys (`renew`), which
+  says no `big: true`, is left unanswered in a post-quantum group of more than 15, as it could not
+  take the Welcome: it keeps the keys and the place it has until it updates.
 - **Moving a classic group.** Each `RENEW_EVERY`, the admin of a classic private group of up to 30
   members, counting the contacts asked to join and not in yet, asks the members for post-quantum key packages (group message `pq?`); each answers with
   one (`pq`), sealed for the admin alone, at most once a day; a newcomer to the group is asked as it
   joins. Once every member gave one signed with the key it signs with in the group now, and saying
   where it reads now, the admin makes a new post-quantum MLS group with the same members, in the
-  same order (`move_to_pq`; leaves left empty in the classic group close up), and gives each the
+  same order (`move_to`; leaves left empty in the classic group close up), and gives each the
   Welcome sealed as a renewal's is (kind `moved`); each member takes it only from the keeper, with
   itself and every member signing with the same keys as before (`join_moved`). A Welcome that does
   not fit yet (a commit of the classic group still to come) is kept and tried again after each
   commit and each look; a day on it asks for new keys. A member whose Welcome never came or never
   fits is left in the classic group, and what the new group sends waits unread on its phone: its
-  next ask for new keys, from the classic group, carries a post-quantum key package made for that too (`renewal_pq`), and the
+  next ask for new keys, from the classic group, carries a post-quantum key package made for that too (`renewal_moved`), and the
   admin puts it in the new group with that (`renew`, Welcome of kind `moved`), which it takes with
   the members the group has now (`join_moved` with that key package); what was written before that
   is not its to read. Should the kept Welcome fit after it asked, it takes it, and the commit
@@ -498,11 +500,24 @@ sealFor`).
   a renewal's does. A contact asked to join after the move takes the post-quantum group and knows
   it by the group's first id (`join_as`). Contacts asked to join and not in yet do not hold the move, and are asked again for
   post-quantum key packages once it is done. A group that stays classic (more than 30 with those
-  asked, or public) says so once, as a note in its chat, on each phone. The app keeps the group's first id; the state maps it
+  asked, or a public one made before) says so once, as a note in its chat, on each phone. The app keeps the group's first id; the state maps it
   to the new MLS group. The classic group is kept 14 days (`SETTLE_AFTER`, longer than a member
   waits to ask for new keys) to open what members wrote there before the move reached them
   (application messages only, said as the sender's leaf now), then forgotten (`settle`). A member
   on an older Erevos never answers, and the group stays classic.
+- **Public groups, post-quantum.** A request to join carries two key packages signed with the same key
+  and saying the same: `kp`, classic, and `pq`, post-quantum. The owner takes the one of the group's
+  kind, `pq` only when both say one member; without it a post-quantum group answers `no`.
+- **A post-quantum group that grows.** Only its admin, or a public group's owner, lets a post-quantum
+  group have more than 30 members, and it is then classic (`move_to` with the classic ciphersuite), a
+  public one with its rules, its keeper at leaf 0. The way is the one above, the other way round: group
+  message `grow?`, taken from the keeper alone; each member's classic key package (`grow`), signed with
+  the key it signs with there; once every member gave one, a Welcome of kind `grown`, or later a renewal
+  whose ask carries a classic key package too (`cl`). Each phone says in the chat that the group is not
+  post-quantum any more, and the group is not moved back. The admin can call it off until it moved. What
+  was written before stays under the post-quantum group's keys, forgotten after 14 days (`settle`). The
+  new MLS group counts its epochs anew, so a public group's phones keep each epoch with which of the two
+  it is of, and an admin's step is weighed by the rules of the group it was written in.
 - **A draft ciphersuite.** `0x004F` comes from an IETF draft that OpenMLS implements behind a
   feature. A later OpenMLS that changes it could leave post-quantum groups unreadable, so an
   OpenMLS update has to be tried first on groups made with the one before (state kept, messages

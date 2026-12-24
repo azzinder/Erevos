@@ -125,8 +125,9 @@ Notes:
   fresh ML-KEM-768 secret into the conversation every few dozen messages, so against someone who
   only recorded it, what comes after each epoch began needs ML-KEM broken too. A private group of
   up to 30 members is post-quantum (X-Wing MLS, protocol.md §8): made so, or moved once every
-  member's Erevos can. A public group, a bigger one, and one with a member on an older Erevos stay
-  classic, and someone who recorded them could open them with such a computer. A group's packets are
+  member's Erevos can. So is a public group made with this version. A bigger one, a public group made
+  before, one with a member on an older Erevos, and one whose admin let it grow past 30, from then on,
+  are classic, and someone who recorded them could open them with such a computer. A group's packets are
   sealed once more for each member, with X25519 alone: opened later, that shows only that they are a
   group's, not what they say. Until the classic
   group a group moved from is forgotten (14 days), a phone taken then still holds its keys.

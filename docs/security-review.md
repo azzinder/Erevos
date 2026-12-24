@@ -53,7 +53,7 @@ Left for later: Nostr (`crates/erevos-nostr`), Tor (`crates/erevos-tor`), import
 | TLS from Rust | X25519MLKEM768 first (RustCrypto ML-KEM beside ring's X25519), classic after | `crates/erevos-tls` |
 | Calls | WebRTC with DTLS-SRTP (X25519); between two Erevos that can, each frame encrypted again with AES-256-GCM under keys from halves sent in the chat's encryption (HKDF-SHA256), so post-quantum as the chat is. Otherwise, and in XMPP and Matrix calls, DTLS-SRTP alone. Spec: [protocol.md](protocol.md) §10 | `app/lib/call-frames.ts`, `crates/erevos-ffi/src/call_frames.rs` |
 | Files | AES-256-GCM per chunk, a key per file, chunk index and length inside the sealed chunk | `app/lib/attachments.ts` |
-| Groups | MLS (RFC 9420), OpenMLS 0.9. A private group made with up to 30 members (`MOST_PQ_MEMBERS`), or one that moved once all its members could: `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (`0x004F`, X-Wing: ML-KEM-768 with X25519, a draft ciphersuite), post-quantum. A public group, a bigger one, and one not moved yet: `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`, not post-quantum; the chat says which. Spec: [protocol.md](protocol.md) §8 | `crates/erevos-group`, `app/lib/groups.ts` |
+| Groups | MLS (RFC 9420), OpenMLS 0.9. A private group made with up to 30 members (`MOST_PQ_MEMBERS`), or one that moved once all its members could, and a public group made with this version: `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (`0x004F`, X-Wing: ML-KEM-768 with X25519, a draft ciphersuite), post-quantum. A bigger one, one its admin let grow past 30, a public group made before, and one not moved yet: `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`, not post-quantum; the chat says which. Spec: [protocol.md](protocol.md) §8 | `crates/erevos-group`, `app/lib/groups.ts` |
 | Storage and backups | PBKDF2-SHA256 200,000 rounds then Argon2id (32 MiB, 3 passes), AES-256-GCM, @noble libraries with native AES-GCM and PBKDF2 where there are | `app/lib/crypto.ts`, `app/lock/` |
 | Nostr | secp256k1, BIP-340, NIP-44 v2 and NIP-59 gift wraps, written here on k256 and chacha20 | `crates/erevos-nostr` |
 | Web Push | RFC 8291 (P-256 ECDH, AES-128-GCM), VAPID | `crates/erevos-relay/src/push.rs` |
@@ -95,7 +95,7 @@ would help most.
    adding it each week; public groups carry their rules in a group context extension; a small
    private group moves to the post-quantum ciphersuite once every member gave a post-quantum key
    package, and keeps reading the old group's late messages for a while (`groups.ts`, the crate's
-   `join_moved`, `join_as`, `renewal_pq`).
+   `join_moved`, `join_as`, `renewal_moved`).
 8. **Linked devices**: the phone signs a list of four endpoints that contacts then write to
    ([multi-device.md](multi-device.md), [linked-devices.md](linked-devices.md)).
 9. **The relay's paths without a token** (`/sealed`, `/files`, `/join`), the OpenID Connect

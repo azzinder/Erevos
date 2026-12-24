@@ -52,8 +52,34 @@ export const groups: Record<string, string> = {
     "{who} tem uma versão anterior do app, que não pode entrar em um grupo pós-quântico. Adicione essa pessoa de novo quando ela atualizar o app.",
   "The group is not post-quantum: with those asked to join, it has more than 30 members. A quantum computer built later could open its messages.":
     "O grupo não é pós-quântico: com os convidados, tem mais de 30 membros. Um computador quântico construído depois poderia abrir as mensagens dele.",
-  "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
-    "O grupo não é pós-quântico: nenhum grupo público é. Um computador quântico construído depois poderia abrir as mensagens dele.",
+  "The group is not post-quantum: a quantum computer built later could open its messages.":
+    "O grupo não é pós-quântico: um computador quântico construído depois poderia abrir as mensagens dele.",
+  "The group is not post-quantum any more: its admin let it grow past 30 members. What was written before stays protected. A quantum computer built later could open what is written from now on.":
+    "O grupo já não é pós-quântico: o administrador deixou-o passar dos 30 membros. O que foi escrito antes continua protegido. Um computador quântico construído depois poderia abrir o que se escreve a partir de agora.",
+  "More than {count} members":
+    "Mais de {count} membros",
+  "A post-quantum group has {count} members at most. With more, a quantum computer built later could open what is written in it.":
+    "Um grupo pós-quântico tem no máximo {count} membros. Com mais, um computador quântico construído depois poderia abrir o que nele se escreve.",
+  "Make it anyway":
+    "Criar mesmo assim",
+  "Let it grow":
+    "Deixar crescer",
+  "Stay post-quantum":
+    "Continuar pós-quântico",
+  "The group is about to grow":
+    "O grupo está prestes a crescer",
+  "A post-quantum group has {count} members at most. It can grow up to {most}, but then it is not post-quantum: a quantum computer built later could open what is written from then on. What was written before stays protected. This cannot be undone.":
+    "Um grupo pós-quântico tem no máximo {count} membros. Pode crescer até {most}, mas então não é pós-quântico: um computador quântico construído depois poderia abrir o que se escreve a partir daí. O que foi escrito antes continua protegido. Isto não se pode desfazer.",
+  "It grows once every member’s phone answered: {n} of {of} did. Until then it stays post-quantum.":
+    "Cresce quando o telemóvel de cada membro tiver respondido: responderam {n} de {of}. Até lá continua pós-quântico.",
+  "Waiting for: {names}. Each needs Erevos open, and up to date. Or take them out.":
+    "Faltam: {names}. Cada um precisa do Erevos aberto e atualizado. Ou tira-os do grupo.",
+  "Only the phone that holds the group lets it grow.":
+    "Só o telemóvel que tem o grupo o deixa crescer.",
+  "{n} more asks to join, and waits for your answer.":
+    "Mais {n} pede para entrar e espera a tua resposta.",
+  "{n} more ask to join, and wait for your answer.":
+    "Mais {n} pedem para entrar e esperam a tua resposta.",
   "The group is not post-quantum yet: it becomes so once every member has an app new enough.":
     "O grupo ainda não é pós-quântico: vai ser assim que todos os membros tiverem uma versão do app nova o bastante.",
 };

@@ -210,7 +210,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 214.
 |---|:-:|:-:|:-:|
 | Private groups encrypted with MLS, with @mentions and a description <sub>Post-quantum up to 30 members; inside a hidden place too</sub> | ✓ | ✓ | ✓ |
 | A colour for each person in a group | ✓ | ✓ | ✓ |
-| Public groups up to 100 members, with admins <sub>A different «face» in each public group</sub> | ✓ | ✓ | ✓ |
+| Public groups up to 100 members, with admins <sub>Post-quantum up to 30; a different «face» in each public group</sub> | ✓ | ✓ | ✓ |
 | One-off groups that end at a set time | ✓ | ✓ | ✓ |
 | «Typing…» in groups too <sub>Not in public groups or over 30 members</sub> | ✓ | ✓ | ✓ |
 | A shared map with members' places, in ordinary groups <sub>Not in public groups, never over LoRa</sub> | ✓ | ✓ | ✓ |
@@ -437,7 +437,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 214.
 - **A server sees some things.** Not what you write, but when messages arrive and, unless the space is on INVISIBLE, the address
   your phone connects from.
 - **Not everything is post-quantum.** Chats, calls between apps new enough, groups of up to 30 members (an older group
-  once every member's app can) and the connection to a server as new as the app are; larger and public groups, Tor and
+  once every member's app can) and the connection to a server as new as the app are; larger groups, public groups made before, Tor and
   WireGuard's own keys are not ([threat model](docs/threat-model.md)).
 - **SMS are not private.** When Erevos is your SMS app, your carrier sees SMS as with any app.
 

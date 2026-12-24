@@ -108,7 +108,8 @@ export function utf8Decode(bytes: Uint8Array): string {
 }
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-const B64_INDEX = new Map([...B64].map((c, i) => [c, i]));
+// By the letter's code: a Map by letter took most of the time of a large group's messages.
+const B64_INDEX = Uint8Array.from({ length: 128 }, (_, code) => Math.max(0, B64.indexOf(String.fromCharCode(code))));
 
 // Base64 in JavaScript is fine in browsers and checks, but sealed values, pages and photos made it
 // much of a phone's time, so the app plugs in a native one at startup (setBase64).
@@ -165,10 +166,10 @@ export function fromBase64(text: string): Uint8Array {
   let o = 0;
   for (let i = 0; i < clean.length; i += 4) {
     const n =
-      ((B64_INDEX.get(clean[i]) ?? 0) << 18) |
-      ((B64_INDEX.get(clean[i + 1]) ?? 0) << 12) |
-      ((B64_INDEX.get(clean[i + 2]) ?? 0) << 6) |
-      (B64_INDEX.get(clean[i + 3]) ?? 0);
+      ((B64_INDEX[clean.charCodeAt(i)] ?? 0) << 18) |
+      ((B64_INDEX[clean.charCodeAt(i + 1)] ?? 0) << 12) |
+      ((B64_INDEX[clean.charCodeAt(i + 2)] ?? 0) << 6) |
+      (B64_INDEX[clean.charCodeAt(i + 3)] ?? 0);
     if (o < out.length) out[o++] = (n >> 16) & 255;
     if (o < out.length) out[o++] = (n >> 8) & 255;
     if (o < out.length) out[o++] = n & 255;
