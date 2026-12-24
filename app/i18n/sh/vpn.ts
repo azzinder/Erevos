@@ -35,6 +35,8 @@ export const vpnText: Record<string, string> = {
   "What Erevos sends goes out through your own VPN provider, and the rest of the phone goes on as it was: no VPN for the whole phone is needed, and none is replaced. The servers then see the address of the VPN, not yours.": "Ono što Erevos šalje izlazi kroz vašeg vlastitog pružatelja VPN-a, a ostatak telefona nastavlja kao prije: nije potreban VPN za cijeli telefon, i nijedan se ne zamjenjuje. Serveri tada vide adresu VPN-a, a ne vašu.",
   "The VPN does not answer. Nothing goes out without it: what you send waits here until it is back.": "VPN ne odgovara. Bez njega ništa ne izlazi: ono što pošaljete čeka ovdje dok se ne vrati.",
   "The VPN does not answer. Erevos goes straight meanwhile, and servers see your internet address.": "VPN ne odgovara. U međuvremenu Erevos ide direktno, i serveri vide vašu internet adresu.",
+  "The VPN works, but it is not post-quantum": "VPN radi, ali nije postkvantan",
+  "Its server gave no post-quantum key, so it connected the usual way. Someone who records the connection now could open it with a quantum computer built later. What Erevos sends inside is encrypted on its own as well, post-quantum in chats and small groups. This is said once for each VPN file.": "Njegov server nije dao postkvantni ključ, pa se povezao klasično. Ko sada snimi vezu mogao bi je otvoriti kvantnim računarom napravljenim kasnije. Ono što Erevos šalje unutra šifrovano je i posebno, postkvantno u četovima i malim grupama. Ovo se kaže jednom za svaku VPN datoteku.",
   "Connect again": "Poveži ponovo",
   "Server: {where}": "Server: {where}",
   "{sent} sent, {received} received": "{sent} poslano, {received} primljeno",

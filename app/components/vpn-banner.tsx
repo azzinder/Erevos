@@ -7,8 +7,8 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { t } from '../lib/i18n';
-import { roadWeigh, setRoadAuto, vpnAgain } from '../lib/vpn';
-import { onRoadAsks, onVpnNow, roadAsks, vpnNow, type VpnNow } from '../lib/vpn-now';
+import { roadWeigh, setRoadAuto, vpnAgain, vpnPlainSeen } from '../lib/vpn';
+import { onRoadAsks, onVpnNow, onVpnPlain, roadAsks, vpnNow, vpnPlain, type VpnNow } from '../lib/vpn-now';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { Button, fontStyle, Row, Text } from './ui';
@@ -25,8 +25,8 @@ export function useVpnNow(): VpnNow {
 
 // The banner on home while the VPN of the app is down (#218): with "Never without the VPN" nothing
 // goes out, and what is sent waits; without it Erevos goes straight, which the person should know
-// just as well. Nothing shows while it is off, starting or up. It cannot be hidden: it goes when
-// the VPN is back, or when the person turns it off.
+// just as well. It cannot be hidden: it goes when the VPN is back, or when the person turns it off.
+// While it is up, only that its tunnel is not post-quantum shows, once for each VPN file.
 export function VpnBanner() {
   const { colors } = useTheme();
   const now = useVpnNow();
@@ -35,9 +35,15 @@ export function VpnBanner() {
     setAsks(roadAsks());
     return onRoadAsks(() => setAsks(roadAsks()));
   }, []);
+  const [plain, setPlain] = useState(vpnPlain);
+  useEffect(() => {
+    setPlain(vpnPlain());
+    return onVpnPlain(() => setPlain(vpnPlain()));
+  }, []);
   // The DNS road, opened by itself as nothing else got out (lib/road-auto.ts): said for as long as it is open.
   if (now.road) return <RoadBanner up={now.state === 'up'} />;
   if (asks) return <RoadAsk />;
+  if (now.state === 'up' && plain) return <PlainBanner />;
   if (now.state !== 'down') return null;
   const tint = colors.warning;
   const title = now.never ? t('The VPN is down. Erevos waits.') : t('The VPN is down. Erevos goes straight.');
@@ -81,6 +87,30 @@ function RoadBanner({ up }: { up: boolean }) {
       </Text>
       <Row wrap>
         <Button title={t('Try the usual way')} kind="secondary" compact onPress={() => vpnAgain()} />
+        <Button title={t('VPN settings')} kind="secondary" compact onPress={() => router.push('/vpn')} />
+      </Row>
+    </View>
+  );
+}
+
+// The tunnel has no post-quantum key: the file gives none and the provider agreed none (the same
+// for every provider: without one the VPN connects all the same, and it is said here).
+function PlainBanner() {
+  const { colors } = useTheme();
+  const tint = colors.warning;
+  return (
+    <View
+      accessibilityLiveRegion="polite"
+      style={{ gap: space.xs, padding: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: withAlpha(tint, 0.5), backgroundColor: withAlpha(tint, 0.12) }}
+    >
+      <Text variant="caption" color={tint} style={fontStyle('600')}>
+        {t('The VPN works, but it is not post-quantum')}
+      </Text>
+      <Text variant="caption" tone="muted">
+        {t('Its server gave no post-quantum key, so it connected the usual way. Someone who records the connection now could open it with a quantum computer built later. What Erevos sends inside is encrypted on its own as well, post-quantum in chats and small groups. This is said once for each VPN file.')}
+      </Text>
+      <Row wrap>
+        <Button title={t('OK')} kind="secondary" compact onPress={() => void vpnPlainSeen()} />
         <Button title={t('VPN settings')} kind="secondary" compact onPress={() => router.push('/vpn')} />
       </Row>
     </View>

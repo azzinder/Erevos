@@ -7,7 +7,7 @@
  * nothing needs constant time. It is for the three places that check a release's post-quantum
  * signature and have no core at hand: the web app's service worker (pwa/build.mjs puts this file
  * in it), the release tool (pwa/release.mjs) and the portable app's update (portable-update.js).
- * The apps check with the core. app/checks/ml-dsa.check.ts holds it beside the core's.
+ * The apps check with the core. app/checks/release-pq.check.ts holds it beside the core's.
  *
  * The names are the standard's. Numbers modulo Q are kept from 0 to Q - 1; the product of two is
  * under 2^46, which a JavaScript number holds whole.

@@ -211,6 +211,9 @@ export function readConf(text: string): ConfRead | ConfError {
   return { host: end.host, port: end.port, addresses, dns, everything, allowed, preshared };
 }
 
+/** The public key of the server a file leads to, which tells one server from another; '' when there is none. */
+export const confServer = (text: string): string => /^[ \t]*PublicKey[ \t]*=[ \t]*([A-Za-z0-9+/]{43}=)/im.exec(text)?.[1] ?? '';
+
 /** A name for a file's VPN when the file has none: its server's, without the port. */
 export function confName(fileName: string, read: ConfRead): string {
   const base = fileName.replace(/\.conf$/i, '').replace(/[^\p{L}\p{N} ._-]/gu, '').trim();

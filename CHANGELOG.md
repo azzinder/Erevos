@@ -45,6 +45,8 @@ and 0.1.15 never came out.
 - **The VPN with Mullvad is post-quantum** (Android): with a file from Mullvad, Erevos agrees a post-quantum key with its
   server by itself before anything else goes through, and the VPN screen says so. If the server does not answer within
   seconds, the VPN works as before, and the screen says that it is not post-quantum.
+- **Home says when the VPN is not post-quantum**: with any provider, a VPN that got no post-quantum key connects as
+  before, and home says so once for each VPN file, until you tap OK.
 
 ### Under the hood
 

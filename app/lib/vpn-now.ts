@@ -91,6 +91,25 @@ export function onRoadAsks(listener: () => void): () => void {
   return () => askListeners.delete(listener);
 }
 
+// The VPN is up with WireGuard's own keys alone, none post-quantum, and the person was not told so
+// for its server yet (lib/vpn.ts): home says it, until they say OK.
+let plain = false;
+const plainListeners = new Set<() => void>();
+
+export const vpnPlain = (): boolean => plain;
+
+export function setVpnPlain(next: boolean): void {
+  if (next === plain) return;
+  plain = next;
+  plainListeners.forEach((listener) => listener());
+}
+
+/** Calls `listener` each time what vpnPlain says changes. */
+export function onVpnPlain(listener: () => void): () => void {
+  plainListeners.add(listener);
+  return () => plainListeners.delete(listener);
+}
+
 /** Calls `listener` each time the VPN's state changes, until the function it gives is called. */
 export function onVpnNow(listener: () => void): () => void {
   listeners.add(listener);

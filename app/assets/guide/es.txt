@@ -2436,7 +2436,8 @@ la configures.
   ordenador cuántico construido más adelante, hasta lo que Erevos envía dentro, que va cifrado por su cuenta, de forma
   poscuántica en chats y grupos pequeños. Un archivo con **PresharedKey** mezcla también esa clave. Con un archivo
   de **Mullvad**, {=Erevos} acuerda por sí mismo una clave poscuántica con su servidor antes de que pase nada más; si el
-  servidor no responde en unos segundos, el túnel funciona sin ella. La pantalla dice cuál tienes.
+  servidor no responde en unos segundos, el túnel funciona sin ella. La pantalla de la VPN dice cuál tienes, con
+  cualquier proveedor, y el inicio dice una vez por cada archivo cuando la VPN se conectó sin clave poscuántica.
 - **En un ordenador** la aplicación de escritorio acepta un proxy SOCKS5 o HTTPS, todavía no un archivo WireGuard, y
   ahí nada rodea nunca un proxy que no responde. **En un navegador** Erevos no puede ponerse una VPN a sí mismo: usa
   la extensión de navegador de tu proveedor de VPN, que hace lo mismo solo para el navegador.

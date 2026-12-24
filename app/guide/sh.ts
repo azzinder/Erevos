@@ -2325,7 +2325,8 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
   napravljenim kasnije, do onoga što Erevos šalje unutra, što je posebno šifrovano, postkvantno u četovima i malim
   grupama. Datoteka sa **PresharedKey** umešava i taj ključ. Sa datotekom provajdera **Mullvad** {=Erevos} sam
   dogovara postkvantni ključ sa njegovim serverom pre nego što bilo šta drugo prođe; ako server ne odgovori za nekoliko
-  sekundi, tunel radi bez njega. Ekran kaže šta imate.
+  sekundi, tunel radi bez njega. Ekran VPN-a kaže šta imate, sa svakim provajderom, a početna kaže jednom za svaku
+  datoteku kad se VPN povezao bez postkvantnog ključa.
 - **Na računaru** aplikacija prima SOCKS5 ili HTTPS proxy, još ne WireGuard datoteku, i tamo ništa nikad ne
   zaobilazi proxy koji ne odgovara. **U pregledniku** Erevos ne može sebi postaviti VPN: koristite proširenje za
   preglednik svog pružatelja VPN-a, koje radi isto samo za preglednik.
