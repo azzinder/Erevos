@@ -105,9 +105,8 @@ function slotMake(k: Uint8Array, hard: Hard | undefined): SlotMake {
   return { k, salt: hard ? fromBase64(hard.salt) : new Uint8Array(0), cost };
 }
 
-/** Seals a space key with a password. */
-export async function sealSlot(password: string, spaceKey: StoreKey, iter: number): Promise<Slot> {
-  const salt = randomBytes(16);
+/** Seals a space key with a password. `salt`: 16 bytes, at least half of them random (lock/hidden-way.ts). */
+export async function sealSlot(password: string, spaceKey: StoreKey, iter: number, salt = randomBytes(16)): Promise<Slot> {
   const k = await deriveKey(password, salt, iter);
   const hard = newHard();
   const own = asKept(spaceKey);

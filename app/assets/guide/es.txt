@@ -3908,6 +3908,8 @@ opciones: **Sin bloqueo** y **Contraseña**.
   teléfono se apaga y se enciende durante una espera, vuelve a esperarla desde el principio, porque no se puede saber
   el tiempo ya esperado. En la app web y en un ordenador va igual mientras Erevos sigue abierto, y empieza de nuevo
   desde el principio cuando Erevos se abre otra vez. Una contraseña correcta termina la espera, pero no borra los intentos fallidos anteriores: se olvidan de uno en uno, uno por cada hora sin otro intento fallido. Tras apagar y encender el teléfono, para eso solo cuenta el tiempo que lleva encendido desde entonces; en la app web y en un ordenador, la fecha y la hora entre dos aperturas.
+- **Patrón:** junto a **Contraseña** en la pantalla de bloqueo, para un patrón que puedes poner (ve [Chats
+  ocultos](#hidden)). Nunca abre el espacio, y sin ninguno puesto no abre nada.
 - **Lo que está sellado:** los contactos de cada espacio, las claves de sus conversaciones, sus mensajes, sus ajustes
   del servidor y su aspecto se guardan en el teléfono sellados con una clave que solo abre su contraseña. Si el teléfono ya no le da a Erevos las claves que guardaba en el almacén de claves del teléfono, como puede pasar tras una actualización del sistema, Erevos no empieza como nuevo por sí solo: dice **Erevos no puede leer sus claves**, no escribe nada, y **Seguir** lleva a la configuración, donde se puede restaurar una copia.
 - **La lista al instante:** la pantalla de inicio guarda una copia sellada de sus primeras filas, así que la lista
@@ -4175,6 +4177,24 @@ lo que contienen los lugares que se quitaran.
   llamada en sí espera en la cola propia del chat hasta que el PIN la abre. Un contacto que has eliminado todavía puede
   hacerlo sonar, pero la llamada nunca puede conectarse. Una llamada hecha desde un ordenador vinculado solo suena
   mientras los chats ocultos están abiertos. Las copias de seguridad lo conservan.
+- **Desde la pantalla de bloqueo, con un patrón:** con el bloqueo por contraseña activado, abre los chats ocultos y
+  toca arriba **Patrón para la pantalla de bloqueo**. Dibuja dos veces un patrón de al menos 8 de los 16 puntos: la
+  línea se ve solo la primera vez, y uno fácil de adivinar se rechaza. Desde entonces, en la pantalla de bloqueo toca
+  **Patrón** y dibújalo: esos chats ocultos se abren al momento, mientras el resto de Erevos sigue bloqueado, y al
+  cerrarlos vuelve la pantalla de bloqueo. Su PIN se queda y funciona como antes.
+- **Lo que muestra el patrón:** la pestaña **Patrón** está en la pantalla de bloqueo de cada Erevos, esté puesto o no,
+  y no dice nada de chats ocultos. Ninguna línea sigue al dedo, y un patrón incorrecto recibe la misma respuesta que
+  uno dibujado donde no hay ninguno. Tras cinco incorrectos, el siguiente espera 30 segundos, y cada vez más, hasta
+  una hora; la contraseña funciona mientras tanto.
+- **Dos riesgos de un patrón:** quien te vea dibujarlo puede dibujarlo también, y el dedo deja marcas en el cristal
+  que pueden delatarlo: limpia la pantalla después. Abre estos chats ocultos sin tu contraseña, así que no lo pongas
+  donde eso sea demasiado. **Quitar el patrón**, en el mismo sitio, lo quita.
+- **Cuándo no funciona el patrón:** después de que Erevos o el teléfono arranque de nuevo, primero va una vez la
+  contraseña o la huella. Mientras solo están abiertos los chats ocultos, para cambiar su PIN o su patrón y para mover
+  chats dentro o fuera hay que abrir antes Erevos con su contraseña. Las copias de seguridad no llevan el patrón:
+  dibújalo otra vez en un teléfono nuevo. Con un lector de pantalla, en el mismo sitio se pone un PIN de al menos 6
+  caracteres para la pantalla de bloqueo, que se escribe en **Patrón**. En un navegador o un ordenador hacen lo mismo
+  los botones **PIN para la pantalla de bloqueo** ahí y **PIN** bajo los puntos.
 - **Un PIN nuevo para un lugar** (desde **Chats ocultos** en **Ajustes**, o **Chats ocultos nuevos**) lo empieza vacío
   y sustituye lo que había en él. Para conservarlos y cambiar solo el PIN, ábrelos y usa **Cambiar PIN** ahí. Cada PIN
   debe ser distinto de los demás y de la contraseña que abre Erevos.

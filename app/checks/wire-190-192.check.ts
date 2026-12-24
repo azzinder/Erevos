@@ -112,7 +112,7 @@ test('#192 its line says it is a nudge, and the chat offers it only with a conta
   const chat = read('app/chat.tsx');
   assert.match(chat, /if \(selectedContact\) tiles\.push\(\{ key: 'nudge'/);
   // Only for a message that is kept, with its words, sent just now (FABLE! ν1, ν2): inside the news branch.
-  assert.match(chat, /if \(!twice && isNews\(received\)\) \{\n(?:\s*\/\/[^\n]*\n)+\s*if \(received\.more\.ping && received\.text && !received\.request && appShown\(\) && nudgeFresh\(received\.sent, Date\.now\(\)\)\) nudgeCame\(peer, received\.quiet \|\| mutedNow\(/);
+  assert.match(chat, /if \(!twice && isNews\(received\)\) \{\n(?:\s*\/\/[^\n]*\n)+\s*if \(received\.more\.ping && received\.text && !received\.request && showsNow\(\) && nudgeFresh\(received\.sent, Date\.now\(\)\)\) nudgeCame\(peer, received\.quiet \|\| mutedNow\(/);
   assert.equal(nudgeFresh(0, 1_000_000), false);
   assert.equal(nudgeFresh(1_000_000, 1_000_000 + NUDGE_FRESH), true);
   assert.equal(nudgeFresh(1_000_000, 1_000_000 + NUDGE_FRESH + 1), false);

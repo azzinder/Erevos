@@ -4138,6 +4138,8 @@ Unter **Einstellungen** → **Datenschutz und Sicherheit** → **Sperre und zwei
   du Datum und Uhrzeit vorstellst; wird das Telefon während des Wartens aus- und wieder eingeschaltet, wartet es
   erneut von vorn, da sich die schon gewartete Zeit nicht wissen lässt. In der Web-App und auf einem Computer läuft es
   genauso, solange Erevos offen bleibt, und beginnt von vorn, wenn Erevos neu geöffnet wird. Ein richtiges Passwort beendet das Warten, löscht aber die falschen Versuche davor nicht: Sie werden einzeln vergessen, einer für jede Stunde ohne weiteren falschen Versuch. Nach dem Aus- und Einschalten des Telefons zählt dafür nur die Zeit, die es seitdem an ist; in der Web-App und auf einem Computer Datum und Uhrzeit zwischen zwei Öffnungen.
+- **Muster:** neben **Passwort** auf dem Sperrbildschirm, für ein Muster, das du festlegen kannst (siehe [Versteckte
+  Chats](#hidden)). Es öffnet nie den Bereich, und ohne ein festgelegtes öffnet es nichts.
 - **Was versiegelt ist:** Die Kontakte jedes Bereichs, die Schlüssel seiner Unterhaltungen, seine Nachrichten, seine
   Servereinstellungen und sein Aussehen werden auf dem Telefon versiegelt aufbewahrt, mit einem Schlüssel, den nur sein
   Passwort öffnet. Gibt das Telefon Erevos die Schlüssel nicht mehr, die es im Schlüsselspeicher des Telefons aufbewahrt hat, wie es nach einem Systemupdate vorkommen kann, startet Erevos nicht von selbst wie neu: Es sagt **Erevos kann seine Schlüssel nicht lesen**, schreibt nichts, und **Weiter** führt zur Einrichtung, wo sich ein Backup wiederherstellen lässt.
@@ -4432,6 +4434,25 @@ löschen, was die weggenommenen Plätze enthalten.
   Kontakt, den du gelöscht hast, kann es trotzdem klingeln lassen, aber der Anruf kann sich nie verbinden. Ein von einem
   verknüpften Computer aus geführter Anruf klingelt nur, solange die versteckten Chats offen sind.
   Backups behalten es.
+- **Vom Sperrbildschirm aus, mit einem Muster:** Ist eine Passwortsperre an, öffne die versteckten Chats und tippe
+  oben auf **Muster für den Sperrbildschirm**. Zeichne zweimal ein Muster aus mindestens 8 der 16 Punkte: Die Linie
+  ist nur beim ersten Mal zu sehen, und ein leicht zu erratendes wird abgelehnt. Von da an tippst du auf dem
+  Sperrbildschirm auf **Muster** und zeichnest es: Diese versteckten Chats öffnen sich sofort, während der Rest von
+  Erevos gesperrt bleibt, und wenn du sie schließt, kommt der Sperrbildschirm zurück. Ihre PIN bleibt und funktioniert
+  wie zuvor.
+- **Was das Muster zeigt:** Der Reiter **Muster** steht auf dem Sperrbildschirm jedes Erevos, festgelegt oder nicht,
+  und sagt nichts von versteckten Chats. Keine Linie folgt dem Finger, und ein falsches Muster bekommt dieselbe
+  Antwort wie eines, das gezeichnet wird, wo keines festgelegt ist. Nach fünf falschen wartet das nächste 30 Sekunden,
+  dann jedes Mal länger, bis zu einer Stunde; das Passwort funktioniert solange weiter.
+- **Zwei Risiken eines Musters:** Wer dir beim Zeichnen zusieht, kann es nachzeichnen, und der Finger hinterlässt
+  Spuren auf dem Glas, die es verraten können: Wische den Bildschirm danach ab. Es öffnet diese versteckten Chats ohne
+  dein Passwort, also lass es weg, wo das zu viel ist. **Muster entfernen**, an derselben Stelle, nimmt es weg.
+- **Wann das Muster nicht funktioniert:** Nachdem Erevos oder das Telefon neu gestartet ist, kommt zuerst einmal das
+  Passwort oder der Fingerabdruck. Solange nur die versteckten Chats offen sind, musst du Erevos erst mit seinem
+  Passwort öffnen, um ihre PIN oder ihr Muster zu ändern oder Chats hinein oder heraus zu verschieben. Backups lassen
+  das Muster weg: Zeichne es auf einem neuen Telefon noch einmal. Mit einem Screenreader legst du an derselben Stelle
+  eine PIN aus mindestens 6 Zeichen für den Sperrbildschirm fest, die du unter **Muster** eingibst. Im Browser oder am
+  Computer tun das die Tasten **PIN für den Sperrbildschirm** dort und **PIN** unter den Punkten.
 - **Eine neue PIN für einen Platz** (über **Versteckte Chats** in **Einstellungen** oder **Neue versteckte Chats**)
   beginnt ihn leer und ersetzt, was darin war. Um die Chats zu behalten und nur die PIN zu ändern, öffne sie und nutze
   dort **PIN ändern**. Jede PIN muss sich von den anderen und von dem Passwort unterscheiden, das Erevos öffnet.

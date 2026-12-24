@@ -12,9 +12,15 @@
 // not shown (lib/receiver.ts, setAppShown), so messages and calls say they came with a notice, and
 // the call screen has none of its names (lib/known-names.ts).
 
+// With a pattern drawn on the password screen, hidden chats of that space show with nothing else of
+// it (`alone`, lock/hidden-way.ts): the space stays gated all the while, so to everything of its
+// own it is as if the password screen still showed.
+
 let running: { space: number; stop: () => void; start: () => (() => void)[] } | null = null;
 let gated = false;
 const gateListeners = new Set<() => void>();
+let alone = false;
+const aloneListeners = new Set<() => void>();
 
 /** Starts what `start` starts for `space`, once: nothing while it goes on for that space already; what goes on for another stops first. */
 export function keepSpaceRunning(space: number, start: () => (() => void)[]): void {
@@ -57,6 +63,7 @@ export function stopSpaceRunning(): void {
   const was = running;
   running = null;
   was?.stop();
+  setHiddenAlone(false);
   setSpaceGated(false);
 }
 
@@ -86,6 +93,26 @@ export function lastGateTold(): { ms: number; most: number; n: number } {
 /** Whether the password screen shows in front of the open space. */
 export function spaceGated(): boolean {
   return gated;
+}
+
+/** The space's hidden chats show, opened from the password screen, with the space still behind it (`on`), or no longer. */
+export function setHiddenAlone(on: boolean): void {
+  if (alone === on) return;
+  alone = on;
+  aloneListeners.forEach((listener) => listener());
+}
+
+/** Whether hidden chats show with their space still locked behind the password screen. */
+export function hiddenAlone(): boolean {
+  return alone && gated;
+}
+
+/** Calls `listener` each time hidden chats show so, or no longer. Returns how to stop. */
+export function onHiddenAloneChange(listener: () => void): () => void {
+  aloneListeners.add(listener);
+  return () => {
+    aloneListeners.delete(listener);
+  };
 }
 
 /** Calls `listener` each time the password screen comes in front of the space or goes. Returns how to stop. */

@@ -205,7 +205,31 @@ const WAYS_EVERY = 10_000;
 
 export default function HomeScreen() {
   const only = useLock().only;
-  return only === 'sms' ? <SmsHome /> : only === 'contacts' ? <Contacts /> : <Home />;
+  return only === 'hidden' ? <UnderHidden /> : only === 'sms' ? <SmsHome /> : only === 'contacts' ? <Contacts /> : <Home />;
+}
+
+// How long the hidden chats opened from the password screen may take to come over the home screen.
+const HIDDEN_COMES_MS = 3_000;
+
+// Under hidden chats opened from the password screen with their pattern (lock/hidden-way.ts), whose
+// space is still locked: nothing at all. Come back to, or never left, the password screen shows.
+function UnderHidden() {
+  const { colors } = useTheme();
+  const { lockNow } = useLock();
+  const lock = useRef(lockNow);
+  lock.current = lockNow;
+  const left = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (left.current) lock.current();
+      const timer = setTimeout(() => lock.current(), HIDDEN_COMES_MS);
+      return () => {
+        left.current = true;
+        clearTimeout(timer);
+      };
+    }, []),
+  );
+  return <View style={{ flex: 1, backgroundColor: colors.ground }} />;
 }
 
 function Home() {

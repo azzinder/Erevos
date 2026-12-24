@@ -21,6 +21,7 @@ import { FILE as E2E } from './e2e-data';
 import { FILE as FANOUT } from './fanout-data';
 import { FILE as GROUPS } from './group-data';
 import { prepareRingEntries } from './hidden-ring';
+import { prepareWays, WAY_KEYS } from './hidden-way';
 import { prepareWatchEntries } from './hidden-watch';
 import { FILE as HISTORY, PAGE_PREFIX as PAGE } from './history';
 import { FILE as MATRIX } from './matrix-data';
@@ -232,7 +233,9 @@ const LATER_KEYS = [PANIC_KEY, ...SETTINGS, AUTO, CLOUD, DRIVE];
 // it away then. The space that kept it, if it is among them, writes it again when it opens. And the public key the camera seals for
 // with Erevos locked (lock/camera-drop.ts), which is one space's too: the next space that opens
 // gives its own, and what was taken for the old one goes with the restore (discardDrops).
-const NEVER_KEPT = ['erevos.phone-speed', CAMERA_DROP_KEY];
+// What opens hidden chats at the lock (lock/hidden-way.ts) goes too: it was set for the hidden chats
+// the phone had, and is set again on each phone. Random slots take its place at once (below).
+const NEVER_KEPT = ['erevos.phone-speed', CAMERA_DROP_KEY, ...WAY_KEYS];
 // A setting a restore leaves as the phone has it when the backup holds none (one made before the
 // setting was): whether the camera opens without the password, which is on unless turned off, so a
 // backup that says nothing must not turn it on again.
@@ -1082,7 +1085,7 @@ async function restoreWhole({ entries, parts }: Backup, read: PartReader | null,
   // there again, sealed with a random key, before anything opens, so which are used shows nowhere.
   // The restore is done, so one that cannot be made now does not make it one that failed: they are
   // made again as Erevos starts (lock/hidden.ts prepareHidden).
-  for (const prepare of [prepareQueueEntries, ...(heard ? [prepareWatchEntries, prepareRingEntries, prepareDoors] : [])]) await prepare().catch(() => undefined);
+  for (const prepare of [prepareWays, prepareQueueEntries, ...(heard ? [prepareWatchEntries, prepareRingEntries, prepareDoors] : [])]) await prepare().catch(() => undefined);
   smsDataChanged();
   return { left };
 }

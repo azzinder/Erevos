@@ -49,16 +49,17 @@ import { startIntegrityAlarm } from '../lib/integrity';
 import { startNearbyLinks } from '../lib/nearby-links';
 import { startSmsWay } from '../lib/sms-way';
 import { startLiveRun } from '../lib/live-run';
-import { dropLink, hrefLink, keepLink, linkHref, linkMove, linkParts, lockingKeepsLink, onLinkHeld, ONLY_SCREENS, onlyPartOf, outsideHref, peekLink, RELOCK_MS, screenLink, screenParams, setupKeepsLink, takeLink, type OnlyPart } from '../lib/open-link';
+import { dropLink, hrefLink, keepLink, linkHref, linkMove, linkParts, lockingKeepsLink, onLinkHeld, onlyPartOf, onlyShows, outsideHref, peekLink, RELOCK_MS, screenLink, screenParams, setupKeepsLink, takeLink, type OnlyPart } from '../lib/open-link';
 import { phoneOpensLocked } from '../lib/phone-open';
 import { forgetHistory } from '../lib/phone-log';
 import { noticeLanguage, noticeSeen } from '../lib/push-notice';
 import { refreshKnownNames, watchKnownNames } from '../lib/known-names';
 import { lockShown } from '../lib/lock-shown';
 import { forgetSpaceMover } from '../lib/queue-move';
-import { setAppShown, startReceiver } from '../lib/receiver';
-import { placeShown, spaceShown } from '../lib/last-seen';
-import { onHiddenPlaceChange, openHiddenPlace } from '../lib/hidden-contacts';
+import { setAppShown, setPlaceShown, startReceiver } from '../lib/receiver';
+import { placeAlone, placeShown, spaceShown } from '../lib/last-seen';
+import { onHiddenPlaceChange, openHiddenPlace, useOpenHiddenPlace } from '../lib/hidden-contacts';
+import { handOverHidden } from '../lib/hidden-handoff';
 import { ownerTouched } from '../lib/safety';
 import { awakeWhile } from '../lib/sleep-look';
 import { stopReleases, watchReleases } from '../lib/release-look';
@@ -75,7 +76,7 @@ import { forgetSpaceChats, shareLastSeen } from '../lib/space-chats';
 import { forgetPlaceChats } from '../lib/place-chats';
 import { startPlaceReceiver } from '../lib/place-receiver';
 import { startShellWatch } from '../lib/shell-watch';
-import { keepSpaceRunning, lastGateTold, onSpaceGatedChange, restartSpaceRunning, setSpaceGated, spaceGated, startLater, stopSpaceRunning } from '../lib/space-running';
+import { hiddenAlone, keepSpaceRunning, lastGateTold, onHiddenAloneChange, onSpaceGatedChange, restartSpaceRunning, setHiddenAlone, setSpaceGated, spaceGated, startLater, stopSpaceRunning } from '../lib/space-running';
 import { watchStoppedPlaces } from '../lib/forget-me';
 import { relayStopped, setRelayStopped } from '../lib/relay';
 import { forgetRelayLine } from '../lib/relay-line';
@@ -116,7 +117,7 @@ import { dropKey, forgetDropKey, publishDropKey } from '../lock/camera-drop';
 import { hardenLock, loadLockConfig, lockWithPassword, type LockConfig, type Unlocked } from '../lock/config';
 import { LockContext, useLock, type LockState } from '../lock/context';
 import { PasswordGate } from '../lock/gate';
-import { prepareHidden } from '../lock/hidden';
+import { prepareHidden, type HiddenPlace } from '../lock/hidden';
 import { forgetOpenedQueues } from '../lock/queues-data';
 import { currentSpace, loadOpenKey, setCurrentSpace } from '../lock/keys';
 import { firstSpaceKey, firstStart, loadSpaceData, prepareSpaces, updateCurrentSpaceData, updateSpaceData } from '../lock/space-data';
@@ -207,6 +208,7 @@ type Phase =
   // `behind`: the space that goes on behind the password screen, until its password opens it again.
   | { kind: 'locked'; config: LockConfig; behind?: number }
   // `only`: the password was given for the SMS or the Contacts, which alone show; any other screen asks for it again.
+  // Or a pattern opened hidden chats ('hidden'): they alone show, and the space is as locked as before.
   | { kind: 'open'; space: number; passwordLock: boolean; only?: OnlyPart }
   // This app moved to another edition (lib/edition-move.ts): no space opens, until the move is called off.
   | { kind: 'moved'; to: UpdateEdition; taken: boolean }
@@ -559,6 +561,7 @@ export default function RootLayout() {
         if (gating.current && gateRun.current === run) start().catch(fail);
       }, GATE_STUCK_MS);
       setSpaceGated(true);
+      setHiddenAlone(false);
       // The password screen shows again, Erevos having stayed in the phone's memory: the person-in-danger
       // switch's wipe is looked at here too, not only as Erevos starts (lib/dead-switch.ts).
       void deadWipeDue()
@@ -682,6 +685,37 @@ export default function RootLayout() {
     [openSpace, screensGone, fail],
   );
 
+  // A pattern drawn on the password screen opened hidden chats (lock/hidden-way.ts): they show, and
+  // nothing else does. Their space stays as locked as it was (spaceGated): its notices name no one,
+  // its chats count as not on the screen, and the home screen under them shows nothing. They close
+  // to the password screen (app/chat.tsx, app/index.tsx). A link that waited for the password goes,
+  // or it would ask for it at once.
+  const hiddenOpened = useCallback((place: HiddenPlace) => {
+    const current = phaseRef.current;
+    if (current.kind !== 'locked' || current.behind === undefined || !spaceGated() || gating.current) return;
+    // Erevos left the screen while the pattern was checked: it is drawn again.
+    if (AppState.currentState === 'background') return;
+    unlockRun.current += 1;
+    wantsAll.current = false;
+    dropLink();
+    handOverHidden(place);
+    setHiddenAlone(true);
+    setPhase({ kind: 'open', space: current.behind, passwordLock: true, only: 'hidden' });
+    router.push('/chat?hidden=open' as Href);
+  }, []);
+
+  // Those hidden chats closed, whichever way they did: the password screen shows at once.
+  const onlyHidden = phase.kind === 'open' && phase.only === 'hidden';
+  useEffect(() => {
+    if (!onlyHidden) return;
+    let opened = openHiddenPlace() !== null;
+    return onHiddenPlaceChange(() => {
+      const current = phaseRef.current;
+      if (openHiddenPlace()) opened = true;
+      else if (opened && !gating.current && current.kind === 'open' && current.only === 'hidden') relock().catch(fail);
+    });
+  }, [onlyHidden, relock, fail]);
+
   // Back to the space that went on without its screens, as from the background: while the lock
   // would not have closed it yet, or a call rings or goes on, which locks once it ends. Otherwise
   // the password screen comes in front of it.
@@ -727,9 +761,12 @@ export default function RootLayout() {
     () => () => {
       const current = phaseRef.current;
       const at = backgroundAt.current ?? awayClock();
-      if (current.kind === 'open') left = { space: current.space, passwordLock: current.passwordLock, look: lookRef.current, at, gated: false, only: current.only };
+      // Hidden chats that showed with their space locked closed with the screens: the password screen shows.
+      if (current.kind === 'open' && current.only === 'hidden') left = { space: current.space, passwordLock: true, look: lookRef.current, at, gated: true };
+      else if (current.kind === 'open') left = { space: current.space, passwordLock: current.passwordLock, look: lookRef.current, at, gated: false, only: current.only };
       else if (current.kind === 'locked' && current.behind !== undefined && spaceGated()) left = { space: current.behind, passwordLock: true, look: lookRef.current, at, gated: true };
       else left = null;
+      setHiddenAlone(false);
       endCall();
       endGroupCall();
     },
@@ -962,6 +999,8 @@ export default function RootLayout() {
         cameraFollows(on);
       },
       lockNow: () => {
+        // Locked, or locking: once is enough.
+        if (gating.current || phaseRef.current.kind === 'locked') return;
         relock().catch(fail);
       },
       closeNow: () => {
@@ -1001,7 +1040,7 @@ export default function RootLayout() {
         <ThemeProvider look={look} onChange={keepLook} phone iconsFollow={lookKnown && phase.kind === 'open' && phase.space === 0}>
           {/* A touch anywhere says the owner is there, for safety messages (lib/safety.ts). */}
           <View style={{ flex: 1 }} onTouchStart={() => ownerTouched()}>
-            <Shell lang={lang} phase={phase} error={error} lockState={lockState} onUnlock={unlocked} onGone={screensWent} onRetry={retry} onMoveLater={moveLater} onKeysLost={keysLostGoOn} onSetup={(choice) => setupDone(choice).catch(fail)} />
+            <Shell lang={lang} phase={phase} error={error} lockState={lockState} onUnlock={unlocked} onHidden={hiddenOpened} onGone={screensWent} onRetry={retry} onMoveLater={moveLater} onKeysLost={keysLostGoOn} onSetup={(choice) => setupDone(choice).catch(fail)} />
           </View>
           {Platform.OS === 'web' ? <WebStatusStrip /> : null}
           {/* What the keyboard is on, ringed (#138). */}
@@ -1031,12 +1070,14 @@ function WebStatusStrip() {
   return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: colors.text }} />;
 }
 
-function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMoveLater, onKeysLost, onSetup }: {
+function Shell({ lang, phase, error, lockState, onUnlock, onHidden, onGone, onRetry, onMoveLater, onKeysLost, onSetup }: {
   lang: Lang;
   phase: Phase;
   error: string | null;
   lockState: LockState;
   onUnlock: (space: { space: number; key: StoreKey }) => Promise<void>;
+  /** Hidden chats a pattern drawn on the password screen opened. */
+  onHidden: (place: HiddenPlace) => void;
   /** Called once the screens kept behind the password screen have gone (ScreensGone). */
   onGone: () => void;
   /** Starts again after Erevos could not open: from the password, as when it starts. */
@@ -1161,7 +1202,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
   if (phase.kind === 'locked' && behind === undefined) {
     return (
       <ScreenBackdrop>
-        <Locked lang={lang} config={phase.config} onUnlock={onUnlock} />
+        <Locked lang={lang} config={phase.config} onUnlock={onUnlock} onHidden={onHidden} />
         <CurtainEnd />
         <AlertHost />
         <ScanHost />
@@ -1197,7 +1238,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
       {locked ? (
         <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: colors.ground }}>
           <ScreenBackdrop>
-            <Locked lang={lang} config={locked.config} onUnlock={onUnlock} />
+            <Locked lang={lang} config={locked.config} space={behind} onUnlock={onUnlock} onHidden={onHidden} />
             <CurtainEnd />
           </ScreenBackdrop>
         </View>
@@ -1205,12 +1246,13 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
         <>
           <OpenLink key={`link-${space}-${lang}`} />
           <Receiver space={space} />
-          <InAppNoticeHost />
+          {/* It names chats of the space, which is locked while only its hidden chats show. */}
+          {lockState.only === 'hidden' ? null : <InAppNoticeHost />}
         </>
       )}
       {/* A call to the space shows over all, over the password screen too, a hidden one too. */}
       <CallHost key={`call-${space}`} />
-      <HiddenRingHost key={`ring-${space}`} locked={!!locked} />
+      <HiddenRingHost key={`ring-${space}`} locked={!!locked || lockState.only === 'hidden'} />
       <AlertHost />
       {bar}
     </LockContext.Provider>
@@ -1246,7 +1288,8 @@ const SpaceScreens = memo(function SpaceScreens({ space, lang, only }: { space: 
       // A screen of a module that is off shows only that it is off (lib/modules.ts).
       screenLayout={({ children, route }) => {
         const part = screenModule(route.name);
-        return only && !ONLY_SCREENS[only].has(route.name) ? (
+        const shows = only ? onlyShows(only, route.name, route.params as Record<string, unknown> | undefined) : 'shown';
+        return shows === 'locked' ? (
           <AskAgain link={screenLink(route.name, route.params as Record<string, unknown> | undefined)} />
         ) : part && !modules.has(part) ? (
           <ScreenBackdrop>
@@ -1254,6 +1297,16 @@ const SpaceScreens = memo(function SpaceScreens({ space, lang, only }: { space: 
               <ModuleOff module={part} bare={HEADERLESS.has(route.name)} />
             </SwipeBack>
           </ScreenBackdrop>
+        ) : shows === 'place' ? (
+          <WhileHiddenOpen>
+            {OWN_LOOK.has(route.name) ? (
+              children
+            ) : (
+              <ScreenBackdrop>
+                <SwipeBack>{children}</SwipeBack>
+              </ScreenBackdrop>
+            )}
+          </WhileHiddenOpen>
         ) : OWN_LOOK.has(route.name) ? (
           children
         ) : (
@@ -1321,7 +1374,7 @@ const CALL_LEAVES_MS = 10_000;
 // Any other link waits for the password. Back from the background after Erevos would have locked,
 // the password screen shows again, unless a call made on the Phone took it there, or the Phone's
 // link brought it back; the camera closes as Erevos leaves the screen.
-function Locked({ lang, config, onUnlock }: { lang: Lang; config: LockConfig; onUnlock: (space: { space: number; key: StoreKey }) => Promise<void> }) {
+function Locked({ lang, config, space, onUnlock, onHidden }: { lang: Lang; config: LockConfig; space?: number; onUnlock: (space: { space: number; key: StoreKey }) => Promise<void>; onHidden: (place: HiddenPlace) => void }) {
   const [phone, setPhone] = useState<Record<string, string> | null>(null);
   // The camera open: the public key it seals what it takes for.
   const [camera, setCamera] = useState<Uint8Array | null>(null);
@@ -1406,7 +1459,7 @@ function Locked({ lang, config, onUnlock }: { lang: Lang; config: LockConfig; on
       </View>
     );
   }
-  return <PasswordGate key={lang} config={config} onUnlock={onUnlock} />;
+  return <PasswordGate key={lang} config={config} space={space} onUnlock={onUnlock} onHidden={onHidden} />;
 }
 
 // Whether Erevos's camera is in this build (Android, with the Collection's module).
@@ -1444,6 +1497,14 @@ function AskAgain({ link }: { link: string }) {
     unlockAll(link);
   }, [unlockAll, link]);
   return <View style={{ flex: 1, backgroundColor: colors.ground }} />;
+}
+
+// With only hidden chats open, a screen of theirs over them: it shows while they are open, and
+// nothing once they are not, when the password screen is on its way.
+function WhileHiddenOpen({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  const open = useOpenHiddenPlace();
+  return open ? <>{children}</> : <View style={{ flex: 1, backgroundColor: colors.ground }} />;
 }
 
 // The link Erevos's screens start with on Android, as a screen (lib/open-link.ts linkHref): the
@@ -1581,6 +1642,16 @@ function followAppShown(): () => void {
       space = null;
     }
     spaceShown(space);
+    // Hidden chats opened from the password screen show with their space still locked: only they do.
+    const alone = AppState.currentState === 'active' && hiddenAlone();
+    let of: number | null = null;
+    try {
+      of = alone ? currentSpace().space : null;
+    } catch {
+      of = null;
+    }
+    placeAlone(of);
+    setPlaceShown(of !== null);
   };
   // While a hidden place's chats are open, only the place counts as open (lib/last-seen.ts).
   const hidden = onHiddenPlaceChange(() => {
@@ -1590,9 +1661,11 @@ function followAppShown(): () => void {
   follow();
   const subscription = AppState.addEventListener('change', follow);
   const gated = onSpaceGatedChange(follow);
+  const alone = onHiddenAloneChange(follow);
   return () => {
     subscription.remove();
     gated();
+    alone();
     hidden();
   };
 }

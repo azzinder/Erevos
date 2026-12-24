@@ -2,21 +2,29 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useState } from 'react';
-import { Image, Keyboard, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Image, Keyboard, Platform, StyleSheet, View } from 'react-native';
 
 import { gradientStyle } from '../components/glass';
 import { KeyboardAvoidingView } from '../components/keyboard';
+import { PatternPad } from '../components/pattern-pad';
+import { useScreenReader } from '../components/people-map';
+import { Segments } from '../components/segments';
 import { Button, Input, Text, TextButton } from '../components/ui';
 import { mixHex, withAlpha } from '../theme/colors';
 import { useColors, useTheme } from '../theme/context';
 
 import { BiometricError, biometricOffered, biometricOfferedBefore, biometricRenewWanted, renewBiometric, skipBiometricRenew, unlockWithBiometric } from './biometric';
 import { PanicPasswordError, unlock, type LockConfig, type Unlocked } from './config';
+import type { HiddenPlace } from './hidden';
+import { openPattern, openWay, WAY_PIN_LEAST } from './hidden-way';
+import { currentSpace } from './keys';
 import { sendPanicSends } from './panic-sends';
 import { LockedOutError, lockedOutMessage } from './tries';
 import { editionName, named } from '../lib/edition';
 import { t } from '../lib/i18n';
+import { moduleOn } from '../lib/modules';
+import { PATTERN_LEAST } from '../lib/pattern';
 import { wipeNow } from '../lib/panic';
 import { openKey } from '../lib/store-key';
 import { biometricSealer } from '../modules/erevos-biometric';
@@ -33,7 +41,17 @@ import { openEmergencyDial, phoneStatus } from '../modules/erevos-phone';
 // looks as after a wrong password.
 // After the password, where an older fingerprint key was refused (#208), it offers a new one
 // before Erevos opens: one tap, two prompts, or «Not now».
-export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnlock: (space: Unlocked) => Promise<void> }) {
+// Beside the password, a pattern can be drawn (WayGate below). The screen opens on the password
+// every time, whichever was used last, so it says nothing of whether anyone uses patterns.
+export function PasswordGate({ config, space, onUnlock, onHidden }: {
+  config: LockConfig;
+  /** The space that goes on behind the password screen, or none since Erevos started. */
+  space?: number;
+  onUnlock: (space: Unlocked) => Promise<void>;
+  /** The hidden chats a pattern opened. */
+  onHidden: (place: HiddenPlace) => void;
+}) {
+  const [way, setWay] = useState<'password' | 'pattern'>('password');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -197,31 +215,54 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
           <Logo />
         </Orb>
         <Text variant="title">{editionName()}</Text>
-        <Text tone="muted" style={styles.body}>
-          {t('Enter your password')}
-        </Text>
-        <Input
-          key={fieldTurn}
-          value={password}
-          onChangeText={setPassword}
-          onSubmitEditing={submit}
-          secureTextEntry
-          autoFocus
-          autoCapitalize="none"
-          autoCorrect={false}
-          accessibilityLabel={t('Password')}
-          placeholder={t('Password')}
-          style={styles.input}
-        />
-        {error ? (
-          <Text variant="label" color={colors.danger} style={styles.stretch}>
-            {error}
-          </Text>
-        ) : null}
-        <Button title={t('Unlock')} onPress={submit} disabled={!password} loading={busy && !asking} style={styles.stretch} />
-        {biometric ? (
-          <Button title={t('Fingerprint or face')} kind="secondary" onPress={fingerprint} disabled={busy} loading={asking} style={styles.stretch} />
-        ) : null}
+        <View style={styles.stretch}>
+          <Segments
+            items={[
+              { key: 'password', label: t('Password') },
+              { key: 'pattern', label: t('Pattern') },
+            ]}
+            current={way}
+            onPick={(next) => {
+              // Not while a password is being checked, or the phone asks for the finger.
+              if (busy) return;
+              Keyboard.dismiss();
+              setPassword('');
+              setError(null);
+              setWay(next);
+            }}
+          />
+        </View>
+        {way === 'pattern' ? (
+          <WayGate space={space} onHidden={onHidden} />
+        ) : (
+          <>
+            <Text tone="muted" style={styles.body}>
+              {t('Enter your password')}
+            </Text>
+            <Input
+              key={fieldTurn}
+              value={password}
+              onChangeText={setPassword}
+              onSubmitEditing={submit}
+              secureTextEntry
+              autoFocus
+              autoCapitalize="none"
+              autoCorrect={false}
+              accessibilityLabel={t('Password')}
+              placeholder={t('Password')}
+              style={styles.input}
+            />
+            {error ? (
+              <Text variant="label" color={colors.danger} style={styles.stretch}>
+                {error}
+              </Text>
+            ) : null}
+            <Button title={t('Unlock')} onPress={submit} disabled={!password} loading={busy && !asking} style={styles.stretch} />
+            {biometric ? (
+              <Button title={t('Fingerprint or face')} kind="secondary" onPress={fingerprint} disabled={busy} loading={asking} style={styles.stretch} />
+            ) : null}
+          </>
+        )}
         {/* With Erevos the phone app, an emergency call is a tap away, with no password: Android's
             own emergency keypad, which calls only emergency numbers. */}
         {phoneStatus()?.isDefault ? (
@@ -234,6 +275,116 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
         ) : null}
       </View>
     </KeyboardAvoidingView>
+  );
+}
+
+/**
+ * A pattern on the lock screen (lock/hidden-way.ts), the same in every Erevos, whether anything was
+ * ever set for it or not: what it opens is not said here, and one that opens nothing is a wrong
+ * pattern, checked as long and counted alike. With a screen reader on, a PIN is typed in its place;
+ * a browser does not say whether one is on, so there a button changes to the PIN.
+ * It takes none until the password, or the fingerprint, opened Erevos once since it started.
+ */
+function WayGate({ space, onHidden }: { space?: number; onHidden: (place: HiddenPlace) => void }) {
+  const heard = useScreenReader();
+  const [typed, setTyped] = useState(false);
+  const reader = Platform.OS === 'web' ? typed : heard;
+  const colors = useColors();
+  const [pin, setPin] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const ready = space !== undefined;
+  // Gone to the password meanwhile: what is still being checked opens nothing.
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
+
+  async function check(kind: 'pattern' | 'pin', given: readonly number[] | string) {
+    if (busy || !ready) return;
+    if (typeof given !== 'string' && given.length < PATTERN_LEAST) return setError(t('Too short. Draw at least {n} dots.', { n: PATTERN_LEAST }));
+    if (typeof given === 'string' && [...given].length < WAY_PIN_LEAST) return setError(t('Use at least {n} characters.', { n: WAY_PIN_LEAST }));
+    setBusy(true);
+    setError('');
+    let place: HiddenPlace | null = null;
+    try {
+      const open = currentSpace();
+      if (open.space === space) {
+        const on = moduleOn('erevos');
+        place = typeof given === 'string' ? await openWay(space, open.key, kind, given, on) : await openPattern(space, open.key, given, on);
+      }
+      if (!place) setError(kind === 'pin' ? t('Wrong PIN.') : t('Wrong pattern'));
+    } catch (e) {
+      setError(e instanceof LockedOutError ? lockedOutMessage(e.until) : e instanceof Error ? e.message : String(e));
+    } finally {
+      setPin('');
+      setBusy(false);
+    }
+    if (place && live.current) onHidden(place);
+  }
+
+  if (!ready) {
+    return (
+      <>
+        {reader ? null : (
+          <View importantForAccessibility="no-hide-descendants">
+            <PatternPad off onDone={() => undefined} />
+          </View>
+        )}
+        <Text tone="muted" style={styles.center}>
+          {reader
+            ? t('The password first. A PIN works here after you open Erevos once with the password.')
+            : t('The password first. The pattern works after you open Erevos once with the password.')}
+        </Text>
+      </>
+    );
+  }
+  if (reader) {
+    return (
+      <>
+        <Text tone="muted" style={styles.center}>
+          {t('With a screen reader, type a PIN here instead of a pattern.')}
+        </Text>
+        <Input
+          value={pin}
+          onChangeText={setPin}
+          onSubmitEditing={() => pin && void check('pin', pin)}
+          secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
+          accessibilityLabel={t('PIN')}
+          placeholder={t('PIN')}
+          style={styles.input}
+        />
+        {error ? (
+          <Text variant="label" color={colors.danger} style={styles.stretch} accessibilityLiveRegion="polite">
+            {error}
+          </Text>
+        ) : null}
+        <Button title={t('Unlock')} onPress={() => void check('pin', pin)} disabled={!pin} loading={busy} style={styles.stretch} />
+      </>
+    );
+  }
+  return (
+    <>
+      <PatternPad off={busy} onStart={() => setError('')} onDone={(path) => void check('pattern', path)} />
+      <Text variant="label" color={error ? colors.danger : undefined} tone={error ? undefined : 'muted'} style={styles.center}>
+        {busy ? t('One moment…') : error || t('Draw your pattern')}
+      </Text>
+      {Platform.OS === 'web' ? (
+        <TextButton
+          title={t('PIN')}
+          onPress={() => {
+            if (busy) return;
+            setError('');
+            setTyped(true);
+          }}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -292,6 +443,9 @@ const styles = StyleSheet.create({
   },
   body: {
     marginBottom: 12,
+  },
+  center: {
+    textAlign: 'center',
   },
   input: {
     alignSelf: 'stretch',

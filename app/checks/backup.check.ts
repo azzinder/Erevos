@@ -96,6 +96,7 @@ import { ITER, loadLockConfig, setLockPassword, unlock } from '../lock/config';
 import { History, newTag } from '../lock/history';
 import { addNote, loadNotes, newNoteId } from '../lock/myself-data';
 import { openHidden, prepareHidden, setHiddenPassword } from '../lock/hidden';
+import { openPattern, setPattern, WAY_KEYS } from '../lock/hidden-way';
 import { keepsPlace } from '../lock/hidden-keep';
 import { loadRinged, ringPocket } from '../lock/hidden-ring';
 import { loadWatched, watchPocket } from '../lock/hidden-watch';
@@ -762,7 +763,9 @@ t('puts everything back: the lock opens the same space, with its relay, messages
   // message keys its conversations may have used since the backup.
   const mark = await lastRestore();
   assert.match(mark, /^[0-9a-f]{32}$/);
-  assert.deepEqual(new Map([...store].filter(([name]) => !['erevos.restored', 'erevos.restored-at', 'erevos.restored-elsewhere', 'erevos.restored-other', 'erevos.phone-id'].includes(name))), before);
+  assert.deepEqual(new Map([...store].filter(([name]) => !['erevos.restored', 'erevos.restored-at', 'erevos.restored-elsewhere', 'erevos.restored-other', 'erevos.phone-id', ...WAY_KEYS].includes(name))), before);
+  // And what opens hidden chats at the lock, which no backup holds, is there as on a new phone.
+  for (const name of WAY_KEYS) assert.ok(store.has(name), name);
   assert.equal(files.has('erevos-archive'), false);
   assert.equal(blobs.has('erevos-voice-ffffffffffffffffffffffffffffffff'), false);
   assert.equal(blobs.has('erevos-avatar-ffffffffffffffffffffffffffffffff'), false);
@@ -833,6 +836,7 @@ const DEVICE_BOUND = [
   'erevos.lock-tries',
   'erevos.chat-tries',
   'erevos.search-tries',
+  'erevos.way-tries',
   'erevos.biometric',
   'erevos.save-folder',
   'erevos.permissions-seen',
@@ -983,6 +987,26 @@ t('holds every place of hidden chats, and gives them back', async () => {
   assert.equal(place?.pocket, 3);
   assert.equal((await loadHiddenData(0, 3, place!.key)).token, 'place 4');
   assert.ok(await keepsPlace(0, spaceKey, 3, place!.key));
+});
+
+t('holds no pattern for the lock screen: a restore clears it, and leaves places that look unused', async () => {
+  const DRAWN = [0, 5, 10, 6, 1, 4, 9, 14, 11];
+  const spaceKey = randomBytes(32);
+  await setLockPassword(0, 'real-1111', spaceKey);
+  await prepareHidden();
+  const key = await setHiddenPassword(0, 2, 'hidden-pin', null);
+  await setPattern(0, spaceKey, { key, pocket: 2 }, DRAWN);
+  assert.equal((await openPattern(0, spaceKey, DRAWN))?.pocket, 2);
+  const file = await backUp(await backupKey('backup-pass'));
+  const backup = await openBackup(file, 'backup-pass');
+  assert.ok(!backup.entries.some((entry) => /hidden-way|way-tries/.test(entry.name)));
+  // Over the phone it was made on, twice: the pattern opens nothing any more, the PIN does.
+  for (let turn = 0; turn < 2; turn++) {
+    await restoreBackup(await openBackup(file, 'backup-pass'), fromShelf);
+    for (const name of WAY_KEYS) assert.ok(store.has(name), name);
+    assert.equal(await openPattern(0, spaceKey, DRAWN), null);
+    assert.equal((await openHidden(0, 'hidden-pin'))?.pocket, 2);
+  }
 });
 
 t('holds what lets closed chats be heard: hidden chats\' notice and ring queues, and a space\'s door', async () => {

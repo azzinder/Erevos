@@ -56,7 +56,7 @@ import { namesFor, typingMention, withMention } from '../lib/mentions';
 import { takeShared } from '../lib/share-in';
 import { press } from '../lib/haptics';
 import { plural, t } from '../lib/i18n';
-import { appShown, onAppShown } from '../lib/receiver';
+import { appShown, onAppShown, onPlaceAppShown, placeAppShown } from '../lib/receiver';
 import { keepPrivate } from '../lib/screen-privacy';
 import { GROUP_TYPING_EVERY, onGroupTyping, sayGroupTyping } from '../lib/space-typing';
 import { TYPING_SHOWS } from '../lib/chat-screen';
@@ -133,6 +133,8 @@ const clock = (at: number) => {
 export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string; onBack: () => void; onLook: (chat: ChatLook | null) => void }) {
   const { at: groupsAt, linked: groupsLinked } = useGroupsWhere();
   const hidden = groupsAt.hidden;
+  // Whether Erevos shows, to this group: a hidden place's shows also with its space still locked.
+  const showsNow = hidden ? placeAppShown : appShown;
   // Direct connections (lib/direct.ts), read again as the switch or a Tor setting changes.
   const directOn = useDirectNow();
   const styles = useStyles(makeStyles);
@@ -314,7 +316,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   }, [messages]);
   // Says that this phone writes here now, every few seconds at most, while Erevos shows (SpaceData.sayTyping).
   function typedHere(text: string) {
-    if (pub.isPublic || info?.status !== 'in' || !text.trim() || !appShown()) return;
+    if (pub.isPublic || info?.status !== 'in' || !text.trim() || !showsNow()) return;
     if (Date.now() - typingSaid.current < GROUP_TYPING_EVERY) return;
     typingSaid.current = Date.now();
     void (async () => sayGroupTyping(directOn ? rtc : null, await groupsAt.groups(), id, groupsAt.transport, hidden))().catch(() => undefined);
@@ -348,14 +350,14 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
     }
     setInfo(listed);
     setMessages(loaded);
-    if (focusedNow.current && appShown() && (hidden || !listed?.locked || opened.current)) await groups.markRead(id, groupsAt.transport);
+    if (focusedNow.current && showsNow() && (hidden || !listed?.locked || opened.current)) await groups.markRead(id, groupsAt.transport);
   }, [id, groupsAt, hidden]);
 
   // On the screen again, what came meanwhile is read then.
   useEffect(() => {
     if (!focused) return;
     void load().catch(() => undefined);
-    return onAppShown((shown) => void (shown && load().catch(() => undefined)));
+    return (hidden ? onPlaceAppShown : onAppShown)((shown) => void (shown && load().catch(() => undefined)));
   }, [focused, load]);
 
   // Opens it, locked with its PIN, once that is typed, and reads it then.

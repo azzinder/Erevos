@@ -15,7 +15,7 @@ import { sameDay } from '../lib/day-mark';
 import { plural, t } from '../lib/i18n';
 import { laterLabel } from '../lib/later';
 import { armReminders, changeDrawing, changeWords, deleteNote, everyLabel, lockNote, versionsOf, isDue, isWaiting, makeFolder, moveNote, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, tickBox, writeNote, type Note, type NotesAt, type NoteVersion } from '../lib/myself';
-import { appShown, onAppShown } from '../lib/receiver';
+import { appShown, onAppShown, onPlaceAppShown, placeAppShown } from '../lib/receiver';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
 import { pickSource, TooLargeError } from '../lib/pick-file';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
@@ -251,8 +251,8 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
 
   // A reminder that comes while the chat shows, with Erevos on the screen, is seen here, its notice
   // with it; the next one's time is waited for. Back on the screen, what came meanwhile is seen.
-  const [shown, setShown] = useState(appShown);
-  useEffect(() => onAppShown(setShown), []);
+  const [shown, setShown] = useState(at ? placeAppShown : appShown);
+  useEffect(() => (where.current ? onPlaceAppShown : onAppShown)(setShown), []);
   // A locked note that shows locks again as Erevos leaves the screen: its key is let go.
   useEffect(() => {
     if (shown && focused) return;

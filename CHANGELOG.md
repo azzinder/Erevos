@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Hidden chats from the lock screen, with a pattern**: beside **Password** there is now **Pattern**, 16 dots. Set one
+  from inside hidden chats (**Pattern for the lock screen**), and it opens them at once, while the rest of Erevos stays
+  locked. No line shows as you draw. The tab is on every lock screen, whether a pattern is set or not, and says nothing
+  of hidden chats. It works after Erevos was opened once with the password or the fingerprint since it started, and
+  with a screen reader on it takes a PIN set for it instead. Whoever watches you draw it, or sees the marks on the
+  glass, could draw it too: the guide says both.
 - **A linked device says when older messages did not come**: if a part of the history was lost or damaged on its way
   from the phone, the computer says so, with how to bring it again. Until now it only counted what came.
 - **Last seen counts your linked computer**: a message written on a linked device that goes through your phone now
@@ -29,6 +35,10 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- The pattern is kept as hidden chats' PINs are, in one slot per place, there from the first start and random until
+  set, but made with a value from the space's key too: a copy of the phone's storage gives nothing to guess it by
+  without that key (`lock/hidden-way.ts`, docs/protocol.md). Its wrong tries are counted apart from the password's, and
+  no backup holds it.
 - The core's frame encryptor for calls lays out its C++ table as WebRTC's 64-bit ARM build reads it, 32 bits a
   function (`crates/erevos-ffi/src/call_frames.rs`), and the build holds `org.jitsi:webrtc` at the version looked at.
   The half of the frame key goes as `fk2`, not `fk`, so that no older Android Erevos sets up its own and ends.

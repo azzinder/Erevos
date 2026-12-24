@@ -190,18 +190,50 @@ export function screenParams(href: string, now = Date.now()): Record<string, str
 }
 
 /** What a password given for one part of Erevos opens, with the password lock: only the SMS, or
- *  only the Contacts (their icon, the widget's button, an SMS notice). */
-export type OnlyPart = 'sms' | 'contacts';
+ *  only the Contacts (their icon, the widget's button, an SMS notice). Or 'hidden': hidden chats
+ *  opened from the password screen with their pattern (lock/hidden-way.ts), with no password. */
+export type OnlyPart = 'sms' | 'contacts' | 'hidden';
 
 /** The screens each part opens alone (app/_layout.tsx): any other asks for the password again. */
-export const ONLY_SCREENS: Record<OnlyPart, ReadonlySet<string>> = {
+export const ONLY_SCREENS: Record<Exclude<OnlyPart, 'hidden'>, ReadonlySet<string>> = {
   sms: new Set(['index', 'sms', 'sms-folder']),
   contacts: new Set(['index', 'contacts', 'contact-card', 'contact-edit', 'contact-groups', 'contact-duplicates', 'contact-sim', 'contact-import']),
 };
 /** The screens the SMS open alone. */
 export const SMS_ONLY_SCREENS = ONLY_SCREENS.sms;
 
-/** The part a link (as linkHref gives it) opens alone: 'sms' for the SMS icon and the widget's SMS
+/** The screens over open hidden chats that show only what is theirs, each asked for with `hidden=1`. */
+export const HIDDEN_SCREENS: ReadonlySet<string> = new Set([
+  'collection',
+  'collection-settings',
+  'contact-card',
+  'contact-edit',
+  'contact-import',
+  'contacts',
+  'devices',
+  'matrix',
+  'matrix-chat',
+  'nostr-chat',
+  'nostr-chats',
+  'xmpp',
+  'xmpp-chat',
+]);
+
+/**
+ * How a screen shows with only a part open: 'shown'; 'place', shown only while the hidden chats are
+ * open, whose own things it shows; or 'locked', the password asked again. With only hidden chats
+ * open, their space is locked: a screen that is not surely theirs is asked for as any other.
+ */
+export function onlyShows(only: OnlyPart, screen: string, params?: Record<string, unknown>): 'shown' | 'place' | 'locked' {
+  if (only !== 'hidden') return ONLY_SCREENS[only].has(screen) ? 'shown' : 'locked';
+  // The home screen shows nothing then (app/index.tsx), and the chats are the hidden ones (app/chat.tsx).
+  if (screen === 'index' || (screen === 'chat' && params?.hidden === 'open')) return 'shown';
+  // Send to, for their Collection's files, reads nothing but theirs, whatever it is given (app/collection-send.tsx).
+  if (screen === 'collection-send' || (HIDDEN_SCREENS.has(screen) && params?.hidden === '1')) return 'place';
+  return 'locked';
+}
+
+/** The part a link (as linkHref gives it) opens alone, never 'hidden': 'sms' for the SMS icon and the widget's SMS
  *  button (/?show=sms), an SMS notice, an SMS conversation or one of their folders; 'contacts' for
  *  the Contacts icon and the widget's button (/contacts) and the contacts' own screens; else null. */
 export function onlyPartOf(href: string | null): OnlyPart | null {

@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { screenOfHidden, showOnScreen } from '../lib/background';
 import { openHiddenPlace } from '../lib/hidden-contacts';
 import { t } from '../lib/i18n';
-import { appShown, onAppShown } from '../lib/receiver';
+import { appShown, onAppShown, onPlaceAppShown, placeAppShown } from '../lib/receiver';
 import type { ChatNotify } from '../lock/chat-notify';
 import { canNotifyChats, ChatNotifySheet, notifyValue } from './chat-notify-sheet';
 import { Button } from './ui';
@@ -24,11 +24,13 @@ import { Button } from './ui';
  */
 export function useNetworkChatShown(where: string | undefined): boolean {
   const focused = useIsFocused();
-  const [shown, setShown] = useState(appShown());
+  // A hidden place's shows also with its space still locked (lib/receiver.ts placeAppShown).
+  const place = !!where?.startsWith('hidden:');
+  const [shown, setShown] = useState(place ? placeAppShown() : appShown());
   useEffect(() => {
-    setShown(appShown());
-    return onAppShown(setShown);
-  }, []);
+    setShown(place ? placeAppShown() : appShown());
+    return place ? onPlaceAppShown(setShown) : onAppShown(setShown);
+  }, [place]);
   useEffect(() => (where && focused ? showOnScreen(where) : undefined), [where, focused]);
   return focused && shown;
 }

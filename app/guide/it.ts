@@ -3921,6 +3921,8 @@ due scelte: **Nessun blocco** e **Password**.
   se il telefono viene spento e riacceso durante un’attesa, la aspetta di nuovo dall’inizio, perché il tempo già
   atteso non si può conoscere. Nella web app e su un computer funziona allo stesso modo finché Erevos resta aperto, e
   ricomincia dall’inizio quando Erevos si apre di nuovo. Una password giusta termina l’attesa, ma non cancella i tentativi sbagliati precedenti: vengono dimenticati uno alla volta, uno per ogni ora senza un altro tentativo sbagliato. Dopo che il telefono è stato spento e riacceso, per questo conta solo il tempo da cui è acceso; nella web app e su un computer, la data e l’ora tra due aperture.
+- **Sequenza:** accanto a **Password** sulla schermata di blocco, per una sequenza che puoi impostare (vedi [Chat
+  nascoste](#hidden)). Non apre mai lo spazio, e senza una impostata non apre nulla.
 - **Che cosa è sigillato:** i contatti di ogni spazio, le chiavi delle sue conversazioni, i suoi messaggi, le sue
   impostazioni del server e il suo aspetto sono conservati sul telefono sigillati con una chiave che solo la sua password
   apre. Se il telefono non dà più a Erevos le chiavi che teneva nel keystore del telefono, come può succedere dopo un aggiornamento di sistema, Erevos non riparte da solo come nuovo: dice **Erevos non riesce a leggere le sue chiavi**, non scrive nulla, e **Vai avanti** porta alla configurazione, dove si può ripristinare un backup.
@@ -4194,6 +4196,24 @@ cancellerebbe quello che contengono i posti tolti.
   la chiamata stessa aspetta sulla coda della chat finché il PIN non la apre. Un contatto che hai eliminato può ancora
   farlo squillare, ma la chiamata non può mai collegarsi. Una chiamata fatta da un computer collegato squilla solo
   mentre le chat nascoste sono aperte. I backup lo conservano.
+- **Dalla schermata di blocco, con una sequenza:** con il blocco a password attivo, apri le chat nascoste e tocca in
+  alto **Sequenza per la schermata di blocco**. Disegna due volte una sequenza di almeno 8 dei 16 punti: la linea si
+  vede solo la prima volta, e una facile da indovinare viene rifiutata. Da allora, sulla schermata di blocco tocca
+  **Sequenza** e disegnala: quelle chat nascoste si aprono subito, mentre il resto di Erevos resta bloccato, e
+  chiudendole torna la schermata di blocco. Il loro PIN resta e funziona come prima.
+- **Che cosa mostra la sequenza:** la scheda **Sequenza** è sulla schermata di blocco di ogni Erevos, impostata o no,
+  e non dice nulla di chat nascoste. Nessuna linea segue il dito, e una sequenza errata riceve la stessa risposta di
+  una disegnata dove non ne è impostata nessuna. Dopo cinque errate, la successiva aspetta 30 secondi, poi ogni volta
+  di più, fino a un’ora; la password intanto funziona.
+- **Due rischi di una sequenza:** chi ti guarda mentre la disegni può disegnarla anche lui, e il dito lascia sul vetro
+  segni che possono tradirla: pulisci lo schermo dopo. Apre queste chat nascoste senza la tua password, quindi non
+  metterla dove è troppo. **Togli la sequenza**, nello stesso posto, la toglie.
+- **Quando la sequenza non funziona:** dopo che Erevos o il telefono è ripartito, prima serve una volta la password o
+  l’impronta. Finché sono aperte solo le chat nascoste, per cambiare il loro PIN o la loro sequenza e per spostare
+  chat dentro o fuori bisogna prima aprire Erevos con la sua password. I backup lasciano fuori la sequenza: disegnala
+  di nuovo su un telefono nuovo. Con uno screen reader, lo stesso posto imposta un PIN di almeno 6 caratteri per la
+  schermata di blocco, da scrivere sotto **Sequenza**. In un browser o su un computer fanno lo stesso i pulsanti **PIN
+  per la schermata di blocco** lì e **PIN** sotto i punti.
 - **Un nuovo PIN per un posto** (da **Chat nascoste** in **Impostazioni**, o da **Nuove chat nascoste**) lo fa
   ripartire vuoto e sostituisce quello che conteneva. Per tenere le chat e cambiare solo il PIN, aprile e usa **Cambia
   PIN** lì. Ogni PIN deve essere diverso dagli altri e dalla password che apre Erevos.

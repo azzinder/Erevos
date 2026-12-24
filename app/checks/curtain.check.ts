@@ -150,7 +150,7 @@ test('locking covers first, and every screen that is not a space\'s ends the cov
   const rest = shell.slice(open);
   const start = rest.indexOf('{locked ? (');
   const lockedPart = rest.slice(start, rest.indexOf(') : (', start));
-  assert.match(lockedPart, /<ScreenBackdrop>\s+<Locked lang=\{lang\} config=\{locked\.config\} onUnlock=\{onUnlock\} \/>\s+<CurtainEnd \/>/);
+  assert.match(lockedPart, /<ScreenBackdrop>\s+<Locked lang=\{lang\} config=\{locked\.config\} space=\{behind\} onUnlock=\{onUnlock\} onHidden=\{onHidden\} \/>\s+<CurtainEnd \/>/);
   assert.doesNotMatch(rest.slice(0, start) + rest.slice(start + lockedPart.length), /CurtainEnd/);
   assert.match(rest.slice(0, start), /style=\{\{ flex: 1, display: locked && Platform\.OS === 'web' \? 'none' : 'flex' \}\}/);
   assert.match(layout, /function CurtainEnd\(\) \{\s+return <View nativeID=\{CURTAIN_END\}/);

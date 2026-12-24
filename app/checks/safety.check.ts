@@ -88,7 +88,7 @@ test('only a look of the owner puts them off; the old one held is taken back; ke
   assert.match(rearm, /needsRearm\(message\.at, message\.safety, now\)/);
   assert.match(rearm, /await letGo\(e2e, place\.sends, \[ofIt\(held, message\.at\)\]\)/);
   const receiver = read('lib', 'receiver.ts');
-  assert.match(receiver, /setShownCheck\(\(\) => shows\)/);
+  assert.match(receiver, /setShownCheck\(\(\) => shows \|\| placeShows\)/);
   const history = read('lock', 'history.ts');
   assert.match(history, /\.\.\.\(mine && isSafetyHours\(v\.z\) \? \{ z: v\.z, \.\.\.\(isResend\(v\.c\) \? \{ c: v\.c \} : \{\}\) \} : \{\}\)/);
   // Held anew only in place of the one held as it was read: two looks never both hold it.

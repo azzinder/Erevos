@@ -75,6 +75,7 @@ import { ChatPinGate } from '../components/chat-pin-gate';
 import { canNotifyChats, ChatNotifySheet, notifyValue } from '../components/chat-notify-sheet';
 import { QrCode } from '../components/QrCode';
 import { ContactPicker } from '../components/contact-picker';
+import { HiddenWaySheet } from '../components/hidden-way-sheet';
 import { RelayInvites } from '../components/relay-invites';
 import { RelaySignIn } from '../components/relay-signin';
 import { OwnServerCard, ServerChoice } from '../components/own-server';
@@ -247,7 +248,7 @@ import {
   type Mark as RelayMark,
   type Relay,
 } from '../lib/relay';
-import { announceReceived, answersAsk, appShown, onAppShown, awayPace, awayQueues, holdReceiver, isNews, lookNow, openNearby, shownPace, takeNearby, takeNostr, tellOpenLater, waitWhileAway, type Waited } from '../lib/receiver';
+import { announceReceived, answersAsk, appShown, onAppShown, onPlaceAppShown, placeAppShown, awayPace, awayQueues, holdReceiver, isNews, lookNow, openNearby, shownPace, takeNearby, takeNostr, tellOpenLater, waitWhileAway, type Waited } from '../lib/receiver';
 import { nostrOwnTor, nostrReady, readNostr } from '../lib/nostr';
 import { netThroughTor } from '../lib/net-http';
 import { callIpWarning, ipGate, IpQuiet, quietLineShows } from '../components/ip-warning';
@@ -427,6 +428,12 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
   // from a tap in Erevos (lib/call-handoff.ts), never from the address, which any app or web page
   // can open.
   const { contact, hidden, setup, at } = params;
+  // Hidden chats opened from the password screen with their pattern (lock/hidden-way.ts): their
+  // space is still locked, so nothing of it is here, and they close to the password screen.
+  const lock = useLock();
+  const alone = lock.only === 'hidden';
+  const lockRef = useRef({ alone, lockNow: lock.lockNow });
+  lockRef.current = { alone, lockNow: lock.lockNow };
   const fromSearch = hidden === 'open';
   // A hidden contact's call answered with no PIN (components/hidden-ring-screen.tsx): the place's
   // chats run for the call alone, never shown, and close as it ends.
@@ -460,10 +467,17 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
   // Hidden chats opened from the search close back to the home screen, with their contacts
   // screens over them (app/contacts.tsx).
   const closeHidden = () => {
+    if (lockRef.current.alone) lockRef.current.lockNow();
     setHiddenPlace(null);
+    if (lockRef.current.alone) return;
     if (fromSearch || callOnly) router.dismissTo('/');
   };
+  useEffect(() => {
+    if (alone && !hiddenPlace) lockRef.current.lockNow();
+  }, [alone, hiddenPlace]);
   const [asking, setAsking] = useState(false);
+  // What opens these hidden chats at the lock (components/hidden-way-sheet.tsx).
+  const [giving, setGiving] = useState(false);
   const initial = typeof contact === 'string' && /^[0-9a-f]{64}$/.test(contact) ? `${CONTACT_PREFIX}${contact}` : null;
   // A number linked by hand from its SMS conversation (app/sms.tsx), handed over in memory: never a
   // detail of the address, which a link from outside could write (lib/call-handoff.ts).
@@ -481,6 +495,7 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
         () => {
           closeHidden();
           setAsking(false);
+          setGiving(false);
         },
         {
           onAppState: (listener) => {
@@ -523,23 +538,25 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
       <ScreenBackdrop>
         <ChatStatusBar />
         <KeyboardPaddedView bottom={insets.bottom} style={layout.screen}>
-          <View style={[layout.screen, hiddenKey && layout.gone]}>
-            <Chat
-              hiddenKey={null}
-              initial={initial}
-              at={initial && typeof at === 'string' && isTag(at) ? at : null}
-              initialCall={initialCall}
-              linkNumber={linkNumber}
-              relaySettings={setup === 'relay'}
-              nearbyOpen={setup === 'nearby'}
-              inviteNow={setup === 'invite'}
-              codeNow={setup === 'code'}
-              nearNow={setup === 'near'}
-              detailsNow={!!initial && setup === 'details'}
-              shown={!hiddenKey}
-              onLook={setChatLook}
-            />
-          </View>
+          {alone ? null : (
+            <View style={[layout.screen, hiddenKey && layout.gone]}>
+              <Chat
+                hiddenKey={null}
+                initial={initial}
+                at={initial && typeof at === 'string' && isTag(at) ? at : null}
+                initialCall={initialCall}
+                linkNumber={linkNumber}
+                relaySettings={setup === 'relay'}
+                nearbyOpen={setup === 'nearby'}
+                inviteNow={setup === 'invite'}
+                codeNow={setup === 'code'}
+                nearNow={setup === 'near'}
+                detailsNow={!!initial && setup === 'details'}
+                shown={!hiddenKey}
+                onLook={setChatLook}
+              />
+            </View>
+          )}
           {hiddenKey && callOnly ? (
             <View style={layout.gone}>
               <Chat hiddenKey={hiddenKey} pocket={hiddenPlace?.pocket ?? 0} shown={false} callOnly onHidden={closeHidden} onLook={() => undefined} />
@@ -548,7 +565,7 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
           {/* Until the call answered with no PIN comes, the nameless call screen says it connects, with End. */}
           {hiddenKey && callOnly && !currentCall() ? <HiddenCallWaiting onEnd={closeHidden} /> : null}
           {hiddenKey && callOnly ? null : hiddenKey ? (
-            <Chat hiddenKey={hiddenKey} pocket={hiddenPlace?.pocket ?? 0} shown onHidden={closeHidden} onChangePassword={() => setAsking(true)} onLook={setChatLook} />
+            <Chat hiddenKey={hiddenKey} pocket={hiddenPlace?.pocket ?? 0} shown onHidden={closeHidden} onChangePassword={() => (alone ? passwordFirst() : setAsking(true))} onGiveWay={lock.passwordLock ? () => (alone ? passwordFirst() : setGiving(true)) : undefined} onLook={setChatLook} />
           ) : null}
           <PasswordSheet
             visible={asking}
@@ -562,9 +579,19 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
               setAsking(false);
             }}
           />
+          {hiddenPlace && giving ? <HiddenWaySheet place={hiddenPlace} onClose={() => setGiving(false)} /> : null}
         </KeyboardPaddedView>
       </ScreenBackdrop>
     </ChatTheme>
+  );
+}
+
+/** Said where hidden chats opened from the password screen, with no password given, may not do something. */
+function passwordFirst() {
+  ask(
+    t('Open Erevos with its password first'),
+    t('These hidden chats are open from the lock screen, and the rest of Erevos is still locked. For this, close them, open Erevos with its password, and then open them with their PIN.'),
+    [{ text: t('OK') }],
   );
 }
 
@@ -602,7 +629,7 @@ function BackButton({ onPress }: { onPress?: () => void }) {
 
 // One chat: the space's own (`hiddenKey` null), or hidden chats, sealed with that key, in the
 // space's `pocket` of them.
-function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = null, linkNumber = '', relaySettings = false, nearbyOpen = false, inviteNow = false, codeNow = false, nearNow = false, detailsNow = false, shown, callOnly = false, onHidden, onChangePassword, onLook }: {
+function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = null, linkNumber = '', relaySettings = false, nearbyOpen = false, inviteNow = false, codeNow = false, nearNow = false, detailsNow = false, shown, callOnly = false, onHidden, onChangePassword, onGiveWay, onLook }: {
   hiddenKey: StoreKey | null;
   pocket?: number;
   initial?: string | null;
@@ -630,6 +657,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   /** Closes the hidden chats. */
   onHidden?: () => void;
   onChangePassword?: () => void;
+  /** Opens what the lock screen takes for these hidden chats, where Erevos has a password lock. */
+  onGiveWay?: () => void;
   /** Told the look of the chat in view while this one shows: its contact's own, or none. */
   onLook: (look: ChatLook | null) => void;
 }) {
@@ -1169,7 +1198,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }, [callOnly]);
   // Erevos shows, and not behind the password screen, where the screens stay while the space goes
   // on (app/_layout.tsx, #220): there nothing is read, typed or told from a chat.
-  const [appActive, setAppActive] = useState(() => appShown());
+  // Hidden chats show also with their space still locked, opened with their pattern (lock/hidden-way.ts).
+  const showsNow = hiddenKey ? placeAppShown : appShown;
+  const [appActive, setAppActive] = useState(() => showsNow());
   const [loaded, setLoaded] = useState(false);
   // The relay settings as kept on the phone, as far as this chat knows: read when it opened, saved
   // by it since, or written by another screen meanwhile (followRelay). Null until read.
@@ -1342,7 +1373,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const identity = peer.slice(CONTACT_PREFIX.length);
       const held = e2e?.heldRead(identity) ?? [];
       try {
-        await sendToContact(target, identity, '', { got, read, on: appShown() && !!e2e?.showsNow() ? ONLINE : 0 }, true);
+        await sendToContact(target, identity, '', { got, read, on: showsNow() && !!e2e?.showsNow() ? ONLINE : 0 }, true);
       } catch {
         // Sealed, it is no longer kept: kept again, for the next look.
         if (held.length > 0) await e2e?.hold(identity, 'read', held).catch(() => undefined);
@@ -2443,8 +2474,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }, [loaded, shown, relayUrl, relayToken, ownQueue, e2e]);
 
   useEffect(() => {
-    setAppActive(appShown());
-    return onAppShown(setAppActive);
+    setAppActive(showsNow());
+    return (hiddenKey ? onPlaceAppShown : onAppShown)(setAppActive);
   }, []);
 
   // A call in hidden chats ends when they close, as they do when Erevos goes to the background.
@@ -2679,7 +2710,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         await spare();
         // A move due, kept contacts told, the other queues read (lib/queue-move.ts). Moved, the look
         // starts again on the new queue.
-        const moved = active && mover.current ? await mover.current.look({ own, found, take, takeMine: (bytes, r) => take(bytes, 'old', r), tell: tellNow, shows: appShown(), waited: waited !== false, stop: () => !active, empty: waited === 'empty' ? others : [] }).catch(() => null) : null;
+        const moved = active && mover.current ? await mover.current.look({ own, found, take, takeMine: (bytes, r) => take(bytes, 'old', r), tell: tellNow, shows: showsNow(), waited: waited !== false, stop: () => !active, empty: waited === 'empty' ? others : [] }).catch(() => null) : null;
         if (moved && active) {
           if (moved.notes.length > 0) setNote(moved.notes.join(' '));
           const after = await mover.current!.queues().catch(() => null);
@@ -2743,7 +2774,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           await look();
           if (active) next();
         },
-        again ? 0 : inCall ? LOOK_IN_CALL : appShown() ? shownPace(waited, LOOK_EVERY) : awayPace(waited, failures),
+        again ? 0 : inCall ? LOOK_IN_CALL : showsNow() ? shownPace(waited, LOOK_EVERY) : awayPace(waited, failures),
       );
       again = false;
     }
@@ -2889,7 +2920,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           await nostrLook.current().catch(() => undefined);
           if (active) next();
         },
-        appShown() ? NOSTR_LOOK : NOSTR_LOOK_AWAY,
+        showsNow() ? NOSTR_LOOK : NOSTR_LOOK_AWAY,
       );
     }
     next();
@@ -2934,12 +2965,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // A nudge (#192): the phone vibrates while Erevos shows, unless the chat is muted. Only for one
       // that is kept as a message, with its words, and sent just now: not one that waited on the
       // server and comes as Erevos catches up (lib/nudge-rules.ts nudgeFresh).
-      if (received.more.ping && received.text && !received.request && appShown() && nudgeFresh(received.sent, Date.now())) nudgeCame(peer, received.quiet || mutedNow(e2e.notifyOf(received.identity)));
+      if (received.more.ping && received.text && !received.request && showsNow() && nudgeFresh(received.sent, Date.now())) nudgeCame(peer, received.quiet || mutedNow(e2e.notifyOf(received.identity)));
       if (!hiddenKey) messageCameAt(shows, received.quiet, screenOfChat(received.identity), undefined, received.tag);
       // Open hidden chats sound as the others do while Erevos shows; in the background they say it
       // only if their place says so while closed (Say when a message comes).
       // One that waits for its time tells then only while these chats are still open, or their place says so.
-      else if (appShown() || watchedNow.current) messageCameAt(shows, received.quiet, screenOfHidden(pocket), screenOfChat(received.identity), received.tag, () => watchedNow.current || (appShown() && hiddenOpen.current));
+      else if (showsNow() || watchedNow.current) messageCameAt(shows, received.quiet, screenOfHidden(pocket), screenOfChat(received.identity), received.tag, () => watchedNow.current || (showsNow() && hiddenOpen.current));
     }
     setContacts(e2e.contacts());
     setSelected((current) => current ?? peer);
@@ -2951,7 +2982,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (received.group) void (placeGroups ? placeGroups.signal(received.identity, received.group, received.request) : takeGroupSignal(received.identity, received.group, received.request)).catch(() => undefined);
     if (received.online || received.seen) setNow(Date.now());
     const hidden = e2e.contacts().some((c) => c.identity === received.identity && c.hide);
-    if (received.ask && !received.request && !hidden && answersAsk(e2e.toldAt(received.identity))) {
+    if (received.ask && !received.request && !hidden && answersAsk(e2e.toldAt(received.identity), Date.now(), showsNow())) {
       answers.current.add(peer);
       lookNow();
     }
@@ -5902,7 +5933,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const target = relayTarget();
     try {
       if (!target) throw new Error(t('Type the server address in Server first.'));
-      await sendToContact(target, identity, '', { on: appShown() ? ONLINE : 0 });
+      await sendToContact(target, identity, '', { on: showsNow() ? ONLINE : 0 });
       setNote(t('{name} sees again when you are online, and which messages you read.', { name: label(peer, shownContacts) }));
     } catch {
       setNote(t('{name} sees again when you are online. What you read is told with your next message.', { name: label(peer, shownContacts) }));
@@ -5937,6 +5968,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // hidden chats' relay queue from now on; what it sends before it hears that may not come.
   async function moveToHidden(peer: string, pin: string, fresh: number | null) {
     if (!e2e || !history.current || moving) return;
+    if (lock.only === 'hidden') return passwordFirst();
     if (!hiddenKey && linkedRole() === 'linked') {
       setMoveNote(t("This chat is the phone's: move it into hidden chats there."));
       return;
@@ -6033,6 +6065,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Moves a chat of these hidden chats back among the space's chats: the move into them, the other way.
   async function moveToSpace(peer: string) {
     if (!e2e || !history.current || !hiddenKey || moving) return;
+    // The space is still locked: whether it has them already is not said, nor anything put in it.
+    if (lock.only === 'hidden') return passwordFirst();
     if (placeLinked()?.role() === 'linked') {
       setMoveNote(t("This chat is the phone's: move it out of the hidden chats there."));
       return;
@@ -7413,7 +7447,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     else linksFor(e2e);
   }, [e2e]);
   useEffect(() => () => (hiddenKey ? hiddenLinksFor(rtc, null) : linksFor(null)), []);
-  useEffect(() => linksShownBy(appShown), []);
+  useEffect(() => linksShownBy(showsNow), []);
   useEffect(
     () =>
       onLinkTyping((identity, said) => {
@@ -8842,6 +8876,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                           autoCorrect={false}
                         />
                       </Field>
+                    ) : null}
+                    {onGiveWay ? (
+                      <>
+                        <DetailRow title={t('Pattern for the lock screen')} onPress={onGiveWay} />
+                        <Text variant="caption" tone="muted">
+                          {t('Opens these hidden chats straight from the lock screen, with the rest of Erevos still locked.')}
+                        </Text>
+                      </>
                     ) : null}
                     <DetailRow title={t('Receive while closed')} checked={receiving} onPress={() => void changeReceiving(!receiving)} />
                     <Text variant="caption" tone="muted">

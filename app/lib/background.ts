@@ -36,7 +36,7 @@ import { onPlaceGroupMessage } from './place-groups';
 import { isPicking } from './picking';
 import { onPlaceMessage, onPlaceRing, receivesPocket } from './place-receiver';
 import { onSpaceMoved } from './queue-move';
-import { appShown, isNews, onAppShown, onMessage } from './receiver';
+import { appShown, isNews, onAppShown, onMessage, placeAppShown } from './receiver';
 import { setLightSleep, sleepLook } from './sleep-look';
 import { secureGet, secureSet } from './secure';
 import { spaceChats } from './space-chats';
@@ -178,7 +178,7 @@ export function messageCame(quiet = false, where = '', chat = where, times = 1, 
   const hush = inQuietHours(quietHours, new Date()) && !(pocket === undefined && soundsInQuiet(notify));
   const silent = quiet || sound === '' || level === 'quiet' || hush;
   wantNotices();
-  if (where && where === onScreen && appShown()) {
+  if (where && where === onScreen && (pocket === undefined ? appShown() : placeAppShown())) {
     if (!silent) chime(sound);
     return;
   }
@@ -652,12 +652,12 @@ export function startBackground(): () => void {
     // Their groups' too (lib/place-groups.ts).
     // Only as their contacts' messages do: while Erevos shows, or the place says so with it away.
     onPlaceGroupMessage((space, pocket, group, named) => {
-      if (placeGroupTells(space, pocket, appShown(), receivesPocket(space, pocket))) messageCame(false, screenOfHidden(pocket), screenOfGroup(group), 1, undefined, named);
+      if (placeGroupTells(space, pocket, placeAppShown(), receivesPocket(space, pocket))) messageCame(false, screenOfHidden(pocket), screenOfGroup(group), 1, undefined, named);
     }),
     onPlaceRing(onRing),
     // Their own accounts on Matrix, XMPP and Nostr (lib/place-networks.ts), as their contacts' messages and calls do.
     onPlaceNetworkMessage((space, pocket, where, times) => {
-      if (placeGroupTells(space, pocket, appShown(), receivesPocket(space, pocket))) messageCame(false, screenOfHidden(pocket), where, times);
+      if (placeGroupTells(space, pocket, placeAppShown(), receivesPocket(space, pocket))) messageCame(false, screenOfHidden(pocket), where, times);
     }),
     onPlaceNetworkRing(onRing),
   ];

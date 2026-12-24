@@ -307,6 +307,14 @@ someone who holds the unlocked phone and looks closely, or who is let into one s
   and how much room they take.
 - **A space that receives while another is open** keeps the addresses of its queues outside its
   password. The setting says so in plain words.
+- **A pattern for hidden chats on the lock screen** opens them without the space's password, and
+  only them. Its tab is on every lock screen, and a wrong one is answered alike whether any is set.
+  But whoever watches it drawn, or reads the marks a finger left on the glass, can draw it, and so
+  learn that there are hidden chats and read them. It has fewer forms than a good password: its
+  wrong tries make the next one wait, up to an hour, and a copy of the phone's storage gives
+  nothing to guess it by without the space's key. Whoever has that key, or copies the phone's
+  memory while the space goes on behind the lock, can guess it offline. It is off until set from
+  inside the hidden chats.
 - **The camera that opens without the password** leaves what it took as files that wait, and a
   public key made from the space opened last. The setting says so.
 - **The size of what the phone keeps** grows with every space together. The entries of the

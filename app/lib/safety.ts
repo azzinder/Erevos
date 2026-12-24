@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { spaceGated } from './space-running';
+import { hiddenAlone, spaceGated } from './space-running';
 
 // A safety message (app/chat.tsx, Send later → Safety message): words to a contact that go only if
 // the owner does not open Erevos for a while. It is sealed and held by the relay like a message sent
@@ -73,10 +73,11 @@ export function setShownCheck(check: () => boolean): void {
 /**
  * Whether the owner looks at Erevos now: it shows on the screen, past its password, and was
  * touched, clicked or typed in lately. A window left open on a computer nobody sits at, or a
- * phone left on with Erevos showing, stops counting after ACTIVE_MS.
+ * phone left on with Erevos showing, stops counting after ACTIVE_MS. Hidden chats opened with their
+ * pattern count too (lock/hidden-way.ts): their owner drew it, and is not taken for one who is gone.
  */
 export function ownerLooks(now = Date.now()): boolean {
-  return shown() && !spaceGated() && now - touched < ACTIVE_MS;
+  return shown() && (!spaceGated() || hiddenAlone()) && now - touched < ACTIVE_MS;
 }
 
 // What is done with each safety message, in turn: held anew, or taken back to delete it.

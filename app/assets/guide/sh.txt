@@ -3720,6 +3720,8 @@ Erevosa** ima dva izbora: **Bez zaključavanja** i **Lozinka**.
   prekida; ako se telefon isključi i ponovo uključi tokom čekanja, čeka ponovo od početka, jer se vrijeme koje je već
   proteklo ne može znati. U web-aplikaciji i na računaru ide isto dok god Erevos ostaje otvoren, a počinje ponovo od
   početka kad se Erevos opet otvori. Tačna lozinka prekida čekanje, ali ne briše pogrešne pokušaje prije nje: zaboravljaju se jedan po jedan, jedan za svaki sat bez novog pogrešnog pokušaja. Nakon što se telefon isključi i uključi, za to se računa samo vrijeme otkad je uključen; u web-aplikaciji i na računaru, datum i vrijeme između dva otvaranja.
+- **Uzorak:** pored **Lozinka** na ekranu za zaključavanje, za uzorak koji možete postaviti (vidi [Skriveni
+  razgovori](#hidden)). Nikad ne otvara prostor, a bez postavljenog ne otvara ništa.
 - **Šta je zapečaćeno:** kontakti svakog prostora, ključevi njegovih razgovora, njegove poruke, postavke servera i
   izgled čuvaju se na telefonu zapečaćeni ključem koji otvara samo njegova lozinka. Ako telefon više ne daje Erevosu ključeve koje je čuvao u spremištu ključeva telefona, kao što se može desiti nakon ažuriranja sistema, Erevos ne počinje sam kao nov: kaže **Erevos ne može pročitati svoje ključeve**, ništa ne zapisuje, a **Nastavi** vodi u podešavanje, gdje se može vratiti rezervna kopija.
 - **Popis odmah:** početni ekran čuva zapečaćenu kopiju svojih prvih redova, pa se popis prikaže čim se prostor
@@ -3979,6 +3981,24 @@ sadrže uklonjena mjesta.
   kojeg ste obrisali i dalje može natjerati telefon da zvoni, ali poziv se nikad ne može povezati. Poziv upućen s
   povezanog računara zvoni samo dok su skriveni razgovori otvoreni. Rezervne kopije ovo
   zadržavaju.
+- **S ekrana za zaključavanje, uzorkom:** uz uključeno zaključavanje lozinkom, otvorite skrivene razgovore i na vrhu
+  dodirnite **Uzorak za ekran za zaključavanje**. Nacrtajte dvaput uzorak od najmanje 8 od 16 tačaka: linija se vidi
+  samo prvi put, a onaj koji se lako pogodi se odbija. Od tada na ekranu za zaključavanje dodirnite **Uzorak** i
+  nacrtajte ga: ti skriveni razgovori se odmah otvaraju, dok ostatak Erevosa ostaje zaključan, a kad ih zatvorite
+  vraća se ekran za zaključavanje. Njihov PIN ostaje i radi kao prije.
+- **Šta uzorak pokazuje:** kartica **Uzorak** je na ekranu za zaključavanje svakog Erevosa, postavljen ili ne, i ne
+  govori ništa o skrivenim razgovorima. Nikakva linija ne prati prst, a pogrešan uzorak dobija isti odgovor kao onaj
+  nacrtan gdje nijedan nije postavljen. Nakon pet pogrešnih, sljedeći čeka 30 sekundi, pa svaki put duže, do jednog
+  sata; lozinka za to vrijeme radi.
+- **Dva rizika uzorka:** ko vas gleda dok ga crtate može ga i sam nacrtati, a prst na staklu ostavlja tragove koji ga
+  mogu odati: poslije obrišite ekran. Otvara ove skrivene razgovore bez vaše lozinke, pa ga ne postavljajte gdje je to
+  previše. **Ukloni uzorak**, na istom mjestu, ga uklanja.
+- **Kad uzorak ne radi:** nakon što se Erevos ili telefon ponovo pokrene, prvo jednom ide lozinka ili otisak prsta.
+  Dok su otvoreni samo skriveni razgovori, za promjenu njihovog PIN-a ili uzorka i za premještanje razgovora unutra
+  ili van prvo treba otvoriti Erevos lozinkom. Sigurnosne kopije izostavljaju uzorak: na novom telefonu ga nacrtajte
+  ponovo. Uz čitač ekrana, na istom mjestu se postavlja PIN od najmanje 6 znakova za ekran za zaključavanje, koji se
+  upisuje pod **Uzorak**. U pregledniku ili na računaru isto rade dugmad **PIN za ekran za zaključavanje** tamo i
+  **PIN** ispod tačaka.
 - **Novi PIN za mjesto** (iz **Skriveni razgovori** u **Postavke**, ili **Novi skriveni razgovori**) pokreće ga
   prazno i zamjenjuje ono što je bilo u njemu. Da ih zadržite i promijenite samo PIN, otvorite ih i tamo koristite
   **Promijeni PIN**. Svaki PIN mora se razlikovati od ostalih i od lozinke koja otvara Erevos.

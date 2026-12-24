@@ -10,6 +10,7 @@ import { prepareRingEntries } from './hidden-ring';
 import { prepareDoors } from './doors';
 import { prepareWatchEntries, unwatchPocket } from './hidden-watch';
 import { prepareQueueEntries } from './queues-data';
+import { prepareWays, removeWay, wayOf } from './hidden-way';
 import { currentSpace, newSpaceKey } from './keys';
 import { changeSlots, clearSlot, fillSlots, getSlot, setSlot, SLOTS, type SlotStore } from './slots';
 import { hiddenHolder, POCKETS } from './sealed-file';
@@ -29,7 +30,8 @@ import type { StoreKey } from '../lib/store-key';
 // its owner names, and whatever was there before cannot be opened any more.
 //
 // They open with their PIN in the home screen's search (searchHidden), and a chat of the space
-// can move into them (lock/move-chat.ts).
+// can move into them (lock/move-chat.ts). From the lock screen they open with a pattern, when one
+// was set in them (hidden-way.ts).
 //
 // A PIN's slot is a password slot, with Argon2id (config.ts): one from before it gets it, as
 // every pocket's of every space does at once, before any PIN is tried or set (hardenPockets).
@@ -65,6 +67,7 @@ function hardenPockets(): Promise<void> {
 export async function prepareHidden(count = SLOTS): Promise<void> {
   for (const store of stores) await fillSlots(store, count);
   await hardenPockets();
+  await prepareWays(count);
   await prepareHiddenEntries(count);
   await prepareWatchEntries(count);
   await prepareDoors(count);
@@ -176,6 +179,10 @@ async function setHiddenPasswordNow(space: number, pocket: number, password: str
   // What was there before reminds of nothing more: found while its key still opens it.
   const open = key ? null : openSpace(space);
   if (open) await forgetPocketReminders(space, open, pocket).catch(() => undefined);
+  // Nor does a pattern set for them open them at the lock (hidden-way.ts), gone first, so that cut
+  // short here nothing still opens what the new PIN replaced. With them kept as they are a pattern
+  // stays; a PIN for the lock screen goes with the PIN changed, which its owner may no longer trust.
+  if (!key || (await wayOf(space, { key, pocket })) === 'pin') await removeWay(space, pocket);
   await setSlot(stores[pocket], space, await sealSlot(password, hiddenKey, ITER));
   if (!key) {
     await saveHiddenData(space, pocket, hiddenKey, EMPTY_SPACE);
@@ -210,6 +217,7 @@ export async function removeHiddenPassword(space: number, pocket: number): Promi
   await hardenPockets();
   const open = openSpace(space);
   if (open) await forgetPocketReminders(space, open, pocket).catch(() => undefined);
+  await removeWay(space, pocket);
   await clearSlot(stores[pocket], space);
   if (open) await unwatchPocket(space, open, pocket, null).catch(() => undefined);
   if (open) await keepPlace(space, open, pocket, null).catch(() => undefined);

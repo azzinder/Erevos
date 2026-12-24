@@ -522,9 +522,17 @@ key    = Seal_A( Seal_K( hex(spaceKey) ) )
 - **Hidden chats** have 4 pockets in every space (`POCKETS`). Each pocket's PIN is a slot of the
   same kind, in `erevos.hidden-lock[.p]`. They are tried from the home screen's search, which
   also tries every space's password (`searchOpens`).
+- **A way in from the lock screen** (`hidden-way.ts`). Each pocket has one more slot, in
+  `erevos.hidden-way[.p]`, random until set. It seals the hidden chats' key under
+  `hex(HKDF(spaceKey, "erevos hidden way v1")) + ":" + kind + ":" + text`, where `kind` is
+  `pattern` (the dots drawn, of 4 by 4) or `pin` (typed with a screen reader on). So it can be
+  tried, or guessed at, only with the space's key: on the lock screen that is only while the space
+  goes on behind it. All 4 slots are tried each time. Half of the salt is random, the other half a
+  keyed hash that tells the holder of the hidden chats' key which kind is set, and looks random to
+  anyone else. Backups leave these slots out, and a restore makes them random again.
 - **Wrong tries** (`tries.ts`) are counted across restarts. After 5 free tries each further one
   doubles the wait, from 30 s up to 1 hour. The wait runs on a clock the owner cannot set: uptime
-  on Android, page lifetime elsewhere. The lock screen and the search keep separate counts. The
+  on Android, page lifetime elsewhere. The lock screen, its patterns and the search keep separate counts. The
   search forgets after 15 minutes and waits at most 5 minutes.
 - **Sealed files.** Each space's data is one sealed value per slot, every value the same size.
   History is 16 KB pages mixed for all holders, behind a 64 KB page index.

@@ -35,6 +35,9 @@ export const KEY_TRIES = KEY;
 export const SEARCH_TRIES = 'erevos.search-tries';
 /** PINs of chats locked with one of their own (chat-pin.ts), counted apart too. */
 export const CHAT_TRIES = 'erevos.chat-tries';
+/** Patterns drawn on the lock screen, and PINs typed in their place (hidden-way.ts), counted apart:
+ *  wrong ones never make the password wait. */
+export const WAY_TRIES = 'erevos.way-tries';
 export const FREE_TRIES = 5;
 const FIRST_WAIT_MS = 30_000;
 const MAX_WAIT_MS = 3_600_000;
@@ -135,7 +138,7 @@ const save = (entry: string, tries: Tries) => secureSet(entry, JSON.stringify(tr
 
 /** The count exists from the first start, so its entry does not show that a password was ever tried. */
 export async function prepareTries(): Promise<void> {
-  for (const entry of [KEY, SEARCH_TRIES, CHAT_TRIES]) if (!(await secureGet(entry))) await save(entry, NONE);
+  for (const entry of [KEY, SEARCH_TRIES, CHAT_TRIES, WAY_TRIES]) if (!(await secureGet(entry))) await save(entry, NONE);
 }
 
 /** Throws LockedOutError while a wait is on. */

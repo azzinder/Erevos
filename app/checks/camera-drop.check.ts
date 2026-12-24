@@ -382,7 +382,7 @@ test('a restore takes away what waits, with its chunks, and whom the camera take
   assert.equal(chunks().length, 0);
   assert.equal(store.has(CAMERA_DROP_KEY), false);
   const backup = read('../lock/backup.ts');
-  assert.match(backup, /const NEVER_KEPT = \['erevos\.phone-speed', CAMERA_DROP_KEY\];/);
+  assert.match(backup, /const NEVER_KEPT = \['erevos\.phone-speed', CAMERA_DROP_KEY, \.\.\.WAY_KEYS\];/);
   assert.match(backup, /const STAYS_UNSAID = \[CAMERA_OPEN_KEY\];/);
   assert.match(backup, /await discardDrops\(\)\.catch\(\(\) => undefined\);/);
 });

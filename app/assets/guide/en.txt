@@ -3617,6 +3617,8 @@ choices: **No lock** and **Password**.
   on, which no one can set, so moving the date and time forward does not end it; turned off and on during a wait, the
   phone waits it again from its beginning, as the time already waited cannot be known. In the web app and on a
   computer it goes the same way while Erevos stays open, and starts again from its beginning when Erevos opens anew. A right password ends the wait, but does not clear the wrong tries before it: they are let go of one at a time, one for each hour without another wrong try. After the phone was turned off and on, only the time it has been on since counts for that; in the web app and on a computer, the date and time between two openings.
+- **Pattern:** beside **Password** on the lock screen, for a pattern you may set (see [Hidden chats](#hidden)). It
+  never opens the space, and without one set it opens nothing.
 - **What is sealed:** each space's contacts, the keys of its conversations, its messages, its server settings and its
   look are kept on the phone sealed with a key that only its password opens. If the phone no longer gives Erevos the keys it kept in the phone's keystore, as can happen after a system update, Erevos does not start as new by itself: it says **Erevos cannot read its keys**, writes nothing, and **Go on** leads to the setup, where a backup can be restored.
 - **The list at once:** the home screen keeps a sealed copy of its first rows, so the list shows as soon as the space
@@ -3866,6 +3868,22 @@ what the places taken away hold.
   call itself waits on the chat's own queue until the PIN opens it. A contact you have deleted can still make it ring,
   but the call can never connect. A call placed from a linked computer rings only while the hidden chats are open.
   Backups keep it.
+- **From the lock screen, with a pattern:** with a password lock on, open the hidden chats and tap **Pattern for the
+  lock screen** at the top. Draw a pattern of at least 8 of the 16 dots twice: the line shows the first time only, and
+  one that is easy to guess is refused. From then on, on the lock screen tap **Pattern** and draw it: those hidden
+  chats open at once, while the rest of Erevos stays locked, and closing them brings the lock screen back. Their PIN
+  stays and works as before.
+- **What the pattern shows:** the **Pattern** tab is on every Erevos lock screen, set or not, and says nothing of
+  hidden chats. No line follows the finger, and a wrong pattern gets the same answer as one drawn where none is set.
+  Five wrong ones make the next wait 30 seconds, then longer each time, up to an hour; the password works meanwhile.
+- **Two risks of a pattern:** whoever watches you draw it can draw it too, and the finger leaves marks on the glass
+  that can give it away: wipe the screen after. It opens these hidden chats without your password, so leave it out
+  where that is too much. **Remove pattern**, in the same place, takes it off.
+- **When the pattern does not work:** after Erevos or the phone starts again, the password or the fingerprint comes
+  first, once. While only the hidden chats are open, changing their PIN or pattern and moving chats in or out ask you
+  to open Erevos with its password first. Backups leave the pattern out: draw it again on a new phone. With a screen
+  reader on, the same place sets a PIN of at least 6 characters for the lock screen, typed under **Pattern**. In a
+  browser or on a computer, the buttons **PIN for the lock screen** there and **PIN** under the dots do the same.
 - **A new PIN for a place** (from **Hidden chats** in **Settings**, or **New hidden chats**) starts it empty and
   replaces what was in it. To keep them and change only the PIN, open them and use **Change PIN** there. Each PIN must
   differ from the others and from the password that opens Erevos.

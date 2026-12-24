@@ -3882,6 +3882,8 @@ duas opções: **Sem bloqueio** e **Senha**.
   ligado durante uma espera, ele a espera de novo desde o começo, pois o tempo já esperado não pode ser conhecido. No
   app web e num computador ela funciona do mesmo jeito enquanto o Erevos continua aberto, e recomeça do começo quando
   o Erevos abre de novo. Uma senha certa encerra a espera, mas não apaga as tentativas erradas anteriores: elas são esquecidas uma a uma, uma para cada hora sem outra tentativa errada. Depois que o celular foi desligado e ligado, para isso só conta o tempo em que ele está ligado desde então; no app web e num computador, a data e a hora entre duas aberturas.
+- **Padrão:** ao lado de **Senha** na tela de bloqueio, para um padrão que você pode definir (veja [Conversas
+  ocultas](#hidden)). Ele nunca abre o espaço, e sem nenhum definido não abre nada.
 - **O que é selado:** os contatos de cada espaço, as chaves das conversas dele, as mensagens, as configurações do
   servidor e a aparência dele ficam no celular selados com uma chave que só a senha dele abre. Se o celular não dá mais ao Erevos as chaves que ele guardava no armazenamento de chaves do celular, como pode acontecer depois de uma atualização do sistema, o Erevos não começa como novo sozinho: diz **O Erevos não consegue ler as suas chaves**, não grava nada, e **Prosseguir** leva à configuração, onde um backup pode ser restaurado.
 - **A lista na hora:** a tela inicial guarda uma cópia selada das primeiras linhas dela, para que a lista apareça
@@ -4152,6 +4154,24 @@ as posições retiradas guardam.
   que você apagou ainda pode fazê-lo tocar, mas a chamada nunca consegue se conectar. Uma chamada feita de um
   computador conectado só toca enquanto as conversas ocultas estão abertas. Os backups guardam
   isso.
+- **Pela tela de bloqueio, com um padrão:** com o bloqueio por senha ativo, abra as conversas ocultas e toque no alto
+  em **Padrão para a tela de bloqueio**. Desenhe duas vezes um padrão com pelo menos 8 dos 16 pontos: a linha só
+  aparece na primeira vez, e um fácil de adivinhar é recusado. A partir daí, na tela de bloqueio toque em **Padrão** e
+  desenhe-o: essas conversas ocultas abrem na hora, enquanto o resto do Erevos continua bloqueado, e ao fechá-las a
+  tela de bloqueio volta. O PIN delas continua e funciona como antes.
+- **O que o padrão mostra:** a aba **Padrão** está na tela de bloqueio de todo Erevos, definido ou não, e não diz nada
+  de conversas ocultas. Nenhuma linha segue o dedo, e um padrão incorreto recebe a mesma resposta que um desenhado
+  onde não há nenhum. Depois de cinco incorretos, o próximo espera 30 segundos, e cada vez mais, até uma hora; a senha
+  funciona enquanto isso.
+- **Dois riscos de um padrão:** quem vir você desenhar pode desenhá-lo também, e o dedo deixa no vidro marcas que
+  podem entregá-lo: limpe a tela depois. Ele abre estas conversas ocultas sem a sua senha, então não o use onde isso
+  for demais. **Remover o padrão**, no mesmo lugar, o tira.
+- **Quando o padrão não funciona:** depois que o Erevos ou o celular reinicia, primeiro vem uma vez a senha ou a
+  impressão digital. Enquanto só as conversas ocultas estão abertas, para mudar o PIN ou o padrão delas e para mover
+  conversas para dentro ou para fora é preciso antes abrir o Erevos com a senha. Os backups deixam o padrão de fora:
+  desenhe-o de novo num celular novo. Com um leitor de tela, o mesmo lugar define um PIN de pelo menos 6 caracteres
+  para a tela de bloqueio, digitado em **Padrão**. Num navegador ou num computador, os botões **PIN para a tela de
+  bloqueio** ali e **PIN** sob os pontos fazem o mesmo.
 - **Um PIN novo para uma posição** (em **Conversas ocultas** nas **Configurações**, ou **Novas conversas ocultas**) a
   começa vazia e substitui o que havia nela. Para manter as conversas e mudar só o PIN, abra-as e use **Alterar PIN**
   ali. Cada PIN tem de ser diferente dos outros e da senha que abre o Erevos.

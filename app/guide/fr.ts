@@ -4104,6 +4104,8 @@ d’Erevos** a deux choix : **Pas de verrou** et **Mot de passe**.
   l’heure n’y met pas fin ; si le téléphone est éteint puis rallumé pendant une attente, il la refait depuis son
   début, car le temps déjà attendu ne peut pas être connu. Dans l’app web et sur un ordinateur, c’est pareil tant
   qu’Erevos reste ouvert, et cela repart de son début quand Erevos s’ouvre de nouveau. Un bon mot de passe met fin à l’attente, mais n’efface pas les essais erronés précédents : ils sont oubliés un par un, un pour chaque heure sans nouvel essai erroné. Après un arrêt et un rallumage du téléphone, seul le temps écoulé depuis qu’il est allumé compte pour cela ; dans l’app web et sur un ordinateur, la date et l’heure entre deux ouvertures.
+- **Schéma :** à côté de **Mot de passe** sur l’écran de verrouillage, pour un schéma que tu peux définir (voir
+  [Discussions masquées](#hidden)). Il n’ouvre jamais l’espace, et sans schéma défini il n’ouvre rien.
 - **Ce qui est scellé :** les contacts de chaque espace, les clés de ses conversations, ses messages, ses réglages de
   serveur et son apparence sont gardés sur le téléphone scellés avec une clé que seul son mot de passe ouvre. Si le téléphone ne donne plus à Erevos les clés qu’il gardait dans le magasin de clés du téléphone, comme cela peut arriver après une mise à jour du système, Erevos ne repart pas de lui-même comme neuf : il dit **Erevos ne peut pas lire ses clés**, n’écrit rien, et **Continuer** mène à la configuration, où une sauvegarde peut être restaurée.
 - **La liste tout de suite :** l’écran d’accueil garde une copie scellée de ses premières lignes, si bien que la liste
@@ -4396,6 +4398,25 @@ supprimerait ce que contiennent les emplacements retirés.
   propre de la discussion jusqu’à ce que le code PIN l’ouvre. Un contact que tu as supprimé peut encore le faire sonner,
   mais l’appel ne peut jamais se connecter. Un appel passé depuis un ordinateur associé ne sonne que tant que les
   discussions masquées sont ouvertes. Les sauvegardes le gardent.
+- **Depuis l’écran de verrouillage, avec un schéma :** avec un verrou par mot de passe, ouvre les discussions masquées
+  et touche en haut **Schéma pour l’écran de verrouillage**. Dessine deux fois un schéma d’au moins 8 des 16 points :
+  la ligne ne se voit que la première fois, et un schéma facile à deviner est refusé. Ensuite, sur l’écran de
+  verrouillage, touche **Schéma** et dessine-le : ces discussions masquées s’ouvrent aussitôt, le reste d’Erevos
+  restant verrouillé, et les fermer ramène l’écran de verrouillage. Leur code PIN reste et fonctionne comme avant.
+- **Ce que montre le schéma :** l’onglet **Schéma** est sur l’écran de verrouillage de chaque Erevos, défini ou non,
+  et ne dit rien de discussions masquées. Aucune ligne ne suit le doigt, et un schéma incorrect reçoit la même réponse
+  qu’un schéma dessiné là où aucun n’est défini. Après cinq schémas incorrects, le suivant attend 30 secondes, puis
+  chaque fois plus longtemps, jusqu’à une heure ; le mot de passe fonctionne pendant ce temps.
+- **Deux risques d’un schéma :** qui te regarde le dessiner peut le dessiner aussi, et le doigt laisse sur le verre
+  des traces qui peuvent le trahir : essuie l’écran après. Il ouvre ces discussions masquées sans ton mot de passe,
+  alors n’en mets pas là où c’est trop. **Retirer le schéma**, au même endroit, l’enlève.
+- **Quand le schéma ne fonctionne pas :** après un redémarrage d’Erevos ou du téléphone, le mot de passe ou
+  l’empreinte vient d’abord, une fois. Tant que seules les discussions masquées sont ouvertes, il faut d’abord ouvrir
+  Erevos avec son mot de passe pour changer leur code PIN ou leur schéma, et pour y déplacer des discussions ou les en
+  sortir. Les sauvegardes laissent le schéma de côté : dessine-le à nouveau sur un nouveau téléphone. Avec un lecteur
+  d’écran, le même endroit définit un code PIN d’au moins 6 caractères pour l’écran de verrouillage, à saisir sous
+  **Schéma**. Dans un navigateur ou sur un ordinateur, les boutons **Code PIN pour l’écran de verrouillage** à cet
+  endroit et **PIN** sous les points font de même.
 - **Un nouveau code PIN pour un emplacement** (depuis **Discussions masquées** dans **Réglages**, ou **Nouvelles
   discussions masquées**) le recommence vide et remplace ce qui s’y trouvait. Pour garder les discussions et changer
   seulement le code PIN, ouvre-les et utilise **Changer le code PIN** là. Chaque code PIN doit être différent des autres

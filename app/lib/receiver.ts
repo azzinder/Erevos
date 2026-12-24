@@ -155,6 +155,9 @@ const waits = new Set<AbortController>();
 let hurry: (() => void) | null = null;
 
 const shownListeners = new Set<(shown: boolean) => void>();
+// Hidden chats show with their space still locked (setPlaceShown).
+let placeShows = false;
+const placeListeners = new Set<(shown: boolean) => void>();
 
 // Which of the looks asked for at once (lib/look-now.ts) each queue's waits have heard: a look that
 // was past its wait when asked does not wait at its next one. The chat screen's and the hidden
@@ -180,17 +183,43 @@ export function placeChanged(): void {
 }
 
 // A safety message is put off only while the owner looks (lib/safety.ts).
-setShownCheck(() => shows);
+setShownCheck(() => shows || placeShows);
 
 /** Says whether the app shows on the screen (AppState 'active'). Shown again, it looks at once. */
 export function setAppShown(shown: boolean): void {
   const changed = shows !== shown;
+  const before = shows || placeShows;
   shows = shown;
   if (changed && shown) shownSince = Date.now();
   if (changed) shownListeners.forEach((listener) => listener(shown));
+  if (before !== (shows || placeShows)) placeListeners.forEach((listener) => listener(!before));
   if (!shown) return;
   endWaits();
   hurry?.();
+}
+
+/**
+ * Says whether hidden chats show with their space still locked behind the password screen
+ * (lib/space-running.ts hiddenAlone): to them Erevos shows; to all of the space it does not.
+ */
+export function setPlaceShown(shown: boolean): void {
+  const before = shows || placeShows;
+  placeShows = shown;
+  const now = shows || placeShows;
+  if (before === now) return;
+  placeListeners.forEach((listener) => listener(now));
+  if (now) endWaits();
+}
+
+/** Whether Erevos shows to the open hidden chats: with their space, or with it still locked. */
+export function placeAppShown(): boolean {
+  return shows || placeShows;
+}
+
+/** onAppShown for the open hidden chats (placeAppShown). */
+export function onPlaceAppShown(listener: (shown: boolean) => void): () => void {
+  placeListeners.add(listener);
+  return () => placeListeners.delete(listener);
 }
 
 /** Calls `listener` each time the app shows or stops showing, until the function it gives is called. */
@@ -348,8 +377,8 @@ export function appShown(): boolean {
 }
 
 /** Whether to answer a contact who asks if this phone is open: the app shows, and it was not just said. */
-export function answersAsk(toldAt: number, now = Date.now()): boolean {
-  return shows && now - toldAt > (ONLINE * 1000) / 2;
+export function answersAsk(toldAt: number, now = Date.now(), shown = shows): boolean {
+  return shown && now - toldAt > (ONLINE * 1000) / 2;
 }
 const messageListeners = new Set<(received: Extract<Received, { kind: 'message' }>) => void>();
 // Where the last look found the space's relay and queue, once it knew the relay's key: what the

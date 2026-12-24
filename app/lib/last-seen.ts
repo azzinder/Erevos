@@ -21,6 +21,8 @@ const lastShown = new Map<string, number>();
 let showing: string | null = null;
 let space: number | null = null;
 let pocket: number | null = null;
+// The space whose hidden chats show with it still locked (lib/space-running.ts hiddenAlone): only the place counts.
+let alone: number | null = null;
 
 /** Where the time of the space in `space` is kept. */
 export const spaceSeenKey = (space: number) => `${space}`;
@@ -32,7 +34,8 @@ let showingSince = 0;
 const closedListeners = new Set<(key: string, since: number, at: number) => void>();
 
 function follow(now: number): void {
-  const next = space === null ? null : pocket === null ? spaceSeenKey(space) : placeSeenKey(space, pocket);
+  const of = space ?? alone;
+  const next = of !== null && pocket !== null ? placeSeenKey(of, pocket) : space === null ? null : spaceSeenKey(space);
   const closed = showing !== null && showing !== next ? { key: showing, since: showingSince } : null;
   if (closed) lastShown.set(closed.key, now);
   if (showing !== next) showingSince = now;
@@ -56,6 +59,12 @@ export function onShownEnded(listener: (key: string, since: number, at: number) 
 /** Says which space shows on the screen now, or none (`null`): the app is away, or the password screen is in front. */
 export function spaceShown(shown: number | null, now = Date.now()): void {
   space = shown;
+  follow(now);
+}
+
+/** Says whose hidden chats show with their space locked, or none (`null`): the space itself never counts as open for it. */
+export function placeAlone(shown: number | null, now = Date.now()): void {
+  alone = shown;
   follow(now);
 }
 

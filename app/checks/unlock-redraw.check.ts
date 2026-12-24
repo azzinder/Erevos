@@ -70,7 +70,7 @@ test('the space\'s screens are not drawn again as the password screen comes or g
   const screens = layout.slice(layout.indexOf('const SpaceScreens = memo('), layout.indexOf('function ScreensGone('));
   assert.match(screens, /<Stack\n\s+key=\{`\$\{space\}-\$\{lang\}`\}/);
   // With only a part open, any other screen asks for the password again, as before.
-  assert.match(screens, /return only && !ONLY_SCREENS\[only\]\.has\(route\.name\) \? \(\n\s+<AskAgain /);
+  assert.match(screens, /const shows = only \? onlyShows\(only, route\.name, [^\n]*\) : 'shown';\n\s+return shows === 'locked' \? \(\n\s+<AskAgain /);
   assert.match(screens, /\) : part && !modules\.has\(part\) \? \(/);
 });
 
@@ -133,7 +133,8 @@ test('the password screen goes first, and what the space does as it shows again 
   // A lock and a start each end what an unlock before them left to do, before anything else of theirs.
   assert.match(layout, /gating\.current = true;\n\s+\/\/[^\n]*\n\s+unlockRun\.current \+= 1;\n\s+const run = \+\+gateRun\.current;/);
   assert.match(layout, /const start = useCallback\(async \(\) => \{\n\s+\/\/[^\n]*\n\s+unlockRun\.current \+= 1;\n/);
-  assert.equal(layout.split('unlockRun.current').length - 1, 4);
+  // Hidden chats opened from the password screen end it too: they may come only while it is up.
+  assert.equal(layout.split('unlockRun.current').length - 1, 5);
   // Nowhere else does the space stop counting as behind the password screen while it is open.
   assert.equal(layout.split('setSpaceGated(false)').length - 1, 1);
 });
