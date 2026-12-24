@@ -62,6 +62,8 @@ export type CallPlace = {
   /** Erevos's own calls, sealed in the chat's post-quantum encryption: their signals carry the halves
    *  of a key that encrypts the call's frames once more (lib/call-frames.ts). Not XMPP's or Matrix's. */
   frames?: boolean;
+  /** Told of each call signal of a contact as it is read here: the space's own calls note it in the log for testing (lib/call-notes.ts). */
+  came?(signal: CallSignal): void;
 };
 
 /** A peer's identity: what comes after `contact:`, or after `xmpp:` for an XMPP address. */
@@ -168,6 +170,7 @@ export function startCall(place: CallPlace, peer: string, video: boolean, relay:
  * user, if anything.
  */
 export async function callSignal(place: CallPlace, peer: string, signal: CallSignal, request: boolean, rtc: Rtc, from = ''): Promise<string | null> {
+  place.came?.(signal);
   const ours = currentCall();
   const identity = identityOf(peer);
   if (signal.kind !== 'offer') {

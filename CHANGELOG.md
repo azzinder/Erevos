@@ -32,6 +32,9 @@ and 0.1.15 never came out.
 - The core's frame encryptor for calls lays out its C++ table as WebRTC's 64-bit ARM build reads it, 32 bits a
   function (`crates/erevos-ffi/src/call_frames.rs`), and the build holds `org.jitsi:webrtc` at the version looked at.
   The half of the frame key goes as `fk2`, not `fk`, so that no older Android Erevos sets up its own and ends.
+- The log for testing notes when a call's offer, ringing and answer were ready, left this phone and by which way, and
+  when the other side's were read, of the space's own calls only and never who: with the logs of both phones, where the
+  seconds before it rings go shows (#265).
 - When a linked device has no room left for what the phone sends, the rest of its history goes to it later instead of
   being missed; and when nothing in the last part was for it, it no longer waits for one for good.
 - On Linux, a keystore kept as it is with `--plain-secrets` is sealed with the keyring at the first start that finds

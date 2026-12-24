@@ -4,13 +4,15 @@
 
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { soon } from './call';
+import { noteCame, sendNoted } from './call-notes';
+import type { CallSignal } from './call-signal';
 import { callLineMessage, CONTACT_PREFIX, type CallPlace } from './calls';
 import { callRelay, relayKey } from './relay';
 import { callRelayThroughVpn } from './vpn';
 import { canRelaySeal } from './core';
 import { callHelpers, linksNow } from './direct';
 import { toBase64Url, type E2E } from './e2e';
-import { nearby } from './nearby';
+import { nearby, type Delivery } from './nearby';
 import { nostrReady } from './nostr';
 import { nostrOnlyWay } from './nostr-chats';
 import { announceReceived } from './receiver';
@@ -67,24 +69,28 @@ async function settings() {
 // to go only through Tor, which a call straight between the phones would undo.
 const directWith = (e2e: E2E, identity: string): boolean => linksNow() && !e2e.torChat(identity);
 
+// Hands a signal to the contact's phone, and says which way it went.
+async function sendSignal(identity: string, signal: CallSignal): Promise<Delivery> {
+  const { e2e } = await spaceChats();
+  // No relay set: to a phone nearby, or, with Direct connections on, through Nostr.
+  const place = await settings().catch(() => null);
+  const at = place ? await soon(where(place.own), RELAY_WAIT, { relay: place.own.url, relayKey: '' }) : { relay: '', relayKey: '' };
+  const sealed = await e2e.seal(identity, '', place?.senderHex ?? '', { call: signal, at });
+  const relay =
+    place && sealed.sender
+      ? () => sendSealed(place.sends, sealed, [sealed.packet], sentMark(sealed, markOf('', signal)), () => e2e.firstSent(identity))
+      : directWith(e2e, identity)
+        ? nostrOnlyWay(e2e, identity, sealed, [sealed.packet])
+        : null;
+  // A hidden contact that rings: wake it too, so it rings while its hidden chats are closed.
+  if (place) void ringOffer(e2e, place.sends, identity, signal, sealed.packet.length).catch(() => undefined);
+  return e2e.copiesAfter(sealed.copies, nearby.deliver(identity, sealed.first ? [sealed.first, sealed.packet] : [sealed.packet], relay));
+}
+
 export const spaceCalls: CallPlace = {
   frames: true,
-  async send(identity, signal) {
-    const { e2e } = await spaceChats();
-    // No relay set: to a phone nearby, or, with Direct connections on, through Nostr.
-    const place = await settings().catch(() => null);
-    const at = place ? await soon(where(place.own), RELAY_WAIT, { relay: place.own.url, relayKey: '' }) : { relay: '', relayKey: '' };
-    const sealed = await e2e.seal(identity, '', place?.senderHex ?? '', { call: signal, at });
-    const relay =
-      place && sealed.sender
-        ? () => sendSealed(place.sends, sealed, [sealed.packet], sentMark(sealed, markOf('', signal)), () => e2e.firstSent(identity))
-        : directWith(e2e, identity)
-          ? nostrOnlyWay(e2e, identity, sealed, [sealed.packet])
-          : null;
-    // A hidden contact that rings: wake it too, so it rings while its hidden chats are closed.
-    if (place) void ringOffer(e2e, place.sends, identity, signal, sealed.packet.length).catch(() => undefined);
-    await e2e.copiesAfter(sealed.copies, nearby.deliver(identity, sealed.first ? [sealed.first, sealed.packet] : [sealed.packet], relay));
-  },
+  came: noteCame,
+  send: (identity, signal) => sendNoted(signal, () => sendSignal(identity, signal)),
   async me() {
     const { e2e } = await spaceChats();
     return e2e.endpoint()?.id ?? '';
