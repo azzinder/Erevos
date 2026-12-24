@@ -16,14 +16,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, test } from 'node:test';
 
-import './secure-memory';
+import { store } from './secure-memory';
 import { directNow, linksNow, setDirect } from '../lib/direct';
 import { connectionConfig, relayToAnswer } from '../lib/call';
 import { setCore } from '../lib/core';
 import { callsAroundVpn, callsNone, callsOff, callsOffHere, callsOffLine, callsOffNote, callsVpnNote, callsVpnShut } from '../lib/modes';
 import { setNostr } from '../lib/nostr';
 import { setThroughTor, type CallRelay } from '../lib/relay';
-import { applyVpn, bytesSaid, callRelayThroughVpn, checkedSpare, checkedVpn, hostFine, loadVpn, NO_VPN, plainTunnel, seenAddress, setVpn, stunPlace, turnPlace, usable, vpnChoice, vpnForward, vpnPlainSeen, vpnSocks, wireOf } from '../lib/vpn';
+import { applyVpn, bytesSaid, callRelayThroughVpn, checkedSpare, checkedVpn, hostFine, keepVpn, loadVpn, NO_VPN, plainTunnel, seenAddress, setVpn, stunPlace, turnPlace, usable, vpnAgain, vpnChoice, vpnForward, vpnPlainSeen, vpnSocks, wireOf } from '../lib/vpn';
 import { CONF_ERRORS, confName, confServer, isIp, readConf } from '../lib/vpn-conf';
 import { lentOnly, onVpnNow, setVpnCalls, setVpnNow, vpnHolds, vpnNow, vpnOn, vpnPlain } from '../lib/vpn-now';
 
@@ -587,6 +587,41 @@ test('a tunnel with no post-quantum key connects, and home says so once for its 
     await setVpn({ ...wire(USUAL), on: false });
     await vpnPlainSeen();
     assert.equal((await loadVpn()).on, false);
+
+    // OK once, on a chance failure; then the provider agrees a key, and later the tunnel is without one
+    // again, which who holds back packets can bring about: said again, and after a new start too.
+    fake.vpnStatus = async () => JSON.stringify(status);
+    await setVpn(wire(USUAL));
+    await looked();
+    await vpnPlainSeen();
+    const stale = await loadVpn();
+    assert.equal(stale.plainTold, KEY_B);
+    status = { on: true, up: true, quantum: true };
+    // The keystore does not take it the first time: tried again, and until then nothing is lost.
+    const set = store.set.bind(store);
+    store.set = () => { throw new Error('keystore'); };
+    await applyVpn(await loadVpn());
+    await looked();
+    store.set = set;
+    assert.equal((await loadVpn()).plainTold, KEY_B);
+    await applyVpn(await loadVpn());
+    await looked();
+    assert.equal((await loadVpn()).plainTold, '');
+    // The VPN screen keeps its older copy: it does not bring the OK back.
+    await keepVpn(stale);
+    assert.equal((await loadVpn()).plainTold, '');
+    status = { on: true, up: true };
+    await applyVpn(await loadVpn());
+    await looked();
+    assert.equal(vpnPlain(), true);
+    // An OK the keystore does not take holds while the app runs.
+    store.set = () => { throw new Error('keystore'); };
+    await vpnPlainSeen();
+    store.set = set;
+    vpnAgain();
+    await looked();
+    assert.equal(vpnPlain(), false);
+    assert.equal((await loadVpn()).plainTold, '');
   } finally {
     await applyVpn(NO_VPN);
     setCore(null);

@@ -272,14 +272,38 @@ export function plainTunnel(setting: VpnSetting, live: Pick<VpnLive, 'up' | 'spa
   return typeof read === 'object' && !read.preshared;
 }
 
-/** The person read that the VPN running is not post-quantum: not said again for this file. */
+// Keeps whether the person was told of the tunnel running; known here at once, before the keystore has it.
+async function keepTold(plainTold: string): Promise<void> {
+  running = { ...running, plainTold };
+  if (chosen.on) chosen = { ...chosen, plainTold };
+  await keep(running);
+}
+
+/** Whether the person said OK to this file's tunnel being without a post-quantum key. */
+const toldOf = (setting: VpnSetting): boolean => setting.plainTold !== '' && setting.plainTold === confServer(setting.conf);
+
+/** The person read that the VPN running is not post-quantum: not said again for this file, unless its provider agrees a key and then does not. */
 export async function vpnPlainSeen(): Promise<void> {
   setVpnPlain(false);
   if (!running.on || road !== null) return;
-  const next = { ...running, plainTold: confServer(running.conf) };
-  // Known here first: a keystore that fails must not bring it back while the app runs.
-  running = next;
-  await keepVpn(next).catch(() => undefined);
+  await keepTold(confServer(running.conf)).catch(() => undefined);
+}
+
+function weighPlain(run: number, live: VpnLive): void {
+  setVpnPlain(plainTunnel(running, live) && !toldOf(running));
+  if (!live.up || !live.quantum || live.spare || running.plainTold === '') return;
+  // A key was agreed: the OK was for a tunnel that had none, and one that loses it is said again.
+  const told = running.plainTold;
+  void keepTold('').catch(() => {
+    // Not kept: tried again at the next look.
+    if (run === watch && running.on) running = { ...running, plainTold: told };
+  });
+}
+
+// `setting` with what the person was told of its file as it is now: a screen's own copy may be older.
+async function withTold(setting: VpnSetting): Promise<VpnSetting> {
+  const last = running.on && road === null ? running : await loadVpn();
+  return { ...setting, plainTold: last.conf === setting.conf ? last.plainTold : '' };
 }
 
 function look(run: number): void {
@@ -298,7 +322,7 @@ function look(run: number): void {
       // still goes through the proxy, so those who hold a connection are told, and open it anew.
       if (onSpare && !live.spare && live.up) wayOutChanged();
       onSpare = live.spare;
-      setVpnPlain(plainTunnel(running, live) && running.plainTold !== confServer(running.conf));
+      weighPlain(run, live);
       // Back up: what waited goes now, and whoever waits at a server asks again.
       if (state === 'up' && was !== 'up') networkChanged(true);
       timer = setTimeout(() => look(run), state === 'up' ? LOOK_UP_MS : LOOK_MS);
@@ -353,7 +377,7 @@ export async function applyVpn(setting: VpnSetting, byRoad = false): Promise<voi
 
 /** Keeps what was learned of the VPN running (the address a server saw), without starting it again. */
 export async function keepVpn(setting: VpnSetting): Promise<void> {
-  const next = checkedVpn(setting);
+  const next = await withTold(checkedVpn(setting));
   await keep(next);
   if (chosen.on && next.on) chosen = next;
   if (running.on && next.on && road === null) running = next;
@@ -361,7 +385,7 @@ export async function keepVpn(setting: VpnSetting): Promise<void> {
 
 /** Keeps `setting` and runs it. */
 export async function setVpn(setting: VpnSetting): Promise<void> {
-  const next = checkedVpn(setting);
+  const next = await withTold(checkedVpn(setting));
   if (!next.on) {
     // Off first, kept after: a keystore that fails must not leave everything held back.
     await applyVpn(next);
