@@ -408,6 +408,26 @@ pub fn group_join_as(state: &[u8], id: &[u8], welcome: &[u8]) -> Result<Vec<u8>,
     js(crate::group_join_as(state, id, welcome))
 }
 
+#[wasm_bindgen(js_name = groupKeyPackageAsPq)]
+pub fn group_key_package_as_pq(state: &[u8], key: &[u8], about: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_key_package_as_pq(state, key, about))
+}
+
+#[wasm_bindgen(js_name = groupCreatePublicPq)]
+pub fn group_create_public_pq(state: &[u8], key: &[u8], about: &[u8], rules: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_create_public_pq(state, key, about, rules))
+}
+
+#[wasm_bindgen(js_name = groupGrow)]
+pub fn group_grow(state: &[u8], id: &[u8], key_packages: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_grow(state, id, key_packages))
+}
+
+#[wasm_bindgen(js_name = groupJoinPublicAs)]
+pub fn group_join_public_as(state: &[u8], id: &[u8], welcome: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_join_public_as(state, id, welcome))
+}
+
 #[wasm_bindgen(js_name = groupRenewalPq)]
 pub fn group_renewal_pq(state: &[u8], id: &[u8], about: &[u8]) -> Result<Vec<u8>, JsError> {
     js(crate::group_renewal_pq(state, id, about))

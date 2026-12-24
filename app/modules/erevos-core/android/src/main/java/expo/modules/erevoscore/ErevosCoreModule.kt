@@ -246,6 +246,10 @@ class ErevosCoreModule : Module() {
     AsyncFunction("groupMove") { state: ByteArray, id: ByteArray, keyPackages: ByteArray -> ErevosCoreNative.groupMove(state, id, keyPackages) }
     AsyncFunction("groupJoinMoved") { state: ByteArray, id: ByteArray, welcome: ByteArray -> ErevosCoreNative.groupJoinMoved(state, id, welcome) }
     AsyncFunction("groupJoinAs") { state: ByteArray, id: ByteArray, welcome: ByteArray -> ErevosCoreNative.groupJoinAs(state, id, welcome) }
+    AsyncFunction("groupKeyPackageAsPq") { state: ByteArray, key: ByteArray, about: ByteArray -> ErevosCoreNative.groupKeyPackageAsPq(state, key, about) }
+    AsyncFunction("groupCreatePublicPq") { state: ByteArray, key: ByteArray, about: ByteArray, rules: ByteArray -> ErevosCoreNative.groupCreatePublicPq(state, key, about, rules) }
+    AsyncFunction("groupGrow") { state: ByteArray, id: ByteArray, keyPackages: ByteArray -> ErevosCoreNative.groupGrow(state, id, keyPackages) }
+    AsyncFunction("groupJoinPublicAs") { state: ByteArray, id: ByteArray, welcome: ByteArray -> ErevosCoreNative.groupJoinPublicAs(state, id, welcome) }
     AsyncFunction("groupRenewalPq") { state: ByteArray, id: ByteArray, about: ByteArray -> ErevosCoreNative.groupRenewalPq(state, id, about) }
     AsyncFunction("groupSettle") { state: ByteArray, id: ByteArray -> ErevosCoreNative.groupSettle(state, id) }
     AsyncFunction("groupIn") { state: ByteArray, message: ByteArray -> ErevosCoreNative.groupIn(state, message) }
@@ -601,6 +605,10 @@ internal object ErevosCoreNative {
   @JvmStatic external fun groupMove(state: ByteArray, id: ByteArray, keyPackages: ByteArray): ByteArray
   @JvmStatic external fun groupJoinMoved(state: ByteArray, id: ByteArray, welcome: ByteArray): ByteArray
   @JvmStatic external fun groupJoinAs(state: ByteArray, id: ByteArray, welcome: ByteArray): ByteArray
+  @JvmStatic external fun groupKeyPackageAsPq(state: ByteArray, key: ByteArray, about: ByteArray): ByteArray
+  @JvmStatic external fun groupCreatePublicPq(state: ByteArray, key: ByteArray, about: ByteArray, rules: ByteArray): ByteArray
+  @JvmStatic external fun groupGrow(state: ByteArray, id: ByteArray, keyPackages: ByteArray): ByteArray
+  @JvmStatic external fun groupJoinPublicAs(state: ByteArray, id: ByteArray, welcome: ByteArray): ByteArray
   @JvmStatic external fun groupRenewalPq(state: ByteArray, id: ByteArray, about: ByteArray): ByteArray
   @JvmStatic external fun groupSettle(state: ByteArray, id: ByteArray): ByteArray
   @JvmStatic external fun groupIn(state: ByteArray, message: ByteArray): ByteArray

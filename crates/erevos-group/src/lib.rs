@@ -39,7 +39,7 @@
 //! cannot open later; signatures are Ed25519 in both, with the same key. A group made before
 //! stays of the classic one until it moves: once every member gave the admin a post-quantum key
 //! package (`key_package_pq`), the admin makes a post-quantum group with them all in it
-//! (`move_to_pq`), and each member takes it from the welcome (`join_moved`). The app knows the
+//! (`move_to`), and each member takes it from the welcome (`join_moved`). The app knows the
 //! group by the id it first had: the state keeps which group it is in now. The group it was stays
 //! for a while to open what members wrote in it before they moved (`settle` forgets it). A public
 //! group stays classic: whoever asks to join it may have an Erevos from before.
@@ -84,12 +84,15 @@ pub const RULES: u16 = 0xf001;
 // renewal in a group (`renewal`), by its reference: the group's id comes after it.
 const RENEWING: &[u8] = b"erevos/renewing/";
 // And the post-quantum key package a member left in the classic group a group moved from gave, to
-// be put in the post-quantum one with (`renewal_pq`).
-const RENEWING_PQ: &[u8] = b"erevos/renewing-pq/";
+// be put in the post-quantum one with (`renewal_moved`).
+const RENEWING_MOVED: &[u8] = b"erevos/renewing-pq/";
 // Where the state keeps the group a group moved to, by the id the app knows it by (the id it
 // first had: `MOVED`), and that id by the group's id now (`MOVED_FROM`).
 const MOVED: &[u8] = b"erevos/moved/";
 const MOVED_FROM: &[u8] = b"erevos/moved-from/";
+// The MLS id of the group a group was before its last move, when that is not the app's own id for it:
+// it had moved before.
+const MOVED_LAST: &[u8] = b"erevos/moved-last/";
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -217,12 +220,29 @@ fn capabilities(suite: Ciphersuite) -> Capabilities {
 }
 
 // What a public group's members can do beyond a private group's: hold its rules.
-fn public_capabilities() -> Capabilities {
-    Capabilities::new(None, Some(&[CLASSIC]), Some(&[ExtensionType::Unknown(RULES)]), None, None)
+fn public_capabilities(suite: Ciphersuite) -> Capabilities {
+    let suites: &[Ciphersuite] = if suite == PQ { &[PQ, CLASSIC] } else { &[CLASSIC] };
+    Capabilities::new(None, Some(suites), Some(&[ExtensionType::Unknown(RULES)]), None, None)
+}
+
+// The other of the two kinds of group: what a group of `suite` moves to.
+fn other(suite: Ciphersuite) -> Ciphersuite {
+    if suite == PQ { CLASSIC } else { PQ }
+}
+
+// A new public group's context: its rules, which every member's leaf must be able to hold.
+fn public_extensions(rules: &[u8]) -> Result<Extensions<GroupContext>> {
+    let required = Extension::RequiredCapabilities(RequiredCapabilitiesExtension::new(&[ExtensionType::Unknown(RULES)], &[], &[]));
+    Extensions::from_vec(vec![required, rules_extension(ADMIN, rules)]).map_err(mls)
 }
 
 fn rules_extension(keeper: u32, rules: &[u8]) -> Extension {
     Extension::Unknown(RULES, UnknownExtension([&keeper.to_be_bytes(), rules].concat()))
+}
+
+// What this member's leaf says it can do in a group like `group`, of `suite`.
+fn capabilities_in(group: &MlsGroup, suite: Ciphersuite) -> Capabilities {
+    if rules_in(group.extensions()).is_some() { public_capabilities(suite) } else { capabilities(suite) }
 }
 
 // A public group's keeper and rules, from its group context; None for a private group.
@@ -369,15 +389,28 @@ impl Member {
         values.get(&[MOVED_FROM, mls_id].concat()).cloned().unwrap_or_else(|| mls_id.to_vec())
     }
 
+    // The group the app knows by `id` is the one of MLS id `to` from now on, moved from the one it is
+    // now; with none, it never moved.
     fn set_moved(&self, id: &[u8], to: Option<&[u8]>) {
+        let last = self.now_of(id);
         let mut values = self.provider.storage.values.write().unwrap();
-        if let Some(before) = values.remove(&[MOVED, id].concat()) {
-            values.remove(&[MOVED_FROM, before.as_slice()].concat());
+        values.remove(&[MOVED_LAST, id].concat());
+        let Some(to) = to else {
+            values.remove(&[MOVED, id].concat());
+            values.retain(|key, value| !(key.starts_with(MOVED_FROM) && value.as_slice() == id));
+            return;
+        };
+        if last != id {
+            values.insert([MOVED_LAST, id].concat(), last);
         }
-        if let Some(to) = to {
-            values.insert([MOVED, id].concat(), to.to_vec());
-            values.insert([MOVED_FROM, to].concat(), id.to_vec());
-        }
+        values.insert([MOVED, id].concat(), to.to_vec());
+        values.insert([MOVED_FROM, to].concat(), id.to_vec());
+    }
+
+    // The MLS id of the group a moved group was before its last move.
+    fn last_of(&self, id: &[u8]) -> Vec<u8> {
+        let values = self.provider.storage.values.read().unwrap();
+        values.get(&[MOVED_LAST, id].concat()).cloned().unwrap_or_else(|| id.to_vec())
     }
 
     // A key made for one public group, kept in the state.
@@ -400,10 +433,10 @@ impl Member {
     }
 
     // The key packages this member gave to be put in a group anew with: its renewal's, and the
-    // post-quantum one it gave from the classic group the group moved from (`renewal_pq`), which
+    // post-quantum one it gave from the classic group the group moved from (`renewal_moved`), which
     // the keeper may use after this member took the moving welcome itself.
     fn asked(&self, id: &[u8]) -> Vec<KeyPackageRef> {
-        [self.renewing(id), self.renewing_in(RENEWING_PQ, id)].into_iter().flatten().collect()
+        [self.renewing(id), self.renewing_in(RENEWING_MOVED, id)].into_iter().flatten().collect()
     }
 
     fn renewing_in(&self, kind: &[u8], id: &[u8]) -> Option<KeyPackageRef> {
@@ -439,33 +472,38 @@ impl Member {
         Ok(signer.to_public_vec())
     }
 
-    /// A key package to ask to join a public group with: signed with the key made for it
+    /// A key package to ask to join a public group with, classic or post-quantum (`pq`) as the
+    /// group is, or for the keeper to move that group with: signed with the key made for it
     /// (`new_signer`), saying `about`. Each is used once.
-    pub fn key_package_as(&self, public: &[u8], about: &[u8]) -> Result<Vec<u8>> {
+    pub fn key_package_as(&self, public: &[u8], about: &[u8], pq: bool) -> Result<Vec<u8>> {
         let signer = self.signer_kept(public)?;
+        let suite = if pq { PQ } else { CLASSIC };
         let bundle = KeyPackage::builder()
-            .leaf_node_capabilities(public_capabilities())
-            .build(CLASSIC, &self.provider, &signer, credential_with(about, &signer))
+            .leaf_node_capabilities(public_capabilities(suite))
+            .build(suite, &self.provider, &signer, credential_with(about, &signer))
             .map_err(mls)?;
         bundle.key_package().tls_serialize_detached().map_err(mls)
     }
 
-    /// Makes a public group with this member as its keeper, at leaf 0, signing with the key made
-    /// for it, saying `about`, and with the app's first `rules`. Returns its id.
-    pub fn create_public(&mut self, public: &[u8], about: &[u8], rules: &[u8]) -> Result<Vec<u8>> {
+    /// Makes a public group, post-quantum with `pq`, with this member as its keeper, at leaf 0,
+    /// signing with the key made for it, saying `about`, and with the app's first `rules`. Returns
+    /// its id.
+    pub fn create_public(&mut self, public: &[u8], about: &[u8], rules: &[u8], pq: bool) -> Result<Vec<u8>> {
         let signer = self.signer_kept(public)?;
-        let required = Extension::RequiredCapabilities(RequiredCapabilitiesExtension::new(&[ExtensionType::Unknown(RULES)], &[], &[]));
-        let extensions = Extensions::from_vec(vec![required, rules_extension(ADMIN, rules)]).map_err(mls)?;
-        let group = MlsGroup::builder()
-            .ciphersuite(CLASSIC)
+        let group = self.new_public(&signer, about, rules, if pq { PQ } else { CLASSIC })?;
+        Ok(group.group_id().as_slice().to_vec())
+    }
+
+    fn new_public(&self, signer: &SignatureKeyPair, about: &[u8], rules: &[u8], suite: Ciphersuite) -> Result<MlsGroup> {
+        MlsGroup::builder()
+            .ciphersuite(suite)
             .with_wire_format_policy(PURE_CIPHERTEXT_WIRE_FORMAT_POLICY)
             .max_past_epochs(PAST_EPOCHS)
             .use_ratchet_tree_extension(true)
-            .with_capabilities(public_capabilities())
-            .with_group_context_extensions(extensions)
-            .build(&self.provider, &signer, credential_with(about, &signer))
-            .map_err(mls)?;
-        Ok(group.group_id().as_slice().to_vec())
+            .with_capabilities(public_capabilities(suite))
+            .with_group_context_extensions(public_extensions(rules)?)
+            .build(&self.provider, signer, credential_with(about, signer))
+            .map_err(mls)
     }
 
     /// The group's rules in its epoch now.
@@ -555,7 +593,7 @@ impl Member {
     }
 
     /// A post-quantum key package, for an admin to add this member with to a post-quantum group,
-    /// or to move a classic group it is in (`move_to_pq`). Each is used once.
+    /// or to move a classic group it is in (`move_to`). Each is used once.
     pub fn key_package_pq(&self) -> Result<Vec<u8>> {
         self.key_package_of(PQ)
     }
@@ -650,9 +688,9 @@ impl Member {
     }
 
     /// Joins a group from the admin's welcome, for the app to know by `id`: the group's own id, or,
-    /// for a post-quantum group a classic one of that id moved to (`move_to_pq`), the id it has
-    /// now, with no group known by `id` here. Returns `id`.
-    pub fn join_as(&mut self, id: &[u8], welcome: &[u8]) -> Result<Vec<u8>> {
+    /// for a group that one of that id moved to (`move_to`), the id it has now, with no group known
+    /// by `id` here. `public` says which kind the app takes it for: only one of that kind. Returns `id`.
+    pub fn join_as(&mut self, id: &[u8], welcome: &[u8], public: bool) -> Result<Vec<u8>> {
         let message = MlsMessageIn::tls_deserialize_exact(welcome).map_err(|_| Error::Malformed)?;
         let MlsMessageBodyIn::Welcome(welcome) = message.extract() else {
             return Err(Error::Malformed);
@@ -661,7 +699,8 @@ impl Member {
         let context = staged.group_context();
         let to = context.group_id().as_slice().to_vec();
         let moved = to != id;
-        if moved && !(context.ciphersuite() == PQ && rules_in(context.extensions()).is_none() && self.now_of(id) == id && self.load(id).is_err() && self.load(&to).is_err()) {
+        let free = self.now_of(id) == id && self.load(id).is_err() && self.load(&to).is_err();
+        if rules_in(context.extensions()).is_some() != public || (moved && !free) {
             return Err(Error::NotMoving);
         }
         staged.into_group(&self.provider).map_err(mls)?;
@@ -686,9 +725,8 @@ impl Member {
         let signer = self.group_signer(&group)?;
         let signer = signer.as_ref().unwrap_or(&self.signer);
         let suite = group.ciphersuite();
-        let capabilities = if rules_in(group.extensions()).is_some() { public_capabilities() } else { capabilities(suite) };
         let bundle = KeyPackage::builder()
-            .leaf_node_capabilities(capabilities)
+            .leaf_node_capabilities(capabilities_in(&group, suite))
             .build(suite, &self.provider, signer, credential_with(about, signer))
             .map_err(mls)?;
         let package = bundle.key_package();
@@ -696,13 +734,12 @@ impl Member {
         package.tls_serialize_detached().map_err(mls)
     }
 
-    /// A post-quantum key package for the admin to put this member, still in the classic group
-    /// the group moved from, in the post-quantum one with (`renew` there, then `join_moved`):
-    /// signed with the key it signs with in the classic group, saying `about`. One made again
-    /// replaces the one before.
-    pub fn renewal_pq(&self, id: &[u8], about: &[u8]) -> Result<Vec<u8>> {
+    /// A key package of the other kind for the keeper to put this member, still in the group its
+    /// group moved from, in the one it moved to with (`renew` there, then `join_moved`): signed
+    /// with the key it signs with, saying `about`. One made again replaces the one before.
+    pub fn renewal_moved(&self, id: &[u8], about: &[u8]) -> Result<Vec<u8>> {
         let group = self.group(id)?;
-        if self.now_of(id) != id || group.ciphersuite() == PQ || rules_in(group.extensions()).is_some() || !group.is_active() {
+        if !group.is_active() {
             return Err(Error::NotMoving);
         }
         if group.own_leaf_index().u32() == keeper_of(&group) {
@@ -710,12 +747,13 @@ impl Member {
         }
         let signer = self.group_signer(&group)?;
         let signer = signer.as_ref().unwrap_or(&self.signer);
+        let suite = other(group.ciphersuite());
         let bundle = KeyPackage::builder()
-            .leaf_node_capabilities(capabilities(PQ))
-            .build(PQ, &self.provider, signer, credential_with(about, signer))
+            .leaf_node_capabilities(capabilities_in(&group, suite))
+            .build(suite, &self.provider, signer, credential_with(about, signer))
             .map_err(mls)?;
         let package = bundle.key_package();
-        self.set_renewing_in(RENEWING_PQ, id, Some(&package.hash_ref(self.provider.crypto()).map_err(mls)?))?;
+        self.set_renewing_in(RENEWING_MOVED, id, Some(&package.hash_ref(self.provider.crypto()).map_err(mls)?))?;
         package.tls_serialize_detached().map_err(mls)
     }
 
@@ -789,7 +827,7 @@ impl Member {
         }
         old.delete(self.provider.storage()).map_err(mls)?;
         staged.into_group(&self.provider).map_err(mls)?;
-        self.set_renewing_in(RENEWING_PQ, id, None)?;
+        self.set_renewing_in(RENEWING_MOVED, id, None)?;
         self.set_renewing(id, None)
     }
 
@@ -823,7 +861,7 @@ impl Member {
         }
         self.settle(id)?;
         self.set_moved(id, None);
-        self.set_renewing_in(RENEWING_PQ, id, None)?;
+        self.set_renewing_in(RENEWING_MOVED, id, None)?;
         self.set_renewing(id, None)
     }
 
@@ -859,31 +897,37 @@ impl Member {
         Ok(self.app_id(&Self::group_of(message)?))
     }
 
-    /// Moves a classic group to a post-quantum one: a new group with this member as its admin
-    /// and every member in it, by the post-quantum key packages they gave for that
-    /// (`key_package_pq`), each signed with the key that member signs with in the group, one for
-    /// each and none more. Admin of a private group only, and none asking to leave (the admin
-    /// commits that first). Returns the welcome, for each member to take the group with
-    /// (`join_moved`). The app knows the group by the same id after; the classic one stays here
-    /// until `settle`, only to open what members wrote in it before they moved.
-    pub fn move_to_pq(&mut self, id: &[u8], key_packages: &[&[u8]]) -> Result<Vec<u8>> {
+    /// Moves a group to the other kind: a classic one to a post-quantum one (`pq`), or a
+    /// post-quantum one to a classic one, which holds more members. A new group with this member as
+    /// its admin and every member in it, by the key packages of that kind they gave for that
+    /// (`key_package_pq`, `key_package`, `key_package_as`), each signed with the key that member
+    /// signs with in the group, one for each and none more; a public group's rules go with it.
+    /// Keeper only, and none asking to leave (the keeper commits that first). Returns the welcome,
+    /// for each member to take the group with (`join_moved`). The app knows the group by the same
+    /// id after; the one before stays here until `settle`, only to open what members wrote in it
+    /// before they moved.
+    pub fn move_to(&mut self, id: &[u8], key_packages: &[&[u8]], pq: bool) -> Result<Vec<u8>> {
         let old = self.keeper_group(id)?;
-        if self.now_of(id) != id || old.ciphersuite() == PQ || rules_in(old.extensions()).is_some() || !old.is_active() || old.pending_proposals().next().is_some() {
+        let suite = if pq { PQ } else { CLASSIC };
+        if other(old.ciphersuite()) != suite || !old.is_active() || old.pending_proposals().next().is_some() {
             return Err(Error::NotMoving);
         }
         let own = old.own_leaf_index();
         let members: Vec<Vec<u8>> = old.members().filter(|m| m.index != own).map(|m| m.signature_key).collect();
         let mut packages = key_packages.iter().map(|bytes| self.checked_package(bytes)).collect::<Result<Vec<_>>>()?;
-        // In the order of their leaves: each member is where it was, gaps aside.
+        // In the order of their leaves: each member is where it was, gaps aside, after the keeper.
         packages.sort_by_key(|p| members.iter().position(|key| key.as_slice() == p.leaf_node().signature_key().as_slice()));
         let keys: Vec<&[u8]> = packages.iter().map(|p| p.leaf_node().signature_key().as_slice()).collect();
-        if keys != members.iter().map(Vec::as_slice).collect::<Vec<_>>() || packages.iter().any(|p| p.ciphersuite() != PQ) {
+        if keys != members.iter().map(Vec::as_slice).collect::<Vec<_>>() || packages.iter().any(|p| p.ciphersuite() != suite) {
             return Err(Error::NotTheMember);
         }
         let about = old.own_leaf_node().map(|leaf| about_of(leaf.credential())).ok_or(Error::State)?;
         let signer = self.group_signer(&old)?;
         let signer = signer.as_ref().unwrap_or(&self.signer);
-        let mut group = MlsGroup::new(&self.provider, signer, &create_config(PQ), credential_with(&about, signer)).map_err(mls)?;
+        let mut group = match rules_in(old.extensions()) {
+            Some((_, rules)) => self.new_public(signer, &about, &rules, suite)?,
+            None => MlsGroup::new(&self.provider, signer, &create_config(suite), credential_with(&about, signer)).map_err(mls)?,
+        };
         let welcome = if packages.is_empty() {
             Vec::new()
         } else {
@@ -891,18 +935,19 @@ impl Member {
             group.merge_pending_commit(&self.provider).map_err(mls)?;
             welcome.to_bytes().map_err(mls)?
         };
+        self.forget_last(id)?;
         self.set_moved(id, Some(group.group_id().as_slice()));
         Ok(welcome)
     }
 
-    /// Takes the post-quantum group a classic one moved to, from its admin's welcome
-    /// (`move_to_pq`): only with the same admin, the same members signing with the same keys,
-    /// this member among them with its own, and a group of its own kind. Or, with the members the
-    /// group has now, from the welcome that put this member in it with the key package it gave
-    /// for that (`renewal_pq`). The app knows it by the same id after.
+    /// Takes the group of the other kind that this member's group moved to, from its keeper's
+    /// welcome (`move_to`): only from the same keeper, with the same members signing with the same
+    /// keys, this member among them with its own, and private or public as it was. Or, with the
+    /// members the group has now, from the welcome that put this member in it with the key package
+    /// it gave for that (`renewal_moved`). The app knows it by the same id after.
     pub fn join_moved(&mut self, id: &[u8], welcome: &[u8]) -> Result<()> {
         let old = self.group(id)?;
-        if self.now_of(id) != id || old.ciphersuite() == PQ || rules_in(old.extensions()).is_some() || !old.is_active() {
+        if !old.is_active() {
             return Err(Error::NotMoving);
         }
         let keeper = keeper_of(&old);
@@ -915,7 +960,7 @@ impl Member {
         };
         let builder = StagedWelcome::build_from_welcome(&self.provider, &join_config(), welcome).map_err(mls)?;
         let crypto = self.provider.crypto();
-        let asked = self.renewing_in(RENEWING_PQ, id);
+        let asked = self.renewing_in(RENEWING_MOVED, id);
         let renewed = asked.is_some_and(|asked| builder.processed_welcome().own_key_package().is_some_and(|p| p.hash_ref(crypto).is_ok_and(|r| r == asked)));
         let staged = builder.build().map_err(mls)?;
         let context = staged.group_context();
@@ -923,11 +968,12 @@ impl Member {
         let mut after: Vec<Vec<u8>> = staged.members().map(|m| m.signature_key).collect();
         before.sort();
         after.sort();
-        let same = context.ciphersuite() == PQ
-            && rules_in(context.extensions()).is_none()
+        let rules = rules_in(context.extensions());
+        let same = context.ciphersuite() == other(old.ciphersuite())
+            && rules.is_some() == rules_in(old.extensions()).is_some()
             && to != id
             && self.load(&to).is_err()
-            && staged.welcome_sender_index().u32() == ADMIN
+            && staged.welcome_sender_index().u32() == rules.map_or(ADMIN, |(keeper, _)| keeper)
             && staged.welcome_sender().is_ok_and(|s| s.signature_key().as_slice() == keeper_key)
             && staged.own_leaf_node().is_some_and(|l| l.signature_key().as_slice() == own)
             && (after == before || renewed);
@@ -935,34 +981,51 @@ impl Member {
             return Err(Error::NotMoving);
         }
         staged.into_group(&self.provider).map_err(mls)?;
+        self.forget_last(id)?;
         self.set_moved(id, Some(&to));
-        // Taken by the moving welcome itself, a post-quantum key package given meanwhile stays: the
-        // keeper may put this member in anew with it all the same (`open` says Renewing, `rejoin`).
+        // Taken by the moving welcome itself, a key package given meanwhile stays: the keeper may
+        // put this member in anew with it all the same (`open` says Renewing, `rejoin`).
         if renewed {
-            self.set_renewing_in(RENEWING_PQ, id, None)?;
+            self.set_renewing_in(RENEWING_MOVED, id, None)?;
         }
         Ok(())
     }
 
-    /// Forgets the classic group a group moved from, once what members wrote in it before they
-    /// moved has come. Nothing for a group that did not move.
+    /// Forgets the group a group moved from, once what members wrote in it before they moved has
+    /// come. Nothing for a group that did not move.
     pub fn settle(&mut self, id: &[u8]) -> Result<()> {
         if self.now_of(id) == id {
             return Ok(());
         }
-        self.set_renewing_in(RENEWING_PQ, id, None)?;
-        if let Ok(mut old) = self.load(id) {
-            self.forget_signer(own_key(&old))?;
+        self.set_renewing_in(RENEWING_MOVED, id, None)?;
+        self.forget_last(id)
+    }
+
+    // Forgets the group a group moved from last, if it moved. A key made for a public group stays
+    // while the group is here: it signs with the same one in both.
+    fn forget_last(&mut self, id: &[u8]) -> Result<()> {
+        if self.now_of(id) == id {
+            return Ok(());
+        }
+        if let Ok(mut old) = self.load(&self.last_of(id)) {
+            let key = own_key(&old);
+            if self.group(id).ok().and_then(|now| own_key(&now)) != key {
+                self.forget_signer(key)?;
+            }
             old.delete(self.provider.storage()).map_err(mls)?;
         }
         Ok(())
     }
 
-    // A message to the classic group a group moved from: what a member wrote there before it
+    // A message to the group a group moved from: what a member wrote there before it
     // moved still opens, from the leaf that member has in the group now (the one signing with the
     // same key); nothing else counts.
     fn open_before(&mut self, id: &[u8], protocol: ProtocolMessage) -> Result<Opened> {
-        let Ok(mut group) = self.load(id) else {
+        let last = self.last_of(id);
+        if protocol.group_id().as_slice() != last {
+            return Ok(Opened::Nothing);
+        }
+        let Ok(mut group) = self.load(&last) else {
             return Ok(Opened::Nothing);
         };
         if !group.is_active() || protocol.epoch().as_u64() > group.epoch().as_u64() {
@@ -1181,7 +1244,7 @@ mod tests {
     // A member who asks to join a public group: a key of its own for it, and a key package with it.
     fn asking(member: &mut Member, about: &[u8]) -> (Vec<u8>, Vec<u8>) {
         let key = member.new_signer().unwrap();
-        (key.clone(), member.key_package_as(&key, about).unwrap())
+        (key.clone(), member.key_package_as(&key, about, false).unwrap())
     }
 
     #[test]
@@ -1190,7 +1253,7 @@ mod tests {
         let mut bob = Member::new(b"bob in chats").unwrap();
         let mut carol = Member::new(b"carol in chats").unwrap();
         let key = alice.new_signer().unwrap();
-        let id = alice.create_public(&key, b"alice here", b"{\"v\":1}").unwrap();
+        let id = alice.create_public(&key, b"alice here", b"{\"v\":1}", false).unwrap();
         let mut alice = kept(&alice);
         assert_eq!(alice.rules(&id).unwrap(), Rules { epoch: 0, keeper: 0, rules: b"{\"v\":1}".to_vec() });
 
@@ -1231,7 +1294,7 @@ mod tests {
         let mut bob = Member::new(b"b").unwrap();
         let mut carol = Member::new(b"c").unwrap();
         let key = alice.new_signer().unwrap();
-        let id = alice.create_public(&key, b"alice", b"r").unwrap();
+        let id = alice.create_public(&key, b"alice", b"r", false).unwrap();
         let (_, bob_package) = asking(&mut bob, b"bob");
         let (_, carol_package) = asking(&mut carol, b"carol");
         let (_, welcome) = alice.commit(&id, &[&bob_package, &carol_package], &[], None).unwrap();
@@ -1418,7 +1481,7 @@ mod tests {
         let mut alice = Member::new(b"a").unwrap();
         let mut bob = Member::new(b"b").unwrap();
         let alice_key = alice.new_signer().unwrap();
-        let id = alice.create_public(&alice_key, b"alice", b"r").unwrap();
+        let id = alice.create_public(&alice_key, b"alice", b"r", false).unwrap();
         let (_, package) = asking(&mut bob, b"bob");
         let (_, welcome) = alice.commit(&id, &[&package], &[], None).unwrap();
         bob.join(&welcome).unwrap();
@@ -1434,7 +1497,7 @@ mod tests {
         let mut alice = Member::new(b"a").unwrap();
         let mut bob = Member::new(b"b").unwrap();
         let key = alice.new_signer().unwrap();
-        let id = alice.create_public(&key, b"alice", b"r").unwrap();
+        let id = alice.create_public(&key, b"alice", b"r", false).unwrap();
         let (bob_key, package) = asking(&mut bob, b"bob");
         let (_, welcome) = alice.commit(&id, &[&package], &[], None).unwrap();
         bob.join(&welcome).unwrap();
@@ -1462,7 +1525,7 @@ mod tests {
         let about = |n: usize| format!("{{\"id\":\"{}\",\"sender\":\"{}\",\"relay\":\"wss://relay.example.org/erevos\",\"relayKey\":\"{}\",\"seal\":\"{}\",\"name\":\"Member number {n:>20}\"}}", "a".repeat(64), "b".repeat(48), "c".repeat(43), "d".repeat(43));
         let mut alice = Member::new(b"a").unwrap();
         let key = alice.new_signer().unwrap();
-        let id = alice.create_public(&key, about(0).as_bytes(), &[b'r'; 4000]).unwrap();
+        let id = alice.create_public(&key, about(0).as_bytes(), &[b'r'; 4000], false).unwrap();
         let mut others: Vec<Member> = Vec::new();
         let mut welcome = Vec::new();
         for n in 1..MOST_MEMBERS {
@@ -1534,7 +1597,7 @@ mod tests {
         assert!(!alice.pq(&id).unwrap());
         // Written in the classic group just before it moved.
         let before = carol.seal(&id, b"just before").unwrap();
-        let welcome = alice.move_to_pq(&id, &[&carol_package, &bob_package]).unwrap();
+        let welcome = alice.move_to(&id, &[&carol_package, &bob_package], true).unwrap();
         let mut alice = kept(&alice);
         assert!(alice.pq(&id).unwrap());
         bob.join_moved(&id, &welcome).unwrap();
@@ -1574,12 +1637,12 @@ mod tests {
     #[test]
     fn a_newcomer_to_a_moved_group_knows_it_by_its_first_id() {
         let (mut alice, mut bob, _carol, id, bob_package, carol_package) = moving();
-        let welcome = alice.move_to_pq(&id, &[&bob_package, &carol_package]).unwrap();
+        let welcome = alice.move_to(&id, &[&bob_package, &carol_package], true).unwrap();
         bob.join_moved(&id, &welcome).unwrap();
         let mut dave = Member::new(b"dave").unwrap();
         let (commit, to_dave) = alice.add(&id, &[&dave.key_package_pq().unwrap()]).unwrap();
         assert_eq!(bob.open(&commit).unwrap(), Opened::Changed { group: id.clone() });
-        assert_eq!(dave.join_as(&id, &to_dave).unwrap(), id);
+        assert_eq!(dave.join_as(&id, &to_dave, false).unwrap(), id);
         let mut dave = kept(&dave);
         assert!(dave.pq(&id).unwrap());
         let said = bob.seal(&id, b"welcome").unwrap();
@@ -1592,17 +1655,16 @@ mod tests {
         let (_, to_eve) = alice.add(&id, &[&eve.key_package_pq().unwrap()]).unwrap();
         let mine = eve.create().unwrap();
         eve.set_moved(&mine, None);
-        assert!(matches!(eve.join_as(&mine, &to_eve), Err(Error::NotMoving)));
+        assert!(matches!(eve.join_as(&mine, &to_eve, false), Err(Error::NotMoving)));
         // A group made so joins by its own id, as before.
         let small = alice.create_pq().unwrap();
         let mut fred = Member::new(b"fred").unwrap();
         let (_, to_fred) = alice.add(&small, &[&fred.key_package_pq().unwrap()]).unwrap();
-        assert_eq!(fred.join_as(&small, &to_fred).unwrap(), small);
-        // A classic group is known only by its own id.
-        let classic = alice.create().unwrap();
+        assert_eq!(fred.join_as(&small, &to_fred, false).unwrap(), small);
+        // A private group is not taken for a public one.
         let mut gus = Member::new(b"gus").unwrap();
-        let (_, to_gus) = alice.add(&classic, &[&gus.key_package().unwrap()]).unwrap();
-        assert!(matches!(gus.join_as(&id, &to_gus), Err(Error::NotMoving)));
+        let (_, to_gus) = alice.add(&small, &[&gus.key_package_pq().unwrap()]).unwrap();
+        assert!(matches!(gus.join_as(&small, &to_gus, true), Err(Error::NotMoving)));
     }
 
     #[test]
@@ -1615,11 +1677,11 @@ mod tests {
         bob.open(&commit).unwrap();
         dave.join(&to_dave).unwrap();
         let dave_package = dave.key_package_pq().unwrap();
-        let welcome = alice.move_to_pq(&id, &[&bob_package, &carol_package, &dave_package]).unwrap();
+        let welcome = alice.move_to(&id, &[&bob_package, &carol_package, &dave_package], true).unwrap();
         bob.join_moved(&id, &welcome).unwrap();
         assert!(matches!(kept(&carol).join_moved(&id, &welcome), Err(Error::NotMoving)));
         // Carol asks with a post-quantum key package from the classic group; the admin renews her leaf with it.
-        let package = carol.renewal_pq(&id, b"carol").unwrap();
+        let package = carol.renewal_moved(&id, b"carol").unwrap();
         let leaf = alice.members(&id).unwrap().0.iter().find(|m| m.about == b"carol").map(|m| m.leaf).unwrap();
         let (_, to_carol) = alice.renew(&id, leaf, &package).unwrap();
         carol.join_moved(&id, &to_carol).unwrap();
@@ -1629,19 +1691,18 @@ mod tests {
         let said = alice.seal(&id, b"you are in").unwrap();
         assert!(matches!(carol.open(&said).unwrap(), Opened::Message { text, .. } if text == b"you are in"));
         // Its key package is used: the same welcome is not taken again.
-        assert!(carol.provider.storage.values.read().unwrap().keys().all(|k| !k.starts_with(RENEWING_PQ)));
-        // A renewal for a group that moved here, or from the admin, is refused.
-        assert!(matches!(carol.renewal_pq(&id, b"carol"), Err(Error::NotMoving)));
-        assert!(alice.renewal_pq(&id, b"alice").is_err());
+        assert!(carol.provider.storage.values.read().unwrap().keys().all(|k| !k.starts_with(RENEWING_MOVED)));
+        // None from the admin.
+        assert!(alice.renewal_moved(&id, b"alice").is_err());
     }
 
     #[test]
     fn a_member_that_took_the_moving_welcome_after_asking_to_be_put_in_is_put_in_anew() {
         let (mut alice, mut bob, mut carol, id, bob_package, carol_package) = moving();
-        let welcome = alice.move_to_pq(&id, &[&bob_package, &carol_package]).unwrap();
+        let welcome = alice.move_to(&id, &[&bob_package, &carol_package], true).unwrap();
         carol.join_moved(&id, &welcome).unwrap();
         // Bob asks to be put in, then the moving welcome fits after all and he takes it.
-        let package = bob.renewal_pq(&id, b"bob").unwrap();
+        let package = bob.renewal_moved(&id, b"bob").unwrap();
         bob.join_moved(&id, &welcome).unwrap();
         // The admin, who heard his ask, puts him in anew: he waits for that welcome, and takes it.
         let (commit, again) = alice.renew(&id, 1, &package).unwrap();
@@ -1652,7 +1713,7 @@ mod tests {
         assert!(bob.pq(&id).unwrap());
         let said = carol.seal(&id, b"still here").unwrap();
         assert!(matches!(bob.open(&said).unwrap(), Opened::Message { text, .. } if text == b"still here"));
-        assert!(bob.provider.storage.values.read().unwrap().keys().all(|k| !k.starts_with(RENEWING_PQ) && !k.starts_with(RENEWING)));
+        assert!(bob.provider.storage.values.read().unwrap().keys().all(|k| !k.starts_with(RENEWING_MOVED) && !k.starts_with(RENEWING)));
     }
 
     #[test]
@@ -1661,7 +1722,7 @@ mod tests {
         // A commit the admin made in the classic group before it moved, come late.
         let (mut old_alice, _) = (kept(&alice), ());
         let stale = old_alice.self_update(&id, None).unwrap();
-        let welcome = alice.move_to_pq(&id, &[&bob_package, &carol_package]).unwrap();
+        let welcome = alice.move_to(&id, &[&bob_package, &carol_package], true).unwrap();
         bob.join_moved(&id, &welcome).unwrap();
         assert_eq!(bob.open(&stale).unwrap(), Opened::Nothing);
         assert!(bob.pq(&id).unwrap());
@@ -1671,14 +1732,14 @@ mod tests {
     fn a_group_moves_only_with_every_member_and_from_its_admin() {
         let (mut alice, mut bob, mut carol, id, bob_package, carol_package) = moving();
         // Not without Carol, not with Bob twice, not with a classic key package, not by Bob.
-        assert!(matches!(alice.move_to_pq(&id, &[&bob_package]), Err(Error::NotTheMember)));
-        assert!(matches!(alice.move_to_pq(&id, &[&bob_package, &bob_package]), Err(Error::NotTheMember)));
+        assert!(matches!(alice.move_to(&id, &[&bob_package], true), Err(Error::NotTheMember)));
+        assert!(matches!(alice.move_to(&id, &[&bob_package, &bob_package], true), Err(Error::NotTheMember)));
         let classic = carol.key_package().unwrap();
-        assert!(matches!(alice.move_to_pq(&id, &[&bob_package, &classic]), Err(Error::NotTheMember)));
-        assert!(matches!(bob.move_to_pq(&id, &[&carol_package]), Err(Error::NotAdmin)));
+        assert!(matches!(alice.move_to(&id, &[&bob_package, &classic], true), Err(Error::NotTheMember)));
+        assert!(matches!(bob.move_to(&id, &[&carol_package], true), Err(Error::NotAdmin)));
         // Nor a stranger in Carol's place.
         let mallory = Member::new(b"carol").unwrap();
-        assert!(matches!(alice.move_to_pq(&id, &[&bob_package, &mallory.key_package_pq().unwrap()]), Err(Error::NotTheMember)));
+        assert!(matches!(alice.move_to(&id, &[&bob_package, &mallory.key_package_pq().unwrap()], true), Err(Error::NotTheMember)));
 
         // Bob's own group, with Carol and a stranger: Carol does not take it as Alice's moving.
         let stranger = Member::new(b"x").unwrap();
@@ -1687,10 +1748,10 @@ mod tests {
         assert!(matches!(carol.join_moved(&id, &not_alices), Err(Error::NotMoving)));
 
         // Moved once, it does not move again; a welcome taken once is not taken again.
-        let welcome = alice.move_to_pq(&id, &[&bob_package, &carol_package]).unwrap();
-        assert!(matches!(alice.move_to_pq(&id, &[&bob_package, &carol_package]), Err(Error::NotMoving)));
+        let welcome = alice.move_to(&id, &[&bob_package, &carol_package], true).unwrap();
+        assert!(matches!(alice.move_to(&id, &[&bob_package, &carol_package], true), Err(Error::NotMoving)));
         carol.join_moved(&id, &welcome).unwrap();
-        assert!(matches!(carol.join_moved(&id, &welcome), Err(Error::NotMoving)));
+        assert!(carol.join_moved(&id, &welcome).is_err());
         let _ = stranger.key_package().unwrap();
     }
 
@@ -1707,7 +1768,7 @@ mod tests {
         let commit = alice.remove(&id, &[1]).unwrap();
         carol.open(&commit).unwrap();
         let before = carol.seal(&id, b"from leaf 2").unwrap();
-        let welcome = alice.move_to_pq(&id, &[&carol.key_package_pq().unwrap()]).unwrap();
+        let welcome = alice.move_to(&id, &[&carol.key_package_pq().unwrap()], true).unwrap();
         assert_eq!(alice.open(&before).unwrap(), Opened::Message { group: id.clone(), sender: 1, about: b"carol".to_vec(), text: b"from leaf 2".to_vec() });
         carol.join_moved(&id, &welcome).unwrap();
         assert_eq!(carol.members(&id).unwrap().1, 1);
@@ -1721,12 +1782,143 @@ mod tests {
     #[test]
     fn a_moved_group_keeps_through_bytes() {
         let (mut alice, mut bob, _carol, id, bob_package, carol_package) = moving();
-        let welcome = alice.move_to_pq(&id, &[&bob_package, &carol_package]).unwrap();
+        let welcome = alice.move_to(&id, &[&bob_package, &carol_package], true).unwrap();
         bob.join_moved(&id, &welcome).unwrap();
         let (mut alice, mut bob) = (kept(&alice), kept(&bob));
         let text = alice.seal(&id, b"kept").unwrap();
         assert!(matches!(bob.open(&text).unwrap(), Opened::Message { group, .. } if group == id));
         assert!(alice.pq(&id).unwrap() && bob.pq(&id).unwrap());
+    }
+
+    #[test]
+    fn a_post_quantum_group_moves_back_to_a_classic_one_that_holds_more() {
+        // From a classic group, moved, then back: the app knows it by its first id all along.
+        let (mut alice, mut bob, mut carol, id, bob_package, carol_package) = moving();
+        let welcome = alice.move_to(&id, &[&bob_package, &carol_package], true).unwrap();
+        bob.join_moved(&id, &welcome).unwrap();
+        carol.join_moved(&id, &welcome).unwrap();
+        let first = carol.now_of(&id);
+        let before = carol.seal(&id, b"while post-quantum").unwrap();
+        // Not with post-quantum key packages, nor as the kind it is.
+        assert!(matches!(alice.move_to(&id, &[&bob.key_package_pq().unwrap(), &carol.key_package_pq().unwrap()], false), Err(Error::NotTheMember)));
+        assert!(matches!(alice.move_to(&id, &[&bob.key_package_pq().unwrap(), &carol.key_package_pq().unwrap()], true), Err(Error::NotMoving)));
+        let welcome = alice.move_to(&id, &[&bob.key_package().unwrap(), &carol.key_package().unwrap()], false).unwrap();
+        let (mut alice, mut bob) = (kept(&alice), kept(&bob));
+        assert!(!alice.pq(&id).unwrap());
+        bob.join_moved(&id, &welcome).unwrap();
+        // What Carol wrote before she moved opens; the first classic group is gone.
+        for member in [&mut alice, &mut bob] {
+            assert!(matches!(member.open(&before).unwrap(), Opened::Message { group, text, .. } if group == id && text == b"while post-quantum"));
+            assert!(member.load(&id).is_err() && member.load(&first).is_ok());
+        }
+        // Carol never got the welcome: put in with the key package she gives from where she is.
+        let package = carol.renewal_moved(&id, b"carol").unwrap();
+        let (commit, to_carol) = alice.renew(&id, 2, &package).unwrap();
+        bob.open(&commit).unwrap();
+        carol.join_moved(&id, &to_carol).unwrap();
+        // A newcomer, with a classic key package.
+        let mut dave = Member::new(b"dave").unwrap();
+        let (commit, to_dave) = alice.add(&id, &[&dave.key_package().unwrap()]).unwrap();
+        for member in [&mut bob, &mut carol] {
+            assert_eq!(member.open(&commit).unwrap(), Opened::Changed { group: id.clone() });
+        }
+        dave.join_as(&id, &to_dave, false).unwrap();
+        let mut dave = kept(&dave);
+        let said = dave.seal(&id, b"in").unwrap();
+        for member in [&mut alice, &mut bob, &mut carol] {
+            assert!(matches!(member.open(&said).unwrap(), Opened::Message { group, text, .. } if group == id && text == b"in"));
+        }
+        // Settled, then forgotten: nothing of any of the three is left.
+        for mut member in [bob, carol, dave] {
+            member.settle(&id).unwrap();
+            assert!(member.load(&first).is_err());
+            assert!(member.members(&id).is_ok());
+            member.forget(&id).unwrap();
+            assert!(member.provider.storage.values.read().unwrap().keys().all(|k| ![MOVED, MOVED_FROM, MOVED_LAST].iter().any(|kind| k.starts_with(kind))));
+        }
+    }
+
+    #[test]
+    fn a_public_group_is_post_quantum_and_moves_to_a_classic_one_with_its_rules_and_its_keeper() {
+        let mut alice = Member::new(b"a").unwrap();
+        let key = alice.new_signer().unwrap();
+        let id = alice.create_public(&key, b"alice", b"first", true).unwrap();
+        assert!(alice.pq(&id).unwrap());
+        let mut bob = Member::new(b"b").unwrap();
+        let mut carol = Member::new(b"c").unwrap();
+        let (bob_key, carol_key) = (bob.new_signer().unwrap(), carol.new_signer().unwrap());
+        // A classic key package does not go in.
+        assert!(alice.commit(&id, &[&bob.key_package_as(&bob_key, b"bob", false).unwrap()], &[], None).is_err());
+        let packages = [bob.key_package_as(&bob_key, b"bob", true).unwrap(), carol.key_package_as(&carol_key, b"carol", true).unwrap()];
+        let (_, welcome) = alice.commit(&id, &[&packages[0], &packages[1]], &[], None).unwrap();
+        assert!(matches!(kept(&bob).join_as(&id, &welcome, false), Err(Error::NotMoving)));
+        bob.join_as(&id, &welcome, true).unwrap();
+        carol.join_as(&id, &welcome, true).unwrap();
+        // Its keys are made new, and it is handed to Bob.
+        let package = carol.renewal(&id, b"carol").unwrap();
+        let (commit, again) = alice.renew(&id, 2, &package).unwrap();
+        bob.open(&commit).unwrap();
+        assert_eq!(carol.open(&commit).unwrap(), Opened::Renewing { group: id.clone() });
+        carol.rejoin(&id, &again).unwrap();
+        let (commit, _) = alice.commit(&id, &[], &[], Some((1, b"second"))).unwrap();
+        for member in [&mut bob, &mut carol] {
+            member.open(&commit).unwrap();
+        }
+        // Only Bob moves it now, each signing with the key made for the group.
+        let of = |member: &Member, key: &[u8], about: &[u8]| member.key_package_as(key, about, false).unwrap();
+        let (to_alice, to_carol) = (of(&alice, &key, b"alice"), of(&carol, &carol_key, b"carol"));
+        assert!(matches!(alice.move_to(&id, &[&of(&bob, &bob_key, b"bob"), &to_carol], false), Err(Error::NotAdmin)));
+        assert!(matches!(bob.move_to(&id, &[&to_alice, &carol.key_package().unwrap()], false), Err(Error::NotTheMember)));
+        let welcome = bob.move_to(&id, &[&to_carol, &to_alice], false).unwrap();
+        let (mut alice, mut bob, mut carol) = (kept(&alice), kept(&bob), kept(&carol));
+        for member in [&mut alice, &mut carol] {
+            member.join_moved(&id, &welcome).unwrap();
+        }
+        for member in [&alice, &bob, &carol] {
+            assert!(!member.pq(&id).unwrap());
+            let rules = member.rules(&id).unwrap();
+            assert_eq!((rules.keeper, rules.rules), (ADMIN, b"second".to_vec()));
+            assert_eq!(member.members(&id).unwrap().0.iter().map(|m| m.about.clone()).collect::<Vec<_>>(), [b"bob".to_vec(), b"alice".to_vec(), b"carol".to_vec()]);
+        }
+        // Settled, the key made for the group still signs there; someone new joins by its first id.
+        for member in [&mut alice, &mut bob, &mut carol] {
+            member.settle(&id).unwrap();
+        }
+        let mut dave = Member::new(b"d").unwrap();
+        let (_, package) = asking(&mut dave, b"dave");
+        let (commit, to_dave) = bob.commit(&id, &[&package], &[], None).unwrap();
+        for member in [&mut alice, &mut carol] {
+            member.open(&commit).unwrap();
+        }
+        dave.join_as(&id, &to_dave, true).unwrap();
+        let said = carol.seal(&id, b"many now").unwrap();
+        for member in [&mut alice, &mut bob, &mut dave] {
+            assert!(matches!(member.open(&said).unwrap(), Opened::Message { group, text, .. } if group == id && text == b"many now"));
+        }
+        // Taken out, neither the group nor the key made for it is left.
+        let commit = bob.commit(&id, &[], &[2], None).unwrap().0;
+        assert_eq!(carol.open(&commit).unwrap(), Opened::Removed { group: id.clone() });
+        assert!(carol.signer_kept(&carol_key).is_err());
+    }
+
+    #[test]
+    fn a_post_quantum_public_group_of_the_most_members_fits_its_commits_in_one_message() {
+        let about = |n: usize| format!("{{\"id\":\"{}\",\"sender\":\"{}\",\"relay\":\"wss://relay.example.org/erevos\",\"relayKey\":\"{}\",\"seal\":\"{}\",\"name\":\"Member number {n:>20}\"}}", "a".repeat(64), "b".repeat(48), "c".repeat(43), "d".repeat(43));
+        let mut alice = Member::new(b"a").unwrap();
+        let key = alice.new_signer().unwrap();
+        let id = alice.create_public(&key, about(0).as_bytes(), &[b'r'; 4000], true).unwrap();
+        let mut packages = Vec::new();
+        for n in 1..MOST_PQ_MEMBERS {
+            let mut member = Member::new(b"m").unwrap();
+            let key = member.new_signer().unwrap();
+            packages.push(member.key_package_as(&key, about(n).as_bytes(), true).unwrap());
+        }
+        let last = packages.pop().unwrap();
+        alice.commit(&id, &packages.iter().map(Vec::as_slice).collect::<Vec<_>>(), &[], None).unwrap();
+        // One comes and one goes, with the longest rules anew, in one commit.
+        let (commit, welcome) = alice.commit(&id, &[&last], &[1], Some((ADMIN, &[b's'; 4000]))).unwrap();
+        assert!(commit.len() < 62_000, "{} bytes", commit.len());
+        assert!(welcome.len() < 150_000, "{} bytes", welcome.len());
     }
 
     #[test]
