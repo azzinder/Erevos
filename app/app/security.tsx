@@ -185,8 +185,12 @@ export default function Security() {
   async function turnOff() {
     const ok = await confirm(t('Turn off the lock'), t('Erevos will open without a password. The second password stops working too.'));
     if (!ok) return;
-    // Should the lock come back, no pattern from before waits in it.
-    await removeWay(space, SPACE_WAY);
+    // Should the lock come back, no pattern from before waits in it. Not taken away, the lock stays on, and says so.
+    try {
+      await removeWay(space, SPACE_WAY);
+    } catch {
+      return setNote(t('Not saved. Try again.'));
+    }
     await removePasswordLock(space, currentSpace().key);
     // What the locked camera took for the spaces that no longer open goes (lib/camera-drops.ts).
     await dropsOfClosedSpaces(space, currentSpace().key).catch(() => undefined);

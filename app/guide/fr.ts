@@ -4333,6 +4333,14 @@ supprimerait ce que contiennent les emplacements retirés.
   dès que tu les lis. Qui voit les discussions de l’espace le voit aussi, et peut deviner qu’il y a des discussions
   masquées. Les lieux qui ont seulement **Prévenir quand un message arrive** n’ont pas de point : l’interrupteur
   devrait être gardé là où l’espace peut le lire.
+- **Lumière ou point sur l’écran de verrouillage :** avec **Recevoir une fois fermées** et un verrou par mot de passe
+  activés, deux interrupteurs de plus, chacun éteint sauf si tu l’allumes, disent sur l’écran de verrouillage qu’une
+  des discussions ou un des groupes du lieu a un message non lu. **Lumière sur l’écran de verrouillage** donne une
+  autre couleur à la lumière derrière le logo et la fait venir de la droite : un inconnu ne voit rien d’étrange, mais
+  qui connaît bien Erevos peut le deviner. **Point sur l’écran de verrouillage** affiche un petit point à côté de
+  **Schéma**, bien visible pour qui regarde le téléphone verrouillé. Aucun ne dit combien, ni où, et les deux partent
+  dès que tu les lis. Un lecteur d’écran dit le point, pas la lumière. Après un démarrage d’Erevos ou du téléphone,
+  ils ne montrent rien tant que tu n’as pas ouvert Erevos une fois avec son mot de passe.
 - **Elles se ferment toutes seules** dès qu’Erevos a été en arrière-plan plus de 30 secondes, comme se reverrouille le
   code PIN propre d’une discussion, mais pas pendant un appel, ni pendant que tu choisis une photo ou un fichier pour
   elles ou que tu prends une photo.

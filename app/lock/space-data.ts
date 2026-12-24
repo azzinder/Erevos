@@ -111,6 +111,11 @@ export type SpaceData = {
   // chats; for a space whose door is open (lock/doors.ts), on the lock of the other spaces. Off
   // unless set.
   sign: boolean;
+  // For a hidden place that receives while closed: whether the lock screen in front of its space says
+  // the same (lib/unread-signs.ts), by the light behind the mark (lock/gate.tsx), and by a dot beside
+  // Pattern. Each is off unless set.
+  lockLight: boolean;
+  lockDot: boolean;
   // Whether the space's contacts are told when this space was last open on the screen, and are
   // shown when theirs was (lib/last-seen.ts): off in a space made since 7.0.1, on in one from
   // before unless turned off (what it kept says so), and both ways, as one who tells nothing sees
@@ -195,6 +200,8 @@ export const EMPTY_SPACE: SpaceData = {
   relayKeys: {},
   stopped: 0,
   sign: false,
+  lockLight: false,
+  lockDot: false,
   lastSeen: false,
   tellOpen: true,
   sayTyping: true,
@@ -317,6 +324,8 @@ function checked(value: unknown): SpaceData {
     relayKeys: checkedRelayKeys(v.relayKeys),
     stopped: typeof v.stopped === 'number' && Number.isFinite(v.stopped) && v.stopped > 0 ? v.stopped : 0,
     sign: v.sign === true,
+    lockLight: v.lockLight === true,
+    lockDot: v.lockDot === true,
     lastSeen: v.lastSeen !== false,
     tellOpen: v.tellOpen !== false,
     ...(typeof v.adminLabel === 'string' && cleanLabel(v.adminLabel) ? { adminLabel: cleanLabel(v.adminLabel) } : {}),

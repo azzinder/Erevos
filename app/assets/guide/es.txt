@@ -4116,6 +4116,14 @@ lo que contienen los lugares que se quitaran.
   lupa de **Buscar chats** en la pantalla de inicio: nunca cuántos, ni dónde. Se va en cuanto los lees. Quien vea los
   chats del espacio también lo ve, y puede sospechar que hay chats ocultos. Los lugares que solo tienen **Avisar
   cuando llega un mensaje** no tienen punto: el interruptor tendría que guardarse donde el espacio puede leerlo.
+- **Luz o punto en la pantalla de bloqueo:** con **Recibir estando cerrados** y el bloqueo por contraseña activados,
+  dos interruptores más, cada uno apagado salvo que lo actives, dicen en la pantalla de bloqueo que uno de los chats o
+  grupos del lugar tiene un mensaje sin leer. **Luz en la pantalla de bloqueo** cambia el color de la luz detrás del
+  logo y hace que venga de la derecha: un extraño no ve nada raro, pero quien conozca bien Erevos puede adivinarlo.
+  **Punto en la pantalla de bloqueo** muestra un pequeño punto junto a **Patrón**, a la vista de quien mire el
+  teléfono bloqueado. Ninguno dice cuántos, ni dónde, y los dos se van en cuanto los lees. Un lector de pantalla dice
+  el punto, no la luz. Después de que Erevos o el teléfono arranque, no muestran nada hasta que abras Erevos una vez
+  con su contraseña.
 - **Se cierran solos** en cuanto Erevos ha estado en segundo plano más de 30 segundos, como se vuelve a bloquear el PIN
   propio de un chat, pero no durante una llamada, ni mientras eliges una foto o un archivo para ellos o haces una foto.
 - **Mientras están abiertos,** un mensaje que llega reproduce el sonido de mensajes nuevos, como en tus otros chats.

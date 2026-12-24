@@ -3924,6 +3924,13 @@ sadrže uklonjena mjesta.
   lupi u **Traži razgovore** na početnom ekranu: nikad koliko, ni gdje. Nestaje čim ih pročitate. Ko vidi razgovore
   prostora vidi i nju, i može pretpostaviti da postoje skriveni razgovori. Mjesta koja imaju samo **Javi kad stigne
   poruka** nemaju tačku: prekidač bi se morao čuvati tamo gdje ga prostor može pročitati.
+- **Svjetlo ili tačka na ekranu za zaključavanje:** uz uključeno **Primanje dok su zatvoreni** i zaključavanje
+  lozinkom, još dva prekidača, svaki isključen dok ga ne uključite, kažu na ekranu za zaključavanje da neki od
+  razgovora ili grupa mjesta ima nepročitanu poruku. **Svjetlo na ekranu za zaključavanje** daje svjetlu iza logotipa
+  drugu boju i ono dolazi zdesna: stranac ne vidi ništa čudno, ali ko dobro poznaje Erevos može to pogoditi. **Tačka
+  na ekranu za zaključavanje** pokazuje malu tačku pored **Uzorak**, vidljivu svakome ko pogleda zaključani telefon.
+  Nijedno ne kaže koliko, ni gdje, i oboje nestaju čim ih pročitate. Čitač ekrana izgovara tačku, ne svjetlo. Nakon
+  što se Erevos ili telefon pokrene, ne pokazuju ništa dok Erevos jednom ne otvorite njegovom lozinkom.
 - **Zatvaraju se sami** kad je Erevos bio u pozadini više od 30 sekundi, kao što se vlastiti PIN razgovora ponovo
   zaključava, ali ne tokom poziva, ni dok za njih birate fotografiju ili datoteku ili snimate fotografiju.
 - **Dok su otvoreni,** poruka koja stigne pušta zvuk za nove poruke, kao u vašim ostalim razgovorima. S Erevosom u

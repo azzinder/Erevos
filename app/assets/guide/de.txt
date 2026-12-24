@@ -4365,6 +4365,14 @@ löschen, was die weggenommenen Plätze enthalten.
   die Chats des Bereichs sieht, sieht ihn auch und kann vermuten, dass es versteckte Chats gibt. Orte, die nur
   **Melden, wenn eine Nachricht kommt** haben, bekommen keinen Punkt: Der Schalter müsste dort liegen, wo der Bereich
   ihn lesen kann.
+- **Licht oder Punkt auf dem Sperrbildschirm:** mit **Empfangen, wenn geschlossen** und einer Passwortsperre sagen
+  zwei weitere Schalter, jeder aus, außer du schaltest ihn ein, auf dem Sperrbildschirm, dass einer der Chats oder
+  eine der Gruppen des Ortes eine ungelesene Nachricht hat. **Licht auf dem Sperrbildschirm** gibt dem Licht hinter
+  dem Logo eine andere Farbe und lässt es von rechts kommen: Ein Fremder sieht nichts Auffälliges, aber wer Erevos gut
+  kennt, kann es erraten. **Punkt auf dem Sperrbildschirm** zeigt einen kleinen Punkt neben **Muster**, gut sichtbar
+  für jeden, der das gesperrte Telefon ansieht. Keines sagt, wie viele oder wo, und beide gehen, sobald du sie liest.
+  Ein Screenreader sagt den Punkt an, nicht das Licht. Nach einem Start von Erevos oder des Telefons zeigen sie
+  nichts, bis du Erevos einmal mit seinem Passwort öffnest.
 - **Sie schließen sich von selbst,** sobald Erevos mehr als 30 Sekunden im Hintergrund war, so wie sich die eigene PIN
   eines Chats wieder sperrt, aber nicht während eines Anrufs und nicht, während du ein Foto oder eine Datei für sie
   wählst oder ein Foto aufnimmst.

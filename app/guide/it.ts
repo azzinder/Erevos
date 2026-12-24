@@ -4135,6 +4135,14 @@ cancellerebbe quello che contengono i posti tolti.
   **Cerca nelle chat** nella schermata principale: mai quanti, né dove. Se ne va appena li leggi. Chi vede le chat
   dello spazio lo vede anche lui, e può intuire che ci sono chat nascoste. I posti che hanno solo **Avvisa quando
   arriva un messaggio** non hanno il punto: l’interruttore dovrebbe stare dove lo spazio può leggerlo.
+- **Luce o punto sulla schermata di blocco:** con **Ricevere da chiuse** e il blocco a password attivi, altri due
+  interruttori, ognuno spento a meno che non lo accendi, dicono sulla schermata di blocco che una delle chat o dei
+  gruppi del posto ha un messaggio non letto. **Luce sulla schermata di blocco** cambia colore alla luce dietro il
+  logo e la fa venire da destra: un estraneo non vede nulla di strano, ma chi conosce bene Erevos può intuirlo.
+  **Punto sulla schermata di blocco** mostra un piccolo punto accanto a **Sequenza**, ben visibile a chi guarda il
+  telefono bloccato. Nessuno dei due dice quanti, né dove, ed entrambi se ne vanno appena li leggi. Uno screen reader
+  dice il punto, non la luce. Dopo che Erevos o il telefono è ripartito, non mostrano nulla finché non apri Erevos una
+  volta con la sua password.
 - **Si chiudono da sole** appena Erevos è stato in background per più di 30 secondi, come si riblocca il PIN di una
   chat, ma non durante una chiamata, né mentre scegli una foto o un file per loro o scatti una foto.
 - **Mentre sono aperte,** un messaggio che arriva fa sentire il suono dei nuovi messaggi, come nelle tue altre chat.

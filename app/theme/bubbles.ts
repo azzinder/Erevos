@@ -151,8 +151,8 @@ export function oursSoftTile(colors: TheirsInks & Pick<Colors, 'bubbleMine'>): T
   return inkTile(colors, OURS_INKS, 'lightness', mixHex(dark ? OURS_SOFT_DARK : '#FFFFFF', colors.primary, dark ? 0.42 : 0.3));
 }
 
-/** A #rrggbb colour with its lightness moved by `by` (−1…1), its hue and saturation kept. */
-export function withLightness(hex: string, by: number): string {
+/** A #rrggbb colour with its lightness moved by `by` (−1…1), its saturation kept, and its hue unless turned by `turn` degrees. */
+export function withLightness(hex: string, by: number, turn = 0): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
@@ -161,6 +161,7 @@ export function withLightness(hex: string, by: number): string {
   const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
   let h = 0;
   if (d !== 0) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h += turn / 60;
   const L = Math.min(1, Math.max(0, l + by));
   const c = (1 - Math.abs(2 * L - 1)) * sat;
   const x = c * (1 - Math.abs(((h % 6) + 6) % 2 - 1));

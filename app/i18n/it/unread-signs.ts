@@ -21,4 +21,18 @@ export const unreadSigns: Record<string, string> = {
     "Finché una di queste chat nascoste ha un messaggio non letto, un piccolo punto compare sulla lente di Cerca nelle chat in questo spazio: mai quanti, né dove. Chi vede le chat dello spazio lo vede anche lui, e può intuire che ci sono chat nascoste.",
   "Messages unread here show only once you open these hidden chats.":
     "I messaggi non letti qui si vedono solo quando apri queste chat nascoste.",
+  "Light on the lock screen":
+    "Luce sulla schermata di blocco",
+  "While one of these hidden chats has a message unread, the light behind the logo on the lock screen changes colour and comes from the right. Nothing says why, but whoever knows Erevos well may guess it.":
+    "Finché una di queste chat nascoste ha un messaggio non letto, la luce dietro il logo sulla schermata di blocco cambia colore e viene da destra. Nulla dice perché, ma chi conosce bene Erevos può intuirlo.",
+  "The light behind the logo on the lock screen stays as it is, whatever comes here.":
+    "La luce dietro il logo sulla schermata di blocco resta com’è, qualunque cosa arrivi qui.",
+  "Dot on the lock screen":
+    "Punto sulla schermata di blocco",
+  "While one of these hidden chats has a message unread, a small dot shows beside Pattern on the lock screen: never how many, nor where. Whoever looks at the locked phone sees it too, and may guess there are hidden chats.":
+    "Finché una di queste chat nascoste ha un messaggio non letto, un piccolo punto compare accanto a Sequenza sulla schermata di blocco: mai quanti, né dove. Chi guarda il telefono bloccato lo vede anche lui, e può intuire che ci sono chat nascoste.",
+  "The lock screen shows no dot, whatever comes here.":
+    "La schermata di blocco non mostra alcun punto, qualunque cosa arrivi qui.",
+  "After Erevos starts again, the lock screen says nothing until you open it once with the password.":
+    "Quando Erevos riparte, la schermata di blocco non dice nulla finché non lo apri una volta con la password.",
 };

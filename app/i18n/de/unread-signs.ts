@@ -21,4 +21,18 @@ export const unreadSigns: Record<string, string> = {
     "Solange einer dieser versteckten Chats eine ungelesene Nachricht hat, zeigt sich ein kleiner Punkt auf der Lupe von „Chats durchsuchen“ in diesem Bereich: nie wie viele, noch wo. Wer die Chats des Bereichs sieht, sieht ihn auch und kann vermuten, dass es versteckte Chats gibt.",
   "Messages unread here show only once you open these hidden chats.":
     "Ungelesenes hier zeigt sich erst, wenn du diese versteckten Chats öffnest.",
+  "Light on the lock screen":
+    "Licht auf dem Sperrbildschirm",
+  "While one of these hidden chats has a message unread, the light behind the logo on the lock screen changes colour and comes from the right. Nothing says why, but whoever knows Erevos well may guess it.":
+    "Solange einer dieser versteckten Chats eine ungelesene Nachricht hat, wechselt das Licht hinter dem Logo auf dem Sperrbildschirm die Farbe und kommt von rechts. Nichts sagt, warum, aber wer Erevos gut kennt, kann es erraten.",
+  "The light behind the logo on the lock screen stays as it is, whatever comes here.":
+    "Das Licht hinter dem Logo auf dem Sperrbildschirm bleibt, wie es ist, was auch immer hier ankommt.",
+  "Dot on the lock screen":
+    "Punkt auf dem Sperrbildschirm",
+  "While one of these hidden chats has a message unread, a small dot shows beside Pattern on the lock screen: never how many, nor where. Whoever looks at the locked phone sees it too, and may guess there are hidden chats.":
+    "Solange einer dieser versteckten Chats eine ungelesene Nachricht hat, zeigt sich auf dem Sperrbildschirm neben Muster ein kleiner Punkt: nie wie viele, noch wo. Wer das gesperrte Telefon ansieht, sieht ihn auch und kann vermuten, dass es versteckte Chats gibt.",
+  "The lock screen shows no dot, whatever comes here.":
+    "Der Sperrbildschirm zeigt keinen Punkt, was auch immer hier ankommt.",
+  "After Erevos starts again, the lock screen says nothing until you open it once with the password.":
+    "Nach einem neuen Start von Erevos sagt der Sperrbildschirm nichts, bis du es einmal mit dem Passwort öffnest.",
 };

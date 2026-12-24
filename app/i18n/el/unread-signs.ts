@@ -21,4 +21,18 @@ export const unreadSigns: Record<string, string> = {
     "Όσο μία από αυτές τις κρυφές συνομιλίες έχει αδιάβαστο μήνυμα, μια μικρή κουκκίδα φαίνεται στον μεγεθυντικό φακό της Αναζήτησης συνομιλιών σε αυτόν τον χώρο: ποτέ πόσα, ούτε πού. Όποιος βλέπει τις συνομιλίες του χώρου τη βλέπει κι αυτός, και μπορεί να μαντέψει ότι υπάρχουν κρυφές συνομιλίες.",
   "Messages unread here show only once you open these hidden chats.":
     "Τα αδιάβαστα μηνύματα εδώ φαίνονται μόνο όταν ανοίξεις αυτές τις κρυφές συνομιλίες.",
+  "Light on the lock screen":
+    "Φως στην οθόνη κλειδώματος",
+  "While one of these hidden chats has a message unread, the light behind the logo on the lock screen changes colour and comes from the right. Nothing says why, but whoever knows Erevos well may guess it.":
+    "Όσο μία από αυτές τις κρυφές συνομιλίες έχει αδιάβαστο μήνυμα, το φως πίσω από το σήμα στην οθόνη κλειδώματος αλλάζει χρώμα και έρχεται από δεξιά. Τίποτα δεν λέει γιατί, αλλά όποιος ξέρει καλά το Erevos μπορεί να το μαντέψει.",
+  "The light behind the logo on the lock screen stays as it is, whatever comes here.":
+    "Το φως πίσω από το σήμα στην οθόνη κλειδώματος μένει όπως είναι, ό,τι κι αν έρθει εδώ.",
+  "Dot on the lock screen":
+    "Κουκκίδα στην οθόνη κλειδώματος",
+  "While one of these hidden chats has a message unread, a small dot shows beside Pattern on the lock screen: never how many, nor where. Whoever looks at the locked phone sees it too, and may guess there are hidden chats.":
+    "Όσο μία από αυτές τις κρυφές συνομιλίες έχει αδιάβαστο μήνυμα, μια μικρή κουκκίδα φαίνεται δίπλα στο Σχέδιο στην οθόνη κλειδώματος: ποτέ πόσα, ούτε πού. Όποιος κοιτάξει το κλειδωμένο τηλέφωνο τη βλέπει κι αυτός, και μπορεί να μαντέψει ότι υπάρχουν κρυφές συνομιλίες.",
+  "The lock screen shows no dot, whatever comes here.":
+    "Η οθόνη κλειδώματος δεν δείχνει κουκκίδα, ό,τι κι αν έρθει εδώ.",
+  "After Erevos starts again, the lock screen says nothing until you open it once with the password.":
+    "Αφού ξεκινήσει ξανά το Erevos, η οθόνη κλειδώματος δεν δείχνει τίποτα μέχρι να το ανοίξεις μία φορά με τον κωδικό.",
 };

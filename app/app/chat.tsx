@@ -688,6 +688,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [placeName, setPlaceName] = useState<string | null>(null);
   // Whether a dot on the search of the space's chats says these hidden chats have a message unread (SpaceData.sign, lib/unread-signs.ts).
   const [placeSign, setPlaceSign] = useState(false);
+  // Whether the lock screen says it too: by the light behind the mark, and by a dot beside Pattern (SpaceData.lockLight, lockDot).
+  const [lockSigns, setLockSigns] = useState({ lockLight: false, lockDot: false });
   // Whether the Collection is on, for its way in at the top of hidden chats (lib/modules.ts).
   const modules = useModules();
   // Direct connections (lib/direct.ts), read again as the switch or a Tor setting changes: never of hidden chats.
@@ -2141,6 +2143,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         if (!hiddenKey) setSayTypingOn(data.sayTyping);
         setTellOpenOn(data.tellOpen);
         if (hiddenKey) setPlaceSign(data.sign);
+        if (hiddenKey) setLockSigns({ lockLight: data.lockLight, lockDot: data.lockDot });
         setHomeUrl(data.spare.url);
         setHomeToken(data.spare.token);
         setOwnQueue(data.ownQueue);
@@ -6458,6 +6461,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     });
   }
 
+  // Has the lock screen say these hidden chats have a message unread, in one of its two ways, or no longer.
+  function changeLockSign(which: 'lockLight' | 'lockDot', on: boolean) {
+    if (!hiddenKey) return;
+    setLockSigns((was) => ({ ...was, [which]: on }));
+    updateHiddenData(currentSpace().space, pocket, hiddenKey, { [which]: on }).catch((error) => {
+      setLockSigns((was) => ({ ...was, [which]: !on }));
+      setNote(errorText(error));
+    });
+  }
+
   // Has these hidden chats say a message came while they are closed, or no longer.
   async function changeWatched(on: boolean) {
     const { space, key } = currentSpace();
@@ -8904,6 +8917,25 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                             ? t('While one of these hidden chats has a message unread, a small dot shows on the magnifier of Search chats in this space: never how many, nor where. Whoever sees the space\'s chats sees it too, and may guess there are hidden chats.')
                             : t('Messages unread here show only once you open these hidden chats.')}
                         </Text>
+                        {onGiveWay ? (
+                          <>
+                            <DetailRow title={t('Light on the lock screen')} checked={lockSigns.lockLight} onPress={() => changeLockSign('lockLight', !lockSigns.lockLight)} />
+                            <Text variant="caption" tone="muted">
+                              {lockSigns.lockLight
+                                ? t('While one of these hidden chats has a message unread, the light behind the logo on the lock screen changes colour and comes from the right. Nothing says why, but whoever knows Erevos well may guess it.')
+                                : t('The light behind the logo on the lock screen stays as it is, whatever comes here.')}
+                            </Text>
+                            <DetailRow title={t('Dot on the lock screen')} checked={lockSigns.lockDot} onPress={() => changeLockSign('lockDot', !lockSigns.lockDot)} />
+                            <Text variant="caption" tone="muted">
+                              {lockSigns.lockDot
+                                ? t('While one of these hidden chats has a message unread, a small dot shows beside Pattern on the lock screen: never how many, nor where. Whoever looks at the locked phone sees it too, and may guess there are hidden chats.')
+                                : t('The lock screen shows no dot, whatever comes here.')}
+                            </Text>
+                            {lockSigns.lockLight || lockSigns.lockDot ? (
+                              <Text variant="caption" tone="muted">{t('After Erevos starts again, the lock screen says nothing until you open it once with the password.')}</Text>
+                            ) : null}
+                          </>
+                        ) : null}
                       </>
                     ) : null}
                     {canRingInBackground && !receiving ? (

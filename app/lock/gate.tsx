@@ -12,6 +12,7 @@ import { useScreenReader } from '../components/people-map';
 import { Segments } from '../components/segments';
 import { Button, Input, Text, TextButton } from '../components/ui';
 import { mixHex, withAlpha } from '../theme/colors';
+import { withLightness } from '../theme/bubbles';
 import { useColors, useTheme } from '../theme/context';
 
 import { BiometricError, biometricOffered, biometricOfferedBefore, biometricRenewWanted, renewBiometric, skipBiometricRenew, unlockWithBiometric } from './biometric';
@@ -27,6 +28,7 @@ import { moduleOn } from '../lib/modules';
 import { PATTERN_LEAST } from '../lib/pattern';
 import { wipeNow } from '../lib/panic';
 import { openKey } from '../lib/store-key';
+import { hiddenSigns, NO_SIGNS, onSignsChange } from '../lib/unread-signs';
 import { biometricSealer } from '../modules/erevos-biometric';
 import { openEmergencyDial, phoneStatus } from '../modules/erevos-phone';
 
@@ -66,6 +68,7 @@ export function PasswordGate({ config, space, onUnlock, onHidden }: {
   // after a fingerprint that did not open Erevos, when the password is what is left to give.
   const [fieldTurn, setFieldTurn] = useState(0);
   const colors = useColors();
+  const signs = useHiddenSigns(space);
 
   useEffect(() => {
     let live = true;
@@ -211,7 +214,7 @@ export function PasswordGate({ config, space, onUnlock, onHidden }: {
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.container, { backgroundColor: colors.ground }]}>
       <View style={styles.column}>
-        <Orb>
+        <Orb turned={signs.light}>
           <Logo />
         </Orb>
         <Text variant="title">{editionName()}</Text>
@@ -219,7 +222,7 @@ export function PasswordGate({ config, space, onUnlock, onHidden }: {
           <Segments
             items={[
               { key: 'password', label: t('Password') },
-              { key: 'pattern', label: t('Pattern') },
+              { key: 'pattern', label: t('Pattern'), dot: signs.dot ? t('Unread messages elsewhere') : null },
             ]}
             current={way}
             onPick={(next) => {
@@ -326,8 +329,16 @@ function WayGate({ space, onUnlock, onHidden }: { space?: number; onUnlock: (spa
       setBusy(false);
     }
     if (!place || !live.current) return;
-    if (behind) await onUnlock(behind);
-    else onHidden(place);
+    if (!behind) return onHidden(place);
+    setBusy(true);
+    try {
+      await onUnlock(behind);
+    } catch (e) {
+      // It stays locked, and can be tried again, as after a password.
+      if (live.current) setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      if (live.current) setBusy(false);
+    }
   }
 
   if (!ready) {
@@ -393,20 +404,52 @@ function WayGate({ space, onUnlock, onHidden }: { space?: number; onUnlock: (spa
 }
 
 /**
- * A sphere of light in the edition's colours behind the mark (#145 Η): lit from the top left,
- * glowing around. Behind the mark, so the mark keeps its own colours.
+ * What the lock screen in front of `space` says of a message unread in hidden chats, for those that
+ * asked for it (lib/unread-signs.ts): read again as messages come. Nothing before a space is open.
  */
-function Orb({ children }: { children: React.ReactNode }) {
+function useHiddenSigns(space?: number) {
+  const [signs, setSigns] = useState(NO_SIGNS);
+  useEffect(() => {
+    if (space === undefined) return;
+    let live = true;
+    // Only what was read last counts: messages may come while an earlier look still goes on.
+    let turn = 0;
+    const read = () => {
+      const mine = ++turn;
+      void hiddenSigns()
+        .catch(() => NO_SIGNS)
+        .then((next) => {
+          if (live && mine === turn) setSigns((was) => (was.light === next.light && was.dot === next.dot ? was : next));
+        });
+    };
+    read();
+    const stop = onSignsChange(read);
+    return () => {
+      live = false;
+      stop();
+    };
+  }, [space]);
+  return signs;
+}
+
+/**
+ * A sphere of light in the edition's colours behind the mark (#145 Η): lit from the top left,
+ * glowing around. Behind the mark, so the mark keeps its own colours. `turned`: hidden chats that
+ * asked for it have a message unread: another colour, lit from the right, so that it shows also to
+ * whoever does not tell the colours apart. Nothing says it in words.
+ */
+function Orb({ turned = false, children }: { turned?: boolean; children: React.ReactNode }) {
   const colors = useColors();
+  const light = turned ? withLightness(colors.primary, 0.14, 45) : colors.primary;
   const size = 112;
-  const hi = mixHex(colors.primary, '#FFFFFF', 0.5);
+  const hi = mixHex(light, '#FFFFFF', 0.5);
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <View
         pointerEvents="none"
         style={[
-          { position: 'absolute', width: size, height: size, borderRadius: size / 2, boxShadow: `0px 12px 40px -6px ${withAlpha(colors.primary, 0.7)}`, opacity: 0.9 },
-          gradientStyle(`radial-gradient(circle at 30% 25%, ${hi} 0%, ${colors.primary} 45%, ${mixHex(colors.primary, '#000000', 0.35)} 100%)`),
+          { position: 'absolute', width: size, height: size, borderRadius: size / 2, boxShadow: `0px 12px 40px -6px ${withAlpha(light, 0.7)}`, opacity: 0.9 },
+          gradientStyle(`radial-gradient(circle at ${turned ? 70 : 30}% 25%, ${hi} 0%, ${light} 45%, ${mixHex(light, '#000000', 0.35)} 100%)`),
         ]}
       />
       {children}

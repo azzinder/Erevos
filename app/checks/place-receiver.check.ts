@@ -18,7 +18,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
@@ -36,7 +36,7 @@ import { startHiddenNotices } from '../lib/hidden-notices';
 import { hiddenRinging, setHiddenRinging } from '../lib/hidden-ring';
 import { holdPlace, onPlaceMessage, onPlaceRing, placesRead, receivesPocket, startPlaceReceiver, takePlaceCalls } from '../lib/place-receiver';
 import { keepReceived, setAppShown } from '../lib/receiver';
-import { hiddenSign } from '../lib/unread-signs';
+import { hiddenSign, hiddenSigns, NO_SIGNS } from '../lib/unread-signs';
 import { createQueue, fromHex, receiveMessage, sendMessage, setThroughTor, toHex } from '../lib/relay';
 import type { SpaceChats } from '../lib/space-chats';
 import { spaceGroups } from '../lib/space-groups';
@@ -253,6 +253,27 @@ test('a closed place that receives keeps what comes, tells its sender, rings cal
     assert.equal(await hiddenSign(), false);
     await updateHiddenData(0, 1, placeKey, { sign: true });
     assert.equal(await hiddenSign(), true);
+    // The lock screen's own two, each only once asked for, and none for the other.
+    assert.deepEqual(await hiddenSigns(), { home: true, light: false, dot: false });
+    await updateHiddenData(0, 1, placeKey, { sign: false, lockLight: true });
+    assert.deepEqual(await hiddenSigns(), { home: false, light: true, dot: false });
+    await updateHiddenData(0, 1, placeKey, { lockLight: false, lockDot: true });
+    assert.deepEqual(await hiddenSigns(), { home: false, light: false, dot: true });
+    await updateHiddenData(0, 1, placeKey, { sign: true, lockLight: true });
+    assert.deepEqual(await hiddenSigns(), { home: true, light: true, dot: true });
+    // Asked for twice, the same; and one that could not be kept leaves what was.
+    await updateHiddenData(0, 1, placeKey, { lockLight: true });
+    assert.deepEqual(await hiddenSigns(), { home: true, light: true, dot: true });
+    const set = store.set.bind(store);
+    store.set = () => {
+      throw new Error('full');
+    };
+    try {
+      await assert.rejects(updateHiddenData(0, 1, placeKey, { lockLight: false }));
+    } finally {
+      store.set = set;
+    }
+    assert.deepEqual(await hiddenSigns(), { home: true, light: true, dot: true });
     // Someone new, a message request: told nothing back until accepted.
     assert.equal(bob.e2e.contacts()[0].request, true);
     await bob.e2e.acceptRequest(bob.e2e.contacts()[0].identity);
@@ -309,10 +330,10 @@ test('a closed place that receives keeps what comes, tells its sender, rings cal
 
     // Read, the dot goes.
     for (const contact of bob.e2e.contacts()) await bob.history.mark(`contact:${contact.identity}`, false, 2, Date.now());
-    assert.equal(await hiddenSign(), false);
+    assert.deepEqual(await hiddenSigns(), NO_SIGNS);
     await write('one more');
     await until(() => texts().includes('one more'));
-    assert.equal(await hiddenSign(), true);
+    assert.deepEqual(await hiddenSigns(), { home: true, light: true, dot: true });
 
     // Switched off, nothing reads it any more: what comes waits on the relay.
     await keepPlace(0, spaceKey, 1, null);
@@ -323,7 +344,7 @@ test('a closed place that receives keeps what comes, tells its sender, rings cal
     assert.equal(texts().length, count);
     assert.ok(await receiveMessage(relay, fromHex(bobQueue.recipientHex)));
     // Nor is its dot asked of then.
-    assert.equal(await hiddenSign(), false);
+    assert.deepEqual(await hiddenSigns(), NO_SIGNS);
   } finally {
     setThroughTor('off');
     setHiddenRinging(null);
@@ -528,4 +549,11 @@ test('hidden chats linked on their own sync while they receive closed, and not w
     pixelLinks.close();
     setCurrentSpace(null);
   }
+});
+
+test('the lock screen says a message waits only once a space is open, and by what was read last', () => {
+  const gate = readFileSync(new URL('../lock/gate.tsx', import.meta.url), 'utf8');
+  assert.match(gate, /if \(space === undefined\) return;/);
+  assert.match(gate, /\.catch\(\(\) => NO_SIGNS\)/);
+  assert.match(gate, /if \(live && mine === turn\) setSigns/);
 });

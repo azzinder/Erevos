@@ -14,7 +14,8 @@ import { Text } from './ui';
 // his card on the mock-up of Calls and Contacts): the Calls' Recents, Keypad and Favourites.
 
 export function Segments<K extends string>({ items, current, onPick }: {
-  items: readonly { key: K; label: string }[];
+  /** `dot`: a small dot after the label, and what it says to a screen reader. */
+  items: readonly { key: K; label: string; dot?: string | null }[];
   current: K;
   onPick: (key: K) => void;
 }) {
@@ -40,9 +41,11 @@ export function Segments<K extends string>({ items, current, onPick }: {
             }}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={item.label}
+            accessibilityLabel={item.dot ? `${item.label}, ${item.dot}` : item.label}
             style={({ pressed }) => ({
               flex: 1,
+              flexDirection: 'row',
+              gap: 6,
               minHeight: 40,
               paddingHorizontal: 6,
               alignItems: 'center',
@@ -52,9 +55,10 @@ export function Segments<K extends string>({ items, current, onPick }: {
               boxShadow: on ? `0px 4px 14px ${withAlpha(colors.primary, 0.35)}` : undefined,
             })}
           >
-            <Text variant="label" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} color={on ? colors.onPrimary : colors.textMuted}>
+            <Text variant="label" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ flexShrink: 1 }} color={on ? colors.onPrimary : colors.textMuted}>
               {item.label}
             </Text>
+            {item.dot ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: on ? colors.onPrimary : colors.primary }} /> : null}
           </Pressable>
         );
       })}

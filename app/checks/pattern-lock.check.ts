@@ -401,7 +401,7 @@ test('the lock screen offers a pattern to everyone, opens on the password, and n
   for (const words of said) assert.doesNotMatch(words, /hidden/i);
   // A pattern opens nothing while no space goes on behind.
   assert.match(gate, /if \(busy \|\| !ready\) return;/);
-  assert.match(gate, /else onHidden\(place\);/);
+  assert.match(gate, /if \(!behind\) return onHidden\(place\);/);
   // Its field shows no line there.
   for (const pad of gate.matchAll(/<PatternPad[^>]*/g)) assert.doesNotMatch(pad[0], /\bline\b|onDots/);
 });
@@ -490,6 +490,6 @@ t('a pattern of the space that could not be saved leaves the one before', async 
 test('the pattern of the space is set only with its password, opens as the password does, and goes with the lock', () => {
   const security = read('app/security.tsx');
   assert.match(security, /if \(!\(await ownSpaceKey\(space, password\)\)\) return false;\n\s+setEditing\(null\);\n\s+setDrawing\(/);
-  assert.match(security, /await removeWay\(space, SPACE_WAY\);\n\s+await removePasswordLock\(/);
-  assert.match(read('lock/gate.tsx'), /if \(!place \|\| !live\.current\) return;\n\s+if \(behind\) await onUnlock\(behind\);\n\s+else onHidden\(place\);/);
+  assert.match(security, /try \{\n\s+await removeWay\(space, SPACE_WAY\);\n\s+\} catch \{\n\s+return setNote\([^\n]+\n\s+\}\n\s+await removePasswordLock\(/);
+  assert.match(read('lock/gate.tsx'), /if \(!place \|\| !live\.current\) return;\n\s+if \(!behind\) return onHidden\(place\);\n\s+setBusy\(true\);\n\s+try \{\n\s+await onUnlock\(behind\);\n\s+\} catch \(e\) \{[^}]+setError/);
 });

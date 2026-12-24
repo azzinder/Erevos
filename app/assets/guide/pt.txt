@@ -4092,6 +4092,13 @@ as posições retiradas guardam.
   aparece na lupa de **Buscar conversas** na tela inicial: nunca quantas, nem onde. Some assim que você as lê. Quem vê
   as conversas do espaço também o vê, e pode suspeitar que há conversas ocultas. Os lugares que só têm **Avisar quando
   chega uma mensagem** não têm ponto: o interruptor teria de ficar onde o espaço pode lê-lo.
+- **Luz ou ponto na tela de bloqueio:** com **Receber quando fechadas** e o bloqueio por senha ligados, mais dois
+  interruptores, cada um desligado a menos que você o ligue, dizem na tela de bloqueio que uma das conversas ou grupos
+  do lugar tem uma mensagem não lida. **Luz na tela de bloqueio** muda a cor da luz atrás do logo e faz com que ela
+  venha da direita: um estranho não vê nada de estranho, mas quem conhece bem o Erevos pode adivinhar. **Ponto na tela
+  de bloqueio** mostra um pequeno ponto ao lado de **Padrão**, à vista de quem olhar para o celular bloqueado. Nenhum
+  diz quantas, nem onde, e os dois somem assim que você as lê. Um leitor de tela diz o ponto, não a luz. Depois que o
+  Erevos ou o celular inicia, eles não mostram nada até você abrir o Erevos uma vez com a senha.
 - **Elas fecham sozinhas** depois que o Erevos fica em segundo plano por mais de 30 segundos, como o PIN próprio de
   uma conversa bloqueia de novo, mas não durante uma chamada, nem enquanto você escolhe uma foto ou um arquivo para
   elas ou tira uma foto.

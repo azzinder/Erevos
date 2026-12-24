@@ -3816,6 +3816,13 @@ what the places taken away hold.
   nor where. It goes once you read them. Whoever sees the space's chats sees it too, and may guess there are hidden
   chats. Places that only **Say when a message comes** get no dot: the switch would have to be kept where the space
   could read it.
+- **Light or dot on the lock screen:** with **Receive while closed** and a password lock on, two switches more, each
+  off unless you turn it on, say on the lock screen that one of the place's chats or groups has a message unread.
+  **Light on the lock screen** gives the light behind the logo another colour and has it come from the right: a
+  stranger sees nothing odd, but whoever knows Erevos well may guess it. **Dot on the lock screen** shows a small dot
+  beside **Pattern**, plain to see for whoever looks at the locked phone. Neither says how many, nor where, and both
+  go once you read them. A screen reader says the dot, not the light. After Erevos or the phone starts, they show
+  nothing until you open Erevos once with its password.
 - **They close by themselves** once Erevos was in the background for more than 30 seconds, as a chat's own PIN
   locks again, but not during a call, nor while you pick a photo or a file for them or take a photo.
 - **While they are open,** a message that comes plays the sound for new messages, as in your other chats. With Erevos

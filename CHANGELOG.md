@@ -20,6 +20,8 @@ and 0.1.15 never came out.
   glass, could draw it too: the guide says both.
 - **Your other chats open with a pattern too**: under **Lock and second password**, turn on **Pattern** with your
   password. It opens the space, and the one of hidden chats opens only them, both drawn in the same field.
+- **The lock screen can say a message waits in hidden chats**: by a change of the light behind the logo, or by a dot
+  beside **Pattern**. Two switches inside the hidden chats, both off until you turn them on.
 - **A linked device says when older messages did not come**: if a part of the history was lost or damaged on its way
   from the phone, the computer says so, with how to bring it again. Until now it only counted what came.
 - **Last seen counts your linked computer**: a message written on a linked device that goes through your phone now

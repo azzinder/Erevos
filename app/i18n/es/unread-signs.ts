@@ -21,4 +21,18 @@ export const unreadSigns: Record<string, string> = {
     "Mientras uno de estos chats ocultos tenga un mensaje sin leer, un pequeño punto aparece en la lupa de Buscar chats en este espacio: nunca cuántos, ni dónde. Quien vea los chats del espacio también lo ve, y puede sospechar que hay chats ocultos.",
   "Messages unread here show only once you open these hidden chats.":
     "Los mensajes sin leer aquí solo se ven cuando abres estos chats ocultos.",
+  "Light on the lock screen":
+    "Luz en la pantalla de bloqueo",
+  "While one of these hidden chats has a message unread, the light behind the logo on the lock screen changes colour and comes from the right. Nothing says why, but whoever knows Erevos well may guess it.":
+    "Mientras uno de estos chats ocultos tenga un mensaje sin leer, la luz detrás del logo en la pantalla de bloqueo cambia de color y viene de la derecha. Nada dice por qué, pero quien conozca bien Erevos puede adivinarlo.",
+  "The light behind the logo on the lock screen stays as it is, whatever comes here.":
+    "La luz detrás del logo en la pantalla de bloqueo se queda como está, llegue lo que llegue aquí.",
+  "Dot on the lock screen":
+    "Punto en la pantalla de bloqueo",
+  "While one of these hidden chats has a message unread, a small dot shows beside Pattern on the lock screen: never how many, nor where. Whoever looks at the locked phone sees it too, and may guess there are hidden chats.":
+    "Mientras uno de estos chats ocultos tenga un mensaje sin leer, un pequeño punto aparece junto a Patrón en la pantalla de bloqueo: nunca cuántos, ni dónde. Quien mire el teléfono bloqueado también lo ve, y puede sospechar que hay chats ocultos.",
+  "The lock screen shows no dot, whatever comes here.":
+    "La pantalla de bloqueo no muestra ningún punto, llegue lo que llegue aquí.",
+  "After Erevos starts again, the lock screen says nothing until you open it once with the password.":
+    "Cuando Erevos arranca de nuevo, la pantalla de bloqueo no dice nada hasta que lo abras una vez con la contraseña.",
 };
