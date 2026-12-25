@@ -187,7 +187,15 @@ jobs:
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
-          java-version: 21
+          # Gradle's is the last named; 25 knows ML-DSA (scripts/apk-sign-pair.sh).
+          java-version: |
+            25
+            21
+      - name: Check the keys for Android 17, before the long build
+        env:
+          ANDROID_PAIR_KEYSTORE_BASE64: ${{ secrets.ANDROID_PAIR_KEYSTORE_BASE64 }}
+          ANDROID_PAIR_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_PAIR_KEYSTORE_PASSWORD }}
+        run: scripts/apk-sign-pair.sh --check
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable, 2026-10-21
         with:
           toolchain: stable
@@ -247,6 +255,17 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a
+
+      # Beside the release key's signature, the pair that Android 17 and later want, once there is one.
+      - name: Sign it for Android 17 too
+        env:
+          ANDROID_KEYSTORE: app/android/app/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_PAIR_KEYSTORE_BASE64: ${{ secrets.ANDROID_PAIR_KEYSTORE_BASE64 }}
+          ANDROID_PAIR_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_PAIR_KEYSTORE_PASSWORD }}
+        run: scripts/apk-sign-pair.sh app/android/app/build/outputs/apk/release/app-release.apk
 
       - name: Check the APK
         run: |

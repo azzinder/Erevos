@@ -87,9 +87,12 @@ Calls that no longer close Erevos on Android, a pattern on the lock screen, and 
   it leaves, and tried again. Until now, with the connection cut at that moment, they were in the group and never knew.
 - **What the locked camera takes is post-quantum on the phone**: the key that Erevos keeps to encrypt it while locked
   has an ML-KEM-768 half too. Nothing to do: it is made the next time a space opens, and what was taken before opens.
-- **Releases can carry a second, post-quantum signature** (ML-DSA-65 beside Ed25519): once the release computer has made
-  that half of its keys, the web app, Check for updates and the portable app take only a release signed with both.
-  This version knows how; the keys come with a later one.
+- **Every release has a second, post-quantum signature** (ML-DSA-65 beside Ed25519): from this version on, the web app,
+  Check for updates and the portable app take only a release signed with both.
+- **On Android 17, the app itself is signed post-quantum too** (APK Signature Scheme v3.2): Android 17 checks
+  both a classical and an ML-DSA-65 signature. On every Android before it, nothing changes. It installs
+  over the Erevos you have, everything kept. On Android 17, an older Erevos refuses this one **From a phone nearby**:
+  update it another way this once.
 - **What goes to a contact's server through another is post-quantum in more cases**: its outer encryption, which hides
   which queue a message is for, now takes the other server's ML-KEM key from the first message after Erevos starts, from
   a place lent on a server, for messages carried by phones nearby once that server was reached since Erevos started,

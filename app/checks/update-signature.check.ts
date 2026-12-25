@@ -227,7 +227,7 @@ test('the server is asked once a day, and a release is told once, while it is ne
     // Signed by a key that is not the app's: asked, and nothing told.
     assert.equal(await lookForRelease(lphl, 28, day, v321.fetchImpl), null);
     // Erevos's own channel's statement first; while the server has none, as before.
-    assert.deepEqual([...v321.asked].sort(), ['android-update-erevos.json', 'android-update.json', 'release.json', 'release.sig'].map((n) => NOTICE_SERVER + n).sort());
+    assert.deepEqual([...v321.asked].sort(), ['android-update-erevos.json', 'android-update.json', 'release.json', 'release.pq.sig', 'release.sig'].map((n) => NOTICE_SERVER + n).sort());
     // Not asked again the same day, nor by a space that may not ask, nor when turned off.
     v321.asked.length = 0;
     assert.equal(await lookForRelease(lphl, 28, day + NOTICE_EVERY - 1, v321.fetchImpl, computer.pub), null);

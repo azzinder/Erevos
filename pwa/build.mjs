@@ -32,6 +32,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { CERTIFICATE, PAIR } from './apk.mjs';
 import { makeElementCall } from './element-call.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -187,9 +188,10 @@ write(
 // Android App Links (app/app.json, autoVerify for /i and /c): Android opens a tapped invite or
 // contact link in Erevos straight away only if this site says the app may, for the app signed with
 // the release key (the keystore on the DELL). Its certificate's SHA-256, as the release APKs carry
-// it in their signing block (read from 7.0.0-rc.1's). Android fetches the file itself, not through
+// it in their signing block (read from 7.0.0-rc.1's), and once there is one the pair's that Android 17
+// goes by (apk.mjs PAIR). Android fetches the file itself, not through
 // the worker, and wants it as JSON with no redirect.
-const RELEASE_CERTIFICATE = '49:F0:D9:BE:60:09:2F:02:CF:27:C5:24:67:52:55:01:93:A6:7B:81:21:29:BF:53:41:79:53:B7:C8:79:8E:69';
+const FINGERPRINTS = [CERTIFICATE, PAIR.classical, PAIR.pqc].filter(Boolean).map((sha256) => sha256.toUpperCase().match(/../g).join(':'));
 if (fs.existsSync(path.join(out, '.well-known'))) fail(`${from} has a .well-known/ of its own, where Android's App Links file goes.`);
 fs.mkdirSync(path.join(out, '.well-known'));
 write(
@@ -199,7 +201,7 @@ write(
       // Each edition is an app of its own (app/lib/update-channel.ts PACKAGES), all signed with that key.
       ...['app.erevos', 'app.erevos.plus', 'app.erevos.lite'].map((package_name) => ({
         relation: ['delegate_permission/common.handle_all_urls'],
-        target: { namespace: 'android_app', package_name, sha256_cert_fingerprints: [RELEASE_CERTIFICATE] },
+        target: { namespace: 'android_app', package_name, sha256_cert_fingerprints: FINGERPRINTS },
       })),
     ],
     null,

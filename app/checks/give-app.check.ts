@@ -74,7 +74,13 @@ test('the receiving Erevos keeps only Erevos, signed as it is, not older, with t
   const nearby = read(KOTLIN, 'NearbyApk.kt');
   const check = nearby.slice(nearby.indexOf('private fun check('));
   assert.match(check, /archive\.packageName != context\.packageName\) return "other-app"/);
-  assert.match(check, /if \(theirs != signers\(mine\)\) return "other-signer"/);
+  assert.match(check, /if \(!sameKeys\(signers\(mine\) \?: return "other-signer", theirs\)\) return "other-signer"/);
+  // Android 17 goes by the post-quantum key of a release, whose history begins with the release key:
+  // an Erevos from before takes one from after, and the other way round (F-Droid's has the first alone).
+  assert.match(nearby, /signing\.signingCertificateHistory/);
+  assert.match(nearby, /sameKeys\(mine: List<String>, theirs: List<String>\): Boolean = mine\.last\(\) in theirs \|\| theirs\.last\(\) in mine/);
+  // What it shows to compare is the one the website gives, the first.
+  assert.match(nearby, /signers\(mine\)\?\.first\(\)/);
   assert.match(check, /build < current\) "older"/);
   // Any reason not to keep it deletes the file before the installer could see it.
   assert.match(nearby, /if \(error != null\) \{\n\s+dest\.delete\(\)/);

@@ -9,7 +9,7 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
-import { createHash, createPrivateKey, createPublicKey, sign, verify, X509Certificate, type KeyObject } from 'node:crypto';
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify, X509Certificate, type KeyObject } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -20,9 +20,11 @@ import { setCore, type Core } from '../lib/core';
 import { channelSigningOf } from '../lib/update-signature';
 
 const ROOT = join(import.meta.dirname, '../..');
-const { CERTIFICATE, wrongApk } = (await import('../../pwa/apk.mjs')) as {
+type Pair = { classical: string; pqc: string };
+const { CERTIFICATE, PAIR, wrongApk } = (await import('../../pwa/apk.mjs')) as {
   CERTIFICATE: string;
-  wrongApk: (apk: Buffer, wanted: { package: string; name: string; build: number }, certificate?: string) => string | null;
+  PAIR: Pair;
+  wrongApk: (apk: Buffer, wanted: { package: string; name: string; build: number }, certificate?: string, pair?: Pair) => string | null;
 };
 const sha = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const have = (tool: string, arg = '--version') => {
@@ -80,28 +82,58 @@ function zip(files: [string, Buffer][]) {
 
 type AndroidKey = { key: KeyObject; certificate: Buffer };
 
-/** The APK signed with v2 and v3, as apksigner does. */
-function makeApk({ key, certificate }: AndroidKey, app: string, name: string, build: number, more: [string, Buffer][] = []) {
+/** The APK signed with v2 and v3, and with these keys by v3.2 (Android 17's), as apksigner does. */
+function makeApk(own: AndroidKey, app: string, name: string, build: number, more: [string, Buffer][] = [], pair: AndroidKey[] = [], alone = true) {
   const { entries, list, end } = zip([['AndroidManifest.xml', manifest(app, name, build)], ['classes.dex', Buffer.alloc((1 << 20) + 5, 7)], ...more]);
-  const chunks: Buffer[] = [];
+  const chunks = { sha256: [] as Buffer[], sha512: [] as Buffer[] };
   for (const part of [entries, list, end(entries.length)]) {
     for (let at = 0; at < part.length; at += 1 << 20) {
       const bytes = part.subarray(at, at + (1 << 20));
-      chunks.push(createHash('sha256').update(Buffer.concat([Buffer.from([0xa5]), u32(bytes.length), bytes])).digest());
+      for (const hash of ['sha256', 'sha512'] as const) chunks[hash].push(createHash(hash).update(Buffer.concat([Buffer.from([0xa5]), u32(bytes.length), bytes])).digest());
     }
   }
-  const digest = createHash('sha256').update(Buffer.concat([Buffer.from([0x5a]), u32(chunks.length), ...chunks])).digest();
-  const spki = createPublicKey(key).export({ format: 'der', type: 'spki' });
-  const kind = u32(0x0103);
-  const signer = (range: Buffer[]) => {
-    const signed = Buffer.concat([piece(piece(kind, piece(digest))), piece(piece(certificate)), ...range, piece()]);
-    return piece(piece(piece(signed), ...range, piece(piece(kind, piece(sign('sha256', signed, key)))), piece(spki)));
+  const digestOf = (chunks: Buffer[], hash: string) => createHash(hash).update(Buffer.concat([Buffer.from([0x5a]), u32(chunks.length), ...chunks])).digest();
+  const signer = (range: Buffer[], { key, certificate }: AndroidKey = own) => {
+    const pq = String(key.asymmetricKeyType) === 'ml-dsa-65';
+    const kind = u32(pq ? 0x0501 : 0x0103);
+    const signed = Buffer.concat([piece(piece(kind, piece(digestOf(chunks[pq ? 'sha512' : 'sha256'], pq ? 'sha512' : 'sha256')))), piece(piece(certificate)), ...range, piece()]);
+    return piece(piece(signed), ...range, piece(piece(kind, piece(sign(pq ? null : 'sha256', signed, key)))), piece(createPublicKey(key).export({ format: 'der', type: 'spki' })));
   };
-  const pair = (id: number, value: Buffer) => Buffer.concat([u64(4 + value.length), u32(id), value]);
-  const pairs = Buffer.concat([pair(0x7109871a, signer([])), pair(0xf05368c0, signer([u32(28), u32(0x7fffffff)])), pair(0x42726577, Buffer.alloc(9))]);
+  const block1 = (id: number, value: Buffer) => Buffer.concat([u64(4 + value.length), u32(id), value]);
+  const block3 = (id: number, from: number, keys: AndroidKey[]) => block1(id, piece(...keys.map((key) => signer([u32(from), u32(0x7fffffff)], key))));
+  const pairs = Buffer.concat([
+    ...(alone ? [block1(0x7109871a, piece(signer([]))), block3(0xf05368c0, 28, [own])] : []),
+    ...(pair.length ? [block3(0x70e1c89f, 37, pair)] : []),
+    block1(0x42726577, Buffer.alloc(9)),
+  ]);
   const size = u64(pairs.length + 24);
   const block = Buffer.concat([size, pairs, size, Buffer.from('APK Sig Block 42')]);
   return Buffer.concat([entries, block, list, end(entries.length + block.length)]);
+}
+
+/** Whether this Node signs with ML-DSA (24.8 or later): the pair of Android 17 needs it. */
+const NO_PQ = (() => {
+  try {
+    generateKeyPairSync('ml-dsa-65' as 'ed25519');
+    return false;
+  } catch {
+    return 'this Node has no ML-DSA';
+  }
+})();
+
+/** An ML-DSA-65 key and a certificate that says so: X.509 with nothing in it but what is needed. */
+function pqKey(): AndroidKey {
+  const { privateKey: key, publicKey } = generateKeyPairSync('ml-dsa-65' as 'ed25519');
+  const der = (tag: number, ...parts: Buffer[]) => {
+    const body = Buffer.concat(parts);
+    const n = body.length;
+    return Buffer.concat([Buffer.from(n < 128 ? [tag, n] : n < 256 ? [tag, 0x81, n] : [tag, 0x82, n >> 8, n & 255]), body]);
+  };
+  const kind = der(0x30, der(0x06, Buffer.from('6086480165030403' + '12', 'hex')));
+  const name = der(0x30, der(0x31, der(0x30, der(0x06, Buffer.from('550403', 'hex')), der(0x0c, Buffer.from('pq')))));
+  const when = der(0x30, der(0x17, Buffer.from('260101000000Z')), der(0x17, Buffer.from('460101000000Z')));
+  const body = der(0x30, der(0xa0, der(0x02, Buffer.from([2]))), der(0x02, Buffer.from([1])), kind, name, when, name, publicKey.export({ format: 'der', type: 'spki' }));
+  return { key, certificate: der(0x30, body, kind, der(0x03, Buffer.from([0]), sign(null, body, key))) };
 }
 
 function androidKey(dir: string, name: string): AndroidKey {
@@ -122,6 +154,7 @@ const env = () => ({
   EREVOS_RELEASES_URL: `file://${join(dir, 'downloads')}`,
   EREVOS_SOURCE_URL: `file://${join(dir, 'source')}`,
   EREVOS_APK_CERTIFICATE: sha(own.certificate),
+  EREVOS_APK_PAIR: '',
   GITHUB_ACTIONS: '',
 });
 const exec = promisify(execFile);
@@ -190,27 +223,88 @@ test("the APK check pins the certificate README.md gives", () => {
   assert.equal(shown?.replaceAll(':', '').toLowerCase(), CERTIFICATE);
 });
 
+test("from the pair on, an APK carries both of its signatures, whole and Erevos's own, beside the release key's", { skip: skip || NO_PQ }, () => {
+  const pq = pqKey();
+  const wanted = { package: 'app.erevos', name: '3.0.9', build: 9 };
+  const cert = sha(own.certificate);
+  const pair = { classical: sha(other.certificate), pqc: sha(pq.certificate) };
+  const why = (keys: AndroidKey[], alone = true, wants = pair) => wrongApk(makeApk(own, 'app.erevos', '3.0.9', 9, [], keys, alone), wanted, cert, wants);
+  assert.equal(why([other, pq]), null);
+  // Taken out: what a quantum computer that can make the release key's signature would hand out.
+  assert.match(why([])!, /has no post-quantum signature/);
+  // One half alone, another's half, the same half twice.
+  for (const keys of [[other], [pq], [other, pqKey()], [own, pq], [other, pq, pq], [pq, pq]]) assert.match(why(keys)!, /not of Erevos's pair/);
+  // Without the release key's own, no Android before 17 would take it.
+  assert.match(why([other, pq], false)!, /every Android before 17/);
+  // A byte of either half changed.
+  const apk = makeApk(own, 'app.erevos', '3.0.9', 9, [], [other, pq]);
+  const from = apk.indexOf(Buffer.from(Uint32Array.of(0x70e1c89f).buffer));
+  const to = apk.indexOf(Buffer.from('APK Sig Block 42')) - 40;
+  for (let at = from; at < to; at += 211) {
+    const changed = Buffer.from(apk);
+    changed[at] ^= 0x10;
+    assert.notEqual(wrongApk(changed, wanted, cert, pair), null, `byte ${at - from} of the pair's block`);
+  }
+});
+
+test('the pair is named whole or not at all, in every place that signs or trusts it', () => {
+  assert.equal(Boolean(PAIR.classical), Boolean(PAIR.pqc));
+  if (PAIR.pqc) for (const one of [PAIR.classical, PAIR.pqc]) assert.match(one, /^[0-9a-f]{64}$/);
+  assert.notEqual(PAIR.classical, CERTIFICATE);
+  // The web app's list for Android App Links has the pair too: Android 17 goes by it.
+  assert.match(readFileSync(join(ROOT, 'pwa/build.mjs'), 'utf8'), /\[CERTIFICATE, PAIR\.classical, PAIR\.pqc\]\.filter\(Boolean\)/);
+  for (const name of ['release', 'release-lite', 'release-android', 'test-apk']) {
+    const text = readFileSync(join(ROOT, `.github/workflows/${name}.yml`), 'utf8');
+    const [check, build, signs, looks] = ['apk-sign-pair.sh --check', './gradlew assembleRelease', 'apk-sign-pair.sh app/android/app/build/outputs/apk/release/app-release.apk', '- name: Check the APK'].map((part) => text.indexOf(part));
+    assert.ok(check > 0 && check < build && build < signs && signs < looks, name);
+  }
+});
+
+test('the step that signs for Android 17 leaves the APK alone without a pair, and stops when the pair or its secrets are missing', { skip }, () => {
+  const apk = join(dir, 'step.apk');
+  writeFileSync(apk, 'as Gradle left it');
+  const run = (pair: string, more: Record<string, string> = {}, arg = apk) => {
+    const { ANDROID_PAIR_KEYSTORE_BASE64: _, ANDROID_PAIR_KEYSTORE_PASSWORD: __, ...clean } = process.env;
+    try {
+      return { code: 0, said: execFileSync('bash', [join(ROOT, 'scripts/apk-sign-pair.sh'), arg], { env: { ...clean, EREVOS_APK_PAIR: pair, ...more }, stdio: 'pipe' }).toString() };
+    } catch (e) {
+      const { status, stderr } = e as { status: number; stderr: Buffer };
+      return { code: status, said: stderr.toString() };
+    }
+  };
+  const named = `${'a'.repeat(64)} ${'b'.repeat(64)}`;
+  assert.deepEqual([run('').code, run('', {}, '--check').code], [0, 0]);
+  assert.match(run(named).said, /ANDROID_KEYSTORE is missing/);
+  assert.match(run(named, {}, '--check').said, /ANDROID_PAIR_KEYSTORE_BASE64 is missing/);
+  assert.equal(run(named, { ANDROID_PAIR_KEYSTORE_BASE64: 'bm8=', ANDROID_PAIR_KEYSTORE_PASSWORD: 'x' }, '--check').code, 1);
+  assert.equal(run('a'.repeat(64)).code, 2);
+  assert.equal(readFileSync(apk, 'utf8'), 'as Gradle left it');
+});
+
 test('an APK passes only whole, with the right key, and as the app, version and build it is said to be', { skip }, () => {
   const apk = makeApk(own, 'app.erevos', '3.0.9', 9);
   const wanted = { package: 'app.erevos', name: '3.0.9', build: 9 };
   const cert = sha(own.certificate);
-  assert.equal(wrongApk(apk, wanted, cert), null);
-  assert.match(wrongApk(apk, wanted)!, /another certificate/);
-  assert.match(wrongApk(makeApk(other, 'app.erevos', '3.0.9', 9), wanted, cert)!, /another certificate/);
-  assert.match(wrongApk(apk, { ...wanted, package: 'app.erevos.plus' }, cert)!, /is app\.erevos, not app\.erevos\.plus/);
-  assert.match(wrongApk(apk, { ...wanted, build: 10 }, cert)!, /build 9, not/);
-  assert.match(wrongApk(apk, { ...wanted, name: '3.0.8' }, cert)!, /not 3\.0\.8/);
+  const wrong = (apk: Buffer, is: typeof wanted, by?: string) => wrongApk(apk, is, by, { classical: '', pqc: '' });
+  assert.equal(wrong(apk, wanted, cert), null);
+  assert.match(wrong(apk, wanted)!, /another certificate/);
+  assert.match(wrong(makeApk(other, 'app.erevos', '3.0.9', 9), wanted, cert)!, /another certificate/);
+  assert.match(wrong(apk, { ...wanted, package: 'app.erevos.plus' }, cert)!, /is app\.erevos, not app\.erevos\.plus/);
+  assert.match(wrong(apk, { ...wanted, build: 10 }, cert)!, /build 9, not/);
+  assert.match(wrong(apk, { ...wanted, name: '3.0.8' }, cert)!, /not 3\.0\.8/);
   // One byte changed anywhere, the signing block and the zip's end included, and it no longer passes.
   const zeros = apk.indexOf(Buffer.alloc(9), apk.indexOf(Buffer.from('APK Sig Block 42')) - 40);
   for (let at = 0; at < apk.length; at += at > 4000 && at < apk.length - 5000 ? 100_003 : 7) {
     if (at >= zeros - 12 && at < zeros + 9) continue; // Padding of the block, which nothing reads.
     const changed = Buffer.from(apk);
     changed[at] ^= 0x10;
-    assert.notEqual(wrongApk(changed, wanted, cert), null, `byte ${at} of ${apk.length}`);
+    assert.notEqual(wrong(changed, wanted, cert), null, `byte ${at} of ${apk.length}`);
   }
-  for (const cut of [apk.subarray(0, -1), Buffer.concat([apk, Buffer.from('x')]), apk.subarray(0, 40), Buffer.alloc(0)]) assert.notEqual(wrongApk(cut, wanted, cert), null);
+  for (const cut of [apk.subarray(0, -1), Buffer.concat([apk, Buffer.from('x')]), apk.subarray(0, 40), Buffer.alloc(0)]) assert.notEqual(wrong(cut, wanted, cert), null);
+  // None of the pair's signature where there is no pair, whoever made it.
+  assert.match(wrong(makeApk(own, 'app.erevos', '3.0.9', 9, [], [other]), wanted, cert)!, /has no keys for one yet/);
   // Two manifests, which two readers could take differently.
-  assert.match(wrongApk(makeApk(own, 'app.erevos', '3.0.9', 9, [['AndroidManifest.xml', manifest('x', '1', 1)]]), wanted, cert)!, /more than one/);
+  assert.match(wrong(makeApk(own, 'app.erevos', '3.0.9', 9, [['AndroidManifest.xml', manifest('x', '1', 1)]]), wanted, cert)!, /more than one/);
 });
 
 test('publish.sh signs the web app and the APK it looked at itself, and nothing that does not fit', { skip }, async () => {

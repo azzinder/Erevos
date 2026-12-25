@@ -28,6 +28,8 @@ export const whatsNew: Record<string, string> = {
     "**Μετακβαντικά σε περισσότερα σημεία**: ό,τι πηγαίνει στον server μιας επαφής μέσω άλλου, και η σύνδεση του Tor με τον πρώτο του κόμβο, όπου εκείνος μπορεί.",
   "**What the Collection's camera takes while Erevos is locked** is encrypted post-quantum on the phone too.":
     "**Ό,τι τραβά η κάμερα της Συλλογής όσο το Erevos είναι κλειδωμένο** κρυπτογραφείται και αυτό μετακβαντικά στο κινητό.",
+  "**Every release is signed post-quantum too**: from now on an update is taken only with both signatures, the usual one and a post-quantum one. On Android 17, Android itself wants both.":
+    "**Κάθε έκδοση έχει και μετακβαντική υπογραφή**: από εδώ και πέρα μια ενημέρωση γίνεται δεκτή μόνο με τις δύο υπογραφές, τη συνηθισμένη και μια μετακβαντική. Στο Android 17 τις ζητά και το ίδιο το Android.",
   "**On Sailfish OS**, with Erevos closed, a server that says nothing is let go of and tried again, and many messages sound at most once in 10 seconds.":
     "**Στο Sailfish OS**, με το Erevos κλειστό, ένας server που δεν απαντά αφήνεται και ξαναδοκιμάζεται, και τα πολλά μηνύματα ηχούν το πολύ μία φορά στα 10 δευτερόλεπτα.",
   "**Erevos Lite 3.2.1**: with what Erevos 3.0.1 brought to its chats: told of messages after Android closes it, maps cut when asked, glass in every style, and the fixes of the security review.":

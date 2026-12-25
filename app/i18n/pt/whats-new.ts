@@ -28,6 +28,8 @@ export const whatsNew: Record<string, string> = {
     "**Pós-quântico em mais lugares**: o que vai ao servidor de um contato através de outro e a conexão do Tor com o seu primeiro nó quando este consegue.",
   "**What the Collection's camera takes while Erevos is locked** is encrypted post-quantum on the phone too.":
     "**O que a câmera da Coleção captura enquanto o Erevos está bloqueado** também é criptografado de forma pós-quântica no celular.",
+  "**Every release is signed post-quantum too**: from now on an update is taken only with both signatures, the usual one and a post-quantum one. On Android 17, Android itself wants both.":
+    "**Cada versão tem também uma assinatura pós-quântica**: a partir de agora, uma atualização só é aceita com as duas assinaturas, a de sempre e uma pós-quântica. No Android 17, o próprio Android exige as duas.",
   "**On Sailfish OS**, with Erevos closed, a server that says nothing is let go of and tried again, and many messages sound at most once in 10 seconds.":
     "**No Sailfish OS**, com o Erevos fechado, um servidor que não diz nada é solto e tentado de novo, e muitas mensagens tocam no máximo uma vez a cada 10 segundos.",
   "**Erevos Lite 3.2.1**: with what Erevos 3.0.1 brought to its chats: told of messages after Android closes it, maps cut when asked, glass in every style, and the fixes of the security review.":

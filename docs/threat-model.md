@@ -157,9 +157,11 @@ Notes:
   then nothing else goes through before that, unless the server does not answer within seconds. Whoever
   can hold back the phone's packets can bring that about; the VPN's screen says which it is. What the panic
   password sends waits on the phone sealed to an X25519 key, which is kept only inside the space it was
-  set in: without it such a computer has nothing to start from. **Releases** are signed with Ed25519, and with ML-DSA-65 beside it, both
-  wanted, once the release computer has made that half of its keys (pwa/README.md); the key Android itself
-  checks an APK with is classical. Signatures matter only while they are checked: a quantum computer built later
+  set in: without it such a computer has nothing to start from. **Releases** are signed with Ed25519 and with
+  ML-DSA-65 beside it, both wanted from 3.0.2 on (pwa/README.md). Android itself checks an APK with a
+  classical key before Android 17; from 17 on it wants a classical and an ML-DSA-65 signature
+  (`scripts/apk-sign-pair.sh`), though the old key alone may still update Erevos there, so that the
+  F-Droid APK installs over it: until that right is taken away, this is no stronger than the old key. Signatures matter only while they are checked: a quantum computer built later
   cannot change what was checked before, but could start a conversation as someone, since PQXDH
   authenticates with X25519, or sign a device list of its own. So each account also has an
   ML-DSA key its contacts keep from the first time it comes inside their conversation, and starts

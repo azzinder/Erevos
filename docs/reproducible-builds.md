@@ -60,7 +60,7 @@ paths, those the Gradle Plugin Portal would send on to Maven Central too
 F-Droid's own build takes them from Maven Central.
 
 That job holds no key. The next one signs the APK with the release key, adding an APK Signature
-Scheme v2 signature, as Gradle signs the release APK, and nothing else (`scripts/fdroid-sign.sh`,
+Scheme v2 signature, as Gradle signs the release APK first, and nothing else (`scripts/fdroid-sign.sh`,
 where only the SDK's apksigner sees the key); the step after it, the key gone, checks that with
 `apksigcopier compare`, installed by its SHA-256 (`scripts/apksigcopier-requirements.txt`).
 F-Droid's recipe names that file (`Binaries`) and the key (`AllowedAPKSigningKeys`): F-Droid builds
@@ -70,6 +70,12 @@ one key, as Erevos+ does: each installs over the other, everything kept. What th
 not (Check for updates, From a phone nearby, Google Drive) then stops: Backups says so of backups
 to Google Drive left from before (`lib/google-drive.ts` driveLeftBehind), and an Erevos not from
 F-Droid asks before it installs F-Droid's from a phone nearby (`lib/give-app.ts`).
+
+The release APK is then signed once more for Android 17 (`scripts/apk-sign-pair.sh`), with a
+post-quantum pair of keys beside the release key; its other bytes stay as they were, so a build from
+the source compares with it as before. The F-Droid APK has the release key's signature alone, which
+F-Droid's tools know how to copy. The release key may still update an Erevos signed with the pair,
+so the two install over each other on Android 17 too.
 
 The workflow `fdroid-build` (by hand) checks this before a release: it builds an edition's F-Droid
 APK twice, on two of GitHub's machines, the first as a release does, the second with fewer

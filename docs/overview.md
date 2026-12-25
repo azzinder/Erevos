@@ -519,7 +519,9 @@ The web app comes unsigned: the release computer, which holds the web release ke
 serves it with `deploy/web/publish.sh` (see [pwa/README.md](../pwa/README.md)).
 
 The APK is signed with Erevos's own release key, made once with
-`scripts/make-release-keystore.sh`, which names the four Actions secrets it needs. Without them the
+`scripts/make-release-keystore.sh`, which names the four Actions secrets it needs, and for Android 17
+and later with a post-quantum pair of keys too (APK Signature Scheme v3.2, `scripts/apk-sign-pair.sh`),
+made once with `scripts/make-pair-keystore.sh`, which names two more. Without them the
 release goes out without an APK. Android installs a release only over an app signed with the same
 key, so a phone with a build from a computer (signed with the debug key) has to uninstall it first:
 make a backup before.

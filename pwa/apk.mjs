@@ -6,11 +6,17 @@
 // publish-android.sh), with Node alone: Android's own tools are not needed there.
 //
 //   node pwa/apk.mjs <apk> <package> <version name> <build>
+//   node pwa/apk.mjs --pair
+//       Writes the SHA-256 of the two certificates Android 17 wants beside it (PAIR), one a line, or
+//       nothing while there are none (scripts/apk-sign-pair.sh).
 //
 // It must carry a signature that fits its every byte (APK Signature Scheme v2 or v3, each one that
 // is there, as Android checks them), made with the certificate every Erevos release has (README.md,
 // "Every Android release is signed with the same key"), and be the app, version and build it is said
-// to be. EREVOS_APK_CERTIFICATE names another certificate's SHA-256, for whoever builds their own.
+// to be. Once PAIR is filled it must carry the pair's signature as well (v3.2), both halves right; that
+// needs a Node with ML-DSA (24.8 or later). EREVOS_APK_CERTIFICATE names another certificate's SHA-256,
+// and EREVOS_APK_PAIR another pair's ("<classical> <pqc>", or empty for none), for whoever builds
+// their own.
 import { constants, createHash, createPublicKey, verify, X509Certificate } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +26,17 @@ import { inflateRawSync } from 'node:zlib';
 /** The SHA-256 of the certificate every Android release is signed with, as README.md gives it. */
 export const CERTIFICATE = '49f0d9be60092f02cf27c5246752550193a67b812129bf53417953b7c8798e69';
 
-const SCHEMES = { 0x7109871a: 'v2', 0xf05368c0: 'v3', 0x1b93ad61: 'v3.1' };
+/**
+ * The SHA-256 of the certificates of the pair that Android 17 and later want (APK Signature Scheme
+ * v3.2): a classical key and an ML-DSA-65 one, made for this alone (scripts/make-pair-keystore.sh).
+ * Every release APK carries both, from 3.0.2, 3.1.2 and 3.2.2 on, and only these (empty: no pair).
+ */
+export const PAIR = {
+  classical: '9964db4fb801625308bcd74aa202d5fa6e95e535020135efc518ce0910ad7124',
+  pqc: 'd4e700c8f5c517180b3686f52de4df7cc69ba77b12fcacb222d7a88387dfac94',
+};
+
+const SCHEMES = { 0x7109871a: 'v2', 0xf05368c0: 'v3', 0x1b93ad61: 'v3.1', 0x70e1c89f: 'v3.2' };
 const MAGIC = 'APK Sig Block 42';
 const CHUNK = 1 << 20;
 const pss = (saltLength) => ({ padding: constants.RSA_PKCS1_PSS_PADDING, saltLength });
@@ -31,7 +47,11 @@ const ALGORITHMS = {
   0x0104: { hash: 'sha512', more: { padding: constants.RSA_PKCS1_PADDING } },
   0x0201: { hash: 'sha256', more: {} },
   0x0202: { hash: 'sha512', more: {} },
+  // ML-DSA-65 signs what was signed itself, not a hash of it; the content's digest is SHA-512.
+  0x0501: { hash: 'sha512', more: {}, pq: true },
 };
+
+const NO_ML_DSA = `This Node (${process.version}) has no ML-DSA, which the APK's post-quantum signature needs: use Node 24.8 or later.`;
 
 const need = (yes, text) => {
   if (!yes) throw new Error(text);
@@ -102,19 +122,26 @@ function checkSigner(bytes, scheme, digestOf) {
   need(certificate, `The APK's ${scheme} signature has no certificate.`);
   const known = signatures.filter(({ id }) => ALGORITHMS[id]);
   need(known.length > 0, `The APK's ${scheme} signature is of a kind not known here.`);
-  const publicKey = createPublicKey({ key, format: 'der', type: 'spki' });
+  let publicKey;
+  try {
+    publicKey = createPublicKey({ key, format: 'der', type: 'spki' });
+  } catch (e) {
+    throw new Error(known.some(({ id }) => ALGORITHMS[id].pq) ? NO_ML_DSA : e.message);
+  }
   for (const { id, bytes: signature } of known) {
-    const { hash, more } = ALGORITHMS[id];
-    need(verify(hash, signed, { key: publicKey, ...more }, signature), `The APK's ${scheme} signature is not right.`);
+    const { hash, more, pq = false } = ALGORITHMS[id];
+    need(!pq || publicKey.asymmetricKeyType, NO_ML_DSA);
+    need((publicKey.asymmetricKeyType === 'ml-dsa-65') === pq, `The APK's ${scheme} signature is of another kind than its key.`);
+    need(verify(pq ? null : hash, signed, { key: publicKey, ...more }, signature), `The APK's ${scheme} signature is not right.`);
     const digest = digests.find((one) => one.id === id);
     need(digest && digest.bytes.equals(digestOf(hash)), `The APK is not as it was when it was signed (${scheme}).`);
   }
   need(new X509Certificate(certificate).publicKey.export({ format: 'der', type: 'spki' }).equals(key), `The APK's ${scheme} certificate is of another key.`);
-  return createHash('sha256').update(certificate).digest('hex');
+  return { scheme, pq: publicKey.asymmetricKeyType === 'ml-dsa-65', certificate: createHash('sha256').update(certificate).digest('hex') };
 }
 
-/** Every signature of the APK checked; the SHA-256 of each one's certificate. */
-function certificates(apk, where) {
+/** Every signature of the APK checked; the scheme, kind and certificate (SHA-256) of each. */
+function signatures(apk, where) {
   const made = {};
   const digestOf = (hash) => (made[hash] ??= contentDigest(apk, where, hash));
   const found = [];
@@ -199,19 +226,27 @@ function manifest(xml) {
 /** What an APK is, once its signatures are checked: throws when one is not right. */
 export function readApk(apk) {
   const where = layout(apk);
-  return { certificates: certificates(apk, where), ...manifest(entry(apk, where, 'AndroidManifest.xml')) };
+  return { signers: signatures(apk, where), ...manifest(entry(apk, where, 'AndroidManifest.xml')) };
 }
 
 /** Whether an APK is the release it is said to be: why not, or null. */
-export function wrongApk(apk, wanted, certificate = CERTIFICATE) {
+export function wrongApk(apk, wanted, certificate = CERTIFICATE, pair = PAIR) {
   let is;
   try {
     is = readApk(apk);
   } catch (e) {
     return e instanceof RangeError ? 'The APK is cut off, or not well formed.' : e.message;
   }
-  const other = is.certificates.find((one) => one !== certificate);
-  if (other) return `The APK is signed with another certificate (SHA-256 ${other}), not Erevos's (${certificate}).`;
+  const alone = is.signers.filter(({ scheme }) => scheme !== 'v3.2');
+  const other = alone.find((one) => one.certificate !== certificate);
+  if (other) return `The APK is signed with another certificate (SHA-256 ${other.certificate}), not Erevos's (${certificate}).`;
+  if (!alone.length) return "The APK does not carry Erevos's own signature, which every Android before 17 looks for.";
+  const two = is.signers.filter(({ scheme }) => scheme === 'v3.2');
+  if (pair.classical || pair.pqc) {
+    if (!two.length) return 'The APK has no post-quantum signature (v3.2), which Android 17 wants from Erevos.';
+    const has = (pq, wants) => two.filter((one) => one.pq === pq && one.certificate === wants).length === 1;
+    if (two.length !== 2 || !has(false, pair.classical) || !has(true, pair.pqc)) return "The APK's post-quantum signature (v3.2) is not of Erevos's pair of keys.";
+  } else if (two.length) return 'The APK has a post-quantum signature (v3.2), and Erevos has no keys for one yet.';
   if (is.package !== wanted.package) return `The APK is ${is.package}, not ${wanted.package}.`;
   if (is.name !== wanted.name || is.build !== wanted.build) return `The APK is ${is.name}, build ${is.build}, not ${wanted.name}, build ${wanted.build}.`;
   return null;
@@ -219,15 +254,24 @@ export function wrongApk(apk, wanted, certificate = CERTIFICATE) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [file, app, name, build] = process.argv.slice(2);
+  const [classical = '', pqc = ''] = (process.env.EREVOS_APK_PAIR ?? `${PAIR.classical} ${PAIR.pqc}`).replaceAll(':', '').toLowerCase().trim().split(/\s+/);
+  if (Boolean(classical) !== Boolean(pqc)) {
+    console.error('Only one certificate of the pair is named: both or neither.');
+    process.exit(2);
+  }
+  if (file === '--pair') {
+    if (pqc) console.log(`${classical}\n${pqc}`);
+    process.exit(0);
+  }
   if (!file || !app || !name || !/^[1-9]\d*$/.test(build ?? '')) {
     console.error('usage: node pwa/apk.mjs <apk> <package> <version name> <build>');
     process.exit(2);
   }
   const certificate = (process.env.EREVOS_APK_CERTIFICATE || CERTIFICATE).replaceAll(':', '').toLowerCase();
-  const wrong = wrongApk(fs.readFileSync(file), { package: app, name, build: Number(build) }, certificate);
+  const wrong = wrongApk(fs.readFileSync(file), { package: app, name, build: Number(build) }, certificate, { classical, pqc });
   if (wrong) {
     console.error(wrong);
     process.exit(1);
   }
-  console.log(`OK: ${app} ${name}, build ${build}, signed with the certificate ${certificate.slice(0, 16)}….`);
+  console.log(`OK: ${app} ${name}, build ${build}, signed with the certificate ${certificate.slice(0, 16)}…${pqc ? ', and for Android 17 with its post-quantum pair' : ''}.`);
 }

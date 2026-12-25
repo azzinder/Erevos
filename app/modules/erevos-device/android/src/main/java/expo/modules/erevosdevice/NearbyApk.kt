@@ -21,7 +21,7 @@ import java.security.SecureRandom
  * checked and handed to Android's installer.
  *
  * The receiving Erevos keeps a package only when its SHA-256 is the one in the QR code, it is
- * Erevos, it is signed with the very certificates this Erevos is, and it is not older. A phone
+ * Erevos, it is signed as this Erevos is, and it is not older. A phone
  * without Erevos opens the page in its browser, which shows the SHA-256 and the certificate to
  * compare by eye.
  */
@@ -52,16 +52,29 @@ internal object NearbyApk {
       .sortedBy { if (WIFI.containsMatchIn(it.name)) 0 else 1 }
   }
 
-  private fun signers(info: PackageInfo?): String? {
+  /**
+   * The certificates an app was signed with, each by its SHA-256, the first key it ever had first
+   * and the one it goes by now last. From Android 17 a release goes by a post-quantum key, and the
+   * release key every Erevos before had, which the website gives, is the first of them.
+   */
+  private fun signers(info: PackageInfo?): List<String>? {
     info ?: return null
-    val signatures = if (Build.VERSION.SDK_INT >= 28 && info.signingInfo != null) {
-      info.signingInfo?.apkContentsSigners
+    val signing = if (Build.VERSION.SDK_INT >= 28) info.signingInfo else null
+    val signatures = if (Build.VERSION.SDK_INT >= 28 && signing != null) {
+      if (signing.hasMultipleSigners()) signing.apkContentsSigners?.sortedBy { it.toCharsString() }?.toTypedArray() else signing.signingCertificateHistory
     } else {
       @Suppress("DEPRECATION")
       info.signatures
     }
-    return signatures?.takeIf { it.isNotEmpty() }?.map { ApkServer.hex(MessageDigest.getInstance("SHA-256").digest(it.toByteArray())) }?.sorted()?.joinToString(",")
+    return signatures?.takeIf { it.isNotEmpty() }?.map { ApkServer.hex(MessageDigest.getInstance("SHA-256").digest(it.toByteArray())) }
   }
+
+  /**
+   * Whether one of the two goes by a key the other goes by or went by before: the same Erevos,
+   * before or after it took a new key. The old key itself signed for the new one, which Android
+   * checked as it read the package, and Android has the last word when it installs.
+   */
+  private fun sameKeys(mine: List<String>, theirs: List<String>): Boolean = mine.last() in theirs || theirs.last() in mine
 
   @Suppress("DEPRECATION")
   private val SIGNED = (if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else 0) or PackageManager.GET_SIGNATURES
@@ -77,7 +90,6 @@ internal object NearbyApk {
 
   private fun page(words: Map<String, String>, version: String, sha256: String, cert: String, size: Long): ByteArray {
     fun w(key: String) = escape(words[key] ?: "")
-    val certs = cert.split(',').joinToString("<br>") { grouped(it) }
     return """<!doctype html>
 <html lang="${w("lang")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Erevos ${escape(version)}</title>
@@ -87,14 +99,14 @@ code{font-size:15px;word-break:break-all}a.get{display:inline-block;margin:8px 0
 <body><h1>Erevos ${escape(version)}</h1><p>${w("lead")}</p>
 ${if (words["note"].isNullOrEmpty()) "" else "<p><strong>${w("note")}</strong></p>\n"}<p><a class="get" href="${ApkServer.APK}" download>${w("button")}</a><br>${Math.round(size / 1_000_000.0)} MB</p>
 <p>${w("hash")}<br><code>${grouped(sha256)}</code></p>
-<p>${w("cert")}<br><code>$certs</code></p>
+<p>${w("cert")}<br><code>${grouped(cert)}</code></p>
 <p>${w("after")}</p></body></html>
 """.toByteArray(Charsets.UTF_8)
   }
 
   /**
    * Starts giving this Erevos: the addresses of the networks nearby, the port and the path's
-   * token, the package's SHA-256, size and version, and its certificates. "error" says why not:
+   * token, the package's SHA-256, size and version, and its certificate. "error" says why not:
    * "split" when Android installed it in parts (from a store), "network" with no Wi-Fi or hotspot.
    */
   fun start(context: Context, words: Map<String, String>): Map<String, Any?> {
@@ -106,7 +118,8 @@ ${if (words["note"].isNullOrEmpty()) "" else "<p><strong>${w("note")}</strong></
     val file = File(info.sourceDir)
     val sha256 = ApkServer.sha256(file)
     val mine = own(context)
-    val cert = signers(mine) ?: return mapOf("error" to "unsigned")
+    // The one the website gives.
+    val cert = signers(mine)?.first() ?: return mapOf("error" to "unsigned")
     val version = mine.versionName ?: ""
     val token = ApkServer.hex(ByteArray(16).also { SecureRandom().nextBytes(it) })
     val until = System.currentTimeMillis() + MINUTES * 60_000L
@@ -174,7 +187,7 @@ ${if (words["note"].isNullOrEmpty()) "" else "<p><strong>${w("note")}</strong></
     if (archive.packageName != context.packageName) return "other-app"
     val mine = own(context)
     val theirs = signers(archive) ?: return "other-signer"
-    if (theirs != signers(mine)) return "other-signer"
+    if (!sameKeys(signers(mine) ?: return "other-signer", theirs)) return "other-signer"
     val build = build(archive)
     val current = build(mine)
     return if (build < current) "older" else if (build == current) "same" else null
