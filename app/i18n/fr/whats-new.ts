@@ -28,8 +28,8 @@ export const whatsNew: Record<string, string> = {
     "**Du post-quantique à plus d'endroits** : ce qui va au serveur d'un contact par un autre et la connexion de Tor à son premier relais quand celui-ci le peut.",
   "**What the Collection's camera takes while Erevos is locked** is encrypted post-quantum on the phone too.":
     "**Ce que prend l'appareil photo de la Collection pendant qu'Erevos est verrouillé** est aussi chiffré de façon post-quantique sur le téléphone.",
-  "**Every release is signed post-quantum too**: from now on an update is taken only with both signatures, the usual one and a post-quantum one. On Android 17, Android itself wants both.":
-    "**Chaque version est aussi signée en post-quantique** : désormais, une mise à jour n'est acceptée qu'avec les deux signatures, l'habituelle et une post-quantique. Sur Android 17, Android lui-même exige les deux.",
+  "**Every release is signed post-quantum too**: from now on an update is taken only with both signatures, the usual one and a post-quantum one. On Android 17, Android itself checks a post-quantum one too, and still takes the old one alone for now.":
+    "**Chaque version est aussi signée en post-quantique** : désormais, une mise à jour n'est acceptée qu'avec les deux signatures, l'habituelle et une post-quantique. Sur Android 17, Android lui-même en vérifie aussi une post-quantique, et accepte encore l'ancienne seule pour l'instant.",
   "**On Sailfish OS**, with Erevos closed, a server that says nothing is let go of and tried again, and many messages sound at most once in 10 seconds.":
     "**Sous Sailfish OS**, avec Erevos fermé, un serveur qui ne dit rien est lâché puis réessayé, et de nombreux messages ne sonnent qu'une fois toutes les 10 secondes au plus.",
   "**Erevos Lite 3.2.1**: with what Erevos 3.0.1 brought to its chats: told of messages after Android closes it, maps cut when asked, glass in every style, and the fixes of the security review.":

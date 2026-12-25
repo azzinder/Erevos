@@ -90,7 +90,8 @@ Calls that no longer close Erevos on Android, a pattern on the lock screen, and 
 - **Every release has a second, post-quantum signature** (ML-DSA-65 beside Ed25519): from this version on, the web app,
   Check for updates and the portable app take only a release signed with both.
 - **On Android 17, the app itself is signed post-quantum too** (APK Signature Scheme v3.2): Android 17 checks
-  both a classical and an ML-DSA-65 signature. On every Android before it, nothing changes. It installs
+  both a classical and an ML-DSA-65 signature on it. For now it also still takes an update with the old
+  signature alone, which F-Droid's Erevos has. On every Android before it, nothing changes. It installs
   over the Erevos you have, everything kept. On Android 17, an older Erevos refuses this one **From a phone nearby**:
   update it another way this once.
 - **What goes to a contact's server through another is post-quantum in more cases**: its outer encryption, which hides

@@ -315,7 +315,7 @@ test('updates with their own switch on ask only through Tor, also with Everythin
   assert.equal('tor' in (await loadNotice()), false);
   await setUpdatesTor(true);
   assert.equal((await loadNotice()).tor, true);
-  const files = ['android-update-erevos.json', 'android-update.json', 'release.json', 'release.sig'].map((name) => NOTICE_SERVER + name).sort();
+  const files = ['android-update-erevos.json', 'android-update.json', 'release.json', 'release.pq.sig', 'release.sig'].map((name) => NOTICE_SERVER + name).sort();
   const fetched: string[] = [];
   const fetchImpl = (async (url: string) => {
     fetched.push(url);

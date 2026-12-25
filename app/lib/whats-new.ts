@@ -52,7 +52,7 @@ export const VERSIONS: WhatsNew[] = [
       mark("**The keys of your spaces stay in the core** (Android): while a space is open, its key is kept and used only in Erevos's Rust core. With no password, or with a fingerprint, it still passes through the app for a moment as the space opens."),
       mark("**Post-quantum in more places**: what goes to a contact's server through another, and Tor's connection to its first relay where that relay can."),
       mark("**What the Collection's camera takes while Erevos is locked** is encrypted post-quantum on the phone too."),
-      mark("**Every release is signed post-quantum too**: from now on an update is taken only with both signatures, the usual one and a post-quantum one. On Android 17, Android itself wants both."),
+      mark("**Every release is signed post-quantum too**: from now on an update is taken only with both signatures, the usual one and a post-quantum one. On Android 17, Android itself checks a post-quantum one too, and still takes the old one alone for now."),
       mark("**On Sailfish OS**, with Erevos closed, a server that says nothing is let go of and tried again, and many messages sound at most once in 10 seconds."),
     ],
   },
