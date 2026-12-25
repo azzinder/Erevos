@@ -202,6 +202,7 @@ import { cleanName, MAX_BLOCKED, MAX_NAME, type Avatar, type Blocked, type Spare
 import { loadDevicesData } from '../lock/devices-data';
 import { placeQueues, type QueueKind } from '../lock/queues-data';
 import { onContactsCame } from '../lib/contact-queues';
+import { notLong, TELL_FOR } from '../lib/turns';
 import { QueueMove, linkOf, placeMoved, spaceMover, tookOf, type MoveWhy, type Took } from '../lib/queue-move';
 import { FAKE_RINGS_WITHIN, fakeRings, linkSpare } from '../lib/moves';
 import { HIDDEN_ANSWER_MS, HIDDEN_OFFER_MS, hiddenAnswerAt, lapseHiddenAnswer } from '../lib/hidden-ring';
@@ -248,7 +249,7 @@ import {
   type Mark as RelayMark,
   type Relay,
 } from '../lib/relay';
-import { announceReceived, answersAsk, appShown, onAppShown, onPlaceAppShown, placeAppShown, awayPace, awayQueues, holdReceiver, isNews, lookNow, openNearby, shownPace, takeNearby, takeNostr, tellOpenLater, waitWhileAway, type Waited } from '../lib/receiver';
+import { announceReceived, answersAsk, appShown, onAppShown, onPlaceAppShown, placeAppShown, awayPace, awayQueues, holdReceiver, isNews, lookNow, openNearby, shownPace, takeNearby, takeNostr, tellOpenLater, turnsOf, waitWhileAway, type Waited } from '../lib/receiver';
 import { nostrOwnTor, nostrReady, readNostr } from '../lib/nostr';
 import { netThroughTor } from '../lib/net-http';
 import { callIpWarning, ipGate, IpQuiet, quietLineShows } from '../components/ip-warning';
@@ -1098,6 +1099,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const receipts = useRef<Receipts>({});
   // Contacts who asked whether this phone is open, to answer with the next look at the relay.
   const answers = useRef(new Set<string>());
+  // Has the next look at the relay start as the one under way ends (toldLeft).
+  const lookAgain = useRef<() => void>(() => undefined);
   // Now, a few seconds behind at most: until when a contact shows open is checked against it.
   const [now, setNow] = useState(Date.now());
   const voiceParts = useRef(new VoiceAssembler());
@@ -1363,12 +1366,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Tells contacts' phones which of their messages came and were read here, and, while the app
   // shows, that this phone is open, as those who asked wait to hear. What the relay cannot take
   // now is told with the next look at it.
-  async function sendReceipts(target: Relay | null) {
+  // `all`: every one now, not some at a time, as no look may follow (closing, or with no relay).
+  async function sendReceipts(target: Relay | null, all = !target) {
     // Those due to hear that the app opened, each after a wait of its own (Say when I open Erevos).
     if (e2e) tellOpenLater(e2e, answers.current);
     // What was read is kept with the contact until a message to them says it (E2E.hold): theirs too.
     const due = (e2e?.readDue() ?? []).map((identity) => `${CONTACT_PREFIX}${identity}`);
-    for (const peer of new Set([...Object.keys(receipts.current), ...answers.current, ...due])) {
+    // Some at a time (lib/turns.ts): the rest with the next look, at once.
+    const tellOne = async (peer: string) => {
       const { got, read } = receipts.current[peer] ?? { got: [], read: [] };
       delete receipts.current[peer];
       answers.current.delete(peer);
@@ -1376,28 +1381,40 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const held = e2e?.heldRead(identity) ?? [];
       try {
         await sendToContact(target, identity, '', { got, read, on: showsNow() && !!e2e?.showsNow() ? ONLINE : 0 }, true);
+        return true;
       } catch {
         // Sealed, it is no longer kept: kept again, for the next look.
         if (held.length > 0) await e2e?.hold(identity, 'read', held).catch(() => undefined);
-        if (got.length + read.length === 0) continue;
+        if (got.length + read.length === 0) return false;
         const now = receipts.current[peer] ?? { got: [], read: [] };
         receipts.current[peer] = { got: [...got, ...now.got], read: [...read, ...now.read] };
+        return false;
       }
-    }
+    };
+    if (e2e && (await turnsOf(e2e, 'receipts').each([...Object.keys(receipts.current), ...answers.current, ...due], tellOne, all ? Infinity : TELL_FOR))) toldLeft();
   }
 
   // Gives this chat's newest prekeys to the contacts who have not had them (lib/e2e.ts keysDue),
   // each in a message of its own. What cannot go now goes with the next look at the relay.
   async function sendKeys(target: Relay | null) {
     if (!e2e) return;
-    for (const identity of e2e.keysDue()) {
+    const left = await turnsOf(e2e, 'keys').each(e2e.keysDue(), async (identity) => {
       try {
         await sendToContact(target, identity, '', { keys: true }, true);
         await e2e.keysGiven(identity);
+        return true;
       } catch {
         // Tried again with the next look.
+        return false;
       }
-    }
+    }, target ? TELL_FOR : Infinity);
+    if (left) toldLeft();
+  }
+
+  // Contacts are left to tell: the next look starts as this one ends, and does not wait at the relay.
+  function toldLeft() {
+    lookNow();
+    lookAgain.current();
   }
 
   function receipt(peer: string, kind: 'got' | 'read', tags: string[]) {
@@ -2610,6 +2627,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // In the background: whether the last look waited at the relay, and how many failed in a row (lib/receiver.ts).
     let waited: Waited = false;
     let failures = 0;
+    // Reads at once what came to a contact's own queue, during a look.
+    let readMine: () => Promise<void> = () => Promise.resolve();
     async function look() {
       if (busy || !e2e) return;
       busy = true;
@@ -2681,11 +2700,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // What came to a contact's own queue, as a call's offer, is read before the sends and between
       // them, which through Tor can take tens of seconds (QueueMove.readCame).
       const early = () => (active && mover.current ? mover.current.readCame({ own, takeMine: (bytes, r) => take(bytes, 'old', r), stop: () => !active }).catch(() => undefined) : Promise.resolve());
+      readMine = early;
       try {
         await early();
         await sendPending(e2e, sends);
         await early();
-        await sendCopies(e2e, sends).catch(() => 0);
+        await notLong(sendCopies(e2e, sends));
         await early();
         // What this phone carries for its relays, from phones nearby or its own (lib/nearby.ts).
         if (!hiddenKey) void nearby.uploadCarried((url, sealed, mark) => carryTo(sends, url, sealed, mark)).catch(() => undefined);
@@ -2740,7 +2760,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         await sendNostrBackups(e2e, sends);
         // To contacts Nostr is the only way to, what is due there again (lib/nostr-chats.ts).
         await sendNostrAgain(e2e);
-        await sendCopies(e2e, sends).catch(() => 0);
+        await notLong(sendCopies(e2e, sends));
         // A hidden place's groups: what the relay did not take, and keys due (the space's: lib/receiver.ts).
         await placeGroups?.flush().catch(() => undefined);
         failures = 0;
@@ -2769,6 +2789,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     // Asked to look at once while a look was under way: the next one starts as soon as it ends.
     let again = false;
+    lookAgain.current = () => {
+      again = true;
+    };
     function next() {
       const inCall = currentCall() || currentGroupCall();
       timer = setTimeout(
@@ -2792,10 +2815,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       void look().finally(() => active && !timer && next());
     });
     // Something came to a contact's own queue (lib/contact-queues.ts): a look at once, or right
-    // after the one under way.
+    // after the one under way, which meanwhile reads it whatever it is waiting on: a call's offer
+    // does not wait for the look's sends.
     const stopCame = onContactsCame(() => {
       if (!timer) {
         again = true;
+        void readMine();
         return;
       }
       clearTimeout(timer);
@@ -2901,7 +2926,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const due = e2e?.closeDue(since, at, key) ?? [];
     if (due.length === 0) return;
     for (const identity of due) answers.current.add(`${CONTACT_PREFIX}${identity}`);
-    void sendReceipts(relayTarget()).catch(() => undefined);
+    void sendReceipts(relayTarget(), true).catch(() => undefined);
   };
   useEffect(() => onShownEnded((key, since, at) => tellClosed.current(key, since, at)), []);
   const nostrLook = useRef(() => Promise.resolve());

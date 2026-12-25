@@ -11,6 +11,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { connect, createServer, type Socket } from 'node:net';
 import { test } from 'node:test';
 
 import { setCore, type Core } from '../lib/core';
@@ -335,5 +336,130 @@ test('what comes from a phone nearby while no chat is open is kept, and the mark
     stopOpened();
     forgetSpaceChats();
     setCurrentSpace(null);
+  }
+});
+
+test("a call's offer is taken at once while the look hangs on a server gone silent, or has many contacts to tell one by one", { skip: !coreReady || !relayReady, timeout: 60_000 }, async () => {
+  files.clear();
+  blobs.clear();
+  const real = await startRelay();
+  // Bob's way to his server: once `silent`, all but the contacts' own queues (/read) is taken and
+  // never answered, as on a connection that died with no error; `slow`: each answer comes late.
+  let silent = false;
+  let slow = 0;
+  let hung = 0;
+  const sockets = new Set<Socket>();
+  const { hostname, port } = new URL(real);
+  const proxy = createServer((from) => {
+    sockets.add(from);
+    from.on('error', () => undefined);
+    from.once('data', (head) => {
+      const read = /^GET \/read/.test(head.toString('latin1'));
+      if (silent && !read) return void hung++;
+      const to = connect(Number(port), hostname, () => to.write(head));
+      sockets.add(to);
+      to.on('error', () => from.destroy());
+      to.on('close', () => from.destroy());
+      from.on('close', () => to.destroy());
+      from.on('data', (bytes) => to.write(bytes));
+      to.on('data', (bytes) => void (read || slow === 0 ? from.write(bytes) : setTimeout(() => from.destroyed || from.write(bytes), slow)));
+    });
+  });
+  await new Promise<void>((done) => proxy.listen(0, '127.0.0.1', done));
+  const address = proxy.address();
+  const url = `ws://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`;
+  const relay = { url: real };
+  const where = { relay: url, relayKey: '' };
+  const queue = async () => {
+    const ids = await createQueue(relay);
+    return { recipientHex: toHex(ids.recipientId), senderHex: toHex(ids.senderId) };
+  };
+
+  setCurrentSpace(0, randomBytes(32));
+  spaceShown(0);
+  const bobQueue = await queue();
+  await updateCurrentSpaceData({ url, ownQueue: bobQueue });
+  const bob = await spaceChats();
+  const person = async (space: number) => {
+    const e2e = await E2E.open('space', space, randomBytes(32));
+    const own = await queue();
+    const { identity } = await e2e.addContact({ senderHex: bobQueue.senderHex, key: toBase64Url(bob.e2e.bundle), relayUrl: url }, own.senderHex, where);
+    const [first] = e2e.pending();
+    await sendMessage(relay, fromHex(first.sender), first.first);
+    await e2e.firstSent(identity);
+    // `to`: the queue it goes to, where Bob is said to read when not given.
+    const say = async (text: string, extra: Parameters<E2E['seal']>[3], to?: string) => {
+      const sealed = await e2e.seal(identity, text, own.senderHex, { ...extra, at: where });
+      await sendMessage(relay, fromHex(to ?? sealed.sender), sealed.packet);
+      return sealed.sender;
+    };
+    const read = async () => {
+      for (let bytes = await receiveMessage(relay, fromHex(own.recipientHex)); bytes; bytes = await receiveMessage(relay, fromHex(own.recipientHex))) await e2e.receive(bytes);
+    };
+    return { say, read };
+  };
+  const alice = await person(1);
+  const others = [];
+  for (let i = 0; i < 12; i++) others.push(await person(2 + i));
+
+  const calls: string[] = [];
+  const stopOpened = onMessage((received) => void (received.call && calls.push(received.call.id)));
+  const ring = async (queue?: string) => {
+    const id = toHex(randomBytes(8));
+    const sent = Date.now();
+    const to = await alice.say('', { call: { id, kind: 'offer', video: false, sdp: 'v=0', at: sent } }, queue);
+    await until(() => calls.includes(id), 30_000);
+    return { took: Date.now() - sent, to };
+  };
+  const stop = startReceiver(30);
+  try {
+    for (const p of [alice, ...others]) await p.say('hello', {});
+    await until(() => bob.e2e.contacts().length === 13 && bob.history.messages().length === 13, 20_000);
+    for (const contact of bob.e2e.contacts()) await bob.e2e.acceptRequest(contact.identity);
+    // Alice calls to the own queue until Bob told her one of her own.
+    let to = bobQueue.senderHex;
+    for (let i = 0; i < 100 && to === bobQueue.senderHex; i++) {
+      await sleep(100);
+      await alice.read();
+      to = await alice.say('', {});
+    }
+    assert.notEqual(to, bobQueue.senderHex);
+    assert.ok((await ring()).took < 5000);
+
+    // The way died: the look under way hangs, and what came to Alice's queue is read all the same.
+    silent = true;
+    await until(() => hung > 0);
+    const during = await ring();
+    assert.notEqual(during.to, bobQueue.senderHex);
+    assert.ok(during.took < 3000, `${during.took} ms with the server silent`);
+    silent = false;
+    for (const socket of sockets) socket.destroy();
+
+    // Twelve to be told that theirs came, each telling slow: the own queue is read in between.
+    await until(async () => (await ring()).took < 5000, 20_000);
+    slow = 400;
+    for (const p of others) await p.say('more', {});
+    await until(() => bob.history.messages().length >= 25, 25_000);
+    const busy = await ring();
+    assert.ok(busy.took < 3000, `${busy.took} ms while telling twelve`);
+    // And one to the own queue, as from someone who has none of their own there yet.
+    for (const p of others) await p.say('once more', {});
+    await until(() => bob.history.messages().length >= 37, 25_000);
+    const own = await ring(bobQueue.senderHex);
+    assert.ok(own.took < 6000, `${own.took} ms to the own queue while telling twelve`);
+    // Each rang once.
+    assert.equal(new Set(calls).size, calls.length);
+  } finally {
+    slow = 0;
+    silent = false;
+    stop();
+    for (const socket of sockets) socket.destroy();
+    spaceShown(null);
+    (await holdReceiver())();
+    stopOpened();
+    forgetSpaceMover();
+    forgetSpaceChats();
+    setCurrentSpace(null);
+    proxy.close();
   }
 });

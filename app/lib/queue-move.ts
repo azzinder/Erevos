@@ -52,6 +52,8 @@ import { forgetSpare, homeRelays, readySpare, spareSaid, spaceSpare, type SpareS
 // old ones are read until each contact was heard on a new one, or their grace ends.
 
 const READ_EVERY = 10;
+// How many times over one read of what the watch found goes on while it finds more (readCame).
+const READ_ROUNDS = 5;
 // Packets taken from an old queue in one look, at most, and of them first packets (requests,
 // contact asks) and group packets; the rest are dropped unopened.
 const READ_MOST = 20;
@@ -243,6 +245,9 @@ export class QueueMove {
   private turn: Promise<unknown> = Promise.resolve();
   // The waits on the contacts' queues, while the space is open, and the looks that read them.
   private watch: ContactWatch | null = null;
+  // The reads of contacts' queues under way, by queue: a look's, and those made while it is busy (readCame).
+  private readonly reading = new Map<string, Promise<void>>();
+  private cameRead: Promise<void> | null = null;
   private contactLooks = 0;
   private stopped = false;
   // The contact queues let go of but kept a while (a chat moved into hidden chats) that the web
@@ -877,13 +882,21 @@ export class QueueMove {
    * Reads at once what the watch found in the contacts' own queues on `look.own` (ContactWatch),
    * before the rest of a look (lib/receiver.ts): a call's offer then waits for no send and no other
    * queue, which through Tor can take tens of seconds. What the look reads later is then only what
-   * came since.
+   * came since. While a look is busy, whoever makes it calls this as the watch finds something
+   * (onContactsCame). One such read goes at a time, and goes on while the watch finds more,
+   * READ_ROUNDS times at most: a contact who floods theirs, or a queue the relay lost, holds up no look.
    */
-  async readCame(look: Pick<MoveLook, 'own' | 'takeMine' | 'stop'>): Promise<void> {
-    if (!this.at.contacts || !look.takeMine || !this.watch?.unread()) return;
-    const came = this.watch.came();
+  readCame(look: Pick<MoveLook, 'own' | 'takeMine' | 'stop'>): Promise<void> {
+    this.cameRead ??= (async () => {
+      for (let i = 0; i < READ_ROUNDS && this.at.contacts && look.takeMine && this.watch?.unread() && !look.stop?.(); i++) await this.readCameNow(look, this.watch);
+    })().finally(() => (this.cameRead = null));
+    return this.cameRead;
+  }
+
+  private async readCameNow(look: Pick<MoveLook, 'own' | 'takeMine' | 'stop'>, watch: ContactWatch): Promise<void> {
+    const came = watch.came();
     const now = Date.now();
-    for (const b of bunches(contactQueuesAt(this.at.e2e.contactQueues(), look.own.url), this.at.contacts.way)) {
+    for (const b of bunches(contactQueuesAt(this.at.e2e.contactQueues(), look.own.url), this.at.contacts!.way)) {
       for (const q of b.queues) {
         if (look.stop?.()) return;
         if (came.has(q.r)) await this.readContact(look, q, b.way, now);
@@ -916,7 +929,15 @@ export class QueueMove {
   // Reads one contact's queue, a whole batch at a time as the own queue, so junk is counted the same
   // way: junk filling theirs has them take a new one, once a day at most. One the relay lost, they
   // take a new one at once.
-  private async readContact(look: Pick<MoveLook, 'own' | 'takeMine' | 'stop'>, q: ContactQueue, way: string, now: number) {
+  private readContact(look: Pick<MoveLook, 'own' | 'takeMine' | 'stop'>, q: ContactQueue, way: string, now: number): Promise<void> {
+    const read = (this.reading.get(q.r) ?? Promise.resolve()).catch(() => undefined).then(() => this.readContactNow(look, q, way, now));
+    this.reading.set(q.r, read);
+    const over = () => void (this.reading.get(q.r) === read && this.reading.delete(q.r));
+    read.then(over, over);
+    return read;
+  }
+
+  private async readContactNow(look: Pick<MoveLook, 'own' | 'takeMine' | 'stop'>, q: ContactQueue, way: string, now: number): Promise<void> {
     const e2e = this.at.e2e;
     const recipient = fromHex(q.r);
     let taken = 0;

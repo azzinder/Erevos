@@ -15,6 +15,7 @@ Erevos 3.0.2 for Erevos's own chats and calls, with what is below.
 ### For you
 
 - **Calls no longer close Erevos Lite** as they connect, on nearly every phone.
+- **Calls ring sooner** on a phone busy with its other chats, with a linked computer open, or on a weak network.
 - **A pattern on the lock screen** beside the password, for your chats or only for the hidden ones, and a sign there
   that a message waits in hidden chats, off until you turn it on.
 - **Post-quantum groups of up to 30 members**, new public ones too, and a post-quantum VPN with Mullvad.
@@ -32,6 +33,10 @@ Calls that no longer close Erevos on Android, a pattern on the lock screen, and 
 
 ### For you
 
+- **Calls ring sooner**: a phone busy telling its contacts what it read, with a linked computer open, or whose
+  connection had died without a word, could read a call's offer up to two minutes late: it rang late, or not at all
+  while the linked computer rang. The offer is now read as it comes, whatever else the phone is doing, and a connection
+  that died is given up in seconds when the network changes or the server answers again (#265, #267).
 - **Hidden chats from the lock screen, with a pattern**: beside **Password** there is now **Pattern**, 16 dots. Set one
   from inside hidden chats (**Pattern for the lock screen**), and it opens them at once, while the rest of Erevos stays
   locked. No line shows as you draw. The tab is on every lock screen, whether a pattern is set or not, and says nothing

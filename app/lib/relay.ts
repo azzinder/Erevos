@@ -101,6 +101,7 @@ import { canRelayChannel, canRelayPq, canTor, canTorWays, coreReason, relayChann
 import { labelBytes } from './admin-label-text';
 import { randomBytes, sha256Bytes } from './crypto';
 import { t } from './i18n';
+import { onNetworkChange } from './network-change';
 import { isSignInPage } from './relay-signin';
 
 const CREATE = 1;
@@ -572,6 +573,12 @@ class Ended extends Error {}
 const ANSWER_MS = 45_000;
 const FILE_ANSWER_MS = 120_000;
 const WAIT_MORE_MS = 30_000;
+// How long a connection straight to a relay may take to open: one that opens at all opens in a few
+// seconds, and until it gives up nothing else of the look goes on, a call's offer too.
+const OPEN_MS = 15_000;
+// How long an ordinary request asked before the phone's network changed may still go without its
+// reply: most went with the network they were asked on, and say nothing.
+const MOVED_MS = 5000;
 
 let answerScale = 1;
 
@@ -591,6 +598,42 @@ export function answerWithin(bytes: Uint8Array): number {
 
 /** Thrown when the relay did not answer in time: the connection died on the way, or the relay is stuck. */
 const lateError = () => new RelayUnreachableError(t('the server did not answer in time'), 'late');
+
+// How many times the phone's network changed, and the requests straight to a relay whose reply is
+// waited for, each given less time as it changes. A file's chunk, and a wait at the relay, which
+// whoever waits ends itself (lib/network-change.ts), keep theirs.
+let moves = 0;
+const replies = new Set<() => void>();
+onNetworkChange(() => {
+  moves++;
+  for (const sooner of [...replies]) sooner();
+});
+
+/** Calls `late` once `within` milliseconds went by, or MOVED_MS after the network changed if that is sooner (`since`: how many times it had as the connection opened), until the function it gives is called. */
+function replyTimer(within: number, since: number, late: () => void): () => void {
+  const moved = MOVED_MS * answerScale;
+  const ordinary = within <= ANSWER_MS * answerScale;
+  const ends = Date.now() + within;
+  const done = () => {
+    clearTimeout(timer);
+    replies.delete(sooner);
+  };
+  const go = () => {
+    done();
+    late();
+  };
+  const sooner = () => {
+    if (ends - Date.now() <= moved) return;
+    clearTimeout(timer);
+    timer = setTimeout(go, moved);
+  };
+  let timer = setTimeout(go, within);
+  if (ordinary) {
+    replies.add(sooner);
+    if (since !== moves) sooner();
+  }
+  return done;
+}
 
 // A stopped space (lib/forget-me.ts, "Delete me from everywhere"): its queues were deleted on the
 // relays, and nothing may make them again, read them or send from them, or the delete is undone in
@@ -856,9 +899,11 @@ class SocketLine implements Line {
   private readonly socket: WebSocket;
   private waiting: ((reply: Uint8Array | RelayError) => void) | null = null;
   private ended: RelayError | null = null;
+  private readonly since: number;
 
-  private constructor(socket: WebSocket) {
+  private constructor(socket: WebSocket, since: number) {
     this.socket = socket;
+    this.since = since;
     const answer = (reply: Uint8Array | RelayError) => {
       const waiting = this.waiting;
       this.waiting = null;
@@ -882,20 +927,21 @@ class SocketLine implements Line {
     return new Promise((resolve, reject) => {
       const socket = channel ? new WebSocket(relay.url, canRelayPq() ? PQ_CHANNEL_PROTOCOLS : CHANNEL_PROTOCOLS) : connect(relay);
       socket.binaryType = 'arraybuffer';
-      const late = setTimeout(() => {
-        socket.close();
+      const since = moves;
+      const opened = replyTimer(within, since, () => {
         reject(lateError());
-      }, within);
+        socket.close();
+      });
       socket.onopen = () => {
-        clearTimeout(late);
-        resolve(new SocketLine(socket));
+        opened();
+        resolve(new SocketLine(socket, since));
       };
       socket.onerror = () => {
-        clearTimeout(late);
+        opened();
         reject(new RelayUnreachableError(t('cannot reach the server at {url}, or the token is wrong', { url: relay.url })));
       };
       socket.onclose = () => {
-        clearTimeout(late);
+        opened();
         reject(new RelayUnreachableError(t('the server closed the connection'), 'lost'));
       };
     });
@@ -905,14 +951,14 @@ class SocketLine implements Line {
     if (this.ended) return Promise.reject(this.ended);
     return new Promise((resolve, reject) => {
       // No reply in time: the connection is given up, as one that closed.
-      const timer = setTimeout(() => {
+      const answered = replyTimer(within, this.since, () => {
         this.waiting = null;
         this.ended ??= lateError();
         this.socket.close();
         reject(this.ended);
-      }, within);
+      });
       this.waiting = (answer) => {
-        clearTimeout(timer);
+        answered();
         if (answer instanceof RelayError) reject(answer);
         else resolve(answer);
       };
@@ -978,7 +1024,7 @@ class TorLine implements Line {
 
 /** A plain line to `relay`: through Tor when `throughTor`, else straight. */
 function plainLine(relay: Relay, throughTor: boolean): Promise<Line> {
-  return throughTor ? TorLine.open(relay, false) : SocketLine.open(relay, false, ANSWER_MS * answerScale);
+  return throughTor ? TorLine.open(relay, false) : SocketLine.open(relay, false, OPEN_MS * answerScale);
 }
 
 // The token at the start of a channel's first message: a 2-byte length, then the token; the request after it.
@@ -1006,7 +1052,7 @@ async function openChannel(
   way?: string,
 ): Promise<{ line: Line; channel: Channel; reply: Uint8Array }> {
   const within = ANSWER_MS * answerScale;
-  const line = throughTor ? await TorLine.open(relay, true, way) : await SocketLine.open(relay, true, within);
+  const line = throughTor ? await TorLine.open(relay, true, way) : await SocketLine.open(relay, true, OPEN_MS * answerScale);
   const end = () => line.close();
   signal?.addEventListener('abort', end);
   try {
@@ -1113,6 +1159,15 @@ function heardFrom(url: string, answered: boolean): void {
   const before = heardAt.get(home) ?? { answered: 0, failed: 0 };
   heardAt.set(home, answered ? { ...before, answered: Date.now() } : { ...before, failed: Date.now() });
   heardListeners.forEach((listener) => listener());
+  if (answered && before.failed > before.answered) backListeners.forEach((listener) => listener());
+}
+
+const backListeners = new Set<() => void>();
+
+/** Has `listener` called each time a relay answers again after one of this phone's requests could not reach it: what waits there since before may hang on a connection that died with no error. Returns how to stop. */
+export function onRelayBack(listener: () => void): () => void {
+  backListeners.add(listener);
+  return () => backListeners.delete(listener);
 }
 
 /** When the relay at `url` last answered, and when it last could not be reached, this run: 0 for never. */
@@ -1192,18 +1247,24 @@ function plainRequest(relay: Relay, bytes: Uint8Array, signal?: AbortSignal, way
       socket.close();
       reject(new Ended());
     };
-    // No reply in time: the connection is given up, as one that closed.
-    const late = setTimeout(() => {
+    // Not open or no reply in time: the connection is given up, as one that closed.
+    const late = () => {
       settled();
       socket.close();
       reject(lateError());
-    }, within);
+    };
+    const since = moves;
+    let waited = replyTimer(Math.min(within, OPEN_MS * answerScale), since, late);
     signal?.addEventListener('abort', end);
     const settled = () => {
-      clearTimeout(late);
+      waited();
       signal?.removeEventListener('abort', end);
     };
-    socket.onopen = () => socket.send(bytes);
+    socket.onopen = () => {
+      waited();
+      waited = replyTimer(within, since, late);
+      socket.send(bytes);
+    };
     socket.onmessage = (event) => {
       settled();
       socket.close();

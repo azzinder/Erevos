@@ -18,10 +18,12 @@ const LOADS = /^(?:[a-zA-Z_][\w.?]*\(|if \(|void |for \(|try \{|\(async|\(\(\) =
 
 // Their hooks matter only once they are used: a table filled (qr, shamir), memory of what they
 // show dropped (the Collection's players and screens), what they hold written as Erevos goes
-// behind, the receiving's own task (lib/background.ts, run by what starts the receiving).
+// behind, the receiving's own task (lib/background.ts, run by what starts the receiving), the
+// requests a relay was asked before the network changed (relay).
 const LATER_FINE = new Set([
   'lib/background.ts',
   'lib/qr.ts',
+  'lib/relay.ts',
   'lib/shamir.ts',
   'lib/collection-desk-player.ts',
   'components/collection-immich.tsx',

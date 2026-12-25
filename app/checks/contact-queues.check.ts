@@ -24,7 +24,7 @@ import { networkChanged } from '../lib/network-change';
 import { randomBytes } from '../lib/crypto';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
 import { QueueMove, tookOf, type Take } from '../lib/queue-move';
-import { createQueue, fromHex, isQueueNotFound, MAX_ANY, readsManyAt, receiveMessage, receiveOnRead, sendMessage, toHex } from '../lib/relay';
+import { createQueue, deleteQueue, fromHex, isQueueNotFound, MAX_ANY, readsManyAt, receiveMessage, receiveOnRead, sendMessage, toHex } from '../lib/relay';
 import type { SpareStore } from '../lib/spare';
 import { spaceQueues } from '../lock/queues-data';
 import { loadSpaceData, updateSpaceData, type Queue } from '../lock/space-data';
@@ -299,6 +299,15 @@ test('each kept contact writes to a queue of their own, read with no token, and 
     assert.equal(unpushed.filter((r) => r === daves.r).length, 1);
     assert.equal(new Set(unpushed).size, unpushed.length);
     await sendMessage(relay, fromHex(daves.s), randomBytes(40));
+
+    // The relay lost Bob's queue: what is read at once as the watch says so ends all the same, twice too.
+    const now = alice.record(bobId)!.mine!;
+    await deleteQueue(relay, fromHex(now.r));
+    await new Promise((done) => setTimeout(done, 300));
+    const began = Date.now();
+    await Promise.all([mover.readCame({ own: relay, takeMine: takeAtOnce }), mover.readCame({ own: relay, takeMine: takeAtOnce })]);
+    assert.ok(Date.now() - began < 3000);
+    assert.deepEqual(atOnce, ['at once']);
   } finally {
     mover.stop();
   }

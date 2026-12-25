@@ -24,7 +24,7 @@
 
 import type { Mine } from '../lock/e2e-data';
 import { onNetworkChange } from './network-change';
-import { fromHex, MAX_ANY, readsThroughTor, sameRelay, throughTor, waitForAny, type AnyFound, type Relay } from './relay';
+import { fromHex, MAX_ANY, onRelayBack, readsThroughTor, sameRelay, throughTor, waitForAny, type AnyFound, type Relay } from './relay';
 import { joinSleepLooks, waitBegan, waitEnded, type LookPart } from './sleep-look';
 
 /** How many contacts' queues are read together, on one way through Tor. */
@@ -108,6 +108,9 @@ type Loop = { ids: string; stop: AbortController; round: AbortController | null;
 // minutes through Tor, with what comes meanwhile not heard of, a call's offer too. Each wait ends,
 // and asks again at once on the network now (lib/network-change.ts), as the receiver's does.
 onNetworkChange(() => watches.forEach((watch) => watch.renew()));
+// The same when a request could not reach the relay and a later one did: the way there broke and came
+// back with no change of network said, as on a weak signal, and the waits from before may be dead.
+onRelayBack(() => watches.forEach((watch) => watch.renew()));
 
 // Waits `ms`, or less once `signal` ends it or `wake` is called.
 function pause(ms: number, signal: AbortSignal, loop: Loop): Promise<void> {
@@ -271,8 +274,9 @@ export class ContactWatch {
         if (came.length === 0) continue;
         for (const q of came) this.found.add(q.r);
         cameListeners.forEach((listener) => listener());
-        // What came stays on the relay until a look takes it: not waited on again before.
-        await pause(TAKEN_WITHIN, signal, loop);
+        // What came stays on the relay until a look takes it: not waited on again before. One a
+        // listener took at once is.
+        if (came.some((q) => this.found.has(q.r))) await pause(TAKEN_WITHIN, signal, loop);
       }
     })();
   }

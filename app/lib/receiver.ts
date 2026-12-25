@@ -31,6 +31,7 @@ import {
   carryTo,
   fromHex,
   isQueueNotFound,
+  onRelayBack,
   MAX_ANY,
   queueNotFound,
   receiveMessage,
@@ -61,6 +62,7 @@ import { sosCame, sosSounds } from './sos-alarm';
 import { setShownCheck } from './safety';
 import { keepPush } from './web-push';
 import { cameUnread, onContactsCame } from './contact-queues';
+import { notLong, TELL_FOR, Turns } from './turns';
 import { onNetworkChange } from './network-change';
 import { setClockOffset } from './call';
 import { t } from './i18n';
@@ -153,6 +155,10 @@ let shownSince = Date.now();
 // again at once.
 const waits = new Set<AbortController>();
 let hurry: (() => void) | null = null;
+// While the space's look is under way: reads at once what came to a contact's own queue, as a call's
+// offer, whatever the look is waiting on (lookThrough), and those under way.
+let during: (() => Promise<void>) | null = null;
+const reads = new Set<Promise<void>>();
 
 const shownListeners = new Set<(shown: boolean) => void>();
 // Hidden chats show with their space still locked (setPlaceShown).
@@ -243,9 +249,19 @@ export function endWaits(): void {
 // Something came to a contact's own queue (lib/contact-queues.ts): the wait at the relay ends, and
 // a look takes it at once, here or in the chat screen.
 onContactsCame(() => {
+  if (during) {
+    const read = during()
+      .catch(() => undefined)
+      .finally(() => reads.delete(read));
+    reads.add(read);
+  }
   endWaits();
   hurry?.();
 });
+
+// A request could not reach the relay and a later one did, with no change of network said: a wait
+// from before may hang on a connection that died, so it ends, and the look goes on.
+onRelayBack(() => endWaits());
 
 // The phone's network changed: a wait at the relay on the network gone ends, and a look goes at once.
 onNetworkChange(() => {
@@ -539,7 +555,7 @@ export function startReceiver(every?: number): () => void {
       const due = chats.e2e.closeDue(since, at, key);
       if (due.length === 0) return;
       for (const identity of due) state.answers.add(`${CONTACT_PREFIX}${identity}`);
-      if (lastPlace) void sendReceipts(chats, lastPlace, state).catch(() => undefined);
+      if (lastPlace) void sendReceipts(chats, lastPlace, state, true).catch(() => undefined);
     }, 0);
   });
   // The alarm of the battery mode Sleep woke the phone: a wait from before it slept ends, and a look goes at once.
@@ -690,6 +706,15 @@ async function placeNow(): Promise<Place | null> {
 // One look at the queue: what waits to be sent first, then up to BATCH messages, then the
 // receipts. Says whether anything the home screen shows changed.
 async function lookOnce(state: State, stop: () => boolean): Promise<boolean> {
+  try {
+    return await lookThrough(state, stop);
+  } finally {
+    during = null;
+    await Promise.all(reads);
+  }
+}
+
+async function lookThrough(state: State, stop: () => boolean): Promise<boolean> {
   if (!hasCore()) return false;
   if (state.seen !== released) {
     state.place = await placeNow();
@@ -742,6 +767,13 @@ async function lookOnce(state: State, stop: () => boolean): Promise<boolean> {
   // What came to a contact's own queue, as a call's offer, is read before the sends and between
   // them, which through Tor can take tens of seconds (QueueMove.readCame).
   const early = () => mover.readCame({ own: here.own, takeMine: (bytes, r) => take(bytes, 'old', r), stop }).catch(() => undefined);
+  // And while one of them, or anything else in the look, takes long: as the watch finds it, and
+  // the screens hear of it then.
+  during = async () => {
+    const took = state.took;
+    await early();
+    if (state.took !== took && !stop()) listeners.forEach((listener) => listener());
+  };
   await early();
   // Contacts on other relays reach us through our relay's key, said with every message. Asked
   // again with the next look when the relay cannot be reached.
@@ -772,7 +804,7 @@ async function lookOnce(state: State, stop: () => boolean): Promise<boolean> {
   await sendNostrAgain(chats.e2e);
   await early();
   watchCopies(chats.e2e);
-  await sendCopies(chats.e2e, place.sends).catch(() => 0);
+  await notLong(sendCopies(chats.e2e, place.sends));
   await early();
   // What this phone carries for its relays, from phones nearby or its own (lib/nearby.ts).
   const sends = place.sends;
@@ -870,7 +902,7 @@ async function lookOnce(state: State, stop: () => boolean): Promise<boolean> {
   if (!failed) driveShares({ chats, own: here.own, send: (identity, rounds) => tell(chats, here, identity, { more: { rounds } }), stopped: stop });
   lookWhenDue(nextDue(chats.history));
   await sendReceipts(chats, place, withNearby(state));
-  await sendCopies(chats.e2e, place.sends).catch(() => 0);
+  await notLong(sendCopies(chats.e2e, place.sends));
   await flushGroups().catch(() => undefined);
   return changed;
 }
@@ -1143,27 +1175,42 @@ export const OPEN_NOTED = 30_000;
 
 // Tells contacts' phones which of their messages came, and, while the app shows, that this phone
 // is open, as the ones who asked wait to hear. What the relay cannot take now is told with the
-// next look.
-export async function sendReceipts(chats: SpaceChats, place: Place | null, { receipts, answers, near }: State) {
+// next look. `all`: every one now, not some at a time, as no look follows at once (as the space
+// closes, with no relay, and in a hidden place's run).
+export async function sendReceipts(chats: SpaceChats, place: Place | null, { receipts, answers, near }: State, all = !place || !!near) {
   tellOpenLater(chats.e2e, answers);
   // What was read in a chat and its screen did not get to say (E2E.hold) is said here: any message does.
   const due = chats.e2e.readDue().map((identity) => `${CONTACT_PREFIX}${identity}`);
-  for (const peer of new Set([...Object.keys(receipts), ...answers, ...due])) {
+  // Some at a time (lib/turns.ts): the rest with the next look, at once.
+  const left = await turnsOf(chats.e2e, 'receipts').each([...Object.keys(receipts), ...answers, ...due], async (peer) => {
     const got = receipts[peer] ?? [];
     delete receipts[peer];
     answers.delete(peer);
     const identity = peer.slice(CONTACT_PREFIX.length);
     // A contact deleted meanwhile is told nothing.
-    if (!chats.e2e.contacts().some((contact) => contact.identity === identity)) continue;
+    if (!chats.e2e.contacts().some((contact) => contact.identity === identity)) return false;
     const held = chats.e2e.heldRead(identity);
     try {
       await tell(chats, place, identity, { got, on: shows && chats.e2e.showsNow() ? ONLINE : 0 }, near);
+      return true;
     } catch {
       // Sealed, it is no longer kept: kept again, for the next look.
       if (held.length > 0) await chats.e2e.hold(identity, 'read', held).catch(() => undefined);
       if (got.length > 0) receipts[peer] = [...got, ...(receipts[peer] ?? [])];
+      return false;
     }
-  }
+  }, all ? Infinity : TELL_FOR);
+  if (left) lookNow();
+}
+
+// Whose turn it is among those told one by one (lib/turns.ts), for each run of chats.
+const turns = new WeakMap<E2E, Record<'receipts' | 'keys', Turns>>();
+
+/** Whose turn it is to be told that theirs came, or this chat's new keys, in these chats: the chat screen's looks and the receiver's go on where the other stopped. */
+export function turnsOf(e2e: E2E, what: 'receipts' | 'keys'): Turns {
+  let of = turns.get(e2e);
+  if (!of) turns.set(e2e, (of = { receipts: new Turns(), keys: new Turns() }));
+  return of[what];
 }
 
 // With no relay: what goes through Nostr to contacts it is the only way to (lib/nostr-chats.ts),
@@ -1182,14 +1229,17 @@ async function nostrLook(state: State): Promise<boolean> {
 // This chat's newest prekeys, to the contacts who have not had them (lib/e2e.ts keysDue). What
 // cannot go now goes with the next look.
 export async function sendKeys(chats: SpaceChats, place: Place | null, near: NearHeard | null = null) {
-  for (const identity of chats.e2e.keysDue()) {
+  const left = await turnsOf(chats.e2e, 'keys').each(chats.e2e.keysDue(), async (identity) => {
     try {
       await tell(chats, place, identity, { keys: true }, near);
       await chats.e2e.keysGiven(identity);
+      return true;
     } catch {
       // Tried again with the next look.
+      return false;
     }
-  }
+  }, !place || near ? Infinity : TELL_FOR);
+  if (left) lookNow();
 }
 
 // The first packets of conversations started here that the relay has not taken yet, then this

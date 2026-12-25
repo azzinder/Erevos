@@ -40,6 +40,7 @@ export const VERSIONS: WhatsNew[] = [
     version: '3.0.2',
     forYou: [
       mark("**Calls no longer close Erevos** (Android): on nearly every phone, a call between two up-to-date Erevos ended the app as it connected. A call with someone who has not updated yet works too, end-to-end encrypted but not post-quantum."),
+      mark("**Calls ring sooner**: a phone busy with its other chats, with a linked computer open or on a weak network, could ring up to two minutes late, or not at all while the computer rang. Now a call is read first, whatever else the phone is doing."),
       mark("**A pattern on the lock screen**: beside the password there are now 16 dots. A pattern you set opens your chats, and another one opens only the hidden chats, with the rest still locked. No line shows as you draw. It works once Erevos was opened with the password or the fingerprint since it started."),
       mark("**A sign for hidden chats, if you want it**: the lock screen can show that a message waits there, by the light behind the logo or by a dot. Both start off."),
       mark("**Post-quantum groups of up to 30 members**: private ones once everyone in them has updated, and public ones made from now on. A group about to pass 30 asks first: stay at 30, or grow up to 100 without it."),
