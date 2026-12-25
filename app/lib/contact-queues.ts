@@ -24,7 +24,7 @@
 
 import type { Mine } from '../lock/e2e-data';
 import { onNetworkChange } from './network-change';
-import { fromHex, MAX_ANY, onRelayBack, readsThroughTor, sameRelay, throughTor, waitForAny, type AnyFound, type Relay } from './relay';
+import { fromHex, MAX_ANY, onRelayBack, readsSoon, readsThroughTor, sameRelay, throughTor, waitForAny, type AnyFound, type Relay } from './relay';
 import { joinSleepLooks, waitBegan, waitEnded, type LookPart } from './sleep-look';
 
 /** How many contacts' queues are read together, on one way through Tor. */
@@ -32,6 +32,9 @@ export const CONTACT_GROUP = 8;
 // One wait of the watch at the relay, seconds; the first and longest pause after one that failed;
 // and how long a group that found something waits for a look to take it before it waits again.
 const WATCH_FOR = 60;
+// The first is tried again almost at once: one connection that failed says little, and until it asks
+// again nothing is heard.
+const WATCH_AGAIN = 300;
 const WATCH_RETRY = 5000;
 const WATCH_RETRY_MOST = 120_000;
 const TAKEN_WITHIN = 15_000;
@@ -110,8 +113,13 @@ export function askAnew(): void {
   watches.forEach((watch) => watch.renew());
 }
 
+/** Has each watch look once on a connection of its own, beside its wait (ContactWatch glance): every few seconds while a call rings (lib/calls.ts). */
+export function glanceNow(): void {
+  watches.forEach((watch) => watch.glance());
+}
+
 // A bunch's waits: `stop` ends them for good, `round` the one under way, `rest` a pause between two.
-type Loop = { ids: string; stop: AbortController; round: AbortController | null; rest: (() => void) | null };
+type Loop = { queues: ContactQueue[]; ids: string; stop: AbortController; round: AbortController | null; rest: (() => void) | null };
 
 // The phone's network changed: a wait on the network gone may hang until its reply timer, up to three
 // minutes through Tor, with what comes meanwhile not heard of, a call's offer too. Each wait ends,
@@ -198,6 +206,30 @@ export class ContactWatch {
     }
   }
 
+  /**
+   * Asks once what is in the queues, on new connections, with the waits left as they are: one that
+   * died says nothing, and ending one that is only slow to open, as through Tor, would hear nothing
+   * either. What it finds is taken as what a wait finds, and as the relay answered, the reads asked
+   * before get little more time (lib/relay.ts readsSoon), and a wait that had not heard asks again.
+   */
+  glance(): void {
+    const { relay } = this;
+    if (!relay) return;
+    for (const [way, loop] of this.loops) {
+      void waitForAny(relay, loop.queues.map((q) => fromHex(q.r)), 0, way, loop.stop.signal)
+        .then((found) => {
+          if (!found || loop.stop.signal.aborted) return;
+          readsSoon();
+          const came = loop.queues.filter((q, i) => found[i] !== 'none' && !this.found.has(q.r));
+          if (came.length === 0) return;
+          for (const q of came) this.found.add(q.r);
+          loop.round?.abort();
+          cameListeners.forEach((listener) => listener());
+        })
+        .catch(() => undefined);
+    }
+  }
+
   /** Stops every wait, for good: the space closed. */
   stop(): void {
     this.stopped = true;
@@ -236,7 +268,7 @@ export class ContactWatch {
   }
 
   private start(relay: Relay, b: Bunch) {
-    const loop: Loop = { ids: idsOf(b), stop: new AbortController(), round: null, rest: null };
+    const loop: Loop = { queues: b.queues, ids: idsOf(b), stop: new AbortController(), round: null, rest: null };
     this.loops.set(b.way, loop);
     const { signal } = loop.stop;
     const recipients = b.queues.map((q) => fromHex(q.r));
@@ -262,7 +294,7 @@ export class ContactWatch {
           waitEnded(false, false, true);
           failures++;
           if (owed) this.asked(loop, 'failed');
-          await pause(Math.min(WATCH_RETRY_MOST, WATCH_RETRY * 2 ** (failures - 1)), signal, loop);
+          await pause(failures === 1 ? WATCH_AGAIN : Math.min(WATCH_RETRY_MOST, WATCH_RETRY * 2 ** (failures - 2)), signal, loop);
           continue;
         } finally {
           signal.removeEventListener('abort', end);

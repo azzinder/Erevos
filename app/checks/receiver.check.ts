@@ -347,13 +347,19 @@ async function badWay(more: number) {
   blobs.clear();
   const real = await startRelay();
   // `freeze`: the connections open now go dead with no error, as those of a phone that was away; new ones work.
+  // `freezeWaits`: the same, only for those that wait on the contacts' own queues (/read).
   // Bob's way to his server: once `silent`, all but the contacts' own queues (/read) is taken and
   // never answered, as on a connection that died with no error; `slow`: each answer comes late.
-  const way = { silent: false, slow: 0, hung: 0, freeze: () => {} };
+  // `asking`: how many requests other than those wait for their answer now.
+  const way = { silent: false, slow: 0, hung: 0, asking: 0, freeze: () => {}, freezeWaits: () => {} };
   const sockets = new Set<Socket>();
+  const waits = new Set<Socket>();
   let frozen = new WeakSet<Socket>();
   way.freeze = () => {
     frozen = new WeakSet(sockets);
+  };
+  way.freezeWaits = () => {
+    frozen = new WeakSet(waits);
   };
   const { hostname, port } = new URL(real);
   const proxy = createServer((from) => {
@@ -362,16 +368,21 @@ async function badWay(more: number) {
     from.once('data', (head) => {
       const read = /^GET \/read/.test(head.toString('latin1'));
       if (way.silent && !read) return void way.hung++;
+      if (read) waits.add(from);
       const to = connect(Number(port), hostname, () => to.write(head));
       sockets.add(to);
       to.on('error', () => from.destroy());
       to.on('close', () => from.destroy());
       from.on('close', () => to.destroy());
+      if (!read) {
+        way.asking++;
+        from.on('close', () => way.asking--);
+      }
       from.on('data', (bytes) => void (frozen.has(from) || to.write(bytes)));
       to.on('data', (bytes) => {
         if (frozen.has(from)) return;
         if (read || way.slow === 0) from.write(bytes);
-        else setTimeout(() => from.destroyed || from.write(bytes), way.slow);
+        else setTimeout(() => from.destroyed || frozen.has(from) || from.write(bytes), way.slow);
       });
     });
   });
@@ -495,12 +506,50 @@ test('in a call, what the other phone answers is taken at once, though the wait 
     await settle();
     way.slow = 200;
     await sleep(1500);
-    way.freeze();
+    way.freezeWaits();
     const id = toHex(randomBytes(8));
     const sent = Date.now();
     await alice.say('', { call: { id, kind: 'ringing' } });
     await until(() => came.includes(id), 40_000);
     assert.ok(Date.now() - sent < 4000, `${Date.now() - sent} ms to hear it rings`);
+  } finally {
+    way.slow = 0;
+    setReceiverPace(() => 3000);
+    stop();
+    stopOpened();
+    await end();
+  }
+});
+
+test('every connection dies with no error while it rings, the look’s own request with them: the answer is heard within seconds, twice over', { skip: !coreReady || !relayReady, timeout: 90_000 }, async () => {
+  const { way, alice, settle, end } = await badWay(0);
+  const came: string[] = [];
+  const stopOpened = onMessage((received) => void (received.text && came.push(received.text)));
+  setReceiverPace(() => 700);
+  const stop = startReceiver();
+  const place: CallPlace = { send: async () => undefined, callRelay: async () => null, line: () => undefined, name: () => 'Alice' };
+  try {
+    await settle();
+    way.slow = 200;
+    const call = startCall(place, 'contact:a', false, null, fakeRtc().rtc);
+    try {
+      // The call's own start has asked anew; only what is done while it rings can hear of this.
+      await sleep(1500);
+      for (const text of ['first', 'second']) {
+        // Exactly while the look waits for a reply of its own, which now never comes.
+        await until(() => way.asking > 0, 5000);
+        way.freeze();
+        const sent = Date.now();
+        await alice.say(text, {});
+        await until(() => came.includes(text), 60_000);
+        const took = Date.now() - sent;
+        // A look at the queues every 3 s, and 5 s more for a read that hung.
+        assert.ok(took < 10_000, `${took} ms to hear the ${text}`);
+      }
+    } finally {
+      call.hangUp();
+      closeCall(call);
+    }
   } finally {
     way.slow = 0;
     setReceiverPace(() => 3000);

@@ -39,7 +39,8 @@ Calls that no longer close Erevos on Android, a pattern on the lock screen, and 
   while the linked computer rang. The offer is now read as it comes, whatever else the phone is doing, and a connection
   that died is given up in seconds when the network changes or the server answers again (#265, #267). The one who calls
   hears the answer at once too: a call starts on a fresh connection, where before one that had died unnoticed could
-  leave the caller hearing nothing for almost half a minute after the other had answered.
+  leave the caller hearing nothing for almost half a minute after the other had answered. One that dies while it rings is
+  noticed within seconds.
 - **The QR code of an Erevos server's proxy is taken** (Android, Settings, VPN of the app): it holds two keys, the
   server's and yours, and Erevos took only a link with one, so nothing was filled in. Now it fills in the fields and
   connects with both. What a scan answers, a refusal too, shows right under the button and no longer at the end of the

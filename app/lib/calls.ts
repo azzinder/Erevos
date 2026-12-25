@@ -4,9 +4,9 @@
 
 import { Call, currentCall, OFFER_FRESH_MS, offerMissed, offersBeyond, otherCallOn, relayToAnswer, type Rtc } from './call';
 import type { CallSignal } from './call-signal';
-import { askAnew } from './contact-queues';
+import { askAnew, glanceNow } from './contact-queues';
 import { currentGroupCall } from './group-call';
-import { onTorWay, type CallRelay } from './relay';
+import { onTorWay, readsSoon, type CallRelay } from './relay';
 import { newTag, type Message } from '../lock/history';
 import { t } from './i18n';
 import { lookNow } from './look-now';
@@ -156,11 +156,19 @@ function events(place: CallPlace, identity: string) {
 }
 
 // A call starts here, or rings: what the other phone answers is to be heard at once. The waits at the
-// relay from before may be dead with no error, so each asks again on a new connection.
-function hearAnswers() {
+// relay from before may be dead with no error, so each asks again on a new connection. And one may die
+// so after that: until the call connects, the contacts' queues are looked at every GLANCE_EVERY.
+function hearAnswers(call: Call) {
+  readsSoon();
   askAnew();
   lookNow();
+  const timer = setInterval(() => {
+    if (currentCall() !== call || (call.state !== 'calling' && call.state !== 'ringing' && call.state !== 'connecting')) return clearInterval(timer);
+    glanceNow();
+  }, GLANCE_EVERY);
+  (timer as { unref?: () => void }).unref?.();
 }
+const GLANCE_EVERY = 3000;
 
 /** Calls a contact. `open`: straight over the internet, with these helper servers (CallPlace.direct), through the call relay too where it cannot go straight. Throws if a call is already in progress, or calls are off (INVISIBLE). */
 export function startCall(place: CallPlace, peer: string, video: boolean, relay: CallRelay | null, rtc: Rtc, open: string[][] | null = null): Call {
@@ -170,7 +178,7 @@ export function startCall(place: CallPlace, peer: string, video: boolean, relay:
   const call = Call.start({ peer, video, relay, open, rtc, events: events(place, identityOf(peer)), frames: place.frames === true });
   shown = { call, place, vpn: vpnRun() };
   changed();
-  hearAnswers();
+  hearAnswers(call);
   return call;
 }
 
@@ -271,7 +279,7 @@ export async function callSignal(place: CallPlace, peer: string, signal: CallSig
   if (!ringing) return null;
   shown = { call: ringing, place, vpn: vpnRun() };
   changed();
-  hearAnswers();
+  hearAnswers(ringing);
   return null;
 }
 

@@ -13,7 +13,7 @@ import { createServer, type Server, type Socket } from 'node:net';
 import { after, before, test } from 'node:test';
 
 import { networkChanged } from '../lib/network-change';
-import { answerWithin, canTryLater, createQueue, onRelayBack, RelaySends, RelaySession, RelayUnreachableError, setAnswerScale, waitForMessage } from '../lib/relay';
+import { answerWithin, canTryLater, createQueue, onRelayBack, readsSoon, receiveMessage, RelaySends, RelaySession, RelayUnreachableError, setAnswerScale, waitForMessage } from '../lib/relay';
 import { Turns } from '../lib/turns';
 
 let server: Server;
@@ -111,6 +111,25 @@ test('a server that never opens the connection is given up in a third of the tim
   } finally {
     setAnswerScale(0.002);
     mute.close();
+  }
+});
+
+test('as a call rings, a read that hangs is given up soon, however often it is asked for, and what is sent keeps its time', async () => {
+  setAnswerScale(0.02);
+  // 45 s are 900 ms here, the 5 s of a call 100; asked again every 60, as by each look while it rings.
+  const again = setInterval(readsSoon, 60);
+  try {
+    const took = async (asked: Promise<unknown>) => {
+      const started = Date.now();
+      await assert.rejects(asked, RelayUnreachableError);
+      return Date.now() - started;
+    };
+    const [read, sent] = await Promise.all([took(receiveMessage({ url }, new Uint8Array(24))), took(createQueue({ url }))]);
+    assert.ok(read < 600, `${read} ms for the read`);
+    assert.ok(sent >= 800, `${sent} ms for the other`);
+  } finally {
+    clearInterval(again);
+    setAnswerScale(0.002);
   }
 });
 

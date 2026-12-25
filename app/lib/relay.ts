@@ -603,17 +603,30 @@ const lateError = () => new RelayUnreachableError(t('the server did not answer i
 // waited for, each given less time as it changes. A file's chunk, and a wait at the relay, which
 // whoever waits ends itself (lib/network-change.ts), keep theirs.
 let moves = 0;
-const replies = new Set<() => void>();
+const replies = new Map<() => void, boolean>();
 onNetworkChange(() => {
   moves++;
-  for (const sooner of [...replies]) sooner();
+  for (const sooner of [...replies.keys()]) sooner();
 });
 
+/**
+ * Those that read a queue, asked until now, may go MOVED_MS more without their reply: as a call
+ * starts, and as the relay answers another while it rings (lib/calls.ts). One may hang on a
+ * connection that died with no error, and the other phone's answer waits behind it. What it would
+ * have taken stays on the relay, so it is read again. A message being sent keeps its time.
+ */
+export function readsSoon(): void {
+  for (const [sooner, reads] of [...replies]) if (reads) sooner();
+}
+
+// Whether a request reads a queue, or asks what is in some.
+const readsQueue = (bytes: Uint8Array | null) => !!bytes && [RECEIVE, ACK, WAIT, WAIT_ANY].includes(bytes[0]);
+
 /** Calls `late` once `within` milliseconds went by, or MOVED_MS after the network changed if that is sooner (`since`: how many times it had as the connection opened), until the function it gives is called. */
-function replyTimer(within: number, since: number, late: () => void): () => void {
+function replyTimer(within: number, since: number, late: () => void, reads = false): () => void {
   const moved = MOVED_MS * answerScale;
   const ordinary = within <= ANSWER_MS * answerScale;
-  const ends = Date.now() + within;
+  let ends = Date.now() + within;
   const done = () => {
     clearTimeout(timer);
     replies.delete(sooner);
@@ -623,13 +636,15 @@ function replyTimer(within: number, since: number, late: () => void): () => void
     late();
   };
   const sooner = () => {
+    // Asked again and again, as while a call rings, it is never put off.
     if (ends - Date.now() <= moved) return;
+    ends = Date.now() + moved;
     clearTimeout(timer);
     timer = setTimeout(go, moved);
   };
   let timer = setTimeout(go, within);
   if (ordinary) {
-    replies.add(sooner);
+    replies.set(sooner, reads);
     if (since !== moves) sooner();
   }
   return done;
@@ -923,7 +938,7 @@ class SocketLine implements Line {
   }
 
   /** Opens it, for a channel (`channel`, no token in the handshake) or not; fails after `within` milliseconds. */
-  static open(relay: Relay, channel: boolean, within: number): Promise<SocketLine> {
+  static open(relay: Relay, channel: boolean, within: number, reads = false): Promise<SocketLine> {
     return new Promise((resolve, reject) => {
       const socket = channel ? new WebSocket(relay.url, canRelayPq() ? PQ_CHANNEL_PROTOCOLS : CHANNEL_PROTOCOLS) : connect(relay);
       socket.binaryType = 'arraybuffer';
@@ -931,7 +946,7 @@ class SocketLine implements Line {
       const opened = replyTimer(within, since, () => {
         reject(lateError());
         socket.close();
-      });
+      }, reads);
       socket.onopen = () => {
         opened();
         resolve(new SocketLine(socket, since));
@@ -947,7 +962,8 @@ class SocketLine implements Line {
     });
   }
 
-  call(bytes: Uint8Array, within: number): Promise<Uint8Array> {
+  // `_rest`: a line through Tor's (TorLine). `reads`: it reads a queue (readsSoon).
+  call(bytes: Uint8Array, within: number, _rest = true, reads = false): Promise<Uint8Array> {
     if (this.ended) return Promise.reject(this.ended);
     return new Promise((resolve, reject) => {
       // No reply in time: the connection is given up, as one that closed.
@@ -956,7 +972,7 @@ class SocketLine implements Line {
         this.ended ??= lateError();
         this.socket.close();
         reject(this.ended);
-      });
+      }, reads);
       this.waiting = (answer) => {
         answered();
         if (answer instanceof RelayError) reject(answer);
@@ -1052,7 +1068,7 @@ async function openChannel(
   way?: string,
 ): Promise<{ line: Line; channel: Channel; reply: Uint8Array }> {
   const within = ANSWER_MS * answerScale;
-  const line = throughTor ? await TorLine.open(relay, true, way) : await SocketLine.open(relay, true, OPEN_MS * answerScale);
+  const line = throughTor ? await TorLine.open(relay, true, way) : await SocketLine.open(relay, true, OPEN_MS * answerScale, readsQueue(first));
   const end = () => line.close();
   signal?.addEventListener('abort', end);
   try {
@@ -1061,7 +1077,7 @@ async function openChannel(
     const hello = new Uint8Array(33);
     hello[0] = HELLO;
     hello.set(await sealPublic(secret), 1);
-    const answer = await line.call(hello, within, false);
+    const answer = await line.call(hello, within, false, readsQueue(first));
     // Something else than an answer to a hello: no channel there, as from a relay from before them.
     // A post-quantum answer only to a connection that offered it.
     const pq = answer.length === ANSWER_PQ_LEN && (throughTor || canRelayPq());
@@ -1093,7 +1109,7 @@ async function openChannel(
       const firstMessage = new Uint8Array(ciphertext.length + firstSealed.length);
       firstMessage.set(ciphertext);
       firstMessage.set(firstSealed, ciphertext.length);
-      sealed = await line.call(firstMessage, first ? answerWithin(first) : within, false);
+      sealed = await line.call(firstMessage, first ? answerWithin(first) : within, false, readsQueue(first));
     } catch (error) {
       // The relay ends the connection on a wrong token, as it refuses it in the handshake without a channel.
       if (error instanceof RelayError && !(error instanceof RelayUnreachableError && /did not answer/.test(error.message))) {
@@ -1254,7 +1270,7 @@ function plainRequest(relay: Relay, bytes: Uint8Array, signal?: AbortSignal, way
       reject(lateError());
     };
     const since = moves;
-    let waited = replyTimer(Math.min(within, OPEN_MS * answerScale), since, late);
+    let waited = replyTimer(Math.min(within, OPEN_MS * answerScale), since, late, readsQueue(bytes));
     signal?.addEventListener('abort', end);
     const settled = () => {
       waited();
@@ -1262,7 +1278,7 @@ function plainRequest(relay: Relay, bytes: Uint8Array, signal?: AbortSignal, way
     };
     socket.onopen = () => {
       waited();
-      waited = replyTimer(within, since, late);
+      waited = replyTimer(within, since, late, readsQueue(bytes));
       socket.send(bytes);
     };
     socket.onmessage = (event) => {
