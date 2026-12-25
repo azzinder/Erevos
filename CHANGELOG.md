@@ -16,6 +16,9 @@ Erevos 3.0.2 for Erevos's own chats and calls, with what is below.
 
 - **Calls no longer close Erevos Lite** as they connect, on nearly every phone.
 - **Calls ring sooner** on a phone busy with its other chats, with a linked computer open, or on a weak network.
+- **A backup server for everyone, by itself**: messages keep coming and going through a second server while yours is
+  down, if yours names one. Straight in **SPEED** and **ANONYMOUS**, only through Tor in **INVISIBLE**. Turned on once in
+  every space, even where it was off; the switch is under **Server and networks**, **Home server** (#269).
 - **A pattern on the lock screen** beside the password, for your chats or only for the hidden ones, and a sign there
   that a message waits in hidden chats, off until you turn it on.
 - **Post-quantum groups of up to 30 members**, new public ones too, and a post-quantum VPN with Mullvad.
@@ -41,6 +44,12 @@ Calls that no longer close Erevos on Android, a pattern on the lock screen, and 
   hears the answer at once too: a call starts on a fresh connection, where before one that had died unnoticed could
   leave the caller hearing nothing for almost half a minute after the other had answered. One that dies while it rings is
   noticed within seconds.
+- **A backup server for everyone, by itself** (#269): when your server names a second one paired with it, every space
+  with no home server takes it with nothing to set up, and messages keep coming and going through it while yours is
+  down. In **SPEED** and **ANONYMOUS** it is reached straight, so it sees your internet address as your server does; in
+  **INVISIBLE** only through Tor. It was off, on Android only and only through Tor until now. This version turns it on
+  once in every space, those that had it off too; one that already used it through Tor stays so, and a home server
+  you typed stays as it is. The switch is under **Server and networks**, **Home server**. Hidden chats never take it.
 - **The QR code of an Erevos server's proxy is taken** (Android, Settings, VPN of the app): it holds two keys, the
   server's and yours, and Erevos took only a link with one, so nothing was filled in. Now it fills in the fields and
   connects with both. What a scan answers, a refusal too, shows right under the button and no longer at the end of the
@@ -96,6 +105,12 @@ Calls that no longer close Erevos on Android, a pattern on the lock screen, and 
 
 ### Under the hood
 
+- **A home server that says nothing holds up nothing**: the one taken by itself is looked at beside your own server, never
+  before it, at most every 5 minutes, sooner while yours is down, and less and less often while it does not answer. A
+  coupon already signed is kept if Erevos closes midway, so no second one is asked for (#269).
+- **Servers sign coupons for free places too**, one a day and three in 30 days each, and what a coupon opens on the
+  other server has a free place's limits. The server that takes the coupons is updated before the one that signs them
+  (`deploy/relay/README.md`, #269).
 - The pattern is kept as hidden chats' PINs are, in one slot per place and one for the space, there from the first start and random until
   set, but made with a value from the space's key too: a copy of the phone's storage gives nothing to guess it by
   without that key (`lock/hidden-way.ts`, docs/protocol.md). Its wrong tries are counted apart from the password's, and

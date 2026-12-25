@@ -17,7 +17,7 @@ import { createQueue, deleteQueue, fromHex, isQueueNotFound, readsManyAt, receiv
 import { lookNow } from './look-now';
 import { isSealedPacket } from './sealed-packet';
 import { joinSpaceChats, type SpaceChats } from './space-chats';
-import { forgetSpare, homeRelays, readySpare, spareSaid, spaceSpare, type SpareStore } from './spare';
+import { forgetSpare, homeRelays, readySpare, silentNow, spareSaid, spaceSpare, type SpareStore } from './spare';
 
 // A space's own relay queue, or a hidden place's, moves to a new one when a contact is deleted or
 // blocked there, when junk fills it, and when the relay lost it or another relay is set: so the one
@@ -629,7 +629,8 @@ export class QueueMove {
     const [first, ...more] = list.map((one) => (moving.includes(one) ? { ...one, queue: null } : one));
     await store.update({ spare: more.length > 0 ? { ...first, more } : first });
     forgetSpare(store);
-    await readySpare(store).catch(() => false);
+    // One taken by itself is made ready beside the looks, so a home relay that says nothing holds up none.
+    await readySpare(store, false).catch(() => false);
     this.at.e2e.setSpare(spareSaid(store));
   }
 
@@ -807,6 +808,8 @@ export class QueueMove {
     const all = [...early, ...q.was];
     for (const [i, w] of all.entries()) {
       if (look.stop?.()) return;
+      // On a home relay that did not answer just now, it waits: each try could hold up the look.
+      if (w.kind === 'spare' && silentNow(w.url, now)) continue;
       const relay = relayOf(w);
       const kept = !named || named.has(w.queue.senderHex);
       const over = i < early.length ? !kept : graceOver(w, heard, kept, now);

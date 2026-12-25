@@ -266,7 +266,7 @@ import { myNameAt, setMyNameAt } from '../lib/my-name';
 import { answerPlaceGroupCalls, placeGroupsAt } from '../lib/place-groups';
 import { holdPlace, takePlaceCalls } from '../lib/place-receiver';
 import { nostrOnlyWay, nostrReaderOf, onNostrWent, orNostr, sendNostrAgain, sendNostrBackups, type ForNostr } from '../lib/nostr-chats';
-import { forgetSpare, hiddenSpare, homeRelays, lookAtSpare, readySpare, setSpareRelay, spaceSpare, spareBackup, spareCode } from '../lib/spare';
+import { forgetSpare, hiddenSpare, homeRelays, lookAtSpare, readySpare, setSpareRelay, spaceSpare, spareBackup, spareCode, withBackup } from '../lib/spare';
 import { radius, space } from '../theme/colors';
 import { CLEAR_TARGET } from '../theme/clear';
 import { bubbleStyles } from '../theme/bubbles';
@@ -2634,8 +2634,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       busy = true;
       waited = false;
       // Once the backup relay is ready, sends go through it when ours cannot be reached.
-      const backup = spareBackup(spareStore);
-      if (backup && !sends.backup) sends = { ...sends, backup: { ...backup, via: sends.via } };
+      sends = withBackup(sends, spareBackup(spareStore));
       // One message from our queue (`own`), from one of the others (`old`, lib/queue-move.ts), or
       // from the backup queue: what it was to the junk meter.
       const take = async (bytes: Uint8Array, kind?: QueueKind | 'old', mine = ''): Promise<Took> => {
@@ -2695,7 +2694,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         await handOver(e2e, sends, identity, sealed, [sealed.packet], 'quiet');
       };
       // What came to the backup queue, whether or not our relay answers.
-      const spare = () => lookAtSpare(e2e, (bytes) => take(bytes).then(() => undefined), () => !active, spareStore).catch(() => undefined);
+      const spare = (down = false) => lookAtSpare(e2e, (bytes) => take(bytes).then(() => undefined), () => !active, spareStore, down).catch(() => undefined);
       const found = { taken: 0, junk: 0 };
       // What came to a contact's own queue, as a call's offer, is read before the sends and between
       // them, which through Tor can take tens of seconds (QueueMove.readCame).
@@ -2766,7 +2765,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         failures = 0;
       } catch (error) {
         failures++;
-        await spare();
+        await spare(!isQueueNotFound(error));
         if (!active) return;
         if (!isQueueNotFound(error)) {
           failed = errorText(error);

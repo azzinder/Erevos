@@ -11,15 +11,15 @@ import { CouponWaitError } from '../lib/coupons';
 import { t } from '../lib/i18n';
 import { dropPair, pairHere, takePair } from '../lib/pair';
 import { sameRelay } from '../lib/relay';
-import { forgetSpare, homeRelays, readySpare, setSpareRelays, spaceSpare } from '../lib/spare';
+import { askSpareAgain, forgetSpare, homeRelays, readySpare, setSpareRelays, spaceSpare } from '../lib/spare';
 import { loadCurrentSpaceData, MORE_SPARES, updateCurrentSpaceData, type SpareRelay } from '../lock/space-data';
 import { space } from '../theme/colors';
 import { plainError } from '../lib/error-text';
 
 // The space's home relays (lib/spare.ts): a second relay with a queue of its own, which contacts
-// write to while the main relay cannot be reached, and up to MORE_SPARES more, tried in order. On
-// Android, with Automatically from your relay on, a space with none takes the one its relay is
-// paired with by itself, only through Tor (lib/pair.ts); removing the home relay here turns it off.
+// write to while the main relay cannot be reached, and up to MORE_SPARES more, tried in order. With
+// Automatically from your relay on, as it is unless turned off, a space with none takes the one its
+// relay is paired with by itself (lib/pair.ts); removing the home relay here turns it off.
 
 // `tor`: reached only through Tor. `got`: what the line's token is, as kept: one from a coupon, or a
 // coupon signed and waiting. `auto`: Erevos set it from the relay's pair.
@@ -44,7 +44,7 @@ export default function HomeRelay() {
     loadCurrentSpaceData()
       .then((data) => {
         setMainUrl(data.url);
-        setPairOn(data.pairHome);
+        setPairOn(!data.homeOff);
         const kept = homeRelays(data.spare).map(lineOf);
         setLines(kept.length > 0 ? kept : [EMPTY]);
         setReady(!!data.spare.url && !!data.spare.queue);
@@ -71,7 +71,7 @@ export default function HomeRelay() {
       setNote(t('Your queue on the home server is ready. Contacts learn it from your next message, or from your contact link.'));
     } catch (error) {
       if (error instanceof CouponWaitError) {
-        setLines((now) => now.map((line) => (line.tor && !line.token.trim() ? { ...line, got: 'pending' } : line)));
+        setLines((now) => now.map((line) => ((line.tor || line.auto) && !line.token.trim() ? { ...line, got: 'pending' } : line)));
         setNote(error.message);
         return;
       }
@@ -89,14 +89,14 @@ export default function HomeRelay() {
     const on = !pairOn;
     setNote('');
     try {
-      await updateCurrentSpaceData({ pairHome: on });
+      await updateCurrentSpaceData({ homeOff: !on });
     } catch {
       setNote(t('The settings of this space could not open.'));
       return;
     }
     setPairOn(on);
     if (!on) {
-      // Off: the home relay taken from the relay goes, so nothing of it goes through Tor.
+      // Off: the home relay taken from the relay goes.
       if (await dropPair(spaceSpare()).catch(() => false)) {
         forgetSpare(spaceSpare());
         setReady(false);
@@ -135,12 +135,16 @@ export default function HomeRelay() {
     try {
       const had = homeRelays((await loadCurrentSpaceData()).spare).some((one) => one.url.trim());
       await setSpareRelays(given);
+      // Only through Tor, as chosen for the one from the relay: the next one it names is reached so too.
+      const auto = lines.find((line) => line.auto && line.url.trim());
+      if (auto) await updateCurrentSpaceData({ homeTor: auto.tor });
+      askSpareAgain(spaceSpare());
       setReady(false);
       await reload();
       if (given.length === 0) {
         // Removed by hand: none is taken from the relay again, unless turned on again.
         if (had && pairOn) {
-          await updateCurrentSpaceData({ pairHome: false });
+          await updateCurrentSpaceData({ homeOff: true });
           setPairOn(false);
         }
         setNote(t('No home server. Contacts write only to your server.'));
@@ -191,7 +195,7 @@ export default function HomeRelay() {
               <Input
                 value={line.token}
                 onChangeText={(token) => change(at, { token })}
-                placeholder={line.tor ? t('None: a coupon from your server') : t('Token, if the server needs one')}
+                placeholder={line.tor || line.auto ? t('None: a coupon from your server') : t('Token, if the server needs one')}
                 autoCapitalize="none"
                 autoCorrect={false}
                 secureTextEntry
@@ -217,15 +221,15 @@ export default function HomeRelay() {
             ) : null}
             {line.auto ? (
               <Text variant="caption" tone="faint">
-                {t('Set by itself from your server.')}
+                {t('Set by itself from your server, and reached the way this space reaches it: only through Tor in INVISIBLE.')}
               </Text>
             ) : null}
-            {line.tor && !line.token.trim() && line.got === 'coupon' ? (
+            {(line.tor || line.auto) && !line.token.trim() && line.got === 'coupon' ? (
               <Text variant="caption" tone="faint">
                 {t('Its token came with a coupon. Erevos takes a new one by itself before it ends.')}
               </Text>
             ) : null}
-            {line.tor && !line.token.trim() && line.got === 'pending' ? (
+            {(line.tor || line.auto) && !line.token.trim() && line.got === 'pending' ? (
               <Text variant="caption" tone="faint">
                 {t('A coupon is signed. The token comes from the home server within the hour.')}
               </Text>
@@ -251,7 +255,7 @@ export default function HomeRelay() {
               <Text variant="bodyStrong">{t('Automatically from your server')}</Text>
               <Text variant="caption" tone="muted">
                 {t(
-                  'When your server names a server paired with it, a space with no home server takes that one by itself, only through Tor, with its token from a coupon. Removing the home server here turns this off.',
+                  'When your server names a server paired with it, a space with no home server takes that one by itself, with its token from a coupon: straight in SPEED and ANONYMOUS, only through Tor in INVISIBLE. Removing the home server here turns this off.',
                 )}
               </Text>
             </View>

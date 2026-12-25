@@ -53,7 +53,7 @@ import { isGroupPacket } from './groups';
 import { cameAt } from './later';
 import { linkOf, spaceMover, tookOf, type Took } from './queue-move';
 import { relayFor, sealedTarget, sendSealed, spaceChats, type SpaceChats } from './space-chats';
-import { lookAtSpare, spareBackup } from './spare';
+import { lookAtSpare, spareBackup, withBackup } from './spare';
 import { lookNow, looksAsked, onLookNow } from './look-now';
 import { briefLook, joinSleepLooks, lightSleep, lookBegan, lookEnded, waitBegan, waitEnded } from './sleep-look';
 import { flushGroups, takeGroupPacket, takeGroupSignal } from './space-groups';
@@ -729,8 +729,9 @@ async function lookThrough(state: State, stop: () => boolean): Promise<boolean> 
   const chats = await spaceChats();
   // Sends go through the space's backup relay when ours cannot be reached, once it is ready.
   const backup = spareBackup();
-  if (backup && !place.sends.backup) {
-    place = { ...place, sends: { ...place.sends, backup: { ...backup, via: place.sends.via } } };
+  const sendsNow = withBackup(place.sends, backup);
+  if (sendsNow !== place.sends) {
+    place = { ...place, sends: sendsNow };
     state.place = place;
   }
   let changed = false;
@@ -856,7 +857,7 @@ async function lookThrough(state: State, stop: () => boolean): Promise<boolean> 
   if (!failed) chats.e2e.looked();
   state.failures = failed ? state.failures + 1 : 0;
   // What came to the backup queue, whether or not our relay answered.
-  await lookAtSpare(chats.e2e, (bytes) => take(bytes).then(() => undefined), stop).catch(() => undefined);
+  await lookAtSpare(chats.e2e, (bytes) => take(bytes).then(() => undefined), stop, undefined, !!failed && !isQueueNotFound(failed)).catch(() => undefined);
   // Our relay could not be reached: tried again with the next look. What came to the backup
   // queue still goes on, and so do the receipts, through the backup relay.
   if (failed && isQueueNotFound(failed)) {

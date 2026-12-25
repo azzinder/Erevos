@@ -2376,11 +2376,18 @@ uno a casa, su un Raspberry Pi o un vecchio computer, o qualsiasi altro server d
   indovinare dai soli orari. Così due spazi (vedi [Seconda password](#second)) possono usare ciascuno il server
   dell’altro come server di casa, e nessun server li lega tra loro. Entrambi i server devono avere i coupon attivati, e
   serve una versione con Tor, su Android (vedi [Tramite Tor](#tor)).
-- **Automaticamente dal tuo server:** un interruttore, spento se non lo accendi, su Android, dove Erevos ha Tor. Quando
-  il tuo server nomina un server abbinato a lui (lo imposta chi lo gestisce), uno spazio senza server di casa prende
-  quello da solo, solo tramite Tor, con il suo token da un coupon come sopra: niente da scrivere, e niente da fare
-  quando il tuo server ne nomina un altro. Spegnerlo lascia il server di casa che ha preso, e togliere a mano il server di casa lo disattiva per quello spazio; un server di
-  casa scritto da te resta com’è. I posti nascosti non ne prendono mai così.
+- **Automaticamente dal tuo server:** un interruttore, acceso se non lo spegni, su ogni dispositivo. Quando il tuo
+  server nomina un server abbinato a lui (lo imposta chi lo gestisce), uno spazio senza server di casa prende quello
+  da solo, con il suo token da un coupon: niente da scrivere, e niente da fare quando il tuo server ne nomina un
+  altro. Viene raggiunto come lo spazio raggiunge il tuo server: direttamente in **SPEED** e **ANONYMOUS**, e solo
+  tramite Tor in **INVISIBLE** (vedi [Quanto sei visibile](#direct)). Direttamente, anche quel server vede l’indirizzo
+  di questo dispositivo, e il coupon viene firmato e preso subito, così chi gestisce entrambi i server potrebbe capire
+  che è lo stesso dispositivo. Per evitarlo, accendi **Solo tramite Tor** (Android) per quel server. La versione 3.0.2
+  (Lite 3.2.2) ha acceso l’interruttore una volta in ogni spazio, anche dove era spento; chi lo usava già tramite Tor
+  resta così. Spegnerlo lascia il server di casa che ha preso, e togliere a mano il server di casa lo disattiva per
+  quello spazio; un server di casa scritto da te resta com’è. I posti nascosti non ne prendono mai così. Se le tue
+  chat nascoste usano quello stesso server, spegnilo o scegline un altro per loro: un server che vedesse entrambe le
+  code potrebbe collegarle tra loro.
 - **Per le chat nascoste:** ogni posto nascosto può avere un suo server di casa, in **Per utenti esperti** nella sua
   schermata senza nessuna chat scelta, mentre è aperto. È conservato solo con quel posto, sigillato con il suo PIN,
   così lo spazio non ne sa nulla, e viene controllato mentre il posto è aperto. Usa un server diverso da quello dello
@@ -2619,12 +2626,13 @@ con tutte e tre.
   e tramite un server per le chiamate dove non possono; se non c’è nessun server tra voi due, la chiamata si avvia
   tramite Nostr. Le chiamate di gruppo non vanno dirette su internet: passano dal server per le chiamate, o tra telefoni
   sulla stessa rete Wi-Fi.
-- **ANONYMOUS:** lo vede solo il server, mai i tuoi contatti. Prima di ciascuno dei casi che seguono, Erevos dice una
-  volta chi vedrebbe l’indirizzo, e scegli se andare avanti (vedi [Chi vede il tuo indirizzo internet](#ip)). Le
-  chiamate passano solo da un server delle chiamate, che nasconde l’indirizzo di ogni telefono all’altro, o tra due
-  telefoni sulla stessa rete Wi-Fi. Una chiamata da un contatto senza server tra voi due non squilla: la chat la mostra
-  come persa, e dice che **SPEED** lascia passare queste chiamate. Tor solo per i messaggi, o Nostr tramite Tor, scelti
-  nelle loro schermate, tengono uno spazio in ANONYMOUS.
+- **ANONYMOUS:** lo vede solo il server, e il tuo [server di casa](#home-relay) se lo spazio ne ha uno, mai i tuoi
+  contatti. Prima di ciascuno dei casi che seguono, Erevos dice una volta chi vedrebbe l’indirizzo, e scegli se andare
+  avanti (vedi [Chi vede il tuo indirizzo internet](#ip)). Le chiamate passano solo da un server delle chiamate, che
+  nasconde l’indirizzo di ogni telefono all’altro, o tra due telefoni sulla stessa rete Wi-Fi. Una chiamata da un
+  contatto senza server tra voi due non squilla: la chat la mostra come persa, e dice che **SPEED** lascia passare
+  queste chiamate. Tor solo per i messaggi, o Nostr tramite Tor, scelti nelle loro schermate, tengono uno spazio in
+  ANONYMOUS.
 - **INVISIBLE:** nessuno lo vede. Tutto dello spazio passa da Tor, anche i file e Nostr: i server vedono un indirizzo di
   Tor, mai il tuo, e i tuoi contatti non ne vedono nessuno. I messaggi e i file vanno e vengono più lentamente, e il
   primo avvio di Tor richiede un po’ di tempo. Non ci sono chiamate vocali né videochiamate, perché le chiamate non

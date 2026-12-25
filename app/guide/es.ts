@@ -2374,11 +2374,18 @@ en casa, en una Raspberry Pi o en un ordenador viejo, o cualquier otro servidor 
   horas. Así, dos espacios (mira [Segunda contraseña](#second)) pueden usar cada uno el servidor del otro como servidor de
   casa, y ningún servidor los relaciona. Los dos servidores deben tener los cupones activados, y hace falta una versión con
   Tor, en Android (mira [A través de Tor](#tor)).
-- **Automáticamente desde tu servidor:** un interruptor, apagado salvo que lo actives, en Android, donde Erevos tiene
-  Tor. Cuando tu servidor nombra un servidor emparejado con él (lo configura quien lo gestiona), un espacio sin servidor de casa
-  toma ese por sí solo, solo por Tor, con su token de un cupón como arriba: nada que escribir, y nada que hacer cuando
-  tu servidor nombra otro. Al apagarlo suelta el servidor de casa que tomó, y quitar a mano el servidor de casa lo desactiva para ese espacio; un servidor de casa que escribiste
-  tú queda como está. Los lugares ocultos nunca toman uno así.
+- **Automáticamente desde tu servidor:** un interruptor, activado salvo que lo apagues, en todos los dispositivos.
+  Cuando tu servidor nombra un servidor emparejado con él (lo configura quien lo gestiona), un espacio sin servidor de
+  casa toma ese por sí solo, con su token de un cupón: nada que escribir, y nada que hacer cuando tu servidor nombra
+  otro. Se llega a él como el espacio llega a tu servidor: directamente en **SPEED** y **ANONYMOUS**, y solo por Tor
+  en **INVISIBLE** (mira [Cuánto se te ve](#direct)). Directamente, ese servidor también ve la dirección de este
+  dispositivo, y el cupón se firma y se usa enseguida, así que quien gestione los dos servidores podría saber que es
+  el mismo dispositivo. Para que no pueda, activa **Solo por Tor** (Android) para ese servidor. La versión 3.0.2 (Lite
+  3.2.2) activó el interruptor una vez en cada espacio, también donde estaba apagado; quien ya lo usaba por Tor sigue
+  así. Al apagarlo suelta el servidor de casa que tomó, y quitar a mano el servidor de casa lo desactiva para ese
+  espacio; un servidor de casa que escribiste tú queda como está. Los lugares ocultos nunca toman uno así. Si tus
+  chats ocultos usan ese mismo servidor, apágalo o elige otro para ellos: un servidor que viera las dos colas podría
+  relacionarlas.
 - **Para los chats ocultos:** cada lugar oculto puede tener un servidor de casa propio, en **Para usuarios avanzados** de
   su pantalla sin ningún chat elegido, mientras está abierto. Se guarda solo con ese lugar, sellado con su PIN, así que
   el espacio no sabe nada de él, y se consulta mientras el lugar está abierto. Usa un servidor distinto del del espacio: un
@@ -2611,12 +2618,13 @@ pantalla, que dice lo que dice esta sección. Los mensajes están cifrados de ex
   más rápida, y por un servidor de llamadas donde no pueden; si no hay servidor entre vosotros dos, la llamada se
   establece por Nostr. Las llamadas de grupo no van directamente por internet: van por el servidor de llamadas, o entre
   teléfonos en la misma Wi-Fi.
-- **ANONYMOUS:** solo la ve el servidor, nunca tus contactos. Antes de cada una de las cosas que siguen, Erevos dice una
-  vez quién vería la dirección, y eliges si seguir (ver [Quién ve tu dirección de internet](#ip)). Las llamadas van solo
-  por un servidor de llamadas, que oculta la dirección de cada teléfono al otro, o entre dos teléfonos en la misma
-  Wi-Fi. Una llamada de un contacto sin servidor entre vosotros dos no suena: el chat la muestra como perdida, y dice
-  que **SPEED** deja pasar esas llamadas. Tor solo para los mensajes, o Nostr por Tor, elegidos en sus propias
-  pantallas, mantienen un espacio en ANONYMOUS.
+- **ANONYMOUS:** solo la ve el servidor, y tu [servidor de casa](#home-relay) si el espacio tiene uno, nunca tus
+  contactos. Antes de cada una de las cosas que siguen, Erevos dice una vez quién vería la dirección, y eliges si
+  seguir (ver [Quién ve tu dirección de internet](#ip)). Las llamadas van solo por un servidor de llamadas, que oculta
+  la dirección de cada teléfono al otro, o entre dos teléfonos en la misma Wi-Fi. Una llamada de un contacto sin
+  servidor entre vosotros dos no suena: el chat la muestra como perdida, y dice que **SPEED** deja pasar esas
+  llamadas. Tor solo para los mensajes, o Nostr por Tor, elegidos en sus propias pantallas, mantienen un espacio en
+  ANONYMOUS.
 - **INVISIBLE:** nadie la ve. Todo lo del espacio pasa por Tor, también los archivos y Nostr: los servidores ven una
   dirección de Tor, nunca la tuya, y tus contactos no ven ninguna. Los mensajes y los archivos van y vienen más
   despacio, y el primer arranque de Tor tarda un rato. No hay llamadas de voz ni videollamadas, porque las llamadas no

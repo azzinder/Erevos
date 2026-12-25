@@ -28,11 +28,10 @@ const OWN = 'wss://relay.example.org';
 const HOME = 'wss://home.example.org';
 const OTHER = 'wss://other.example.org';
 const none: SpareRelay = { url: '', token: '', queue: null };
-const taken = (url: string): SpareRelay => ({ url, token: '', queue: null, tor: true, auto: true });
+const taken = (url: string): SpareRelay => ({ url, token: '', queue: null, auto: true });
 
-// A space with the switch turned on, as only then is anything taken.
 function space(patch: Partial<SpaceData> = {}): SpaceData {
-  return { ...EMPTY_SPACE, url: OWN, pairHome: true, ...patch };
+  return { ...EMPTY_SPACE, url: OWN, ...patch };
 }
 
 // A space's settings kept in memory, as the open space's.
@@ -41,12 +40,18 @@ function stored(data: SpaceData) {
   return { of: {}, space: true, load: async () => kept, update: async (patch: Partial<SpaceData>) => void (kept = { ...kept, ...patch }), now: () => kept };
 }
 
-test('nothing goes through Tor unless asked: the switch is off in a new space', () => {
-  assert.equal(EMPTY_SPACE.pairHome, false);
-  assert.equal(pairChange({ ...EMPTY_SPACE, url: OWN }, [HOME]), null);
+test('a new space takes one by itself, with nothing turned on and nothing through Tor', () => {
+  assert.equal(EMPTY_SPACE.homeOff, false);
+  assert.equal(EMPTY_SPACE.homeTor, false);
+  assert.deepEqual(pairChange({ ...EMPTY_SPACE, url: OWN }, [HOME]), taken(HOME));
 });
 
-test('a space with no home relay takes the first of the pair that is not its own relay, through Tor', () => {
+test('only through Tor when the owner chose it, whatever the relay names after', () => {
+  assert.deepEqual(pairChange(space({ homeTor: true }), [HOME]), { ...taken(HOME), tor: true });
+  assert.deepEqual(pairChange(space({ homeTor: true, spare: { ...taken(HOME), tor: true } }), [OTHER]), { ...taken(OTHER), tor: true });
+});
+
+test('a space with no home relay takes the first of the pair that is not its own relay', () => {
   assert.deepEqual(pairChange(space(), [HOME]), taken(HOME));
   assert.deepEqual(pairChange(space(), [`${OWN}/`, HOME, OTHER]), taken(HOME));
   assert.equal(pairChange(space(), []), null);
@@ -54,7 +59,7 @@ test('a space with no home relay takes the first of the pair that is not its own
 });
 
 test('nothing is taken when it is turned off, the space is stopped, or it has no relay', () => {
-  assert.equal(pairChange(space({ pairHome: false }), [HOME]), null);
+  assert.equal(pairChange(space({ homeOff: true }), [HOME]), null);
   assert.equal(pairChange(space({ stopped: 1 }), [HOME]), null);
   assert.equal(pairChange(space({ url: ' ' }), [HOME]), null);
 });
@@ -84,7 +89,7 @@ test('one the space has among its other home relays is not taken again', () => {
   assert.equal(pairChange(space({ spare }), [HOME]), null);
 });
 
-test('only on Android, where Erevos has Tor', () => {
+test('only where the core makes coupons', () => {
   assert.equal(pairHere(), false);
 });
 
@@ -92,30 +97,30 @@ test('turned off, the home relays taken from the pair go and the owner\'s own st
   const queue = { recipientHex: 'a'.repeat(48), senderHex: 'b'.repeat(48) };
   const own: SpareRelay = { url: OTHER, token: 'typed', queue };
   // Only the one taken: none is left.
-  const alone = stored(space({ pairHome: false, spare: { ...taken(HOME), queue } }));
+  const alone = stored(space({ homeOff: true, spare: { ...taken(HOME), queue } }));
   assert.equal(await dropPair(alone), true);
   assert.deepEqual(alone.now().spare, none);
   // The one taken first, the owner's after it: the owner's becomes the first.
-  const first = stored(space({ pairHome: false, spare: { ...taken(HOME), more: [own] } }));
+  const first = stored(space({ homeOff: true, spare: { ...taken(HOME), more: [own] } }));
   assert.equal(await dropPair(first), true);
   assert.deepEqual(first.now().spare, own);
   // The owner's first, the one taken among the others.
-  const among = stored(space({ pairHome: false, spare: { ...own, more: [taken(HOME), { ...own, url: 'wss://third.example.org' }] } }));
+  const among = stored(space({ homeOff: true, spare: { ...own, more: [taken(HOME), { ...own, url: 'wss://third.example.org' }] } }));
   assert.equal(await dropPair(among), true);
   assert.deepEqual(among.now().spare, { ...own, more: [{ ...own, url: 'wss://third.example.org' }] });
   // Nothing taken: nothing changes.
-  const mine = stored(space({ pairHome: false, spare: own }));
+  const mine = stored(space({ homeOff: true, spare: own }));
   assert.equal(await dropPair(mine), false);
   assert.deepEqual(mine.now().spare, own);
   // Each look does the same while the switch is off, here as anywhere; on, it keeps the one taken.
-  const look = stored(space({ pairHome: false, spare: taken(HOME) }));
+  const look = stored(space({ homeOff: true, spare: taken(HOME) }));
   assert.equal(await takePair(look), true);
   assert.deepEqual(look.now().spare, none);
   const on = stored(space({ spare: taken(HOME) }));
   assert.equal(await takePair(on), false);
   assert.deepEqual(on.now().spare, taken(HOME));
   // A hidden place never took one, and is left as it is.
-  const hidden = { ...stored(space({ pairHome: false, spare: taken(HOME) })), space: false };
+  const hidden = { ...stored(space({ homeOff: true, spare: taken(HOME) })), space: false };
   assert.equal(await takePair(hidden), false);
 });
 

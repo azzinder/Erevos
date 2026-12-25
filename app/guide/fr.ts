@@ -2494,11 +2494,18 @@ confiance. C’est facultatif.
   deux pourrait encore deviner par les heures seules. Ainsi, deux espaces (voir [Second mot de passe](#second)) peuvent
   chacun utiliser le serveur de l’autre comme serveur d’attache, et aucun serveur ne les relie. Les deux serveurs doivent
   avoir les coupons activés, et il faut une version avec Tor, sur Android (voir [Par Tor](#tor)).
-- **Automatiquement depuis ton serveur :** un interrupteur, éteint sauf si tu l’actives, sur Android, où Erevos a Tor.
-  Quand ton serveur nomme un serveur apparié avec lui (son opérateur le règle), un espace sans serveur d’attache prend
-  celui-là de lui-même, seulement par Tor, avec son jeton venu d’un coupon comme plus haut : rien à taper, et rien à
-  faire quand ton serveur en nomme un autre. L’éteindre lâche le serveur d’attache qu’il a pris, et retirer le serveur d’attache à la main le désactive pour cet espace ; un
-  serveur d’attache que tu as tapé toi-même reste tel quel. Les emplacements masqués n’en prennent jamais ainsi.
+- **Automatiquement depuis ton serveur :** un interrupteur, allumé sauf si tu l’éteins, sur tous les appareils. Quand
+  ton serveur nomme un serveur apparié avec lui (son opérateur le règle), un espace sans serveur d’attache prend
+  celui-là de lui-même, avec son jeton venu d’un coupon : rien à taper, et rien à faire quand ton serveur en nomme un
+  autre. Il est joint comme l’espace joint ton serveur : directement en **SPEED** et **ANONYMOUS**, et seulement par
+  Tor en **INVISIBLE** (voir [À quel point tu es visible](#direct)). Directement, ce serveur voit aussi l’adresse de
+  cet appareil, et le coupon est signé et pris aussitôt, si bien que qui gère les deux serveurs pourrait savoir que
+  c’est le même appareil. Pour l’éviter, active **Seulement par Tor** (Android) pour ce serveur. La version 3.0.2
+  (Lite 3.2.2) a allumé l’interrupteur une fois dans chaque espace, même là où il était éteint ; un espace qui
+  l’utilisait déjà par Tor reste ainsi. L’éteindre lâche le serveur d’attache qu’il a pris, et retirer le serveur
+  d’attache à la main le désactive pour cet espace ; un serveur d’attache que tu as tapé toi-même reste tel quel. Les
+  emplacements masqués n’en prennent jamais ainsi. Si tes discussions masquées utilisent ce même serveur, éteins-le ou
+  choisis-en un autre pour elles : un serveur qui verrait les deux files pourrait les relier.
 - **Pour les discussions masquées :** chaque emplacement masqué peut avoir son propre serveur d’attache, sous **Pour les
   utilisateurs avancés** sur son écran sans discussion choisie, tant qu’il est ouvert. Il est gardé avec cet emplacement
   seul, scellé avec son code PIN, si bien que l’espace n’en sait rien, et il est consulté tant que l’emplacement est
@@ -2743,12 +2750,13 @@ bout avec les trois.
   possible, le plus vite, et par un serveur d’appel là où ça ne l’est pas ; quand aucun serveur n’est entre vous deux,
   l’appel est établi par Nostr. Les appels de groupe ne passent pas directement par internet : ils passent par le
   serveur d’appel, ou entre téléphones sur le même Wi-Fi.
-- **ANONYMOUS :** seul le serveur la voit, jamais tes contacts. Avant chacun des cas qui suivent, Erevos dit une fois
-  qui verrait l’adresse, et tu choisis de continuer ou non (voir [Qui voit ton adresse internet](#ip)). Les appels
-  passent seulement par un serveur d’appel, qui cache l’adresse de chaque téléphone à l’autre, ou entre deux téléphones
-  sur le même Wi-Fi. Un appel d’un contact sans serveur entre vous deux ne sonne pas : la discussion le montre comme
-  manqué, et dit que **SPEED** laisse passer de tels appels. Tor seulement pour les messages, ou Nostr par Tor, choisis
-  sur leurs propres écrans, gardent un espace en ANONYMOUS.
+- **ANONYMOUS :** seul le serveur la voit, et ton [serveur d’attache](#home-relay) si l’espace en a un, jamais tes
+  contacts. Avant chacun des cas qui suivent, Erevos dit une fois qui verrait l’adresse, et tu choisis de continuer ou
+  non (voir [Qui voit ton adresse internet](#ip)). Les appels passent seulement par un serveur d’appel, qui cache
+  l’adresse de chaque téléphone à l’autre, ou entre deux téléphones sur le même Wi-Fi. Un appel d’un contact sans
+  serveur entre vous deux ne sonne pas : la discussion le montre comme manqué, et dit que **SPEED** laisse passer de
+  tels appels. Tor seulement pour les messages, ou Nostr par Tor, choisis sur leurs propres écrans, gardent un espace
+  en ANONYMOUS.
 - **INVISIBLE :** personne ne la voit. Tout dans l’espace passe par Tor, les fichiers et Nostr aussi : les serveurs
   voient une adresse de Tor, jamais la tienne, et tes contacts n’en voient aucune. Les messages et les fichiers vont et
   viennent plus lentement, et le premier démarrage de Tor prend un moment. Il n’y a pas d’appels vocaux ni vidéo, car

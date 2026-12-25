@@ -85,8 +85,9 @@ cryptography. Do not rely on it to protect anyone yet.
   contacts write to while the main relay cannot be reached. Your own sends go through the first one
   that is ready when your relay is down. The contact link names the extra ones only while it stays
   short enough for one QR code; every message says them all, so a contact learns those the link
-  left out. A contact on an older Erevos uses only the first. Each hidden place can have a home
-  relay of its own.
+  left out. A contact on an older Erevos uses only the first. A space with none takes by
+  itself the one its relay names (`EREVOS_RELAY_PAIR`), unless that is turned off: straight, or only
+  through Tor in INVISIBLE. Each hidden place can have a home relay of its own, never taken so.
 - **A second password** opens a second space, with its own contacts, chats and relay queue. Nothing
   in the app shows that it exists.
 - **Hidden chats**: four places in every space, each opened by typing its PIN into the home

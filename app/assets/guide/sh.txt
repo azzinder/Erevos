@@ -2258,11 +2258,17 @@ kuće, na Raspberry Piju ili starom računaru, ili bilo koji drugi server kojem 
   onaj ko vodi oba mogao bi i dalje pogađati samo po vremenima. Tako dva prostora (vidi [Druga lozinka](#second)) mogu
   koristiti jedan drugome server kao kućni server, a nijedan server ih ne povezuje. Oba servera moraju imati uključene
   kupone, a treba verzija s Torom, na Androidu (vidi [Preko Tora](#tor)).
-- **Automatski od vašeg servera:** prekidač, isključen dok ga ne uključite, na Androidu, gdje Erevos ima Tor. Kad vaš
-  server navede server s kojim je uparen (to podešava onaj ko ga vodi), prostor bez kućnog servera sam uzima taj, samo
-  preko Tora, s tokenom od kupona kao gore: ništa za upisivanje i ništa za raditi kad vaš server navede drugi.
-  Kad ga isključite, pušta kućni server koji je uzeo, a uklanjanje kućnog servera rukom to isključuje za taj prostor; kućni server koji ste sami upisali ostaje kakav je.
-  Skrivena mjesta nikad ne uzimaju takav.
+- **Automatski od vašeg servera:** prekidač, uključen dok ga ne isključite, na svakom uređaju. Kad vaš server navede
+  server s kojim je uparen (to podešava onaj ko ga vodi), prostor bez kućnog servera sam uzima taj, s tokenom od
+  kupona: ništa za upisivanje i ništa za raditi kad vaš server navede drugi. Pristupa mu se kao što prostor pristupa
+  vašem serveru: direktno u **SPEED** i **ANONYMOUS**, a samo preko Tora u **INVISIBLE** (vidi [Koliko ste
+  vidljivi](#direct)). Direktno, i taj server vidi adresu ovog uređaja, a kupon se potpisuje i uzima odmah, pa bi onaj
+  ko vodi oba servera mogao znati da je to isti uređaj. Da ne bi mogao, uključite **Samo preko Tora** (Android) za taj
+  server. Verzija 3.0.2 (Lite 3.2.2) uključila je prekidač jednom u svakom prostoru, i tamo gdje je bio isključen;
+  prostor koji ga je već koristio preko Tora ostaje tako. Kad ga isključite, pušta kućni server koji je uzeo, a
+  uklanjanje kućnog servera rukom to isključuje za taj prostor; kućni server koji ste sami upisali ostaje kakav je.
+  Skrivena mjesta nikad ne uzimaju takav. Ako vaši skriveni razgovori koriste taj isti server, isključite ovo ili za
+  njih izaberite drugi: jedan server koji vidi oba reda mogao bi ih povezati.
 - **Za skrivene razgovore:** svako skriveno mjesto može imati vlastiti kućni server, pod **Za napredne korisnike** na
   svom ekranu kad nije izabran nijedan razgovor, dok je otvoreno. Čuva se samo s tim mjestom, zapečaćen njegovim
   PIN-om, pa prostor ne zna ništa o njemu, a gleda se dok je mjesto otvoreno. Koristite drugi server, a ne server
@@ -2490,11 +2496,12 @@ ekran, koji kaže ono što kaže ovaj odjeljak. Poruke su šifrirane s kraja na 
   video pozivi s kontaktom idu direktno s telefona na telefon gdje mogu, najbrže moguće, a preko servera za pozive gdje
   ne mogu; kad između vas dvoje nema servera, poziv se uspostavlja preko Nostra. Grupni pozivi ne idu direktno preko
   interneta: idu preko servera za pozive, ili između telefona na istoj Wi-Fi mreži.
-- **ANONYMOUS:** vidi je samo server, nikad vaši kontakti. Prije svakog od slučajeva koji slijede Erevos jednom kaže ko
-  bi vidio adresu, a vi birate hoćete li nastaviti (pogledajte [Ko vidi vašu IP adresu](#ip)). Pozivi idu samo preko
-  servera za pozive, koji skriva adresu svakog telefona od drugog, ili između dva telefona na istoj Wi-Fi mreži. Poziv
-  od kontakta bez servera između vas dvoje ne zvoni: razgovor ga prikazuje kao propušten, i kaže da **SPEED** propušta
-  takve pozive. Tor samo za poruke, ili Nostr preko Tora, izabrani na svojim ekranima, drže prostor na ANONYMOUS.
+- **ANONYMOUS:** vidi je samo server, i vaš [kućni server](#home-relay) ako ga prostor ima, nikad vaši kontakti. Prije
+  svakog od slučajeva koji slijede Erevos jednom kaže ko bi vidio adresu, a vi birate hoćete li nastaviti (pogledajte
+  [Ko vidi vašu IP adresu](#ip)). Pozivi idu samo preko servera za pozive, koji skriva adresu svakog telefona od
+  drugog, ili između dva telefona na istoj Wi-Fi mreži. Poziv od kontakta bez servera između vas dvoje ne zvoni:
+  razgovor ga prikazuje kao propušten, i kaže da **SPEED** propušta takve pozive. Tor samo za poruke, ili Nostr preko
+  Tora, izabrani na svojim ekranima, drže prostor na ANONYMOUS.
 - **INVISIBLE:** niko je ne vidi. Sve iz prostora ide preko Tora, i datoteke i Nostr: serveri vide adresu Tora, nikad
   vašu, a vaši kontakti ne vide nikakvu. Poruke i datoteke idu i stižu sporije, a prvo pokretanje Tora traje neko
   vrijeme. Nema glasovnih ni video poziva, jer pozivi ne idu preko Tora: ako pokušate jedan, Erevos kaže zašto, poziv

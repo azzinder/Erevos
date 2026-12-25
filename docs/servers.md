@@ -62,7 +62,9 @@ encrypted, are kept on LPHL's other machine, hosted by **Hetzner**.
 
 A server someone else runs keeps what its operator chooses: the program is the same, its settings and logs are theirs.
 A **home server** (Settings → Server and networks → Home server), which contacts write to while yours is down, sees the
-same as your server, for what goes through it.
+same as your server, for what goes through it. A space with none takes by itself the one its server names, unless you turn
+that off there: straight in SPEED and ANONYMOUS, so that server sees your address too, and only through Tor in INVISIBLE.
+Whoever runs both servers could tell, when it is straight, that the two queues are of the same device.
 
 **Delete me from everywhere** (Settings → Privacy and security) deletes what the servers keep for a space, and stops
 it.

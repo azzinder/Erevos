@@ -69,11 +69,15 @@ export type SpaceData = {
   // relay cannot be reached (lib/spare.ts). Its address is empty when there is none. `more`: up to
   // MORE_SPARES others, each with its own queue, said beside it (a list of home relays).
   spare: SpareRelay;
-  // Whether a space with no home relay takes the one its relay is paired with, only through Tor
-  // (lib/pair.ts): off unless turned on, on the Home relay screen, as nothing goes through Tor
-  // unless asked. Turned off there, or by removing the home relay there, the one taken goes. Only
-  // the space's: a hidden place never does.
-  pairHome: boolean;
+  // Whether the owner turned off, on the Home relay screen or by removing the home relay there, that
+  // a space with no home relay takes the one its relay is paired with (lib/pair.ts): it does unless
+  // turned off, and turned off the one taken goes. Until 3.0.2 it was off unless turned on, kept as
+  // `pairHome`: its false said the same for one never touched and one turned off, so it is not read.
+  // Only the space's: a hidden place never takes one.
+  homeOff: boolean;
+  // Whether that one is reached only through Tor whatever the space's way: only when the owner chose
+  // it, on the Home relay screen, or had turned `pairHome` on, when it always was so.
+  homeTor: boolean;
   // Whether the web app asks the relay for a push when a message comes (lib/web-push.web.ts).
   push: boolean;
   // Turned off while the relay could not be told: it is told when the space next opens.
@@ -189,7 +193,8 @@ export const EMPTY_SPACE: SpaceData = {
   bridges: NO_BRIDGES,
   nostr: NOSTR_DEFAULT,
   spare: NO_SPARE,
-  pairHome: false,
+  homeOff: false,
+  homeTor: false,
   push: false,
   pushLeft: false,
   pushScope: '',
@@ -289,7 +294,7 @@ export function torWayOf(value: unknown): TorWay {
 
 /** What was stored, with anything of the wrong shape left out. */
 function checked(value: unknown): SpaceData {
-  const v = (value ?? {}) as Partial<Record<keyof SpaceData, unknown>>;
+  const v = (value ?? {}) as Partial<Record<keyof SpaceData | 'pairHome', unknown>>;
   const q = v.ownQueue as Partial<Queue> | null | undefined;
   const routes: Record<string, string> = {};
   if (v.routes && typeof v.routes === 'object') {
@@ -312,7 +317,8 @@ function checked(value: unknown): SpaceData {
     bridges: checkedBridges(v.bridges),
     nostr: checkedNostr(v.nostr),
     spare: checkedSpareRelay(v.spare),
-    pairHome: v.pairHome === true,
+    homeOff: v.homeOff === true,
+    homeTor: v.homeTor === true || (v.homeTor === undefined && v.pairHome === true),
     push: v.push === true,
     pushLeft: v.pushLeft === true,
     pushScope: typeof v.pushScope === 'string' && /^[0-9a-f]{32}$/.test(v.pushScope) ? v.pushScope : '',

@@ -2515,11 +2515,19 @@ vertraust. Es ist optional.
   [Zweites Passwort](#second)) jeweils den Server des anderen als Heimserver nutzen, und kein Server verbindet sie
   miteinander. Beide Server müssen Gutscheine eingeschaltet haben, und es braucht einen Build mit Tor, auf Android
   (siehe [Über Tor](#tor)).
-- **Automatisch von deinem Server:** ein Schalter, aus, solange du ihn nicht einschaltest, auf Android, wo Erevos Tor
-  hat. Nennt dein Server einen Server, mit dem er gepaart ist (das richtet sein Betreiber ein), nimmt ein Bereich ohne
-  Heimserver diesen von selbst, nur über Tor, mit seinem Token aus einem Gutschein wie oben: nichts zu tippen, und
-  nichts zu tun, wenn dein Server einen anderen nennt. Schaltest du ihn aus, lässt er den Heimserver los, den er genommen hat, und entfernst du den Heimserver von Hand, schaltet sich das für diesen
-  Bereich aus; ein Heimserver, den du selbst eingetippt hast, bleibt, wie er ist. Versteckte Plätze nehmen nie so einen.
+- **Automatisch von deinem Server:** ein Schalter, an, solange du ihn nicht ausschaltest, auf jedem Gerät. Nennt dein
+  Server einen Server, mit dem er gepaart ist (das richtet sein Betreiber ein), nimmt ein Bereich ohne Heimserver
+  diesen von selbst, mit seinem Token aus einem Gutschein: nichts zu tippen, und nichts zu tun, wenn dein Server einen
+  anderen nennt. Er wird so erreicht, wie der Bereich deinen Server erreicht: direkt in **SPEED** und **ANONYMOUS**,
+  und nur über Tor in **INVISIBLE** (siehe [Wie sichtbar du bist](#direct)). Direkt sieht auch dieser Server die
+  Adresse dieses Geräts, und der Gutschein wird sofort signiert und eingelöst, sodass, wer beide Server betreibt,
+  erkennen könnte, dass es dasselbe Gerät ist. Damit das nicht geht, schalte für diesen Server **Nur über Tor** ein
+  (Android). Version 3.0.2 (Lite 3.2.2) hat den Schalter einmal für jeden Bereich eingeschaltet, auch wo er aus war;
+  wer ihn schon über Tor nutzte, bleibt dabei. Schaltest du ihn aus, lässt er den Heimserver los, den er genommen hat,
+  und entfernst du den Heimserver von Hand, schaltet sich das für diesen Bereich aus; ein Heimserver, den du selbst
+  eingetippt hast, bleibt, wie er ist. Versteckte Plätze nehmen nie so einen. Nutzen deine versteckten Chats denselben
+  Server, schalte das aus oder wähle für sie einen anderen: Ein Server, der beide Warteschlangen sieht, könnte sie
+  miteinander verbinden.
 - **Für versteckte Chats:** Jeder versteckte Platz kann einen eigenen Heimserver haben, unter **Für Fortgeschrittene**
   auf seinem Bildschirm ohne gewählten Chat, solange er offen ist. Er wird nur bei diesem Platz aufbewahrt, versiegelt
   mit seiner PIN, sodass der Bereich nichts davon weiß, und er wird abgefragt, solange der Platz offen ist. Nutze einen
@@ -2762,12 +2770,13 @@ Ende-zu-Ende-verschlüsselt.
   schnellsten Weg, und über einen Anruf-Server, wo es nicht geht; ist kein Server zwischen euch beiden, wird der Anruf
   über Nostr aufgebaut. Gruppenanrufe gehen nicht direkt über das Internet, sondern über den Anruf-Server oder
   zwischen Telefonen im selben WLAN.
-- **ANONYMOUS:** Nur der Server sieht sie, nie deine Kontakte. Vor jedem der folgenden Dinge sagt Erevos einmal, wer die
-  Adresse sehen würde, und du wählst, ob du weitermachst (siehe [Wer deine Internetadresse sieht](#ip)). Anrufe gehen
-  nur über einen Anruf-Server, der die Adresse jedes Telefons vor dem anderen verbirgt, oder zwischen zwei Telefonen im
-  selben WLAN. Ein Anruf von einem Kontakt ohne Server zwischen euch beiden klingelt nicht: Der Chat zeigt ihn als
-  verpasst und sagt, dass **SPEED** solche Anrufe durchlässt. Tor nur für Nachrichten oder Nostr über Tor, auf ihren
-  eigenen Bildschirmen gewählt, halten einen Bereich auf ANONYMOUS.
+- **ANONYMOUS:** Nur der Server sieht sie, und dein [Heimserver](#home-relay), wenn der Bereich einen hat, nie deine
+  Kontakte. Vor jedem der folgenden Dinge sagt Erevos einmal, wer die Adresse sehen würde, und du wählst, ob du
+  weitermachst (siehe [Wer deine Internetadresse sieht](#ip)). Anrufe gehen nur über einen Anruf-Server, der die
+  Adresse jedes Telefons vor dem anderen verbirgt, oder zwischen zwei Telefonen im selben WLAN. Ein Anruf von einem
+  Kontakt ohne Server zwischen euch beiden klingelt nicht: Der Chat zeigt ihn als verpasst und sagt, dass **SPEED**
+  solche Anrufe durchlässt. Tor nur für Nachrichten oder Nostr über Tor, auf ihren eigenen Bildschirmen gewählt,
+  halten einen Bereich auf ANONYMOUS.
 - **INVISIBLE:** Niemand sieht sie. Alles im Bereich geht über Tor, auch Dateien und Nostr: Die Server sehen eine
   Adresse von Tor, nie deine, und deine Kontakte sehen keine. Nachrichten und Dateien gehen langsamer hin und her, und
   der erste Start von Tor dauert eine Weile. Es gibt keine Sprach- und Videoanrufe, da Anrufe nicht über Tor gehen: Wer

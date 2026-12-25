@@ -4,6 +4,8 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**A backup server for everyone, by itself**: when your server is down, messages keep coming and going through a second one, if yours names one, with nothing to set up. Straight in SPEED and ANONYMOUS, so it sees your internet address as yours does; only through Tor in INVISIBLE. This version turns it on once in every space, even if you had it off. To turn it off: **Server and networks**, **Home server**. Hidden chats never take it.":
+    "**Rezervni server za sve, sam od sebe**: kad vaš server ne radi, poruke i dalje stižu i odlaze preko drugog, ako ga vaš navodi, bez ikakvog podešavanja. Direktno u SPEED i ANONYMOUS, pa vidi vašu internet adresu kao i vaš; samo preko Tora u INVISIBLE. Ova verzija ga uključuje jednom u svakom prostoru, čak i ako vam je bio isključen. Da ga isključite: **Server i mreže**, **Kućni server**. Skriveni razgovori ga nikad ne uzimaju.",
   "**Erevos Lite 3.2.2**: with what Erevos 3.0.2 brought to its chats: calls that no longer close it, a pattern on the lock screen, post-quantum groups of up to 30, a post-quantum VPN with Mullvad, and why a message waits.":
     "**Erevos Lite 3.2.2**: sa onim što je Erevos 3.0.2 donio njegovim razgovorima: pozivi koji ga više ne zatvaraju, uzorak na ekranu za zaključavanje, postkvantne grupe do 30 članova, postkvantni VPN s Mullvadom, i zašto poruka čeka.",
   "**Calls no longer close Erevos** (Android): on nearly every phone, a call between two up-to-date Erevos ended the app as it connected. A call with someone who has not updated yet works too, end-to-end encrypted but not post-quantum.":
