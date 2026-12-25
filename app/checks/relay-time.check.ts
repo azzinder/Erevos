@@ -24,6 +24,8 @@ before(async () => {
   // Takes the WebSocket handshake, then says nothing ever again.
   server = createServer((socket) => {
     sockets.add(socket);
+    // A client that gave up may reset it.
+    socket.on('error', () => undefined);
     socket.on('close', () => sockets.delete(socket));
     socket.once('data', (data) => {
       const key = /Sec-WebSocket-Key: *(.+)\r\n/i.exec(data.toString())?.[1]?.trim() ?? '';
