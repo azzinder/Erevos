@@ -16,6 +16,8 @@ export const whatsNew: Record<string, string> = {
     "**Znak za skrivene razgovore, ako ga želiš**: ekran za zaključavanje može pokazati da tamo čeka poruka, svjetlom iza logotipa ili tačkom. Oboje je na početku isključeno.",
   "**Post-quantum groups of up to 30 members**: private ones once everyone in them has updated, and public ones made from now on. A group about to pass 30 asks first: stay at 30, or grow up to 100 without it.":
     "**Postkvantne grupe do 30 članova**: privatne čim svi u njima ažuriraju, i javne koje se od sada naprave. Grupa koja bi prešla 30 prvo pita: ostati na 30, ili rasti do 100 bez te zaštite.",
+  "**The QR code of an Erevos server's proxy** (Android): it fills in the fields of the VPN screen and connects. Until now it was refused, and the reason showed out of sight.":
+    "**QR kod proxyja Erevos servera** (Android): popunjava polja na ekranu VPN-a i povezuje se. Do sada je bio odbijen, a razlog se prikazivao van vidnog polja.",
   "**A post-quantum VPN with Mullvad** (Android): Erevos agrees the extra key by itself. With any provider, home tells you when the VPN has none.":
     "**Postkvantni VPN s Mullvadom** (Android): Erevos sam dogovara dodatni ključ. S bilo kojim pružaocem, početni ekran ti kaže kad VPN nema takav ključ.",
   "**What waits says why**, and goes right after the next message to the same contact. A photo cut on its way can wait too, and goes by itself later.":

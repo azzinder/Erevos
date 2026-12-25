@@ -16,6 +16,8 @@ export const whatsNew: Record<string, string> = {
     "**Un signe pour les discussions masquées, si tu le veux** : l'écran de verrouillage peut montrer qu'un message y attend, par la lumière derrière le logo ou par un point. Les deux commencent éteints.",
   "**Post-quantum groups of up to 30 members**: private ones once everyone in them has updated, and public ones made from now on. A group about to pass 30 asks first: stay at 30, or grow up to 100 without it.":
     "**Des groupes post-quantiques jusqu'à 30 membres** : les privés une fois que tous ceux qui y sont ont mis à jour, et les publics créés à partir de maintenant. Un groupe sur le point de dépasser 30 demande d'abord : rester à 30, ou grandir jusqu'à 100 sans cette protection.",
+  "**The QR code of an Erevos server's proxy** (Android): it fills in the fields of the VPN screen and connects. Until now it was refused, and the reason showed out of sight.":
+    "**Le code QR du proxy d’un serveur Erevos** (Android) : il remplit les champs de l’écran du VPN et se connecte. Jusqu’ici il était refusé, et la raison s’affichait hors de vue.",
   "**A post-quantum VPN with Mullvad** (Android): Erevos agrees the extra key by itself. With any provider, home tells you when the VPN has none.":
     "**Un VPN post-quantique avec Mullvad** (Android) : Erevos convient tout seul de la clé supplémentaire. Avec n'importe quel fournisseur, l'accueil te dit quand le VPN n'en a pas.",
   "**What waits says why**, and goes right after the next message to the same contact. A photo cut on its way can wait too, and goes by itself later.":

@@ -29,9 +29,21 @@ export const LINK_REFUSALS: Record<LinkRefusal, string> = {
 /** The Shadowsocks ciphers taken: the 2022 ones (crates/erevos-vpn/src/shadow.rs), with their key's length. */
 export const SS_METHODS = ['2022-blake3-aes-128-gcm', '2022-blake3-aes-256-gcm', '2022-blake3-chacha20-poly1305'] as const;
 
-/** Whether `key` is a key of `method`: base64 (or base64url) of 16 bytes for AES-128, else 32. */
+// The most the setting keeps of a key (lib/vpn.ts checkedVpn): a longer one would be cut.
+const KEY_MOST = 255;
+
+/**
+ * Whether `key` is a key of `method`: base64 (or base64url) of 16 bytes for AES-128, else 32. A
+ * server with many users, as the proxy of an Erevos server, gives two apart by «:», its own and the
+ * user's (SIP023, the AES ciphers only): the core takes them so (shadow.rs keys_of).
+ */
 export function ssKeyFine(method: string, key: string): boolean {
-  if (!(SS_METHODS as readonly string[]).includes(method)) return false;
+  if (!(SS_METHODS as readonly string[]).includes(method) || key.length > KEY_MOST) return false;
+  const keys = key.trim().split(':');
+  return (keys.length === 1 || method !== '2022-blake3-chacha20-poly1305') && keys.every((one) => oneKeyFine(method, one));
+}
+
+function oneKeyFine(method: string, key: string): boolean {
   const body = key.trim().replace(/=+$/, '');
   if (!/^[A-Za-z0-9+/_-]+$/.test(body)) return false;
   const bytes = Math.floor((body.length * 3) / 4);

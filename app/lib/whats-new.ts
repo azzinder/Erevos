@@ -45,6 +45,7 @@ export const VERSIONS: WhatsNew[] = [
       mark("**A sign for hidden chats, if you want it**: the lock screen can show that a message waits there, by the light behind the logo or by a dot. Both start off."),
       mark("**Post-quantum groups of up to 30 members**: private ones once everyone in them has updated, and public ones made from now on. A group about to pass 30 asks first: stay at 30, or grow up to 100 without it."),
       mark("**A post-quantum VPN with Mullvad** (Android): Erevos agrees the extra key by itself. With any provider, home tells you when the VPN has none."),
+      mark("**The QR code of an Erevos server's proxy** (Android): it fills in the fields of the VPN screen and connects. Until now it was refused, and the reason showed out of sight."),
       mark("**What waits says why**, and goes right after the next message to the same contact. A photo cut on its way can wait too, and goes by itself later."),
       mark("**Linked devices**: last seen counts what you write on them, and a computer says when a part of the history did not come."),
       mark("**Touch phones on Sailfish OS**: hold a phone with Sailfish OS and NFC to an Android one, or two with Sailfish OS 5, back to back, and each adds the other, already verified."),

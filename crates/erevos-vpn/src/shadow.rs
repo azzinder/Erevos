@@ -9,12 +9,18 @@
 //! where to go, never an address looked up on the phone. The answer's header must name this
 //! connection's salt and a time within 30 seconds, or the connection ends.
 //!
+//! A server with many users (SIP023, as the proxy of an Erevos server is) gives its own key and the
+//! user's, `server:user`: the connection is then the user's, and each key before the last one says
+//! after the salt, encrypted, which key comes next. For the AES ciphers only.
+//!
 //! The method travels in `Proxy::user`, the key in `Proxy::pass`.
 
 use std::io;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use aes_gcm::aead::{Aead, KeyInit};
+use aes_gcm::aes::cipher::BlockEncrypt;
+use aes_gcm::aes::{Aes128, Aes256};
 use aes_gcm::{Aes128Gcm, Aes256Gcm};
 use base64::Engine;
 use chacha20poly1305::ChaCha20Poly1305;
@@ -67,6 +73,32 @@ pub fn key_of(method: Method, text: &str) -> Option<Vec<u8>> {
     );
     let key = engine.decode(plain).ok()?;
     (key.len() == method.key_len()).then_some(key)
+}
+
+/// The keys of a method, apart by «:»: the user's last, those that lead to it before (SIP023, AES
+/// only). None when any of them is not one of this cipher.
+pub fn keys_of(method: Method, text: &str) -> Option<Vec<Vec<u8>>> {
+    let keys = text.trim().split(':').map(|key| key_of(method, key)).collect::<Option<Vec<_>>>()?;
+    (keys.len() == 1 || method != Method::ChaCha).then_some(keys)
+}
+
+/// What goes between the salt and the sealed headers when there is more than one key: for each but
+/// the last, 16 bytes that tell whoever holds it which key comes next.
+fn identities(method: Method, keys: &[Vec<u8>], salt: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(16 * keys.len().saturating_sub(1));
+    for pair in keys.windows(2) {
+        let mut sub = vec![0u8; method.key_len()];
+        blake3::Hasher::new_derive_key("shadowsocks 2022 identity subkey").update(&pair[0]).update(salt).finalize_xof().fill(&mut sub);
+        let mut block = aes_gcm::aes::Block::default();
+        block.copy_from_slice(&blake3::hash(&pair[1]).as_bytes()[..16]);
+        if method == Method::Aes128 {
+            Aes128::new_from_slice(&sub).expect("16 bytes").encrypt_block(&mut block);
+        } else {
+            Aes256::new_from_slice(&sub).expect("32 bytes").encrypt_block(&mut block);
+        }
+        out.extend_from_slice(&block);
+    }
+    out
 }
 
 enum Sealer {
@@ -152,9 +184,10 @@ fn address(host: &str, port: u16) -> io::Result<Vec<u8>> {
     Ok(out)
 }
 
-/// The first bytes of a connection to `host:port`: the salt, then the sealed headers (with
-/// padding of 1 to 900 bytes, as no payload goes with them). The salt is answered back.
-fn request(method: Method, key: &[u8], host: &str, port: u16) -> io::Result<(Vec<u8>, Vec<u8>, Session)> {
+/// The first bytes of a connection to `host:port`: the salt, which user it is where the server has
+/// many (`identities`), then the sealed headers (with padding of 1 to 900 bytes, as no payload goes with them). The salt is answered back.
+fn request(method: Method, keys: &[Vec<u8>], host: &str, port: u16) -> io::Result<(Vec<u8>, Vec<u8>, Session)> {
+    let key = keys.last().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no key"))?;
     let mut rng = rand::rng();
     let mut salt = vec![0u8; method.key_len()];
     rng.fill(&mut salt[..]);
@@ -169,6 +202,7 @@ fn request(method: Method, key: &[u8], host: &str, port: u16) -> io::Result<(Vec
     fixed.extend_from_slice(&now().to_be_bytes());
     fixed.extend_from_slice(&(variable.len() as u16).to_be_bytes());
     let mut first = salt.clone();
+    first.extend_from_slice(&identities(method, keys, &salt));
     first.extend_from_slice(&out.seal(&fixed));
     first.extend_from_slice(&out.seal(&variable));
     Ok((first, salt, out))
@@ -180,8 +214,10 @@ fn request(method: Method, key: &[u8], host: &str, port: u16) -> io::Result<(Vec
 pub async fn through(tcp: TcpStream, via: &Proxy, host: &str, port: u16) -> Result<Line, Fail> {
     let bad = |text: &str| Fail::Proxy(io::Error::new(io::ErrorKind::InvalidInput, text.to_string()));
     let method = Method::of(&via.user).ok_or_else(|| bad("not a Shadowsocks 2022 cipher"))?;
-    let key = key_of(method, &via.pass).ok_or_else(|| bad("the Shadowsocks key is not one of this cipher"))?;
-    let (first, salt, mut out) = request(method, &key, host, port).map_err(Fail::Target)?;
+    let mut keys = keys_of(method, &via.pass).ok_or_else(|| bad("the Shadowsocks key is not one of this cipher"))?;
+    let (first, salt, mut out) = request(method, &keys, host, port).map_err(Fail::Target)?;
+    // The server answers with the user's own key.
+    let key = keys.pop().expect("one key at least");
     let (mut from, mut to) = tcp.into_split();
     to.write_all(&first).await.map_err(Fail::Proxy)?;
 
@@ -260,7 +296,7 @@ mod tests {
     #[test]
     fn the_request_opens_with_the_same_key_and_salt() {
         let key = [9u8; 16];
-        let (first, salt, _) = request(Method::Aes128, &key, "example.org", 443).unwrap();
+        let (first, salt, _) = request(Method::Aes128, &[key.to_vec()], "example.org", 443).unwrap();
         assert_eq!(&first[..16], &salt[..]);
         let mut server = Session::new(Method::Aes128, &key, &salt);
         let fixed = server.open(&first[16..16 + 11 + TAG]).unwrap();
@@ -277,5 +313,36 @@ mod tests {
         // Another key does not open it.
         let mut wrong = Session::new(Method::Aes128, &[1u8; 16], &salt);
         assert!(wrong.open(&first[16..16 + 11 + TAG]).is_err());
+    }
+
+    #[test]
+    fn many_keys_are_taken_together_or_not_at_all() {
+        let of = |byte: u8, n: usize| base64::engine::general_purpose::STANDARD.encode(vec![byte; n]);
+        let (a, b) = (of(1, 32), of(2, 32));
+        assert_eq!(keys_of(Method::Aes256, &format!("{a}:{b}")), Some(vec![vec![1u8; 32], vec![2u8; 32]]));
+        assert_eq!(keys_of(Method::Aes256, &a), Some(vec![vec![1u8; 32]]));
+        // ChaCha has no users (SIP023), and one bad key of many is a bad key.
+        assert_eq!(keys_of(Method::ChaCha, &format!("{a}:{b}")), None);
+        assert_eq!(keys_of(Method::ChaCha, &a).map(|keys| keys.len()), Some(1));
+        for bad in [format!("{a}:"), format!(":{b}"), format!("{a}::{b}"), format!("{a}:{}", of(2, 16)), String::new()] {
+            assert_eq!(keys_of(Method::Aes256, &bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_server_with_many_users_finds_whose_the_connection_is() {
+        use aes_gcm::aes::cipher::BlockDecrypt;
+        let (server, user) = (vec![3u8; 32], vec![4u8; 32]);
+        let (first, salt, _) = request(Method::Aes256, &[server.clone(), user.clone()], "example.org", 443).unwrap();
+        // As the server does: its own key opens the 16 bytes after the salt, which name the user's.
+        let mut sub = [0u8; 32];
+        blake3::Hasher::new_derive_key("shadowsocks 2022 identity subkey").update(&server).update(&salt).finalize_xof().fill(&mut sub);
+        let mut block = *aes_gcm::aes::Block::from_slice(&first[32..48]);
+        Aes256::new_from_slice(&sub).unwrap().decrypt_block(&mut block);
+        assert_eq!(block[..], blake3::hash(&user).as_bytes()[..16]);
+        // What follows is the user's, and the server's key alone does not open it.
+        let fixed = &first[48..48 + 11 + TAG];
+        assert_eq!(Session::new(Method::Aes256, &user, &salt).open(fixed).unwrap()[0], 0);
+        assert!(Session::new(Method::Aes256, &server, &salt).open(fixed).is_err());
     }
 }

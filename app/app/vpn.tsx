@@ -70,7 +70,10 @@ export default function VpnScreen() {
   const [setting, setSetting] = useState<VpnSetting | null>(null);
   const [now, setNow] = useState(vpnNow);
   const [live, setLive] = useState<VpnLive | null>(null);
-  const [note, setNote] = useState('');
+  // What is said of the last thing done: under the scan button when that was a scan, as the end of
+  // the page is out of sight from there (#268), else at the end.
+  const [told, setTold] = useState<{ text: string; by: 'scan' | 'end' }>({ text: '', by: 'end' });
+  const setNote = useCallback((text: string, by: 'scan' | 'end' = 'end') => setTold({ text, by }), []);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<'wire' | 'proxy' | 'road'>(can === 'proxy' ? 'proxy' : 'wire');
   // The DNS road, as typed: kept only with Test and save.
@@ -278,15 +281,15 @@ export default function VpnScreen() {
     }
   }
 
-  async function takeConf(text: string, fileName: string) {
+  async function takeConf(text: string, fileName: string, by: 'scan' | 'end' = 'end') {
     if (!setting) return;
     const read = readConf(text);
     if (typeof read === 'string') {
-      setNote(t(CONF_ERRORS[read]));
+      setNote(t(CONF_ERRORS[read]), by);
       return;
     }
     if (text.length > CONF_MOST) {
-      setNote(t('The file is too large to be a WireGuard file.'));
+      setNote(t('The file is too large to be a WireGuard file.'), by);
       return;
     }
     setBusy(true);
@@ -296,9 +299,10 @@ export default function VpnScreen() {
         read.everything
           ? t('Saved, encrypted, on this device only. Turn the VPN on above.')
           : t('Saved. This file sends only some networks through the VPN: the rest goes straight. For everything, ask your provider for a file with AllowedIPs 0.0.0.0/0.'),
+        by,
       );
     } catch (error) {
-      setNote(said(error));
+      setNote(said(error), by);
     } finally {
       if (shown.current) setBusy(false);
     }
@@ -331,16 +335,16 @@ export default function VpnScreen() {
       if (text === null) return;
       if (/^\s*\[Interface\]/i.test(text)) {
         setTab('wire');
-        await takeConf(text, '');
+        await takeConf(text, '', 'scan');
         return;
       }
       const got = readProxyLink(text);
       if (typeof got === 'string') {
-        setNote(t(LINK_REFUSALS[got]));
+        setNote(t(LINK_REFUSALS[got]), 'scan');
         return;
       }
       if (got.kind === 'ss' && can !== 'full') {
-        setNote(t('A Shadowsocks server works only in the Android app.'));
+        setNote(t('A Shadowsocks server works only in the Android app.'), 'scan');
         return;
       }
       setTab('proxy');
@@ -349,9 +353,9 @@ export default function VpnScreen() {
       setPort(String(got.port));
       setUser(got.kind === 'ss' ? got.method : got.user);
       setPass(got.kind === 'ss' ? got.password : got.pass);
-      setNote(t('Filled in from the code. Check it, then Test and save.'));
+      setNote(t('Filled in from the code. Check it, then Test and save.'), 'scan');
     } catch (error) {
-      setNote(said(error));
+      setNote(said(error), 'scan');
     }
   }
 
@@ -771,6 +775,7 @@ export default function VpnScreen() {
             <Button title={t('Choose a .conf file')} kind="secondary" compact disabled={busy} onPress={() => void chooseFile()} />
             <Button title={t('Scan a QR code')} kind="secondary" compact disabled={busy} onPress={() => void scan()} />
           </Row>
+          {told.text && told.by === 'scan' ? <Text accessibilityLiveRegion="polite">{told.text}</Text> : null}
           <Text variant="bodyStrong">{t('Where do I find it?')}</Text>
           <Text variant="caption" tone="muted">
             {t(
@@ -851,6 +856,7 @@ export default function VpnScreen() {
           <Row wrap>
             <Button title={t('Scan a QR code')} kind="secondary" compact disabled={busy} onPress={() => void scan()} />
           </Row>
+          {told.text && told.by === 'scan' ? <Text accessibilityLiveRegion="polite">{told.text}</Text> : null}
           <Field label={t('Address')}>
             <Input value={host} onChangeText={setHost} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="proxy.example.org" accessibilityLabel={t('Proxy address')} />
           </Field>
@@ -898,7 +904,7 @@ export default function VpnScreen() {
           <Button title={t('Remove this VPN')} kind="secondary" compact disabled={busy} onPress={() => void remove()} />
         </Row>
       ) : null}
-      {note ? <Text tone="muted">{note}</Text> : null}
+      {told.text && told.by === 'end' ? <Text tone="muted">{told.text}</Text> : null}
     </Page>
   );
 }

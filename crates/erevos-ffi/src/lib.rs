@@ -821,14 +821,15 @@ pub mod vpn {
     }
 
     /// `{"kind": "socks5" | "https", "host", "port", "user", "pass"}`, or a Shadowsocks 2022
-    /// server: `{"kind": "ss", "host", "port", "method", "key"}` (the key in base64).
+    /// server: `{"kind": "ss", "host", "port", "method", "key"}` (the key in
+    /// base64; `server's:user's` where the server has many users).
     fn proxy(of: &Value) -> Result<erevos_vpn::Proxy> {
         let kind = match word(of, "kind") {
             "socks5" => erevos_vpn::Kind::Socks5,
             "https" => erevos_vpn::Kind::Https,
             "ss" => {
                 let method = erevos_vpn::shadow::Method::of(word(of, "method")).ok_or_else(|| "bad-method".to_string())?;
-                erevos_vpn::shadow::key_of(method, word(of, "key")).ok_or_else(|| "bad-key".to_string())?;
+                erevos_vpn::shadow::keys_of(method, word(of, "key")).ok_or_else(|| "bad-key".to_string())?;
                 let host = word(of, "host").trim();
                 if host.is_empty() || host.len() > 253 {
                     return Err("bad-host".to_string());

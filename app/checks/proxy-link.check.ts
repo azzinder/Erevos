@@ -53,6 +53,44 @@ test('ss:// links of the 2022 ciphers fill a Shadowsocks server, in each way the
   assert.match(read('app/vpn.tsx'), /if \(word === 'bad-key'\) return t\(/);
 });
 
+test('the link of an Erevos server, with its key and the user’s, fills the fields (#268)', () => {
+  // As erevos-proxy-user writes it: ss://method:server%3Auser@host:8388#Erevos%20name.
+  const m = '2022-blake3-aes-256-gcm';
+  const user32 = Buffer.alloc(32, 0xfb).toString('base64');
+  const both = `${key32}:${user32}`;
+  const want = { kind: 'ss', method: m, password: both, host: 'erevos.example.org', port: 8388 };
+  assert.deepEqual(readProxyLink(`ss://${m}:${encodeURIComponent(both)}@erevos.example.org:8388#Erevos%20main`), want);
+  assert.deepEqual(readProxyLink(`ss://${b64(`${m}:${both}`)}@erevos.example.org:8388#x`), want);
+  // Scanned twice, it is read the same.
+  assert.deepEqual(readProxyLink(`ss://${m}:${encodeURIComponent(both)}@erevos.example.org:8388`), want);
+  // One of the two missing, cut or of another length: refused, not half taken.
+  for (const bad of [`${key32}:`, `:${user32}`, `${key32}::${user32}`, `${key32}:${user32.slice(0, 20)}`, `${key32}:${key16}`]) {
+    assert.equal(readProxyLink(`ss://${m}:${encodeURIComponent(bad)}@h.eu:8388`), 'bad-link', bad);
+    assert.ok(!ssKeyFine(m, bad), bad);
+  }
+  // ChaCha20 has no users (SIP023), and what the setting would cut is not taken.
+  assert.ok(!ssKeyFine('2022-blake3-chacha20-poly1305', both));
+  assert.ok(!ssKeyFine(m, Array(6).fill(key32).join(':')));
+  // Kept whole, on, and given whole to the core, which takes it by the same rule.
+  const kept = checkedVpn({ ...NO_VPN, on: true, kind: 'ss', host: want.host, port: want.port, user: m, pass: both });
+  assert.ok(kept.on && usable(kept));
+  assert.equal((wireOf(kept) as { key?: string }).key, both);
+  assert.match(read('../crates/erevos-ffi/src/lib.rs'), /erevos_vpn::shadow::keys_of\(method, word\(of, "key"\)\)/);
+});
+
+test('what a scan answers shows under the button that scanned, whatever it is (#268)', () => {
+  const screen = read('app/vpn.tsx');
+  const scan = screen.slice(screen.indexOf('async function scan()'), screen.indexOf('const portNumber'));
+  const said = scan.match(/setNote\(.+\);/g) ?? [];
+  assert.equal(said.length, 5);
+  // The first only clears what was there.
+  assert.equal(said[0], "setNote('');");
+  for (const one of said.slice(1)) assert.match(one, /, 'scan'\);$/);
+  assert.match(scan, /takeConf\(text, '', 'scan'\)/);
+  const under = /onPress=\{\(\) => void scan\(\)\} \/>\s*<\/Row>\s*\{told\.text && told\.by === 'scan' \?/g;
+  assert.equal(screen.match(under)?.length, screen.match(/onPress=\{\(\) => void scan\(\)\}/g)?.length);
+});
+
 test('a Shadowsocks setting is kept, checked and given to the core as such', () => {
   const ss = checkedVpn({ ...NO_VPN, on: true, kind: 'ss', host: 'erevos.example.org', port: 8388, user: '2022-blake3-aes-256-gcm', pass: key32 });
   assert.equal(ss.kind, 'ss');
