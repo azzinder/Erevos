@@ -14,17 +14,19 @@ import { createRequire } from 'node:module';
 import { connect, createServer, type Socket } from 'node:net';
 import { test } from 'node:test';
 
+import { closeCall, startCall, type CallPlace } from '../lib/calls';
 import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
 import { E2E, ONLINE, toBase64Url, type Received } from '../lib/e2e';
 import { spaceShown } from '../lib/last-seen';
 import { nearby, Nearby } from '../lib/nearby';
 import { forgetSpaceMover } from '../lib/queue-move';
-import { answersAsk, holdReceiver, onMessage, onReceived, openNearby, placeChanged, setAppShown, startReceiver, takeNearby } from '../lib/receiver';
+import { answersAsk, holdReceiver, onMessage, onReceived, openNearby, placeChanged, setAppShown, setReceiverPace, startReceiver, takeNearby } from '../lib/receiver';
 import { createQueue, fromHex, receiveMessage, sendMessage, toHex } from '../lib/relay';
 import { forgetSpaceChats, spaceChats } from '../lib/space-chats';
 import { setCurrentSpace } from '../lock/keys';
 import { updateCurrentSpaceData } from '../lock/space-data';
+import { fakeRtc } from './fake-rtc';
 import { blobs, files } from './files-memory';
 import { ready as relayReady, relayNote, startRelay } from './real-relay';
 
@@ -339,30 +341,38 @@ test('what comes from a phone nearby while no chat is open is kept, and the mark
   }
 });
 
-test("a call's offer is taken at once while the look hangs on a server gone silent, or has many contacts to tell one by one", { skip: !coreReady || !relayReady, timeout: 60_000 }, async () => {
+// Bob with his space open behind a way to his server that can go wrong, Alice, and `more` others.
+async function badWay(more: number) {
   files.clear();
   blobs.clear();
   const real = await startRelay();
+  // `freeze`: the connections open now go dead with no error, as those of a phone that was away; new ones work.
   // Bob's way to his server: once `silent`, all but the contacts' own queues (/read) is taken and
   // never answered, as on a connection that died with no error; `slow`: each answer comes late.
-  let silent = false;
-  let slow = 0;
-  let hung = 0;
+  const way = { silent: false, slow: 0, hung: 0, freeze: () => {} };
   const sockets = new Set<Socket>();
+  let frozen = new WeakSet<Socket>();
+  way.freeze = () => {
+    frozen = new WeakSet(sockets);
+  };
   const { hostname, port } = new URL(real);
   const proxy = createServer((from) => {
     sockets.add(from);
     from.on('error', () => undefined);
     from.once('data', (head) => {
       const read = /^GET \/read/.test(head.toString('latin1'));
-      if (silent && !read) return void hung++;
+      if (way.silent && !read) return void way.hung++;
       const to = connect(Number(port), hostname, () => to.write(head));
       sockets.add(to);
       to.on('error', () => from.destroy());
       to.on('close', () => from.destroy());
       from.on('close', () => to.destroy());
-      from.on('data', (bytes) => to.write(bytes));
-      to.on('data', (bytes) => void (read || slow === 0 ? from.write(bytes) : setTimeout(() => from.destroyed || from.write(bytes), slow)));
+      from.on('data', (bytes) => void (frozen.has(from) || to.write(bytes)));
+      to.on('data', (bytes) => {
+        if (frozen.has(from)) return;
+        if (read || way.slow === 0) from.write(bytes);
+        else setTimeout(() => from.destroyed || from.write(bytes), way.slow);
+      });
     });
   });
   await new Promise<void>((done) => proxy.listen(0, '127.0.0.1', done));
@@ -399,9 +409,35 @@ test("a call's offer is taken at once while the look hangs on a server gone sile
     return { say, read };
   };
   const alice = await person(1);
-  const others = [];
-  for (let i = 0; i < 12; i++) others.push(await person(2 + i));
+  const others: (typeof alice)[] = [];
+  for (let i = 0; i < more; i++) others.push(await person(2 + i));
+  // Bob keeps them all, and gives Alice a queue of her own: his look must be going.
+  const settle = async () => {
+    for (const p of [alice, ...others]) await p.say('hello', {});
+    await until(() => bob.e2e.contacts().length === more + 1 && bob.history.messages().length === more + 1, 20_000);
+    for (const contact of bob.e2e.contacts()) await bob.e2e.acceptRequest(contact.identity);
+    let to = bobQueue.senderHex;
+    for (let i = 0; i < 100 && to === bobQueue.senderHex; i++) {
+      await sleep(100);
+      await alice.read();
+      to = await alice.say('', {});
+    }
+    assert.notEqual(to, bobQueue.senderHex);
+  };
+  const end = async () => {
+    for (const socket of sockets) socket.destroy();
+    spaceShown(null);
+    (await holdReceiver())();
+    forgetSpaceMover();
+    forgetSpaceChats();
+    setCurrentSpace(null);
+    proxy.close();
+  };
+  return { way, sockets, bob, bobQueue, alice, others, settle, end };
+}
 
+test("a call's offer is taken at once while the look hangs on a server gone silent, or has many contacts to tell one by one", { skip: !coreReady || !relayReady, timeout: 60_000 }, async () => {
+  const { way, sockets, bob, bobQueue, alice, others, settle, end } = await badWay(12);
   const calls: string[] = [];
   const stopOpened = onMessage((received) => void (received.call && calls.push(received.call.id)));
   const ring = async (queue?: string) => {
@@ -413,31 +449,21 @@ test("a call's offer is taken at once while the look hangs on a server gone sile
   };
   const stop = startReceiver(30);
   try {
-    for (const p of [alice, ...others]) await p.say('hello', {});
-    await until(() => bob.e2e.contacts().length === 13 && bob.history.messages().length === 13, 20_000);
-    for (const contact of bob.e2e.contacts()) await bob.e2e.acceptRequest(contact.identity);
-    // Alice calls to the own queue until Bob told her one of her own.
-    let to = bobQueue.senderHex;
-    for (let i = 0; i < 100 && to === bobQueue.senderHex; i++) {
-      await sleep(100);
-      await alice.read();
-      to = await alice.say('', {});
-    }
-    assert.notEqual(to, bobQueue.senderHex);
+    await settle();
     assert.ok((await ring()).took < 5000);
 
     // The way died: the look under way hangs, and what came to Alice's queue is read all the same.
-    silent = true;
-    await until(() => hung > 0);
+    way.silent = true;
+    await until(() => way.hung > 0);
     const during = await ring();
     assert.notEqual(during.to, bobQueue.senderHex);
     assert.ok(during.took < 3000, `${during.took} ms with the server silent`);
-    silent = false;
+    way.silent = false;
     for (const socket of sockets) socket.destroy();
 
     // Twelve to be told that theirs came, each telling slow: the own queue is read in between.
     await until(async () => (await ring()).took < 5000, 20_000);
-    slow = 400;
+    way.slow = 400;
     for (const p of others) await p.say('more', {});
     await until(() => bob.history.messages().length >= 25, 25_000);
     const busy = await ring();
@@ -450,16 +476,81 @@ test("a call's offer is taken at once while the look hangs on a server gone sile
     // Each rang once.
     assert.equal(new Set(calls).size, calls.length);
   } finally {
-    slow = 0;
-    silent = false;
+    way.slow = 0;
+    way.silent = false;
     stop();
-    for (const socket of sockets) socket.destroy();
-    spaceShown(null);
-    (await holdReceiver())();
     stopOpened();
-    forgetSpaceMover();
-    forgetSpaceChats();
-    setCurrentSpace(null);
-    proxy.close();
+    await end();
+  }
+});
+
+test('in a call, what the other phone answers is taken at once, though the wait on their queue died with no error', { skip: !coreReady || !relayReady, timeout: 60_000 }, async () => {
+  const { way, alice, settle, end } = await badWay(0);
+  const came: string[] = [];
+  const stopOpened = onMessage((received) => void (received.call && came.push(received.call.id)));
+  // As in a call: a look every 0.7 s, and each answer of the server takes a while, as on a phone.
+  setReceiverPace(() => 700);
+  const stop = startReceiver();
+  try {
+    await settle();
+    way.slow = 200;
+    await sleep(1500);
+    way.freeze();
+    const id = toHex(randomBytes(8));
+    const sent = Date.now();
+    await alice.say('', { call: { id, kind: 'ringing' } });
+    await until(() => came.includes(id), 40_000);
+    assert.ok(Date.now() - sent < 4000, `${Date.now() - sent} ms to hear it rings`);
+  } finally {
+    way.slow = 0;
+    setReceiverPace(() => 3000);
+    stop();
+    stopOpened();
+    await end();
+  }
+});
+
+test('shown again, or with a call that starts, the contacts’ queues are waited on anew, as the wait from before may be dead', { skip: !coreReady || !relayReady, timeout: 60_000 }, async () => {
+  const { way, alice, settle, end } = await badWay(0);
+  const came: string[] = [];
+  const stopOpened = onMessage((received) => void (received.text && came.push(received.text)));
+  const heard = async (text: string) => {
+    const sent = Date.now();
+    await alice.say(text, {});
+    await until(() => came.includes(text), 40_000);
+    return Date.now() - sent;
+  };
+  const stop = startReceiver();
+  try {
+    setReceiverPace(() => 30);
+    await settle();
+    // From here a look only every 20 s: what comes sooner, the watch heard.
+    setReceiverPace(() => 20_000);
+    await sleep(500);
+    assert.ok((await heard('alive')) < 2000);
+    setAppShown(false);
+    await sleep(300);
+    way.freeze();
+    setAppShown(true);
+    const shown = await heard('shown again');
+    assert.ok(shown < 2000, `${shown} ms once shown again`);
+    // Dead once more, and a call starts from here.
+    await sleep(300);
+    way.freeze();
+    const place: CallPlace = { send: async () => undefined, callRelay: async () => null, line: () => undefined, name: () => 'Alice' };
+    const call = startCall(place, 'contact:a', false, null, fakeRtc().rtc);
+    try {
+      const inCall = await heard('in the call');
+      assert.ok(inCall < 2000, `${inCall} ms once the call started`);
+    } finally {
+      call.hangUp();
+      closeCall(call);
+    }
+  } finally {
+    setAppShown(true);
+    setReceiverPace(() => 3000);
+    stop();
+    stopOpened();
+    await end();
   }
 });

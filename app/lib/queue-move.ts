@@ -126,6 +126,8 @@ export type MoveLook = {
   tell: (identity: string) => Promise<void>;
   /** Whether the app shows: the other queues are read less often then, unless the look waited at the relay on them (`waited`). */
   shows: boolean;
+  /** A call is on: every contact's own queue is asked of with each look, whatever the watch heard. */
+  inCall?: boolean;
   /** The look waited at the relay, on the other queues too (lib/receiver.ts waitWhileAway): those not in `empty` are read. */
   waited?: boolean;
   stop?: () => boolean;
@@ -904,7 +906,8 @@ export class QueueMove {
     }
   }
 
-  // The contacts' own queues: those the watch found something in, and every READ_EVERY looks all
+  // The contacts' own queues: those the watch found something in, and every READ_EVERY looks, or
+  // every look in a call, all
   // of them, as one wait of none at the relay finds them. The watch waits on them from now on.
   private async readContacts(look: MoveLook, url: string, now: number) {
     const e2e = this.at.e2e;
@@ -914,16 +917,20 @@ export class QueueMove {
       this.watch.use(look.own, list);
     }
     const came = this.watch?.came() ?? new Set<string>();
-    const all = this.contactLooks++ % READ_EVERY === 0;
+    const all = this.contactLooks++ % READ_EVERY === 0 || !!look.inCall;
+    let missed = false;
     for (const b of list) {
       if (look.stop?.()) return;
       let waiting = b.queues.filter((q) => came.has(q.r));
       if (all) {
         const found = await waitForAny(look.own, b.queues.map((q) => fromHex(q.r)), 0, b.way).catch(() => null);
         if (found) waiting = b.queues.filter((_, i) => found[i] !== 'none');
+        if (waiting.some((q) => !came.has(q.r))) missed = true;
       }
       for (const q of waiting) await this.readContact(look, q, b.way, now);
     }
+    // The watch did not hear of it: its wait may be dead, so it asks again.
+    if (missed && !this.watch?.unread()) this.watch?.renew();
   }
 
   // Reads one contact's queue, a whole batch at a time as the own queue, so junk is counted the same

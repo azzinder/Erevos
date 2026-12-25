@@ -101,16 +101,25 @@ export function cameUnread(): boolean {
   return false;
 }
 
+/**
+ * Has each watch ask again at once, on a new connection: as a call starts, or Erevos shows again
+ * (lib/calls.ts, lib/receiver.ts). A wait from before may hang on a connection that died with no
+ * error, as one does while the phone is away, and what the other phone answers would not be heard.
+ */
+export function askAnew(): void {
+  watches.forEach((watch) => watch.renew());
+}
+
 // A bunch's waits: `stop` ends them for good, `round` the one under way, `rest` a pause between two.
 type Loop = { ids: string; stop: AbortController; round: AbortController | null; rest: (() => void) | null };
 
 // The phone's network changed: a wait on the network gone may hang until its reply timer, up to three
 // minutes through Tor, with what comes meanwhile not heard of, a call's offer too. Each wait ends,
 // and asks again at once on the network now (lib/network-change.ts), as the receiver's does.
-onNetworkChange(() => watches.forEach((watch) => watch.renew()));
+onNetworkChange(askAnew);
 // The same when a request could not reach the relay and a later one did: the way there broke and came
 // back with no change of network said, as on a weak signal, and the waits from before may be dead.
-onRelayBack(() => watches.forEach((watch) => watch.renew()));
+onRelayBack(askAnew);
 
 // Waits `ms`, or less once `signal` ends it or `wake` is called.
 function pause(ms: number, signal: AbortSignal, loop: Loop): Promise<void> {

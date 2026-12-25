@@ -61,7 +61,7 @@ import { newWay, nextDue, onTriesDue, sendWaiting, type SendPlace } from './wait
 import { sosCame, sosSounds } from './sos-alarm';
 import { setShownCheck } from './safety';
 import { keepPush } from './web-push';
-import { cameUnread, onContactsCame } from './contact-queues';
+import { askAnew, cameUnread, onContactsCame } from './contact-queues';
 import { notLong, TELL_FOR, Turns } from './turns';
 import { onNetworkChange } from './network-change';
 import { setClockOffset } from './call';
@@ -200,6 +200,7 @@ export function setAppShown(shown: boolean): void {
   if (changed) shownListeners.forEach((listener) => listener(shown));
   if (before !== (shows || placeShows)) placeListeners.forEach((listener) => listener(!before));
   if (!shown) return;
+  if (changed) askAnew();
   endWaits();
   hurry?.();
 }
@@ -869,7 +870,7 @@ async function lookThrough(state: State, stop: () => boolean): Promise<boolean> 
   }
   if (!failed && !stop()) {
     const moved = await mover
-      .look({ own: place.own, found, take, takeMine: (bytes, r) => take(bytes, 'old', r), tell: (identity) => tell(chats, here, identity, {}), shows, waited: state.waited !== false, stop, empty: state.waited === 'empty' ? others : [] })
+      .look({ own: place.own, found, take, takeMine: (bytes, r) => take(bytes, 'old', r), tell: (identity) => tell(chats, here, identity, {}), shows, inCall: shows && pace() < EVERY, waited: state.waited !== false, stop, empty: state.waited === 'empty' ? others : [] })
       .catch(() => null);
     if (moved?.queue) {
       place = { ...place, queue: moved.queue };

@@ -2733,7 +2733,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         await spare();
         // A move due, kept contacts told, the other queues read (lib/queue-move.ts). Moved, the look
         // starts again on the new queue.
-        const moved = active && mover.current ? await mover.current.look({ own, found, take, takeMine: (bytes, r) => take(bytes, 'old', r), tell: tellNow, shows: showsNow(), waited: waited !== false, stop: () => !active, empty: waited === 'empty' ? others : [] }).catch(() => null) : null;
+        const moved = active && mover.current ? await mover.current.look({ own, found, take, takeMine: (bytes, r) => take(bytes, 'old', r), tell: tellNow, shows: showsNow(), inCall: !!(currentCall() || currentGroupCall()), waited: waited !== false, stop: () => !active, empty: waited === 'empty' ? others : [] }).catch(() => null) : null;
         if (moved && active) {
           if (moved.notes.length > 0) setNote(moved.notes.join(' '));
           const after = await mover.current!.queues().catch(() => null);
