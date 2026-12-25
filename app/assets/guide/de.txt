@@ -2522,12 +2522,14 @@ vertraust. Es ist optional.
   und nur über Tor in **INVISIBLE** (siehe [Wie sichtbar du bist](#direct)). Direkt sieht auch dieser Server die
   Adresse dieses Geräts, und der Gutschein wird sofort signiert und eingelöst, sodass, wer beide Server betreibt,
   erkennen könnte, dass es dasselbe Gerät ist. Damit das nicht geht, schalte für diesen Server **Nur über Tor** ein
-  (Android). Version 3.0.2 (Lite 3.2.2) hat den Schalter einmal für jeden Bereich eingeschaltet, auch wo er aus war;
-  wer ihn schon über Tor nutzte, bleibt dabei. Schaltest du ihn aus, lässt er den Heimserver los, den er genommen hat,
-  und entfernst du den Heimserver von Hand, schaltet sich das für diesen Bereich aus; ein Heimserver, den du selbst
-  eingetippt hast, bleibt, wie er ist. Versteckte Plätze nehmen nie so einen. Nutzen deine versteckten Chats denselben
-  Server, schalte das aus oder wähle für sie einen anderen: Ein Server, der beide Warteschlangen sieht, könnte sie
-  miteinander verbinden.
+  (Android): Erevos gibt dann seinen Platz dort auf, mit allem, was darin noch wartet, und nimmt über Tor einen neuen,
+  was bis zu einem Tag dauern kann. Wählst du später INVISIBLE, ist die Adresse von da an verborgen, der Platz bleibt
+  aber derselbe. Version 3.0.2 (Lite 3.2.2) hat den Schalter einmal für jeden Bereich eingeschaltet, auch wo er aus
+  war; wer ihn schon über Tor nutzte, bleibt dabei. Schaltest du ihn aus, lässt er den Heimserver los, den er genommen
+  hat, und entfernst du den Heimserver von Hand, schaltet sich das für diesen Bereich aus; ein Heimserver, den du
+  selbst eingetippt hast, bleibt, wie er ist. Versteckte Plätze nehmen nie so einen. Nutzen deine versteckten Chats
+  denselben Server, schalte das aus oder wähle für sie einen anderen: Ein Server, der beide Warteschlangen sieht,
+  könnte sie miteinander verbinden.
 - **Für versteckte Chats:** Jeder versteckte Platz kann einen eigenen Heimserver haben, unter **Für Fortgeschrittene**
   auf seinem Bildschirm ohne gewählten Chat, solange er offen ist. Er wird nur bei diesem Platz aufbewahrt, versiegelt
   mit seiner PIN, sodass der Bereich nichts davon weiß, und er wird abgefragt, solange der Platz offen ist. Nutze einen

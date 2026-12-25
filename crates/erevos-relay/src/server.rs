@@ -71,7 +71,7 @@
 //!   the relay takes no XMPP pushes. Older relays close the connection.
 //! - `COUPON_KEY`: no fields, on a connection whose token is a phone's own or
 //!   an open place's (see `coupons.rs`). Reply: `OK` and, to the end, the public key the
-//!   relay signs coupons with (SubjectPublicKeyInfo DER); `NOT_FOUND` when it
+//!   relay signs coupons with (SubjectPublicKeyInfo DER), another for open places; `NOT_FOUND` when it
 //!   signs none, or not for this token. Older relays close the connection.
 //! - `COUPON_SIGN`: a 2-byte length and a blinded coupon, on a connection
 //!   whose token is one of those. Reply: `OK` and the blind signature to the
@@ -337,9 +337,10 @@
 //! that is not a phone's own, and `OWN`, `BORROW` and what only `/join` takes
 //! close the connection. It may have coupons signed (`COUPON_KEY`,
 //! `COUPON_SIGN`, `PAIR`) for a home relay of its own, fewer than a phone with
-//! a token of its own (see `coupons.rs`). Its first connection of a day counts
-//! as its use that day: one unused for long goes (see `open.rs`). A line a
-//! coupon made has the same limits here, and has no coupons signed.
+//! a token of its own, where the relay has a key for them (see `coupons.rs`). Its first connection of a day counts
+//! as its use that day: one unused for long goes (see `open.rs`). A line an
+//! open place's coupon from another relay made has the same limits here, and has
+//! no coupons signed.
 //!
 //! Reply status: `OK`, `NOT_FOUND` (no such queue or chunk), `FULL` (the
 //! queue holds `MAX_QUEUED` messages, the relay all the queues it may, or all
@@ -1333,13 +1334,13 @@ fn token_access(store: &Shared, token: Option<&str>, presented: Option<&str>) ->
 
 /// What a phone's own token lets a connection do: what `Phone` may, or for an
 /// open place's (see `open.rs`) what `Open` may, its connection counted as
-/// its use today. A line a coupon made (`coupons.rs`) has an open place's
-/// limits too, as it may be one's of the other relay, but is no place here:
+/// its use today. A line an open place's coupon from another relay made
+/// (`coupons.rs`) has an open place's limits too, but is no place here:
 /// its use is not counted, and it goes at its own end.
 fn phone_access(store: &Shared, phone: &Phone) -> Access {
     if !open::is_open(&phone.name) {
-        let from_coupon = store.coupons.get().is_some_and(|coupons| coupons.made(&phone.hash));
-        if from_coupon && store.open.get().is_some() {
+        let from_open = store.coupons.get().is_some_and(|coupons| coupons.made_open(&phone.hash));
+        if from_open && store.open.get().is_some() {
             return Access::Open(phone.hash);
         }
         return Access::Phone(phone.hash);
@@ -2075,7 +2076,7 @@ fn respond(
             }
         }
         COUPON_KEY => match coupons_of(shared, access) {
-            Some((coupons, ..)) => match coupons.issuer_key() {
+            Some((coupons, _, open)) => match coupons.issuer_key(open) {
                 Some(key) => {
                     let mut out = vec![OK];
                     out.extend_from_slice(key);
@@ -2237,15 +2238,15 @@ fn invites_of(shared: &Shared, access: Access) -> Option<(&Invites, Phone)> {
 }
 
 /// The coupons, for a connection whose token is a phone's own or an open
-/// place's (`true`, with fewer signed), with that token's SHA-256: a line a
-/// coupon made has none signed.
+/// place's (`true`, with fewer signed, where the relay has a key for them),
+/// with that token's SHA-256: a line a coupon made has none signed.
 fn coupons_of(shared: &Shared, access: Access) -> Option<(&Coupons, [u8; 32], bool)> {
     let (hash, open) = match access {
         Access::Phone(hash) => (hash, false),
         Access::Open(hash) => (hash, true),
         _ => return None,
     };
-    let coupons = shared.coupons.get().filter(|coupons| coupons.signs())?;
+    let coupons = shared.coupons.get().filter(|coupons| coupons.issuer_key(open).is_some())?;
     (!coupons.made(&hash)).then_some((coupons, hash, open))
 }
 
@@ -3701,7 +3702,7 @@ mod tests {
         let _ = store.invites.set(Invites::in_memory());
         let _ = store
             .coupons
-            .set(Coupons::open(issuer, trusted, None, coupons::MAX_LINES).unwrap());
+            .set(Coupons::open(issuer, trusted.into_iter().map(|key| coupons::Trusted { key, open: false }).collect(), None, coupons::MAX_LINES).unwrap());
         if let Some(pair) = pair {
             let _ = store.pair.set(pair);
         }
@@ -3816,7 +3817,7 @@ mod tests {
     }
 
     #[test]
-    fn an_open_place_takes_a_home_relay_where_a_coupons_line_has_an_open_places_limits() {
+    fn an_open_place_takes_a_home_relay_where_its_coupons_line_has_an_open_places_limits() {
         use erevos_core::coupon;
         use sha2::Digest;
         let first_list = open_test_tokens("coupon-first", "");
@@ -3844,7 +3845,7 @@ mod tests {
             ));
             let _ = store
                 .coupons
-                .set(Coupons::open(None, vec![key.clone()], None, coupons::MAX_LINES).unwrap());
+                .set(Coupons::open(None, vec![coupons::Trusted { key: key.clone(), open: true }], None, coupons::MAX_LINES).unwrap());
             thread::spawn(move || serve_ws(listener, store, None));
             addr
         };
@@ -4104,10 +4105,11 @@ mod tests {
         if let Some(key) = &store.key {
             let _ = store.lend.set(Lend::new(key));
         }
-        if issuer.is_some() {
-            let _ = store
-                .coupons
-                .set(Coupons::open(issuer, vec![], None, coupons::MAX_LINES).unwrap());
+        if let Some(issuer) = issuer {
+            // The same key for both, so a test may use either.
+            let copy = erevos_core::coupon::Issuer::from_pem(&issuer.to_pem().unwrap()).unwrap();
+            let coupons = Coupons::open(Some(issuer), vec![], None, coupons::MAX_LINES).unwrap();
+            let _ = store.coupons.set(coupons.with_open(Some(copy)));
             let _ = store.pair.set(vec!["wss://pair.example".to_string()]);
         }
         let held = Arc::clone(&store);

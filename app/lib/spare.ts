@@ -118,7 +118,9 @@ export async function setSpareRelay(url: string, token: string, store: SpareStor
 }
 
 // A home relay as given, with what was kept for its address: its queue, and a token from a coupon
-// and the coupon waiting, while no other token is typed and it is still reached through Tor.
+// and the coupon waiting, while no other token is typed and it is still reached through Tor. One
+// from the pair, taken straight and now set to go only through Tor, starts anew there, its queue
+// too: whoever runs both relays may know whose the ones before are, and would know them again.
 function keptFor(was: SpareRelay | undefined, given: { url: string; token: string; tor?: boolean }): SpareRelay {
   const url = given.url.trim();
   const same = !!was && was.url.trim() === url;
@@ -126,6 +128,7 @@ function keptFor(was: SpareRelay | undefined, given: { url: string; token: strin
   const token = given.token.trim();
   // One Erevos set from the relay's pair stays so while no other token is typed, through Tor or not.
   const auto = same && was.auto === true && (!token || (was.coupon !== undefined && token === was.token));
+  if (auto && tor && was.tor !== true) return { url, token: '', queue: null, tor: true, auto: true };
   const fromCoupon = same && (auto || (tor && was.tor === true)) && was.coupon !== undefined && (!token || token === was.token);
   return {
     url,
@@ -211,7 +214,7 @@ function prepare(store: SpareStore, at: number, given: SpareRelay): Promise<Read
 
 async function prepareNow(store: SpareStore, at: number, given: SpareRelay, waited: boolean): Promise<Ready | null> {
   const url = given.url.trim();
-  const data = await store.load();
+  let data = await store.load();
   // After another's turn, as that one left it.
   let spare = waited ? (homeRelays(data.spare).find((one) => one.url.trim() === url) ?? given) : given;
   const known = ready.get(store.of)?.get(at);
@@ -223,13 +226,20 @@ async function prepareNow(store: SpareStore, at: number, given: SpareRelay, wait
   // as one from the pair may be, they follow at once: its issuers, the coupon signed, and taken.
   const steps = tor || spare.auto !== true ? 1 : COUPON_STEPS;
   for (let i = 0; i < steps && wantsCoupon(spare); i++) {
+    if (i > 0) {
+      // As the space is now: turned off, or reached another way since, the next look goes on.
+      data = await store.load();
+      if (data.homeOff && spare.auto === true) return null;
+      if (homeTorOf(spare, data) !== tor) return null;
+    }
     // The space's own relay signs. In a space all through Tor, never straight, though it closed meanwhile.
     const primary: Relay | null = data.url.trim() ? { url: data.url.trim(), token: data.token.trim() || undefined, ...(onlyTor(data) ? { torOnly: true } : {}) } : null;
     const { next, waits } = await couponStep(spare, primary, undefined, undefined, tor, tor || spare.auto !== true);
     if (next) {
       // Kept after each step: cut short, the next look goes on from it, with no coupon lost.
+      const from = spare;
+      if (!(await keep(store, url, (one) => (sameLine(one, from) ? next : null)))) return null;
       spare = next;
-      await keep(store, url, () => next);
     }
     if (waits && i === steps - 1 && !spare.token.trim()) throw new CouponWaitError();
     if (!waits && !next) break;
@@ -241,7 +251,8 @@ async function prepareNow(store: SpareStore, at: number, given: SpareRelay, wait
     const ids = await createQueue(relay);
     const made: Queue = { recipientHex: toHex(ids.recipientId), senderHex: toHex(ids.senderId) };
     queue = made;
-    await keep(store, url, (one) => ({ ...one, queue: made }));
+    const from = spare;
+    if (!(await keep(store, url, (one) => (sameLine(one, from) ? { ...one, queue: made } : null)))) return null;
   }
   const key = await relayKey(relay).catch(() => null);
   const next: Ready = { url, relay, queue, said: { sender: queue.senderHex, relay: url, relayKey: key ? toBase64Url(key) : '' }, auto: spare.auto === true };
@@ -252,13 +263,21 @@ async function prepareNow(store: SpareStore, at: number, given: SpareRelay, wait
 }
 
 // Changes the home relay at `url` as `change` says, where that address is now, should the list
-// have changed meanwhile.
-async function keep(store: SpareStore, url: string, change: (one: SpareRelay) => SpareRelay): Promise<void> {
+// have changed meanwhile. False when it is there no more, or `change` gives null to leave it.
+async function keep(store: SpareStore, url: string, change: (one: SpareRelay) => SpareRelay | null): Promise<boolean> {
   const data = await store.load();
   const list = homeRelays(data.spare);
   const now = list.findIndex((one) => one.url.trim() === url);
-  if (now >= 0) await store.update({ spare: withAt(data.spare, now, change(list[now])) });
+  const next = now >= 0 ? change(list[now]) : null;
+  if (!next) return false;
+  await store.update({ spare: withAt(data.spare, now, next) });
+  return true;
 }
+
+// Whether the home relay kept is still the one a step set out from: not set anew on its screen
+// meanwhile, as to go only through Tor, which what the step took would undo.
+const sameLine = (one: SpareRelay, from: SpareRelay): boolean =>
+  one.token.trim() === from.token.trim() && (one.tor === true) === (from.tor === true) && one.pending?.nonce === from.pending?.nonce && one.queue?.recipientHex === from.queue?.recipientHex;
 
 /**
  * One look at the space's backup queues: says them to contacts from now on (E2E.setSpare), and

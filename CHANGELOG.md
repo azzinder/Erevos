@@ -108,8 +108,9 @@ Calls that no longer close Erevos on Android, a pattern on the lock screen, and 
 - **A home server that says nothing holds up nothing**: the one taken by itself is looked at beside your own server, never
   before it, at most every 5 minutes, sooner while yours is down, and less and less often while it does not answer. A
   coupon already signed is kept if Erevos closes midway, so no second one is asked for (#269).
-- **Servers sign coupons for free places too**, one a day and three in 30 days each, and what a coupon opens on the
-  other server has a free place's limits. The server that takes the coupons is updated before the one that signs them
+- **Servers sign coupons for free places too**, one a day and three in 30 days each, with a key of their own
+  (`EREVOS_RELAY_COUPON_OPEN_KEY`): on the other server they have a free place's limits, and at most three in four of
+  the lines coupons make, so there is always room for the others. The server that takes the coupons is updated first
   (`deploy/relay/README.md`, #269).
 - The pattern is kept as hidden chats' PINs are, in one slot per place and one for the space, there from the first start and random until
   set, but made with a value from the space's key too: a copy of the phone's storage gives nothing to guess it by

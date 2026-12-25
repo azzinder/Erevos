@@ -39,6 +39,7 @@ if (ready && !go) console.log('Skipping the checks of the home relay taken by it
 let core: Core;
 let dir = '';
 let key = '';
+let openKey = '';
 let issuers = '';
 let own = '';
 let home = '';
@@ -62,8 +63,10 @@ before(async () => {
   dir = mkdtempSync(join(tmpdir(), 'erevos-home-auto-'));
   key = join(dir, 'coupon.key');
   execFileSync(binary, ['new-coupon-key', key], { stdio: 'ignore' });
+  openKey = join(dir, 'coupon-open.key');
+  execFileSync(binary, ['new-coupon-key', openKey], { stdio: 'ignore' });
   issuers = join(dir, 'issuers');
-  writeFileSync(issuers, readFileSync(`${key}.pub`));
+  writeFileSync(issuers, `${readFileSync(`${key}.pub`, 'utf8')}open ${readFileSync(`${openKey}.pub`, 'utf8')}`);
   homeTokens = join(dir, 'home.tokens');
   home = await startHome(homeTokens);
   own = await startOwn(home);
@@ -103,6 +106,7 @@ async function startOwn(pair: string): Promise<string> {
     EREVOS_RELAY_OPEN: 'on',
     EREVOS_RELAY_OPEN_PER_ADDRESS: '50',
     EREVOS_RELAY_COUPON_KEY: key,
+    EREVOS_RELAY_COUPON_OPEN_KEY: openKey,
     EREVOS_RELAY_PAIR: pair,
     EREVOS_RELAY_LEND: '',
   });
@@ -260,6 +264,32 @@ test('a token the home relay takes no more is taken anew, and the queue stays', 
   }
 });
 
+test('set to go only through Tor, or turned off, while it is being taken straight: what was taken is let go of', { skip: !go }, async () => {
+  for (const change of [
+    (store: SpareStore) => setSpareRelays([{ url: home, token: '', tor: true }], store),
+    (store: SpareStore) => store.update({ homeOff: true }),
+  ]) {
+    const store = await newSpace();
+    const { update } = store;
+    let changed = false;
+    // As its owner saves the screen right after the coupon was signed and kept.
+    store.update = async (patch) => {
+      await update(patch);
+      if (changed || !patch.spare?.pending) return;
+      changed = true;
+      await change(store);
+    };
+    await look(store);
+    assert.ok(changed);
+    await look(store);
+    const { spare } = store.now();
+    assert.equal(spare.token, '');
+    assert.equal(spare.queue, null);
+    assert.equal(spare.pending, undefined);
+    assert.equal(spareBackup(store), undefined);
+  }
+});
+
 // The core's Tor, going on to the real relays over connections of its own.
 function withTor(seen: string[]): Core {
   const lines_ = new Map<number, WebSocket>();
@@ -318,7 +348,8 @@ test('in INVISIBLE every step goes through Tor, none straight, and each some tim
   straight.length = 0;
   await look(store);
   assert.deepEqual(straight, []);
-  assert.ok(tor.length > 0 && tor.every((url) => url.startsWith(own)), 'the pair asked of its own relay, through Tor');
+  // The pair asked of its own relay, and its issuers of the home relay, though they were said straight in SPEED before.
+  assert.ok(tor.some((url) => url.startsWith(own)) && tor.some((url) => url.startsWith(home)));
   assert.equal(store.now().spare.url, home);
   assert.equal(store.now().spare.tor, undefined, 'as the space goes, not of its own');
   assert.equal(store.now().spare.token, '');
@@ -330,7 +361,6 @@ test('in INVISIBLE every step goes through Tor, none straight, and each some tim
   t.mock.timers.setTime(now + 80 * 60_000);
   await look(store);
   assert.ok(store.now().spare.token && store.now().spare.queue);
-  assert.ok(tor.some((url) => url.startsWith(home)));
   assert.equal(spareBackup(store)?.tor, true);
   assert.deepEqual(straight, []);
 });
@@ -405,16 +435,22 @@ test('turned off, the one taken goes and none is taken again; one of the ownerâ€
   assert.ok(store.now().spare.queue);
 });
 
-test('saved on its screen as it was, it stays the one taken, with its place; only through Tor when so chosen', { skip: !go }, async () => {
+test('saved on its screen as it was, it stays the one taken, with its place; set to go only through Tor, it starts anew there', { skip: !go }, async () => {
   const store = await newSpace();
   await look(store);
   const had = store.now().spare;
   await setSpareRelays([{ url: home, token: '' }], store);
   assert.deepEqual(store.now().spare, had);
   await setSpareRelays([{ url: home, token: '', tor: true }], store);
-  assert.deepEqual(store.now().spare, { ...had, tor: true });
+  // Nothing of what both relays saw it take straight: not the token, the coupon or the queue.
+  assert.deepEqual(store.now().spare, { url: home, token: '', queue: null, tor: true, auto: true });
+  // Once it has a place through Tor, saved as it is or straight again it keeps that.
+  const anew = { ...had, token: newPhoneToken(), queue: { recipientHex: 'aa'.repeat(16), senderHex: 'bb'.repeat(16) } };
+  await store.update({ spare: { ...anew, tor: true } });
+  await setSpareRelays([{ url: home, token: '', tor: true }], store);
+  assert.deepEqual(store.now().spare, { ...anew, tor: true });
   await setSpareRelays([{ url: home, token: '', tor: false }], store);
-  assert.deepEqual(store.now().spare, had);
+  assert.deepEqual(store.now().spare, anew);
   // A token typed: the owner's own from then on.
   await setSpareRelays([{ url: home, token: 'typed' }], store);
   assert.equal(homeRelays(store.now().spare)[0].auto, undefined);

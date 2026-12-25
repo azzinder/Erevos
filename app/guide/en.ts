@@ -2206,8 +2206,10 @@ one at home, on a Raspberry Pi or an old computer, or any other server you trust
   token from a coupon: nothing to type, and nothing to do when your server names another. It is reached as the space
   reaches your server: straight in **SPEED** and **ANONYMOUS**, and only through Tor in **INVISIBLE** (see [How
   visible you are](#direct)). Straight, that server sees this device's address too, and the coupon is signed and taken
-  at once, so whoever runs both servers could tell that the two are the same device. Turn on **Only through Tor**
-  (Android) for that server not to. Version 3.0.2 (Lite 3.2.2) turned the switch on once for every space, those that
+  at once, so whoever runs both servers could tell that the two are the same device. So that they cannot, turn on
+  **Only through Tor** (Android) for that server: Erevos then lets go of its place there, with anything still waiting
+  in it, and takes a new one through Tor, which can take up to a day. Choosing INVISIBLE later hides the address from
+  then on, but keeps the same place. Version 3.0.2 (Lite 3.2.2) turned the switch on once for every space, those that
   had it off too; one that already used it through Tor stays so. Turning it off lets go of the home server it took,
   and removing the home server by hand turns it off for that space; a home server you typed yourself stays as it is.
   Hidden places never take one so. If your hidden chats use that same server, turn it off or choose another for them:

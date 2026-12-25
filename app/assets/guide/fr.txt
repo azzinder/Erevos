@@ -2495,12 +2495,14 @@ confiance. C’est facultatif.
   autre. Il est joint comme l’espace joint ton serveur : directement en **SPEED** et **ANONYMOUS**, et seulement par
   Tor en **INVISIBLE** (voir [À quel point tu es visible](#direct)). Directement, ce serveur voit aussi l’adresse de
   cet appareil, et le coupon est signé et pris aussitôt, si bien que qui gère les deux serveurs pourrait savoir que
-  c’est le même appareil. Pour l’éviter, active **Seulement par Tor** (Android) pour ce serveur. La version 3.0.2
-  (Lite 3.2.2) a allumé l’interrupteur une fois dans chaque espace, même là où il était éteint ; un espace qui
-  l’utilisait déjà par Tor reste ainsi. L’éteindre lâche le serveur d’attache qu’il a pris, et retirer le serveur
-  d’attache à la main le désactive pour cet espace ; un serveur d’attache que tu as tapé toi-même reste tel quel. Les
-  emplacements masqués n’en prennent jamais ainsi. Si tes discussions masquées utilisent ce même serveur, éteins-le ou
-  choisis-en un autre pour elles : un serveur qui verrait les deux files pourrait les relier.
+  c’est le même appareil. Pour l’éviter, active **Seulement par Tor** (Android) pour ce serveur : Erevos abandonne
+  alors sa place là-bas, avec ce qui y attend encore, et en prend une nouvelle par Tor, ce qui peut prendre jusqu’à un
+  jour. Si tu choisis INVISIBLE plus tard, l’adresse est cachée à partir de là, mais la place reste la même. La
+  version 3.0.2 (Lite 3.2.2) a allumé l’interrupteur une fois dans chaque espace, même là où il était éteint ; un
+  espace qui l’utilisait déjà par Tor reste ainsi. L’éteindre lâche le serveur d’attache qu’il a pris, et retirer le
+  serveur d’attache à la main le désactive pour cet espace ; un serveur d’attache que tu as tapé toi-même reste tel
+  quel. Les emplacements masqués n’en prennent jamais ainsi. Si tes discussions masquées utilisent ce même serveur,
+  éteins-le ou choisis-en un autre pour elles : un serveur qui verrait les deux files pourrait les relier.
 - **Pour les discussions masquées :** chaque emplacement masqué peut avoir son propre serveur d’attache, sous **Pour les
   utilisateurs avancés** sur son écran sans discussion choisie, tant qu’il est ouvert. Il est gardé avec cet emplacement
   seul, scellé avec son code PIN, si bien que l’espace n’en sait rien, et il est consulté tant que l’emplacement est

@@ -76,10 +76,13 @@ export type CouponStep = { next: SpareRelay | null; waits: boolean };
 // The last failed try at each home relay, while Erevos runs, so a renewal is not asked at each look.
 const failed = new Map<string, number>();
 // What each home relay last said of the issuers it takes (hex), when, and from when the space's
-// relay may be asked to sign, while Erevos runs.
+// relay may be asked to sign, while Erevos runs. Apart for one reached through Tor and one reached
+// straight (askedAt): what was asked straight, with no wait after, says nothing of when to go on through Tor.
 const asked = new Map<string, { ids: string[]; at: number; signFrom: number }>();
 
 const between = (least: number, most: number, random: () => number) => least + Math.floor(random() * (most - least));
+
+const askedAt = (url: string, tor: boolean): string => `${tor ? 'tor' : 'straight'} ${url}`;
 
 function without(spare: SpareRelay): SpareRelay {
   const { pending: _pending, ...rest } = spare;
@@ -125,7 +128,7 @@ async function step(spare: SpareRelay, primary: Relay | null, now: number, rando
       // another token) is let go of, and the next look has a new one signed.
       if (error instanceof RelayError && (error.status === 1 || error.status === 5)) {
         // Its issuers are asked again first, some minutes before the next is signed.
-        asked.delete(url);
+        asked.delete(askedAt(url, tor));
         return { next: without(spare), waits: false };
       }
       throw error;
@@ -135,10 +138,10 @@ async function step(spare: SpareRelay, primary: Relay | null, now: number, rando
   }
   // The home relay is asked which issuers it takes on a look of its own, some minutes before the
   // space's relay signs: the two relays do not see this phone's steps one right after the other.
-  const seen = asked.get(url);
+  const seen = asked.get(askedAt(url, tor));
   if (!seen || now < seen.at || now - seen.at >= ISSUERS_FOR) {
     const ids = (await couponIssuers(url, tor)).map(toHex);
-    asked.set(url, { ids, at: now, signFrom: now + (waiting ? between(ASK_LEAST, ASK_MOST, random) : 0) });
+    asked.set(askedAt(url, tor), { ids, at: now, signFrom: now + (waiting ? between(ASK_LEAST, ASK_MOST, random) : 0) });
     // A home relay that takes no coupons: as it is, with no token, or the one typed.
     return { next: null, waits: ids.length > 0 };
   }

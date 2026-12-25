@@ -2387,12 +2387,14 @@ uno a casa, su un Raspberry Pi o un vecchio computer, o qualsiasi altro server d
   altro. Viene raggiunto come lo spazio raggiunge il tuo server: direttamente in **SPEED** e **ANONYMOUS**, e solo
   tramite Tor in **INVISIBLE** (vedi [Quanto sei visibile](#direct)). Direttamente, anche quel server vede l’indirizzo
   di questo dispositivo, e il coupon viene firmato e preso subito, così chi gestisce entrambi i server potrebbe capire
-  che è lo stesso dispositivo. Per evitarlo, accendi **Solo tramite Tor** (Android) per quel server. La versione 3.0.2
-  (Lite 3.2.2) ha acceso l’interruttore una volta in ogni spazio, anche dove era spento; chi lo usava già tramite Tor
-  resta così. Spegnerlo lascia il server di casa che ha preso, e togliere a mano il server di casa lo disattiva per
-  quello spazio; un server di casa scritto da te resta com’è. I posti nascosti non ne prendono mai così. Se le tue
-  chat nascoste usano quello stesso server, spegnilo o scegline un altro per loro: un server che vedesse entrambe le
-  code potrebbe collegarle tra loro.
+  che è lo stesso dispositivo. Per evitarlo, accendi **Solo tramite Tor** (Android) per quel server: Erevos lascia
+  allora il suo posto lì, con quello che vi aspetta ancora, e ne prende uno nuovo tramite Tor, cosa che può richiedere
+  fino a un giorno. Se scegli INVISIBLE più tardi, l’indirizzo è nascosto da quel momento, ma il posto resta lo
+  stesso. La versione 3.0.2 (Lite 3.2.2) ha acceso l’interruttore una volta in ogni spazio, anche dove era spento; chi
+  lo usava già tramite Tor resta così. Spegnerlo lascia il server di casa che ha preso, e togliere a mano il server di
+  casa lo disattiva per quello spazio; un server di casa scritto da te resta com’è. I posti nascosti non ne prendono
+  mai così. Se le tue chat nascoste usano quello stesso server, spegnilo o scegline un altro per loro: un server che
+  vedesse entrambe le code potrebbe collegarle tra loro.
 - **Per le chat nascoste:** ogni posto nascosto può avere un suo server di casa, in **Per utenti esperti** nella sua
   schermata senza nessuna chat scelta, mentre è aperto. È conservato solo con quel posto, sigillato con il suo PIN,
   così lo spazio non ne sa nulla, e viene controllato mentre il posto è aperto. Usa un server diverso da quello dello

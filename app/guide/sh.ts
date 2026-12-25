@@ -2269,11 +2269,13 @@ kuće, na Raspberry Piju ili starom računaru, ili bilo koji drugi server kojem 
   vašem serveru: direktno u **SPEED** i **ANONYMOUS**, a samo preko Tora u **INVISIBLE** (vidi [Koliko ste
   vidljivi](#direct)). Direktno, i taj server vidi adresu ovog uređaja, a kupon se potpisuje i uzima odmah, pa bi onaj
   ko vodi oba servera mogao znati da je to isti uređaj. Da ne bi mogao, uključite **Samo preko Tora** (Android) za taj
-  server. Verzija 3.0.2 (Lite 3.2.2) uključila je prekidač jednom u svakom prostoru, i tamo gdje je bio isključen;
-  prostor koji ga je već koristio preko Tora ostaje tako. Kad ga isključite, pušta kućni server koji je uzeo, a
-  uklanjanje kućnog servera rukom to isključuje za taj prostor; kućni server koji ste sami upisali ostaje kakav je.
-  Skrivena mjesta nikad ne uzimaju takav. Ako vaši skriveni razgovori koriste taj isti server, isključite ovo ili za
-  njih izaberite drugi: jedan server koji vidi oba reda mogao bi ih povezati.
+  server: Erevos tada napušta svoje mjesto tamo, sa svime što u njemu još čeka, i uzima novo preko Tora, što može
+  potrajati do jednog dana. Ako kasnije izaberete INVISIBLE, adresa je od tada skrivena, ali mjesto ostaje isto.
+  Verzija 3.0.2 (Lite 3.2.2) uključila je prekidač jednom u svakom prostoru, i tamo gdje je bio isključen; prostor
+  koji ga je već koristio preko Tora ostaje tako. Kad ga isključite, pušta kućni server koji je uzeo, a uklanjanje
+  kućnog servera rukom to isključuje za taj prostor; kućni server koji ste sami upisali ostaje kakav je. Skrivena
+  mjesta nikad ne uzimaju takav. Ako vaši skriveni razgovori koriste taj isti server, isključite ovo ili za njih
+  izaberite drugi: jedan server koji vidi oba reda mogao bi ih povezati.
 - **Za skrivene razgovore:** svako skriveno mjesto može imati vlastiti kućni server, pod **Za napredne korisnike** na
   svom ekranu kad nije izabran nijedan razgovor, dok je otvoreno. Čuva se samo s tim mjestom, zapečaćen njegovim
   PIN-om, pa prostor ne zna ništa o njemu, a gleda se dok je mjesto otvoreno. Koristite drugi server, a ne server

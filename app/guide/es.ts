@@ -2380,12 +2380,14 @@ en casa, en una Raspberry Pi o en un ordenador viejo, o cualquier otro servidor 
   otro. Se llega a él como el espacio llega a tu servidor: directamente en **SPEED** y **ANONYMOUS**, y solo por Tor
   en **INVISIBLE** (mira [Cuánto se te ve](#direct)). Directamente, ese servidor también ve la dirección de este
   dispositivo, y el cupón se firma y se usa enseguida, así que quien gestione los dos servidores podría saber que es
-  el mismo dispositivo. Para que no pueda, activa **Solo por Tor** (Android) para ese servidor. La versión 3.0.2 (Lite
-  3.2.2) activó el interruptor una vez en cada espacio, también donde estaba apagado; quien ya lo usaba por Tor sigue
-  así. Al apagarlo suelta el servidor de casa que tomó, y quitar a mano el servidor de casa lo desactiva para ese
-  espacio; un servidor de casa que escribiste tú queda como está. Los lugares ocultos nunca toman uno así. Si tus
-  chats ocultos usan ese mismo servidor, apágalo o elige otro para ellos: un servidor que viera las dos colas podría
-  relacionarlas.
+  el mismo dispositivo. Para que no pueda, activa **Solo por Tor** (Android) para ese servidor: Erevos deja entonces
+  su plaza allí, con lo que aún espere en ella, y toma una nueva por Tor, lo que puede tardar hasta un día. Si más
+  tarde eliges INVISIBLE, la dirección queda oculta desde entonces, pero la plaza sigue siendo la misma. La versión
+  3.0.2 (Lite 3.2.2) activó el interruptor una vez en cada espacio, también donde estaba apagado; quien ya lo usaba
+  por Tor sigue así. Al apagarlo suelta el servidor de casa que tomó, y quitar a mano el servidor de casa lo desactiva
+  para ese espacio; un servidor de casa que escribiste tú queda como está. Los lugares ocultos nunca toman uno así. Si
+  tus chats ocultos usan ese mismo servidor, apágalo o elige otro para ellos: un servidor que viera las dos colas
+  podría relacionarlas.
 - **Para los chats ocultos:** cada lugar oculto puede tener un servidor de casa propio, en **Para usuarios avanzados** de
   su pantalla sin ningún chat elegido, mientras está abierto. Se guarda solo con ese lugar, sellado con su PIN, así que
   el espacio no sabe nada de él, y se consulta mientras el lugar está abierto. Usa un servidor distinto del del espacio: un

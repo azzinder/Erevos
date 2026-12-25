@@ -626,7 +626,8 @@ which. The ones below are all optional.
 | `EREVOS_RELAY_LEND` | `off` | `on` lends places to phones that have no relay. |
 | `EREVOS_RELAY_COUPON_KEY` | none | This relay's key for coupons, from `erevos-relay new-coupon-key` (see [Coupons for a second relay](#coupons-for-a-second-relay)). Needs `EREVOS_RELAY_TOKENS`. |
 | `EREVOS_RELAY_COUPON_ISSUERS` | none | The file of the public keys of the relays whose coupons this one takes, one on each line. Needs `EREVOS_RELAY_TOKENS` in a folder the relay may write in. |
-| `EREVOS_RELAY_MAX_COUPONS` | 5000 | Lines from coupons, all together. |
+| `EREVOS_RELAY_COUPON_OPEN_KEY` | none | Another key made the same way, for the coupons of open places. Without it they have none signed. Needs `EREVOS_RELAY_COUPON_KEY`. |
+| `EREVOS_RELAY_MAX_COUPONS` | 10000 | Lines from coupons, all together, three in four from open places at most. |
 | `EREVOS_RELAY_PAIR` | none | The address of the relay that takes this one's coupons (`wss://…`, up to 3 apart by spaces): this relay's phones take it as their home relay by themselves. Needs `EREVOS_RELAY_COUPON_KEY`. |
 | `EREVOS_RELAY_LEND_REVOKED` | `relay.key.revoked` beside the key | The file of revoked tickets. |
 | `EREVOS_RELAY_PUSH_SUBJECT` | `mailto:erevos-relay@invalid` | Where push services may write about the relay; the installer sets it to `https://<domain>`. One that is not a `mailto:` or `https:` address is not taken, and the log says so. |
@@ -937,7 +938,7 @@ made:
 
 An open place is for the phone's own chats: its queues, contacts here and on
 other relays, messages held for later and calls. It may not invite or lend. It
-may have a coupon signed for a home relay of its own, one a day and 3 in 30 days
+may have a coupon signed for a home relay of its own, one a day and 3 in 30 days, where the relay has a key for that
 (see [Coupons for a second relay](#coupons-for-a-second-relay)). Each day (days are UTC days), each one may make 20 queues,
 put or fetch 50 MB of files through the relay, take credentials for the call
 relay 30 times and have the relay connect to another relay for it 5000 times;
@@ -1125,17 +1126,18 @@ see the phone's address, so whoever runs both can tell, and the phone does not
 wait between the steps.
 
 A token from a coupon lasts 90 days, on a line named `spare`; the phone takes a
-new one on a day picked at random between day 30 and day 60. It has the limits of
-an open place (see [Open places](#open-places)), whether this relay gives open
-places or not, since the coupon does not say whose it was, and it may not invite
-phones, lend or have coupons signed. The relay takes 5,000 such lines at most
+new one on a day picked at random between day 30 and day 60. It may not invite
+phones, lend or have coupons signed. The relay takes 10,000 such lines at most
 (`EREVOS_RELAY_MAX_COUPONS`) and removes each one at its end. A phone with a token
-of its own may have 2 coupons signed a day and 6 in 30 days, an open place 1 a day
-and 3 in 30 days (counted while the relay runs), and the relay signs 1,000 a day
-at most, 500 of them for open places.
+of its own may have 2 coupons signed a day and 6 in 30 days (counted while the
+relay runs), and the relay signs 1,000 a day at most.
 
-Update the relay that **takes** the coupons first, then the one that signs them:
-a relay from before gives a coupon's line all that a phone's own token may do.
+**Open places** (see [Open places](#open-places)) have coupons signed only with
+a key of their own, so that places anyone may take never use up what the others
+have: 1 a day and 3 in 30 days each, 500 a day all together. The key tells the
+other relay that an open place had the coupon signed, and nothing more. What it
+lets in there has an open place's limits, whether that relay gives open places or
+not, and is at most three in four of the lines from coupons.
 
 On each relay, with the relay stopped, make its key for coupons in the folder
 of the service (see [Invites](#invites) for why there):
@@ -1159,6 +1161,16 @@ since the relay writes the lines of coupons into that file. Then
 signed and how many issuers' coupons it takes. Which coupons were taken, and
 till when their lines last, are kept in `phones.tokens.coupons` beside the
 file of tokens.
+
+For open places, make a second key on the relay that gives them, and set it there:
+
+    sudo erevos-relay new-coupon-key /var/lib/private/erevos-relay/coupon-open.key
+
+    EREVOS_RELAY_COUPON_OPEN_KEY=/var/lib/erevos-relay/coupon-open.key
+
+On the relay that takes the coupons, add the line of `coupon-open.key.pub` to the
+file of issuers with `open ` before it. Update that relay first: one from before
+does not start with such a line in the file.
 
 So that each space takes the other relay as its home relay by itself, with
 nothing to type on the phone, name it on this one, in `/etc/erevos-relay.env`:

@@ -2364,10 +2364,12 @@ própria: um em casa, num Raspberry Pi ou num computador velho, ou qualquer outr
   nomear outro. Ele é alcançado como o espaço alcança o seu servidor: direto em **SPEED** e **ANONYMOUS**, e só por
   Tor em **INVISIBLE** (veja [Quão visível você é](#direct)). Direto, esse servidor também vê o endereço deste
   aparelho, e o cupom é assinado e usado na hora, então quem cuida dos dois servidores poderia saber que é o mesmo
-  aparelho. Para que não possa, ligue **Só por Tor** (Android) para esse servidor. A versão 3.0.2 (Lite 3.2.2) ligou o
-  interruptor uma vez em cada espaço, também onde estava desligado; quem já o usava por Tor continua assim. Desligá-lo
-  larga o servidor de casa que ele pegou, e remover o servidor de casa à mão desliga isso para esse espaço; um
-  servidor de casa que você digitou fica como está. Posições ocultas nunca pegam um assim. Se as suas conversas
+  aparelho. Para que não possa, ligue **Só por Tor** (Android) para esse servidor: o Erevos larga então o lugar dele
+  ali, com o que ainda estiver esperando nele, e pega um novo pelo Tor, o que pode levar até um dia. Se você escolher
+  INVISIBLE depois, o endereço fica escondido a partir daí, mas o lugar continua o mesmo. A versão 3.0.2 (Lite 3.2.2)
+  ligou o interruptor uma vez em cada espaço, também onde estava desligado; quem já o usava por Tor continua assim.
+  Desligá-lo larga o servidor de casa que ele pegou, e remover o servidor de casa à mão desliga isso para esse espaço;
+  um servidor de casa que você digitou fica como está. Posições ocultas nunca pegam um assim. Se as suas conversas
   ocultas usam esse mesmo servidor, desligue isto ou escolha outro para elas: um servidor que visse as duas filas
   poderia ligá-las entre si.
 - **Para as conversas ocultas:** cada posição oculta pode ter um servidor de casa próprio, em **Para usuários avançados**
