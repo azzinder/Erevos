@@ -37,9 +37,9 @@
 //! given before go on as open places when the setting is turned off. No line
 //! the relay adds otherwise is named so (`not_open`). An open place uses its
 //! own chats as a phone with a token of its own does, `FORWARD`, `FILE_VIA`
-//! and `LATER` too, but hands out no access: it cannot invite, lend, have
-//! coupons signed or take a line of the operator's (see `server.rs`). Each
-//! may make `queues` queues, put or fetch `file_bytes` bytes of files through
+//! and `LATER` too, but hands out no access: it cannot invite, lend or take
+//! a line of the operator's (see `server.rs`); it may have a coupon signed
+//! for a home relay of its own (see `coupons.rs`). Each may make `queues` queues, put or fetch `file_bytes` bytes of files through
 //! the relay, take `calls` credentials for the call relay and have the relay
 //! connect to another relay for it `forwards` times a day (a `FORWARD`, a
 //! `FILE_VIA`, or a `LATER` that holds a `FORWARD`, each counted when asked,

@@ -14,7 +14,12 @@
 //!   line a coupon made) has a blinded coupon signed (`COUPON_SIGN`), at most
 //!   `MAX_SIGNED_A_DAY` a day and `MAX_SIGNED_A_MONTH` in 30 days (counted
 //!   while the relay runs), and the relay at most `MAX_SIGNED_ALL` a day for
-//!   all of them: one phone cannot fill another relay's lines from coupons. The relay sees the blinded message only, which tells
+//!   all of them: one phone cannot fill another relay's lines from coupons.
+//!   An open place (`open.rs`) has them signed too, so that a phone that came
+//!   with no invite has a home relay as any other, but fewer: at most
+//!   `MAX_SIGNED_OPEN_A_DAY` a day and `MAX_SIGNED_OPEN_A_MONTH` in 30 days,
+//!   and all open places together `MAX_SIGNED_OPEN` of the relay's day, so
+//!   places anyone may take never use up what the others have. The relay sees the blinded message only, which tells
 //!   nothing of the coupon the phone takes away, and says its public key to
 //!   whoever asks (`COUPON_KEY`).
 //! - Taking (`EREVOS_RELAY_COUPON_ISSUERS`, a file with the public keys of
@@ -42,7 +47,11 @@
 //! change): for each coupon taken, the SHA-256 of its nonce, the SHA-256 of
 //! the token it let in, and when that line ends. Nothing ties a line to the
 //! phone's token on the other relay, nor to the phone. A line a coupon made
-//! cannot have coupons signed, nor invite: it is no one's to answer for.
+//! cannot have coupons signed, nor invite: it is no one's to answer for. Nor
+//! can the relay tell whether a member or an open place of the other relay
+//! took it, so each has the limits of an open place here (`server.rs`,
+//! `phone_access`): a day's queues, files, calls and forwards, and the room
+//! open places share.
 //!
 //! Not audited.
 
@@ -69,9 +78,15 @@ pub const MAX_SIGNED_A_DAY: usize = 2;
 pub const MAX_SIGNED_A_MONTH: usize = 6;
 /// Coupons the relay signs a day, for all its phones together.
 pub const MAX_SIGNED_ALL: u32 = 1000;
+/// Coupons an open place may have signed a day, and in 30 days: the one it
+/// takes every 30 to 60 days, and one or two more when one is lost.
+pub const MAX_SIGNED_OPEN_A_DAY: usize = 1;
+pub const MAX_SIGNED_OPEN_A_MONTH: usize = 3;
+/// Of `MAX_SIGNED_ALL`, those for open places, all together.
+pub const MAX_SIGNED_OPEN: u32 = 500;
 /// Lines from coupons that stand at once, unless `EREVOS_RELAY_MAX_COUPONS`
 /// says otherwise.
-pub const MAX_LINES: usize = 2000;
+pub const MAX_LINES: usize = 5000;
 /// Coupons taken that are kept, standing or not, so none is taken twice:
 /// past this, no more are taken until the operator makes the issuers new keys.
 pub const MAX_KEPT: usize = 200_000;
@@ -191,6 +206,8 @@ pub struct Coupons {
 struct Signed {
     day: u64,
     all: u32,
+    // Of `all`, those for open places.
+    open: u32,
     by: HashMap<[u8; 32], Vec<u64>>,
 }
 
@@ -315,8 +332,9 @@ impl Coupons {
         line != &[0; 32] && lock(&self.state, COUPONS_LOCK).lines.contains(line)
     }
 
-    /// Signs `blinded` for the phone whose token's SHA-256 is `phone`.
-    pub fn sign(&self, phone: &[u8; 32], blinded: &[u8], now: u64) -> Result<Vec<u8>, SignError> {
+    /// Signs `blinded` for the phone whose token's SHA-256 is `phone`; `open`
+    /// when that is an open place's, which has fewer signed.
+    pub fn sign(&self, phone: &[u8; 32], open: bool, blinded: &[u8], now: u64) -> Result<Vec<u8>, SignError> {
         let issuer = self.issuer.as_ref().ok_or(SignError::Off)?;
         if self.made(phone) {
             return Err(SignError::Off);
@@ -325,6 +343,7 @@ impl Coupons {
         if signed.day != now / DAY {
             signed.day = now / DAY;
             signed.all = 0;
+            signed.open = 0;
             // A phone's times past 30 days count no more.
             signed.by.retain(|_, times| {
                 times.retain(|&at| at + 30 * DAY > now);
@@ -334,13 +353,22 @@ impl Coupons {
         let times = signed.by.get(phone).map(Vec::as_slice).unwrap_or(&[]);
         let today = times.iter().filter(|&&at| at / DAY == now / DAY).count();
         let month = times.iter().filter(|&&at| at + 30 * DAY > now).count();
-        if today >= MAX_SIGNED_A_DAY || month >= MAX_SIGNED_A_MONTH || signed.all >= MAX_SIGNED_ALL {
+        let (a_day, a_month) = if open {
+            (MAX_SIGNED_OPEN_A_DAY, MAX_SIGNED_OPEN_A_MONTH)
+        } else {
+            (MAX_SIGNED_A_DAY, MAX_SIGNED_A_MONTH)
+        };
+        let all_full = signed.all >= MAX_SIGNED_ALL || (open && signed.open >= MAX_SIGNED_OPEN);
+        if today >= a_day || month >= a_month || all_full {
             return Err(SignError::Full);
         }
         let signature = issuer.sign(blinded).map_err(|_| SignError::Bad)?;
         // Counted once signed: a bad one costs the phone nothing but its connection.
         signed.by.entry(*phone).or_default().push(now);
         signed.all += 1;
+        if open {
+            signed.open += 1;
+        }
         Ok(signature)
     }
 
@@ -520,7 +548,7 @@ mod tests {
     fn coupon_of(signer: &Coupons, phone: &[u8; 32], nonce: &[u8; NONCE]) -> ([u8; RANDOMIZER], Vec<u8>) {
         let key = signer.issuer_key().unwrap().to_vec();
         let blinded = coupon::blind(&key, nonce).unwrap();
-        let signed = signer.sign(phone, &blinded.message, NOW).unwrap();
+        let signed = signer.sign(phone, false, &blinded.message, NOW).unwrap();
         let signature = coupon::finalize(&key, &signed, &blinded.secret, &blinded.randomizer, nonce).unwrap();
         (blinded.randomizer, signature)
     }
@@ -608,24 +636,24 @@ mod tests {
         let blinded = coupon::blind(&key, &[0u8; NONCE]).unwrap();
         let phone = [1u8; 32];
         for _ in 0..MAX_SIGNED_A_DAY {
-            both.sign(&phone, &blinded.message, NOW).unwrap();
+            both.sign(&phone, false, &blinded.message, NOW).unwrap();
         }
-        assert_eq!(both.sign(&phone, &blinded.message, NOW), Err(SignError::Full));
+        assert_eq!(both.sign(&phone, false, &blinded.message, NOW), Err(SignError::Full));
         // The next day again, until the 30 days' most.
-        both.sign(&phone, &blinded.message, NOW + DAY).unwrap();
-        both.sign(&phone, &blinded.message, NOW + 2 * DAY).unwrap();
-        both.sign(&phone, &blinded.message, NOW + 2 * DAY).unwrap();
-        both.sign(&phone, &blinded.message, NOW + 3 * DAY).unwrap();
-        assert_eq!(both.sign(&phone, &blinded.message, NOW + 4 * DAY), Err(SignError::Full));
-        both.sign(&phone, &blinded.message, NOW + 30 * DAY).unwrap();
-        assert_eq!(both.sign(&[2u8; 32], &[1u8; 3], NOW), Err(SignError::Bad));
+        both.sign(&phone, false, &blinded.message, NOW + DAY).unwrap();
+        both.sign(&phone, false, &blinded.message, NOW + 2 * DAY).unwrap();
+        both.sign(&phone, false, &blinded.message, NOW + 2 * DAY).unwrap();
+        both.sign(&phone, false, &blinded.message, NOW + 3 * DAY).unwrap();
+        assert_eq!(both.sign(&phone, false, &blinded.message, NOW + 4 * DAY), Err(SignError::Full));
+        both.sign(&phone, false, &blinded.message, NOW + 30 * DAY).unwrap();
+        assert_eq!(both.sign(&[2u8; 32], false, &[1u8; 3], NOW), Err(SignError::Bad));
         // A line a coupon made has none signed.
         let tokens = tokens_in(&dir);
         let id = coupon::key_id(&key);
         let (randomizer, signature) = coupon_of(&both, &[3u8; 32], &[4u8; NONCE]);
         let line = [9u8; 32];
         both.redeem(&id, &[4u8; NONCE], &randomizer, &signature, &line, &tokens, NOW).unwrap();
-        assert_eq!(both.sign(&line, &blinded.message, NOW), Err(SignError::Off));
+        assert_eq!(both.sign(&line, false, &blinded.message, NOW), Err(SignError::Off));
         // At most `most` lines from coupons stand.
         let (randomizer, signature) = coupon_of(&both, &[3u8; 32], &[5u8; NONCE]);
         assert_eq!(
@@ -634,8 +662,30 @@ mod tests {
         );
         // A relay with no key signs none.
         let none = Coupons::open(None, vec![key], None, MAX_LINES).unwrap();
-        assert_eq!(none.sign(&phone, &blinded.message, NOW), Err(SignError::Off));
+        assert_eq!(none.sign(&phone, false, &blinded.message, NOW), Err(SignError::Off));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn open_places_have_fewer_signed_and_never_use_up_the_others_day() {
+        let relay = Coupons::open(Some(copy(issuer())), vec![], None, MAX_LINES).unwrap();
+        let key = relay.issuer_key().unwrap().to_vec();
+        let blinded = coupon::blind(&key, &[0u8; NONCE]).unwrap().message;
+        let place = [7u8; 32];
+        for day in 0..MAX_SIGNED_OPEN_A_MONTH as u64 {
+            relay.sign(&place, true, &blinded, NOW + day * DAY).unwrap();
+            assert_eq!(relay.sign(&place, true, &blinded, NOW + day * DAY), Err(SignError::Full));
+        }
+        assert_eq!(relay.sign(&place, true, &blinded, NOW + 9 * DAY), Err(SignError::Full));
+        relay.sign(&place, true, &blinded, NOW + 30 * DAY).unwrap();
+        // All open places had their part of the day: none for one more, still one for a member.
+        let later = NOW + 40 * DAY;
+        relay.sign(&[1u8; 32], false, &blinded, later).unwrap();
+        lock(&relay.signed, SIGNED_LOCK).open = MAX_SIGNED_OPEN;
+        assert_eq!(relay.sign(&[8u8; 32], true, &blinded, later), Err(SignError::Full));
+        relay.sign(&[2u8; 32], false, &blinded, later).unwrap();
+        // The next day again.
+        relay.sign(&[8u8; 32], true, &blinded, later + DAY).unwrap();
     }
 
     #[test]

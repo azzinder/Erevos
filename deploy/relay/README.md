@@ -626,8 +626,8 @@ which. The ones below are all optional.
 | `EREVOS_RELAY_LEND` | `off` | `on` lends places to phones that have no relay. |
 | `EREVOS_RELAY_COUPON_KEY` | none | This relay's key for coupons, from `erevos-relay new-coupon-key` (see [Coupons for a second relay](#coupons-for-a-second-relay)). Needs `EREVOS_RELAY_TOKENS`. |
 | `EREVOS_RELAY_COUPON_ISSUERS` | none | The file of the public keys of the relays whose coupons this one takes, one on each line. Needs `EREVOS_RELAY_TOKENS` in a folder the relay may write in. |
-| `EREVOS_RELAY_MAX_COUPONS` | 2000 | Lines from coupons, all together. |
-| `EREVOS_RELAY_PAIR` | none | The address of the relay that takes this one's coupons (`wss://…`, up to 3 apart by spaces): this relay's phones take it as their home relay by themselves, only through Tor. Needs `EREVOS_RELAY_COUPON_KEY`. |
+| `EREVOS_RELAY_MAX_COUPONS` | 5000 | Lines from coupons, all together. |
+| `EREVOS_RELAY_PAIR` | none | The address of the relay that takes this one's coupons (`wss://…`, up to 3 apart by spaces): this relay's phones take it as their home relay by themselves. Needs `EREVOS_RELAY_COUPON_KEY`. |
 | `EREVOS_RELAY_LEND_REVOKED` | `relay.key.revoked` beside the key | The file of revoked tickets. |
 | `EREVOS_RELAY_PUSH_SUBJECT` | `mailto:erevos-relay@invalid` | Where push services may write about the relay; the installer sets it to `https://<domain>`. One that is not a `mailto:` or `https:` address is not taken, and the log says so. |
 | `EREVOS_RELAY_PUSH_SERVICES` | none | More push services whose addresses are taken (see [Notifications for the web app](#notifications-for-the-web-app)). One that is not an `https:` origin and its `/` is left out, and the log says so. |
@@ -936,8 +936,9 @@ made:
     3b7c0e5a8d16...91e1 open-5f3a9c01 # open place on 2026-11-26
 
 An open place is for the phone's own chats: its queues, contacts here and on
-other relays, messages held for later and calls. It may not invite, lend or
-have coupons signed. Each day (days are UTC days), each one may make 20 queues,
+other relays, messages held for later and calls. It may not invite or lend. It
+may have a coupon signed for a home relay of its own, one a day and 3 in 30 days
+(see [Coupons for a second relay](#coupons-for-a-second-relay)). Each day (days are UTC days), each one may make 20 queues,
 put or fetch 50 MB of files through the relay, take credentials for the call
 relay 30 times and have the relay connect to another relay for it 5000 times;
 past that the relay answers that its day is full, and the app says it goes on
@@ -1111,22 +1112,30 @@ able to read the file: if its log says it cannot, run
 
 ## Coupons for a second relay
 
-With two relays, each space can use one as its own relay, reached straight,
-and the other as its home relay, reached **only through Tor**. A phone then
-takes its token on the home relay with a coupon from its own relay, and
-neither relay can tell whose that token is: the first signs the coupon blind
+With two relays, each space can use one as its own relay and the other as its
+home relay. A phone takes its token on the home relay with a coupon from its own
+relay. Where the home relay is reached **only through Tor**, neither relay can
+tell whose that token is: the first signs the coupon blind
 (it sees a scrambled message only), the second takes the coupon through Tor,
 with no token and no address, and gives a token for it. Each coupon is taken
 once. The phone takes it some minutes after it was signed, at random within
 the hour, so the two relays' times do not match; still, with few phones, whoever
-runs both relays could guess by the times alone.
+runs both relays could guess by the times alone. Reached straight, both relays
+see the phone's address, so whoever runs both can tell, and the phone does not
+wait between the steps.
 
 A token from a coupon lasts 90 days, on a line named `spare`; the phone takes a
-new one on a day picked at random between day 30 and day 60. It may do what a phone with a token of its own does, but
-it may not invite phones or have coupons signed. The relay takes 2,000 such lines
-at most (`EREVOS_RELAY_MAX_COUPONS`) and removes each one at its end. A phone
-with a token of its own may have 2 coupons signed a day and 6 in 30 days (counted
-while the relay runs), and the relay signs 1,000 a day at most.
+new one on a day picked at random between day 30 and day 60. It has the limits of
+an open place (see [Open places](#open-places)), whether this relay gives open
+places or not, since the coupon does not say whose it was, and it may not invite
+phones, lend or have coupons signed. The relay takes 5,000 such lines at most
+(`EREVOS_RELAY_MAX_COUPONS`) and removes each one at its end. A phone with a token
+of its own may have 2 coupons signed a day and 6 in 30 days, an open place 1 a day
+and 3 in 30 days (counted while the relay runs), and the relay signs 1,000 a day
+at most, 500 of them for open places.
+
+Update the relay that **takes** the coupons first, then the one that signs them:
+a relay from before gives a coupon's line all that a phone's own token may do.
 
 On each relay, with the relay stopped, make its key for coupons in the folder
 of the service (see [Invites](#invites) for why there):
@@ -1158,8 +1167,9 @@ nothing to type on the phone, name it on this one, in `/etc/erevos-relay.env`:
 
 The relay then tells it to each phone that may have coupons signed here, and
 every phone gets the same answer. A space with no home relay takes it as its
-home relay, only through Tor, with its token from a coupon, on Android, where
-Erevos has Tor. **Automatically from your relay**, on the space's **Home
+home relay, with its token from a coupon: reached as the space reaches its own
+relay, straight in SPEED and ANONYMOUS and only through Tor in INVISIBLE.
+**Automatically from your server**, on the space's **Home
 relay** screen, turns this off; removing the home relay by hand turns it off
 too. A space whose home relay was set so follows the pair when it changes,
 and never takes its own relay as its home relay. Its log says which relays the

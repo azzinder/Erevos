@@ -75,17 +75,18 @@
 //! `EREVOS_RELAY_COUPON_KEY` to the file of a key made with
 //! `erevos-relay new-coupon-key FILE` (readable by the relay's user alone),
 //! and the phones with tokens of their own here may each have 2 coupons a day,
-//! and 6 in 30 days, signed, blind. Set `EREVOS_RELAY_COUPON_ISSUERS` to a file with the public
+//! and 6 in 30 days, signed, blind (an open place 1 a day, and 3). Set
+//! `EREVOS_RELAY_COUPON_ISSUERS` to a file with the public
 //! keys of the relays whose coupons this one takes, one on each line as
 //! `new-coupon-key` writes it in `FILE.pub` (it needs `EREVOS_RELAY_TOKENS`
 //! too): a phone with one gets a line `spare` in the file of tokens, which
-//! lasts 90 days, at most `EREVOS_RELAY_MAX_COUPONS` of them at once (2000
-//! unless set). Each coupon is taken once, kept in `<file>.coupons`. Both are
+//! lasts 90 days, at most `EREVOS_RELAY_MAX_COUPONS` of them at once (5000
+//! unless set), each with the limits of an open place. Each coupon is taken once, kept in `<file>.coupons`. Both are
 //! read at start. Off unless set. Set `EREVOS_RELAY_PAIR` to the address of
 //! a relay that takes this one's coupons (`wss://…`, or up to 3 apart by
 //! spaces), with `EREVOS_RELAY_COUPON_KEY`: the phones that may have coupons
 //! signed here are told it, and a space of theirs with no home relay takes it
-//! as its home relay by itself, only through Tor (see `coupons.rs`).
+//! as its home relay by itself (see `coupons.rs`).
 //!
 //! Set `EREVOS_RELAY_OPEN=on` beside `EREVOS_RELAY_TOKENS` to give a phone
 //! with no place here one by itself, as the app asks at first start (see
@@ -107,7 +108,7 @@
 //! (8 unless set) and `EREVOS_RELAY_OPEN_LATER` messages sent for later (20
 //! unless set) at once, and all open places together at most half of the
 //! messages waiting, the files and the messages sent for later the relay
-//! holds. It may not invite, lend or have coupons signed. One whose token
+//! holds. It may not invite or lend. One whose token
 //! connects on none of `EREVOS_RELAY_OPEN_UNUSED_DAYS` days (60 unless set)
 //! is taken out of the file, and one whose token never connects after the
 //! day it was made, `EREVOS_RELAY_OPEN_FIRST_DAYS` days after that day (7
@@ -1206,7 +1207,7 @@ fn main() -> ExitCode {
         match coupons::Coupons::open(issuer, trusted, kept.as_deref(), most) {
             Ok(coupons) => {
                 if signs {
-                    elog!("erevos-relay: phones with tokens of their own may have coupons signed, for a token on another relay");
+                    elog!("erevos-relay: phones with tokens of their own, and open places, may have coupons signed, for a token on another relay");
                 }
                 if takes > 0 {
                     elog!("erevos-relay: coupons of {takes} issuers are taken, {most} lines from coupons at most");

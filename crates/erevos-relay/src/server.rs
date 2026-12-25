@@ -69,12 +69,12 @@
 //!   servers push to (see `xmpp_push.rs`): a space asks its XMPP server to
 //!   push there, with a queue's sender id in hex as the node. `NOT_FOUND` if
 //!   the relay takes no XMPP pushes. Older relays close the connection.
-//! - `COUPON_KEY`: no fields, on a connection whose token is a phone's own
-//!   (see `coupons.rs`). Reply: `OK` and, to the end, the public key the
+//! - `COUPON_KEY`: no fields, on a connection whose token is a phone's own or
+//!   an open place's (see `coupons.rs`). Reply: `OK` and, to the end, the public key the
 //!   relay signs coupons with (SubjectPublicKeyInfo DER); `NOT_FOUND` when it
 //!   signs none, or not for this token. Older relays close the connection.
 //! - `COUPON_SIGN`: a 2-byte length and a blinded coupon, on a connection
-//!   whose token is a phone's own. Reply: `OK` and the blind signature to the
+//!   whose token is one of those. Reply: `OK` and the blind signature to the
 //!   end; `FULL` when the phone, or the relay, had all it may signed today;
 //!   `FAILED` when it is not a blinded message for the key; `NOT_FOUND` as for
 //!   `COUPON_KEY`.
@@ -91,12 +91,12 @@
 //!   the relay has all the lines from coupons it may; `NOT_FOUND` when the
 //!   coupon is not one it takes; `FAILED` when the line could not be written,
 //!   or the file has a line for that token already.
-//! - `PAIR`: no fields, on a connection whose token is a phone's own, as for
+//! - `PAIR`: no fields, on a connection whose token is one of those, as for
 //!   `COUPON_KEY`. Reply: `OK`, a 1-byte count, then each relay the operator
 //!   paired this one with (`EREVOS_RELAY_PAIR`, see `coupons.rs`) as a 2-byte
 //!   length and its address: one that takes this relay's coupons, which a
-//!   space with no home relay takes as its home relay by itself, only
-//!   through Tor. `NOT_FOUND` when it names none, or signs no coupons for
+//!   space with no home relay takes as its home relay by itself.
+//!   `NOT_FOUND` when it names none, or signs no coupons for
 //!   this token. Older relays close the connection.
 //! - `TIME`: no fields. Reply: `OK` and the relay's clock, 8-byte Unix
 //!   milliseconds. A phone measures how far its own clock is off by it, so a
@@ -333,11 +333,13 @@
 //! for later in a share of its own, and those and its chunks with those of
 //! all open places in half of what the relay holds (`FULL` past that, see
 //! `queue.rs`, `files.rs` and `later.rs`). It hands out no access: `INVITE`,
-//! `INVITES`, `UNINVITE`, `LEND`, `COUPON_KEY`, `COUPON_SIGN` and `PAIR` are
-//! answered `NOT_FOUND`, as for a token that is not a phone's own, and `OWN`,
-//! `BORROW` and what only `/join` takes close the connection. Its first
-//! connection of a day counts as its use that day: one unused for long goes
-//! (see `open.rs`).
+//! `INVITES`, `UNINVITE` and `LEND` are answered `NOT_FOUND`, as for a token
+//! that is not a phone's own, and `OWN`, `BORROW` and what only `/join` takes
+//! close the connection. It may have coupons signed (`COUPON_KEY`,
+//! `COUPON_SIGN`, `PAIR`) for a home relay of its own, fewer than a phone with
+//! a token of its own (see `coupons.rs`). Its first connection of a day counts
+//! as its use that day: one unused for long goes (see `open.rs`). A line a
+//! coupon made has the same limits here, and has no coupons signed.
 //!
 //! Reply status: `OK`, `NOT_FOUND` (no such queue or chunk), `FULL` (the
 //! queue holds `MAX_QUEUED` messages, the relay all the queues it may, or all
@@ -1331,9 +1333,15 @@ fn token_access(store: &Shared, token: Option<&str>, presented: Option<&str>) ->
 
 /// What a phone's own token lets a connection do: what `Phone` may, or for an
 /// open place's (see `open.rs`) what `Open` may, its connection counted as
-/// its use today.
+/// its use today. A line a coupon made (`coupons.rs`) has an open place's
+/// limits too, as it may be one's of the other relay, but is no place here:
+/// its use is not counted, and it goes at its own end.
 fn phone_access(store: &Shared, phone: &Phone) -> Access {
     if !open::is_open(&phone.name) {
+        let from_coupon = store.coupons.get().is_some_and(|coupons| coupons.made(&phone.hash));
+        if from_coupon && store.open.get().is_some() {
+            return Access::Open(phone.hash);
+        }
         return Access::Phone(phone.hash);
     }
     if let Some(open) = store.open.get() {
@@ -1460,16 +1468,17 @@ fn respond(
                 // Credentials for calls through the call relay: so many a day.
                 | CALL_RELAY
                 // These hand out access, so an open place gets none:
-                // invites let in phones on its word, a ticket lends places,
-                // coupons give lines on other relays, and the paired relays
-                // are told to the phones that may have coupons. Each is
-                // answered `NOT_FOUND`, as for a token that is not a phone's
-                // own, rather than closing the connection: the app asks for
-                // them of any token, and goes on without.
+                // invites let in phones on its word, and a ticket lends
+                // places. Each is answered `NOT_FOUND`, as for a token that
+                // is not a phone's own, rather than closing the connection:
+                // the app asks for them of any token, and goes on without.
                 | INVITE
                 | INVITES
                 | UNINVITE
                 | LEND
+                // A home relay for it: the paired relays, and a coupon for a
+                // line there, so many (see `coupons.rs`). `NOT_FOUND` for a
+                // line a coupon made, which has an open place's limits.
                 | COUPON_KEY
                 | COUPON_SIGN
                 | PAIR
@@ -2066,7 +2075,7 @@ fn respond(
             }
         }
         COUPON_KEY => match coupons_of(shared, access) {
-            Some((coupons, _)) => match coupons.issuer_key() {
+            Some((coupons, ..)) => match coupons.issuer_key() {
                 Some(key) => {
                     let mut out = vec![OK];
                     out.extend_from_slice(key);
@@ -2079,7 +2088,7 @@ fn respond(
         COUPON_SIGN => {
             let blinded = read_short_bytes(r, coupons::MAX_SIGNATURE)?;
             match coupons_of(shared, access) {
-                Some((coupons, phone)) => match coupons.sign(&phone, &blinded, system_now()) {
+                Some((coupons, phone, open)) => match coupons.sign(&phone, open, &blinded, system_now()) {
                     Ok(signature) => {
                         crate::status::count(crate::status::Event::CouponSigned);
                         let mut out = vec![OK];
@@ -2227,14 +2236,17 @@ fn invites_of(shared: &Shared, access: Access) -> Option<(&Invites, Phone)> {
     Some((invites, Phone { hash, name }))
 }
 
-/// The coupons, for a connection whose token is a phone's own, with that
-/// token's SHA-256: a line a coupon made has none signed.
-fn coupons_of(shared: &Shared, access: Access) -> Option<(&Coupons, [u8; 32])> {
-    let Access::Phone(hash) = access else {
-        return None;
+/// The coupons, for a connection whose token is a phone's own or an open
+/// place's (`true`, with fewer signed), with that token's SHA-256: a line a
+/// coupon made has none signed.
+fn coupons_of(shared: &Shared, access: Access) -> Option<(&Coupons, [u8; 32], bool)> {
+    let (hash, open) = match access {
+        Access::Phone(hash) => (hash, false),
+        Access::Open(hash) => (hash, true),
+        _ => return None,
     };
     let coupons = shared.coupons.get().filter(|coupons| coupons.signs())?;
-    (!coupons.made(&hash)).then_some((coupons, hash))
+    (!coupons.made(&hash)).then_some((coupons, hash, open))
 }
 
 /// The answer to `PAIR`: `OK`, how many, and each address after its length.
@@ -3803,6 +3815,81 @@ mod tests {
         let _ = std::fs::remove_file(&second_list);
     }
 
+    #[test]
+    fn an_open_place_takes_a_home_relay_where_a_coupons_line_has_an_open_places_limits() {
+        use erevos_core::coupon;
+        use sha2::Digest;
+        let first_list = open_test_tokens("coupon-first", "");
+        let second_list = open_test_tokens("coupon-second", "");
+        let issuer = coupon::Issuer::generate().unwrap();
+        let key = issuer.public_spki().to_vec();
+        let first = start_ws_open(
+            first_list.clone(),
+            OpenPlaces::in_memory(true, open::Limits::default()),
+            None,
+            Some(issuer),
+        );
+        let second = {
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let addr = listener.local_addr().unwrap();
+            let store = Shared::new(Store::default(), FileStore::default(), None, None, Limits::default());
+            let _ = store.tokens.set(Tokens::new(second_list.clone()));
+            // No open places are given there: what a coupon's line may is limited all the same.
+            let _ = store.open.set(OpenPlaces::in_memory(
+                false,
+                open::Limits {
+                    queues: 2,
+                    ..open::Limits::default()
+                },
+            ));
+            let _ = store
+                .coupons
+                .set(Coupons::open(None, vec![key.clone()], None, coupons::MAX_LINES).unwrap());
+            thread::spawn(move || serve_ws(listener, store, None));
+            addr
+        };
+        // A phone with no invite takes an open place on the first, and has a coupon signed there.
+        let (token, _) = crate::tokens::new_token("");
+        let (mut join, _) = tungstenite::connect(format!("ws://{first}{JOIN_PATH}")).unwrap();
+        assert_eq!(ws_call(&mut join, open_request(&token))[0], OK);
+        let mut ws = connect_with_token(first, "", &token);
+        let r = ws_call(&mut ws, vec![COUPON_KEY]);
+        assert_eq!((r[0], &r[1..]), (OK, &key[..]));
+        let nonce = [4u8; 32];
+        let blinded = coupon::blind(&key, &nonce).unwrap();
+        let mut req = vec![COUPON_SIGN];
+        req.extend_from_slice(&(blinded.message.len() as u16).to_be_bytes());
+        req.extend_from_slice(&blinded.message);
+        let r = ws_call(&mut ws, req.clone());
+        assert_eq!(r[0], OK);
+        // One a day.
+        assert_eq!(ws_call(&mut ws, req), vec![FULL]);
+        let signature = coupon::finalize(&key, &r[1..], &blinded.secret, &blinded.randomizer, &nonce).unwrap();
+        // The second gives it a line, with an open place's limits.
+        let (spare, _) = crate::tokens::new_token("");
+        let mut req = vec![COUPON_REDEEM];
+        req.extend_from_slice(&coupon::key_id(&key));
+        req.extend_from_slice(&nonce);
+        req.extend_from_slice(&blinded.randomizer);
+        req.extend_from_slice(&(signature.len() as u16).to_be_bytes());
+        req.extend_from_slice(&signature);
+        req.extend_from_slice(&sha2::Sha256::digest(spare.as_bytes()));
+        let (mut join, _) = tungstenite::connect(format!("ws://{second}{JOIN_PATH}")).unwrap();
+        assert_eq!(ws_call(&mut join, req)[0], OK);
+        let mut there = connect_with_token(second, "", &spare);
+        let (recipient, sender) = ws_create(&mut there);
+        ws_create(&mut there);
+        assert_eq!(ws_call(&mut there, vec![CREATE]), vec![DAY_FULL]);
+        assert_eq!(ws_send(&mut there, &sender, b"hi"), OK);
+        assert_eq!(ws_receive(&mut there, &recipient).as_deref(), Some(&b"hi"[..]));
+        // It invites no one, lends nothing and has no coupon signed.
+        for request in [invite_request("anna"), vec![LEND], vec![COUPON_KEY], vec![PAIR]] {
+            assert_eq!(ws_call(&mut there, request), vec![NOT_FOUND]);
+        }
+        let _ = std::fs::remove_file(&first_list);
+        let _ = std::fs::remove_file(&second_list);
+    }
+
     fn invite_request(name: &str) -> Vec<u8> {
         let mut req = vec![INVITE, name.len() as u8];
         req.extend_from_slice(name.as_bytes());
@@ -4140,7 +4227,7 @@ mod tests {
         wait.push(0);
         assert_eq!(ws_call(&mut ws, wait), vec![OK, 0]);
 
-        // A phone's own token invites, lends and has coupons signed here; an open place's does not.
+        // A phone's own token invites and lends here; an open place's does not.
         let sign = {
             let mut req = vec![COUPON_SIGN];
             req.extend_from_slice(&2u16.to_be_bytes());
@@ -4155,12 +4242,14 @@ mod tests {
             vec![INVITES],
             id_request(UNINVITE, &[0; 16]),
             vec![LEND],
-            vec![COUPON_KEY],
-            sign,
-            vec![PAIR],
         ] {
             assert_eq!(ws_call(&mut ws, request), vec![NOT_FOUND]);
         }
+        // It has coupons signed, for a home relay, and is told the paired relays: a bad one is no coupon.
+        for request in [vec![COUPON_KEY], vec![PAIR]] {
+            assert_eq!(ws_call(&mut ws, request)[0], OK);
+        }
+        assert_eq!(ws_call(&mut ws, sign), vec![FAILED]);
         // Nor a line of the operator's own, a lent place, or more open places.
         for request in [own_request("more", "another"), vec![BORROW], open_request("another")] {
             assert!(refused(&mut connect_with_token(addr, "", &token), request));
