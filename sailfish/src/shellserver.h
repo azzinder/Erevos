@@ -18,6 +18,7 @@
 #include <QTcpServer>
 
 class LanLink;
+class NfcLink;
 class QTcpSocket;
 class QTimer;
 class QUrlQuery;
@@ -46,6 +47,11 @@ class WatchLink;
 //   /__lan            Erevos on the same Wi-Fi (lanlink.h), as on a computer: PUT ?on=1 or 0
 //                     starts or stops it, POST ?link=… sends the body on a link, GET ?after=…
 //                     gives what happened since, waiting a while for something (app/lib/radio.ts)
+//   /__nfc            Touch phones, by NFC (nfclink.h, app/lib/nfc-shell.ts): GET says whether the
+//                     phone has it, and it is on; PUT holds the body for the other phone and
+//                     starts, DELETE ends; GET ?after=… gives what happened since, waiting a while
+//                     for something, and answers held: false at once when it ended by itself, so
+//                     that the page starts again; POST ?settings=1 opens the phone's own NFC settings
 //   /__wipe           the panic button (app/lib/panic.ts): POST deletes everything the app keeps
 //                     (its folder, with the WebView's own, and its cache), with ?backups=1 the
 //                     backups in Documents/Erevos too, with their parts, stops the helper, and
@@ -68,6 +74,8 @@ public:
     bool listen(quint16 port);
     /** The address the WebView opens, with the token. */
     QString address() const;
+    /** Whether Erevos is in front: away, no phone is touched. */
+    void setFront(bool front);
 
 private slots:
     void accept();
@@ -97,10 +105,15 @@ private:
     void latest(QTcpSocket *socket, const QUrlQuery &query);
     void watch(QTcpSocket *socket, const Request &request);
     void lan(QTcpSocket *socket, const Request &request, const QUrlQuery &query);
+    void nfc(QTcpSocket *socket, const Request &request, const QUrlQuery &query);
     void wipe(QTcpSocket *socket, const Request &request, const QUrlQuery &query);
     void openOutside(QTcpSocket *socket, const Request &request, const QString &address);
     void lanEvent(const QByteArray &kind, const QString &link, const QByteArray &text = QByteArray());
     void lanAnswer(QTcpSocket *socket, qint64 after);
+    void nfcEvent(const QByteArray &kind, const QByteArray &text = QByteArray());
+    void nfcAnswer(QTcpSocket *socket, qint64 after);
+    void nfcAnswerAll();
+    void nfcWait(QTcpSocket *socket, qint64 after);
 
     static void respond(QTcpSocket *socket, int status, const QByteArray &body = QByteArray(),
                         const QByteArray &type = QByteArray(), const QList<QPair<QByteArray, QByteArray>> &extra = {});
@@ -141,6 +154,21 @@ private:
     qint64 m_lanSeq = 0;
     QList<LanEvent> m_lanEvents;
     QList<LanWait> m_lanWaiting;
+
+    // Touch phones: what happened since the page asked for it, numbered as the same Wi-Fi's; the
+    // pages waiting to hear of it, and those that asked only whether there is NFC, before that is
+    // known (after < 0); and the time since a page last asked, as one that is gone asks no more.
+    // What a page heard is let go of as it asks for what came after.
+    struct NfcEvent {
+        qint64 seq;
+        QByteArray kind;
+        QByteArray text;
+    };
+    NfcLink *m_nfc;
+    qint64 m_nfcSeq = 0;
+    QList<NfcEvent> m_nfcEvents;
+    QList<LanWait> m_nfcWaiting;
+    QTimer *m_nfcUnheard;
 };
 
 #endif

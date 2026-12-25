@@ -876,7 +876,7 @@ email to reach you: whoever has your contact link can write to your queue, and o
    phone takes it when you hold the back of their phone to the back of yours. It works only while Erevos is open in
    front, not in the background, and never with the large QR code. On Android, while one of Erevos's QR codes shows to be scanned, here or anywhere else in Erevos, the screen stays on and as bright as it goes for up to 3 minutes, so the other camera reads it at once; once the code closes, the screen is as the phone sets it again.
 
-**Touch phones**, on Android with NFC, comes first on **Add a contact** when this phone can do it. Tap it on both phones and hold them back to back, unlocked, for 2-3 seconds: in one touch each gives the other its contact link, and each adds the other already **Verified**, as by the pictures of **They are beside me**. Only a phone with that page open answers, only while Erevos is in front with the screen unlocked, and for 10 minutes at most. With NFC off, **Turn on NFC** opens Android's settings. **Or scan a QR code**, under it, is for an iPhone, a computer, or when NFC does not catch. After the 10 minutes, **Touch again** starts it again. A touch proves only that a phone was a few centimetres from yours, so touch only the phone you see in their hand. The chat’s details then say **Verified by touch** under **Safety number**. Moved apart too soon, a phone that got theirs but could not give its own says so: touch them again.
+**Touch phones**, on Android or Sailfish OS with NFC, comes first on **Add a contact** when this phone can do it. Tap it on both phones and hold them back to back, unlocked, for 2-3 seconds: in one touch each gives the other its contact link, and each adds the other already **Verified**, as by the pictures of **They are beside me**. Only a phone with that page open answers, only while Erevos is in front with the screen unlocked, and for 10 minutes at most. With NFC off, **Turn on NFC** opens the phone's settings. Two phones with Sailfish OS both need Sailfish OS 5. **Or scan a QR code**, under it, is for an iPhone, a computer, or when NFC does not catch. After the 10 minutes, **Touch again** starts it again. A touch proves only that a phone was a few centimetres from yours, so touch only the phone you see in their hand. The chat’s details then say **Verified by touch** under **Safety number**. Moved apart too soon, a phone that got theirs but could not give its own says so: touch them again.
 
 Whichever way you take, it ends on **You are connected**: their picture, **Their name in your chats**, which their
 phone may have given and you may change, and **Write a message** or **Add someone else**. The new chat appears on the
@@ -1131,7 +1131,7 @@ slipped in there does not match either; the 60-digit number stays as it was. An 
 the new code as one from a newer {=Erevos}: update it there. When both keys were compared, the note under
 the chat ends «with the post-quantum keys too».
 
-On Android with NFC you can touch instead of photographing: under the number, tap **Touch phones** on both phones and hold them back to back. Each phone checks the other's code against the keys it holds, as with a photo, and says **Checked in person** when it matches; if it does not, it says so, and someone may be in between. **Or scan a QR code** goes back to the codes.
+On Android or Sailfish OS with NFC you can touch instead of photographing: under the number, tap **Touch phones** on both phones and hold them back to back. Each phone checks the other's code against the keys it holds, as with a photo, and says **Checked in person** when it matches; if it does not, it says so, and someone may be in between. **Or scan a QR code** goes back to the codes.
 
 **Why:** the code holds only a hash of your two keys, in an order that tells the two phones apart, so a photo of your
 own screen checks nothing, and a photo of the code says nothing of who you are to someone without both keys.
@@ -4800,7 +4800,7 @@ To link a computer:
    differ**: someone else may have read its QR code, and nothing went to them. Hidden chats link only this way, from
    inside them, with the full code.
 
-An Android tablet, or another Android phone, links by touch too. On the tablet, tap **Link a new device**, then **Link another way** and **Link to my phone**; on the phone, tap **Link a new device** and then **Touch the phones** under **Tablet or another phone: touch them**, and hold the two back to back. The phone takes the tablet's code as if it had scanned it, and the rest goes as in 3 and 4: you compare the code of four groups of five digits on both. A computer or a browser keeps the QR code.
+An Android tablet, or another phone with Android or Sailfish OS, links by touch too, with NFC on both. On the tablet, tap **Link a new device**, then **Link another way** and **Link to my phone**; on the phone, tap **Link a new device** and then **Touch the phones** under **Tablet or another phone: touch them**, and hold the two back to back. The phone takes the tablet's code as if it had scanned it, and the rest goes as in 3 and 4: you compare the code of four groups of five digits on both. A computer or a browser keeps the QR code.
 
 The chats then come to the computer, and after them the messages chosen.
 

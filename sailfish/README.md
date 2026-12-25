@@ -49,6 +49,15 @@ before the build (`src/edition.h`, `edition.pri`):
   IPv4.INPUT.RULES = -p udp -m udp --dport 47905 -j ACCEPT; -p tcp -m tcp --dport 47905 -j ACCEPT
   ```
 
+- `src/nfclink.cpp`: Touch phones, as Android's `NfcTouch.kt`: two phones back to back give each other a contact, a
+  check code or a device's code. It asks the system's NFC service, nfcd (`org.sailfishos.nfc.daemon`, on the system
+  bus), and takes turns: reading the other phone as a card (`IsoDep.Transmit`), and being the card itself (a local host
+  service, nfcd 1.2 and Sailfish OS 5 on; an older one only reads). Only while Erevos is in front, NFC is on and the
+  page asks, for 10 minutes at most. The page starts it, hears of it and ends it on `/__nfc` (`app/lib/nfc-shell.ts`);
+  when no page has asked for 30 seconds, it ends by itself, and a page that only slept starts it again. Erevos's object on the system bus answers nfcd alone.
+  While this phone reads, nfcd lets any other app of the phone speak to the same card before Erevos holds it (`Acquire`);
+  on Android only the app in front does.
+
 What it does not do: Bluetooth, Wi-Fi Aware, Wi-Fi Direct and SMS (Android only). Sailfish has no keyring for apps, so
 the keystore is kept as it is: the password lock seals it.
 
@@ -130,3 +139,7 @@ The same Wi-Fi: `lan-check/run.sh` builds the shell's server with Qt 5 on a comp
 libraries) and, through `/__lan` as the page asks, links it with `desktop/lan.js` over real UDP
 broadcasts and TCP, both ways, UTF-8 too. The SDK build (Qt 5.6) and a phone's Wi-Fi and firewall
 are not tried yet.
+Touch phones: `app/checks/sailfish-nfc.check.ts` runs the shell's server against a played nfcd (`nfc-check/`) and an
+Android phone played as `NfcTouch.kt` does it: both ways, moved apart at every step, nfcd silent, gone or started again,
+NFC off, Erevos out of sight, and two phones with Sailfish OS. It compiles with the SDK (Qt 5.6) too. A real nfcd and a
+real touch are not tried yet.

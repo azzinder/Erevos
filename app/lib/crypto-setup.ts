@@ -5,7 +5,8 @@
 import { setCore, setNostrStraight } from './core';
 import { guardCore, type WebCore } from './core-guard';
 import { setPbkdf2, webCryptoPbkdf2 } from './crypto';
-import { setupShell } from './shell';
+import { askShellNfc } from './nfc-shell';
+import { setupShell, SHELL } from './shell';
 
 // Browsers have Web Crypto randomness and a native PBKDF2, which keeps checking every password
 // slot quick. Without it the JavaScript PBKDF2 is used.
@@ -39,6 +40,8 @@ function loadCore(): Promise<void> {
 
 export function setupCrypto(): void {
   setupShell();
+  // Asked now, so that Add a contact knows whether to offer Touch phones.
+  if (SHELL === 'sailfish') void askShellNfc();
   const pbkdf2 = webCryptoPbkdf2();
   if (pbkdf2) setPbkdf2(pbkdf2);
   // No Tor here: Nostr's relays are reached straight over WebSocket, as the space's Tor way

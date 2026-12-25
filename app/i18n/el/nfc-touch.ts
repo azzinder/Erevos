@@ -5,7 +5,7 @@
 // The Greek of Touch phones (#216, lib/nfc-touch.ts, components/touch-phones.tsx) (i18n/el/index.ts).
 export const nfcTouchText: Record<string, string> = {
   "Touch phones": "Άγγιξε τα κινητά",
-  "Added already verified. Both phones have to be Android.": "Μπαίνει αμέσως επαληθευμένη. Και τα δύο κινητά πρέπει να είναι Android.",
+  "Added already verified. Both phones need NFC, on Android or Sailfish OS.": "Μπαίνει αμέσως επαληθευμένη. Και τα δύο κινητά χρειάζονται NFC, με Android ή Sailfish OS.",
   "On the other phone: Erevos → Add a contact → Touch phones. Hold them together for 2-3 seconds.": "Στο άλλο κινητό: Erevos → Προσθήκη επαφής → Άγγιξε τα κινητά. Κράτα τα μαζί 2-3 δευτερόλεπτα.",
   "It matches: no one is in between. Both phones are marked checked.": "Ταιριάζει: κανείς δεν είναι στη μέση. Και τα δύο κινητά σημειώθηκαν ελεγμένα.",
   "It does not match. Someone may be in between, or the other phone shows another chat. Compare the safety numbers, and ask them.": "Δεν ταιριάζει. Μπορεί κάποιος να είναι στη μέση, ή το άλλο κινητό δείχνει άλλη συνομιλία. Σύγκρινε τους αριθμούς ασφαλείας και ρώτα τους.",

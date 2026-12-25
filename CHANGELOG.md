@@ -79,6 +79,10 @@ Calls that no longer close Erevos on Android, a pattern on the lock screen, and 
 - **On a computer, no dictionary from Google, and no red lines under words**: on Linux and Windows, the spell checker
   built into the desktop app fetched a dictionary the first time Erevos started, which told Google the computer's address,
   though nothing of yours. It is off there, so misspelt words are no longer underlined; macOS has its own.
+- **Touch phones on Sailfish OS**: with NFC, **Touch phones** in **Add a contact** is there too. Hold the phone back to
+  back with an Android phone, or both with Sailfish OS 5, and each adds the other, already verified; the safety number
+  and a new linked device go by touch as well. It needs Erevos in front on both, and lasts 10 minutes at most. Where
+  it does not catch, the QR code is under it.
 - **On Sailfish OS, many messages sound once**: with Erevos closed, the notice sounds at once, then at most every 10
   seconds however many come; a call still rings at once.
 
@@ -129,6 +133,9 @@ Calls that no longer close Erevos on Android, a pattern on the lock screen, and 
   keep on the phone is now made, kept and used only in Erevos's Rust core while the space is open, and wiped there
   a few minutes after it closes. The files stay as they are, and nothing needs doing. A space without a password,
   or opened with a fingerprint, still has its key pass through the app for a moment as it opens (docs/vault.md).
+- On Sailfish OS, NFC goes through the system's own service, nfcd: Erevos's shell takes turns being the card and the
+  reader, with the same commands as on Android, answers only nfcd, and only while Erevos is in front
+  (`sailfish/src/nfclink.cpp`). Not tried on a phone yet. `app/checks/sailfish-nfc.check.ts` holds it to that against a played nfcd.
 - On Sailfish OS, the helper that waits while Erevos is closed lets go of a server that takes the connection and then
   says nothing, after 30 seconds, and tries it again; until now it waited on it for ever.
 

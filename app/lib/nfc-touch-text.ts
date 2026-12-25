@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-// Touch phones (#216, modules/erevos-device NfcTouch.kt): two Android phones held back to back give
+// Touch phones (#216, modules/erevos-device NfcTouch.kt, and on Sailfish OS sailfish/src/nfclink.h):
+// two phones held back to back give
 // each other what each holds, in one touch, both ways. What goes is one of these, said as
 //   EREVOST1:<kind>:<what>
 // - contact (c): this phone's contact link and the name it goes by: each adds the other, checked in

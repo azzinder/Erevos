@@ -42,8 +42,11 @@ int main(int argc, char *argv[])
     QObject::connect(&watch, &WatchLink::showWanted, window, [window]() {
         if (window->rootObject()) QMetaObject::invokeMethod(window->rootObject(), "activate");
     });
-    // In front, nothing is waited on for it; out of sight, the helper waits.
+    // In front, nothing is waited on for it; out of sight, the helper waits, and no phone is touched.
     QObject::connect(app.data(), &QGuiApplication::applicationStateChanged, &watch,
-                     [&watch](Qt::ApplicationState state) { watch.setFront(state == Qt::ApplicationActive); });
+                     [&watch, &server](Qt::ApplicationState state) {
+                         watch.setFront(state == Qt::ApplicationActive);
+                         server.setFront(state == Qt::ApplicationActive);
+                     });
     return app->exec();
 }

@@ -119,7 +119,7 @@ export function Doors({ invites, touch = false, onOpen }: { invites: boolean; to
           lit
           sign={(color) => <TouchSign color={color} />}
           title={t('Touch phones')}
-          line={t('Added already verified. Both phones have to be Android.')}
+          line={t('Added already verified. Both phones need NFC, on Android or Sailfish OS.')}
           onPress={() => onOpen('touch')}
         />
       ) : null}

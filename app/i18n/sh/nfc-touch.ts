@@ -5,7 +5,7 @@
 // The Serbo-Croatian of Touch phones (#216, lib/nfc-touch.ts, components/touch-phones.tsx) (i18n/sh/index.ts).
 export const nfcTouchText: Record<string, string> = {
   "Touch phones": "Dodirni telefone",
-  "Added already verified. Both phones have to be Android.": "Dodaje se odmah proveren. Oba telefona moraju biti Android.",
+  "Added already verified. Both phones need NFC, on Android or Sailfish OS.": "Dodaje se odmah proveren. Oba telefona trebaju NFC, na Androidu ili Sailfish OS-u.",
   "On the other phone: Erevos → Add a contact → Touch phones. Hold them together for 2-3 seconds.": "Na drugom telefonu: Erevos → Dodaj kontakt → Dodirni telefone. Drži ih zajedno 2-3 sekunde.",
   "It matches: no one is in between. Both phones are marked checked.": "Poklapa se: niko nije u sredini. Oba telefona su označena kao proverena.",
   "It does not match. Someone may be in between, or the other phone shows another chat. Compare the safety numbers, and ask them.": "Ne poklapa se. Neko je možda u sredini, ili drugi telefon pokazuje drugi razgovor. Uporedite sigurnosne brojeve i pitaj ih.",

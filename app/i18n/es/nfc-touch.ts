@@ -5,7 +5,7 @@
 // The Spanish of Touch phones (#216, lib/nfc-touch.ts, components/touch-phones.tsx) (i18n/es/index.ts).
 export const nfcTouchText: Record<string, string> = {
   "Touch phones": "Tocar los teléfonos",
-  "Added already verified. Both phones have to be Android.": "Se añade ya verificado. Los dos teléfonos tienen que ser Android.",
+  "Added already verified. Both phones need NFC, on Android or Sailfish OS.": "Se añade ya verificado. Los dos teléfonos necesitan NFC, con Android o Sailfish OS.",
   "On the other phone: Erevos → Add a contact → Touch phones. Hold them together for 2-3 seconds.": "En el otro teléfono: Erevos → Añadir un contacto → Tocar los teléfonos. Mantenlos juntos 2-3 segundos.",
   "It matches: no one is in between. Both phones are marked checked.": "Coincide: no hay nadie en medio. Los dos teléfonos quedan marcados como comprobados.",
   "It does not match. Someone may be in between, or the other phone shows another chat. Compare the safety numbers, and ask them.": "No coincide. Puede que alguien esté en medio, o el otro teléfono muestra otro chat. Comparad los números de seguridad y pregúntales.",

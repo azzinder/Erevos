@@ -10,5 +10,5 @@ QT = core gui network dbus
 CONFIG += console c++11
 CONFIG -= app_bundle
 INCLUDEPATH += ../src
-SOURCES += probe.cpp ../src/shellserver.cpp ../src/watchlink.cpp ../src/lanlink.cpp
-HEADERS += ../src/edition.h ../src/shellserver.h ../src/watchlink.h ../src/lanlink.h
+SOURCES += probe.cpp ../src/shellserver.cpp ../src/watchlink.cpp ../src/lanlink.cpp ../src/nfclink.cpp
+HEADERS += ../src/edition.h ../src/shellserver.h ../src/watchlink.h ../src/lanlink.h ../src/nfclink.h

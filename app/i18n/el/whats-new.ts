@@ -22,6 +22,8 @@ export const whatsNew: Record<string, string> = {
     "**Ό,τι περιμένει λέει γιατί**, και φεύγει αμέσως μετά το επόμενο μήνυμα στην ίδια επαφή. Μπορεί να περιμένει και μια φωτογραφία που κόπηκε στον δρόμο, και φεύγει μόνη της αργότερα.",
   "**Linked devices**: last seen counts what you write on them, and a computer says when a part of the history did not come.":
     "**Συνδεδεμένες συσκευές**: η «Τελευταία φορά» μετρά και ό,τι γράφεις σε αυτές, και ο υπολογιστής λέει όταν ένα μέρος του ιστορικού δεν ήρθε.",
+  "**Touch phones on Sailfish OS**: hold a phone with Sailfish OS and NFC to an Android one, or two with Sailfish OS 5, back to back, and each adds the other, already verified.":
+    "**Άγγιξε τα κινητά και στο Sailfish OS**: κράτα ένα κινητό με Sailfish OS και NFC πλάτη με πλάτη με ένα Android, ή δύο με Sailfish OS 5 μεταξύ τους, και το καθένα προσθέτει το άλλο, ήδη επαληθευμένο.",
   "**No dictionary from Google on Linux and Windows**: the spell checker is off there, so the red lines under words are gone.":
     "**Κανένα λεξικό από την Google σε Linux και Windows**: ο ορθογραφικός έλεγχος είναι κλειστός εκεί, οπότε οι κόκκινες γραμμές κάτω από τις λέξεις έφυγαν.",
   "**The keys of your spaces stay in the core** (Android): while a space is open, its key is kept and used only in Erevos's Rust core. With no password, or with a fingerprint, it still passes through the app for a moment as the space opens.":

@@ -901,7 +901,7 @@ e-mail da bi vas dosegao: ko god ima vaš link za kontakt može pisati u vaš re
    prikazuje mali kod za kontakt, a NFC je na Androidu uključen, drugi telefon ga uzima ako njegovu poleđinu
    prislonite uz poleđinu svog. Radi samo dok je Erevos u prvom planu, ne u pozadini, i nikad s velikim QR kodom. Na Androidu, dok se QR kod Erevosa prikazuje za skeniranje, ovdje ili bilo gdje drugdje u Erevosu, ekran ostaje upaljen i svijetli najjače što može, najviše 3 minute, da ga druga kamera odmah pročita; kad se kod zatvori, ekran je opet onakav kakvim ga telefon podesi.
 
-**Dodirni telefone**, na Androidu s NFC-om, dolazi prvo u **Dodaj kontakt** kada ovaj telefon to može. Dodirnite ga na oba telefona i držite ih leđima uz leđa, otključane, 2-3 sekunde: jednim dodirom svaki daje drugom svoj link za kontakt, i svaki dodaje drugog već kao **Provereno**, kao slikama iz **Uz mene je**. Odgovara samo telefon na kojem je ta stranica otvorena, samo dok je Erevos ispred s otključanim ekranom, i najviše 10 minuta. Kad je NFC isključen, **Uključi NFC** otvara podešavanja Androida. **Ili skeniraj QR kod**, ispod, je za iPhone, računar, ili kad NFC ne hvata. Nakon 10 minuta **Dodirni ponovo** ga ponovo pokreće. Dodir dokazuje samo da je neki telefon bio nekoliko centimetara od vašeg, pa dodirnite samo telefon koji vidite u njihovoj ruci. Detalji razgovora tada kažu **Provjereno dodirom** ispod **Sigurnosni broj**. Ako ih razdvojite prerano, telefon koji je dobio njihov, a nije stigao dati svoj, to kaže: dodirnite ih ponovo.
+**Dodirni telefone**, na Androidu ili Sailfish OS-u s NFC-om, dolazi prvo u **Dodaj kontakt** kada ovaj telefon to može. Dodirnite ga na oba telefona i držite ih leđima uz leđa, otključane, 2-3 sekunde: jednim dodirom svaki daje drugom svoj link za kontakt, i svaki dodaje drugog već kao **Provereno**, kao slikama iz **Uz mene je**. Odgovara samo telefon na kojem je ta stranica otvorena, samo dok je Erevos ispred s otključanim ekranom, i najviše 10 minuta. Kad je NFC isključen, **Uključi NFC** otvara podešavanja telefona. Dva telefona sa Sailfish OS-om trebaju oba Sailfish OS 5. **Ili skeniraj QR kod**, ispod, je za iPhone, računar, ili kad NFC ne hvata. Nakon 10 minuta **Dodirni ponovo** ga ponovo pokreće. Dodir dokazuje samo da je neki telefon bio nekoliko centimetara od vašeg, pa dodirnite samo telefon koji vidite u njihovoj ruci. Detalji razgovora tada kažu **Provjereno dodirom** ispod **Sigurnosni broj**. Ako ih razdvojite prerano, telefon koji je dobio njihov, a nije stigao dati svoj, to kaže: dodirnite ih ponovo.
 
 Koji god način izaberete, završava na **Povezani ste**: slika te osobe, **Njegovo ime u tvojim razgovorima**, koje je
 njen telefon možda rekao i koje možete promijeniti, i **Napiši poruku** ili **Dodaj još nekoga**. Novi razgovor
@@ -1164,7 +1164,7 @@ gdje ga oba telefona imaju, pa ni tu ne odgovara ključ koji je netko podmetnuo 
 {=Erevos} od prije ove provjere čita novi kod kao kod iz novijeg {=Erevos}: ažurirajte ga tamo. Kad su uspoređena oba
 ključa, napomena ispod razgovora završava s «i s post-kvantnim ključevima».
 
-Na Androidu s NFC-om možete dodirnuti umjesto fotografisanja: ispod broja dodirnite **Dodirni telefone** na oba telefona i držite ih leđima uz leđa. Svaki telefon provjerava kod drugog prema ključevima koje drži, kao s fotografijom, i piše **Provjereno uživo** kad se podudara; ako se ne podudara, kaže to, i neko je možda između. **Ili skeniraj QR kod** vraća na kodove.
+Na Androidu ili Sailfish OS-u s NFC-om možete dodirnuti umjesto fotografisanja: ispod broja dodirnite **Dodirni telefone** na oba telefona i držite ih leđima uz leđa. Svaki telefon provjerava kod drugog prema ključevima koje drži, kao s fotografijom, i piše **Provjereno uživo** kad se podudara; ako se ne podudara, kaže to, i neko je možda između. **Ili skeniraj QR kod** vraća na kodove.
 
 **Zašto:** kod sadrži samo hash vaša dva ključa, redom koji razlikuje dva telefona, pa fotografija vašeg vlastitog
 ekrana ne provjerava ništa, a fotografija koda ne govori ko ste nikome ko već nema oba ključa.
@@ -4960,7 +4960,7 @@ Da povežete računar:
    **Razlikuju se**: neko drugi je možda pročitao njegov QR kod, a njemu ništa nije otišlo. Skriveni razgovori povezuju
    se samo tako, iznutra, s punim kodom.
 
-Android tablet, ili drugi Android telefon, povezuje se i dodirom. Na tabletu dodirnite **Poveži novi uređaj**, zatim **Poveži drugačije** i **Poveži s mojim telefonom**; na telefonu dodirnite **Poveži novi uređaj** pa **Dodirni telefone** ispod **Tablet ili drugi telefon: dodirni ih**, i držite ih leđima uz leđa. Telefon uzima kod tableta kao da ga je skenirao, a ostalo ide kao u 3 i 4: uporedite na oba kod od četiri grupe po pet cifara. Računar ili pregledač zadržava QR kod.
+Android tablet, ili drugi telefon s Androidom ili Sailfish OS-om, povezuje se i dodirom, s NFC-om na oba. Na tabletu dodirnite **Poveži novi uređaj**, zatim **Poveži drugačije** i **Poveži s mojim telefonom**; na telefonu dodirnite **Poveži novi uređaj** pa **Dodirni telefone** ispod **Tablet ili drugi telefon: dodirni ih**, i držite ih leđima uz leđa. Telefon uzima kod tableta kao da ga je skenirao, a ostalo ide kao u 3 i 4: uporedite na oba kod od četiri grupe po pet cifara. Računar ili pregledač zadržava QR kod.
 
 Razgovori tada stižu na računar, a nakon njih i izabrane poruke.
 

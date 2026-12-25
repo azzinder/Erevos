@@ -47,6 +47,7 @@ export const VERSIONS: WhatsNew[] = [
       mark("**A post-quantum VPN with Mullvad** (Android): Erevos agrees the extra key by itself. With any provider, home tells you when the VPN has none."),
       mark("**What waits says why**, and goes right after the next message to the same contact. A photo cut on its way can wait too, and goes by itself later."),
       mark("**Linked devices**: last seen counts what you write on them, and a computer says when a part of the history did not come."),
+      mark("**Touch phones on Sailfish OS**: hold a phone with Sailfish OS and NFC to an Android one, or two with Sailfish OS 5, back to back, and each adds the other, already verified."),
       mark("**No dictionary from Google on Linux and Windows**: the spell checker is off there, so the red lines under words are gone."),
     ],
     underTheHood: [
@@ -580,7 +581,7 @@ const IN_PLUS = '**Matrix, XMPP and Nostr chats are in Erevos+**';
 export const inLite = (text: string): boolean => text.startsWith(IN_PLUS) || !PLUS_ONLY.test(text);
 
 // What Erevos Lite shows besides: not what is of the Phone, the SMS, the Collection or its camera,
-// which it has not.
+// which it has not, or of Sailfish OS alone, where it is not made.
 // Case counts: the Phone and the Collection are written with a capital, the phone you hold is not.
-const EREVOS_ONLY = /\(#(?:phone|sms|collection|modules)\)|\bSMS\b|\bMMS\b|\bPhone\b|\bCollection\b|\b[Vv]oicemails?\b|\b[Ss]peed dial\b/;
+const EREVOS_ONLY = /\(#(?:phone|sms|collection|modules)\)|\bSMS\b|\bMMS\b|\bPhone\b|\bCollection\b|\b[Vv]oicemails?\b|\b[Ss]peed dial\b|\*\*(?:Touch phones on|On) Sailfish OS\*\*/;
 export const inErevosLite = (text: string): boolean => !EREVOS_ONLY.test(text);

@@ -6,6 +6,7 @@
 
 #include "edition.h"
 #include "lanlink.h"
+#include "nfclink.h"
 #include "watchlink.h"
 
 #include <QCoreApplication>
@@ -73,6 +74,17 @@ const qint64 LatestMost = 64 * 1024;
 // What the same Wi-Fi said lately, kept for the page to take, and how long a page waits to hear more.
 const int LanKept = 500;
 const int LanWaitMs = 20000;
+
+// The same of Touch phones; and how long it goes on with no page asking, one that closed or was
+// loaded again without ending it (shorter in app/checks/sailfish-nfc.check.ts).
+const int NfcKept = 32;
+const int NfcWaitMs = 20000;
+#ifndef EREVOS_NFC_UNHEARD_MS
+#define EREVOS_NFC_UNHEARD_MS 30000
+#endif
+const int NfcUnheardMs = EREVOS_NFC_UNHEARD_MS;
+// How long what came before that end is kept for a page that was only asleep.
+const int NfcUnheardKeptMs = 10 * 60 * 1000;
 
 const QRegularExpression FileName(QStringLiteral("^erevos-[a-z0-9-]+$"));
 // A backup's own file, or one of its parts beside it (app/lock/backup.ts): its start, then the part.
@@ -171,6 +183,28 @@ ShellServer::ShellServer(const QString &webRoot, const QString &dataRoot, WatchL
     QDir().mkpath(dataRoot);
     QFile::setPermissions(dataRoot, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
     connect(&m_server, &QTcpServer::newConnection, this, &ShellServer::accept);
+    m_nfc = new NfcLink(this);
+    m_nfcUnheard = new QTimer(this);
+    m_nfcUnheard->setSingleShot(true);
+    connect(m_nfcUnheard, &QTimer::timeout, this, [this]() {
+        for (const LanWait &wait : m_nfcWaiting) {
+            // One that waits is there, and hears.
+            if (wait.socket && wait.after >= 0) {
+                m_nfcUnheard->start(NfcUnheardMs);
+                return;
+            }
+        }
+        if (!m_nfc->holds()) {
+            m_nfcEvents.clear();
+            return;
+        }
+        m_nfc->stop();
+        m_nfcUnheard->start(NfcUnheardKeptMs);
+    });
+    connect(m_nfc, &NfcLink::looked, this, &ShellServer::nfcAnswerAll);
+    connect(m_nfc, &NfcLink::stateChanged, this, [this]() { nfcEvent("state"); });
+    connect(m_nfc, &NfcLink::gave, this, [this]() { nfcEvent("gave"); });
+    connect(m_nfc, &NfcLink::got, this, [this](const QByteArray &text) { nfcEvent("got", text); });
     // What was being saved when Erevos last closed without ending it.
     dropSaving();
 }
@@ -189,6 +223,11 @@ bool ShellServer::listen(quint16 port)
 QString ShellServer::address() const
 {
     return QStringLiteral("http://127.0.0.1:%1/#erevos-token=%2").arg(m_server.serverPort()).arg(QString::fromLatin1(m_token));
+}
+
+void ShellServer::setFront(bool front)
+{
+    m_nfc->setFront(front);
 }
 
 void ShellServer::accept()
@@ -353,6 +392,7 @@ void ShellServer::shell(QTcpSocket *socket, const Request &request, const QUrlQu
     else if (path == "/__latest") latest(socket, query);
     else if (path == "/__watch") watch(socket, request);
     else if (path == "/__lan") lan(socket, request, query);
+    else if (path == "/__nfc") nfc(socket, request, query);
     else if (path == "/__wipe") wipe(socket, request, query);
     else if (path == "/__open") openOutside(socket, request, value("url"));
     else respond(socket, 404);
@@ -636,6 +676,9 @@ void ShellServer::wipe(QTcpSocket *socket, const Request &request, const QUrlQue
     // Nothing waits at the relay for it any more, and the same Wi-Fi stops.
     m_watch->takeBack();
     dropSaving();
+    m_nfc->stop();
+    m_nfcUnheard->stop();
+    m_nfcEvents.clear();
     if (m_lan) {
         m_lan->stop();
         m_lan->deleteLater();
@@ -753,6 +796,102 @@ void ShellServer::lanAnswer(QTcpSocket *socket, qint64 after)
         events.append(one);
     }
     QJsonObject answer;
+    answer.insert(QStringLiteral("events"), events);
+    respond(socket, 200, QJsonDocument(answer).toJson(QJsonDocument::Compact), "application/json");
+}
+
+// Touch phones (nfclink.h): the page holds something for the other phone, and hears what came.
+void ShellServer::nfc(QTcpSocket *socket, const Request &request, const QUrlQuery &query)
+{
+    if (request.method == "PUT") {
+        // What happened for the page before this one is not this one's.
+        m_nfcEvents.clear();
+        if (!m_nfc->give(request.body)) {
+            respond(socket, 400);
+            return;
+        }
+        m_nfcUnheard->start(NfcUnheardMs);
+        nfcAnswer(socket, m_nfcSeq);
+    } else if (request.method == "DELETE") {
+        m_nfcUnheard->stop();
+        m_nfc->stop();
+        m_nfcEvents.clear();
+        respond(socket, 204);
+    } else if (request.method == "POST" && query.queryItemValue(QStringLiteral("settings")) == QLatin1String("1")) {
+        NfcLink::openSettings();
+        respond(socket, 204);
+    } else if (request.method == "GET" && query.hasQueryItem(QStringLiteral("after"))) {
+        const qint64 after = qMax(0LL, query.queryItemValue(QStringLiteral("after")).toLongLong());
+        if (m_nfcUnheard->isActive()) m_nfcUnheard->start(NfcUnheardMs);
+        while (!m_nfcEvents.isEmpty() && m_nfcEvents.first().seq <= after) m_nfcEvents.removeFirst();
+        // Nothing held any more, as when the page slept behind other apps: said at once, not waited on.
+        if (!m_nfc->holds() || !m_nfcEvents.isEmpty()) nfcAnswer(socket, after);
+        else nfcWait(socket, after);
+    } else if (request.method == "GET") {
+        if (m_nfc->state() != QLatin1String("none")) {
+            nfcAnswer(socket, m_nfcSeq);
+            return;
+        }
+        // Not known yet, or none when last asked: asked again, and answered once that is known.
+        nfcWait(socket, -1);
+        m_nfc->look();
+    } else {
+        respond(socket, 405);
+    }
+}
+
+void ShellServer::nfcWait(QTcpSocket *socket, qint64 after)
+{
+    QTimer *timer = new QTimer(this);
+    timer->setSingleShot(true);
+    const QPointer<QTcpSocket> to(socket);
+    connect(timer, &QTimer::timeout, this, [this, timer, to, after]() {
+        for (int i = 0; i < m_nfcWaiting.size(); ++i) {
+            if (m_nfcWaiting[i].timer == timer) m_nfcWaiting.removeAt(i--);
+        }
+        timer->deleteLater();
+        if (to) nfcAnswer(to, after);
+    });
+    m_nfcWaiting.append({to, after, timer});
+    timer->start(NfcWaitMs);
+}
+
+void ShellServer::nfcEvent(const QByteArray &kind, const QByteArray &text)
+{
+    m_nfcEvents.append({++m_nfcSeq, kind, text});
+    while (m_nfcEvents.size() > NfcKept) m_nfcEvents.removeFirst();
+    nfcAnswerAll();
+}
+
+/** Answers the pages waiting: those that wait for something to happen only once it did. */
+void ShellServer::nfcAnswerAll()
+{
+    const QList<LanWait> waiting = m_nfcWaiting;
+    m_nfcWaiting.clear();
+    for (const LanWait &wait : waiting) {
+        if (wait.after >= 0 && (m_nfcEvents.isEmpty() || m_nfcEvents.last().seq <= wait.after)) {
+            m_nfcWaiting.append(wait);
+            continue;
+        }
+        wait.timer->stop();
+        wait.timer->deleteLater();
+        if (wait.socket) nfcAnswer(wait.socket, wait.after);
+    }
+}
+
+void ShellServer::nfcAnswer(QTcpSocket *socket, qint64 after)
+{
+    QJsonArray events;
+    for (const NfcEvent &event : m_nfcEvents) {
+        if (after < 0 || event.seq <= after || event.kind == "state") continue;
+        QJsonObject one;
+        one.insert(QString::fromLatin1(event.kind), event.kind == "got" ? QJsonValue(QString::fromUtf8(event.text)) : QJsonValue(true));
+        events.append(one);
+    }
+    QJsonObject answer;
+    answer.insert(QStringLiteral("state"), m_nfc->state());
+    answer.insert(QStringLiteral("held"), m_nfc->holds());
+    answer.insert(QStringLiteral("after"), double(m_nfcSeq));
     answer.insert(QStringLiteral("events"), events);
     respond(socket, 200, QJsonDocument(answer).toJson(QJsonDocument::Compact), "application/json");
 }

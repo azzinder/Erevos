@@ -22,6 +22,8 @@ export const whatsNew: Record<string, string> = {
     "**Ciò che aspetta dice perché**, e parte subito dopo il messaggio successivo allo stesso contatto. Anche una foto interrotta per strada può aspettare, e parte da sola più tardi.",
   "**Linked devices**: last seen counts what you write on them, and a computer says when a part of the history did not come.":
     "**Dispositivi collegati**: «Visto l'ultima volta» conta ciò che ci scrivi, e un computer dice quando una parte della cronologia non è arrivata.",
+  "**Touch phones on Sailfish OS**: hold a phone with Sailfish OS and NFC to an Android one, or two with Sailfish OS 5, back to back, and each adds the other, already verified.":
+    "**Tocca i telefoni su Sailfish OS**: tieni schiena contro schiena un telefono con Sailfish OS e NFC e uno Android, o due con Sailfish OS 5, e ciascuno aggiunge l’altro, già verificato.",
   "**No dictionary from Google on Linux and Windows**: the spell checker is off there, so the red lines under words are gone.":
     "**Nessun dizionario da Google su Linux e Windows**: il correttore ortografico lì è spento, quindi le linee rosse sotto le parole sono sparite.",
   "**The keys of your spaces stay in the core** (Android): while a space is open, its key is kept and used only in Erevos's Rust core. With no password, or with a fingerprint, it still passes through the app for a moment as the space opens.":

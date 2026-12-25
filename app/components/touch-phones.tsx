@@ -13,8 +13,8 @@ import { useReduceMotion } from '../lib/reduce-motion';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 
-// Touch phones (#216, erevos-ui-preview/nfc-216): the page two Android phones show while they are
-// held back to back (lib/nfc-touch.ts). Waiting: two phones and the waves between them, «Put the
+// Touch phones (#216, erevos-ui-preview/nfc-216): the page two phones, Android or Sailfish OS, show
+// while they are held back to back (lib/nfc-touch.ts). Waiting: two phones and the waves between them, «Put the
 // phones back to back», what the other one taps, and whether NFC is on. Once one way went: «Don't
 // move them apart…», with what went and what is still going. NFC off: a button to its setting.
 // At the foot: the QR code instead, which works anywhere. Where it ends, its screen says.

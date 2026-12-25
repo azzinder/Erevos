@@ -22,6 +22,7 @@ import { t } from './i18n';
 //   /__window         the computer's window (lib/desktop.ts): kept running when closed, brought back
 //   /__watch          on Sailfish OS, the open space's queues for its helper to wait on while Erevos
 //                     is closed (lib/shell-watch.ts)
+//   /__nfc            on Sailfish OS, Touch phones through the phone's NFC (lib/nfc-shell.ts)
 //   /__open?url=…     on Sailfish OS, a link that leaves Erevos, which the system opens: Sailfish
 //                     WebView opens no window of its own (see openThroughShell)
 // The computer's shell also says in the address which of its packages it runs from

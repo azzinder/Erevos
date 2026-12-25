@@ -142,7 +142,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 214.
 | Safety number and «Checked in person» <sub>The in-person QR code checks the post-quantum (ML-DSA) keys too</sub> | ✓ | ✓ | ✓ |
 | Introduce two contacts to each other | ✓ | ✓ | ✓ |
 | The name others see, per space | ✓ | ✓ | ✓ |
-| Touch two phones to add each other, verified at once (NFC) <sub>Android; a QR code on iPhone and computers</sub> | ✓ | ✓ | ✓ |
+| Touch two phones to add each other, verified at once (NFC) <sub>Android and Sailfish OS; a QR code on iPhone and computers</sub> | ✓ | ✓ | ✓ |
 | QR codes read live by Erevos's own scanner, also from a Quick Settings tile <sub>Android: a Wi-Fi, a place or an event in a code does what it says; a code shown lights the screen up to 3 minutes</sub> | ✓ | ✓ | ✓ |
 | A green shield only for contacts verified in person | ✓ | ✓ | ✓ |
 | A contact card that says how you talk with them, «Message» by the safest way, each way saying how it keeps your messages |  | ✓ | ✓ |
