@@ -4,6 +4,32 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Lite 3.2.2**: with what Erevos 3.0.2 brought to its chats: calls that no longer close it, a pattern on the lock screen, post-quantum groups of up to 30, a post-quantum VPN with Mullvad, and why a message waits.":
+    "**Erevos Lite 3.2.2**: με ό,τι έφερε το Erevos 3.0.2 στις συνομιλίες του: κλήσεις που δεν το κλείνουν πια, σχέδιο στην οθόνη κλειδώματος, μετακβαντικές ομάδες έως 30 μελών, μετακβαντικό VPN με τη Mullvad, και γιατί περιμένει ένα μήνυμα.",
+  "**Calls no longer close Erevos** (Android): on nearly every phone, a call between two up-to-date Erevos ended the app as it connected. A call with someone who has not updated yet works too, end-to-end encrypted but not post-quantum.":
+    "**Οι κλήσεις δεν κλείνουν πια το Erevos** (Android): σχεδόν σε κάθε κινητό, μια κλήση ανάμεσα σε δύο ενημερωμένα Erevos έκλεινε την εφαρμογή μόλις συνδεόταν. Δουλεύει και μια κλήση με όποιον δεν έχει ενημερώσει ακόμα, κρυπτογραφημένη από άκρη σε άκρη αλλά όχι μετακβαντικά.",
+  "**A pattern on the lock screen**: beside the password there are now 16 dots. A pattern you set opens your chats, and another one opens only the hidden chats, with the rest still locked. No line shows as you draw. It works once Erevos was opened with the password or the fingerprint since it started.":
+    "**Σχέδιο στην οθόνη κλειδώματος**: δίπλα στον κωδικό υπάρχουν τώρα 16 τελείες. Ένα σχέδιο που ορίζεις ανοίγει τις συνομιλίες σου, και ένα άλλο ανοίγει μόνο τις κρυφές, με τα υπόλοιπα κλειδωμένα. Καμία γραμμή δεν φαίνεται όσο σχεδιάζεις. Δουλεύει αφού το Erevos ανοίξει μία φορά με τον κωδικό ή το δακτυλικό αποτύπωμα από τότε που ξεκίνησε.",
+  "**A sign for hidden chats, if you want it**: the lock screen can show that a message waits there, by the light behind the logo or by a dot. Both start off.":
+    "**Ένα σημάδι για τις κρυφές συνομιλίες, αν το θέλεις**: η οθόνη κλειδώματος μπορεί να δείχνει ότι περιμένει μήνυμα εκεί, με το φως πίσω από το λογότυπο ή με μια τελεία. Και τα δύο ξεκινούν κλειστά.",
+  "**Post-quantum groups of up to 30 members**: private ones once everyone in them has updated, and public ones made from now on. A group about to pass 30 asks first: stay at 30, or grow up to 100 without it.":
+    "**Μετακβαντικές ομάδες έως 30 μελών**: οι ιδιωτικές μόλις ενημερώσουν όλοι όσοι είναι μέσα, και οι δημόσιες που φτιάχνονται από εδώ και πέρα. Μια ομάδα που πάει να περάσει τα 30 ρωτά πρώτα: να μείνει στα 30, ή να φτάσει έως 100 χωρίς αυτό.",
+  "**A post-quantum VPN with Mullvad** (Android): Erevos agrees the extra key by itself. With any provider, home tells you when the VPN has none.":
+    "**Μετακβαντικό VPN με τη Mullvad** (Android): το Erevos συμφωνεί μόνο του το επιπλέον κλειδί. Με όποιον πάροχο, η αρχική οθόνη σου λέει όταν το VPN δεν έχει τέτοιο.",
+  "**What waits says why**, and goes right after the next message to the same contact. A photo cut on its way can wait too, and goes by itself later.":
+    "**Ό,τι περιμένει λέει γιατί**, και φεύγει αμέσως μετά το επόμενο μήνυμα στην ίδια επαφή. Μπορεί να περιμένει και μια φωτογραφία που κόπηκε στον δρόμο, και φεύγει μόνη της αργότερα.",
+  "**Linked devices**: last seen counts what you write on them, and a computer says when a part of the history did not come.":
+    "**Συνδεδεμένες συσκευές**: η «Τελευταία φορά» μετρά και ό,τι γράφεις σε αυτές, και ο υπολογιστής λέει όταν ένα μέρος του ιστορικού δεν ήρθε.",
+  "**No dictionary from Google on Linux and Windows**: the spell checker is off there, so the red lines under words are gone.":
+    "**Κανένα λεξικό από την Google σε Linux και Windows**: ο ορθογραφικός έλεγχος είναι κλειστός εκεί, οπότε οι κόκκινες γραμμές κάτω από τις λέξεις έφυγαν.",
+  "**The keys of your spaces stay in the core** (Android): while a space is open, its key is kept and used only in Erevos's Rust core. With no password, or with a fingerprint, it still passes through the app for a moment as the space opens.":
+    "**Τα κλειδιά των χώρων σου μένουν στον πυρήνα** (Android): όσο ένας χώρος είναι ανοιχτός, το κλειδί του κρατιέται και χρησιμοποιείται μόνο στον πυρήνα Rust του Erevos. Χωρίς κωδικό, ή με δακτυλικό αποτύπωμα, περνά ακόμα για μια στιγμή από την εφαρμογή καθώς ανοίγει ο χώρος.",
+  "**Post-quantum in more places**: what goes to a contact's server through another, and Tor's connection to its first relay where that relay can.":
+    "**Μετακβαντικά σε περισσότερα σημεία**: ό,τι πηγαίνει στον server μιας επαφής μέσω άλλου, και η σύνδεση του Tor με τον πρώτο του κόμβο, όπου εκείνος μπορεί.",
+  "**What the Collection's camera takes while Erevos is locked** is encrypted post-quantum on the phone too.":
+    "**Ό,τι τραβά η κάμερα της Συλλογής όσο το Erevos είναι κλειδωμένο** κρυπτογραφείται και αυτό μετακβαντικά στο κινητό.",
+  "**On Sailfish OS**, with Erevos closed, a server that says nothing is let go of and tried again, and many messages sound at most once in 10 seconds.":
+    "**Στο Sailfish OS**, με το Erevos κλειστό, ένας server που δεν απαντά αφήνεται και ξαναδοκιμάζεται, και τα πολλά μηνύματα ηχούν το πολύ μία φορά στα 10 δευτερόλεπτα.",
   "**Erevos Lite 3.2.1**: with what Erevos 3.0.1 brought to its chats: told of messages after Android closes it, maps cut when asked, glass in every style, and the fixes of the security review.":
     "**Erevos Lite 3.2.1**: με ό,τι έφερε το Erevos 3.0.1 στις συνομιλίες του: μαθαίνεις για μηνύματα και αφού το Android το κλείσει, χάρτες κομμένοι όταν τους ζητάς, γυαλί σε κάθε στυλ, και οι διορθώσεις του ελέγχου ασφαλείας.",
   "**Told of messages after Android closes Erevos**: a small watcher of its own asks the open space's server whether messages came and says only how many, or that a call rings. Not through Tor, nor for hidden chats.":

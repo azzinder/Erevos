@@ -4,6 +4,32 @@
 
 // The French of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/fr/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Lite 3.2.2**: with what Erevos 3.0.2 brought to its chats: calls that no longer close it, a pattern on the lock screen, post-quantum groups of up to 30, a post-quantum VPN with Mullvad, and why a message waits.":
+    "**Erevos Lite 3.2.2** : avec ce qu'Erevos 3.0.2 a apporté à ses discussions : des appels qui ne le ferment plus, un schéma sur l'écran de verrouillage, des groupes post-quantiques jusqu'à 30 membres, un VPN post-quantique avec Mullvad, et pourquoi un message attend.",
+  "**Calls no longer close Erevos** (Android): on nearly every phone, a call between two up-to-date Erevos ended the app as it connected. A call with someone who has not updated yet works too, end-to-end encrypted but not post-quantum.":
+    "**Les appels ne ferment plus Erevos** (Android) : sur presque tous les téléphones, un appel entre deux Erevos à jour fermait l'application dès qu'il se connectait. Un appel avec quelqu'un qui n'a pas encore mis à jour marche aussi, chiffré de bout en bout mais pas post-quantique.",
+  "**A pattern on the lock screen**: beside the password there are now 16 dots. A pattern you set opens your chats, and another one opens only the hidden chats, with the rest still locked. No line shows as you draw. It works once Erevos was opened with the password or the fingerprint since it started.":
+    "**Un schéma sur l'écran de verrouillage** : à côté du mot de passe, il y a maintenant 16 points. Un schéma que tu définis ouvre tes discussions, et un autre n'ouvre que les discussions masquées, le reste restant verrouillé. Aucune ligne ne se voit pendant que tu dessines. Il marche une fois qu'Erevos a été ouvert avec le mot de passe ou l'empreinte depuis son démarrage.",
+  "**A sign for hidden chats, if you want it**: the lock screen can show that a message waits there, by the light behind the logo or by a dot. Both start off.":
+    "**Un signe pour les discussions masquées, si tu le veux** : l'écran de verrouillage peut montrer qu'un message y attend, par la lumière derrière le logo ou par un point. Les deux commencent éteints.",
+  "**Post-quantum groups of up to 30 members**: private ones once everyone in them has updated, and public ones made from now on. A group about to pass 30 asks first: stay at 30, or grow up to 100 without it.":
+    "**Des groupes post-quantiques jusqu'à 30 membres** : les privés une fois que tous ceux qui y sont ont mis à jour, et les publics créés à partir de maintenant. Un groupe sur le point de dépasser 30 demande d'abord : rester à 30, ou grandir jusqu'à 100 sans cette protection.",
+  "**A post-quantum VPN with Mullvad** (Android): Erevos agrees the extra key by itself. With any provider, home tells you when the VPN has none.":
+    "**Un VPN post-quantique avec Mullvad** (Android) : Erevos convient tout seul de la clé supplémentaire. Avec n'importe quel fournisseur, l'accueil te dit quand le VPN n'en a pas.",
+  "**What waits says why**, and goes right after the next message to the same contact. A photo cut on its way can wait too, and goes by itself later.":
+    "**Ce qui attend dit pourquoi**, et part juste après le message suivant au même contact. Une photo coupée en route peut attendre aussi, et part toute seule plus tard.",
+  "**Linked devices**: last seen counts what you write on them, and a computer says when a part of the history did not come.":
+    "**Appareils liés** : « Vu pour la dernière fois » compte ce que tu y écris, et un ordinateur dit quand une partie de l'historique n'est pas arrivée.",
+  "**No dictionary from Google on Linux and Windows**: the spell checker is off there, so the red lines under words are gone.":
+    "**Aucun dictionnaire de Google sous Linux et Windows** : le correcteur orthographique y est éteint, donc les lignes rouges sous les mots ont disparu.",
+  "**The keys of your spaces stay in the core** (Android): while a space is open, its key is kept and used only in Erevos's Rust core. With no password, or with a fingerprint, it still passes through the app for a moment as the space opens.":
+    "**Les clés de tes espaces restent dans le noyau** (Android) : tant qu'un espace est ouvert, sa clé n'est gardée et utilisée que dans le noyau Rust d'Erevos. Sans mot de passe, ou avec l'empreinte, elle passe encore un instant par l'application quand l'espace s'ouvre.",
+  "**Post-quantum in more places**: what goes to a contact's server through another, and Tor's connection to its first relay where that relay can.":
+    "**Du post-quantique à plus d'endroits** : ce qui va au serveur d'un contact par un autre et la connexion de Tor à son premier relais quand celui-ci le peut.",
+  "**What the Collection's camera takes while Erevos is locked** is encrypted post-quantum on the phone too.":
+    "**Ce que prend l'appareil photo de la Collection pendant qu'Erevos est verrouillé** est aussi chiffré de façon post-quantique sur le téléphone.",
+  "**On Sailfish OS**, with Erevos closed, a server that says nothing is let go of and tried again, and many messages sound at most once in 10 seconds.":
+    "**Sous Sailfish OS**, avec Erevos fermé, un serveur qui ne dit rien est lâché puis réessayé, et de nombreux messages ne sonnent qu'une fois toutes les 10 secondes au plus.",
   "**Erevos Lite 3.2.1**: with what Erevos 3.0.1 brought to its chats: told of messages after Android closes it, maps cut when asked, glass in every style, and the fixes of the security review.":
     "**Erevos Lite 3.2.1** : avec ce qu'Erevos 3.0.1 a apporté à ses discussions : averti des messages même après qu'Android l'a fermé, des cartes découpées à la demande, du verre dans chaque style, et les corrections de la revue de sécurité.",
   "**Told of messages after Android closes Erevos**: a small watcher of its own asks the open space's server whether messages came and says only how many, or that a call rings. Not through Tor, nor for hidden chats.":

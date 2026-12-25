@@ -8,7 +8,27 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
+## 3.2.2 (2026-12-25)
+
+Erevos 3.0.2 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- **Calls no longer close Erevos Lite** as they connect, on nearly every phone.
+- **A pattern on the lock screen** beside the password, for your chats or only for the hidden ones, and a sign there
+  that a message waits in hidden chats, off until you turn it on.
+- **Post-quantum groups of up to 30 members**, new public ones too, and a post-quantum VPN with Mullvad.
+- **What waits says why**, and goes right after the next message to the same contact.
+
+### Under the hood
+
+- On Android, while a space is open, its key is kept and used only in Erevos's Rust core.
+- What goes to a contact's server through another is post-quantum too, and so is Tor's connection to its first relay
+  where that relay can.
+
+## 3.0.2 (2026-12-25)
+
+Calls that no longer close Erevos on Android, a pattern on the lock screen, and post-quantum encryption in more places.
 
 ### For you
 
@@ -50,7 +70,12 @@ and 0.1.15 never came out.
   server by itself before anything else goes through, and the VPN screen says so. If the server does not answer within
   seconds, the VPN works as before, and the screen says that it is not post-quantum.
 - **Home says when the VPN is not post-quantum**: with any provider, a VPN that got no post-quantum key connects as
-  before, and home says so once for each VPN file, until you tap OK.
+  before, and home says so once for each VPN file, until you tap OK, and again if a key it had is lost.
+- **On a computer, no dictionary from Google, and no red lines under words**: on Linux and Windows, the spell checker
+  built into the desktop app fetched a dictionary the first time Erevos started, which told Google the computer's address,
+  though nothing of yours. It is off there, so misspelt words are no longer underlined; macOS has its own.
+- **On Sailfish OS, many messages sound once**: with Erevos closed, the notice sounds at once, then at most every 10
+  seconds however many come; a call still rings at once.
 
 ### Under the hood
 
@@ -95,9 +120,8 @@ and 0.1.15 never came out.
   keep on the phone is now made, kept and used only in Erevos's Rust core while the space is open, and wiped there
   a few minutes after it closes. The files stay as they are, and nothing needs doing. A space without a password,
   or opened with a fingerprint, still has its key pass through the app for a moment as it opens (docs/vault.md).
-- **On a computer, no dictionary from Google**: on Linux and Windows, the spell checker built into the desktop app
-  fetched one the first time Erevos started, which told Google the computer's address, though nothing of yours. It
-  is off; macOS has its own.
+- On Sailfish OS, the helper that waits while Erevos is closed lets go of a server that takes the connection and then
+  says nothing, after 30 seconds, and tries it again; until now it waited on it for ever.
 
 ## 3.2.1 (2026-12-22)
 
