@@ -199,6 +199,8 @@ async fn far_that(near_public: [u8; 32], agrees: Agrees) -> Far {
         iface.routes_mut().add_default_ipv4_route(Ipv4Addr::new(0, 0, 0, 1)).unwrap();
         let mut sockets = SocketSet::new(vec![]);
         let echoes: Vec<_> = (0..4).map(|_| sockets.add(tcp::Socket::new(tcp::SocketBuffer::new(vec![0; 65536]), tcp::SocketBuffer::new(vec![0; 65536])))).collect();
+        let source = sockets.add(tcp::Socket::new(tcp::SocketBuffer::new(vec![0; 4096]), tcp::SocketBuffer::new(vec![0; 512 * 1024])));
+        let mut given = 0usize;
         let service = sockets.add(tcp::Socket::new(tcp::SocketBuffer::new(vec![0; 8192]), tcp::SocketBuffer::new(vec![0; 8192])));
         let mut names = udp::Socket::new(
             udp::PacketBuffer::new(vec![udp::PacketMetadata::EMPTY; 8], vec![0; 4096]),
@@ -301,6 +303,21 @@ async fn far_that(near_public: [u8; 32], agrees: Agrees) -> Far {
                 }
             }
             {
+                // A file without end, for as long as someone reads it.
+                let source = sockets.get_mut::<tcp::Socket>(source);
+                if !source.is_open() {
+                    given = 0;
+                    source.listen(19).unwrap();
+                }
+                while source.can_send() {
+                    let piece: Vec<u8> = (given..given + 16384).map(|i| (i % 251) as u8).collect();
+                    given += source.send_slice(&piece).unwrap();
+                }
+                if !source.may_recv() && source.may_send() {
+                    source.abort();
+                }
+            }
+            {
                 let names = sockets.get_mut::<udp::Socket>(names);
                 while let Ok((ask, meta)) = names.recv() {
                     let ask = ask.to_vec();
@@ -322,8 +339,12 @@ async fn far_that(near_public: [u8; 32], agrees: Agrees) -> Far {
                 }
             }
             if let Some(peer) = peer {
-                for packet in outbox {
-                    let _ = socket.send_to(&packet, peer).await;
+                for (i, packet) in outbox.iter().enumerate() {
+                    // As a line would space them: all at once is more than a socket holds.
+                    if i % 16 == 15 {
+                        tokio::time::sleep(Duration::from_millis(1)).await;
+                    }
+                    let _ = socket.send_to(packet, peer).await;
                 }
             }
             tokio::time::sleep(Duration::from_millis(1)).await;
@@ -1147,4 +1168,141 @@ async fn while_the_key_is_agreed_nothing_goes_the_direct_way() {
     assert_eq!(outside.came.load(Ordering::SeqCst), 0);
     drop(asked);
     assert!(until(10, || vpn.status().up).await);
+}
+
+/// The way between them.
+struct Road {
+    cut: Arc<AtomicBool>,
+    /// The most bytes that were on it at once, towards the server and back.
+    most: [Arc<AtomicUsize>; 2],
+}
+
+/// The provider's server further away: what goes between the app and `far` takes `half` each way,
+/// and nothing sent while `cut` is on arrives.
+async fn far_away(far: SocketAddr, half: Duration) -> (SocketAddr, Road) {
+    let near_side = Arc::new(UdpSocket::bind("127.0.0.1:0").await.unwrap());
+    let far_side = Arc::new(UdpSocket::bind("127.0.0.1:0").await.unwrap());
+    far_side.connect(far).await.unwrap();
+    let at = near_side.local_addr().unwrap();
+    let app: Arc<Mutex<Option<SocketAddr>>> = Arc::default();
+    let cut = Arc::new(AtomicBool::new(false));
+    let most = [Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0))];
+    for up in [true, false] {
+        let (from, to) = if up { (near_side.clone(), far_side.clone()) } else { (far_side.clone(), near_side.clone()) };
+        let (later, mut due) = tokio::sync::mpsc::unbounded_channel::<(Instant, Vec<u8>)>();
+        let (asker, cut) = (app.clone(), cut.clone());
+        let most = most[usize::from(!up)].clone();
+        let on_it = Arc::new(AtomicUsize::new(0));
+        let off = on_it.clone();
+        tokio::spawn(async move {
+            let mut piece = vec![0u8; 65536];
+            loop {
+                let Ok((n, who)) = from.recv_from(&mut piece).await else { continue };
+                if up {
+                    *asker.lock().unwrap() = Some(who);
+                }
+                if !cut.load(Ordering::SeqCst) {
+                    most.fetch_max(on_it.fetch_add(n, Ordering::SeqCst) + n, Ordering::SeqCst);
+                    let _ = later.send((Instant::now() + half, piece[..n].to_vec()));
+                }
+            }
+        });
+        let app = app.clone();
+        tokio::spawn(async move {
+            while let Some((when, packet)) = due.recv().await {
+                tokio::time::sleep_until(when.into()).await;
+                off.fetch_sub(packet.len(), Ordering::SeqCst);
+                let who = *app.lock().unwrap();
+                let _ = match who {
+                    Some(who) if !up => to.send_to(&packet, who).await,
+                    _ => to.send(&packet).await,
+                };
+            }
+        });
+    }
+    (at, Road { cut, most })
+}
+
+/// A VPN whose server is 100 ms away, there and back.
+async fn far_vpn() -> (Far, Vpn, Road) {
+    let (near_secret, near_public) = near_keys();
+    let far = far(near_public).await;
+    let (at, road) = far_away(far.at, Duration::from_millis(50)).await;
+    let vpn = Vpn::open(Settings { way: Way::Wire(conf(near_secret, far.public, at)), never_without: true, home_direct: false, spare: None }).await.unwrap();
+    (far, vpn, road)
+}
+
+/// Reads `most` bytes of the file without end, each where it should be.
+async fn take_file(line: &mut erevos_vpn::Line, from: usize, most: usize) {
+    let mut piece = vec![0u8; 65536];
+    let mut at = from;
+    while at < from + most {
+        let room = piece.len().min(from + most - at);
+        let n = tokio::time::timeout(Duration::from_secs(120), line.read(&mut piece[..room])).await.expect("the file stopped").unwrap();
+        assert!(n > 0, "it ended at {at}");
+        assert!(piece[..n].iter().enumerate().all(|(i, b)| *b == ((at + i) % 251) as u8), "not the same bytes after {at}");
+        at += n;
+    }
+}
+
+// #271: the second piece of a request waited until the server had answered the first.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_request_in_two_pieces_takes_one_round_trip() {
+    let (_far, vpn, _) = far_vpn().await;
+    let mut line = vpn.dial("10.9.0.1", 7).await.unwrap();
+    let mut best = Duration::MAX;
+    // The same line again and again, as an app keeps one open.
+    for _ in 0..6 {
+        let began = Instant::now();
+        line.write_all(&[1; 200]).await.unwrap();
+        tokio::time::sleep(Duration::from_millis(5)).await;
+        line.write_all(&[2; 300]).await.unwrap();
+        let mut back = [0u8; 500];
+        tokio::time::timeout(Duration::from_secs(10), line.read_exact(&mut back)).await.unwrap().unwrap();
+        assert!(back[..200] == [1; 200] && back[200..] == [2; 300]);
+        best = best.min(began.elapsed());
+    }
+    assert!(best < Duration::from_millis(170), "{best:?} for a round trip of 100 ms");
+}
+
+// #271: no more than 128 KB came in each round trip, however fast the line. What is measured is how
+// much was on its way at once, not the time, which is the machine's as much as the tunnel's.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_file_from_far_away_comes_as_fast_as_the_line_takes_it() {
+    let (_far, vpn, road) = far_vpn().await;
+    // Twice, one after the other: the first leaves nothing behind that slows the second.
+    for _ in 0..2 {
+        road.most[1].store(0, Ordering::SeqCst);
+        let mut line = vpn.dial("10.9.0.1", 19).await.unwrap();
+        take_file(&mut line, 0, 2 << 20).await;
+        drop(line);
+        let most = road.most[1].load(Ordering::SeqCst);
+        assert!(most > 256 * 1024, "never more than {most} bytes on their way");
+        tokio::time::sleep(Duration::from_millis(300)).await;
+    }
+}
+
+// The server silent in the middle of a file and of a message, then there again: both go on, whole.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_silence_in_the_middle_loses_nothing() {
+    let (_far, vpn, road) = far_vpn().await;
+    let mut file = vpn.dial("10.9.0.1", 19).await.unwrap();
+    let mut line = vpn.dial("10.9.0.1", 7).await.unwrap();
+    take_file(&mut file, 0, 1 << 20).await;
+    road.cut.store(true, Ordering::SeqCst);
+    let sent: Vec<u8> = (0..200_000u32).map(|i| (i % 241) as u8).collect();
+    let (mut read, mut write) = tokio::io::split(&mut line);
+    let there = async {
+        write.write_all(&sent).await.unwrap();
+    };
+    let back = async {
+        let mut back = vec![0u8; sent.len()];
+        tokio::time::timeout(Duration::from_secs(120), read.read_exact(&mut back)).await.expect("the message stopped").unwrap();
+        assert!(back == sent, "not the same bytes");
+    };
+    let again = async {
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        road.cut.store(false, Ordering::SeqCst);
+    };
+    tokio::join!(there, back, again, take_file(&mut file, 1 << 20, 1 << 20));
 }

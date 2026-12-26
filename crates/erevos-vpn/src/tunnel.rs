@@ -53,6 +53,15 @@ const SWITCH_WITHIN: Duration = Duration::from_secs(5);
 const AGREE_AGAIN: Duration = Duration::from_secs(600);
 /// One piece of a stream.
 const PIECE: usize = 16 * 1024;
+/// What a connection holds of what came and the app has not read yet: the most the far side sends
+/// before it hears back, so the most that arrives in one round trip. 128 KB held a server 50 ms away
+/// to 20 Mbit/s, however fast the line (#271). Taken from the phone only as it fills.
+const ROOM_IN: usize = 1024 * 1024;
+/// What it holds of what the app wrote and the far side has not taken yet. The stack sends all of it
+/// at once and recovers slowly from what a full line drops, so more of it made slow lines slower.
+const ROOM_OUT: usize = 64 * 1024;
+/// With more than this on its way out, only whole packets go: see [`whole_only`].
+const LITTLE: usize = 32 * 1024;
 /// The name servers when the file names none: Quad9's, asked through the tunnel like any other.
 const NAMES_V4: IpAddr = IpAddr::V4(Ipv4Addr::new(9, 9, 9, 9));
 const NAMES_V6: IpAddr = IpAddr::V6(Ipv6Addr::new(0x2620, 0xfe, 0, 0, 0, 0, 0, 0xfe));
@@ -286,6 +295,23 @@ fn pipes(wake: &Arc<Notify>) -> (DuplexStream, mpsc::Receiver<Vec<u8>>, mpsc::Se
     (app, out_rx, back_tx)
 }
 
+/// A connection's end in the stack.
+fn line_socket() -> tcp::Socket<'static> {
+    let mut socket = tcp::Socket::new(tcp::SocketBuffer::new(vec![0u8; ROOM_IN]), tcp::SocketBuffer::new(vec![0u8; ROOM_OUT]));
+    socket.set_keep_alive(Some(smoltcp::time::Duration::from_secs(30)));
+    socket.set_timeout(Some(smoltcp::time::Duration::from_secs(90)));
+    socket.set_nagle_enabled(false);
+    socket
+}
+
+/// Whether what is short of a whole packet waits for the rest (Nagle's rule). For a message it must
+/// not: its second piece would wait until the far side had answered the first, a round trip more for
+/// every request (#271). For a file it must: each small piece sent makes room for as small a one, and
+/// the whole of it would go in crumbs.
+fn whole_only(waiting: bool, on_its_way: usize) -> bool {
+    waiting || on_its_way > LITTLE
+}
+
 async fn find(endpoint: &(String, u16)) -> Option<SocketAddr> {
     if let Ok(ip) = endpoint.0.parse::<IpAddr>() {
         return Some(SocketAddr::new(ip, endpoint.1));
@@ -511,9 +537,7 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
                         let _ = reply.send(Err(io::Error::new(io::ErrorKind::AddrNotAvailable, "the VPN has no address of that kind")));
                         continue;
                     }
-                    let mut socket = tcp::Socket::new(tcp::SocketBuffer::new(vec![0u8; 8 * PIECE]), tcp::SocketBuffer::new(vec![0u8; 4 * PIECE]));
-                    socket.set_keep_alive(Some(smoltcp::time::Duration::from_secs(30)));
-                    socket.set_timeout(Some(smoltcp::time::Duration::from_secs(90)));
+                    let mut socket = line_socket();
                     port = if port >= 65000 { 49152 } else { port + 1 };
                     match socket.connect(iface.context(), IpEndpoint::from(to), port) {
                         Ok(()) => {
@@ -610,6 +634,7 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
                     line.pending = None;
                 }
             }
+            socket.set_nagle_enabled(whole_only(line.pending.is_some(), socket.send_queue()));
         }
 
         iface.poll(StackInstant::now(), &mut card, &mut sockets);
@@ -827,4 +852,19 @@ async fn bind(endpoint: Option<SocketAddr>) -> Option<UdpSocket> {
         SocketAddr::V6(_) => (Ipv6Addr::UNSPECIFIED, 0).into(),
     };
     UdpSocket::bind(local).await.ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_message_goes_at_once_and_a_file_in_whole_packets() {
+        assert!(!line_socket().nagle_enabled());
+        assert!(!whole_only(false, 0));
+        assert!(!whole_only(false, 1500));
+        // A file: more waits than there is room for, or much is on its way.
+        assert!(whole_only(true, 0));
+        assert!(whole_only(false, ROOM_OUT));
+    }
 }

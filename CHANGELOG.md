@@ -18,6 +18,9 @@ and 0.1.15 never came out.
 - **A WireGuard file and a proxy stay saved side by side** (Android, Settings, VPN of the app): the app kept one, so adding
   a WireGuard file deleted the proxy, and a proxy deleted the file, with no word of it. Now both stay, a DNS road too,
   and under **Which one Erevos uses** a tap changes between them. **Remove this VPN** deletes only the one of its tab (#272).
+- **The app's own VPN is faster** (Android, with WireGuard): a message no longer waits for the far side to answer its
+  first piece before the second goes, and photos and files come in faster, more so the further away the server is. Sending
+  a large file through it is as before (#271).
 
 ### Under the hood
 
