@@ -16,6 +16,8 @@
 //! The method travels in `Proxy::user`, the key in `Proxy::pass`.
 
 use std::io;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use aes_gcm::aead::{Aead, KeyInit};
@@ -34,7 +36,6 @@ use crate::Line;
 const TAG: usize = 16;
 const MOST: usize = 0xFFFF;
 const SKEW: u64 = 30;
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Method {
     Aes128,
@@ -210,8 +211,8 @@ fn request(method: Method, keys: &[Vec<u8>], host: &str, port: u16) -> io::Resul
 
 /// A connection to `host:port` through the Shadowsocks server `via`. The server answers only once
 /// the place does, so a server that is reached is taken as up; a wrong key or a place that cannot
-/// be reached shows as the connection closing.
-pub async fn through(tcp: TcpStream, via: &Proxy, host: &str, port: u16) -> Result<Line, Fail> {
+/// be reached shows as the connection closing, and `heard` is set once an answer opens with the key.
+pub(crate) async fn through(tcp: TcpStream, via: &Proxy, host: &str, port: u16, heard: &Arc<AtomicBool>) -> Result<Line, Fail> {
     let bad = |text: &str| Fail::Proxy(io::Error::new(io::ErrorKind::InvalidInput, text.to_string()));
     let method = Method::of(&via.user).ok_or_else(|| bad("not a Shadowsocks 2022 cipher"))?;
     let mut keys = keys_of(method, &via.pass).ok_or_else(|| bad("the Shadowsocks key is not one of this cipher"))?;
@@ -223,6 +224,8 @@ pub async fn through(tcp: TcpStream, via: &Proxy, host: &str, port: u16) -> Resu
 
     let (mine, theirs) = tokio::io::duplex(2 * MOST);
     let (mut app_in, mut app_out) = tokio::io::split(theirs);
+    let (sending, sent) = tokio::sync::oneshot::channel::<()>();
+    let heard = heard.clone();
     // Out: what the app writes, sealed in chunks of at most 0xFFFF bytes, each after its length.
     tokio::spawn(async move {
         let mut buffer = vec![0u8; MOST];
@@ -238,10 +241,17 @@ pub async fn through(tcp: TcpStream, via: &Proxy, host: &str, port: u16) -> Resu
             }
         }
         let _ = to.shutdown().await;
+        drop(sending);
     });
     // In: the server's salt and header, which must name this salt, then its chunks, opened.
     tokio::spawn(async move {
-        let answer = async {
+        // Once the app is done sending, or gone, the answer has this long to begin: a server that says
+        // nothing would hold the connection for ever.
+        let silence = async {
+            let _ = sent.await;
+            tokio::time::sleep(crate::ANSWER).await;
+        };
+        let opening = async {
             let mut their_salt = vec![0u8; method.key_len()];
             from.read_exact(&mut their_salt).await?;
             let mut inn = Session::new(method, &key, &their_salt);
@@ -252,7 +262,18 @@ pub async fn through(tcp: TcpStream, via: &Proxy, host: &str, port: u16) -> Resu
             if head[0] != 1 || now().abs_diff(at) > SKEW || head[9..9 + salt.len()] != salt[..] {
                 return Err(io::Error::new(io::ErrorKind::InvalidData, "not this connection's answer"));
             }
-            let mut length = usize::from(u16::from_be_bytes([head[9 + salt.len()], head[10 + salt.len()]]));
+            Ok((inn, usize::from(u16::from_be_bytes([head[9 + salt.len()], head[10 + salt.len()]]))))
+        };
+        let opened = tokio::select! {
+            opened = opening => opened.ok(),
+            () = silence => None,
+        };
+        let Some((mut inn, mut length)) = opened else {
+            let _ = app_out.shutdown().await;
+            return;
+        };
+        heard.store(true, Ordering::Relaxed);
+        let answer = async {
             loop {
                 let mut sealed = vec![0u8; length + TAG];
                 from.read_exact(&mut sealed).await?;
@@ -267,7 +288,7 @@ pub async fn through(tcp: TcpStream, via: &Proxy, host: &str, port: u16) -> Resu
                 length = usize::from(u16::from_be_bytes([size[0], size[1]]));
             }
         };
-        let _ = answer.await;
+        let _: io::Result<()> = answer.await;
         let _ = app_out.shutdown().await;
     });
     Ok(Box::new(mine))
@@ -344,5 +365,162 @@ mod tests {
         let fixed = &first[48..48 + 11 + TAG];
         assert_eq!(Session::new(Method::Aes256, &user, &salt).open(fixed).unwrap()[0], 0);
         assert!(Session::new(Method::Aes256, &server, &salt).open(fixed).is_err());
+    }
+
+    // A Shadowsocks server beside a WireGuard server that never answers (#270).
+
+    use crate::{Kind, Settings, Vpn, Way};
+    use tokio::net::{TcpListener, UdpSocket};
+
+    const SERVER: [u8; 32] = [3; 32];
+    const USER: [u8; 32] = [4; 32];
+
+    /// A Shadowsocks server with users, that answers what it is sent; with `mute` it takes every
+    /// connection and says nothing, as one does to a key it does not know.
+    async fn server(listener: TcpListener, mute: Arc<AtomicBool>) {
+        let mut open = tokio::task::JoinSet::new();
+        while let Ok((mut io, _)) = listener.accept().await {
+            let mute = mute.clone();
+            open.spawn(async move {
+                let mut start = vec![0u8; 32 + 16 + 11 + TAG];
+                io.read_exact(&mut start).await.ok()?;
+                let salt = start[..32].to_vec();
+                let mut inn = Session::new(Method::Aes256, &USER, &salt);
+                let fixed = inn.open(&start[48..]).ok().filter(|_| !mute.load(Ordering::Relaxed));
+                let Some(fixed) = fixed else {
+                    let mut rest = [0u8; 1024];
+                    while io.read(&mut rest).await.ok()? > 0 {}
+                    return None::<()>;
+                };
+                let mut variable = vec![0u8; usize::from(u16::from_be_bytes([fixed[9], fixed[10]])) + TAG];
+                io.read_exact(&mut variable).await.ok()?;
+                inn.open(&variable).ok()?;
+                let mine = [8u8; 32];
+                let mut out = Session::new(Method::Aes256, &USER, &mine);
+                let mut first = true;
+                loop {
+                    let mut size = [0u8; 2 + TAG];
+                    io.read_exact(&mut size).await.ok()?;
+                    let size = inn.open(&size).ok()?;
+                    let mut sealed = vec![0u8; usize::from(u16::from_be_bytes([size[0], size[1]])) + TAG];
+                    io.read_exact(&mut sealed).await.ok()?;
+                    let plain = inn.open(&sealed).ok()?;
+                    let length = (plain.len() as u16).to_be_bytes();
+                    let mut answer = Vec::new();
+                    if std::mem::take(&mut first) {
+                        answer.extend_from_slice(&mine);
+                        let mut head = vec![1u8];
+                        head.extend_from_slice(&now().to_be_bytes());
+                        head.extend_from_slice(&salt);
+                        head.extend_from_slice(&length);
+                        answer.extend_from_slice(&out.seal(&head));
+                    } else {
+                        answer.extend_from_slice(&out.seal(&length));
+                    }
+                    answer.extend_from_slice(&out.seal(&plain));
+                    io.write_all(&answer).await.ok()?;
+                }
+            });
+        }
+    }
+
+    /// A VPN whose WireGuard server is `dead`, with the Shadowsocks server at `port` as its spare.
+    async fn beside(dead: &UdpSocket, port: u16, user: [u8; 32], never_without: bool) -> Vpn {
+        let b64 = |key: &[u8]| base64::engine::general_purpose::STANDARD.encode(key);
+        let conf = format!(
+            "[Interface]\nPrivateKey = {}\nAddress = 10.9.0.2/32\nDNS = 10.9.0.1\n[Peer]\nPublicKey = {}\nAllowedIPs = 0.0.0.0/0\nEndpoint = {}\n",
+            b64(&[5; 32]),
+            b64(&[9; 32]),
+            dead.local_addr().unwrap(),
+        );
+        let spare = Proxy { kind: Kind::Shadowsocks, host: "127.0.0.1".into(), port, user: "2022-blake3-aes-256-gcm".into(), pass: format!("{}:{}", b64(&SERVER), b64(&user)) };
+        Vpn::open(Settings { way: Way::Wire(crate::parse_conf(&conf).unwrap()), never_without, home_direct: false, spare: Some(spare) }).await.unwrap()
+    }
+
+    /// Whether `bytes` come back over a connection to `echo.test`, a name only the server knows.
+    async fn echoes(vpn: &Vpn, bytes: &[u8], wait: Duration) -> bool {
+        let Ok(mut line) = vpn.dial("echo.test", 7).await else { return false };
+        line.write_all(bytes).await.unwrap();
+        let mut back = vec![0u8; bytes.len()];
+        matches!(tokio::time::timeout(wait, line.read_exact(&mut back)).await, Ok(Ok(_))) && back == bytes
+    }
+
+    const SOON: Duration = Duration::from_secs(5);
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_shadowsocks_spare_carries_falls_and_comes_back() {
+        let dead = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let at = listener.local_addr().unwrap();
+        let running = tokio::spawn(server(listener, Arc::default()));
+        let vpn = beside(&dead, at.port(), USER, true).await;
+        // Opened is not answered: nothing is said of the spare until it answers.
+        let mut open = vpn.dial("echo.test", 7).await.unwrap();
+        assert!(vpn.status().spare && !vpn.status().up, "{:?}", vpn.status());
+        // Twice, and two at once.
+        assert!(echoes(&vpn, b"one", SOON).await);
+        assert!(vpn.status().spare && vpn.status().up, "{:?}", vpn.status());
+        let (a, b) = tokio::join!(echoes(&vpn, b"two", SOON), echoes(&vpn, b"three", SOON));
+        assert!(a && b);
+        open.write_all(b"still").await.unwrap();
+        let mut back = [0u8; 5];
+        open.read_exact(&mut back).await.unwrap();
+        // The server goes in the middle: what was open ends, and nothing goes straight.
+        running.abort();
+        let _ = running.await;
+        assert_eq!(tokio::time::timeout(SOON, open.read(&mut back)).await.expect("it hangs").unwrap_or(0), 0);
+        assert_eq!(vpn.dial("echo.test", 7).await.err().map(|e| e.kind()), Some(crate::DOWN));
+        assert!(!vpn.status().up);
+        // And comes back.
+        let again = tokio::spawn(server(TcpListener::bind(at).await.unwrap(), Arc::default()));
+        assert!(echoes(&vpn, b"back", SOON).await);
+        assert!(vpn.status().up);
+        again.abort();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_shadowsocks_spare_that_answers_nothing_is_not_called_up() {
+        let dead = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let at = listener.local_addr().unwrap();
+        let mute = Arc::new(AtomicBool::new(false));
+        let running = tokio::spawn(server(listener, mute.clone()));
+        // Another user's key: never up.
+        let wrong = beside(&dead, at.port(), [6; 32], true).await;
+        assert!(!echoes(&wrong, b"who", Duration::from_millis(300)).await);
+        assert!(wrong.status().spare && !wrong.status().up);
+        // One that answered and then says nothing: what is open ends without an answer, and the next answer is taken.
+        let vpn = beside(&dead, at.port(), USER, true).await;
+        assert!(echoes(&vpn, b"one", SOON).await && vpn.status().up);
+        mute.store(true, Ordering::Relaxed);
+        assert!(!echoes(&vpn, b"two", Duration::from_secs(1)).await);
+        mute.store(false, Ordering::Relaxed);
+        assert!(echoes(&vpn, b"three", SOON).await && vpn.status().up);
+        running.abort();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn connections_with_no_answer_never_send_the_next_ones_straight() {
+        // The server says nothing while the place asked for does not answer either: it may be fine, so
+        // nothing goes around it, even where things may go without the VPN.
+        let dead = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        for answered_before in [true, false] {
+            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let port = listener.local_addr().unwrap().port();
+            let mute = Arc::new(AtomicBool::new(!answered_before));
+            let running = tokio::spawn(server(listener, mute.clone()));
+            let vpn = beside(&dead, port, USER, false).await;
+            assert_eq!(echoes(&vpn, b"first", Duration::from_secs(1)).await, answered_before);
+            mute.store(true, Ordering::Relaxed);
+            let wait = Duration::from_secs(6);
+            let (a, b, c) = tokio::join!(echoes(&vpn, b"a", wait), echoes(&vpn, b"b", wait), echoes(&vpn, b"c", wait));
+            assert!(!a && !b && !c);
+            assert_eq!(vpn.status().up, answered_before);
+            // A name that leads nowhere: straight it is not found, the spare takes it.
+            for _ in 0..3 {
+                assert!(vpn.dial("nowhere.invalid", 7).await.is_ok(), "it went straight");
+            }
+            running.abort();
+        }
     }
 }

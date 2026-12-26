@@ -37,8 +37,8 @@ import { lentOnly, setRoadAsks, setVpnCalls, setVpnNow, setVpnPlain, vpnNow, vpn
  */
 export type VpnKind = 'wire' | 'socks5' | 'https' | 'soar' | 'ss';
 
-/** A proxy kept for while WireGuard does not answer. */
-export type VpnSpare = { kind: 'socks5' | 'https'; host: string; port: number; user: string; pass: string };
+/** A proxy kept for while WireGuard does not answer; a Shadowsocks server with its method in `user` and its key in `pass`, as in VpnKind. */
+export type VpnSpare = { kind: 'socks5' | 'https' | 'ss'; host: string; port: number; user: string; pass: string };
 
 export type VpnSetting = {
   on: boolean;
@@ -94,7 +94,11 @@ export function checkedSpare(value: unknown): VpnSpare | null {
   const host = text(v.host, 253).trim();
   const port = typeof v.port === 'number' && Number.isInteger(v.port) && v.port > 0 && v.port < 65536 ? v.port : 0;
   if (!hostFine(host) || !port) return null;
-  return { kind: v.kind === 'https' ? 'https' : 'socks5', host, port, user: text(v.user, 255), pass: text(v.pass, 255) };
+  const user = text(v.user, 255);
+  const pass = text(v.pass, 255);
+  // A key the core would refuse would keep WireGuard itself from starting.
+  if (v.kind === 'ss') return ssKeyFine(user, pass) ? { kind: 'ss', host, port, user, pass } : null;
+  return { kind: v.kind === 'https' ? 'https' : 'socks5', host, port, user, pass };
 }
 
 /** A kept setting made whole: anything not as it should be is as in NO_VPN, and one that cannot run is off. */
@@ -176,12 +180,17 @@ async function keep(setting: VpnSetting): Promise<void> {
   else await secureSet(KEY, JSON.stringify(setting));
 }
 
+// A backup proxy as the core takes it: a Shadowsocks server's method and key by their own names.
+function spareWire(spare: VpnSpare): Record<string, unknown> {
+  return spare.kind === 'ss' ? { kind: 'ss', host: spare.host, port: spare.port, method: spare.user, key: spare.pass } : spare;
+}
+
 /** What the core and the desktop app are told to run. */
 export function wireOf(setting: VpnSetting): Record<string, unknown> {
   if (setting.kind === 'soar') return { kind: 'soar', zone: setting.zone, key: setting.key, never: setting.never, home: setting.home };
   if (setting.kind === 'ss') return { kind: 'ss', host: setting.host, port: setting.port, method: setting.user, key: setting.pass, never: setting.never, home: setting.home };
   return setting.kind === 'wire'
-    ? { kind: 'wire', conf: setting.conf, never: setting.never, home: setting.home, ...(setting.spare ? { spare: setting.spare } : {}) }
+    ? { kind: 'wire', conf: setting.conf, never: setting.never, home: setting.home, ...(setting.spare ? { spare: spareWire(setting.spare) } : {}) }
     : { kind: setting.kind, host: setting.host, port: setting.port, user: setting.user, pass: setting.pass, never: setting.never, home: setting.home };
 }
 

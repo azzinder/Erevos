@@ -449,7 +449,7 @@ test('a backup proxy is kept beside the WireGuard file, given to the core with i
   assert.equal(checkedSpare({ kind: 'socks5', host: 'bad host', port: 1080 }), null);
   assert.equal(checkedSpare({ kind: 'socks5', host: 'proxy.example.org', port: 0 }), null);
   assert.deepEqual(checkedSpare({ kind: 'https', host: ' proxy.example.org ', port: 443, user: 'me', pass: 'x', more: 1 }), { kind: 'https', host: 'proxy.example.org', port: 443, user: 'me', pass: 'x' });
-  // Anything that is not HTTPS is SOCKS5: no third kind reaches the core.
+  // Anything that is not HTTPS or Shadowsocks is SOCKS5: no other kind reaches the core.
   assert.equal(checkedSpare({ kind: 'wire', host: '10.0.0.1', port: 1080 })?.kind, 'socks5');
   const spare = { kind: 'socks5' as const, host: 'proxy.example.org', port: 1080, user: '', pass: '' };
   assert.deepEqual(wireOf({ ...NO_VPN, kind: 'wire', conf: 'x', spare }).spare, spare);

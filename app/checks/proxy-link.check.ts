@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { readProxyLink, ssKeyFine } from '../lib/proxy-link';
-import { checkedVpn, NO_VPN, usable, wireOf } from '../lib/vpn';
+import { checkedSpare, checkedVpn, NO_VPN, usable, wireOf } from '../lib/vpn';
 
 import { ROOT } from './words';
 
@@ -112,6 +112,40 @@ test('the screen fills the fields from the code and saves nothing before Test an
   assert.match(screen, /\{can === 'full' \? <Chip label="Shadowsocks"/);
   const scan = screen.slice(screen.indexOf('async function scan()'), screen.indexOf('const portNumber'));
   assert.doesNotMatch(scan, /keep\(|setVpn\(|applyVpn\(/);
+});
+
+test('the proxy of an Erevos server is taken as the backup of WireGuard, from its code (#270)', () => {
+  const m = '2022-blake3-aes-256-gcm';
+  const both = `${key32}:${Buffer.alloc(32, 0xfb).toString('base64')}`;
+  const link = readProxyLink(`ss://${m}:${encodeURIComponent(both)}@erevos.example.org:8388#Erevos`);
+  assert.ok(typeof link === 'object' && link.kind === 'ss');
+  const typed = { kind: 'ss', host: link.host, port: link.port, user: link.method, pass: link.password };
+  const spare = checkedSpare(typed);
+  assert.deepEqual(spare, typed);
+  // Saved twice, or read back from the keystore, it is the same.
+  assert.deepEqual(checkedSpare(JSON.parse(JSON.stringify(spare))), spare);
+  // The core is given the method and the key by their names (crates/erevos-ffi vpn::proxy), beside the file alone.
+  const wire = wireOf({ ...NO_VPN, kind: 'wire', conf: 'x', spare });
+  assert.deepEqual(wire.spare, { kind: 'ss', host: 'erevos.example.org', port: 8388, method: m, key: both });
+  assert.match(read('../crates/erevos-ffi/src/lib.rs'), /Some\(spare\) if spare\.is_object\(\) => Some\(proxy\(spare\)\?\),/);
+  // A key or cipher the core refuses is no backup, and never SOCKS5 with the key as its password: WireGuard starts without it.
+  for (const bad of [{ pass: key16 }, { pass: `${key32}:` }, { pass: '' }, { user: 'aes-256-gcm' }, { user: '' }]) assert.equal(checkedSpare({ ...typed, ...bad }), null, JSON.stringify(bad));
+  const kept = checkedVpn({ ...NO_VPN, kind: 'wire', spare: { ...typed, pass: 'cut' } });
+  assert.equal(kept.spare, null);
+  assert.equal('spare' in wireOf(kept), false);
+});
+
+test('the backup proxy has a scan of its own, which keeps nothing and says what it read under its button (#270)', () => {
+  const screen = read('app/vpn.tsx');
+  const scan = screen.slice(screen.indexOf('async function scanSpare()'), screen.indexOf('/** The spare proxy kept beside the file'));
+  assert.doesNotMatch(scan, /keep\(|keepSpare\(|setVpn\(|takeConf\(|setTab\(/);
+  const said = scan.match(/setNote\(.+\);/g) ?? [];
+  assert.equal(said[0], "setNote('');");
+  assert.equal(said.length, 5);
+  for (const one of said.slice(1)) assert.match(one, /, 'spare'\);$/);
+  assert.match(screen, /onPress=\{\(\) => void scanSpare\(\)\} \/>\s*<\/Row>\s*\{told\.text && told\.by === 'spare' \?/);
+  // What cannot be kept cannot be saved.
+  assert.match(screen, /disabled=\{busy \|\| !spareTyped\}\s*onPress=\{\(\) => void keepSpare\(spareTyped\)\}/);
 });
 
 test('Shadowsocks 2022 in the core: a fresh salt and session key each time, the answer tied to it', () => {

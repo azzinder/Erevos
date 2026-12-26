@@ -2536,7 +2536,9 @@ chemin. Il est désactivé tant que tu ne le règles pas.
 - **Jamais sans le VPN** est activé tant que tu ne le désactives pas (tant qu’aucun VPN n’est ajouté, il s’affiche désactivé et ne peut pas être changé) : quand le VPN tombe, rien ne sort, ce que
   tu envoies attend sur le téléphone, chiffré, et une bannière le dit, avec **Reconnecter**. Désactivé, Erevos
   passe directement tant que le VPN est tombé, et les serveurs voient ton adresse internet. Une chose qu’il ne retient pas : avec un fichier WireGuard qui n’envoie que certaines adresses par le VPN, les autres passent directement, comme le fichier le demande.
-- **Proxy de secours :** sous WireGuard, tu peux ajouter, à côté du fichier, un proxy SOCKS5 ou HTTPS. Quand le
+- **Proxy de secours :** sous WireGuard, tu peux ajouter, à côté du fichier, un proxy SOCKS5, HTTPS ou Shadowsocks
+  2022, tapé ou depuis son code QR (**Scanner un code QR** dans cette carte), comme l’est le proxy d’un serveur
+  Erevos. Quand le
   serveur WireGuard ne répond pas, Erevos passe par ce proxy à la place, et revient tout seul à WireGuard dès qu’il
   répond ; l’écran le dit pendant ce temps. Avec **Jamais sans le VPN** activé, rien ne passe directement même si
   les deux tombent. Il n’est pas essayé avant d’être nécessaire. Sur un téléphone seulement.

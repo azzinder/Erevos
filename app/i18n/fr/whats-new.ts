@@ -4,6 +4,8 @@
 
 // The French of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/fr/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**The proxy of an Erevos server as the backup of WireGuard** (Android, Settings, VPN of the app): the backup proxy can be a Shadowsocks server too, and **Scan a QR code** there fills it in.":
+    "**Le proxy d’un serveur Erevos en secours de WireGuard** (Android, Réglages, VPN de l’application) : le proxy de secours peut aussi être un serveur Shadowsocks, et **Scanner un code QR** le remplit là.",
   "**A backup server for everyone, by itself**: when your server is down, messages keep coming and going through a second one, if yours names one, with nothing to set up. Straight in SPEED and ANONYMOUS, so it sees your internet address as yours does; only through Tor in INVISIBLE. This version turns it on once in every space, even if you had it off. To turn it off: **Server and networks**, **Home server**. Hidden chats never take it.":
     "**Un serveur de secours pour tous, de lui-même** : quand ton serveur est en panne, les messages continuent d’arriver et de partir par un second, si le tien en nomme un, sans rien régler. Directement en SPEED et ANONYMOUS, donc il voit ton adresse internet comme le tien ; seulement par Tor en INVISIBLE. Cette version l’allume une fois dans chaque espace, même si tu l’avais éteint. Pour l’éteindre : **Serveur et réseaux**, **Serveur d’attache**. Les discussions masquées ne le prennent jamais.",
   "**Erevos Lite 3.2.2**: with what Erevos 3.0.2 brought to its chats: calls that no longer close it, a pattern on the lock screen, post-quantum groups of up to 30, a post-quantum VPN with Mullvad, and why a message waits.":

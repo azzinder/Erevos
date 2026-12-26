@@ -2423,7 +2423,9 @@ imposti.
 - **Mai senza la VPN** è acceso finché non lo spegni (finché non aggiungi una VPN appare spento e non si può cambiare): quando la VPN cade non esce nulla, ciò che invii aspetta
   sul telefono, cifrato, e un avviso lo dice, con **Riconnetti**. Spento, Erevos va diretto finché la VPN è
   caduta, e i server vedono il tuo indirizzo internet. Una cosa non la trattiene: con un file WireGuard che manda nella VPN solo alcuni indirizzi, gli altri vanno diretti, come chiede il file.
-- **Proxy di riserva:** sotto WireGuard puoi aggiungere, accanto al file, un proxy SOCKS5 o HTTPS. Quando il server
+- **Proxy di riserva:** sotto WireGuard puoi aggiungere, accanto al file, un proxy SOCKS5, HTTPS o Shadowsocks 2022,
+  scritto o dal suo codice QR (**Scansiona un codice QR** in quella scheda), come lo è il proxy di un server Erevos.
+  Quando il server
   WireGuard non risponde, Erevos passa da quel proxy, e torna da solo a WireGuard appena risponde; intanto lo
   schermo lo dice. Con **Mai senza la VPN** acceso, niente esce diretto anche se cadono entrambi. Non viene
   provato prima che serva. Solo sul telefono.

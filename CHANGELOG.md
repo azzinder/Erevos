@@ -8,6 +8,19 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## Unreleased
+
+### For you
+
+- **The proxy of an Erevos server as the backup of WireGuard** (Android, Settings, VPN of the app): the backup proxy took
+  only SOCKS5 or HTTPS, and the proxy of an Erevos server is Shadowsocks. Now it takes that too, and **Scan a QR code**
+  in its card fills in the fields, from any proxy's code. Nothing is kept before **Save the backup proxy** (#270).
+
+### Under the hood
+
+- A Shadowsocks backup proxy counts as up only once it has answered: one that takes connections and says nothing, as with
+  a wrong key, shows as the VPN being down, and nothing goes straight around it (#270).
+
 ## 3.2.2 (2026-12-26)
 
 Erevos 3.0.2 for Erevos's own chats and calls, with what is below.

@@ -2241,7 +2241,8 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
 - **Never without the VPN** is on unless you turn it off (until you add a VPN it shows off, and cannot be changed): when the VPN is down nothing goes out, what you send
   waits on the phone, encrypted, and a banner says so, with **Connect again**. Off, Erevos goes straight while the
   VPN is down, and servers see your internet address. One thing it does not hold back: with a WireGuard file that sends only some addresses through the VPN, the rest go straight, as the file asks.
-- **Backup proxy:** under WireGuard you can add a SOCKS5 or HTTPS proxy beside the file. When the WireGuard server
+- **Backup proxy:** under WireGuard you can add a SOCKS5, HTTPS or Shadowsocks 2022 proxy beside the file,
+  typed or from its QR code (**Scan a QR code** in that card), as the proxy of an Erevos server is. When the WireGuard server
   does not answer, Erevos goes through that proxy instead, and back to WireGuard by itself once it answers; the
   screen says so meanwhile. With **Never without the VPN** on, nothing goes straight even when both are down. It is
   not tried before it is needed. On a phone only.

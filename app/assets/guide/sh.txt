@@ -2298,7 +2298,8 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
 - **Nikad bez VPN-a** je uključeno dok ga ne isključite (dok ne dodate VPN prikazuje se isključeno i ne može se mijenjati): kad VPN padne ništa ne izlazi, ono što pošaljete
   čeka na telefonu, šifrirano, i traka to kaže, uz **Poveži ponovo**. Isključeno, Erevos ide direktno dok je VPN
   pao, i serveri vide vašu internet adresu. Jednu stvar ne zadržava: uz WireGuard datoteku koja kroz VPN šalje samo neke adrese, ostale idu direktno, kako datoteka traži.
-- **Rezervni proxy:** pod WireGuard možete, pored datoteke, dodati SOCKS5 ili HTTPS proxy. Kad WireGuard server ne
+- **Rezervni proxy:** pod WireGuard možete, pored datoteke, dodati SOCKS5, HTTPS ili Shadowsocks 2022 proxy,
+  upisan ili iz njegovog QR koda (**Skeniraj QR kod** na toj kartici), kakav je proxy Erevos servera. Kad WireGuard server ne
   odgovara, Erevos ide kroz taj proxy, i sam se vraća na WireGuard čim on odgovori; ekran to u međuvremenu kaže.
   Uz uključeno **Nikad bez VPN-a**, ništa ne izlazi direktno čak ni ako oba padnu. Ne isprobava se prije nego
   što zatreba. Samo na telefonu.

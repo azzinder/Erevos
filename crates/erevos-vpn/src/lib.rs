@@ -98,7 +98,7 @@ pub(crate) struct Core {
     /// The spare proxy, and whether what was last sent went through it, and whether it answered.
     spare: Option<Proxy>,
     on_spare: AtomicBool,
-    spare_up: AtomicBool,
+    spare_up: Arc<AtomicBool>,
     /// When the quiet server was last asked again, while the spare carries things.
     asked_again: Mutex<Option<std::time::Instant>>,
 }
@@ -204,13 +204,21 @@ impl Core {
                             tunnel.again();
                         }
                     }
-                    return match upstream::through(spare, host, port).await {
+                    // A Shadowsocks server says nothing as a connection opens, not even to a wrong key: its
+                    // connection says it is up once an answer opens. Silence is not taken as down, nor as
+                    // leave to go straight: it may be the place asked for that does not answer.
+                    let says = spare.kind != Kind::Shadowsocks;
+                    return match upstream::through(spare, host, port, &self.spare_up).await {
                         Ok(line) => {
-                            self.spare_up.store(true, Ordering::Relaxed);
+                            if says {
+                                self.spare_up.store(true, Ordering::Relaxed);
+                            }
                             Ok(line)
                         }
                         Err(upstream::Fail::Target(e)) => {
-                            self.spare_up.store(true, Ordering::Relaxed);
+                            if says {
+                                self.spare_up.store(true, Ordering::Relaxed);
+                            }
                             Err(e)
                         }
                         Err(upstream::Fail::Proxy(_)) => {
@@ -255,7 +263,7 @@ impl Core {
                 if self.home_direct && literal(host).is_some_and(is_home) {
                     return straight(host, port).await;
                 }
-                match upstream::through(proxy, host, port).await {
+                match upstream::through(proxy, host, port, &Arc::default()).await {
                     Ok(line) => {
                         up.store(true, Ordering::Relaxed);
                         Ok(line)
@@ -295,7 +303,7 @@ impl Vpn {
             Way::Proxy(proxy) => Running::Proxy(proxy, AtomicBool::new(true)),
         };
         let spare = if matches!(way, Running::Wire(_)) { settings.spare } else { None };
-        let core = Arc::new(Core { way, never_without: settings.never_without, home_direct: settings.home_direct, spare, on_spare: AtomicBool::new(false), spare_up: AtomicBool::new(false), asked_again: Mutex::new(None) });
+        let core = Arc::new(Core { way, never_without: settings.never_without, home_direct: settings.home_direct, spare, on_spare: AtomicBool::new(false), spare_up: Arc::default(), asked_again: Mutex::new(None) });
         let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0)).await?;
         let port = listener.local_addr()?.port();
         let secret: [u8; 24] = rand::random();

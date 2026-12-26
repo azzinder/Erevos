@@ -2395,7 +2395,9 @@ enquanto você não a definir.
 - **Nunca sem a VPN** fica ligado enquanto você não desligar (até você adicionar uma VPN ele aparece desligado e não pode ser mudado): quando a VPN cai nada sai, o que você envia
   espera no celular, criptografado, e um aviso diz isso, com **Conectar de novo**. Desligado, o Erevos vai direto
   enquanto a VPN está caída, e os servidores veem seu endereço de internet. Uma coisa ele não segura: com um arquivo WireGuard que manda só alguns endereços pela VPN, os outros vão direto, como o arquivo pede.
-- **Proxy reserva:** em WireGuard você pode adicionar, ao lado do arquivo, um proxy SOCKS5 ou HTTPS. Quando o
+- **Proxy reserva:** em WireGuard você pode adicionar, ao lado do arquivo, um proxy SOCKS5, HTTPS ou
+  Shadowsocks 2022, digitado ou a partir do código QR (**Escanear um código QR** nesse cartão), como é o proxy de um
+  servidor Erevos. Quando o
   servidor WireGuard não responde, o Erevos passa por esse proxy, e volta sozinho ao WireGuard assim que ele
   responder; enquanto isso a tela diz. Com **Nunca sem a VPN** ligado, nada sai direto mesmo que os dois caiam.
   Ele não é testado antes de ser necessário. Só no celular.

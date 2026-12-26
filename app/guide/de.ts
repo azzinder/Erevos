@@ -2563,7 +2563,9 @@ ist aus, solange du es nicht einrichtest.
 - **Nie ohne VPN** ist an, solange du es nicht ausschaltest (bis du ein VPN hinzufügst, steht es auf Aus und lässt sich nicht ändern): Fällt das VPN aus, geht nichts hinaus, was
   du sendest, wartet verschlüsselt auf dem Telefon, und ein Banner sagt es, mit **Neu verbinden**. Ist es aus,
   geht Erevos direkt, solange das VPN ausgefallen ist, und die Server sehen deine Internetadresse. Eines hält es nicht zurück: Bei einer WireGuard-Datei, die nur einige Adressen durch das VPN schickt, gehen die übrigen direkt, wie die Datei es verlangt.
-- **Ersatz-Proxy:** Unter WireGuard kannst du neben der Datei einen SOCKS5- oder HTTPS-Proxy angeben. Antwortet der
+- **Ersatz-Proxy:** Unter WireGuard kannst du neben der Datei einen SOCKS5-, HTTPS- oder
+  Shadowsocks-2022-Proxy angeben, getippt oder aus seinem QR-Code (**QR-Code scannen** in dieser Karte), wie es der
+  Proxy eines Erevos-Servers ist. Antwortet der
   WireGuard-Server nicht, geht Erevos stattdessen über diesen Proxy und von selbst zurück zu WireGuard, sobald es
   antwortet; der Bildschirm sagt es solange. Ist **Nie ohne VPN** an, geht nichts direkt, auch wenn beide
   ausfallen. Er wird nicht ausprobiert, bevor er gebraucht wird. Nur auf dem Telefon.

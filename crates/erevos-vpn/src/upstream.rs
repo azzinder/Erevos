@@ -8,6 +8,7 @@
 //! phone, so no name is asked outside it.
 
 use std::io;
+use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
 use base64::Engine;
@@ -67,15 +68,16 @@ fn target(kind: io::ErrorKind, text: &str) -> Fail {
 
 /// A connection to `host:port` through `via`. A proxy that does not take the connection, or its
 /// greeting, in time is a proxy that is down; one that took them and then does not open the place
-/// in time has a place that does not answer.
-pub async fn through(via: &Proxy, host: &str, port: u16) -> Result<Line, Fail> {
+/// in time has a place that does not answer. `heard` is set by
+/// a Shadowsocks server's connection once it is answered (src/shadow.rs): the others say so as it opens.
+pub(crate) async fn through(via: &Proxy, host: &str, port: u16, heard: &Arc<AtomicBool>) -> Result<Line, Fail> {
     let quiet = || proxy(io::ErrorKind::TimedOut, "the proxy does not answer");
     let tcp = tokio::time::timeout(crate::ANSWER, TcpStream::connect((via.host.as_str(), via.port))).await.map_err(|_| quiet())?.map_err(Fail::Proxy)?;
     let _ = tcp.set_nodelay(true);
     let asked = async {
         match via.kind {
             Kind::Socks5 => socks5(tcp, via, host, port).await,
-            Kind::Shadowsocks => crate::shadow::through(tcp, via, host, port).await,
+            Kind::Shadowsocks => crate::shadow::through(tcp, via, host, port, heard).await,
             Kind::Http => connect(tcp, via, host, port).await,
             Kind::Https => {
                 let mut roots = RootCertStore::empty();
