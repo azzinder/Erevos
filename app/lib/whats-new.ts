@@ -26,6 +26,7 @@ export type WhatsNew = Changes & { version: string };
 export const NEXT: Changes = {
   forYou: [
     mark("**The proxy of an Erevos server as the backup of WireGuard** (Android, Settings, VPN of the app): the backup proxy can be a Shadowsocks server too, and **Scan a QR code** there fills it in."),
+    mark("**A WireGuard file and a proxy stay saved side by side** (Android, Settings, VPN of the app): adding one deleted the other. Now you choose there which one Erevos uses, with a tap."),
   ],
   underTheHood: [],
 };

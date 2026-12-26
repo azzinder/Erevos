@@ -2417,6 +2417,9 @@ la configures.
   de WireGuard no responde, Erevos pasa por ese proxy, y vuelve solo a WireGuard en cuanto responde; mientras
   tanto la pantalla lo dice. Con **Nunca sin la VPN** encendido, nada sale directo aunque caigan los dos. No se
   prueba antes de hacer falta. Solo en el teléfono.
+- **Más de una:** un archivo WireGuard, un proxy y un camino DNS quedan guardados a la vez en el teléfono: añadir uno no
+  borra los otros. En **Cuál usa Erevos** toca el que quieras; los demás esperan, y nada pasa por ellos. **Quitar esta
+  VPN** borra solo lo de la pestaña abierta.
 - **Camino DNS,** en el teléfono, para una red que no deja salir nada salvo las búsquedas de nombres: en **Camino
   DNS** escribe la zona y la clave que te da quien tiene un servidor Soar, y toca **Probar y guardar**. Lo que envía
   Erevos va entonces dentro de preguntas y respuestas DNS, por los servidores de nombres de la red en la que estás

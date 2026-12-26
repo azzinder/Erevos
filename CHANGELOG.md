@@ -15,6 +15,9 @@ and 0.1.15 never came out.
 - **The proxy of an Erevos server as the backup of WireGuard** (Android, Settings, VPN of the app): the backup proxy took
   only SOCKS5 or HTTPS, and the proxy of an Erevos server is Shadowsocks. Now it takes that too, and **Scan a QR code**
   in its card fills in the fields, from any proxy's code. Nothing is kept before **Save the backup proxy** (#270).
+- **A WireGuard file and a proxy stay saved side by side** (Android, Settings, VPN of the app): the app kept one, so adding
+  a WireGuard file deleted the proxy, and a proxy deleted the file, with no word of it. Now both stay, a DNS road too,
+  and under **Which one Erevos uses** a tap changes between them. **Remove this VPN** deletes only the one of its tab (#272).
 
 ### Under the hood
 

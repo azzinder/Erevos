@@ -75,7 +75,7 @@ test('the road starts inside the app and the VPN takes it as its proxy: nothing 
   // The screen tries it on the space's own server, never on a call server straight before.
   const screen = source('app/vpn.tsx');
   assert.match(screen, /if \(next && can === 'full' && setting\.kind !== 'soar'\)/);
-  assert.match(screen, /kind: 'soar', name, conf: ''/);
+  assert.match(screen, /kind: 'soar', zone: name, key: roadKey\.trim\(\)/);
   // Never the server of a space that goes through Tor, outside Tor: not through the road either.
   const tried = screen.slice(screen.indexOf('async function tryRoad'), screen.indexOf('async function remove'));
   assert.match(tried, /const data = torOff\(\) \? await loadCurrentSpaceData\(\)\.catch\(\(\) => null\) : null;/);

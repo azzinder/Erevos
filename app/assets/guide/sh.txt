@@ -2303,6 +2303,9 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
   odgovara, Erevos ide kroz taj proxy, i sam se vraća na WireGuard čim on odgovori; ekran to u međuvremenu kaže.
   Uz uključeno **Nikad bez VPN-a**, ništa ne izlazi direktno čak ni ako oba padnu. Ne isprobava se prije nego
   što zatreba. Samo na telefonu.
+- **Više od jednog:** WireGuard datoteka, proxy i DNS put ostaju sačuvani zajedno na telefonu: dodavanje jednog ne briše
+  ostale. Pod **Šta Erevos koristi** dodirnite ono što želite; ostali čekaju, i ništa ne ide kroz njih. **Ukloni ovaj
+  VPN** briše samo ono iz otvorene kartice.
 - **DNS put,** na telefonu, za mrežu koja ne pušta van ništa osim traženja imena: pod **DNS put** upišite zonu i
   ključ koje vam daje onaj tko drži Soar server, i dodirnite **Isprobaj i sačuvaj**. Ono što Erevos šalje tada ide
   unutar DNS pitanja i odgovora, preko imenskih servera mreže na kojoj ste i javnih, do tog servera, koji ga otvara

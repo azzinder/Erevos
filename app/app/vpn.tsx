@@ -13,7 +13,7 @@ import { pickFile, TooLargeError } from '../lib/pick-file';
 import { readQrPhoto } from '../lib/read-qr';
 import { callRelay, onTorWay, torOff } from '../lib/relay';
 import { OUR_ROAD } from '../lib/road-auto';
-import { bytesSaid, checkedSpare, hostFine, keepVpn, loadVpn, NO_VPN, roadAutoSet, roadHeldBy, roadKeyFine, seenAddress, setRoadAuto, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnChoice, vpnLive, zoneFine, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
+import { bytesSaid, checkedSpare, choosePart, hostFine, keepVpn, keptParts, loadVpn, NO_VPN, partOf, roadAutoSet, roadHeldBy, roadKeyFine, seenAddress, setRoadAuto, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnChoice, vpnLive, vpnName, withoutPart, zoneFine, type VpnLive, type VpnPart, type VpnSetting } from '../lib/vpn';
 import { LINK_REFUSALS, readProxyLink, SS_METHODS, ssKeyFine } from '../lib/proxy-link';
 import { CONF_ERRORS, confName, readConf } from '../lib/vpn-conf';
 import { onVpnNow, vpnCallsCan, vpnNow, type VpnState } from '../lib/vpn-now';
@@ -94,7 +94,13 @@ function nameFor(kind: 'socks5' | 'https' | 'ss', name: string): string {
 
 export default function VpnScreen() {
   const can = vpnCan();
-  const [setting, setSetting] = useState<VpnSetting | null>(null);
+  const [setting, setSettingShown] = useState<VpnSetting | null>(null);
+  // The setting as last kept: an answer that comes late is not written over a newer one.
+  const latest = useRef<VpnSetting | null>(null);
+  const setSetting = useCallback((next: VpnSetting) => {
+    latest.current = next;
+    setSettingShown(next);
+  }, []);
   const [now, setNow] = useState(vpnNow);
   const [live, setLive] = useState<VpnLive | null>(null);
   // What is said of the last thing done: under the button that scanned when that was a scan, as the end of
@@ -156,13 +162,14 @@ export default function VpnScreen() {
           setSpareUser(kept.spare.user);
           setSparePass(kept.spare.pass);
         }
-        if (kept.kind === 'soar') {
-          setTab('road');
+        if (kept.kind !== 'wire') setTab(partOf(kept.kind));
+        // What is kept shows in its own fields, whichever of it is in use (#272).
+        if (kept.zone) {
           setZone(kept.zone);
           setRoadKey(kept.key);
-        } else if (kept.kind !== 'wire') {
-          setTab('proxy');
-          setKind(kept.kind);
+        }
+        if (kept.proxy) {
+          setKind(kept.proxy);
           setHost(kept.host);
           setPort(kept.port ? String(kept.port) : '');
           setUser(kept.user);
@@ -170,7 +177,7 @@ export default function VpnScreen() {
         }
       })
       .catch(() => setSetting(NO_VPN));
-  }, [can]);
+  }, [can, setSetting]);
 
   // While the road runs by itself, the person's own VPN does not: it shows as down if set, off if not.
   const personState: VpnState = now.road ? (setting?.on ? 'down' : 'off') : now.state;
@@ -206,7 +213,7 @@ export default function VpnScreen() {
   const keep = useCallback(async (next: VpnSetting) => {
     await setVpn(next);
     if (shown.current) setSetting(next);
-  }, []);
+  }, [setSetting]);
 
   function said(error: unknown): string {
     const word = plainError(error);
@@ -230,8 +237,8 @@ export default function VpnScreen() {
       const where = await place();
       if (!where) return null;
       const seen = await soon(seenAddress(where, true), SEEN_WAIT);
-      const next = { ...of, seen, seenAt: Date.now() };
-      await keepQuietly(next);
+      // Changed while it was asked: the answer was of what ran before, and is not kept.
+      if (latest.current === of) await keepQuietly({ ...of, seen, seenAt: Date.now() });
       return seen;
     } catch {
       return null;
@@ -321,7 +328,7 @@ export default function VpnScreen() {
     }
     setBusy(true);
     try {
-      await keep({ ...setting, kind: 'wire', conf: text, name: confName(fileName, read), host: '', port: 0, user: '', pass: '', seen: '', seenAt: 0 });
+      await keep({ ...setting, kind: 'wire', conf: text, name: confName(fileName, read), seen: '', seenAt: 0 });
       setNote(
         read.everything
           ? t('Saved, encrypted, on this device only. Turn the VPN on above.')
@@ -399,7 +406,7 @@ export default function VpnScreen() {
     setNote('');
     setBusy(true);
     const was = setting;
-    const next: VpnSetting = { ...setting, on: true, kind: kind as VpnKind, name: `${host.trim()}:${portNumber}`, conf: '', host: host.trim(), port: portNumber, user, pass, seen: '', seenAt: 0 };
+    const next: VpnSetting = { ...setting, on: true, kind, proxy: kind, host: host.trim(), port: portNumber, user, pass, seen: '', seenAt: 0 };
     try {
       let own = setting.own;
       if (can === 'full' && !setting.on) {
@@ -477,7 +484,10 @@ export default function VpnScreen() {
     setNote('');
     setBusy(true);
     try {
-      await keep({ ...setting, spare });
+      const next = { ...setting, spare };
+      // Beside a file that is not in use now: kept, and what runs goes on.
+      if (setting.kind === 'wire') await keep(next);
+      else await keepQuietly(next);
       if (!spare) {
         setSpareHost('');
         setSparePort('');
@@ -531,7 +541,7 @@ export default function VpnScreen() {
     setBusy(true);
     const was = setting;
     const name = zone.trim().toLowerCase().replace(/\.$/, '');
-    const next: VpnSetting = { ...setting, on: true, kind: 'soar', name, conf: '', host: '', port: 0, user: '', pass: '', zone: name, key: roadKey.trim(), seen: '', seenAt: 0 };
+    const next: VpnSetting = { ...setting, on: true, kind: 'soar', zone: name, key: roadKey.trim(), seen: '', seenAt: 0 };
     try {
       await keep(next);
       // In a space that goes through Tor its server is never asked outside Tor, the road included.
@@ -563,18 +573,57 @@ export default function VpnScreen() {
     }
   }
 
-  async function remove() {
+  /** Uses another of what is kept (#272), as the VPN is now: on, it runs at once; off, it waits for the switch. */
+  async function choose(part: VpnPart) {
+    if (!setting || busy || part === partOf(setting.kind)) return;
+    const next = choosePart(setting, part);
+    if (!next) return;
+    setNote('');
+    setBusy(true);
+    try {
+      await keep(next);
+      setTab(part);
+    } catch (error) {
+      // It could not start: what was there before is put back.
+      await keep(setting).catch(() => undefined);
+      setNote(said(error));
+    } finally {
+      if (shown.current) setBusy(false);
+    }
+  }
+
+  /** Deletes what the open tab keeps; what is in use goes on when it is another. */
+  async function remove(part: VpnPart) {
     if (!setting || busy) return;
-    const ok = await confirm(t('Remove this VPN?'), t('Its file, or its address and password, are deleted from this device, and Erevos reaches its servers straight again.'), t('Remove'));
+    const inUse = part === partOf(setting.kind);
+    const ok = await confirm(
+      t('Remove this VPN?'),
+      inUse
+        ? t('Its file, or its address and password, are deleted from this device, and Erevos reaches its servers straight again.')
+        : t('Its file, or its address and password, are deleted from this device. What Erevos uses now stays as it is.'),
+      t('Remove'),
+    );
     if (!ok) return;
     setBusy(true);
     try {
-      await keep(NO_VPN);
-      setHost('');
-      setPort('');
-      setUser('');
-      setPass('');
-      setNote(t('Removed.'));
+      const next = withoutPart(setting, part);
+      if (inUse) await keep(next);
+      else await keepQuietly(next);
+      if (part === 'proxy') {
+        setHost('');
+        setPort('');
+        setUser(nameFor(kind, ''));
+        setPass('');
+      } else if (part === 'road') {
+        setZone(OUR_ROAD.zone);
+        setRoadKey(OUR_ROAD.key);
+      } else {
+        setSpareHost('');
+        setSparePort('');
+        setSpareUser(nameFor(spareKind, ''));
+        setSparePass('');
+      }
+      setNote(inUse && usable(next) ? t('Removed. The VPN is off, and {name} is still saved.', { name: vpnName(next) }) : t('Removed.'));
     } catch (error) {
       setNote(said(error));
     } finally {
@@ -600,7 +649,18 @@ export default function VpnScreen() {
 
   const have = setting !== null && usable(setting);
   const roadHeld = roadHeldBy();
-  const read = setting?.kind === 'wire' && setting.conf ? readConf(setting.conf) : null;
+  // What is kept, and which of it is in use: the file's own words are said of the tunnel only while it is.
+  const kept = setting ? keptParts(setting) : [];
+  const using = setting ? partOf(setting.kind) : null;
+  const file = setting?.conf ? readConf(setting.conf) : null;
+  const read = using === 'wire' ? file : null;
+  const partLabel = (part: VpnPart) => (setting ? `${part === 'wire' ? 'WireGuard' : part === 'proxy' ? t('Proxy') : t('DNS road')} · ${vpnName(setting, part)}` : '');
+  const savedLine = (part: VpnPart) =>
+    setting && kept.includes(part) ? (
+      <Text variant="caption" tone="faint">
+        {part === using ? t('In use: {name}.', { name: vpnName(setting, part) }) : t('Saved, not in use: {name}.', { name: vpnName(setting, part) })}
+      </Text>
+    ) : null;
   const state = personState;
   const seenIsOwn = !!setting?.seen && !!setting.own && setting.seen === setting.own;
 
@@ -613,10 +673,10 @@ export default function VpnScreen() {
           text={
             have && setting
               ? state === 'up' && live?.spare
-                ? t('{name} · backup proxy', { name: setting.name })
+                ? t('{name} · backup proxy', { name: vpnName(setting) })
                 : state === 'up' && live?.rtt != null
-                  ? `${setting.name} · ${live.rtt} ms`
-                  : setting.name
+                  ? `${vpnName(setting)} · ${live.rtt} ms`
+                  : vpnName(setting)
               : t('None set yet.')
           }
           on={on}
@@ -814,7 +874,21 @@ export default function VpnScreen() {
         </Card>
       ) : null}
 
-      <SectionTitle title={have ? t('Change it') : t('Add yours')} />
+      {kept.length > 1 ? (
+        <Card>
+          <Text variant="bodyStrong">{t('Which one Erevos uses')}</Text>
+          <Row wrap>
+            {kept.map((part) => (
+              <Chip key={part} label={partLabel(part)} selected={part === using} disabled={busy} onPress={() => void choose(part)} />
+            ))}
+          </Row>
+          <Text variant="caption" tone="muted">
+            {t('They all stay saved, encrypted, on this device only. Tap one and Erevos uses that; the others wait, and nothing goes through them.')}
+          </Text>
+        </Card>
+      ) : null}
+
+      <SectionTitle title={kept.length > 0 ? t('Change it') : t('Add yours')} />
       {can === 'full' ? (
         <Row wrap>
           <Chip label="WireGuard" selected={tab === 'wire'} onPress={() => setTab('wire')} />
@@ -828,7 +902,9 @@ export default function VpnScreen() {
             <Text variant="caption" tone="faint">
               {t('In use: {name}, server {where}.', { name: setting.name, where: `${read.host}:${read.port}` })}
             </Text>
-          ) : null}
+          ) : (
+            savedLine('wire')
+          )}
           <Row wrap>
             <Button title={t('Choose a .conf file')} kind="secondary" compact disabled={busy} onPress={() => void chooseFile()} />
             <Button title={t('Scan a QR code')} kind="secondary" compact disabled={busy} onPress={() => void scan()} />
@@ -842,7 +918,7 @@ export default function VpnScreen() {
           </Text>
         </Card>
       ) : null}
-      {tab === 'wire' && can === 'full' && read && typeof read === 'object' && setting ? (
+      {tab === 'wire' && can === 'full' && file && typeof file === 'object' && setting ? (
         <Card>
           <Text variant="bodyStrong">{t('Backup proxy')}</Text>
           <Text variant="caption" tone="muted">
@@ -899,6 +975,7 @@ export default function VpnScreen() {
       ) : null}
       {tab === 'road' && can === 'full' ? (
         <Card>
+          {savedLine('road')}
           <Text variant="caption" tone="muted">
             {t(
               'For a network that lets nothing out but name lookups: what Erevos sends goes inside DNS questions and answers, through the name servers of the network and public ones, to a Soar server, which opens it from there. It is slow, for messages rather than files, and calls may not go through it. Use it only when nothing else gets out.',
@@ -922,6 +999,7 @@ export default function VpnScreen() {
       ) : null}
       {(tab === 'wire' || tab === 'road') && can === 'full' ? null : (
         <Card>
+          {savedLine('proxy')}
           <Row wrap>
             <Chip label="SOCKS5" selected={kind === 'socks5'} onPress={() => chooseKind('socks5')} />
             <Chip label="HTTPS" selected={kind === 'https'} onPress={() => chooseKind('https')} />
@@ -961,9 +1039,9 @@ export default function VpnScreen() {
           </Text>
         </Card>
       )}
-      {have ? (
+      {kept.includes(tab) ? (
         <Row wrap>
-          <Button title={t('Remove this VPN')} kind="secondary" compact disabled={busy} onPress={() => void remove()} />
+          <Button title={t('Remove this VPN')} kind="secondary" compact disabled={busy} onPress={() => void remove(tab)} />
         </Row>
       ) : null}
       {told.text && told.by === 'end' ? <Text tone="muted">{told.text}</Text> : null}

@@ -2241,6 +2241,9 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
   does not answer, Erevos goes through that proxy instead, and back to WireGuard by itself once it answers; the
   screen says so meanwhile. With **Never without the VPN** on, nothing goes straight even when both are down. It is
   not tried before it is needed. On a phone only.
+- **More than one:** a WireGuard file, a proxy and a DNS road stay saved side by side, on a phone: adding one does not
+  delete the others. Under **Which one Erevos uses** tap the one you want; the others wait, and nothing goes through
+  them. **Remove this VPN** deletes only the one of the tab you are in.
 - **DNS road,** on a phone, for a network that lets nothing out but name lookups: under **DNS road** type the zone
   and the key that whoever runs a Soar server gives you, and tap **Test and save**. What Erevos sends then goes
   inside DNS questions and answers, through the name servers of the network you are on and public ones, to that

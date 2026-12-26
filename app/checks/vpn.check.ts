@@ -23,7 +23,7 @@ import { setCore } from '../lib/core';
 import { callsAroundVpn, callsNone, callsOff, callsOffHere, callsOffLine, callsOffNote, callsVpnNote, callsVpnShut } from '../lib/modes';
 import { setNostr } from '../lib/nostr';
 import { setThroughTor, type CallRelay } from '../lib/relay';
-import { applyVpn, bytesSaid, callRelayThroughVpn, checkedSpare, checkedVpn, hostFine, keepVpn, loadVpn, NO_VPN, plainTunnel, seenAddress, setVpn, stunPlace, turnPlace, usable, vpnAgain, vpnChoice, vpnForward, vpnPlainSeen, vpnSocks, wireOf } from '../lib/vpn';
+import { applyVpn, bytesSaid, callRelayThroughVpn, checkedSpare, checkedVpn, choosePart, hostFine, keepVpn, keptParts, loadVpn, NO_VPN, plainTunnel, seenAddress, setVpn, stunPlace, turnPlace, usable, vpnAgain, vpnChoice, vpnForward, vpnName, vpnPlainSeen, vpnSocks, wireOf, withoutPart, type VpnSetting } from '../lib/vpn';
 import { CONF_ERRORS, confName, confServer, isIp, readConf } from '../lib/vpn-conf';
 import { lentOnly, onVpnNow, setVpnCalls, setVpnNow, vpnHolds, vpnNow, vpnOn, vpnPlain } from '../lib/vpn-now';
 
@@ -464,7 +464,7 @@ test('a backup proxy is kept beside the WireGuard file, given to the core with i
   // The screen says when the spare carries things.
   const screen = source('app', 'vpn.tsx');
   assert.ok(screen.includes("t('WireGuard does not answer: Erevos goes through the backup proxy, and back by itself once WireGuard answers.')"));
-  assert.ok(screen.includes("{tab === 'wire' && can === 'full' && read && typeof read === 'object' && setting ? ("));
+  assert.ok(screen.includes("{tab === 'wire' && can === 'full' && file && typeof file === 'object' && setting ? ("));
   for (const lang of ['en', 'el', 'de', 'es', 'fr', 'it', 'pt', 'sh']) {
     const guide = source('guide', `${lang}.ts`);
     const bullets = guide.slice(guide.indexOf('{#vpn}'), guide.indexOf('{#tor}')).split('\n- ');
@@ -512,7 +512,8 @@ test('with no VPN added its switches show off and cannot be changed; «Never wit
   assert.match(screen, /<View style=\{unread \? \{ opacity: 0 \} : undefined\}>\n\s+<Toggle on=\{on\} \/>\n\s+<\/View>/);
   assert.match(screen, /accessibilityState=\{unread \? \{ disabled: true, busy: true \} : \{ checked: on, disabled: !!disabled \}\}/);
   // A VPN removed leaves the choices as before any was added, so the next one starts with «Never without the VPN» on.
-  assert.match(screen, /await keep\(NO_VPN\);/);
+  assert.deepEqual(withoutPart({ ...added, never: false, home: true }, 'wire'), NO_VPN);
+  assert.match(screen, /const next = withoutPart\(setting, part\);\n\s+if \(inUse\) await keep\(next\);/);
   assert.equal(NO_VPN.never, true);
   assert.equal(NO_VPN.home, false);
   // The guide says it in every language, in the VPN's own part.
@@ -629,4 +630,97 @@ test('a tunnel with no post-quantum key connects, and home says so once for its 
   const banner = source('components', 'vpn-banner.tsx');
   assert.match(banner, /now\.state === 'up' && plain\) return <PlainBanner/);
   assert.match(source('app', 'index.tsx'), /<VpnBanner \/>/);
+});
+
+test('a WireGuard file, a proxy and a DNS road stay saved side by side, and one of them runs (#272)', async () => {
+  const started: string[] = [];
+  let fails = false;
+  const fake = {
+    vpnStart: async (settings: string) => {
+      if (fails) throw new Error('no-peer');
+      started.push((JSON.parse(settings) as { kind: string }).kind);
+    },
+    vpnStop: async () => void started.push('stop'),
+    vpnStatus: async () => JSON.stringify({ on: true, up: true }),
+    vpnAgain: async () => undefined,
+    vpnSeen: async () => '',
+  };
+  setCore(fake as unknown as Parameters<typeof setCore>[0]);
+  const spare = { kind: 'socks5' as const, host: 'spare.example.org', port: 1080, user: '', pass: '' };
+  const proxy = { on: true, kind: 'ss' as const, host: 'proxy.example.org', port: 8388, user: '2022-blake3-aes-256-gcm', pass: KEY_A };
+  const set = store.set.bind(store);
+  try {
+    // A proxy kept before #272 says its kind only as the way in use: it is not lost as a file is added.
+    store.set('erevos.vpn', JSON.stringify({ ...proxy, name: 'proxy.example.org:8388', conf: '' }));
+    const old = await loadVpn();
+    assert.equal(old.proxy, 'ss');
+    assert.deepEqual(keptParts(old), ['proxy']);
+    // As app/vpn.tsx takeConf adds the file.
+    await setVpn({ ...old, kind: 'wire', conf: USUAL, name: 'proton', spare, seen: '', seenAt: 0 });
+    const both = await loadVpn();
+    assert.deepEqual(keptParts(both), ['wire', 'proxy']);
+    assert.equal(vpnName(both), 'proton');
+    assert.equal(vpnName(both, 'proxy'), 'proxy.example.org:8388');
+    // Only what is chosen reaches the core: nothing of the proxy beside the file, nor of the file beside the proxy.
+    assert.ok(!JSON.stringify(wireOf(both)).includes('proxy.example.org'));
+    const other = choosePart({ ...both, seen: '1.2.3.4', seenAt: 5 }, 'proxy')!;
+    assert.deepEqual(wireOf(other), { kind: 'ss', host: 'proxy.example.org', port: 8388, method: '2022-blake3-aes-256-gcm', key: KEY_A, never: true, home: false });
+    assert.equal(other.seen, '', 'the address seen through one is not said of the other');
+    // Changed, twice and back, and at once from two places: both stay whole.
+    await setVpn(other);
+    await setVpn(other);
+    await setVpn(choosePart(await loadVpn(), 'wire')!);
+    assert.deepEqual(started, ['wire', 'ss', 'ss', 'wire']);
+    await Promise.all([setVpn(other), setVpn(both)]);
+    const after = await loadVpn();
+    assert.deepEqual([after.conf, after.name, after.host, after.port, after.user, after.pass, after.proxy, after.spare], [USUAL, 'proton', 'proxy.example.org', 8388, proxy.user, KEY_A, 'ss', spare]);
+
+    // Interrupted: the keystore takes nothing, so what was kept is as it was, and nothing else runs.
+    await setVpn(both);
+    started.length = 0;
+    store.set = () => { throw new Error('keystore'); };
+    await assert.rejects(setVpn(other), /keystore/);
+    store.set = set;
+    assert.equal((await loadVpn()).kind, 'wire');
+    assert.deepEqual(started, []);
+    // The core does not start it: what was there is put back whole, as the screen does.
+    fails = true;
+    await assert.rejects(setVpn(other), /no-peer/);
+    fails = false;
+    await setVpn(both);
+    assert.deepEqual(await loadVpn(), both);
+
+    // One that is not in use is deleted: what runs is not started again, and goes on.
+    started.length = 0;
+    await keepVpn(withoutPart(both, 'proxy'));
+    const file = await loadVpn();
+    assert.deepEqual(started, []);
+    assert.deepEqual([file.on, file.kind, file.conf, file.proxy, file.host, file.pass], [true, 'wire', USUAL, '', '', '']);
+    // The one in use is deleted: off, and the other does not take over by itself. Its backup proxy goes with the file.
+    const left = withoutPart(both, 'wire');
+    assert.deepEqual([left.on, left.kind, left.conf, left.name, left.spare, left.host], [false, 'ss', '', '', null, 'proxy.example.org']);
+    assert.deepEqual(withoutPart(left, 'proxy'), NO_VPN);
+
+    // A DNS road beside them, and turned off alone: it is kept.
+    const road: VpnSetting = { ...both, kind: 'soar', zone: 't.example.org', key: KEY_B };
+    assert.deepEqual(keptParts(road), ['wire', 'proxy', 'road']);
+    await setVpn({ ...NO_VPN, kind: 'soar', zone: 't.example.org', key: KEY_B });
+    assert.equal((await loadVpn()).zone, 't.example.org');
+    // What could not run is not offered.
+    assert.equal(choosePart(both, 'road'), null);
+    assert.equal(choosePart({ ...both, pass: 'no key' }, 'proxy'), null);
+  } finally {
+    store.set = set;
+    await setVpn(NO_VPN);
+    setCore(null);
+  }
+  assert.equal(store.has('erevos.vpn'), false);
+  // The screen: adding one deletes nothing of another, and a late answer is not written over a newer choice.
+  const screen = source('app', 'vpn.tsx');
+  const part = (from: string, to: string) => screen.slice(screen.indexOf(`async function ${from}`), screen.indexOf(`async function ${to}`));
+  assert.doesNotMatch(part('takeConf', 'chooseFile'), /host: ''|pass: ''/);
+  assert.doesNotMatch(part('tryProxy', 'keepSpare'), /conf: ''/);
+  assert.doesNotMatch(part('tryRoad', 'choose'), /conf: ''|host: ''/);
+  assert.match(screen, /if \(latest\.current === of\) await keepQuietly\(/);
+  assert.match(part('choose', 'remove'), /await keep\(setting\)\.catch/);
 });

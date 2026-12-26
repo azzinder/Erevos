@@ -37,17 +37,28 @@ import { lentOnly, setRoadAsks, setVpnCalls, setVpnNow, setVpnPlain, vpnNow, vpn
  */
 export type VpnKind = 'wire' | 'socks5' | 'https' | 'soar' | 'ss';
 
+/** The kinds that are a proxy. */
+export type VpnProxyKind = 'socks5' | 'https' | 'ss';
+
+/** What the person keeps: one of each. */
+export type VpnPart = 'wire' | 'proxy' | 'road';
+
 /** A proxy kept for while WireGuard does not answer; a Shadowsocks server with its method in `user` and its key in `pass`, as in VpnKind. */
 export type VpnSpare = { kind: 'socks5' | 'https' | 'ss'; host: string; port: number; user: string; pass: string };
 
+/**
+ * One of each is kept side by side (#272): a WireGuard file, a proxy and a DNS road. `kind` says
+ * which one runs; the others stay as they are, and are not used until the person chooses them.
+ */
 export type VpnSetting = {
   on: boolean;
   kind: VpnKind;
-  /** What the person sees it called: the file's name, or the proxy's address. */
+  /** The WireGuard file's name, as the person sees it. A proxy goes by its address, a DNS road by its zone (vpnName). */
   name: string;
   /** WireGuard: the provider's file, whole. */
   conf: string;
-  /** A proxy: where it is, and the name and password it asks for, if any. */
+  /** A proxy: which kind it is ('' for none kept), where it is, and the name and password it asks for, if any. */
+  proxy: VpnProxyKind | '';
   host: string;
   port: number;
   user: string;
@@ -70,7 +81,7 @@ export type VpnSetting = {
   plainTold: string;
 };
 
-export const NO_VPN: VpnSetting = { on: false, kind: 'wire', name: '', conf: '', host: '', port: 0, user: '', pass: '', spare: null, zone: '', key: '', never: true, home: false, own: '', seen: '', seenAt: 0, plainTold: '' };
+export const NO_VPN: VpnSetting = { on: false, kind: 'wire', name: '', conf: '', proxy: '', host: '', port: 0, user: '', pass: '', spare: null, zone: '', key: '', never: true, home: false, own: '', seen: '', seenAt: 0, plainTold: '' };
 
 const KEY = 'erevos.vpn';
 
@@ -107,11 +118,14 @@ export function checkedVpn(value: unknown): VpnSetting {
   const v = value as Record<string, unknown>;
   const kind: VpnKind = v.kind === 'socks5' || v.kind === 'https' || v.kind === 'soar' || v.kind === 'ss' ? v.kind : 'wire';
   const port = typeof v.port === 'number' && Number.isInteger(v.port) && v.port > 0 && v.port < 65536 ? v.port : 0;
+  // The proxy kept says its own kind; one kept before #272 was the one in use, and says it in `kind`.
+  const proxy: VpnSetting['proxy'] = kind === 'socks5' || kind === 'https' || kind === 'ss' ? kind : v.proxy === 'socks5' || v.proxy === 'https' || v.proxy === 'ss' ? v.proxy : '';
   const next: VpnSetting = {
     on: v.on === true,
     kind,
     name: text(v.name, 60),
     conf: text(v.conf, 8192),
+    proxy,
     host: text(v.host, 253).trim(),
     port,
     user: text(v.user, 255),
@@ -135,6 +149,43 @@ export function usable(setting: VpnSetting): boolean {
   if (setting.kind === 'soar') return zoneFine(setting.zone) && roadKeyFine(setting.key);
   if (setting.kind === 'ss') return hostFine(setting.host) && setting.port > 0 && ssKeyFine(setting.user, setting.pass);
   return hostFine(setting.host) && setting.port > 0;
+}
+
+export const partOf = (kind: VpnKind): VpnPart => (kind === 'wire' ? 'wire' : kind === 'soar' ? 'road' : 'proxy');
+
+/** `setting` with `part` as the one that runs, or null when none of it is kept that could. What was seen through the other is not said of this one. */
+export function choosePart(setting: VpnSetting, part: VpnPart): VpnSetting | null {
+  const kind: VpnKind | '' = part === 'wire' ? 'wire' : part === 'road' ? 'soar' : setting.proxy;
+  if (!kind) return null;
+  const next: VpnSetting = { ...setting, kind, seen: '', seenAt: 0 };
+  return usable(next) ? next : null;
+}
+
+/** What is kept and could run, whichever of it does. */
+export function keptParts(setting: VpnSetting): VpnPart[] {
+  return (['wire', 'proxy', 'road'] as const).filter((part) => choosePart(setting, part) !== null);
+}
+
+/** What the person sees `part` called: the file's name, the proxy's address, the DNS road's zone. */
+export function vpnName(setting: VpnSetting, part: VpnPart = partOf(setting.kind)): string {
+  if (part === 'wire') return setting.name;
+  return part === 'road' ? setting.zone : `${setting.host}:${setting.port}`;
+}
+
+/**
+ * `setting` with `part` deleted, the backup proxy with the file it stands beside. When it was the
+ * one in use, the VPN is off and another that is kept, if any, is the next to turn on: it never
+ * takes over by itself. With nothing left, as before any was added.
+ */
+export function withoutPart(setting: VpnSetting, part: VpnPart): VpnSetting {
+  const left: VpnSetting = {
+    ...setting,
+    ...(part === 'wire' ? { name: '', conf: '', spare: null, plainTold: '' } : part === 'road' ? { zone: '', key: '' } : { proxy: '' as const, host: '', port: 0, user: '', pass: '' }),
+  };
+  const others = keptParts(left);
+  if (others.length === 0) return NO_VPN;
+  if (part !== partOf(setting.kind)) return left;
+  return { ...choosePart(left, others[0]!)!, on: false };
 }
 
 /**
@@ -176,7 +227,7 @@ export async function loadVpn(): Promise<VpnSetting> {
 }
 
 async function keep(setting: VpnSetting): Promise<void> {
-  if (!setting.conf && !setting.host && !setting.on) await secureDelete(KEY);
+  if (!setting.conf && !setting.host && !setting.zone && !setting.on) await secureDelete(KEY);
   else await secureSet(KEY, JSON.stringify(setting));
 }
 
