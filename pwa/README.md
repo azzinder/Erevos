@@ -243,6 +243,8 @@ none: with one alone, the other key would be the way around it, so nothing build
 first release that carries them on, the apps take a release only with both signatures of the same key:
 `release.sig` and `release.pq.sig` for the web app's list, `signature` and `pq` in each statement.
 Apps from before check the first alone, and go on as they did. The signing commands stay the same.
+A channel with no release since then keeps its old statement on the server, with the first signature
+alone: `verify` takes that one, and says so.
 Erevos's own were made for 3.0.2, 3.1.2 and 3.2.2; before them a release has the Ed25519 signature alone.
 
 Then, for each release: every GitHub release, `v2.0.0` and up (`.github/workflows/release.yml`),

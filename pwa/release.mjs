@@ -50,7 +50,9 @@
 // aloud: it signs only once the first is lost or stolen (docs/what-if.md). A file given is the only
 // key that counts.
 //
-// A key with a post-quantum half counts only with both signatures.
+// A key with a post-quantum half counts only with both signatures. The one exception is the statement
+// of a channel with no release since before that half (BEFORE_PQ), which `verify` takes with the first
+// alone and says so: it stays on the server, and no app that wants both would install so old a release.
 //
 // The passphrase can also come from EREVOS_RELEASE_PASSPHRASE (for tests; on your own computer,
 // typing it is better).
@@ -101,6 +103,9 @@ function knownKeys(file) {
   if (keys.some(({ pq }) => pq) && !keys.every(({ pq }) => pq)) fail('Only one of the release key and its spare has a post-quantum half (pwa/release-key-pq.pub, pwa/release-key-spare-pq.pub): make the other with keygen-pq.');
   return keys;
 }
+
+/** The releases from before the keys had a post-quantum half, made for 3.0.2, 3.1.2 and 3.2.2: 7.x, and 3.x.0 and 3.x.1 with what came before each. */
+const BEFORE_PQ = /^(7\.\d+|3\.[012]\.[01](?!\d))/;
 
 /** The one of these keys that signed it, with its post-quantum half too where it has one, or undefined. */
 const signerOf = (keys, body, signature, pqSignature) =>
@@ -428,11 +433,13 @@ async function verifyRelease(from, keyFile) {
     const text = await readStatement(from, `android-update-${channel}.json`);
     if (!text) continue;
     const { statement, signature: signed, pq } = JSON.parse(text);
-    if (CHANNEL_STATEMENT.exec(statement ?? '')?.[1] !== channel) fail(`android-update-${channel}.json does not say what it should.`);
-    const by = signerOf(keys, Buffer.from(statement), Buffer.from(signed ?? '', 'base64'), pq);
+    const [, of, name] = CHANNEL_STATEMENT.exec(statement ?? '') ?? [];
+    if (of !== channel) fail(`android-update-${channel}.json does not say what it should.`);
+    const old = pq === undefined && BEFORE_PQ.test(name) && keys.some((key) => key.pq);
+    const by = signerOf(old ? keys.map((key) => ({ ...key, pq: null })) : keys, Buffer.from(statement), Buffer.from(signed ?? '', 'base64'), pq);
     if (!by) fail(`android-update-${channel}.json is NOT SIGNED ${named(keys)}.`);
     signers.push(by);
-    console.log(`OK: the Android release of ${channel}, ${statement.trim().split('\n').slice(2).join(', ')}.`);
+    console.log(`OK: the Android release of ${channel}, ${statement.trim().split('\n').slice(2).join(', ')}${old ? ' (from before the post-quantum key: its first signature alone)' : ''}.`);
   }
   tellSpare(signers);
   console.log(`OK: release ${release.version}${release.label ? ` (${release.label})` : ''} from ${release.created} (commit ${release.commit ?? 'unknown'}), ${Object.keys(release.files).length} files, signed with ${fingerprint(raw)}.`);

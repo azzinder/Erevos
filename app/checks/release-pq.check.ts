@@ -241,6 +241,25 @@ test('the release tool makes the second half, signs with both, and refuses a rel
     const update = JSON.parse(readFileSync(join(web, 'android-update.json'), 'utf8')) as Record<string, string>;
     writeFileSync(join(web, 'android-update.json'), JSON.stringify({ ...update, pq: undefined }));
     refused(/android-update\.json is NOT SIGNED/, 'verify', web);
+    writeFileSync(join(web, 'android-update.json'), JSON.stringify(update));
+    // The channels beside it: the statement of a release from before the second half stays good with
+    // the first signature alone, as the server has it; from that release on, both or nothing.
+    const channels = [['lite', '3.2.1', true], ['lite-beta', '3.2.0-beta.2', true], ['plus', '7.3.1', true], ['erevos-plus', '3.1.1', true], ['lite', '3.2.2', false], ['lite', '3.2.10', false], ['erevos-plus', '3.1.2-rc.1', false], ['erevos-plus', '4.1.0', false]] as const;
+    for (const [channel, name, before] of channels) {
+      const kept = join(web, `android-update-${channel}.json`);
+      run('channel', web, join(dir, 'main'), channel, name, '16', SHA);
+      const both = JSON.parse(readFileSync(kept, 'utf8')) as Record<string, string>;
+      assert.doesNotMatch(run('verify', web), /first signature alone/, name);
+      writeFileSync(kept, JSON.stringify({ ...both, pq: undefined }));
+      if (before) assert.match(run('verify', web), new RegExp(`Android release of ${channel}, name ${name}, .*first signature alone`));
+      else refused(/android-update-.*\.json is NOT SIGNED/, 'verify', web);
+      // A second signature that is there must be right, however old the release; and the first always.
+      writeFileSync(kept, JSON.stringify({ ...both, pq: update.pq }));
+      refused(/android-update-.*\.json is NOT SIGNED/, 'verify', web);
+      writeFileSync(kept, JSON.stringify({ statement: both.statement, signature: update.signature }));
+      refused(/android-update-.*\.json is NOT SIGNED/, 'verify', web);
+      rmSync(kept);
+    }
     // The private half lost, or another key's in its place: nothing is signed with one alone.
     copyFileSync(join(dir, 'main.pq'), join(dir, 'kept'));
     copyFileSync(join(dir, 'spare.pq'), join(dir, 'main.pq'));
