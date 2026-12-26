@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedPhoneSaid, checkedSpare, isPhoneNumber, sameNumber, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_CHAINS, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_INVITE_KEYS, MAX_PQ_TOLD, MAX_RELAY_PQ, MAX_INVITED, MAX_LINES, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type PhoneSaid, type Ready, type RelayPq, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
-import { chatNotifyChanged, checkedChatNotify, type ChatNotify } from '../lock/chat-notify';
+import { chatNotifyChanged, checkedChatNotify, withoutHidden, type ChatNotify } from '../lock/chat-notify';
 import type { ChatPin } from '../lock/chat-pin';
 import { COPIES_LAST, EMPTY_FANOUT, keepFanoutFile, loadFanoutData, MAX_COPIES, MAX_COPIES_EACH, saveFanoutData, type Copy, type FanoutData } from '../lock/fanout-data';
 
@@ -3429,7 +3429,11 @@ export class E2E {
       // When they were told the other's queue, and heard on it, is nothing to this chat's own; what
       // the other said them last (`said`, its `qa`) is what this chat says later than, by as much as
       // its own moves on from now (Contact.qaFloor, qaBase).
-      await this.save(this.withContact({ ...plain, ...own, ...(said > 0 ? { qaFloor: said, ...(this.ownAge > 0 ? { qaBase: this.ownAge } : {}) } : {}) }));
+      // Its own sounds go on, but not the mark that they were chosen in hidden chats (lock/chat-notify.ts):
+      // nothing where it goes may tell where it was, and moved into hidden chats again they wait for the warning.
+      const { notify: had, ...bare } = plain;
+      const notify = withoutHidden(had);
+      await this.save(this.withContact({ ...bare, ...(notify ? { notify } : {}), ...own, ...(said > 0 ? { qaFloor: said, ...(this.ownAge > 0 ? { qaBase: this.ownAge } : {}) } : {}) }));
     });
   }
 

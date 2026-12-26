@@ -1727,11 +1727,12 @@ Ouvre une discussion, touche son nom puis **Bloquer les captures d’écran** : 
 ### Notifications de cette discussion
 
 Sur Android, ouvre une discussion, touche son nom puis **Notifications** ; dans un groupe, touche son nom (dans un
-groupe public, **⋯**) puis **Notifications**. **En sourdine** pendant 8 heures, 1 semaine ou **Toujours** : ses
-messages ne sonnent pas et n’affichent aucune notification, donc l’icône d’Erevos ne les compte pas non plus ; la liste
-les montre toujours, avec une cloche barrée, et ses appels sonnent toujours. **Son des messages** et **Sonnerie** lui
-donnent un son à elle pour ses messages et pour ses appels, pris dans la liste de sons d’Android, ou **Sans son**. Dans
-les détails d’une discussion, la ligne dit alors **En sourdine jusqu’à** et l’heure, ou **Sons propres**.
+groupe public, **⋯**) puis **Notifications**. **En sourdine** pendant 8 heures, 1 semaine ou **Toujours** : ses messages
+ne sonnent pas et n’affichent aucune notification, donc l’icône d’Erevos ne les compte pas non plus ; la liste les
+montre toujours, avec une cloche barrée, et ses appels sonnent toujours. **Son des messages**, **Sonnerie des appels
+vocaux** et **Sonnerie des appels vidéo** lui donnent un son à elle pour chacun des trois (les appels vidéo sonnent
+comme ses appels vocaux tant que tu n’en choisis pas un autre), pris dans la liste de sons d’Android, ou **Sans son**.
+Dans les détails d’une discussion, la ligne dit alors **En sourdine jusqu’à** et l’heure, ou **Sons propres**.
 
 **Comment il te prévient :** **Urgent** descend sur l’écran, sonne aussi pendant les heures calmes et demande à passer
 Ne pas déranger, là où le téléphone le permet ; **Important** descend sur l’écran et sonne pendant les heures calmes ;
@@ -1751,11 +1752,13 @@ seul le téléphone cesse de t’y appeler. Ses sons sont gardés sur ce télép
 données chiffrées de l’espace, car chaque téléphone a ses propres sons : un appareil associé garde les siens, et l’autre
 téléphone n’en sait rien.
 
-- **Dans les discussions masquées** il n’y a que **En sourdine** : un son à elle dirait à quiconque est près de quelle
-  discussion il s’agit.{+ Il en va de même pour les discussions des comptes Matrix, XMPP et Nostr propres à un emplacement
-  masqué : en sourdine, elles ne disent rien, pas même « New message ».}
-- **Un espace fermé, et les discussions masquées tant qu’elles sont fermées,** ne savent pas dans quelle discussion un
-  message est arrivé, et le signalent donc comme le disent les réglages de l’app.
+- **Dans les discussions masquées** il n’y a pas de niveaux, et le premier son à elle demande d’abord : quiconque est
+  près et l’entend peut savoir de quelle discussion il s’agit, même téléphone verrouillé. La notification ne dit
+  toujours aucun nom, et Android la garde comme une notification sans son. Le choix est gardé chiffré, dans les
+  discussions masquées.{+ Il en va de même pour les discussions des comptes Matrix, XMPP et Nostr propres à un
+  emplacement masqué : en sourdine, elles ne disent rien, pas même « New message ».}
+- **Un espace fermé, et les discussions masquées fermées sans « Recevoir une fois fermées »,** ne savent pas dans quelle
+  discussion un message est arrivé, et le signalent donc comme le disent les réglages de l’app.
 - **Seulement sur Android** pour l’instant : l’app web signale chaque discussion comme le disent ses réglages.
 
 ### Messages vocaux
@@ -4385,7 +4388,7 @@ supprimerait ce que contiennent les emplacements retirés.
   pendant qu’elles sont fermées. Désactivé, les comptes ne se connectent que tant que les discussions masquées sont
   ouvertes, et fermées, rien n’arrive. Leurs discussions appellent comme celles de l’espace, depuis le compte propre aux
   discussions masquées ; un appel vers lui, tant que les discussions masquées sont ouvertes, sonne avec la sonnerie du
-  téléphone, et elles restent ouvertes jusqu’à sa fin. Un compte Matrix à elles n’a pas **Signaler les nouveaux
+  téléphone, ou avec celle de la discussion, et elles restent ouvertes jusqu’à sa fin. Un compte Matrix à elles n’a pas **Signaler les nouveaux
   messages**.
 - **Appareils associés :** sous leur liste, **Appareils associés** associe ces discussions masquées à part au même
   emplacement sur un ordinateur ou dans un navigateur, depuis l’intérieur, à l’écart de l’espace et de ses appareils

@@ -404,6 +404,8 @@ object Notices {
   // from a chat with a sound of its own (`sound`, its address) shows without the channel's sound,
   // and its own plays.
   // `level`: "urgent" or "important" for a chat marked so (#145 Ο), its own channel; else as before.
+  // "hidden": `sound` is a hidden chat's, so its notice is one without sound to Android, whose
+  // history and settings then do not say that such a chat was heard.
   fun messages(context: Context, count: Int, quiet: Boolean, sound: String? = null, level: String? = null) {
     channels(context)
     val manager = manager(context)
@@ -417,6 +419,7 @@ object Notices {
     }
     val channel = when {
       quiet -> on ?: QUIET_CHANNEL
+      !sound.isNullOrEmpty() && level == "hidden" -> on ?: QUIET_CHANNEL
       !sound.isNullOrEmpty() -> if (on == MESSAGES_CHANNEL) MESSAGES_CHANNEL else OWN_CHANNEL
       else -> loud
     }
@@ -429,7 +432,7 @@ object Notices {
     if (alert) stopChime()
     show(context, count, channel, !alert)
     on = channel
-    if (!quiet && !sound.isNullOrEmpty()) play(context, Uri.parse(sound), OWN_CHANNEL, buzz = true)
+    if (!quiet && !sound.isNullOrEmpty()) play(context, Uri.parse(sound), if (level == "hidden") MESSAGES_CHANNEL else OWN_CHANNEL, buzz = true)
     Widget.messages(context, count)
   }
 

@@ -168,6 +168,7 @@ function unreadAt(state: XmppState | null): Map<string, number> {
 addNetwork('xmpp:', {
   unread: () => (live && !live.stopped ? unreadAt(live.state) : new Map()),
   notifyOf: (where) => checkedChatNotify(live?.state?.chats[where.slice('xmpp:'.length)]?.notify),
+  placeNotifyOf: (space, pocket, where) => checkedChatNotify(places.inPocket(space, pocket)?.state?.chats[where.slice('xmpp:'.length)]?.notify),
 });
 
 function reason(error: unknown): string {

@@ -21,6 +21,8 @@ export type GroupCallPlace = {
   send(group: string, signal: GroupCallSignal): Promise<void>;
   /** The call relay beside our relay, or null if it has none. */
   callRelay(): Promise<CallRelay | null>;
+  /** The hidden place its calls are of, by its pocket, for the chat's ringtone (components/call-host.tsx); null once it closed. Missing for the space's. */
+  pocket?(): number | null;
   /** This phone's identity in the group, hex: its key there in a public group, else its own. */
   me(group: string): Promise<string>;
   /** Keeps a line in the group. */

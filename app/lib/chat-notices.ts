@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import type { ChatNotify } from '../lock/chat-notify';
-import { currentSpace } from '../lock/keys';
+import { currentSpace, openSpaceNumber } from '../lock/keys';
 import { isNetworkChat, networkNotify } from './network-notices';
 import { placeChatsNow } from './place-chats';
 import { placeGroupsNow } from './place-groups';
@@ -19,7 +19,7 @@ import { spaceGroupsNow } from './space-groups';
  *  network chat (`matrix:`, `xmpp:`, `nostr:`) in the open space, or with `pocket` in that hidden
  *  place of it; null when it has none, or its chats are not open. */
 export function chatNotify(chat: string, pocket?: number): ChatNotify | null {
-  if (isNetworkChat(chat)) return pocket === undefined ? networkNotify(chat) : null;
+  if (isNetworkChat(chat)) return networkNotify(chat, pocket === undefined ? undefined : { space: openSpaceNumber() ?? -1, pocket });
   try {
     if (chat.startsWith('chat:')) {
       const chats = pocket === undefined ? spaceChatsNow() : placeChatsNow(currentSpace().space, pocket);

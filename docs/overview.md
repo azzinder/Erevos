@@ -75,7 +75,8 @@ cryptography. Do not rely on it to protect anyone yet.
 - **Send later.** The relay holds the message and sends it at its time, even if the phone is off
   by then.
 - **Notifications you can steer.** On Android a chat or a group can be muted for 8 hours, 1 week or
-  always, or given a message sound and a ringtone of its own (hidden chats can only be muted).
+  always, or given a message sound and ringtones of its own for voice and for video calls (a hidden chat
+  only after a warning, as its sound tells who hears it which chat it is).
   Erevos's icon shows how many messages are not read, as a number or, on some phones, a dot; the
   web app's icon does too where the browser allows it (an iPhone or iPad from iOS 16.4, with
   notifications while closed on). Under **In the background** you choose how much battery Erevos

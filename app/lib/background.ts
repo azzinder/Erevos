@@ -4,7 +4,7 @@
 
 import { AppRegistry, AppState, PermissionsAndroid, Platform } from 'react-native';
 
-import { soundsInQuiet, tellsThrough } from '../lock/chat-notify';
+import { soundsInQuiet, soundsOf, tellsThrough } from '../lock/chat-notify';
 import { inQuietHours } from './quiet-hours';
 import { keepMessageNotices, loadMessageNotices, loadQuietHours, onBackgroundChoices, quietHoursKnown, saveQuietHours } from './background-choices';
 import { inAppWanted, noticeInApp } from './in-app-notice';
@@ -16,6 +16,7 @@ import { onSmsEvent, smsShowOnScreen } from '../modules/erevos-sms';
 import { BOOT_BEFORE_KEY, BOOT_CHOICE_KEY, bootChoiceAtStart } from './boot-choice';
 import { currentCall, RING_MS } from './call';
 import { CONTACT_PREFIX } from './calls';
+import { callTone } from './call-tone';
 import { chatNotify } from './chat-notices';
 import { cryptoReady, setupCrypto } from './crypto-setup';
 import { followDoor, keepDoor, startClosedNotices } from './closed-notices';
@@ -160,8 +161,8 @@ const unseenCount = () => count.total();
  * whether Erevos shows or not; where it shows on the screen just then, it only sounds. One sent without sound (`quiet`) makes none: the notice shows or counts on
  * silently. `chat` is the chat or group it came in (`chat:` or `group:`, and who), when `where`
  * does not say it, as for a hidden place: one muted there tells of nothing, and one with a sound of
- * its own sounds with it, or with none (lib/chat-notices.ts); in hidden chats only muting counts,
- * as a sound of their own would tell which chat it is. The chat screen tells of what it opens
+ * its own sounds with it, or with none (lib/chat-notices.ts); in hidden chats only one
+ * chosen there after the warning (lock/chat-notify.ts `hidden`). The chat screen tells of what it opens
  * itself. `tag` is the message's, so that it no longer counts once it is deleted (messageGone).
  * A group's message that names this phone with @ (`named`, lib/mentions.ts) tells in a muted
  * group too, unless it is muted for those too (lock/chat-notify.ts `named`).
@@ -171,8 +172,8 @@ export function messageCame(quiet = false, where = '', chat = where, times = 1, 
   const pocket = where.startsWith('hidden:') ? Number(where.slice('hidden:'.length)) : undefined;
   const notify = chatNotify(chat, pocket);
   if (!tellsThrough(notify, named)) return;
-  const sound = pocket === undefined ? notify?.sound : undefined;
-  // The chat's level (#145 Ο), but in hidden chats, where it would tell which chat it is, as a sound of their own would.
+  const { sound } = soundsOf(notify, pocket !== undefined);
+  // The chat's level (#145 Ο), but in hidden chats, where it would tell which chat it is, on a channel Android's history names.
   const level = pocket === undefined ? notify?.level : undefined;
   const quietHours = quietHoursKnown();
   const hush = inQuietHours(quietHours, new Date()) && !(pocket === undefined && soundsInQuiet(notify));
@@ -191,6 +192,9 @@ export function messageCame(quiet = false, where = '', chat = where, times = 1, 
   const loud = !silent && (level === 'urgent' || level === 'important') ? level : '';
   try {
     if (loud && callAudio?.tellMessagesAs) callAudio.tellMessagesAs(unseenCount(), false, null, loud);
+    // A hidden chat's own sound: Erevos plays it, and Android keeps the notice as one without sound,
+    // not on the channel for chats with their own, whose use its history would tell of.
+    else if (!silent && sound && pocket !== undefined && callAudio?.tellMessagesAs) callAudio.tellMessagesAs(unseenCount(), false, sound, 'hidden');
     else if (silent || !sound) callAudio?.tellMessages?.(unseenCount(), silent);
     else callAudio?.tellMessages?.(unseenCount(), false, sound);
   } catch {
@@ -629,12 +633,15 @@ export function startBackground(): () => void {
   };
   // A ring came for a hidden place: play the phone's ringtone and, while Erevos is not on screen or
   // the password screen is in front, the "Incoming call" notice over the lock screen, naming no one,
-  // as for the space's calls; stop after it has rung a while unanswered (a missed call).
-  const onRing = (space: number, pocket: number, at = Date.now()) => {
+  // as for the space's calls, with its chat's own ringtone where that is known and chosen; stop after it has rung a while unanswered (a missed call).
+  const onRing = (space: number, pocket: number, at = Date.now(), chat = '', video = false) => {
     if (currentCall() || currentGroupCall() || hiddenRinging()) return;
     setHiddenRinging({ space, pocket, at });
     try {
-      callAudio?.ring?.(false, !appShown());
+      // The notice says no more than a call: not that it is a video call.
+      const tone = callTone(video, chat, pocket);
+      if (tone === undefined) callAudio?.ring?.(false, !appShown());
+      else callAudio?.ring?.(false, !appShown(), tone);
       callAudio?.showOverLock?.(true);
     } catch {
       // As above.
@@ -654,12 +661,12 @@ export function startBackground(): () => void {
     onPlaceGroupMessage((space, pocket, group, named) => {
       if (placeGroupTells(space, pocket, placeAppShown(), receivesPocket(space, pocket))) messageCame(false, screenOfHidden(pocket), screenOfGroup(group), 1, undefined, named);
     }),
-    onPlaceRing(onRing),
+    onPlaceRing((space, pocket, identity, video) => onRing(space, pocket, undefined, screenOfChat(identity), video)),
     // Their own accounts on Matrix, XMPP and Nostr (lib/place-networks.ts), as their contacts' messages and calls do.
     onPlaceNetworkMessage((space, pocket, where, times) => {
       if (placeGroupTells(space, pocket, placeAppShown(), receivesPocket(space, pocket))) messageCame(false, screenOfHidden(pocket), where, times);
     }),
-    onPlaceNetworkRing(onRing),
+    onPlaceNetworkRing((space, pocket, where, video) => onRing(space, pocket, undefined, where, video)),
   ];
   // Answered, turned down, or timed out: the ringtone and notice stop (the call, if answered, took
   // over the sound itself). Turned down or unanswered, Erevos no longer shows over the lock screen,

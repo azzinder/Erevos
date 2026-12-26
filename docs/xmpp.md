@@ -355,7 +355,7 @@ Voice and video calls in a private group, as Dino makes them, so they work with 
   the invitations, go through the XMPP servers as they are, not end-to-end encrypted; and the call's
   room tells the group service who is in the call and when.
 - **Hidden places:** a hidden place's own account has its group calls apart, as its calls
-  (`xmppPlaceGroupCalls`): they ring while its hidden chats are open, with the phone's ringtone, and
+  (`xmppPlaceGroupCalls`): they ring while its hidden chats are open, with the phone's ringtone or the group's own, and
   as they close the call ends and the place's calls are forgotten. While they are closed and receive,
   one that comes is kept as missed in its group (`closedInvite`).
 
@@ -443,11 +443,11 @@ nothing outside its hidden chats shows.
   notice say "New message", as for the place's other chats (`hearing` with the place, then
   `onPlaceNetworkMessage` in `app/lib/network-notices.ts`, which `app/lib/background.ts` hears, on
   Android only); while they are open, it sounds as theirs do. Nothing else of it tells outside them:
-  no number on Erevos's icon or the home list, and no notification settings.
+  no number on Erevos's icon or the home list, and its chats' own notifications are set in them only (`placeNotifyOf`).
 - Its calls are its own, a place of calls apart from the space's (`xmppPlaceCalls` in
   `app/lib/xmpp-calls.ts`, each call's session marked `place`): the tiles of its chats call from its
-  account, and a call to it while the hidden chats are open rings with the phone's ringtone, named as
-  its contacts name the caller. The hidden chats stay open through the call (`app/app/chat.tsx`), and a
+  account, and a call to it while the hidden chats are open rings with the phone's ringtone or the
+  chat's own (`app/lib/call-tone.ts`), named as its contacts name the caller. The hidden chats stay open through the call (`app/app/chat.tsx`), and a
   call still on as they close ends (`watch` in `XmppCallsSpace`). While they are closed and receive, a
   call from one of its contacts is held (`hold`, `XmppCallsSpace.closed`): nothing is said back, the
   phone rings "Incoming call" with no name (`placeNetworkRang`, the hidden ring screen), and once the

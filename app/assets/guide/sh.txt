@@ -1572,7 +1572,8 @@ Otvorite razgovor, dodirnite njegovo ime, pa **Blokiraj snimke ekrana**: na Andr
 Na Androidu otvorite razgovor, dodirnite njegovo ime, pa **Obavijesti**; u grupi dodirnite njeno ime (u javnoj grupi
 **⋯**), pa **Obavijesti**. **Utišano** na 8 sati, 1 sedmicu ili **Uvijek**: njegove poruke ne puštaju zvuk i ne
 prikazuju obavijest, pa ih ni ikona Erevosa ne broji; lista ih i dalje prikazuje, s precrtanim zvoncem, a njegovi
-pozivi i dalje zvone. **Zvuk poruke** i **Melodija zvona** daju mu vlastiti zvuk za poruke i za pozive, s Androidove
+pozivi i dalje zvone. **Zvuk poruke**, **Melodija za glasovne pozive** i **Melodija za videopozive** daju mu vlastiti
+zvuk za svako od to troje (videopozivi zvone kao glasovni dok ne izaberete drugu), s Androidove
 vlastite liste zvukova, ili **Bez zvuka**. U detaljima razgovora red tada kaže **Utišano do** i vrijeme, ili
 **Vlastiti zvukovi**.
 
@@ -1591,11 +1592,12 @@ razgovore, ni za utišan razgovor.
 više ne zove k njemu. Njegovi zvukovi se čuvaju samo na ovom telefonu, s razgovorom u šifriranim podacima prostora,
 jer svaki telefon ima svoje zvukove: povezani uređaj čuva svoje, a drugi telefon ne saznaje ništa o njima.
 
-- **U skrivenim razgovorima** postoji samo **Utišano**: vlastiti zvuk bi svakome u blizini otkrio o kojem je razgovoru
-  riječ.{+ Tako je i s razgovorima vlastitih Matrix, XMPP i Nostr računa skrivenog mjesta: utišani, ne govore ništa, čak
-  ni „Nova poruka“.}
-- **Zatvoren prostor, i skriveni razgovori dok su zatvoreni,** ne znaju u kojem je razgovoru stigla poruka, pa o njoj
-  javljaju kako kažu postavke aplikacije.
+- **U skrivenim razgovorima** nema nivoa, a prvi vlastiti zvuk prvo pita: ko je u blizini i čuje ga, može znati o kojem
+  je razgovoru riječ, i kad je telefon zaključan. Obavijest i dalje ne kaže nijedno ime, a Android je čuva kao obavijest
+  bez zvuka. Izbor se čuva šifrovan, unutar skrivenih razgovora.{+ Tako je i s razgovorima vlastitih Matrix, XMPP i
+  Nostr računa skrivenog mjesta: utišani, ne govore ništa, čak ni „Nova poruka“.}
+- **Zatvoren prostor, i zatvoreni skriveni razgovori bez „Primanje dok su zatvoreni“,** ne znaju u kojem je razgovoru
+  stigla poruka, pa o njoj javljaju kako kažu postavke aplikacije.
 - **Samo na Androidu** zasad: web-aplikacija javlja o svakom razgovoru kako kažu njene postavke.
 
 ### Glasovne poruke
@@ -3974,7 +3976,8 @@ sadrže uklonjena mjesta.
   pozivi; poziv na koji se ne odgovori na vrijeme prikazuje se kao propušten, a tako i XMPP grupni poziv koji stigne dok
   su zatvoreni. Kad je isključeno, računi se povezuju samo dok su skriveni razgovori otvoreni, a dok su zatvoreni ništa
   ne stiže. Njihovi razgovori zovu kao razgovori prostora, s vlastitog računa skrivenih razgovora; poziv na njega, dok
-  su skriveni razgovori otvoreni, zvoni zvukom zvona telefona, i oni ostaju otvoreni dok ne završi. Njihov Matrix račun
+  su skriveni razgovori otvoreni, zvoni zvukom zvona telefona, ili vlastitim
+  zvukom razgovora, i oni ostaju otvoreni dok ne završi. Njihov Matrix račun
   nema **Javi da je stigla poruka**.
 - **Povezani uređaji:** ispod njihovog popisa, **Povezani uređaji** povezuje ove skrivene razgovore zasebno s istim
   mjestom na računaru ili u pregledniku, iznutra, odvojeno od prostora i njegovih povezanih uređaja: njihovi

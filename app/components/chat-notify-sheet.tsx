@@ -6,15 +6,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 
 import { plural, t } from '../lib/i18n';
-import { ALWAYS, CHAT_LEVELS, chatLevel, mutedNow, withChatLevel, type ChatLevel, type ChatNotify } from '../lock/chat-notify';
+import { confirm } from '../lib/alert';
+import { whilePicking } from '../lib/picking';
+import { ALWAYS, CHAT_LEVELS, chatLevel, mutedNow, soundsOf, withChatLevel, withSounds, type ChatLevel, type ChatNotify } from '../lock/chat-notify';
 import { callAudio } from '../modules/erevos-call';
 import { Chip, Row, Sheet, Text } from './ui';
 import { plainError } from '../lib/error-text';
 
 // A chat's or a group's own notifications (lock/chat-notify.ts), from its details: muted for 8
-// hours, a week or for good, and its messages' sound and its calls' ringtone, the app's, none, or
-// one chosen in Android's own picker. In hidden chats only muting: a sound of its own would tell
-// which chat it is. Only on Android, the one that tells of messages and rings in the background.
+// hours, a week or for good, and the sound of its messages, of its voice calls and of its video
+// calls, the app's, none, or one chosen in Android's own picker. In hidden chats the levels stay
+// out, and the first sound asks first: whoever hears it can tell which chat it is. Only on Android, the one that tells of messages and rings in the background.
 
 /** Whether chats can have notifications of their own on this phone. */
 export const canNotifyChats = Platform.OS === 'android' && !!callAudio?.tellMessages;
@@ -24,6 +26,12 @@ const canPick = canNotifyChats && !!callAudio?.pickSound;
 
 const HOUR = 3600_000;
 const MUTES = [8 * HOUR, 7 * 24 * HOUR];
+
+// The phone's own ringtone, chosen for video calls where voice calls have another: what Android's
+// picker calls Default (Settings.System.DEFAULT_RINGTONE_URI).
+const PHONE_RINGTONE = 'content://settings/system/ringtone';
+
+type Sounds = Pick<ChatNotify, 'sound' | 'ring' | 'video'>;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -55,7 +63,7 @@ const muteLabel = (ms: number) => (ms % (24 * HOUR) === 0 ? plural(ms / (7 * 24 
 /** What the Notifications row in a chat's details says: muted, and until when, or that it has sounds of its own; empty for neither. */
 export function notifyValue(notify: ChatNotify | null | undefined, hidden: boolean, now = Date.now()): string {
   if (mutedNow(notify, now)) return notify!.until! >= ALWAYS ? t('Muted') : t('Muted until {when}', { when: untilLabel(notify!.until!) });
-  if (canPick && !hidden && (notify?.sound !== undefined || notify?.ring !== undefined)) return t('Sounds of its own');
+  if (canPick && Object.keys(soundsOf(notify, hidden)).length) return t('Sounds of its own');
   return '';
 }
 
@@ -64,14 +72,14 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
   onClose: () => void;
   title: string;
   notify: ChatNotify | null;
-  /** In hidden chats: muting only. */
+  /** In hidden chats: muting, and sounds after a warning. */
   hidden: boolean;
   /** Whether the chat can ring, for a ringtone of its own: not on Nostr. */
   calls?: boolean;
   /** Keeps what was chosen; null for the app's own settings again. */
   onChange: (next: ChatNotify | null) => Promise<void>;
 }) {
-  const [names, setNames] = useState<{ sound: string; ring: string }>({ sound: '', ring: '' });
+  const [names, setNames] = useState({ sound: '', ring: '', video: '' });
   const [note, setNote] = useState('');
   // The chat's notifications as they show, and the ones chosen last while they are being kept: the
   // chips show those at once, and a tap made meanwhile, or a sound picked after, builds on them,
@@ -82,19 +90,18 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
   const saving = useRef(0);
   const [chosen, setChosen] = useState<{ notify: ChatNotify | null } | null>(null);
   const current = chosen ? chosen.notify : notify;
-  const sounds = canPick && !hidden;
-  const sound = current?.sound;
-  const ring = current?.ring;
+  const sounds = canPick;
+  const { sound, ring, video } = soundsOf(current, hidden);
 
   useEffect(() => {
     if (!visible || !sounds) return;
     let live = true;
     const nameOf = (uri: string | undefined) => (uri ? (callAudio?.soundName?.(uri) ?? Promise.resolve('')).catch(() => '') : Promise.resolve(''));
-    void Promise.all([nameOf(sound), nameOf(ring)]).then(([s, r]) => live && setNames({ sound: s, ring: r }));
+    void Promise.all([nameOf(sound), nameOf(ring), nameOf(video)]).then(([s, r, v]) => live && setNames({ sound: s, ring: r, video: v }));
     return () => {
       live = false;
     };
-  }, [visible, sounds, sound, ring]);
+  }, [visible, sounds, sound, ring, video]);
 
   useEffect(() => {
     if (visible) setNote('');
@@ -115,29 +122,41 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
 
   const chooseLevel = (level: ChatLevel) => keep(withChatLevel(saving.current ? latest.current : shown.current, level));
 
-  // `patch`: what changes; a field given as undefined is as the app has it again.
-  const change = (patch: ChatNotify) => {
-    const next: ChatNotify = { ...(saving.current ? latest.current : shown.current), ...patch };
-    const kept: ChatNotify = {
-      ...(next.until ? { until: next.until } : {}),
-      ...(next.sound !== undefined ? { sound: next.sound } : {}),
-      ...(next.ring !== undefined ? { ring: next.ring } : {}),
-      // Muted for names with @ too (a group's «Mute», #145 Λ): only while it is muted.
-      ...(next.until && next.named === false ? { named: false as const } : {}),
-      ...(next.level ? { level: next.level } : {}),
-    };
+  // Muted until then, or no longer.
+  const mute = (until: number | undefined) => {
+    const { until: _until, named, ...rest } = (saving.current ? latest.current : shown.current) ?? {};
+    // Muted for names with @ too (a group's «Mute», #145 Λ): only while it is muted.
+    const kept: ChatNotify = { ...rest, ...(until ? { until, ...(named === false ? { named } : {}) } : {}) };
     keep(Object.keys(kept).length ? kept : null);
   };
 
-  const pick = async (kind: 'message' | 'ring') => {
-    const now = kind === 'message' ? sound : ring;
+  // `patch`: the sounds that change; one given as undefined is as the app has it again.
+  const change = (patch: Sounds) => keep(withSounds(saving.current ? latest.current : shown.current, patch, hidden));
+
+  // In a hidden chat with no sound of its own yet: whether the owner goes on, warned of what one tells.
+  const warned = async (): Promise<boolean> =>
+    !hidden ||
+    Object.keys(soundsOf(saving.current ? latest.current : shown.current, true)).length > 0 ||
+    confirm(
+      t('A sound of its own for a hidden chat?'),
+      t('Whoever is near and hears it can tell that this chat is not like the others, and with time which person it is, even with the phone locked. The phone’s settings and its list of notices do not say that it is a hidden chat. The choice is kept encrypted, inside these hidden chats.'),
+      t('Use its own sound'),
+    );
+
+  const choose = async (patch: Sounds) => {
+    if (await warned()) change(patch);
+  };
+
+  const pick = async (kind: 'sound' | 'ring' | 'video') => {
+    if (!(await warned())) return;
+    const now = { sound, ring, video }[kind];
     try {
-      const picked = await callAudio!.pickSound!(kind, now ?? null);
+      // Android's picker is over Erevos meanwhile: hidden chats stay open for it.
+      const picked = await whilePicking(() => callAudio!.pickSound!(kind === 'sound' ? 'message' : 'ring', now ?? null));
       // Gone back: nothing changes.
       if (picked === null) return;
-      // The picker's Default is the app's.
-      const own = picked === '' ? undefined : picked;
-      change(kind === 'message' ? { sound: own } : { ring: own });
+      // The picker's Default is the app's, or the phone's own ringtone where voice calls have another.
+      change({ [kind]: picked !== '' ? picked : kind === 'video' && ring !== undefined ? PHONE_RINGTONE : undefined });
     } catch {
       setNote(t("This phone's sound picker did not open."));
     }
@@ -171,11 +190,11 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
         {t('Its messages make no sound and show no notice; the list still shows them. Calls still ring.')}
       </Text>
       <Row wrap>
-        <Chip label={t('Off')} selected={!until} onPress={() => change({ until: undefined })} />
+        <Chip label={t('Off')} selected={!until} onPress={() => mute(undefined)} />
         {MUTES.map((ms) => (
-          <Chip key={ms} label={muteLabel(ms)} selected={false} onPress={() => change({ until: Date.now() + ms })} />
+          <Chip key={ms} label={muteLabel(ms)} selected={false} onPress={() => mute(Date.now() + ms)} />
         ))}
-        <Chip label={t('Always')} selected={until >= ALWAYS} onPress={() => change({ until: ALWAYS })} />
+        <Chip label={t('Always')} selected={until >= ALWAYS} onPress={() => mute(ALWAYS)} />
       </Row>
       {until && until < ALWAYS ? (
         <Text variant="caption" tone="muted">
@@ -190,30 +209,47 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
           </Text>
           <Row wrap>
             <Chip label={t('Same as the app')} selected={sound === undefined} onPress={() => change({ sound: undefined })} />
-            <Chip label={t('Without sound')} selected={sound === ''} onPress={() => change({ sound: '' })} />
-            <Chip label={sound ? names.sound || t('Chosen sound') : t('Choose…')} selected={!!sound} onPress={() => void pick('message')} />
+            <Chip label={t('Without sound')} selected={sound === ''} onPress={() => void choose({ sound: '' })} />
+            <Chip label={sound ? names.sound || t('Chosen sound') : t('Choose…')} selected={!!sound} onPress={() => void pick('sound')} />
           </Row>
           {calls ? (
             <>
               <View style={{ height: 4 }} />
               <Text variant="overline" tone="muted">
-                {t('Ringtone')}
+                {t('Ringtone for voice calls')}
               </Text>
               <Row wrap>
                 <Chip label={t("The phone's own")} selected={ring === undefined} onPress={() => change({ ring: undefined })} />
-                <Chip label={t('Without sound')} selected={ring === ''} onPress={() => change({ ring: '' })} />
+                <Chip label={t('Without sound')} selected={ring === ''} onPress={() => void choose({ ring: '' })} />
                 <Chip label={ring ? names.ring || t('Chosen sound') : t('Choose…')} selected={!!ring} onPress={() => void pick('ring')} />
+              </Row>
+              <View style={{ height: 4 }} />
+              <Text variant="overline" tone="muted">
+                {t('Ringtone for video calls')}
+              </Text>
+              <Row wrap>
+                <Chip label={t('Same as voice calls')} selected={video === undefined} onPress={() => change({ video: undefined })} />
+                {ring !== undefined || video === PHONE_RINGTONE ? (
+                  <Chip label={t("The phone's own")} selected={video === PHONE_RINGTONE} onPress={() => void choose({ video: PHONE_RINGTONE })} />
+                ) : null}
+                <Chip label={t('Without sound')} selected={video === ''} onPress={() => void choose({ video: '' })} />
+                <Chip
+                  label={video && video !== PHONE_RINGTONE ? names.video || t('Chosen sound') : t('Choose…')}
+                  selected={!!video && video !== PHONE_RINGTONE}
+                  onPress={() => void pick('video')}
+                />
               </Row>
             </>
           ) : null}
           <Text variant="caption" tone="muted">
             {t('Kept on this phone only. On silent the phone plays none of them.')}
           </Text>
+          {hidden ? (
+            <Text variant="caption" tone="muted">
+              {t('While these hidden chats are closed, its sounds play only with “Receive while closed” on. Without it Erevos does not know which chat it is, and sounds as for the others.')}
+            </Text>
+          ) : null}
         </>
-      ) : hidden ? (
-        <Text variant="caption" tone="muted">
-          {t('Hidden chats sound as the app does: a sound of its own would tell which chat it is.')}
-        </Text>
       ) : null}
       {note ? <Text tone="muted">{note}</Text> : null}
     </Sheet>

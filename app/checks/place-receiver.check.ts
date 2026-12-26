@@ -33,6 +33,7 @@ import { isGroupPacket } from '../lib/groups';
 import { forgetPlaceChats, placeChats, placeChatsNow } from '../lib/place-chats';
 import { onPlaceGroupMessage, placeGroupsAt } from '../lib/place-groups';
 import { startHiddenNotices } from '../lib/hidden-notices';
+import { callTone } from '../lib/call-tone';
 import { hiddenRinging, setHiddenRinging } from '../lib/hidden-ring';
 import { holdPlace, onPlaceMessage, onPlaceRing, placesRead, receivesPocket, startPlaceReceiver, takePlaceCalls } from '../lib/place-receiver';
 import { keepReceived, setAppShown } from '../lib/receiver';
@@ -238,7 +239,11 @@ test('a closed place that receives keeps what comes, tells its sender, rings cal
     assert.deepEqual([space, pocket], [0, 1]);
     heard.push(received.text);
   });
-  const stopRang = onPlaceRing((_space, pocket) => rang.push(pocket));
+  const rangFor: [string, boolean][] = [];
+  const stopRang = onPlaceRing((_space, pocket, identity, video) => {
+    rang.push(pocket);
+    rangFor.push([identity, video]);
+  });
   setAppShown(true);
   const stop = startPlaceReceiver(30);
   try {
@@ -310,6 +315,16 @@ test('a closed place that receives keeps what comes, tells its sender, rings cal
     const ended = callId();
     await write('', { id: ended, kind: 'offer', video: true, sdp: 'v=0 video', at: Date.now() });
     await until(() => rang.length === 2);
+    // Each says whose it is and whether it is a video call, for the chat's own ringtone (#274), found
+    // while the place receives, though closed.
+    const caller = bob.e2e.contacts()[0].identity;
+    assert.deepEqual(rangFor, [[caller, false], [caller, true]]);
+    assert.equal(callTone(true, `chat:${caller}`, 1), undefined);
+    await bob.e2e.setNotify(caller, { ring: 'content://media/a', video: 'content://media/b', hidden: true });
+    assert.equal(callTone(false, `chat:${caller}`, 1), 'content://media/a');
+    assert.equal(callTone(true, `chat:${caller}`, 1), 'content://media/b');
+    assert.equal(callTone(true, `chat:${caller}`, 2), undefined);
+    assert.equal(callTone(true, `chat:${caller}`), undefined);
     await write('', { id: ended, kind: 'end', reason: 'hangup' });
     await until(() => texts().includes(`${CALL_LINE}Missed video call`));
     assert.deepEqual(takePlaceCalls(0, 1), []);
@@ -338,6 +353,7 @@ test('a closed place that receives keeps what comes, tells its sender, rings cal
     // Switched off, nothing reads it any more: what comes waits on the relay.
     await keepPlace(0, spaceKey, 1, null);
     await until(() => !receivesPocket(0, 1));
+    assert.equal(callTone(true, `chat:${bob.e2e.contacts()[0].identity}`, 1), undefined);
     const count = texts().length;
     await write('after');
     await sleep(300);

@@ -1639,8 +1639,9 @@ Apri una chat, tocca il suo nome e poi **Blocca gli screenshot**: su Android, ne
 Su Android, apri una chat, tocca il suo nome e poi **Notifiche**; in un gruppo, tocca il suo nome (in un gruppo
 pubblico, **⋯**) e poi **Notifiche**. **In silenzio** per 8 ore, 1 settimana o **Sempre**: i suoi messaggi non suonano e
 non mostrano notifiche, quindi neanche l’icona di Erevos li conta; la lista li mostra comunque, con una campanella
-barrata, e le sue chiamate suonano comunque. **Suono dei messaggi** e **Suoneria** le danno un suono proprio per i suoi
-messaggi e per le sue chiamate, dall’elenco di suoni di Android stesso, o **Senza suono**. Nei dettagli di una chat la
+barrata, e le sue chiamate suonano comunque. **Suono dei messaggi**, **Suoneria delle chiamate vocali** e **Suoneria delle
+videochiamate** le danno un suono proprio per ciascuna delle tre cose (le videochiamate suonano come le chiamate vocali
+finché non ne scegli un altro), dall’elenco di suoni di Android stesso, o **Senza suono**. Nei dettagli di una chat la
 riga dice allora **In silenzio fino a** e l’ora, o **Suoni propri**.
 
 **Come ti avvisa:** **Urgente** scende sullo schermo, suona anche nelle ore di silenzio e chiede di superare Non
@@ -1660,11 +1661,12 @@ telefono smette di chiamarti lì. I suoi suoni restano solo su questo telefono, 
 spazio, perché ogni telefono ha i suoi suoni: un dispositivo collegato tiene i suoi, e l’altro telefono non ne sa
 niente.
 
-- **Nelle chat nascoste** c’è solo **In silenzio**: un suono proprio direbbe a chiunque sia vicino di quale chat si
-  tratta.{+ Lo stesso vale per le chat degli account Matrix, XMPP e Nostr di un posto nascosto: in silenzio, non dicono
-  nulla, nemmeno «New message».}
-- **Uno spazio chiuso, e le chat nascoste finché sono chiuse,** non sanno in quale chat è arrivato un messaggio, quindi
-  lo segnalano come dicono le impostazioni dell’app.
+- **Nelle chat nascoste** non ci sono livelli, e il primo suono proprio chiede prima: chi è vicino e lo sente può capire
+  di quale chat si tratta, anche a telefono bloccato. La notifica continua a non dire nomi, e Android la tiene come una
+  senza suono. La scelta resta cifrata, dentro le chat nascoste.{+ Lo stesso vale per le chat degli account Matrix, XMPP
+  e Nostr di un posto nascosto: in silenzio, non dicono nulla, nemmeno «New message».}
+- **Uno spazio chiuso, e le chat nascoste chiuse senza «Ricevere da chiuse»,** non sanno in quale chat è arrivato un
+  messaggio, quindi lo segnalano come dicono le impostazioni dell’app.
 - **Solo su Android** per ora: la web app segnala ogni chat come dicono le sue impostazioni.
 
 ### Messaggi vocali
@@ -4172,8 +4174,8 @@ cancellerebbe quello che contengono i posti tolti.
   letto solo con **Ricevere da chiuse** attivo, e **Avvisa quando arriva un messaggio** non lo conta. Le sue chiamate
   squillano solo mentre le chat nascoste sono aperte: una avviata mentre sono chiuse appare come persa. Un gruppo lì
   non ha un PIN suo, e nessuno è pubblico.
-- [+] **Matrix, XMPP e Nostr:** sotto il loro elenco, **Matrix**, **XMPP** e **Nostr** aprono le schermate di quelle reti
-  (vedi [Matrix](#matrix), [XMPP](#xmpp) e [Chat con altre app Nostr](#nostr-chats)) per account propri delle chat
+- [+] **Matrix, XMPP e Nostr:** sotto il loro elenco, **Matrix**, **XMPP** e **Nostr** aprono le schermate di quelle
+  reti (vedi [Matrix](#matrix), [XMPP](#xmpp) e [Chat con altre app Nostr](#nostr-chats)) per account propri delle chat
   nascoste, a parte quelli dello spazio: un account Matrix e uno XMPP a cui accedere, e una chiave Nostr. Gli accessi e
   la chiave sono tenuti cifrati con la chiave delle chat nascoste, e niente di essi si vede fuori dalle chat nascoste:
   le loro chat stanno solo nell’elenco delle chat nascoste, e non aggiungono nulla al numero sull’icona di Erevos né
@@ -4184,8 +4186,8 @@ cancellerebbe quello che contengono i posti tolti.
   anche una chiamata di gruppo XMPP che arriva mentre sono chiuse. Se è disattivato, gli account si collegano solo
   mentre le chat nascoste sono aperte, e da chiuse non arriva niente. Le loro chat chiamano come quelle dello spazio,
   dall’account proprio delle chat nascoste; una chiamata a esso, mentre le chat nascoste sono aperte, squilla con la
-  suoneria del telefono, e restano aperte finché non finisce. Un loro account Matrix non ha **Avvisa dei nuovi
-  messaggi**.
+  suoneria del telefono, o con quella propria della chat, e restano aperte finché non finisce. Un loro account Matrix
+  non ha **Avvisa dei nuovi messaggi**.
 - **Dispositivi collegati:** sotto il loro elenco, **Dispositivi collegati** collega queste chat nascoste per conto
   loro allo stesso posto su un computer o in un browser, dall’interno, a parte dallo spazio e dai suoi dispositivi
   collegati: le loro chat, i messaggi e i loro account vanno lì, e niente di questo si vede nello spazio (vedi **Le

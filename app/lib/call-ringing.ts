@@ -12,7 +12,7 @@
 
 /** What the phone plays, as modules/erevos-call has it. */
 export type RingAudio = {
-  ring(video: boolean, chat: string): void;
+  ring(video: boolean, chat: string, pocket?: number): void;
   start(video: boolean): void;
   stopRinging(): void;
   stop(): void;
@@ -32,7 +32,7 @@ export function ringKeeper(audio: RingAudio, hidden: HiddenRing) {
     group: { known: null as Seen | null, rung: null as Seen | null, over: null as Seen | null },
   };
   // `starts`: whether the call, new, starts its sound at once rather than ring.
-  const follow = (kind: keyof typeof kinds, call: Seen | null, chat: string, starts: boolean, held: boolean) => {
+  const follow = (kind: keyof typeof kinds, call: Seen | null, chat: string, starts: boolean, held: boolean, pocket?: number) => {
     const k = kinds[kind];
     if (call && call !== k.known) {
       k.known = call;
@@ -40,7 +40,7 @@ export function ringKeeper(audio: RingAudio, hidden: HiddenRing) {
         if (hidden.ringing()) hidden.end();
         if (starts) audio.start(call.video);
         else if (call.state === 'incoming') {
-          audio.ring(call.video, chat);
+          audio.ring(call.video, chat, pocket);
           k.rung = call;
         }
       }
@@ -57,14 +57,14 @@ export function ringKeeper(audio: RingAudio, hidden: HiddenRing) {
     }
   };
   return {
-    /** The contact's call that shows, or none; `chat` is whose ringtone it rings with ('' for the phone's). */
-    contact(call: (Seen & { outgoing: boolean }) | null, chat: string): void {
+    /** The contact's call that shows, or none; `chat` is whose ringtone it rings with ('' for the phone's), and `pocket` the hidden place it is of. */
+    contact(call: (Seen & { outgoing: boolean }) | null, chat: string, pocket?: number): void {
       // Ours starts its sound at once; theirs once answered, as the call screen does.
-      follow('contact', call, chat, !!call?.outgoing, false);
+      follow('contact', call, chat, !!call?.outgoing, false, pocket);
     },
     /** The group's call that shows, or none; while a contact's call is in progress it plays nothing of its end. */
-    group(call: Seen | null, chat: string, contactInProgress: boolean): void {
-      follow('group', call, chat, call?.state === 'in', contactInProgress);
+    group(call: Seen | null, chat: string, contactInProgress: boolean, pocket?: number): void {
+      follow('group', call, chat, call?.state === 'in', contactInProgress, pocket);
     },
   };
 }

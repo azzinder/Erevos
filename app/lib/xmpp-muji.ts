@@ -7,6 +7,7 @@ import { CALL_LINE } from './calls';
 import { randomBytes, toHex } from './crypto';
 import { currentGroupCall, HERE_EVERY, MAX_GROUP_CALL, type GroupCall } from './group-call';
 import { groupCallSignal, onGroupCallChange, shownGroupCall, type GroupCallPlace } from './group-calls';
+import { openHiddenPlace } from './hidden-contacts';
 import { t } from './i18n';
 import { candidatesOf, JINGLE, jingleToSdp, RTP, sdpToJingle } from './jingle-sdp';
 import type { CallRelay } from './relay';
@@ -163,6 +164,7 @@ function callsOf(place: boolean): GroupCallPlace {
       }
     },
     callRelay: () => space?.callRelay(place) ?? Promise.resolve(null),
+    ...(place ? { pocket: () => openHiddenPlace()?.pocket ?? null } : {}),
     async me() {
       return link(place).connection.fullJid;
     },

@@ -411,7 +411,7 @@ async function onClosedEvent(state: MatrixState, event: CallEvent): Promise<bool
     const next: Held = { call: rung, state, closed, until: ring.until, timer: null };
     held.set(rung.id, next);
     next.timer = setTimeout(() => letGo(next, 'missed'), ring.until - now);
-    placeNetworkRang(closed.space, closed.pocket);
+    placeNetworkRang(closed.space, closed.pocket, `matrix:${rung.roomId}`, rung.video);
     return true;
   }
   if (!h) return false;

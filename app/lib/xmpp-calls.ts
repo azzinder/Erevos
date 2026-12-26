@@ -5,6 +5,7 @@
 import { callNow, currentCall, OFFER_FRESH_MS, type Call, type Rtc } from './call';
 import type { CallEnd, CallSignal } from './call-signal';
 import { CALL_LINE, callSignal, shownCall, startCall, type CallPlace } from './calls';
+import { openHiddenPlace } from './hidden-contacts';
 import { hiddenRinging, setHiddenRinging } from './hidden-ring';
 import { t } from './i18n';
 import { candidatesOf, GROUPING, ICE, JINGLE, jingleToSdp, otherSetup, RTP, sdpToJingle, setupOf, type Role } from './jingle-sdp';
@@ -193,6 +194,7 @@ function callEnd(reason: XmlElement | undefined, connected: boolean): CallEnd {
 function callsOf(place: boolean): CallPlace {
   const mark = place ? { place: true as const } : {};
   return {
+    ...(place ? { pocket: () => openHiddenPlace()?.pocket ?? null } : {}),
     async send(jid, signal) {
       const { connection } = link(place);
       const s = sessionOf(signal.id, place);
@@ -609,7 +611,7 @@ function hold(closed: XmppClosedPlace, state: XmppState, s: Session, at: number,
   const h: Held = { s, state, closed, at, timer: null };
   held.set(s.id, h);
   h.timer = setTimeout(() => letGo(h, `Missed ${kindOf(s.video)}`), at + OFFER_FRESH_MS - Date.now());
-  placeNetworkRang(closed.space, closed.pocket);
+  placeNetworkRang(closed.space, closed.pocket, `${XMPP_PREFIX}${s.jid}`, s.video);
 }
 
 // No longer held: kept with `text` as its line, unless null; its place's ring stops with its last call.

@@ -1525,7 +1525,8 @@ Open a chat, tap its name and then **Block screenshots**: on Android, neither ph
 On Android, open a chat, tap its name and then **Notifications**; in a group, tap its name (in a public group, **⋯**)
 and then **Notifications**. **Muted** for 8 hours, 1 week or **Always**: its messages make no sound and show no
 notice, so Erevos's icon does not count them either; the list still shows them, with a struck-through bell, and its
-calls still ring. **Message sound** and **Ringtone** give it a sound of its own for its messages and for its calls,
+calls still ring. **Message sound**, **Ringtone for voice calls** and **Ringtone for video calls** give it
+a sound of its own for each of the three (video calls ring as its voice calls until you choose another),
 from Android's own list of sounds, or **Without sound**. In a chat's details the row then says **Muted until** and the
 time, or **Sounds of its own**.
 
@@ -1544,10 +1545,12 @@ nor for a muted chat.
 Its sounds are kept on this phone only, with the chat in the space's encrypted data, as each phone has sounds of its
 own: a linked device keeps its own, and the other phone learns nothing of them.
 
-- **In hidden chats** there is only **Muted**: a sound of its own would tell anyone near which chat it is.{+ So it is for the
+- **In hidden chats** there are no levels, and the first sound of its own asks first: whoever is near and hears
+  it can tell which chat it is, even with the phone locked. The notice still says no name, and Android keeps it as one
+  without sound. The choice is kept encrypted, inside the hidden chats.{+ So it is for the
   chats of a hidden place's own Matrix, XMPP and Nostr accounts: muted, they say nothing, not even "New message".}
-- **A closed space, and hidden chats while closed,** do not know which chat a message came in, so they tell of it as
-  the app's settings say.
+- **A closed space, and hidden chats while closed without Receive while closed,** do not know which chat a message came
+  in, so they tell of it as the app's settings say.
 - **Only on Android** for now: the web app tells of every chat as its settings say.
 
 ### Voice messages
@@ -3859,18 +3862,19 @@ what the places taken away hold.
   **Receive while closed** on, and **Say when a message comes** does not count it. Its calls ring only while the
   hidden chats are open: one started while they are closed shows as missed. A group there has no PIN of its own, and
   none is public.
-- [+] **Matrix, XMPP and Nostr:** under their list, **Matrix**, **XMPP** and **Nostr** open the screens of those networks
-  (see [Matrix](#matrix), [XMPP](#xmpp) and [Chats with other Nostr apps](#nostr-chats)) for accounts of the hidden
-  chats' own, apart from the space's: a Matrix account and an XMPP account to sign in to, and a Nostr key. The sign-ins
-  and the key are kept encrypted with the hidden chats' key, and nothing of them shows outside the hidden chats: their
-  chats are in the hidden chats' list only, and add nothing to the number on Erevos's icon or to the home list. The
-  accounts connect while the hidden chats are open, and while they are closed too if **Receive while closed** is on,
-  as the hidden chats themselves receive: then a message there shows a notice that says only "New message", and on
-  Android a Matrix or XMPP call rings with "Incoming call" and no name, answered with the PIN as their other calls are;
-  one not answered in time shows as missed, and so does an XMPP group call that comes while they are closed. With it
-  off, the accounts connect only while the hidden chats are open, and nothing comes while they are closed. Their chats
-  call as the space's do, from the hidden chats' own account; a call to it while the hidden chats are open rings with
-  the phone's ringtone, and they stay open until it ends. A Matrix account of theirs has no **Say a message came**.
+- [+] **Matrix, XMPP and Nostr:** under their list, **Matrix**, **XMPP** and **Nostr** open the screens of those
+  networks (see [Matrix](#matrix), [XMPP](#xmpp) and [Chats with other Nostr apps](#nostr-chats)) for accounts of the
+  hidden chats' own, apart from the space's: a Matrix account and an XMPP account to sign in to, and a Nostr key. The
+  sign-ins and the key are kept encrypted with the hidden chats' key, and nothing of them shows outside the hidden
+  chats: their chats are in the hidden chats' list only, and add nothing to the number on Erevos's icon or to the home
+  list. The accounts connect while the hidden chats are open, and while they are closed too if **Receive while closed**
+  is on, as the hidden chats themselves receive: then a message there shows a notice that says only "New message", and
+  on Android a Matrix or XMPP call rings with "Incoming call" and no name, answered with the PIN as their other calls
+  are; one not answered in time shows as missed, and so does an XMPP group call that comes while they are closed. With
+  it off, the accounts connect only while the hidden chats are open, and nothing comes while they are closed. Their
+  chats call as the space's do, from the hidden chats' own account; a call to it while the hidden chats are open rings
+  with the phone's ringtone, or with the chat's own, and they stay open until it ends. A Matrix account of theirs has no
+  **Say a message came**.
 - **Linked devices:** under their list, **Linked devices** links these hidden chats on their own to the same place on
   a computer or in a browser, from inside them, apart from the space and its linked devices: their chats, messages and
   own accounts go there, and nothing of it shows in the space (see **Hidden chats and second passwords** under [Linked

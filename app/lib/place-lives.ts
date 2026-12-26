@@ -75,6 +75,12 @@ export class PlaceLives<L extends PlaceLive> {
     return it && !it.stopped && it.space === space && sameKey(it.key, key) ? it : null;
   }
 
+  /** The account of the place in `pocket` of the open `space`, while it runs, or null. */
+  inPocket(space: number, pocket: number): L | null {
+    const it = this.lives.get(pocket);
+    return it && !it.stopped && it.space === space ? it : null;
+  }
+
   /** The pocket `it` runs for, or null. */
   pocketOf(it: L): number | null {
     for (const [pocket, live] of this.lives) if (live === it) return pocket;

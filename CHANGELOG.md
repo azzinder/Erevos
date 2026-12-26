@@ -28,9 +28,17 @@ and 0.1.15 never came out.
   contacts to:** an older one cannot take a file over 100 MB, and shows a line that asks to update. The Collection's files
   still go to your linked devices through the server up to 100 MB, and a file over 100 MB opens in another app only once
   saved (#273).
+- **Each chat has three sounds of its own** (Android, a chat's **Notifications**): its messages, its voice calls and, new, its
+  video calls, which ring as its voice calls until you choose another. Groups too (#274).
+- **Hidden chats can have them too**, off until you choose one in the chat itself and accept a warning: whoever is near and
+  hears it can tell which chat it is. While they are closed it plays only with **Receive while closed** on. A sound a chat had
+  before it was moved to the hidden ones does not play there (#274).
 
 ### Under the hood
 
+- The notice of a hidden chat with a sound of its own is, to Android, one without sound: its history and the phone's settings
+  do not say that such a chat was heard (#274).
+- One-to-one Matrix calls of the older kind ring with their room's own ringtone; they rang with the phone's (#274).
 - A Shadowsocks backup proxy counts as up only once it has answered: one that takes connections and says nothing, as with
   a wrong key, shows as the VPN being down, and nothing goes straight around it (#270).
 - What the app sends through its own WireGuard waits its turn in the app and is sent again as soon as it is known to be

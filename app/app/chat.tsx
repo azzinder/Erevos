@@ -1166,6 +1166,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     frames: true,
   });
   hiddenCalls.current.nameless = callOnly;
+  hiddenCalls.current.pocket = () => (hiddenKey ? pocket : null);
   // The chat over a video call (#145 Ξ, lib/call-chat.ts): this screen's messages and its Send, read when the call asks.
   // Only this screen's own contacts (its space, or its hidden place), and never a chat with a PIN
   // that is not open with it now (FABLE! ξ1, ξ3); call lines and other kinds stay out (ξ2).

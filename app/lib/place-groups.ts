@@ -112,7 +112,7 @@ export function placeGroupsAt(space: number, pocket: number, key: StoreKey): Pla
   const placeAt: PlaceGroupsAt = {
     groups,
     transport,
-    calls: groupCalls(groups, transport, settings, chats),
+    calls: { ...groupCalls(groups, transport, settings, chats), pocket: () => pocket },
     relay: async () => (await settings()).own,
     chats,
     hidden: true,

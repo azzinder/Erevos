@@ -491,7 +491,7 @@ class ErevosCallModule : Module() {
       null
     }
 
-    // The same, on the channel of the chat's level (#145 Ο): "urgent", "important" or "" for the usual.
+    // The same, on the channel of the chat's level (#145 Ο): "urgent", "important", "hidden" or "" for the usual.
     Function("tellMessagesAs") { count: Int, quiet: Boolean?, sound: String?, level: String? ->
       context?.let { Notices.messages(it, count, quiet == true, sound, level) }
       null

@@ -172,6 +172,7 @@ function unreadAt(state: NostrDmState | null): Map<string, number> {
 addNetwork('nostr:', {
   unread: () => (live && !live.stopped ? unreadAt(live.state) : new Map()),
   notifyOf: (where) => checkedChatNotify(live?.state?.chats[where.slice('nostr:'.length)]?.notify),
+  placeNotifyOf: (space, pocket, where) => checkedChatNotify(places.inPocket(space, pocket)?.state?.chats[where.slice('nostr:'.length)]?.notify),
 });
 
 function stillOpen(it: Live): boolean {

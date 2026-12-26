@@ -28,7 +28,7 @@ import { DEFAULT_LOOK } from '../theme/look';
 import { loadPhoto, savePhoto } from '../lock/avatar-photos';
 import { History, newTag } from '../lock/history';
 import { makeChatPin, opensChat } from '../lock/chat-pin';
-import { ALWAYS } from '../lock/chat-notify';
+import { ALWAYS, soundsOf } from '../lock/chat-notify';
 import { moveChat } from '../lock/move-chat';
 import { Archive, type ArchivedChat } from '../lock/archive';
 import { hiddenHolder } from '../lock/sealed-file';
@@ -3045,6 +3045,39 @@ t('a chat moved between the space and its hidden chats says a later `qa` than th
   alice.e2e.setQueueAge(101 * HOUR, next);
   await told(alice.e2e, next);
   assert.equal(where(), next);
+});
+
+t('a chat leaves its hidden chats with its sounds, and with nothing that says they were chosen there (#274)', async () => {
+  const key = randomBytes(32);
+  const alice = await chat('space', 0, key);
+  const bob = await chat('space', 1);
+  const { identity } = await alice.e2e.addContact(bob.code, alice.from);
+  await alice.e2e.firstSent(identity);
+  const history = await History.open('space', 0, key);
+  const space = { e2e: alice.e2e, history, archive: null };
+  const holder = hiddenHolder(1);
+  const hiddenKey = randomBytes(32);
+  const hidden = { e2e: await E2E.open(holder, 0, hiddenKey), history: await History.open(holder, 0, hiddenKey), archive: null };
+  const other = { e2e: (await chat('space', 2)).e2e, history: await History.open('space', 2, randomBytes(32)), archive: null };
+  const sound = 'content://media/a';
+  await moveChat(identity, space, hidden);
+  await hidden.e2e.setNotify(identity, { sound, hidden: true });
+  assert.deepEqual(hidden.e2e.notifyOf(identity), { sound, hidden: true });
+
+  await moveChat(identity, hidden, space);
+  assert.deepEqual(alice.e2e.notifyOf(identity), { sound });
+  // As it is kept, and so as a backup of the space takes it.
+  const kept = (await loadE2EData('space', 0, key)).contacts.find((c) => c.identity === identity)!;
+  assert.deepEqual(kept.notify, { sound });
+  // On to another space, as it came; and hidden again, the sound waits for the warning.
+  await moveChat(identity, space, other);
+  assert.deepEqual(other.e2e.notifyOf(identity), { sound });
+  await moveChat(identity, other, hidden);
+  assert.deepEqual(soundsOf(hidden.e2e.notifyOf(identity), true), {});
+  // Straight from hidden chats to another space too.
+  await hidden.e2e.setNotify(identity, { sound, hidden: true });
+  await moveChat(identity, hidden, other);
+  assert.deepEqual(other.e2e.notifyOf(identity), { sound });
 });
 
 t('a chat moved into a place whose queue is older says ever later a `qa` with each move there, so a late copy from before one of them never takes the contact back', async () => {

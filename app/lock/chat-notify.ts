@@ -4,18 +4,22 @@
 
 // How a chat, or a group, tells of what comes in it (Chat details → Notifications), apart from
 // the app's own settings: muted for a while or for good, its messages with a sound of their own or
-// none, and its calls with a ringtone of their own or none. Kept with the contact, or the group,
+// none, and its voice calls and its video calls each with a ringtone of their own or none. Kept with the contact, or the group,
 // in the space's encrypted data, on this phone only: a linked device keeps its own. A muted chat's
 // messages make no sound and no notice, and the icon's number leaves them out; its calls still
-// ring. In hidden chats only muting counts: a sound of its own would tell which chat it is.
+// ring. In hidden chats a sound of its own tells whoever hears it which chat it is, so it counts there
+// only once the owner chose it in the hidden chat itself, warned of that (`hidden`): never one the
+// chat brought with it as it was moved there.
 
 /** A chat's own notifications, as kept: muted `until` then (ms; ALWAYS for good), and its messages'
- *  `sound` and calls' `ring`: a sound's address on the phone, or '' for none. `named` false: a
+ *  `sound` and calls' `ring`: a sound's address on the phone, or '' for none. `video`: its video
+ *  calls' ringtone, when not that of its voice calls. `hidden`: its sounds were chosen while it was
+ *  a hidden chat, after the warning (components/chat-notify-sheet.tsx). `named` false: a
  *  muted group tells nothing even of a message that names this phone with @ (#145 Λ). `level`
  *  (#145 Ο): urgent and important come down over the screen, urgent asks to pass Do Not Disturb
  *  too, and both sound in the quiet hours; quiet shows without sound. What is missing is as the
  *  app has it. */
-export type ChatNotify = { until?: number; sound?: string; ring?: string; named?: false; level?: 'urgent' | 'important' | 'quiet' };
+export type ChatNotify = { until?: number; sound?: string; ring?: string; video?: string; hidden?: true; named?: false; level?: 'urgent' | 'important' | 'quiet' };
 
 /** Whether a message tells through the chat's mute: never while muted, but one that names this phone, unless `named` is off too. */
 export const tellsThrough = (notify: ChatNotify | null | undefined, named: boolean, now = Date.now()): boolean => !mutedNow(notify, now) || (named && notify?.named !== false);
@@ -51,10 +55,44 @@ export function checkedChatNotify(value: unknown): ChatNotify | null {
     ...(typeof v.until === 'number' && Number.isSafeInteger(v.until) && v.until > 0 && v.until <= ALWAYS ? { until: v.until } : {}),
     ...(isSound(v.sound) ? { sound: v.sound } : {}),
     ...(isSound(v.ring) ? { ring: v.ring } : {}),
+    ...(isSound(v.video) ? { video: v.video } : {}),
+    ...(v.hidden === true && (isSound(v.sound) || isSound(v.ring) || isSound(v.video)) ? { hidden: true as const } : {}),
     ...(v.named === false ? { named: false as const } : {}),
     ...(v.level === 'urgent' || v.level === 'important' || v.level === 'quiet' ? { level: v.level } : {}),
   };
   return Object.keys(notify).length ? notify : null;
+}
+
+/** A chat's sounds as they count where it is: in hidden chats (`hidden`), only those chosen there after the warning. */
+export function soundsOf(notify: ChatNotify | null | undefined, hidden: boolean): Pick<ChatNotify, 'sound' | 'ring' | 'video'> {
+  if (!notify || (hidden && !notify.hidden)) return {};
+  const { sound, ring, video } = notify;
+  return { ...(sound !== undefined ? { sound } : {}), ...(ring !== undefined ? { ring } : {}), ...(video !== undefined ? { video } : {}) };
+}
+
+/** What a call of the chat rings with: a sound's address, '' for none, or undefined for the phone's ringtone. A video call with no ringtone of its own rings as a voice call. */
+export function ringtoneOf(notify: ChatNotify | null | undefined, video: boolean, hidden: boolean): string | undefined {
+  const own = soundsOf(notify, hidden);
+  return video ? (own.video ?? own.ring) : own.ring;
+}
+
+/**
+ * The notifications with some sounds changed (undefined: as the app has it again), chosen in a
+ * hidden chat (`hidden`) or not. In a hidden chat what it had from before it was one goes, as it
+ * did not count there; elsewhere the sounds are no longer ones chosen in a hidden chat, so moved
+ * there they wait for the warning. Null when nothing of its own is left.
+ */
+export function withSounds(notify: ChatNotify | null | undefined, patch: Pick<ChatNotify, 'sound' | 'ring' | 'video'>, hidden: boolean): ChatNotify | null {
+  const { sound: _sound, ring: _ring, video: _video, hidden: _hidden, ...rest } = notify ?? {};
+  const own = Object.fromEntries(Object.entries({ ...soundsOf(notify, hidden), ...patch }).filter(([, sound]) => sound !== undefined));
+  const next: ChatNotify = { ...rest, ...own, ...(hidden && Object.keys(own).length ? { hidden: true as const } : {}) };
+  return Object.keys(next).length ? next : null;
+}
+
+/** The notifications as they leave a place with their chat (lib/e2e.ts putIn): the same, without the mark that its sounds were chosen in hidden chats. */
+export function withoutHidden(notify: ChatNotify | null | undefined): ChatNotify | null {
+  const { hidden: _hidden, ...rest } = notify ?? {};
+  return Object.keys(rest).length ? rest : null;
 }
 
 /** A group's notifications in three (#145 Λ): everything, only messages that name this phone with @, or nothing. */

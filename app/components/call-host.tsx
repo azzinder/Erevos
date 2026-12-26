@@ -12,9 +12,10 @@ import { askAroundVpn } from '../lib/call-around-vpn';
 import { callsOther, currentCall, type Call } from '../lib/call';
 import { callPermissions } from '../lib/call-permissions';
 import { ringKeeper } from '../lib/call-ringing';
-import { chatNotify } from '../lib/chat-notices';
+import { callTone, chatOfCall, inPlace } from '../lib/call-tone';
 import { callSignal, closeCall, CONTACT_PREFIX, endCall, onCallChange, shownCall } from '../lib/calls';
 import { directSaysNothing } from '../lib/direct';
+import { openHiddenPlace } from '../lib/hidden-contacts';
 import { hiddenRinging, setHiddenRinging, takeHiddenAnswer } from '../lib/hidden-ring';
 import { onMessage, setReceiverPace } from '../lib/receiver';
 import { currentGroupCall, type GroupCall } from '../lib/group-call';
@@ -26,7 +27,7 @@ import { onSpaceGroupCall, spaceGroupCalls } from '../lib/space-groups';
 import { rtc } from '../lib/webrtc';
 import { watchMatrixVoip } from '../lib/matrix-voip';
 import { takeHeldXmppCall, watchXmppCalls, xmppCalls, xmppPlaceCalls, XMPP_PREFIX } from '../lib/xmpp-calls';
-import { xmppGroupCalls } from '../lib/xmpp-muji';
+import { xmppGroupCalls, xmppPlaceGroupCalls } from '../lib/xmpp-muji';
 import { elementCall } from '../lib/element-call-window';
 import { answerMatrixCall, declineMatrixCall, inMatrixCall, onMatrixCallChange, shownMatrixCall, watchMatrixCalls, type MatrixCall } from '../lib/matrix-calls';
 import { shownRoomName } from '../lib/matrix';
@@ -50,8 +51,9 @@ const LOOK_IN_CALL = 700;
 // is in the background (lib/background.ts) also with a notice that says only "Incoming call",
 // over the lock screen; tapping it brings Erevos up to answer. A group's call (lib/group-calls.ts)
 // rings the same way, and so does a call on XMPP or Matrix. A chat or group of the space, or its XMPP
-// chat or Matrix room, given a ringtone of its own, or none (lock/chat-notify.ts), rings with it;
-// hidden chats ring with the phone's, which tells no one's. Each is answered with the camera or
+// chat or Matrix room, given a ringtone of its own, or none (lock/chat-notify.ts), rings with it,
+// its video calls with their own where they have one (lib/call-tone.ts); a hidden chat rings with one
+// only where the owner chose it there after its warning, else with the phone's, which tells no one's. Each is answered with the camera or
 // with voice only, and the sound goes to the loudspeaker or the earpiece as answered.
 // Returns how to stop, which ends the call, as the space closes.
 export function watchCalls(): () => void {
@@ -64,9 +66,9 @@ export function watchCalls(): () => void {
     }
   };
   // The ringtone of `chat`, as it has one of its own, or the phone's; with the notice too in the background.
-  const ring = (video: boolean, chat: string) => {
+  const ring = (video: boolean, chat: string, pocket?: number) => {
     wantNotices();
-    const tone = chat ? chatNotify(chat)?.ring : undefined;
+    const tone = callTone(video, chat, pocket);
     if (tone === undefined) audio(() => callAudio?.ring?.(video, AppState.currentState !== 'active'));
     else audio(() => callAudio?.ring?.(video, AppState.currentState !== 'active', tone));
   };
@@ -84,15 +86,18 @@ export function watchCalls(): () => void {
   const stopGroupChange = onGroupCallChange(() => {
     const shown = shownGroupCall();
     const call = shown?.call ?? null;
-    // An XMPP group's call rings as its chat says too (`xmpp:` and the group's address); a hidden place's with the phone's.
-    keeper.group(call, !call ? '' : shown?.place === spaceGroupCalls ? `group:${call.group}` : shown?.place === xmppGroupCalls ? `xmpp:${call.group}` : '', !!currentCall());
+    // An XMPP group's call rings as its chat says too (`xmpp:` and the group's address).
+    const xmpp = shown?.place === xmppGroupCalls || shown?.place === xmppPlaceGroupCalls;
+    const from = shown ? inPlace(shown.place, `${xmpp ? 'xmpp' : 'group'}:${shown.call.group}`) : { chat: '' };
+    keeper.group(call, from.chat, !!currentCall(), from.pocket);
   });
   const stopGroupSignals = onSpaceGroupCall((group, from, signal) => void groupCallSignal(spaceGroupCalls, group, from, signal, rtc).catch(() => undefined));
   const stopChange = onCallChange(() => {
     const shown = shownCall();
     const call = shown?.call ?? null;
-    // An XMPP call rings as its chat says too: its peer is the chat's home row (`xmpp:` and the address).
-    keeper.contact(call, !call ? '' : shown?.place === spaceCalls ? `chat:${call.peer.slice(CONTACT_PREFIX.length)}` : shown?.place === xmppCalls ? call.peer : '');
+    // An XMPP or a Matrix call rings as its chat says too.
+    const from = shown ? chatOfCall(shown.place, shown.call.peer) : { chat: '' };
+    keeper.contact(call, from.chat, from.pocket);
   });
   const stopMessages = onMessage((received) => {
     if (!received.call) return;
@@ -113,9 +118,9 @@ export function watchCalls(): () => void {
     const call = shownMatrixCall();
     if (call?.state === 'incoming' && rangMatrix !== call) {
       rangMatrix = call;
-      // With its room's ringtone, as the room has one of its own (Notifications in the Matrix chat);
-      // a hidden place's with the phone's, which tells no one's.
-      ring(call.video, call.place ? '' : `matrix:${call.roomId}`);
+      // With its room's ringtone, as the room has one of its own (Notifications in the Matrix chat).
+      const from = inPlace(call.place ? { pocket: () => openHiddenPlace()?.pocket ?? null } : {}, `matrix:${call.roomId}`);
+      ring(call.video, from.chat, from.pocket);
     }
     if (rangMatrix && (call !== rangMatrix || call.state !== 'incoming')) {
       rangMatrix = null;

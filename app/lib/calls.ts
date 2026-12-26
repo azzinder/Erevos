@@ -36,6 +36,8 @@ export type CallPlace = {
   name(peer: string): string;
   /** A hidden contact's call answered with its hidden chats closed (app/chat.tsx `callOnly`): the call shows no name and no face. */
   nameless?: boolean;
+  /** The hidden place its calls are of, by its pocket, for the chat's ringtone (components/call-host.tsx); null once it closed. Missing for the space's. */
+  pocket?(): number | null;
   /** Where the hidden chats keep that a call's warning was said (lib/ip-warning.ts IpKeep): their own data, not the space's. */
   ipKeep?(): IpKeep | undefined;
   /** The offer of their call that rang before it came, once it is answered here (lib/xmpp-calls.ts). */

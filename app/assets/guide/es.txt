@@ -1641,9 +1641,10 @@ Abre un chat, toca su nombre y luego **Bloquear capturas de pantalla**: en Andro
 En Android, abre un chat, toca su nombre y luego **Notificaciones**; en un grupo, toca su nombre (en un grupo público,
 **⋯**) y luego **Notificaciones**. **Silenciado** durante 8 horas, 1 semana o **Siempre**: sus mensajes no suenan ni
 muestran notificación, así que el icono de Erevos tampoco los cuenta; la lista los sigue mostrando, con una campana
-tachada, y sus llamadas siguen sonando. **Sonido de mensaje** y **Tono de llamada** le dan un sonido propio para sus
-mensajes y para sus llamadas, de la propia lista de sonidos de Android, o **Sin sonido**. En los detalles de un chat la
-fila dice entonces **Silenciado hasta** y la hora, o **Sonidos propios**.
+tachada, y sus llamadas siguen sonando. **Sonido de mensaje**, **Tono de las llamadas de voz** y **Tono de las
+videollamadas** le dan un sonido propio para cada cosa (las videollamadas suenan como sus llamadas de voz hasta que
+elijas otro), de la propia lista de sonidos de Android, o **Sin sonido**. En los detalles de un chat la fila dice
+entonces **Silenciado hasta** y la hora, o **Sonidos propios**.
 
 **Cómo te avisa:** **Urgente** baja sobre la pantalla, suena también en las horas de silencio y pide saltarse No
 molestar, donde el teléfono lo permite; **Importante** baja sobre la pantalla y suena en las horas de silencio;
@@ -1663,11 +1664,13 @@ teléfono deja de llamarte a él. Sus sonidos se guardan solo en este teléfono,
 espacio, porque cada teléfono tiene sus propios sonidos: un dispositivo vinculado guarda los suyos, y el otro teléfono
 no sabe nada de ellos.
 
-- **En los chats ocultos** solo hay **Silenciado**: un sonido propio le diría a cualquiera cerca qué chat es.{+ Así
+- **En los chats ocultos** no hay niveles, y el primer sonido propio pregunta antes: quien esté cerca y lo oiga puede saber
+  qué chat es, incluso con el teléfono bloqueado. El aviso sigue sin decir ningún nombre, y Android lo guarda como uno sin
+  sonido. La elección se guarda cifrada, dentro de los chats ocultos.{+ Así
   también los chats de las cuentas propias de Matrix, XMPP y Nostr de un lugar oculto: silenciados, no dicen nada, ni
   siquiera «Mensaje nuevo».}
-- **Un espacio cerrado, y los chats ocultos mientras están cerrados,** no saben en qué chat llegó un mensaje, así que
-  avisan de él como dicen los ajustes de la app.
+- **Un espacio cerrado, y los chats ocultos cerrados sin «Recibir estando cerrados»,** no saben en qué chat llegó un
+  mensaje, así que avisan de él como dicen los ajustes de la app.
 - **Solo en Android** por ahora: la app web avisa de cada chat como dicen sus ajustes.
 
 ### Mensajes de voz
@@ -4170,8 +4173,8 @@ lo que contienen los lugares que se quitaran.
   perdida, y también una llamada de grupo de XMPP que llega mientras están cerrados. Desactivado, las cuentas se
   conectan solo mientras los chats ocultos están abiertos, y mientras están cerrados no llega nada. Sus chats llaman
   como los del espacio, desde la cuenta propia de los chats ocultos; una llamada a ella, mientras los chats ocultos
-  están abiertos, suena con el tono del teléfono, y siguen abiertos hasta que termina. Una cuenta de Matrix suya no
-  tiene **Avisar de mensajes nuevos**.
+  están abiertos, suena con el tono del teléfono, o con el propio del chat, y siguen abiertos hasta que termina. Una
+  cuenta de Matrix suya no tiene **Avisar de mensajes nuevos**.
 - **Dispositivos vinculados:** bajo su lista, **Dispositivos vinculados** vincula estos chats ocultos por su cuenta al
   mismo lugar en un ordenador o en un navegador, desde dentro, aparte del espacio y de sus dispositivos vinculados:
   sus chats, mensajes y cuentas propias van allí, y nada de ello se ve en el espacio (ver **Los chats ocultos y las

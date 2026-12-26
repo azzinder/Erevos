@@ -1745,7 +1745,8 @@ schon im Chat sind, bleiben.
 ihren Namen (in einer öffentlichen Gruppe auf **⋯**) und dann auf **Benachrichtigungen**. **Stumm** für 8 Stunden,
 1 Woche oder **Immer**: Seine Nachrichten machen keinen Ton und zeigen keine Benachrichtigung, also zählt sie auch das
 Symbol von Erevos nicht; die Liste zeigt sie weiter, mit einer durchgestrichenen Glocke, und seine Anrufe klingeln
-weiter. **Nachrichtenton** und **Klingelton** geben ihm einen eigenen Ton für seine Nachrichten und für seine Anrufe,
+weiter. **Nachrichtenton**, **Klingelton für Sprachanrufe** und **Klingelton für Videoanrufe** geben ihm für jedes
+der drei einen eigenen Ton (Videoanrufe klingeln wie seine Sprachanrufe, bis du einen anderen wählst),
 aus Androids eigener Liste von Tönen, oder **Ohne Ton**. In den Details eines Chats sagt die Zeile dann **Stumm bis**
 und die Uhrzeit, oder **Eigene Töne**.
 
@@ -1767,11 +1768,13 @@ nicht mehr zu ihm. Seine Töne bleiben nur auf diesem Telefon, mit dem Chat in d
 weil jedes Telefon seine eigenen Töne hat: Ein verknüpftes Gerät behält seine eigenen, und das andere Telefon erfährt
 nichts davon.
 
-- **In versteckten Chats** gibt es nur **Stumm**: Ein eigener Ton würde jedem in der Nähe verraten, welcher Chat es ist.{+
+- **In versteckten Chats** gibt es keine Stufen, und der erste eigene Ton fragt vorher: Wer in der Nähe ist und ihn hört,
+  kann erkennen, welcher Chat es ist, auch bei gesperrtem Telefon. Die Mitteilung nennt weiter keinen Namen, und Android
+  führt sie als eine ohne Ton. Die Wahl bleibt verschlüsselt, in den versteckten Chats.{+
   So ist es bei den Chats der eigenen Matrix-, XMPP- und Nostr-Konten eines versteckten Platzes: stumm sagen sie nichts,
   nicht einmal „Neue Nachricht“.}
-- **Ein geschlossener Bereich, und versteckte Chats, solange sie geschlossen sind,** wissen nicht, in welchem Chat eine
-  Nachricht kam, und melden sie so, wie es die Einstellungen der App sagen.
+- **Ein geschlossener Bereich, und geschlossene versteckte Chats ohne „Empfangen, wenn geschlossen“,** wissen nicht, in
+  welchem Chat eine Nachricht kam, und melden sie so, wie es die Einstellungen der App sagen.
 - **Nur auf Android**, vorerst: Die Web-App meldet jeden Chat so, wie es ihre Einstellungen sagen.
 
 ### Sprachnachrichten
@@ -4424,7 +4427,8 @@ löschen, was die weggenommenen Plätze enthalten.
   rechtzeitig angenommen wird, erscheint als verpasst, ebenso ein XMPP-Gruppenanruf, der kommt, während sie geschlossen
   sind. Ausgeschaltet verbinden sich die Konten nur, solange die versteckten Chats offen sind, und solange sie
   geschlossen sind, kommt nichts an. Ihre Chats rufen an wie die des Bereichs, vom eigenen Konto der versteckten Chats;
-  ein Anruf an dieses, während die versteckten Chats offen sind, klingelt mit dem Klingelton des Telefons, und sie
+  ein Anruf an dieses, während die versteckten Chats offen sind, klingelt mit
+  dem Klingelton des Telefons oder dem eigenen des Chats, und sie
   bleiben offen, bis er endet. Ein Matrix-Konto von ihnen hat kein **Neue Nachrichten melden**.
 - **Verknüpfte Geräte:** Unter ihrer Liste verknüpft **Verknüpfte Geräte** diese versteckten Chats für sich mit
   demselben Platz auf einem Computer oder im Browser, von innen, getrennt vom Bereich und seinen verknüpften Geräten:

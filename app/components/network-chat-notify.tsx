@@ -44,8 +44,8 @@ export function hiddenOnScreen(): string | undefined {
 
 /**
  * The chat's Notifications button, with what it is set to, and its sheet: on Android only, as for
- * the space's chats. `hidden`: a chat of a hidden place's own account, which can only be muted, as
- * hidden chats; `calls`: whether its network rings (Nostr does not), for a ringtone of its own.
+ * the space's chats. `hidden`: a chat of a hidden place's own account, whose sounds ask first, as
+ * hidden chats' do; `calls`: whether its network rings (Nostr does not), for a ringtone of its own.
  */
 export function NetworkChatNotify({ notify, hidden = false, calls = true, onChange }: {
   notify: ChatNotify | null;

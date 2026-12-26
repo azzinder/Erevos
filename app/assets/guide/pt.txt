@@ -1632,12 +1632,13 @@ Abra uma conversa, toque no nome dela e depois em **Bloquear capturas de tela**:
 
 ### Notificações desta conversa
 
-No Android, abra uma conversa, toque no nome dela e depois em **Notificações**; num grupo, toque no nome dele (num
-grupo público, em **⋯**) e depois em **Notificações**. **Em silêncio** por 8 horas, 1 semana ou **Sempre**: as
-mensagens dela não tocam nem mostram notificação, então o ícone do Erevos também não as conta; a lista continua
-mostrando, com um sino riscado, e as chamadas continuam tocando. **Som das mensagens** e **Toque** dão a ela um som
-próprio para as mensagens e para as chamadas, da própria lista de sons do Android, ou **Sem som**. Nos detalhes de uma
-conversa a linha diz então **Em silêncio até** e a hora, ou **Sons próprios**.
+No Android, abra uma conversa, toque no nome dela e depois em **Notificações**; num grupo, toque no nome dele (num grupo
+público, em **⋯**) e depois em **Notificações**. **Em silêncio** por 8 horas, 1 semana ou **Sempre**: as mensagens dela
+não tocam nem mostram notificação, então o ícone do Erevos também não as conta; a lista continua mostrando, com um sino
+riscado, e as chamadas continuam tocando. **Som das mensagens**, **Toque das chamadas de voz** e **Toque das chamadas de
+vídeo** dão a ela um som próprio para cada um dos três (as chamadas de vídeo tocam como as de voz até você escolher
+outro), da própria lista de sons do Android, ou **Sem som**. Nos detalhes de uma conversa a linha diz então **Em
+silêncio até** e a hora, ou **Sons próprios**.
 
 **Como avisa você:** **Urgente** desce sobre a tela, toca também nas horas de silêncio e pede para passar o Não
 perturbe, onde o celular permite; **Importante** desce sobre a tela e toca nas horas de silêncio; **Normal** segue as
@@ -1656,11 +1657,13 @@ para de chamar você até ela. Os sons dela ficam só neste celular, com a conve
 porque cada celular tem os próprios sons: um dispositivo conectado guarda os dele, e o outro celular não sabe nada
 deles.
 
-- **Nas conversas ocultas** só existe **Em silêncio**: um som próprio diria a quem estiver perto qual conversa é.{+ O
+- **Nas conversas ocultas** não há níveis, e o primeiro som próprio pergunta antes: quem estiver perto e ouvir pode saber
+  qual conversa é, mesmo com o celular bloqueado. O aviso continua sem dizer nome, e o Android o guarda como um sem som.
+  A escolha fica cifrada, dentro das conversas ocultas.{+ O
   mesmo vale para as conversas das contas próprias de Matrix, XMPP e Nostr de uma posição oculta: em silêncio, elas não
   dizem nada, nem “Nova mensagem”.}
-- **Um espaço fechado, e as conversas ocultas enquanto estão fechadas,** não sabem em que conversa chegou uma mensagem,
-  então avisam dela como dizem as configurações do app.
+- **Um espaço fechado, e as conversas ocultas fechadas sem “Receber quando fechadas”,** não sabem em que conversa chegou
+  uma mensagem, então avisam dela como dizem as configurações do app.
 - **Só no Android** por enquanto: o app web avisa de cada conversa como dizem as configurações dele.
 
 ### Mensagens de voz
@@ -4145,7 +4148,8 @@ as posições retiradas guardam.
   atendida com o PIN como as outras chamadas delas; uma não atendida a tempo aparece como perdida, e também uma chamada
   de grupo XMPP que chega enquanto elas estão fechadas. Desativado, as contas se conectam só enquanto as conversas
   ocultas estão abertas, e, fechadas, nada chega. As conversas delas ligam como as do espaço, pela conta própria das
-  conversas ocultas; uma chamada para ela, enquanto as conversas ocultas estão abertas, toca com o toque do telefone, e
+  conversas ocultas; uma chamada para ela, enquanto as conversas ocultas estão abertas, toca
+  com o toque do telefone, ou com o próprio da conversa, e
   elas ficam abertas até a chamada acabar. Uma conta Matrix delas não tem **Avisar quando chega mensagem**.
 - **Dispositivos conectados:** abaixo da lista delas, **Dispositivos conectados** conecta estas conversas ocultas por
   conta própria à mesma posição num computador ou num navegador, de dentro, à parte do espaço e dos dispositivos

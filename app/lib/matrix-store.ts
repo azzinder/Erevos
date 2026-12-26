@@ -169,6 +169,7 @@ function unreadAt(state: MatrixState | null): Map<string, number> {
 addNetwork('matrix:', {
   unread: () => (live && !live.stopped ? unreadAt(live.state) : new Map()),
   notifyOf: (where) => checkedChatNotify(live?.state?.rooms[where.slice('matrix:'.length)]?.notify),
+  placeNotifyOf: (space, pocket, where) => checkedChatNotify(places.inPocket(space, pocket)?.state?.rooms[where.slice('matrix:'.length)]?.notify),
 });
 
 function reason(error: unknown): string {

@@ -6,6 +6,7 @@ import { callNow, currentCall, type Call, type Rtc } from './call';
 import type { CallEnd } from './call-signal';
 import { CALL_LINE, callSignal, shownCall, startCall, type CallPlace } from './calls';
 import { randomBytes, toHex } from './crypto';
+import { openHiddenPlace } from './hidden-contacts';
 import { t } from './i18n';
 import { addMatrixCallLine, call as ask, sendEvent, setLegacyCallHandler, shownRoomName, type CallEvent, type Json, type MatrixState } from './matrix';
 import type { MatrixCallsAccount } from './matrix-calls';
@@ -126,6 +127,7 @@ function send(place: boolean, roomId: string, type: string, content: Json): Prom
 
 function callsOf(place: boolean): CallPlace {
   return {
+    ...(place ? { pocket: () => openHiddenPlace()?.pocket ?? null } : {}),
     async send(roomId, signal) {
       const s = sessions.get(signal.id);
       switch (signal.kind) {

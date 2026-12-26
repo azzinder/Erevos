@@ -107,7 +107,7 @@ const holds = new Map<number, number>();
 const calls = new Map<number, Held[]>();
 let openSpace: number | null = null;
 const messageListeners = new Set<(space: number, pocket: number, received: Extract<Received, { kind: 'message' }>) => void>();
-const ringListeners = new Set<(space: number, pocket: number) => void>();
+const ringListeners = new Set<(space: number, pocket: number, identity: string, video: boolean) => void>();
 const changeListeners = new Set<() => void>();
 
 
@@ -119,8 +119,8 @@ export function onPlaceMessage(listener: (space: number, pocket: number, receive
   };
 }
 
-/** Calls `listener` each time a call comes to a closed place, to ring it with no name. Returns how to stop. */
-export function onPlaceRing(listener: (space: number, pocket: number) => void): () => void {
+/** Calls `listener` each time a call comes to a closed place, to ring it with no name; whose it is, for its chat's ringtone only. Returns how to stop. */
+export function onPlaceRing(listener: (space: number, pocket: number, identity: string, video: boolean) => void): () => void {
   ringListeners.add(listener);
   return () => {
     ringListeners.delete(listener);
@@ -626,7 +626,7 @@ async function heard(run: Run, chats: SpaceChats, received: Extract<Received, { 
           offerRingsFor(call.at),
         );
         calls.set(pocket, [...held, entry].slice(-MOST_CALLS));
-        ringListeners.forEach((listener) => listener(space, pocket));
+        ringListeners.forEach((listener) => listener(space, pocket, received.identity, !!call.video));
       }
     } else if (call.kind === 'end') {
       const offer = held.find((h) => h.received.call?.id === call.id && h.received.call.kind === 'offer');

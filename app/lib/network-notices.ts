@@ -27,6 +27,8 @@ export type NetworkChats = {
   unread(): ReadonlyMap<string, number>;
   /** A chat's own notifications, or null for none. */
   notifyOf(where: string): ChatNotify | null;
+  /** The same for a chat of a hidden place's own account, while it runs. */
+  placeNotifyOf?(space: number, pocket: number, where: string): ChatNotify | null;
 };
 
 const networks = new Map<string, NetworkChats>();
@@ -67,10 +69,11 @@ export function networkUnreadAt(now = Date.now()): Map<string, number> {
   return at;
 }
 
-/** A network chat's own notifications, or null when it has none or is not one. */
-export function networkNotify(where: string): ChatNotify | null {
+/** A network chat's own notifications, or null when it has none or is not one; with `place`, of that hidden place's own account. */
+export function networkNotify(where: string, place?: { space: number; pocket: number }): ChatNotify | null {
   try {
-    return networkOf(where)?.notifyOf(where) ?? null;
+    const chats = networkOf(where);
+    return (place ? chats?.placeNotifyOf?.(place.space, place.pocket, where) : chats?.notifyOf(where)) ?? null;
   } catch {
     return null;
   }
@@ -111,9 +114,9 @@ export function unreadChange(before: ReadonlyMap<string, number>, after: Readonl
 // A hidden place's own accounts (lib/place-networks.ts) tell only their place, and only to
 // lib/background.ts, which says "New message" of it with no name, as for the place's other chats;
 // a call to one closed rings with no name, as theirs do. A muted chat of theirs tells of nothing,
-// as a muted hidden chat does; a sound of its own it has none, which would tell which chat it is.
+// as a muted hidden chat does; its own sounds are found by the chat (networkNotify).
 const placeListeners = new Set<(space: number, pocket: number, where: string, times: number) => void>();
-const ringListeners = new Set<(space: number, pocket: number) => void>();
+const ringListeners = new Set<(space: number, pocket: number, where: string, video: boolean) => void>();
 
 /** Calls `listener` as `times` messages come in the chat `where` of a hidden place's own account, open or receiving while closed. Returns how to stop. */
 export function onPlaceNetworkMessage(listener: (space: number, pocket: number, where: string, times: number) => void): () => void {
@@ -123,17 +126,17 @@ export function onPlaceNetworkMessage(listener: (space: number, pocket: number, 
   };
 }
 
-/** Calls `listener` as a call comes to a closed hidden place's own account, to ring it with no name. Returns how to stop. */
-export function onPlaceNetworkRing(listener: (space: number, pocket: number) => void): () => void {
+/** Calls `listener` as a call comes to a closed hidden place's own account, to ring it with no name; `where` is its chat, for its ringtone only. Returns how to stop. */
+export function onPlaceNetworkRing(listener: (space: number, pocket: number, where: string, video: boolean) => void): () => void {
   ringListeners.add(listener);
   return () => {
     ringListeners.delete(listener);
   };
 }
 
-/** A call came to the own account of the closed hidden place in `pocket` of `space`. */
-export function placeNetworkRang(space: number, pocket: number): void {
-  ringListeners.forEach((listener) => listener(space, pocket));
+/** A call came in the chat `where` to the own account of the closed hidden place in `pocket` of `space`. */
+export function placeNetworkRang(space: number, pocket: number, where: string, video: boolean): void {
+  ringListeners.forEach((listener) => listener(space, pocket, where, video));
 }
 
 /**

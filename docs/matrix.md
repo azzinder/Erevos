@@ -260,11 +260,11 @@ nothing outside its hidden chats shows.
   notice say "New message", as for the place's other chats (`hearing` with the place, then
   `onPlaceNetworkMessage` in `app/lib/network-notices.ts`, which `app/lib/background.ts` hears, on
   Android only); while they are open, it sounds as theirs do. Nothing else of it tells outside them:
-  no number on Erevos's icon or the home list, no notification settings, and no closed-space notice
+  no number on Erevos's icon or the home list, its rooms' own notifications are set in them only (`placeNotifyOf`), and no closed-space notice
   (`matrixSetPush` refuses a place, and its section is not on the screen).
 - Its calls are its own (`MatrixCall.place` and `MatrixCallsSpace.place` in `app/lib/matrix-calls.ts`):
   the buttons of its chats open Element Call as that account, a ring to it while the hidden chats are
-  open rings with the phone's ringtone, and Element Call hears only its account's sync (the room tap
+  open rings with the phone's ringtone or the room's own, and Element Call hears only its account's sync (the room tap
   says which account an event came to). The hidden chats stay open through the call (`app/app/chat.tsx`),
   and a call still on as they close ends. While they are closed and receive, a ring to it is held
   (`MatrixCallsSpace.closed`): the phone rings "Incoming call" with no name (`placeNetworkRang`, the
