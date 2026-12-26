@@ -2568,7 +2568,9 @@ ist aus, solange du es nicht einrichtest.
   Proxy eines Erevos-Servers ist. Antwortet der
   WireGuard-Server nicht, geht Erevos stattdessen über diesen Proxy und von selbst zurück zu WireGuard, sobald es
   antwortet; der Bildschirm sagt es solange. Ist **Nie ohne VPN** an, geht nichts direkt, auch wenn beide
-  ausfallen. Er wird nicht ausprobiert, bevor er gebraucht wird. Nur auf dem Telefon.
+  ausfallen.
+  Ist es aus, geht bei einem Shadowsocks-Proxy, der erreicht wird, aber nichts antwortet, etwa bei falschem Schlüssel,
+  trotzdem nichts hinaus. Er wird nicht ausprobiert, bevor er gebraucht wird. Nur auf dem Telefon.
 - **Mehr als eines:** Eine WireGuard-Datei, ein Proxy und ein DNS-Weg bleiben auf dem Telefon nebeneinander
   gespeichert: Eines hinzuzufügen löscht die anderen nicht. Tippe unter **Was Erevos benutzt** auf das gewünschte; die
   anderen warten, und nichts geht durch sie. **Dieses VPN entfernen** löscht nur das des geöffneten Reiters.

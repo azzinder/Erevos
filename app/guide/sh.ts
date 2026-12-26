@@ -2306,7 +2306,8 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
 - **Rezervni proxy:** pod WireGuard možete, pored datoteke, dodati SOCKS5, HTTPS ili Shadowsocks 2022 proxy,
   upisan ili iz njegovog QR koda (**Skeniraj QR kod** na toj kartici), kakav je proxy Erevos servera. Kad WireGuard server ne
   odgovara, Erevos ide kroz taj proxy, i sam se vraća na WireGuard čim on odgovori; ekran to u međuvremenu kaže.
-  Uz uključeno **Nikad bez VPN-a**, ništa ne izlazi direktno čak ni ako oba padnu. Ne isprobava se prije nego
+  Uz uključeno **Nikad bez VPN-a**, ništa ne izlazi direktno čak ni ako oba padnu.
+  Kad je isključeno, ako se do Shadowsocks proxyja dođe, ali on ne odgovara, kao s pogrešnim ključem, opet ništa ne izlazi. Ne isprobava se prije nego
   što zatreba. Samo na telefonu.
 - **Više od jednog:** WireGuard datoteka, proxy i DNS put ostaju sačuvani zajedno na telefonu: dodavanje jednog ne briše
   ostale. Pod **Šta Erevos koristi** dodirnite ono što želite; ostali čekaju, i ništa ne ide kroz njih. **Ukloni ovaj

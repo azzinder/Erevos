@@ -2405,6 +2405,7 @@ enquanto você não a definir.
   servidor Erevos. Quando o
   servidor WireGuard não responde, o Erevos passa por esse proxy, e volta sozinho ao WireGuard assim que ele
   responder; enquanto isso a tela diz. Com **Nunca sem a VPN** ligado, nada sai direto mesmo que os dois caiam.
+  Desligado, se um proxy Shadowsocks é alcançado mas não responde, como com uma chave errada, também não sai nada.
   Ele não é testado antes de ser necessário. Só no celular.
 - **Mais de um:** um arquivo WireGuard, um proxy e um caminho DNS ficam salvos lado a lado no celular: adicionar um não
   apaga os outros. Em **Qual o Erevos usa**, toque no que quiser; os outros esperam, e nada passa por eles. **Remover esta

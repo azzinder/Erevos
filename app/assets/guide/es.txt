@@ -2415,7 +2415,8 @@ la configures.
   2022, escrito o desde su código QR (**Escanear un código QR** en esa tarjeta), como lo es el proxy de un servidor
   Erevos. Cuando el servidor
   de WireGuard no responde, Erevos pasa por ese proxy, y vuelve solo a WireGuard en cuanto responde; mientras
-  tanto la pantalla lo dice. Con **Nunca sin la VPN** encendido, nada sale directo aunque caigan los dos. No se
+  tanto la pantalla lo dice. Con **Nunca sin la VPN** encendido, nada sale directo aunque caigan los dos.
+  Apagado, si se llega a un proxy Shadowsocks pero no responde, como con una clave equivocada, tampoco sale nada. No se
   prueba antes de hacer falta. Solo en el teléfono.
 - **Más de una:** un archivo WireGuard, un proxy y un camino DNS quedan guardados a la vez en el teléfono: añadir uno no
   borra los otros. En **Cuál usa Erevos** toca el que quieras; los demás esperan, y nada pasa por ellos. **Quitar esta

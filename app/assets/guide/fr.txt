@@ -2536,7 +2536,8 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   Erevos. Quand le
   serveur WireGuard ne répond pas, Erevos passe par ce proxy à la place, et revient tout seul à WireGuard dès qu’il
   répond ; l’écran le dit pendant ce temps. Avec **Jamais sans le VPN** activé, rien ne passe directement même si
-  les deux tombent. Il n’est pas essayé avant d’être nécessaire. Sur un téléphone seulement.
+  les deux tombent.
+  Désactivé, si un proxy Shadowsocks est joint mais ne répond rien, comme avec une mauvaise clé, rien ne sort non plus. Il n’est pas essayé avant d’être nécessaire. Sur un téléphone seulement.
 - **Plus d’un :** un fichier WireGuard, un proxy et une route DNS restent enregistrés côte à côte sur le téléphone :
   ajouter l’un ne supprime pas les autres. Sous **Ce qu’Erevos utilise**, touche celui que tu veux ; les autres attendent,
   et rien ne passe par eux. **Retirer ce VPN** ne supprime que celui de l’onglet ouvert.
