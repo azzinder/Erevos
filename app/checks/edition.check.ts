@@ -13,6 +13,7 @@ import { test } from 'node:test';
 
 import { EREVOS_SECTIONS, guideFor, PLUS_SECTIONS } from '../guide/index';
 import { guideSourceNow } from '../guide/sources';
+import { bigWords } from '../lib/attachments';
 import { randomBytes } from '../lib/crypto';
 import { editionNote } from '../lib/edition-notice';
 import { newNostrDm } from '../lib/nostr-dm';
@@ -134,6 +135,11 @@ test("Erevos+ keeps «Erevos» where it speaks of the other person's app or of w
     const theirs = 'Asked, joining once Erevos is open on their phone: {names}';
     assert.ok(KEEPS_EREVOS.has(theirs));
     assert.equal(tFor('plus', theirs, { names: 'Ann' }), 'Asked, joining once Erevos is open on their phone: Ann');
+    // What says a file is over what an older app takes (#273): the words of it are read in the other's app.
+    const older = [...KEEPS_EREVOS].filter((text) => /over 100 MB|too large for this version/.test(text));
+    assert.equal(older.length, 3);
+    assert.equal(bigWords({ size: 150 * 1024 * 1024 }).includes('this version of Erevos.'), true);
+    for (const text of older) for (const edition of ['plus', 'lite'] as const) assert.equal(tFor(edition, text), text);
     assert.equal(tFor('plus', 'Open Erevos'), 'Open Erevos+');
     // A text of both: only this app's «Erevos» says Erevos+, in English and in a translation with as many.
     const both = '{number} has Erevos. Messages to that number now go through Erevos, end-to-end encrypted.';
