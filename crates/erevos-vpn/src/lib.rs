@@ -34,6 +34,7 @@ mod agree;
 pub mod conf;
 pub mod door;
 pub mod forward;
+mod sender;
 pub mod stun;
 pub mod shadow;
 pub mod tunnel;

@@ -19,13 +19,15 @@ and 0.1.15 never came out.
   a WireGuard file deleted the proxy, and a proxy deleted the file, with no word of it. Now both stay, a DNS road too,
   and under **Which one Erevos uses** a tap changes between them. **Remove this VPN** deletes only the one of its tab (#272).
 - **The app's own VPN is faster** (Android, with WireGuard): a message no longer waits for the far side to answer its
-  first piece before the second goes, and photos and files come in faster, more so the further away the server is. Sending
-  a large file through it is as before (#271).
+  first piece before the second goes, and photos and files come and go faster, more so the further away the server is,
+  and on a weak signal too (#271).
 
 ### Under the hood
 
 - A Shadowsocks backup proxy counts as up only once it has answered: one that takes connections and says nothing, as with
   a wrong key, shows as the VPN being down, and nothing goes straight around it (#270).
+- What the app sends through its own WireGuard waits its turn in the app and is sent again as soon as it is known to be
+  lost, as a phone's own connections do. One lost packet used to stop a large file for a second or more (#271).
 
 ## 3.2.2 (2026-12-26)
 

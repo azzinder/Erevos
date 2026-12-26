@@ -30,6 +30,7 @@ use tokio::sync::{mpsc, oneshot, Notify};
 
 use crate::agree::{self, Agreed};
 use crate::conf::Conf;
+use crate::sender::Sender;
 
 /// How long a connection may take to open.
 const OPENING: Duration = Duration::from_secs(20);
@@ -57,9 +58,10 @@ const PIECE: usize = 16 * 1024;
 /// before it hears back, so the most that arrives in one round trip. 128 KB held a server 50 ms away
 /// to 20 Mbit/s, however fast the line (#271). Taken from the phone only as it fills.
 const ROOM_IN: usize = 1024 * 1024;
-/// What it holds of what the app wrote and the far side has not taken yet. The stack sends all of it
-/// at once and recovers slowly from what a full line drops, so more of it made slow lines slower.
-const ROOM_OUT: usize = 64 * 1024;
+/// What it holds of what the app wrote and the far side has not taken yet. How much of it goes at
+/// once is [`crate::sender`]'s to say. More than one round trip's worth, since what follows a lost
+/// packet waits here until that one is made good.
+const ROOM_OUT: usize = 1024 * 1024;
 /// With more than this on its way out, only whole packets go: see [`whole_only`].
 const LITTLE: usize = 32 * 1024;
 /// The name servers when the file names none: Quad9's, asked through the tunnel like any other.
@@ -236,6 +238,8 @@ impl Device for Queue {
 /// One connection through the tunnel.
 struct Line {
     handle: SocketHandle,
+    /// Its port on this side.
+    port: u16,
     born: Instant,
     /// Still opening: whoever asked waits here.
     opening: Option<oneshot::Sender<io::Result<DuplexStream>>>,
@@ -410,6 +414,7 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
     }
 
     let mut lines: Vec<Line> = Vec::new();
+    let mut sender = Sender::default();
     let mut asking: Vec<Asking> = Vec::new();
     let mut known: HashMap<String, (Vec<IpAddr>, Instant)> = HashMap::new();
     let mut port: u16 = 49152 + (rand::random::<u16>() % 16000);
@@ -456,12 +461,14 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
                             unheard = None;
                             // Only what the file lets this server speak for.
                             if conf.carries(IpAddr::V4(src)) && card.rx.len() < 1024 {
+                                sender.heard(packet, Instant::now());
                                 card.rx.push_back(packet.to_vec());
                             }
                         }
                         TunnResult::WriteToTunnelV6(packet, src) => {
                             unheard = None;
                             if conf.carries(IpAddr::V6(src)) && card.rx.len() < 1024 {
+                                sender.heard(packet, Instant::now());
                                 card.rx.push_back(packet.to_vec());
                             }
                         }
@@ -542,7 +549,7 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
                     match socket.connect(iface.context(), IpEndpoint::from(to), port) {
                         Ok(()) => {
                             let handle = sockets.add(socket);
-                            lines.push(Line { handle, born: Instant::now(), opening: Some(reply), out: None, pending: None, closed: false, back: None });
+                            lines.push(Line { handle, port, born: Instant::now(), opening: Some(reply), out: None, pending: None, closed: false, back: None });
                         }
                         Err(_) => {
                             let _ = reply.send(Err(io::Error::new(io::ErrorKind::AddrNotAvailable, "the VPN cannot reach that address")));
@@ -703,6 +710,7 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
             for handle in ended {
                 sockets.remove(handle);
             }
+            sender.keep(|port| lines.iter().any(|line| line.port == port));
         }
 
         // Names.
@@ -749,13 +757,18 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
         }
 
         // What the stack wants sent goes into WireGuard.
+        let now = Instant::now();
+        let open = |packet: &[u8]| !hold || service.is_some_and(|service| is_for(packet, service));
+        let mut going: Vec<Vec<u8>> = Vec::new();
         while let Some(packet) = card.tx.pop_front() {
             busy = true;
-            if out.len() < packet.len() + 64 {
-                continue;
-            }
             // Held: the stack sends it again, and it goes when the key is agreed.
-            if hold && !service.is_some_and(|service| is_for(&packet, service)) {
+            going.extend(sender.take(packet, now).filter(|packet| open(packet)));
+        }
+        sender.give(now, open, &mut going);
+        for packet in going {
+            busy = true;
+            if out.len() < packet.len() + 64 {
                 continue;
             }
             if let TunnResult::WriteToNetwork(sealed) = tunn.encapsulate(&packet, &mut out) {
@@ -837,7 +850,8 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
             continue;
         }
         let stack = iface.poll_delay(StackInstant::now(), &sockets).map(|wait| Duration::from_micros(wait.total_micros()));
-        let wait = stack.unwrap_or(every).min(every).max(Duration::from_millis(1));
+        let due = sender.due(Instant::now()).unwrap_or(every);
+        let wait = stack.unwrap_or(every).min(every).min(due).max(Duration::from_millis(1));
         tokio::select! {
             _ = async { match udp.as_ref() { Some(udp) => { let _ = udp.readable().await; } None => std::future::pending::<()>().await } } => {}
             _ = wake.notified() => {}
