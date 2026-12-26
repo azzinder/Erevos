@@ -61,6 +61,8 @@ export function withRoutes(ways: Way[] | undefined, routes: Record<string, Route
   return ways.map((w) => (routes[w.id] ? routed(w, routes[w.id]) : w));
 }
 
+const isStraight = (file: unknown): boolean => isObject(file) && file.via === 'straight';
+
 /**
  * How a message goes to each endpoint as well as to the account: whole, as what the chat keeps, or
  * reacts to, pins, votes on, deletes or sets (one that says nothing else says the chat's timer), and
@@ -70,7 +72,9 @@ export function withRoutes(ways: Way[] | undefined, routes: Record<string, Route
  * only the way it came, saying only that (lib/e2e.ts).
  */
 export function copiedAs(m: Said): 'whole' | 'marks' | 'none' {
-  if (m.call || m.group || m.due) return 'none';
+  if (m.call || m.group || m.due || m.df) return 'none';
+  // A file that went straight is on the account's phone alone, which gives its devices a copy (lib/devices.ts).
+  if (isStraight(m.file) || isStraight(m.big)) return Array.isArray(m.read) && m.read.length > 0 ? 'marks' : 'none';
   if (typeof m.tag === 'string' && m.tag && ((typeof m.text === 'string' && m.text !== '') || isObject(m.voice) || isObject(m.file))) return 'whole';
   if (m.erase || m.react || m.ak || m.dl) return 'whole';
   if (['pin', 'vote', 'poll', 'sticker', 'place'].some((key) => m[key] !== undefined && m[key] !== null)) return 'whole';

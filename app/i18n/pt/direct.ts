@@ -20,6 +20,7 @@ export const directText: Record<string, string> = {
   "Who sees your internet address then": "Quem vê então o seu endereço de internet",
   "The servers that carry what you send and your calls: yours, your contact's, and one a contact invites you to.": "Os servidores que levam o que você envia e as suas chamadas: o seu, o do seu contato e um para o qual um contato convida você.",
   "Your contact's phone, in a call, and the helper servers, which tell each phone its own address.": "O celular do seu contato, numa chamada, e os servidores auxiliares, que dizem a cada celular o seu próprio endereço.",
+  "A photo or file of over 1 MB goes straight from phone to phone too (Android), while you both have Erevos open and are on SPEED: your contact's phone then sees your address, and no server has the file. Where it cannot, it goes through the server.": "Uma foto ou um arquivo de mais de 1 MB também vai direto de celular a celular (Android), enquanto vocês dois estão com o Erevos aberto e em SPEED: o celular do seu contato vê então o seu endereço, e nenhum servidor tem o arquivo. Onde não dá, vai pelo servidor.",
   "A server your contact chose for a file.": "Um servidor que o seu contato escolheu para um arquivo.",
   "The public Nostr servers, when two phones pair by a code of 8 digits.": "Os servidores públicos do Nostr, quando dois celulares se emparelham por um código de 8 dígitos.",
   "A radio station or a TV channel of the Collection, while it plays.": "Uma rádio ou um canal de TV da “Coleção”, enquanto toca.",

@@ -751,7 +751,7 @@ function decodeReaction(value: unknown): Reaction | null {
 function decodeMessage(bytes: Uint8Array): Message {
   try {
     const value = JSON.parse(utf8Decode(unpacked(bytes))) as Partial<Record<keyof Message | 'big', unknown>>;
-    const file = readFileSaid(value);
+    const file = readFileSaid(value, true);
     return {
       from: typeof value.from === 'string' && /^[0-9a-f]{48}$/.test(value.from) ? value.from : '',
       relay: isRelay(value.relay) ? value.relay : '',

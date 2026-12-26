@@ -523,7 +523,7 @@ function offerOf(ref: FileRef): FileOffer | null {
   return readOffer({ ...shared, relay: from.relay, ids: from.ids, ...(from.via ? { via: from.via, url: from.url, x: from.x } : {}) });
 }
 
-const fromOf = (offer: FileOffer): FileFrom => ({ relay: offer.relay, ids: offer.ids, ...(offer.via ? { via: offer.via, ...(offer.url ? { url: offer.url } : {}), ...(offer.x ? { x: offer.x } : {}) } : {}) });
+const fromOf = (offer: FileOffer): FileFrom => ({ relay: offer.relay, ids: offer.ids, ...(offer.via && offer.via !== 'straight' ? { via: offer.via, ...(offer.url ? { url: offer.url } : {}), ...(offer.x ? { x: offer.x } : {}) } : {}) });
 const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const isTimed = (field: string): field is (typeof TIMED)[number] => (TIMED as readonly string[]).includes(field);
 const contactsOf = (contacts: ((c: Contact[]) => Contact[]) | null) => (contacts ? { contacts } : {});
@@ -589,6 +589,9 @@ export class Links implements Link, TakenFiles {
   private pending: Pending | null = null;
   // On the primary: messages sealed for contacts that the chat keeps, until it keeps them as sent.
   private readonly echoes = new Map<string, { c: string; tag: string; m: Json; at: number }>();
+  // Contacts' messages with a file that came straight to this phone (lib/straight-files.ts), which no
+  // server has: the linked devices are told once the chat keeps it, with a copy put on ours for them.
+  private readonly straights = new Map<string, { c: string; tag: string; m: Json; at: number }>();
   private echoTimer: ReturnType<typeof setTimeout> | null = null;
   private later: { c: string; m: Json; tries: number; shared: boolean }[] = [];
   // On the primary: where each call goes. On either: calls answered or turned down on another device, should they ring here after.
@@ -1627,8 +1630,18 @@ export class Links implements Link, TakenFiles {
       if (read.length > 0) void this.say({ k: 'in', c: identity, m: { text: '', read } }).catch(() => undefined);
       return;
     }
+    // A step of a file that comes straight is this phone's alone (lib/straight-files.ts).
+    if (m.df !== undefined) return;
     // Their photo or file stays on the relay until each device took it, and this phone too.
-    const offer = readFileSaid(m);
+    const offer = readFileSaid(m, true);
+    if (offer?.via === 'straight') {
+      if (!isTag(m.tag)) return;
+      this.straights.set(`${identity}|${m.tag}`, { c: identity, tag: m.tag, m: withoutPlace(m), at: Date.now() });
+      this.watchEchoes();
+      return;
+    }
+    // Sent again through the server, it is told as it came now.
+    if (isTag(m.tag)) this.straights.delete(`${identity}|${m.tag}`);
     // A device they wrote it to as well counts it as it comes from them: passed on, it is quiet there.
     const mark = outMarkOf(relayMarkOf(m));
     const copied = mark ? this.copiedTo(m) : new Set<string>();
@@ -4962,6 +4975,7 @@ export class Links implements Link, TakenFiles {
   // Messages sealed here that the chat now keeps as sent: each linked device is told, a photo or
   // file with a copy of its own on the relay.
   private async tellEchoes(): Promise<void> {
+    await this.tellStraights();
     if (this.echoes.size === 0) return;
     const now = Date.now();
     const kept = new Map<string, Message>();
@@ -4986,6 +5000,21 @@ export class Links implements Link, TakenFiles {
       await this.say({ k: 'out', c: echo.c, m, ...(mark ? { mark } : {}) }, undefined, files);
     }
     if (this.echoes.size > 0) this.watchEchoes();
+  }
+
+  // Contacts' files that came straight and that the chat keeps now: each linked device is told, with
+  // a copy of the file on the relay. One the relay cannot take now is tried again.
+  private async tellStraights(): Promise<void> {
+    for (const [key, { c, tag, m, at }] of [...this.straights]) {
+      const file = this.chats.history.messages().find((x) => !x.mine && x.peer === peerOf(c) && x.tag === tag)?.file;
+      const here = file && !file.from ? await this.here().catch(() => null) : null;
+      const offer = here && file ? await uploadFile(here.own, file).catch(() => null) : null;
+      if (offer) {
+        this.straights.delete(key);
+        await this.say({ k: 'in', c, m: { ...m, ...fileSaid(offer) } }, undefined, [{ from: fromOf(offer), phone: false }], () => outMarkOf(relayMarkOf(m)) || undefined);
+      } else if (Date.now() - at > ECHO_LASTS) this.straights.delete(key);
+    }
+    if (this.straights.size > 0) this.watchEchoes();
   }
 
   // ---- On the primary: the history ----

@@ -56,7 +56,7 @@ import { noticeLanguage, noticeSeen } from '../lib/push-notice';
 import { refreshKnownNames, watchKnownNames } from '../lib/known-names';
 import { lockShown } from '../lib/lock-shown';
 import { forgetSpaceMover } from '../lib/queue-move';
-import { setAppShown, setPlaceShown, startReceiver } from '../lib/receiver';
+import { appShown, setAppShown, setPlaceShown, startReceiver } from '../lib/receiver';
 import { placeAlone, placeShown, spaceShown } from '../lib/last-seen';
 import { onHiddenPlaceChange, openHiddenPlace, useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { handOverHidden } from '../lib/hidden-handoff';
@@ -100,7 +100,9 @@ import { plainError } from '../lib/error-text';
 import '../lib/sms-share';
 // What hooks into the rest as it loads, run as Erevos starts: each other module runs when first used (metro.config.js).
 import '../lib/startup-hooks';
-import { startChunkChannel } from '../lib/chunk-channel';
+import { chunkChannel, startChunkChannel } from '../lib/chunk-channel';
+import { startStraight } from '../lib/space-straight';
+import { rtc } from '../lib/webrtc';
 import { followModuleIcons } from '../lib/module-icons';
 import { loadModules, moduleOn, modulesChosen, modulesHere, onModulesChange, screenModule, setModules, useModules } from '../lib/modules';
 import { bringsServer } from '../lib/invite-server';
@@ -1595,7 +1597,7 @@ function Receiver({ space }: { space: number }) {
         startDebugLog(),
         ...(erevos || moduleOn('matrix') || moduleOn('xmpp') ? [watchCalls()] : []),
         ...(moduleOn('phone') ? [watchKnownNames()] : []),
-        ...(erevos ? [startLater(1, startLinkedAccounts), startLater(1, startChunkChannel), startLater(2, startNearbyLinks), startLater(2, startSmsWay), startLater(3, startLiveRun), startLater(3, watchPlaceNetworks)] : []),
+        ...(erevos ? [startLater(1, startLinkedAccounts), startLater(1, startChunkChannel), ...(Platform.OS === 'android' ? [startStraight({ rtc, channel: chunkChannel, shown: appShown })] : []), startLater(2, startNearbyLinks), startLater(2, startSmsWay), startLater(3, startLiveRun), startLater(3, watchPlaceNetworks)] : []),
         ...(moduleOn('sms') ? [startLater(2, startSmsLater), startLater(2, startSmsNotices)] : []),
         ...(moduleOn('matrix') ? [startLater(4, startMatrix)] : []),
         ...(moduleOn('xmpp') ? [startLater(5, startXmpp)] : []),

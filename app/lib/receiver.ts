@@ -8,7 +8,8 @@ import { newTag, type Message, type Route } from '../lock/history';
 import type { QueueKind, QueuesData } from '../lock/queues-data';
 import { loadCurrentSpaceData, type Queue } from '../lock/space-data';
 import { saveClip } from '../lock/voice-clips';
-import { offerRef } from './attachments';
+import { fileSize } from './attachments';
+import { cameRef, straightSignal } from './space-straight';
 import { contentOf } from './chat-parts';
 import { canRelaySeal, hasCore } from './core';
 import { randomBytes } from './crypto';
@@ -1033,7 +1034,14 @@ async function keep(chats: SpaceChats, received: Received, state: State, nostr =
     const whole = voiceParts.add(peer, received.voice);
     if (whole && !twice) await add({ voice: await saveClip(whole.audio, whole.ms) });
   }
-  if (received.file) await add({ file: offerRef(received.file) });
+  if (received.file) {
+    // Straight from their phone, it may be here already (lib/space-straight.ts); said to be and not,
+    // it is asked for again, and nothing of the message is kept until then. Hidden chats closed
+    // meanwhile ask nothing of anyone: a line says a file did not get here.
+    const file = twice ? null : cameRef(identity, received.file, tag, ofPlace);
+    if (file || twice) await add(file ? { file } : {});
+    else if (ofPlace) await add({ text: t('A file of {size} did not get here. Ask them to send it again.', { size: fileSize(received.file.size) }) });
+  }
   // Imported chats a contact shared: kept with the next round of shares (lib/share-rounds.ts), as
   // what they say of a share's rounds is taken in then.
   if (received.file?.history && !twice) await packCame(chats, identity, tag).catch(() => undefined);
@@ -1051,6 +1059,8 @@ async function keep(chats: SpaceChats, received: Received, state: State, nostr =
   live.answered(identity);
   outings.answered(identity);
   if (received.more.live && !ofPlace) live.heard(identity, received.more.live, route === 'nearby' ? 'nearby' : 'server');
+  // A step of a file that goes straight between the two phones (lib/straight-files.ts).
+  if (received.more.df && !ofPlace && !received.twice && !received.request) straightSignal(identity, received.more.df);
   // An outing's invite, answer, roster, or small packet carried (lib/outing.ts).
   if (received.more.outing && !ofPlace && !received.twice) outings.came(identity, received.more.outing, route === 'nearby');
   if (received.read.length > 0 && (await history.mark(peer, true, 2, at, received.read)).length > 0) changed = true;

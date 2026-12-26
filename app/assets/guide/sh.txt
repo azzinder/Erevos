@@ -2520,7 +2520,7 @@ ekran, koji kaže ono što kaže ovaj odjeljak. Poruke su šifrirane s kraja na 
 **Ko vidi vašu internet adresu sa SPEED:**
 
 - Serveri koji nose ono što šaljete i vaše pozive: vaš, vašeg kontakta i onaj na koji vas kontakt pozove.
-- Telefon vašeg kontakta, u pozivu, i pomoćni serveri, koji svakom telefonu kažu njegovu vlastitu adresu.
+- Telefon vašeg kontakta, u pozivu ili kad datoteka ide direktno, i pomoćni serveri, koji svakom telefonu kažu njegovu vlastitu adresu.
 - Server koji je vaš kontakt izabrao za datoteku.
 - Javni Nostr serveri, kad se dva telefona upare kodom od 8 cifara.
 - [~] Radio stanica ili TV kanal iz Zbirke, dok se pušta.
@@ -2539,6 +2539,12 @@ Nijedan od njih ne vidi šta pišete ili govorite: to ostaje šifrirano s kraja 
 
 **Dobro je znati:**
 
+- **I fotografije i datoteke idu direktno** (Android): sve veće od 1 MB ide direktno s vašeg telefona na telefon vašeg
+  kontakta, dok oboje imate otvoren Erevos i na **SPEED** ste. To je najbrži put, naročito na istom Wi-Fi-ju. Nijedan
+  server tada nema datoteku, ali telefon vašeg kontakta vidi vašu adresu. Gdje to ne može, ili ako se prekine, ide
+  preko servera, a drugi telefon preuzima samo ono što nedostaje. Za datoteku veću od 32 MB prvo se pita. Grupe,
+  fotografije za jedno gledanje, razgovori postavljeni na **Preko Tora**, računari i ono što šaljete sa **ANONYMOUS**
+  ili **INVISIBLE** uvijek idu preko servera.
 - **Poziv ne ide uvijek direktno:** neke mreže, naročito mobilne, ne puštaju ništa izvana. Tada ide preko servera za
   pozive, preko kojeg se poziv uspostavlja iz bilo koje mreže. Kada nijedno od vas nema server za pozive, ekran poziva
   kaže **Poziv se nije uspostavio direktno**, a razgovor zadržava taj red.
@@ -5448,7 +5454,7 @@ Erevos jasno kaže šta štiti, a šta još ne štiti.
 | **Historija poruka** | Čuva se na telefonu, zapečaćena u svom prostoru, bez ograničenja, u stranicama iste veličine pomiješanim za sve prostore. Vidi se samo koliko sve zajedno zauzima, a ne kojem prostoru pripada. Brisanje na oba telefona i poruke koje nestaju oslanjaju se na {=Erevos} drugog telefona. | |
 | **Poruke u blizini** | Otvaraju se samo u prostoru koji ima taj kontakt. Poruka za drugi prostor čeka u memoriji, najviše šest sati, dok se taj prostor ne otvori. Poruka za skrivene razgovore otvara se samo dok su otvoreni, ili primaju i zatvoreni, a prostor nikad ne sazna da je neki njihov kontakt u blizini. | |
 | **Glasovne poruke** | Šifrirane s kraja na kraj preko servera ili u blizini, u dijelovima: server, ili onaj ko prisluškuje u blizini, može otprilike saznati koliko je svaka duga. Svaki zvuk zapečaćen je u vlastitoj datoteci; broj datoteka i njihove veličine otprilike pokazuju koliko ih se čuva, ali ne i u kojem prostoru. Otpečaćen u kešu samo dok se pušta. | Zvučne datoteke sve iste veličine. |
-| **Fotografije i datoteke** | Šifrirane s kraja na kraj, preko pohrane datoteka servera, u dijelovima iste veličine: server vidi koliko ih je i kada, dakle otprilike koliko su velike. Vaš server vidi vašu adresu, kao i kod poruka; kontakt ih preuzima preko vlastitog servera. Fotografije gube lokaciju, telefon i vrijeme, osim ako su poslane kao datoteka; datoteka zadržava ono što govori u sebi. Zapečaćene na telefonu u svojim dijelovima, prikazane iz memorije. Sačuvane kopije su izvan Erevosa. Rezervne kopije ih sadrže, zapečaćene lozinkom kopije, u zasebnim datotekama. | |
+| **Fotografije i datoteke** | Šifrirane s kraja na kraj, preko pohrane datoteka servera, u dijelovima iste veličine: server vidi koliko ih je i kada, dakle otprilike koliko su velike. Vaš server vidi vašu adresu, kao i kod poruka; kontakt ih preuzima preko vlastitog servera. Fotografije gube lokaciju, telefon i vrijeme, osim ako su poslane kao datoteka; datoteka zadržava ono što govori u sebi. Zapečaćene na telefonu u svojim dijelovima, prikazane iz memorije. Sačuvane kopije su izvan Erevosa. Rezervne kopije ih sadrže, zapečaćene lozinkom kopije, u zasebnim datotekama. Sa **SPEED**, ono što je veće od 1 MB može ići direktno na telefon kontakta, koji tada vidi vašu adresu; nijedan server tada nema datoteku. | |
 | **Na računaru** | Zapečaćeno kao na telefonu, u vlastitom folderu aplikacije. Njeno spremište ključeva zapečaćeno je privjeskom za ključeve sistema (na Windowsu ključem vašeg naloga); na Linux sistemu bez njega Erevos ne čuva ništa osim ako nije pokrenut sa `--plain-secrets`, a tada ga čuva onakvo kakvo jeste. | |
 | **Rezervne kopije** | Zapečaćene vlastitom lozinkom, sadrže svaki prostor onako kako je zapečaćen na telefonu, s njegovim fotografijama, datotekama i glasovnim porukama u zasebnim datotekama pored kopije. Njihova imena kažu da je to Erevos rezervna kopija, a njihov broj i veličina otprilike pokazuju koliko se čuva. Automatske rezervne kopije čuvaju svoju lozinku na telefonu. Idu na server samo ako ga dodate: nasumični bajtovi pod nasumičnim imenima, zaokruženih veličina; server vidi vaš nalog i kada, i vašu adresu osim ako idu preko Tora. | |
 | **Oznake ✓✓ i ✓✓✓** | Telefon kontakta saznaje, šifrirano, kada je vaš dobio i pročitao njegove poruke. U grupi koja nije javna, to saznaje i telefon onoga ko je poslao poruku. Server, ili onaj ko prisluškuje u blizini, vidi još jednu malu poruku. | Prekidač da se ne javlja kada čitate. |

@@ -36,6 +36,7 @@ import { callsOffHere, callsOffNote } from '../lib/modes';
 import { callLineMessage, callSignal, endCallsOf, keptLineMessage, onCallChange, startCall as beginCall, type CallPlace } from '../lib/calls';
 import { inviteLine, isInviteCame, shownLine } from '../lib/call-lines';
 import { onSpaceCallLine, spaceCalls } from '../lib/space-calls';
+import { asksStraight, cameRef, canStraight, giveStraight, hiddenStraightFor, onFileAgain, straightSignal } from '../lib/space-straight';
 import { hiddenLinks, hiddenLinksFor, linkSignal, linksFor, linksShownBy, onLinkTyping, sayTypingNow, setSayTyping, spaceLinks } from '../lib/space-typing';
 import { rtc } from '../lib/webrtc';
 import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder, type VoicePlay } from '../lib/audio';
@@ -48,7 +49,7 @@ import { RemindSheet, remindPlace, type RemindOf } from '../components/chat-writ
 import { IcsSheet, ReminderForSheet } from '../components/ics-sheet';
 import { randomBytes } from '../lib/crypto';
 import { ICS_BYTES, isIcs, readIcs, writeIcs, type IcsEvent } from '../lib/ics';
-import { AUTO_TAKE, FileGoneError, fileSize, keepFile, OLD_MOST, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, bytesSource, refSource, type FileOffer, type Source } from '../lib/attachments';
+import { AUTO_TAKE, FileGoneError, fileSize, keepFile, OLD_MOST, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, uploadFile, bytesSource, refSource, type FileOffer, type Source } from '../lib/attachments';
 import { canRingInBackground, loadMessageNotices, loadRingInBackground, messageCameAt, messageGone, screenOfChat, screenOfHidden, showOnScreen, wantNotices } from '../lib/background';
 import { cleanFileName, cleanMime, deleteChunks, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
@@ -3039,11 +3040,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       }
     }
     if (received.file && !twice) {
-      // Taken from the relay by the effect that watches for files waiting.
-      const tag = addMessage(peer, '', false, received.tag, received.timer, undefined, offerRef(received.file), 0, placed, parts);
-      receipt(peer, 'got', [tag]);
+      // Taken from the relay by the effect that watches for files waiting, unless it came straight
+      // from their phone (lib/space-straight.ts); said to have and not here, it comes again.
+      const file = cameRef(received.identity, received.file, received.tag, !!hiddenKey);
+      const tag = file ? addMessage(peer, '', false, received.tag, received.timer, undefined, file, 0, placed, parts) : '';
+      if (file) receipt(peer, 'got', [tag]);
       // Imported chats shared: kept with the next round of shares (lib/share-rounds.ts).
-      if (received.file.history && sharedChats.current) void packCame(sharedChats.current, received.identity, tag).then(() => shareDrive.current(ownRelay()), () => undefined);
+      if (file && received.file.history && sharedChats.current) void packCame(sharedChats.current, received.identity, tag).then(() => shareDrive.current(ownRelay()), () => undefined);
     }
     // How far a share is, said by the other phone: taken in with the next round.
     if (received.more.rounds && !received.twice && sharedChats.current) void roundsCame(sharedChats.current, received.identity, received.more.rounds).then(() => shareDrive.current(ownRelay()), () => undefined);
@@ -3090,6 +3093,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     else if (received.text || received.voice || received.file) typing.set(peer, false);
     // A step of a link for «typing» straight between the two phones (lib/typing-links.ts): these chats' own links.
     if (received.more.tl && !twice && !received.request) linkSignal(rtc, received.identity, received.more.tl, !!hiddenKey);
+    // A step of a file that goes straight (lib/straight-files.ts).
+    if (received.more.df && !twice && !received.request) straightSignal(received.identity, received.more.df, !!hiddenKey);
     // Where they are, as they share it live (lib/live-place.ts); in hidden chats, their own. Anything
     // from them says they read their queue, so places go to them each minute again.
     (hiddenKey ? hiddenLive : live).answered(received.identity);
@@ -5519,6 +5524,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         }
       };
       let sent: { ref: FileRef; offer: FileOffer };
+      let wentStraight = false;
       if (toNostr) {
         const torChat = isTorChat(peer);
         if (!nostrReady(torChat)) throw new RelayUnreachableError(t('Tor is not ready.'), 'tor');
@@ -5536,6 +5542,22 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           await deleteChunks(ref.id, ref.count).catch(() => undefined);
           throw failed;
         }
+      } else if (!meta.once && canStraight(identity, picked.source.size, !!hiddenKey)) {
+        // Both in SPEED with Erevos open: straight to their phone first, else through the server,
+        // which their phone then takes from where it stopped (lib/straight-files.ts).
+        const ref = await keepFile(picked.source, meta, (done, count) => {
+          if (count > 1) {
+            const percent = Math.floor((done / count) * 100);
+            setNote(what === 'photo' ? t('Encrypting the photo, {percent}%', { percent }) : t('Encrypting the file, {percent}%', { percent }));
+          }
+        });
+        kept = ref;
+        const { offer: straight, str } = await giveStraight(identity, ref, (done, count) => {
+          const percent = Math.floor((done / count) * 100);
+          setNote(what === 'photo' ? t('Sending the photo straight to their phone, {percent}%', { percent }) : t('Sending the file straight to their phone, {percent}%', { percent }));
+        }, !!hiddenKey);
+        wentStraight = !!straight;
+        sent = { ref, offer: straight ?? { ...(await uploadFile(torOwn(own!, to), ref, progress)), ...(str ? { str } : {}) } };
       } else sent = await sendFile(torOwn(own!, to), picked.source, meta, progress);
       kept = sent.ref;
       offer = sent.offer;
@@ -5550,7 +5572,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // Writing to a message request accepts it.
       setContacts(e2e.contacts());
       setNote(
-        picked.sticker
+        wentStraight
+          ? what === 'photo' ? t('Photo sent straight to their phone, end-to-end encrypted.') : t('File sent straight to their phone, end-to-end encrypted.')
+          : picked.sticker
           ? toNostr ? t('Sticker sent through Nostr, end-to-end encrypted.') : t('Sticker sent through the server, end-to-end encrypted.')
           : kind === 'photo'
             ? toNostr ? t('Photo sent through Nostr, end-to-end encrypted.') : t('Photo sent through the server, end-to-end encrypted.')
@@ -7496,6 +7520,33 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     else linksFor(e2e);
   }, [e2e]);
   useEffect(() => () => (hiddenKey ? hiddenLinksFor(rtc, null) : linksFor(null)), []);
+  // Files straight between the two phones, in SPEED (#275, lib/space-straight.ts): the hidden chats
+  // open have their own; the space's go on whatever screen shows (app/_layout.tsx).
+  const fileAgain = async (peer: string, tag: string) => {
+    setMessages((list) => list.map((m) => (m.mine && m.peer === `${CONTACT_PREFIX}${peer}` && m.tag === tag ? { ...m, mark: WAITING } : m)));
+    await sendWaitingNow.current(true);
+  };
+  useEffect(() => (hiddenKey ? undefined : onFileAgain((peer, tag) => void fileAgain(peer, tag))), []);
+  useEffect(() => {
+    if (!hiddenKey) return;
+    hiddenStraightFor(
+      e2e && {
+        e2e,
+        send: async (peer, signal) => void (await latest.current.send(peer, { more: { df: signal } })),
+        again: async (peer, tag) => {
+          if (await history.current?.fileAgain(`${CONTACT_PREFIX}${peer}`, tag)) await fileAgain(peer, tag);
+        },
+      },
+    );
+  }, [e2e]);
+  useEffect(() => () => void (hiddenKey && hiddenStraightFor(null)), []);
+  // A file too large to be taken by itself, about to come straight: asked while their chat shows.
+  const straightAsk = useRef<(peer: string, name: string, size: number) => Promise<boolean> | null>(() => null);
+  straightAsk.current = (peer, name, size) =>
+    selectedIdentity !== peer || !shown || !showsNow() || gated
+      ? null
+      : choose(t('Take this file now?'), t('{contact} is sending «{file}», {size}, straight to this phone. If you do not take it now, it comes through the server.', { contact: label(`${CONTACT_PREFIX}${peer}`, contacts), file: cleanFileName(name), size: fileSize(size) }), t('Not now'), t('Take it'));
+  useEffect(() => asksStraight((peer, file) => straightAsk.current(peer, file.name, file.size), !!hiddenKey), []);
   useEffect(() => linksShownBy(showsNow), []);
   useEffect(
     () =>

@@ -157,10 +157,10 @@ export interface Connection {
   createDataChannel?(label: string, init: { negotiated: boolean; id: number; ordered?: boolean; maxRetransmits?: number }): DataChannel;
   close(): void;
 }
-/** A data channel of a connection: words only (lib/typing-links.ts). */
+/** A data channel of a connection: words (lib/typing-links.ts), or a file's bytes (lib/straight-files.ts). */
 export interface DataChannel {
   readonly readyState: string;
-  send(text: string): void;
+  send(data: string | Uint8Array): void;
   close(): void;
   addEventListener(type: 'open' | 'close', listener: () => void): void;
   addEventListener(type: 'message', listener: (event: { data?: unknown }) => void): void;

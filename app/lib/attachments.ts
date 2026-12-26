@@ -85,8 +85,15 @@ export function chunkPlan(size: number): { chunk: number; count: number } {
   return { chunk, count: Math.max(1, Math.ceil(size / room(chunk))) };
 }
 
-/** What a message carries for a file: where its chunks are, their ids (hex, one after another) and the key. */
-export type FileOffer = FileMeta & { relay: string; ids: string; key: string; chunk: number; via?: 'nostr' | 'blossom'; url?: string; x?: string };
+/**
+ * What a message carries for a file: where its chunks are, their ids (hex, one after another) and
+ * the key. `str`: the transfer that took some of it straight to their phone before, or, with `via`
+ * 'straight', all of it (lib/straight-files.ts): it is then on no server.
+ */
+export type FileOffer = FileMeta & { relay: string; ids: string; key: string; chunk: number; via?: 'nostr' | 'blossom' | 'straight'; url?: string; x?: string; str?: string };
+
+/** What the ids of a file that went straight say: it is on no server. */
+export const NOWHERE = '0'.repeat(ID_HEX);
 
 /** The largest photo that goes in pieces through Nostr; larger ones, and files, go to a file server. */
 export const NOSTR_PHOTO_MOST = 3 * 1000 * 1000;
@@ -142,9 +149,10 @@ const isRelayAddress = (value: unknown): value is string => typeof value === 'st
 
 /**
  * A FileOffer from a message, or null if it is not a well-formed one. `most`: the largest file it
- * may be, larger for one of the files of chats a contact shared (lib/chat-share.ts).
+ * may be, larger for one of the files of chats a contact shared (lib/chat-share.ts). `straight`:
+ * it may be one that went straight, as a contact's own message alone says.
  */
-export function readOffer(value: unknown, most = MAX_FILE): FileOffer | null {
+export function readOffer(value: unknown, most = MAX_FILE, straight = false): FileOffer | null {
   const v = value as Partial<FileOffer> | null;
   if (!v || typeof v !== 'object') return null;
   const meta = {
@@ -182,10 +190,15 @@ export function readOffer(value: unknown, most = MAX_FILE): FileOffer | null {
     if (typeof v.x !== 'string' || !/^[0-9a-f]{64}$/.test(v.x) || v.ids !== v.x.slice(0, ID_HEX) || v.chunk !== BLOB_CHUNK) return null;
     return { ...meta, ...sticker, relay: 'blossom', ids: v.ids, key: v.key, chunk: BLOB_CHUNK, via: 'blossom', url: v.url, x: v.x };
   }
-  if (v.via !== undefined || !isRelayAddress(v.relay)) return null;
   const plan = chunkPlan(meta.size);
+  const str = typeof v.str === 'string' && /^[0-9a-f]{16}$/.test(v.str) ? v.str : undefined;
+  if (v.via === 'straight') {
+    if (!straight || !str || v.relay !== 'straight' || v.ids !== NOWHERE || v.chunk !== plan.chunk) return null;
+    return { ...meta, ...sticker, relay: 'straight', ids: NOWHERE, key: v.key, chunk: v.chunk, via: 'straight', str };
+  }
+  if (v.via !== undefined || !isRelayAddress(v.relay)) return null;
   if (v.chunk !== plan.chunk || v.ids.length !== plan.count * ID_HEX) return null;
-  return { ...meta, ...sticker, relay: v.relay, ids: v.ids, key: v.key, chunk: v.chunk };
+  return { ...meta, ...sticker, relay: v.relay, ids: v.ids, key: v.key, chunk: v.chunk, ...(str && straight ? { str } : {}) };
 }
 
 /** The words a file larger than OLD_MOST goes with, all an Erevos from before 3.0.3 shows of it. */
@@ -202,12 +215,12 @@ export function fileSaid(file: FileOffer): { file: FileOffer } | { text: string;
   return file.size > OLD_MOST ? { text: bigWords(file), big: { ...file, ids: toBase64Url(fromHex(file.ids)) } } : { file };
 }
 
-/** The file a message says, either way (fileSaid), or null. */
-export function readFileSaid(value: { file?: unknown; big?: unknown }): FileOffer | null {
-  if (value.big === undefined) return readOffer(value.file);
+/** The file a message says, either way (fileSaid), or null; `straight` as readOffer. */
+export function readFileSaid(value: { file?: unknown; big?: unknown }, straight = false): FileOffer | null {
+  if (value.big === undefined) return readOffer(value.file, MAX_FILE, straight);
   const big = value.big as Partial<FileOffer> | null;
   const ids = typeof big?.ids === 'string' ? fromBase64UrlStrict(big.ids) : null;
-  const offer = ids && readOffer({ ...big, ids: toHex(ids) });
+  const offer = ids && readOffer({ ...big, ids: toHex(ids) }, MAX_FILE, straight);
   return offer && offer.size > OLD_MOST ? offer : null;
 }
 
@@ -223,8 +236,16 @@ function shaped({ sticker, hidden, once, history, ...meta }: Omit<FileMeta, 'siz
 }
 
 /** Where a file that came is, until it is taken: its chunks are still on the relay. */
-export function offerRef({ relay, ids, key, chunk, via, url, x, ...meta }: FileOffer): FileRef {
+export function offerRef({ relay, ids, key, chunk, via, url, x, str: _str, ...meta }: FileOffer): FileRef {
+  // One that went straight is on this phone or nowhere (lib/space-straight.ts cameRef).
+  if (via === 'straight') throw new FileMissingError();
   return { ...meta, id: newFileId(), key, chunk, count: ids.length / ID_HEX, from: { relay, ids, ...(via ? { via } : {}), ...(url ? { url } : {}), ...(x ? { x } : {}) } };
+}
+
+/** The offer of a file whose every chunk went straight to the contact's phone, by the transfer `str` (lib/straight-files.ts). */
+export function straightOffer(ref: FileRef, str: string): FileOffer {
+  const { id: _id, count: _count, from: _from, ...shared } = ref;
+  return { ...shared, relay: 'straight', ids: NOWHERE, via: 'straight', str };
 }
 
 /** Whether a file that came waits on a relay's file store (and needs our relay to be taken), not in Nostr wraps or on a file server. */

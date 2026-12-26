@@ -465,7 +465,7 @@ function checked(value: unknown): DevicesData {
     offer,
     answer,
     synced,
-    packs: Array.isArray(v.packs) ? v.packs.map(readOffer).filter((o): o is FileOffer => o !== null) : [],
+    packs: Array.isArray(v.packs) ? v.packs.map((o) => readOffer(o)).filter((o): o is FileOffer => o !== null) : [],
     left: Array.isArray(v.left) ? v.left.map(checkedLeft).filter((l): l is Left => l !== null).slice(-MAX_LEFT) : [],
     members,
     copySaid: v.copySaid === true,

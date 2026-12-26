@@ -20,6 +20,7 @@ export const directText: Record<string, string> = {
   "Who sees your internet address then": "Ko tada vidi vašu IP adresu",
   "The servers that carry what you send and your calls: yours, your contact's, and one a contact invites you to.": "Serveri koji nose ono što šaljete i vaše pozive: vaš, server vašeg kontakta i server na koji vas pozove kontakt.",
   "Your contact's phone, in a call, and the helper servers, which tell each phone its own address.": "Telefon vašeg kontakta, u pozivu, i pomoćni serveri, koji svakom telefonu kažu njegovu adresu.",
+  "A photo or file of over 1 MB goes straight from phone to phone too (Android), while you both have Erevos open and are on SPEED: your contact's phone then sees your address, and no server has the file. Where it cannot, it goes through the server.": "I fotografija ili datoteka veća od 1 MB ide direktno s telefona na telefon (Android), dok oboje imate otvoren Erevos i na SPEED ste: telefon vašeg kontakta tada vidi vašu adresu, a nijedan server nema datoteku. Gdje to ne može, ide preko servera.",
   "A server your contact chose for a file.": "Server koji je vaš kontakt izabrao za datoteku.",
   "The public Nostr servers, when two phones pair by a code of 8 digits.": "Javni Nostr serveri, kad se dva telefona upare kodom od 8 cifara.",
   "A radio station or a TV channel of the Collection, while it plays.": "Radio-stanica ili TV kanal iz „Zbirke“, dok se pušta.",

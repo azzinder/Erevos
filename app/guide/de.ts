@@ -2805,7 +2805,7 @@ Ende-zu-Ende-verschlüsselt.
 
 - Die Server, die tragen, was du sendest, und deine Anrufe: deiner, der deines Kontakts, und einer, zu dem ein Kontakt
   dich einlädt.
-- Das Telefon deines Kontakts, in einem Anruf, und die Hilfsserver, die jedem Telefon seine eigene Adresse sagen.
+- Das Telefon deines Kontakts, in einem Anruf oder wenn eine Datei direkt geht, und die Hilfsserver, die jedem Telefon seine eigene Adresse sagen.
 - Ein Server, den dein Kontakt für eine Datei gewählt hat.
 - Die öffentlichen Nostr-Server, wenn sich zwei Telefone mit einem Code aus 8 Ziffern koppeln.
 - [~] Ein Radiosender oder ein TV-Sender der Sammlung, solange er läuft.
@@ -2824,6 +2824,12 @@ Keiner von ihnen sieht, was du schreibst oder sagst: Das bleibt Ende-zu-Ende-ver
 
 **Gut zu wissen:**
 
+- **Auch Fotos und Dateien gehen direkt** (Android): Was größer als 1 MB ist, geht direkt von deinem Telefon an das
+  deines Kontakts, solange ihr beide Erevos offen habt und auf **SPEED** seid. Das ist der schnellste Weg, vor allem
+  im selben WLAN. Kein Server hat dann die Datei, aber das Telefon deines Kontakts sieht deine Adresse. Wo das nicht
+  geht oder es abbricht, geht sie über den Server, und das andere Telefon lädt nur, was fehlt. Bei einer Datei über 32
+  MB wird dort erst gefragt. Gruppen, Fotos zum einmaligen Ansehen, Chats auf **Über Tor**, Computer und was du mit
+  **ANONYMOUS** oder **INVISIBLE** sendest, gehen immer über den Server.
 - **Ein Anruf geht nicht immer direkt:** Manche Netze, vor allem Mobilfunknetze, lassen nichts von außen herein. Er geht
   dann über einen Anruf-Server, über den ein Anruf aus jedem Netz zustande kommt. Hat keiner von euch beiden einen
   Anruf-Server, sagt der Anrufbildschirm **Der Anruf kam nicht direkt zustande**, und der Chat behält diese Zeile.
@@ -6037,7 +6043,7 @@ Erevos sagt offen, was es schützt und was es noch nicht schützt.
 | **Nachrichtenverlauf** | Auf dem Telefon aufbewahrt, versiegelt in seinem Bereich, ohne Grenze, in Seiten gleicher Größe, gemischt für alle Bereiche. Nur wie viel alles zusammen belegt, ist sichtbar, nicht zu welchem Bereich es gehört. Löschen auf beiden Telefonen und verschwindende Nachrichten verlassen sich auf das {=Erevos} des anderen Telefons. | |
 | **Nachrichten in der Nähe** | Öffnen sich nur in dem Bereich, der den Kontakt hat. Eine für einen anderen Bereich wartet im Arbeitsspeicher, höchstens sechs Stunden, bis sich dieser Bereich öffnet. Eine für versteckte Chats öffnet sich nur, solange sie offen sind oder geschlossen empfangen, und der Bereich erfährt nie, dass einer ihrer Kontakte in der Nähe ist. | |
 | **Sprachnachrichten** | Ende-zu-Ende-verschlüsselt über den Server oder in der Nähe, in Stücken: Der Server, oder wer in der Nähe mithört, kann ungefähr erkennen, wie lang jede ist. Jeder Ton ist in einer eigenen Datei versiegelt; wie viele Dateien es gibt und wie groß sie sind, zeigt ungefähr, wie viele aufbewahrt werden, nicht in welchem Bereich. Nur während des Abspielens entsiegelt im Cache. | Tondateien alle gleich groß. |
-| **Fotos und Dateien** | Ende-zu-Ende-verschlüsselt, über den Dateispeicher des Servers, in Stücken gleicher Größe: Der Server sieht wie viele und wann, also ungefähr wie groß. Dein Server sieht deine Adresse, wie bei Nachrichten; der Kontakt holt sie über seinen eigenen Server. Fotos verlieren ihren Ort, ihr Telefon und ihre Zeit, außer sie werden als Datei gesendet; eine Datei behält, was sie in sich sagt. Auf dem Telefon in ihren Stücken versiegelt, aus dem Arbeitsspeicher gezeigt. Gespeicherte Kopien sind außerhalb von Erevos. Backups enthalten sie, mit dem Passwort des Backups versiegelt, in eigenen Dateien. | |
+| **Fotos und Dateien** | Ende-zu-Ende-verschlüsselt, über den Dateispeicher des Servers, in Stücken gleicher Größe: Der Server sieht wie viele und wann, also ungefähr wie groß. Dein Server sieht deine Adresse, wie bei Nachrichten; der Kontakt holt sie über seinen eigenen Server. Fotos verlieren ihren Ort, ihr Telefon und ihre Zeit, außer sie werden als Datei gesendet; eine Datei behält, was sie in sich sagt. Auf dem Telefon in ihren Stücken versiegelt, aus dem Arbeitsspeicher gezeigt. Gespeicherte Kopien sind außerhalb von Erevos. Backups enthalten sie, mit dem Passwort des Backups versiegelt, in eigenen Dateien. Mit **SPEED** kann, was größer als 1 MB ist, direkt an das Telefon des Kontakts gehen, das dann deine Adresse sieht; kein Server hat dann die Datei. | |
 | **Auf einem Computer** | Versiegelt wie auf dem Telefon, im eigenen Ordner der App. Sein Schlüsselspeicher ist mit dem Schlüsselbund des Systems versiegelt (unter Windows mit dem Schlüssel deines Kontos); auf einem Linux-System ohne Schlüsselbund bewahrt Erevos nichts auf, außer es wurde mit \`--plain-secrets\` gestartet, und bewahrt ihn dann so auf, wie er ist. | |
 | **Backups** | Mit eigenem Passwort versiegelt, enthalten sie jeden Bereich so, wie er auf dem Telefon versiegelt ist, seine Fotos, Dateien und Sprachnachrichten in eigenen Dateien neben dem Backup. Ihre Namen sagen, dass sie ein Erevos-Backup sind, und ihre Zahl und Größe zeigen ungefähr, wie viel aufbewahrt wird. Automatische Backups bewahren ihr Passwort auf dem Telefon auf. Gehen nur an einen Server, wenn du einen hinzufügst: zufällige Bytes unter zufälligen Namen, in aufgerundeten Größen; der Server sieht dein Konto und wann, und deine Adresse, außer sie gehen über Tor. | |
 | **Zeichen ✓✓ und ✓✓✓** | Das Telefon des Kontakts erfährt, verschlüsselt, wann deines seine Nachrichten bekommen und gelesen hat. In einer Gruppe, die nicht öffentlich ist, erfährt es auch das Telefon dessen, der die Nachricht geschickt hat. Der Server, oder wer in der Nähe mithört, sieht eine weitere kleine Nachricht. | Ein Schalter, um nicht mehr mitzuteilen, wann du liest. |

@@ -834,6 +834,19 @@ export class History {
     return again;
   }
 
+  /**
+   * Our message `tag` to `peer`, with a file they say they do not have (lib/straight-files.ts):
+   * marked waiting, to go again with its tag, through the server (lib/waiting.ts). Only while no word
+   * of it having come did, and never a photo to see once. False when it is not such a one.
+   */
+  async fileAgain(peer: string, tag: string): Promise<boolean> {
+    const list = this.data.chats[peer];
+    const kept = list?.find((m) => m[3] === tag);
+    if (!list || !kept || kept[1] !== 1 || (kept[6] ?? 0) !== 0 || !kept[8] || kept[8].from || kept[8].once || kept[9]?.h || kept[9]?.z) return false;
+    await this.save({ chats: { ...this.data.chats, [peer]: list.map((m) => (m === kept ? pack({ ...unpack(m), mark: WAITING }) : m)) } });
+    return true;
+  }
+
   /** Ours a relay holds for later that has not gone by `now`, by its time. */
   heldLater(now: number): Message[] {
     return Object.entries(this.data.chats).flatMap(([peer, list]) => list.filter((m) => m[1] === 1 && m[0] > now && !!m[9]?.h).map((m) => ({ peer, ...unpack(m) })));
