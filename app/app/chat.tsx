@@ -206,7 +206,8 @@ import { onContactsCame } from '../lib/contact-queues';
 import { notLong, TELL_FOR } from '../lib/turns';
 import { QueueMove, linkOf, placeMoved, spaceMover, tookOf, type MoveWhy, type Took } from '../lib/queue-move';
 import { FAKE_RINGS_WITHIN, fakeRings, linkSpare } from '../lib/moves';
-import { HIDDEN_ANSWER_MS, HIDDEN_OFFER_MS, hiddenAnswerAt, lapseHiddenAnswer } from '../lib/hidden-ring';
+import { watchAnswered } from '../lib/hidden-answered';
+import { HIDDEN_OFFER_MS, hiddenAnswerAt, lapseHiddenAnswer } from '../lib/hidden-ring';
 import { savePhoto } from '../lock/avatar-photos';
 import { pickAvatar } from '../lib/pick-avatar';
 import { takeHidden } from '../lib/hidden-handoff';
@@ -442,7 +443,7 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
   const callOnly = hidden === 'call';
   // Drawn again as a call comes and goes, for the waiting screen of a call answered with no PIN.
   const [, setCallsChanged] = useState(0);
-  useEffect(() => (callOnly ? onCallChange(() => setCallsChanged((n) => n + 1)) : undefined), [callOnly]);
+  useEffect(() => (callOnly ? onAnsweredChange(() => setCallsChanged((n) => n + 1)) : undefined), [callOnly]);
   const [hiddenPlace, setHiddenPlace] = useState<HiddenPlace | null>(() => (fromSearch || callOnly ? takeHidden() : null));
   const hiddenKey = hiddenPlace?.key ?? null;
   // Hidden chats keep out of screenshots and the recent apps preview while open, as long as
@@ -564,8 +565,9 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
               <Chat hiddenKey={hiddenKey} pocket={hiddenPlace?.pocket ?? 0} shown={false} callOnly onHidden={closeHidden} onLook={() => undefined} />
             </View>
           ) : null}
-          {/* Until the call answered with no PIN comes, the nameless call screen says it connects, with End. */}
-          {hiddenKey && callOnly && !currentCall() ? <HiddenCallWaiting onEnd={closeHidden} /> : null}
+          {/* Until the call answered with no PIN comes, the nameless call screen says it connects, with End.
+              Under Element Call's window, a Matrix call's own, it stays with End alone. */}
+          {hiddenKey && callOnly && !currentCall() ? <HiddenCallWaiting on={inMatrixCall()} onEnd={closeHidden} /> : null}
           {hiddenKey && callOnly ? null : hiddenKey ? (
             <Chat hiddenKey={hiddenKey} pocket={hiddenPlace?.pocket ?? 0} shown onHidden={closeHidden} onChangePassword={() => (alone ? passwordFirst() : setAsking(true))} onGiveWay={lock.passwordLock ? () => (alone ? passwordFirst() : setGiving(true)) : undefined} onLook={setChatLook} />
           ) : null}
@@ -586,6 +588,17 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
       </ScreenBackdrop>
     </ChatTheme>
   );
+}
+
+// The call a hidden ring answered with no PIN brought: Erevos's own screen has it, or Element Call's window.
+const inAnsweredCall = () => !!currentCall() || inMatrixCall();
+function onAnsweredChange(listener: () => void): () => void {
+  const stopCall = onCallChange(listener);
+  const stopMatrix = onMatrixCallChange(listener);
+  return () => {
+    stopCall();
+    stopMatrix();
+  };
 }
 
 /** Said where hidden chats opened from the password screen, with no password given, may not do something. */
@@ -1188,20 +1201,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // hidden chats close again, having shown nothing.
   useEffect(() => {
     if (!callOnly) return;
-    let had = false;
-    const check = () => {
-      if (currentCall()) had = true;
-      else if (had) onHidden?.();
-    };
-    const stop = onCallChange(check);
-    check();
-    const timer = setTimeout(() => {
-      if (!had) onHidden?.();
-    }, HIDDEN_ANSWER_MS + 15_000);
-    return () => {
-      stop();
-      clearTimeout(timer);
-    };
+    return watchAnswered(() => onHidden?.(), { onCallChange: onAnsweredChange, inCall: inAnsweredCall });
   }, [callOnly]);
   // Erevos shows, and not behind the password screen, where the screens stay while the space goes
   // on (app/_layout.tsx, #220): there nothing is read, typed or told from a chat.

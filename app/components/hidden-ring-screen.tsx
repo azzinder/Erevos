@@ -163,9 +163,10 @@ function HiddenRingScreen({ space, pocket, onSign }: { space: number; pocket: nu
 /**
  * What shows from Answer with no PIN (app/chat.tsx `callOnly`) until the call it answered comes, as
  * its caller may have hung up or the network be slow: the call screen's look, with no name and no
- * face, saying it connects, and **End**, which closes the hidden chats at once.
+ * face, saying it connects, and **End**, which closes the hidden chats at once. `on`: the call came in
+ * a window of its own, over this one (a Matrix call): only End stays, which ends it too.
  */
-export function HiddenCallWaiting({ onEnd }: { onEnd: () => void }) {
+export function HiddenCallWaiting({ on = false, onEnd }: { on?: boolean; onEnd: () => void }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.screen}>
@@ -173,9 +174,11 @@ export function HiddenCallWaiting({ onEnd }: { onEnd: () => void }) {
         <View style={styles.face}>
           <PersonIcon color="rgba(255,255,255,0.32)" size={48} />
         </View>
-        <Text variant="body" color="rgba(255,255,255,0.8)" style={styles.shadow}>
-          {t('Connecting…')}
-        </Text>
+        {on ? null : (
+          <Text variant="body" color="rgba(255,255,255,0.8)" style={styles.shadow}>
+            {t('Connecting…')}
+          </Text>
+        )}
       </View>
       <View style={[styles.buttons, { paddingBottom: insets.bottom + 28 }]}>
         <Round title={t('End')} color="#C62828" onPress={onEnd} />

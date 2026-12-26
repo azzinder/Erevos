@@ -33,6 +33,8 @@ and 0.1.15 never came out.
 - **Hidden chats can have them too**, off until you choose one in the chat itself and accept a warning: whoever is near and
   hears it can tell which chat it is. While they are closed it plays only with **Receive while closed** on. A sound a chat had
   before it was moved to the hidden ones does not play there (#274).
+- **A Matrix call to a hidden chat, answered without its PIN, goes on**: 75 seconds after you answered, the hidden chats
+  closed and took the call with them. A shorter one left them waiting up to then; now they close as it ends (#276).
 
 ### Under the hood
 
