@@ -1748,6 +1748,12 @@ a missed call.
 - **Your own picture:** in a video call your camera fills the screen until their picture comes; then it moves to a
   small window in the top corner, on both phones, so each of you sees the other and yourself.
   Drag it with a finger wherever you like above the buttons: it stays there until the call ends.
+- **How clear the picture is:** clearer while the call goes straight from phone to phone, on Wi-Fi and on mobile data,
+  where it can take up to about 2 GB an hour, sent and received. Through a call server it takes up to about 1 GB.
+  On a weak network it gets less clear by itself, so that it does not stop.
+- **Quality:** the button of the same name in the call. **Automatic** goes up to 720p. **Less data** makes both pictures
+  small (360p), if their {=Erevos} has this too. **1080p** makes the picture you send larger, only while the call goes
+  straight; it can take about 2 GB an hour for what you send alone, and warms the phone. For the next call it is Automatic again.
 - **Switch camera:** **Flip** moves to the next camera. On a computer it shows only when there is more than one camera.
 - **Chat over the video:** in a video call with a contact, **Chat** lays the chat over their picture, see-through:
   drag it by its top, make it bigger or smaller by its corner, and write as in the chat. ✕ or **Chat** again hides it.

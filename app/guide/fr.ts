@@ -1990,6 +1990,12 @@ appel manqué.
   passe alors dans une petite fenêtre dans le coin du haut, sur les deux téléphones, pour que chacun voie l’autre et
   soi-même.
   Fais-la glisser du doigt où tu veux au-dessus des boutons : elle y reste jusqu’à la fin de l’appel.
+- **La netteté de l’image :** plus nette tant que l’appel passe directement de téléphone à téléphone, en Wi-Fi et en
+  données mobiles, où il peut prendre jusqu’à environ 2 Go par heure, envoyés et reçus. Par un serveur d’appel, il
+  prend jusqu’à environ 1 Go. Sur un réseau faible, elle devient moins nette d’elle-même, pour ne pas s’arrêter.
+- **Qualité :** le bouton de ce nom dans l’appel. **Automatique** va jusqu’à 720p. **Moins de données** rend les deux images
+  petites (360p), si leur {=Erevos} le peut aussi. **1080p** agrandit l’image que tu envoies, seulement tant que l’appel
+  passe directement ; rien que pour l’envoi, il peut prendre environ 2 Go par heure, et le téléphone chauffe. À l’appel suivant, c’est de nouveau Automatique.
 - **Changer de caméra :** **Retourner** passe à la caméra suivante. Sur un ordinateur, il ne s’affiche que s’il y a plus
   d’une caméra.
 - **La discussion sur la vidéo :** dans un appel vidéo avec un contact, **Discussion** pose la discussion sur son

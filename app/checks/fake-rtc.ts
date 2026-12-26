@@ -29,6 +29,11 @@ export class FakeTrack implements Track {
   _switchCamera() {
     this.switched++;
   }
+  /** How high a picture it was asked for, each time. */
+  readonly sizes: number[] = [];
+  async applyConstraints(constraints: { height: { ideal: number } }) {
+    this.sizes.push(constraints.height.ideal);
+  }
   getSettings() {
     return { deviceId: this.deviceId };
   }
@@ -43,8 +48,18 @@ export function browserTrack(kind: string, deviceId = ''): FakeTrack {
 
 export class FakeSender implements Sender {
   track: Track | null;
+  /** What it is held to, in bits a second, each time it was set. */
+  readonly held: (number | undefined)[] = [];
+  scale = 1;
   constructor(track: Track | null) {
     this.track = track;
+  }
+  getParameters() {
+    return { encodings: [{ maxBitrate: this.held.at(-1) }] };
+  }
+  async setParameters(parameters: { encodings?: { maxBitrate?: number; scaleResolutionDownBy?: number }[] }) {
+    this.held.push(parameters.encodings?.[0]?.maxBitrate);
+    this.scale = parameters.encodings?.[0]?.scaleResolutionDownBy ?? 1;
   }
   async replaceTrack(track: Track | null) {
     this.track = track;
@@ -93,6 +108,8 @@ export class FakeConnection implements Connection {
   added: Track[] = [];
   transceivers: FakeTransceiver[] = [];
   closed = false;
+  /** What getStats answers; nothing measured unless set. */
+  stats: () => Promise<Record<string, unknown>[]> = async () => [];
   private listeners: Record<string, ((event?: unknown) => void)[]> = {};
   readonly config: ConnectionConfig;
   constructor(config: ConnectionConfig) {
@@ -115,6 +132,9 @@ export class FakeConnection implements Connection {
   }
   getSenders() {
     return this.transceivers.map((t) => t.sender);
+  }
+  async getStats() {
+    return this.stats();
   }
   getTransceivers() {
     return this.transceivers;

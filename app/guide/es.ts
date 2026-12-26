@@ -1888,6 +1888,12 @@ trasera, y **Colgar**. Cada llamada deja una línea en el chat, como cuánto dur
 - **Tu propia imagen:** en una videollamada tu cámara llena la pantalla hasta que llega la imagen del otro; luego pasa
   a una ventana pequeña en la esquina superior, en ambos teléfonos, para que cada uno vea al otro y a sí mismo.
   Arrástrala con el dedo a donde quieras, por encima de los botones: se queda ahí hasta que termina la llamada.
+- **Lo nítida que es la imagen:** más nítida mientras la llamada va directamente de teléfono a teléfono, con Wi-Fi y con
+  datos móviles, donde puede gastar hasta unos 2 GB por hora, entre lo enviado y lo recibido. Por un servidor de
+  llamadas gasta hasta 1 GB, más o menos. En una red débil pierde nitidez por sí sola, para no pararse.
+- **Calidad:** el botón con ese nombre en la llamada. **Automático** llega hasta 720p. **Menos datos** hace pequeñas las dos
+  imágenes (360p), si su {=Erevos} también lo tiene. **1080p** agranda la imagen que envías, solo mientras la llamada va
+  directamente; solo por lo que envías puede gastar unos 2 GB por hora, y calienta el teléfono. En la siguiente llamada vuelve a Automático.
 - **Cambiar de cámara:** **Girar** pasa a la siguiente cámara. En un ordenador solo aparece cuando hay más de una
   cámara.
 - **Chat sobre el vídeo:** en una videollamada con un contacto, **Chat** pone el chat sobre su imagen, transparente:

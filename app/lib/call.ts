@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { frameKeys, newFrameHalf, videoIsVp8, vp8Only, type FrameKeys } from './call-frames';
+import { wayIsStraight } from './call-quality';
 import { MAX_SDP, type CallEnd, type CallSignal } from './call-signal';
 import { randomBytes, toHex } from './crypto';
 import { forgetCallRelays, type CallRelay } from './relay';
@@ -108,6 +109,8 @@ export interface Track {
   enabled: boolean;
   stop(): void;
   _switchCamera?(): void;
+  /** Another size of picture from the same camera, while it goes on. */
+  applyConstraints?(constraints: { width: { ideal: number }; height: { ideal: number }; frameRate: { ideal: number } }): Promise<void>;
   /** Which camera it is: `environment` is one facing away, whose picture is not mirrored. */
   getSettings?(): { deviceId?: string; facingMode?: string };
 }
@@ -277,28 +280,76 @@ export function newCallId(): string {
 
 /** The most a camera sends, in bits a second, on a call through the call relay: the relay carries
  *  each picture. 720p at 1 Mbps looks much the same on a phone and takes about half (his choice,
- *  2026-11-14). A call straight over the internet (CallOptions.open) is held to the same: the other
- *  side may still go through its call relay, and mobile data is spared. A call direct on the same
- *  network is not held back. */
+ *  2026-11-14). A call that may go straight over the internet (CallOptions.open) starts so too, until
+ *  it is seen to go straight. A call direct on the same network is not held back. */
 export const RELAY_VIDEO_BITRATE = 1_000_000;
+/** The same once the call is seen to go straight from phone to phone, on Wi-Fi and on mobile data (his
+ *  choice, 2026-12-26): no relay carries it. As much as WebRTC itself gives 720p. */
+export const STRAIGHT_VIDEO_BITRATE = 2_500_000;
+/** The quality of our picture in a call, as chosen on its screen: by itself (AUTO); LOW, for less data;
+ *  or HIGH, 1080p, only while the call goes straight (his choice, 2026-12-26). */
+export type PictureQuality = 'low' | 'auto' | 'high';
+/** The most our picture takes in LOW, half as wide and as high (360p), and in HIGH. */
+export const LOW_VIDEO_BITRATE = 400_000;
+export const HIGH_VIDEO_BITRATE = 4_500_000;
+/** How long after word of less data could not be sent it is tried again, milliseconds. */
+export const SAVE_AGAIN_MS = 5_000;
+/** How often a call that may go straight looks at which way it goes, milliseconds. */
+export const WAY_EVERY_MS = 5_000;
+// How long WebRTC may take to say it; later, the call counts as through a relay.
+const WAY_WAIT_MS = 3_000;
 
-type Encodings = { encodings?: { maxBitrate?: number }[] };
+type Encodings = { encodings?: { maxBitrate?: number; scaleResolutionDownBy?: number }[] };
+type Held = { getParameters?(): Encodings; setParameters?(parameters: Encodings): Promise<void> };
+
+// Of each sender held: what each of its encodings was held to before us, what we last held it to, and
+// the last change asked, as a browser refuses two at once.
+const held = new WeakMap<object, { before: number[]; at: string; last: Promise<void> }>();
+
+/** Holds `sender`, a camera's, to `most` bits a second, or to what the platform held it to before if
+ *  that is less, its picture `scale` times smaller each way. One change after the other, in the order asked. Where the platform cannot, the picture
+ *  goes at the bitrate WebRTC chooses, or as held before. */
+export function holdVideo(sender: unknown, most: number, scale = 1): Promise<void> {
+  if (!sender || typeof sender !== 'object') return Promise.resolve();
+  const s = sender as Held;
+  const mark = held.get(sender) ?? { before: [], at: `${Infinity} 1`, last: Promise.resolve() };
+  held.set(sender, mark);
+  const at = `${most} ${scale}`;
+  mark.last = mark.last.then(async () => {
+    if (mark.at === at) return;
+    try {
+      const parameters = s.getParameters?.();
+      if (!parameters || !s.setParameters) return;
+      const encodings = parameters.encodings?.length ? parameters.encodings : [{}];
+      // Once only: the phone's own object keeps what we asked even where it failed.
+      if (!mark.before.length) mark.before = encodings.map((encoding) => encoding.maxBitrate ?? Infinity);
+      parameters.encodings = encodings.map(({ maxBitrate: _was, ...encoding }, i) => {
+        const now = Math.min(mark.before[i] ?? Infinity, most);
+        return { ...encoding, ...(scale !== 1 || encoding.scaleResolutionDownBy !== undefined ? { scaleResolutionDownBy: scale } : {}), ...(now === Infinity ? {} : { maxBitrate: now }) };
+      });
+      await s.setParameters(parameters);
+      mark.at = at;
+    } catch {
+      // Not here, or not now: tried again the next time it is asked.
+    }
+  });
+  return mark.last;
+}
 
 /** Holds a camera's `sender` (what addTrack gave) to RELAY_VIDEO_BITRATE when the call goes through the
- *  relay, or straight over the internet (`throughRelay`); sound, and a call on the same network, as they
- *  are. Where the platform cannot, the picture goes as before. */
+ *  relay, or may go over the internet (`throughRelay`); sound, and a call on the same network, as they are. */
 export async function capVideo(sender: unknown, track: Track, throughRelay: boolean): Promise<void> {
-  if (!throughRelay || track.kind !== 'video' || !sender) return;
-  const s = sender as { getParameters?(): Encodings; setParameters?(parameters: Encodings): Promise<void> };
-  try {
-    const parameters = s.getParameters?.();
-    if (!parameters || !s.setParameters) return;
-    const encodings = parameters.encodings?.length ? parameters.encodings : [{}];
-    parameters.encodings = encodings.map((encoding) => ({ ...encoding, maxBitrate: Math.min(encoding.maxBitrate ?? Infinity, RELAY_VIDEO_BITRATE) }));
-    await s.setParameters(parameters);
-  } catch {
-    // Not here: the picture goes at the bitrate WebRTC chooses.
-  }
+  if (throughRelay && track.kind === 'video') await holdVideo(sender, RELAY_VIDEO_BITRATE);
+}
+
+// What each camera was last asked for: its picture's height, 720 as it opens (lib/webrtc.ts).
+const heights = new WeakMap<object, number>();
+
+/** Asks a camera for a picture `high` lines high, where it is not at it already. One that cannot stays as it is. */
+function sizeCamera(track: Track, high: 720 | 1080): void {
+  if (!track.applyConstraints || (heights.get(track) ?? 720) === high) return;
+  heights.set(track, high);
+  void track.applyConstraints({ width: { ideal: (high * 16) / 9 }, height: { ideal: high }, frameRate: { ideal: 30 } }).catch(() => undefined);
 }
 
 const holds = (stream: Stream, track: Track) => stream.getTracks().some((t) => t === track || (t.id !== undefined && t.id === track.id));
@@ -614,6 +665,15 @@ export class Call {
   // While our screen is being recorded, said again now and then: one word lost on the way would
   // leave them never told while our screen says they are (FABLE! 2 σ1).
   private recordingAgain: ReturnType<typeof setInterval> | null = null;
+  private wayTimer: ReturnType<typeof setInterval> | null = null;
+  // The quality of our picture as chosen here; whether they asked us for less data; whether the call was
+  // last seen to go straight over the internet.
+  private chosen: PictureQuality = 'auto';
+  private theySave = false;
+  private seenStraight = false;
+  private theyTakeSaving = false;
+  private savingAgain: ReturnType<typeof setTimeout> | null = null;
+  private lookingAtWay = false;
   // A voice call answered with the camera: video is asked for once it connects.
   private videoWanted = false;
   // A video call answered without the camera, where the answer still said video goes both ways
@@ -657,6 +717,7 @@ export class Call {
     const call = new Call(signal.id, false, signal.sdp, { ...options, video: signal.video });
     call.theyChange = signal.reoffer === true;
     call.theyTakeRecording = signal.rec === true;
+    call.theyTakeSaving = signal.sav === true;
     call.theirHalf = signal.fk2 ?? '';
     current = call;
     call.wait(RING_MS, 'missed', true);
@@ -779,7 +840,7 @@ export class Call {
       const sdp = await this.ourSdp(connection);
       // Hung up while it connected.
       if ((this.state as CallState) === 'ended') return;
-      await this.options.events.send({ id: this.id, kind: 'answer', sdp, reoffer: true, ...(this.half ? { fk2: this.half } : {}), ...this.takesRecording() });
+      await this.options.events.send({ id: this.id, kind: 'answer', sdp, reoffer: true, ...(this.half ? { fk2: this.half } : {}), ...this.takes() });
     } catch {
       this.end('failed', true);
     }
@@ -816,6 +877,7 @@ export class Call {
     } else if (signal.kind === 'answer' && this.outgoing && (this.state === 'calling' || this.state === 'ringing')) {
       if (signal.reoffer) this.theyChange = true;
       if (signal.rec) this.theyTakeRecording = true;
+      if (signal.sav) this.theyTakeSaving = true;
       this.answeredAt = Date.now();
       this.set('connecting');
       this.wait(CONNECT_MS, 'failed', true);
@@ -847,6 +909,10 @@ export class Call {
     } else if (signal.kind === 'recording' && this.theyRecord !== signal.on) {
       this.theyRecord = signal.on;
       this.changed();
+    } else if (signal.kind === 'saving' && this.theySave !== signal.on) {
+      this.theySave = signal.on;
+      this.setPictures();
+      this.changed();
     }
   }
 
@@ -869,13 +935,58 @@ export class Call {
     if (!off && !this.hasCamera) return;
     this.cameraOff = off;
     this.local?.getVideoTracks().forEach((track) => (track.enabled = !off));
+    // Its size, should it have changed while it was off.
+    this.setPictures();
     this.changed();
+  }
+
+  /** The quality of our picture as chosen here. */
+  get pictureQuality(): PictureQuality {
+    return this.chosen;
+  }
+
+  /** Whether 1080p can go now: only while the call goes straight. */
+  get canHigh(): boolean {
+    return this.nearOnly || this.seenStraight;
+  }
+
+  /** Whether they asked us for less data, so our picture goes small whatever is chosen here. */
+  get theyWantLess(): boolean {
+    return this.theySave;
+  }
+
+  /** Whether LOW makes their picture small too: their Erevos takes word of it. */
+  get lowBothWays(): boolean {
+    return this.theyTakeSaving;
+  }
+
+  /** Changes the quality of our picture, with no new description of the call; LOW asks them for less too, where their Erevos takes it. */
+  choosePicture(quality: PictureQuality): void {
+    if (this.state === 'ended' || quality === this.chosen) return;
+    const saved = this.chosen === 'low';
+    this.chosen = quality;
+    this.setPictures();
+    if (this.theyTakeSaving && saved !== (quality === 'low')) this.saySaving();
+    this.changed();
+  }
+
+  // Our wish for less data as it is now, said again until it goes: one lost would leave their picture
+  // small, or large, for the rest of the call.
+  private saySaving() {
+    if (this.savingAgain) clearTimeout(this.savingAgain);
+    this.savingAgain = null;
+    const on = this.chosen === 'low';
+    this.options.events.send({ id: this.id, kind: 'saving', on }).catch(() => {
+      if (this.state === 'ended' || this.savingAgain || on !== (this.chosen === 'low')) return;
+      this.savingAgain = setTimeout(() => this.saySaving(), SAVE_AGAIN_MS);
+    });
   }
 
   /** Front camera to back, or back; in a browser, the next camera there is. */
   switchCamera(): void {
     void turnCamera(this.options.rtc, this.local, this.connection ? [this.connection] : [], () => this.state !== 'ended').then((turned) => {
       if (!turned) return;
+      this.setPictures();
       this.changed();
       // The phone says which way it faces once it turned: its picture is mirrored only facing us.
       setTimeout(() => this.state !== 'ended' && this.changed(), 600);
@@ -953,9 +1064,11 @@ export class Call {
       if (!track || !idle.replaceTrack) throw new Error('No camera.');
       if ((this.state as CallState) === 'ended') throw new Error(t('The call ended.'));
       await idle.replaceTrack(track);
+      void capVideo(idle, track, !this.nearOnly);
       if ((this.state as CallState) === 'ended') throw new Error(t('The call ended.'));
       this.local?.addTrack?.(track);
       this.cameraOff = false;
+      this.setPictures();
       void this.countCameras();
     } catch {
       track?.stop();
@@ -1101,6 +1214,7 @@ export class Call {
     if (local !== camera) local.addTrack?.(track);
     const sender = connection.addTrack(track, local);
     void capVideo(sender, track, !this.nearOnly);
+    this.setPictures();
     void this.countCameras();
     // Its sender gets our frame key before a picture of it goes.
     await this.seal(connection);
@@ -1157,7 +1271,7 @@ export class Call {
       await connection.setLocalDescription(await connection.createOffer());
       const sdp = this.sent(await this.ourSdp(connection));
       if (this.state === 'ended') return;
-      await this.options.events.send({ id: this.id, kind: 'offer', video: this.video, sdp, at: callNow(), reoffer: true, ...(this.half ? { fk2: this.half } : {}), ...this.takesRecording() });
+      await this.options.events.send({ id: this.id, kind: 'offer', video: this.video, sdp, at: callNow(), reoffer: true, ...(this.half ? { fk2: this.half } : {}), ...this.takes() });
       // Gone: their phone may ring for it until it is OFFER_FRESH_MS old (calls.ts), so this waits
       // that long for it to say so, unless it said so already, or answered.
       if (this.state === 'calling') this.wait(OFFER_FRESH_MS + RINGING_BACK_MS, 'missed', true);
@@ -1205,6 +1319,7 @@ export class Call {
       this.stopWaiting();
       if (!this.connectedAt) this.connectedAt = Date.now();
       this.watchRecording();
+      this.watchWay();
       this.set('connected');
       // Answered with the camera: their phone is asked to take its video now.
       if (this.videoWanted) {
@@ -1212,7 +1327,8 @@ export class Call {
         if (this.canAddVideo) void this.addVideo();
       }
     } else if (state === 'disconnected' && this.state === 'connected') {
-      // Wi-Fi to mobile data, a tunnel: give it a moment to come back.
+      // Wi-Fi to mobile data, a tunnel: give it a moment to come back, by whichever way.
+      if (this.wayTimer) this.goesStraight(false);
       this.wait(RECONNECT_MS, 'failed', true);
     } else if (state === 'failed') {
       this.end('failed', true);
@@ -1240,15 +1356,61 @@ export class Call {
     this.stopWatching = null;
     if (this.recordingAgain) clearInterval(this.recordingAgain);
     this.recordingAgain = null;
+    if (this.wayTimer) clearInterval(this.wayTimer);
+    this.wayTimer = null;
+    if (this.savingAgain) clearTimeout(this.savingAgain);
+    this.savingAgain = null;
     // Our new description waits no more.
     this.reanswered?.(null);
     if (byUs && !elsewhere) this.say({ id: this.id, kind: 'end', reason });
     this.changed();
   }
 
-  // Erevos's own calls say they take word of the other's screen being recorded; XMPP's and Matrix's cannot.
-  private takesRecording(): { rec?: true } {
-    return this.options.frames ? { rec: true } : {};
+  // A call that may go straight over the internet: once connected, our picture is let be clearer while
+  // the call goes straight, and held as through the relay while it does not, or cannot be told. WebRTC
+  // may change the way in the middle of a call without a word, so it is looked at again and again.
+  private watchWay() {
+    if (!this.options.open) return;
+    void this.lookAtWay();
+    this.wayTimer ??= setInterval(() => void this.lookAtWay(), WAY_EVERY_MS);
+  }
+
+  private async lookAtWay(): Promise<void> {
+    if (this.lookingAtWay || !this.hasCamera) return;
+    this.lookingAtWay = true;
+    try {
+      const report = await soon(this.stats(), WAY_WAIT_MS, null);
+      if ((this.state as CallState) === 'ended') return;
+      // Dropped while it was asked: what it said is of the way before.
+      this.goesStraight(report !== null && this.connection?.connectionState === 'connected' && wayIsStraight(report));
+    } finally {
+      this.lookingAtWay = false;
+    }
+  }
+
+  private goesStraight(straight: boolean) {
+    const changed = straight !== this.seenStraight;
+    this.seenStraight = straight;
+    this.setPictures();
+    if (changed) this.changed();
+  }
+
+  // Our picture as it should go now: by what was chosen here, what they asked, and the way the call
+  // goes. Asked for again as any of them changes; what is so already is left alone.
+  private setPictures() {
+    if (this.state === 'ended') return;
+    const low = this.chosen === 'low' || this.theySave;
+    const high = !low && this.chosen === 'high' && this.canHigh;
+    const most = low ? LOW_VIDEO_BITRATE : high ? HIGH_VIDEO_BITRATE : this.nearOnly ? Infinity : this.seenStraight ? STRAIGHT_VIDEO_BITRATE : RELAY_VIDEO_BITRATE;
+    for (const sender of this.connection?.getSenders?.() ?? []) if (sender.track?.kind === 'video') void holdVideo(sender, most, low ? 2 : 1);
+    // A camera that is off is not asked: a new size would turn it on.
+    if (!this.cameraOff) this.local?.getVideoTracks().forEach((track) => sizeCamera(track, high ? 1080 : 720));
+  }
+
+  // Erevos's own calls say they take word of the other's screen being recorded, and of their wish for
+  // less data; XMPP's and Matrix's cannot.
+  private takes(): { rec?: true; sav?: true } {
+    return this.options.frames ? { rec: true, sav: true } : {};
   }
 
   // Once connected, Erevos's own call watches whether this phone's screen is being recorded, where

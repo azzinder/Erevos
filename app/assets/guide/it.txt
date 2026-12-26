@@ -1889,6 +1889,12 @@ una chiamata persa.
   dell’altro; poi passa in una piccola finestra nell’angolo in alto, su entrambi i telefoni, così ognuno vede l’altro
   e sé stesso.
   Trascinala con il dito dove vuoi, sopra i pulsanti: resta lì fino alla fine della chiamata.
+- **Quanto è nitida l’immagine:** più nitida mentre la chiamata va diretta da telefono a telefono, con il Wi-Fi e con i
+  dati mobili, dove può usare fino a circa 2 GB all’ora, tra inviati e ricevuti. Tramite un server per le chiamate ne
+  usa fino a circa 1 GB. Su una rete debole diventa meno nitida da sola, per non fermarsi.
+- **Qualità:** il pulsante con questo nome nella chiamata. **Automatico** arriva fino a 720p. **Meno dati** rende piccole
+  tutte e due le immagini (360p), se anche il loro {=Erevos} lo ha. **1080p** ingrandisce l’immagine che invii, solo mentre
+  la chiamata va diretta; solo per quello che invii può usare circa 2 GB all’ora, e scalda il telefono. Alla chiamata successiva torna Automatico.
 - **Cambiare fotocamera:** **Gira** passa alla fotocamera successiva. Su un computer compare solo se c’è più di una
   fotocamera.
 - **La chat sul video:** in una videochiamata con un contatto, **Chat** mette la chat sopra la sua immagine,

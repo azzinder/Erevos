@@ -1803,6 +1803,12 @@ mikrofon, uključiti ili isključiti zvučnik, isključiti kameru, prebacivati s
 - **Tvoja slika:** u video pozivu tvoja kamera ispunjava ekran dok ne stigne slika druge strane; onda prelazi u mali
   prozor u gornjem uglu, na oba telefona, pa svako vidi drugog i sebe.
   Prevuci ga prstom gdje god želiš iznad dugmadi: tu ostaje dok se poziv ne završi.
+- **Koliko je slika jasna:** jasnija je dok poziv ide direktno s telefona na telefon, na Wi-Fi mreži i na mobilnim
+  podacima, gdje može potrošiti do oko 2 GB na sat, poslano i primljeno. Preko servera za pozive troši do oko 1 GB.
+  Na slaboj mreži sama postaje manje jasna, da se ne bi zaustavila.
+- **Kvalitet:** dugme s tim imenom u pozivu. **Automatski** ide do 720p. **Manje podataka** smanjuje obje slike (360p), ako
+  to ima i njihov {=Erevos}. **1080p** povećava sliku koju šaljete, samo dok poziv ide direktno; samo za ono što šaljete
+  može potrošiti oko 2 GB na sat, i grije telefon. U sljedećem pozivu opet je Automatski.
 - **Promijeniti kameru:** **Promijeni kameru** prelazi na sljedeću kameru. Na računaru se prikazuje samo kad postoji
   više od jedne kamere.
 - **Razgovor preko videa:** u video pozivu sa kontaktom, **Razgovor** stavlja razgovor preko slike, providno:

@@ -33,9 +33,9 @@ export type CallSignal =
   // `reoffer`: the phone that offers, or answers, takes a new description of the call once it goes
   // on (below); one from before says nothing of it, and is sent none.
   // `fk2`: this side's half of the frame key (lib/call-frames.ts), hex; none from a phone that cannot.
-  // `rec`: it takes `recording` below.
-  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk2?: string; rec?: true }
-  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk2?: string; rec?: true }
+  // `rec`: it takes `recording` below; `sav`: it takes `saving`.
+  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk2?: string; rec?: true; sav?: true }
+  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk2?: string; rec?: true; sav?: true }
   // Ringing on their phone now: the caller hears it ring rather than wait in silence.
   | { id: string; kind: 'ringing' }
   // `by`: from the caller, which device of the account called answered (`taken`) or turned it down:
@@ -47,13 +47,16 @@ export type CallSignal =
   | { id: string; kind: 'reanswer'; sdp?: string }
   // The screen of the phone that says it is being recorded now (`on`), or no longer: said only to a
   // phone whose offer or answer said `rec`, and only where Android tells (lib/screen-recording.ts).
-  | { id: string; kind: 'recording'; on: boolean };
+  | { id: string; kind: 'recording'; on: boolean }
+  // The one who says it wants to use less data (`on`), or no longer: the other's picture goes small.
+  // Said only to a phone whose offer or answer said `sav`.
+  | { id: string; kind: 'saving'; on: boolean };
 
 /** Longest session description sent: it must fit in one message with room to spare. */
 export const MAX_SDP = 12_000;
 
-// The frame key's half, and whether it takes word of recording.
-const also = (v: Record<string, unknown>) => ({ ...(isFrameHalf(v.fk2) ? { fk2: v.fk2 } : {}), ...(v.rec === true ? { rec: true as const } : {}) });
+// The frame key's half, and whether it takes word of recording, and of less data.
+const also = (v: Record<string, unknown>) => ({ ...(isFrameHalf(v.fk2) ? { fk2: v.fk2 } : {}), ...(v.rec === true ? { rec: true as const } : {}), ...(v.sav === true ? { sav: true as const } : {}) });
 
 const ENDS: CallEnd[] = ['hangup', 'decline', 'busy', 'missed', 'failed', 'taken'];
 const isBy = (v: unknown): v is string => typeof v === 'string' && (v === '' || /^[0-9a-f]{64}$/.test(v));
@@ -86,6 +89,8 @@ export function decodeCall(value: unknown): CallSignal | null {
       return { id, kind: 'ringing' };
     case 'recording':
       return typeof v.on === 'boolean' ? { id, kind: 'recording', on: v.on } : null;
+    case 'saving':
+      return typeof v.on === 'boolean' ? { id, kind: 'saving', on: v.on } : null;
     case 'end':
       if (!ENDS.includes(v.reason as CallEnd)) return null;
       // One answered elsewhere says where; without it, it says nothing.

@@ -6,7 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Call } from '../lib/call';
+import type { Call, PictureQuality } from '../lib/call';
 import { GAP_FILLED, readQuality, secondsBetween, type Quality, type SoundTotals } from '../lib/call-quality';
 import { callPermissions } from '../lib/call-permissions';
 import { callClock, CONTACT_PREFIX } from '../lib/calls';
@@ -19,7 +19,7 @@ import { CallVideo } from './call-video';
 import { CallChatPanel } from './call-chat';
 import { callChatNow } from '../lib/call-chat';
 import { router } from 'expo-router';
-import { CameraIcon, ChatsIcon, MicIcon, PersonIcon, PhoneIcon, SpeakerIcon, VideoIcon } from './icons';
+import { CameraIcon, ChatsIcon, MicIcon, OptionsIcon, PersonIcon, PhoneIcon, SpeakerIcon, VideoIcon } from './icons';
 import { Halo } from './halo';
 import { Silk } from './silk';
 import { useMotion, useTheme } from '../theme/context';
@@ -316,6 +316,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
                 ) : null}
                 {call.hasCamera && !call.cameraOff && call.cameras !== 1 ? <Round title={t('Flip')} icon={(c) => <CameraIcon color={c} />} onPress={() => call.switchCamera()} /> : null}
                 {canChat ? <Round title={t('Chat')} on={chatting} icon={(c) => <ChatsIcon color={c} />} onPress={() => (chatting ? setChatting(false) : openChat())} /> : null}
+                {call.video && state === 'connected' && ((call.hasCamera && !call.cameraOff) || call.lowBothWays) ? <PictureChoice call={call} /> : null}
                 {!call.video && (call.canAddVideo || call.addingVideo) ? (
                   <Round title={call.addingVideo ? t('Asking…') : t('Add video')} on={call.addingVideo} icon={(c) => <VideoIcon color={c} />} onPress={() => withVideo(() => call.addVideo())} />
                 ) : null}
@@ -475,6 +476,49 @@ export function CallSound({ speaker, onSpeaker, withIcon = false }: { speaker: b
               setChoosing(false);
             }}
           />
+        ))}
+      </Sheet>
+    </>
+  );
+}
+
+/** The quality of our picture in the call, chosen while it goes on (lib/call.ts choosePicture). */
+function PictureChoice({ call }: { call: Call }) {
+  const [choosing, setChoosing] = useState(false);
+  const chosen = call.pictureQuality;
+  const ways: { quality: PictureQuality; title: string; says: string; off?: boolean }[] = [
+    { quality: 'auto', title: t('Automatic'), says: t('Up to 720p, as clear as the network lets it be.') },
+    {
+      quality: 'low',
+      title: t('Less data'),
+      says: call.lowBothWays ? t('360p, theirs too: a call takes much less data.') : t('360p for your picture. Their Erevos is too old to make theirs smaller too.'),
+    },
+    {
+      quality: 'high',
+      title: '1080p',
+      says: call.canHigh ? t('Your picture larger. It takes much more data, and the phone gets warm.') : t('Only while the call goes straight from phone to phone.'),
+      // One chosen already stays so, until the call goes straight again.
+      off: !call.canHigh && chosen !== 'high',
+    },
+  ];
+  return (
+    <>
+      <Round title={t('Quality')} on={chosen !== 'auto'} icon={(c) => <OptionsIcon color={c} size={24} />} onPress={() => setChoosing(true)} />
+      <Sheet visible={choosing} onClose={() => setChoosing(false)} title={t('Picture quality')}>
+        {call.theyWantLess ? <Text variant="caption">{t('They chose less data, so your picture goes at 360p.')}</Text> : null}
+        {ways.map(({ quality, title, says, off }) => (
+          <View key={quality} style={{ gap: 4 }}>
+            <Button
+              title={quality === chosen ? `✓ ${title}` : title}
+              kind={quality === chosen ? 'primary' : 'secondary'}
+              disabled={off}
+              onPress={() => {
+                call.choosePicture(quality);
+                setChoosing(false);
+              }}
+            />
+            <Text variant="caption">{says}</Text>
+          </View>
         ))}
       </Sheet>
     </>

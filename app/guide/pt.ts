@@ -1882,6 +1882,12 @@ durou, ou uma chamada perdida.
 - **Sua própria imagem:** numa videochamada sua câmera ocupa a tela até chegar a imagem do outro; depois vai para uma
   janela pequena no canto de cima, nos dois celulares, para cada um ver o outro e a si mesmo.
   Arraste-a com o dedo para onde quiser, acima dos botões: ela fica ali até a chamada terminar.
+- **A nitidez da imagem:** mais nítida enquanto a chamada vai direto de celular para celular, no Wi-Fi e nos dados
+  móveis, onde pode gastar até cerca de 2 GB por hora, entre enviados e recebidos. Por um servidor de chamadas, gasta
+  até cerca de 1 GB. Numa rede fraca ela fica menos nítida sozinha, para não parar.
+- **Qualidade:** o botão com esse nome na chamada. **Automático** vai até 720p. **Menos dados** deixa as duas imagens
+  pequenas (360p), se o {=Erevos} deles também tiver isso. **1080p** aumenta a imagem que você envia, só enquanto a chamada
+  vai direto; só para o que você envia pode gastar cerca de 2 GB por hora, e esquenta o celular. Na próxima chamada volta a Automático.
 - **Trocar de câmera:** **Virar** passa para a câmera seguinte. Num computador só aparece quando há mais de uma câmera.
 - **Conversa sobre o vídeo:** numa videochamada com um contato, **Conversa** coloca a conversa sobre a imagem dele,
   transparente: arraste pelo topo, aumente ou diminua pelo canto e escreva como na conversa. ✕ ou **Conversa** de novo

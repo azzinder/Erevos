@@ -11,6 +11,7 @@
 export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
   "A photo or file of over 1 MB goes straight from phone to phone too (Android), while you both have Erevos open and are on SPEED: your contact's phone then sees your address, and the file goes through no server, but for a copy to the linked devices either of you has. Where it cannot, it goes through the server.",
   "Your screen is being recorded. Their Erevos is too old to be told.",
+  "360p for your picture. Their Erevos is too old to make theirs smaller too.",
   "Your screen is being recorded: the others are told, where their Erevos is new enough.",
   "Each automatic backup goes there too, into the folder named Erevos, which keeps the {n} newest.",
   "An Erevos older than this one rings for such a call, and then cannot connect.",

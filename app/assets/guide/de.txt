@@ -2005,6 +2005,12 @@ und **Auflegen**. Jeder Anruf hinterlässt eine Zeile im Chat, etwa wie lange er
   dann wandert es in ein kleines Fenster in der oberen Ecke, auf beiden Telefonen, sodass ihr jeweils die andere
   Person und euch selbst seht.
   Zieh es mit dem Finger, wohin du willst, über den Tasten: Dort bleibt es, bis der Anruf endet.
+- **Wie scharf das Bild ist:** schärfer, solange der Anruf direkt von Telefon zu Telefon geht, im WLAN und über mobile
+  Daten; dort kann er bis zu etwa 2 GB pro Stunde brauchen, gesendet und empfangen. Über einen Anruf-Server sind es
+  bis zu etwa 1 GB. In einem schwachen Netz wird es von selbst weniger scharf, damit es nicht stehen bleibt.
+- **Qualität:** die Taste mit diesem Namen im Anruf. **Automatisch** geht bis 720p. **Weniger Daten** macht beide Bilder
+  klein (360p), wenn das {=Erevos} der anderen Seite das auch kann. **1080p** macht das Bild größer, das du sendest, nur
+  solange der Anruf direkt geht; allein für das Gesendete kann es etwa 2 GB pro Stunde brauchen, und das Telefon wird warm. Beim nächsten Anruf gilt wieder Automatisch.
 - **Kamera wechseln:** **Wechseln** geht zur nächsten Kamera. Auf einem Computer erscheint es nur, wenn es mehr als eine
   Kamera gibt.
 - **Chat über dem Video:** In einem Videoanruf mit einem Kontakt legt **Chat** den Chat durchsichtig über das Bild:

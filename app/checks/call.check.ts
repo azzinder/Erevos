@@ -12,9 +12,10 @@
 import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
 
-import { ASK_MS, Call, describedSdp, theirStream, GATHER_MS, RELAYED_GRACE_MS, callNow, connectionConfig, currentCall, candidateFits, capVideo, RELAY_VIDEO_BITRATE, isLocalAddress, localOnlySdp, OFFER_FRESH_MS, offerMissed, offerRingsFor, relayToAnswer, remoteSdp, RING_MS, RINGING_BACK_MS, setClockOffset, soon, type Rtc } from '../lib/call';
+import { ASK_MS, Call, describedSdp, theirStream, GATHER_MS, RELAYED_GRACE_MS, callNow, connectionConfig, currentCall, candidateFits, capVideo, holdVideo, RELAY_VIDEO_BITRATE, STRAIGHT_VIDEO_BITRATE, HIGH_VIDEO_BITRATE, LOW_VIDEO_BITRATE, SAVE_AGAIN_MS, WAY_EVERY_MS, isLocalAddress, localOnlySdp, OFFER_FRESH_MS, offerMissed, offerRingsFor, relayToAnswer, remoteSdp, RING_MS, RINGING_BACK_MS, setClockOffset, soon, type Rtc } from '../lib/call';
 import { decodeCall, MAX_SDP, type CallSignal } from '../lib/call-signal';
 import { callClock, callSignal, closeCall, endedLine, onCallChange, shownCall, startCall, type CallPlace } from '../lib/calls';
+import { KEEPS_EREVOS } from '../lib/edition-keeps';
 import { FakeConnection, fakeRtc, FakeStream, FakeTrack } from './fake-rtc';
 
 function events() {
@@ -713,6 +714,235 @@ test('a camera through the call relay is held to 1 Mbps; sound, a direct call an
   assert.equal(lower.made.kept?.encodings?.[0]?.maxBitrate, 300_000);
   await capVideo({}, video, true);
   await capVideo({ getParameters: () => { throw new Error('no'); }, setParameters: async () => undefined }, video, true);
+});
+
+// What WebRTC would say of a call going between two addresses of these kinds.
+const wayOf = (ours: string, theirs: string) => async () => [
+  { id: 'p', type: 'candidate-pair', nominated: true, state: 'succeeded', localCandidateId: 'l', remoteCandidateId: 'r' },
+  { id: 'l', type: 'local-candidate', candidateType: ours },
+  { id: 'r', type: 'remote-candidate', candidateType: theirs },
+];
+
+// A video call connected, with `open` or not, and its camera's sender.
+async function videoCall(open: string[][] | null, stats: FakeConnection['stats'], { relay = TURN, frames, send }: { relay?: typeof TURN | null; frames?: boolean; send?: (signal: CallSignal) => Promise<void> } = {}) {
+  const { rtc, connections, streams } = fakeRtc();
+  const ours = events();
+  const call = Call.start({ peer: 'contact:a', video: true, relay, open, rtc, frames, events: { ...ours.events, ...(send ? { send } : {}) } });
+  await settle();
+  const [connection] = connections;
+  connection.stats = stats;
+  call.receive({ id: call.id, kind: 'answer', sdp: 'v=0\r\nanswer', ...(frames ? { sav: true as const } : {}) });
+  await settle();
+  connection.connect(new FakeStream([new FakeTrack('audio'), new FakeTrack('video')]));
+  await settle();
+  const sender = connection.getSenders().find((s) => s.track?.kind === 'video')!;
+  return { call, connection, sender, sent: ours.sent, camera: streams[0].getVideoTracks()[0] };
+}
+
+test('a picture is let be clearer only while the call goes straight, and held again as it goes through a relay', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const { call, connection, sender } = await videoCall([], wayOf('host', 'srflx'));
+  assert.equal(sender.held.at(-1), STRAIGHT_VIDEO_BITRATE);
+  // Asked again, nothing is set twice.
+  const times = sender.held.length;
+  t.mock.timers.tick(WAY_EVERY_MS);
+  await settle();
+  assert.equal(sender.held.length, times);
+  // Their end moves to a relay in the middle of the call.
+  connection.stats = wayOf('host', 'relay');
+  t.mock.timers.tick(WAY_EVERY_MS);
+  await settle();
+  assert.equal(sender.held.at(-1), RELAY_VIDEO_BITRATE);
+  // Straight again, then the connection drops: held at once, not at the next look.
+  connection.stats = wayOf('srflx', 'host');
+  t.mock.timers.tick(WAY_EVERY_MS);
+  await settle();
+  assert.equal(sender.held.at(-1), STRAIGHT_VIDEO_BITRATE);
+  connection.connectionState = 'disconnected';
+  connection.emit('connectionstatechange');
+  await settle();
+  assert.equal(sender.held.at(-1), RELAY_VIDEO_BITRATE);
+  // Sound is never held, and once ended nothing is asked.
+  assert.deepEqual(connection.getSenders().find((s) => s.track?.kind === 'audio')!.held, []);
+  let asked = 0;
+  connection.stats = async () => (asked++, []);
+  call.hangUp();
+  t.mock.timers.tick(WAY_EVERY_MS * 3);
+  await settle();
+  assert.equal(asked, 0);
+});
+
+test('a picture stays held where the way cannot be told, or the call goes only through the call relay', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const failing = await videoCall([], async () => { throw new Error('no'); });
+  assert.equal(failing.sender.held.at(-1), RELAY_VIDEO_BITRATE);
+  failing.call.hangUp();
+  // An answer that comes after the connection dropped is of the way before it.
+  let answer: (stats: Record<string, unknown>[]) => void = () => undefined;
+  const late = await videoCall([], () => new Promise((resolve) => (answer = resolve)));
+  late.connection.connectionState = 'disconnected';
+  late.connection.emit('connectionstatechange');
+  answer(await wayOf('host', 'host')());
+  await settle();
+  assert.ok(!late.sender.held.includes(STRAIGHT_VIDEO_BITRATE));
+  late.call.hangUp();
+  let asked = 0;
+  const only = await videoCall(null, async () => (asked++, wayOf('host', 'host')()));
+  t.mock.timers.tick(WAY_EVERY_MS);
+  await settle();
+  assert.equal(asked, 0);
+  assert.ok(!only.sender.held.includes(STRAIGHT_VIDEO_BITRATE));
+  only.call.hangUp();
+});
+
+test('the quality chosen in a call: less data, by itself, and 1080p only while it goes straight', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const { call, connection, sender, camera } = await videoCall([], wayOf('host', 'srflx'));
+  assert.ok(call.canHigh);
+  call.choosePicture('high');
+  await settle();
+  assert.deepEqual([sender.held.at(-1), sender.scale, camera.sizes], [HIGH_VIDEO_BITRATE, 1, [1080]]);
+  // Through a relay in the middle: 720p as before, and 1080p again once straight.
+  connection.stats = wayOf('host', 'relay');
+  t.mock.timers.tick(WAY_EVERY_MS);
+  await settle();
+  assert.ok(!call.canHigh);
+  assert.deepEqual([call.pictureQuality, sender.held.at(-1), camera.sizes], ['high', RELAY_VIDEO_BITRATE, [1080, 720]]);
+  connection.stats = wayOf('host', 'host');
+  t.mock.timers.tick(WAY_EVERY_MS);
+  await settle();
+  assert.deepEqual([sender.held.at(-1), camera.sizes], [HIGH_VIDEO_BITRATE, [1080, 720, 1080]]);
+  // A camera that is off is not asked for another size, which would turn it on; once on, it is.
+  call.setCameraOff(true);
+  call.choosePicture('low');
+  await settle();
+  assert.deepEqual([sender.held.at(-1), sender.scale, camera.sizes.length], [LOW_VIDEO_BITRATE, 2, 3]);
+  call.setCameraOff(false);
+  assert.equal(camera.sizes.at(-1), 720);
+  call.choosePicture('auto');
+  await settle();
+  assert.deepEqual([sender.held.at(-1), sender.scale], [STRAIGHT_VIDEO_BITRATE, 1]);
+  // Never straight: 1080p chosen changes nothing.
+  call.hangUp();
+  const only = await videoCall(null, wayOf('relay', 'relay'));
+  assert.ok(!only.call.canHigh);
+  only.call.choosePicture('high');
+  await settle();
+  assert.deepEqual([only.sender.held.at(-1), only.camera.sizes], [RELAY_VIDEO_BITRATE, []]);
+  only.call.hangUp();
+  // On the same network: not held, before and after less data.
+  const near = await videoCall(null, wayOf('host', 'host'), { relay: null });
+  assert.ok(near.call.canHigh);
+  assert.deepEqual(near.sender.held, []);
+  near.call.choosePicture('low');
+  near.call.choosePicture('auto');
+  await settle();
+  assert.deepEqual([near.sender.held, near.sender.scale], [[LOW_VIDEO_BITRATE, undefined], 1]);
+  near.call.hangUp();
+});
+
+test('less data asks for less of theirs too, once each way, only of an Erevos that takes it, and again when it did not go', async (t) => {
+  const { call, sender } = await videoCall([], wayOf('host', 'host'));
+  assert.ok(!call.lowBothWays);
+  // Asked by them: ours goes small until they ask no more; twice is as once.
+  call.receive({ id: call.id, kind: 'saving', on: true });
+  call.receive({ id: call.id, kind: 'saving', on: true });
+  await settle();
+  assert.ok(call.theyWantLess);
+  assert.deepEqual([sender.held.at(-1), sender.scale], [LOW_VIDEO_BITRATE, 2]);
+  call.choosePicture('high');
+  await settle();
+  assert.equal(sender.held.at(-1), LOW_VIDEO_BITRATE);
+  call.receive({ id: call.id, kind: 'saving', on: false });
+  await settle();
+  assert.equal(sender.held.at(-1), HIGH_VIDEO_BITRATE);
+  call.hangUp();
+
+  const said: boolean[] = [];
+  let fail = false;
+  const send = async (signal: CallSignal) => {
+    if (signal.kind !== 'saving') return;
+    said.push(signal.on);
+    if (fail) throw new Error('silent');
+  };
+  const old = await videoCall([], wayOf('host', 'host'), { send });
+  old.call.choosePicture('low');
+  old.call.choosePicture('auto');
+  assert.deepEqual(said, []);
+  old.call.hangUp();
+  const both = await videoCall([], wayOf('host', 'host'), { frames: true, send });
+  assert.ok(both.call.lowBothWays);
+  both.call.choosePicture('low');
+  both.call.choosePicture('low');
+  assert.deepEqual(said, [true]);
+  fail = true;
+  both.call.choosePicture('auto');
+  both.call.choosePicture('high');
+  await Promise.resolve();
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  // The first try failed before the timers were taken over: chosen anew, it is said again after a while.
+  both.call.choosePicture('low');
+  for (let i = 0; i < 5; i++) await Promise.resolve();
+  fail = false;
+  t.mock.timers.tick(SAVE_AGAIN_MS);
+  assert.deepEqual(said, [true, false, true, true]);
+  // Ended: nothing more is said.
+  fail = true;
+  both.call.choosePicture('auto');
+  for (let i = 0; i < 5; i++) await Promise.resolve();
+  both.call.hangUp();
+  t.mock.timers.tick(SAVE_AGAIN_MS * 3);
+  assert.deepEqual(said, [true, false, true, true, false]);
+});
+
+test('word of less data is read only so', () => {
+  // It speaks of the other person's app: Erevos+ and Erevos Lite keep its name.
+  assert.ok(KEEPS_EREVOS.has('360p for your picture. Their Erevos is too old to make theirs smaller too.'));
+  const id = '0123456789abcdef';
+  assert.deepEqual(decodeCall({ id, kind: 'saving', on: true }), { id, kind: 'saving', on: true });
+  assert.equal(decodeCall({ id, kind: 'saving', on: 'yes' }), null);
+  assert.deepEqual(decodeCall({ id, kind: 'answer', sdp: 'v=0', sav: true }), { id, kind: 'answer', sdp: 'v=0', sav: true });
+});
+
+test('changes of what a camera is held to go one after the other, and one that failed is tried again', async () => {
+  let busy = false;
+  let fail = true;
+  const set: (number | undefined)[] = [];
+  const sender = {
+    getParameters: () => ({ encodings: [{ maxBitrate: set.at(-1) }] }),
+    setParameters: async (p: { encodings?: { maxBitrate?: number }[] }) => {
+      assert.ok(!busy);
+      busy = true;
+      await settle();
+      busy = false;
+      if (fail) throw new Error('not now');
+      set.push(p.encodings?.[0]?.maxBitrate);
+    },
+  };
+  await holdVideo(sender, STRAIGHT_VIDEO_BITRATE);
+  assert.deepEqual(set, []);
+  fail = false;
+  void holdVideo(sender, STRAIGHT_VIDEO_BITRATE);
+  await holdVideo(sender, RELAY_VIDEO_BITRATE);
+  assert.deepEqual(set, [STRAIGHT_VIDEO_BITRATE, RELAY_VIDEO_BITRATE]);
+});
+
+test('on the phone, whose parameters keep what was asked even where it failed, a camera held low can still be let higher', async () => {
+  // As react-native-webrtc: getParameters answers its own object, which we change before it is set.
+  const own: { encodings: { maxBitrate?: number }[] } = { encodings: [{}] };
+  let fail = true;
+  const set: (number | undefined)[] = [];
+  const sender = {
+    getParameters: () => own,
+    setParameters: async (p: { encodings?: { maxBitrate?: number }[] }) => {
+      if (fail) throw new Error('no');
+      set.push(p.encodings?.[0]?.maxBitrate);
+    },
+  };
+  await holdVideo(sender, RELAY_VIDEO_BITRATE);
+  fail = false;
+  await holdVideo(sender, STRAIGHT_VIDEO_BITRATE);
+  assert.deepEqual(set, [STRAIGHT_VIDEO_BITRATE]);
 });
 
 test('through a call relay, the description goes soon after its first address relayed over UDP', async () => {

@@ -47,9 +47,17 @@ and 0.1.15 never came out.
   set to Through Tor, ANONYMOUS and INVISIBLE stay with the server. Your contact needs this version too (#275).
 - **Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays
   there until the call ends, after Flip or the camera off and on again too. It was fixed in the top corner (#279).
+- **A clearer picture in video calls that go straight from phone to phone** (SPEED), on Wi-Fi and on mobile data: each side
+  sends up to 2.5 Mbps, 1 before, so such a call can take up to about 2 GB an hour, sent and received. Through a call server
+  it stays at 1 Mbps, and goes back to that if the way changes in the middle of the call. Each of you sends the clearer
+  picture once their own app has this version (#280).
+- **Quality** in a video call: **Automatic** (up to 720p), **Less data** (360p, the picture they send too when their Erevos
+  has this version) or **1080p**, for the picture you send, only while the call goes straight. 1080p sends up to 4.5 Mbps,
+  about 2 GB an hour each way, and warms the phone. Each call starts with Automatic (#280).
 
 ### Under the hood
 
+- A camera turned on in a video call answered without it is held to the same bitrate as any other; it was not (#280).
 - The notice of a hidden chat with a sound of its own is, to Android, one without sound: its history and the phone's settings
   do not say that such a chat was heard (#274).
 - One-to-one Matrix calls of the older kind ring with their room's own ringtone; they rang with the phone's (#274).

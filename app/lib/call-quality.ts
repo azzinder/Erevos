@@ -35,6 +35,40 @@ const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFi
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const share = (part: number, whole: number): number | null => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : null);
 
+// The pair of addresses the call goes on: the one the transport names, else the one chosen.
+function pairOf(all: Stat[], byId: Map<string, Stat>): Stat | undefined {
+  const transport = all.find((s) => s.type === 'transport' && str(s.selectedCandidatePairId));
+  return (
+    (transport && byId.get(str(transport.selectedCandidatePairId))) ??
+    all.find((s) => s.type === 'candidate-pair' && (s.selected === true || (s.nominated === true && s.state === 'succeeded')))
+  );
+}
+
+const addressOf = (s: Stat): string => str(s.address) || str(s.ip);
+
+/**
+ * Whether `report` (Call.stats) says the call goes straight between the two, with no relay at either
+ * end; false when it cannot tell. An address of theirs found only as the call connected (prflx) may
+ * be their relay's, said late or not at all: it counts as theirs only when they said it, with another
+ * port, as an address of their own.
+ */
+export function wayIsStraight(report: { forEach(each: (value: unknown) => void): void }): boolean {
+  const all: Stat[] = [];
+  report.forEach((value) => {
+    if (value && typeof value === 'object') all.push(value as Stat);
+  });
+  const byId = new Map(all.map((s) => [str(s.id), s]));
+  const pair = pairOf(all, byId);
+  const ours = pair && byId.get(str(pair.localCandidateId));
+  const theirs = pair && byId.get(str(pair.remoteCandidateId));
+  if (!ours || !theirs || str(ours.relayProtocol)) return false;
+  if (!['host', 'srflx', 'prflx'].includes(str(ours.candidateType))) return false;
+  const own = (s: Stat) => s.candidateType === 'host' || s.candidateType === 'srflx';
+  if (own(theirs)) return true;
+  const address = addressOf(theirs);
+  return theirs.candidateType === 'prflx' && address !== '' && all.some((s) => s.type === 'remote-candidate' && own(s) && addressOf(s) === address);
+}
+
 /** What `report` (Call.stats) says of the call since `before`, the totals of the reading before. */
 export function readQuality(report: { forEach(each: (value: unknown) => void): void }, before: SoundTotals | null): Quality {
   const all: Stat[] = [];
@@ -61,11 +95,7 @@ export function readQuality(report: { forEach(each: (value: unknown) => void): v
     filled = share(Math.max(0, totals.concealed - from.concealed), Math.max(0, totals.samples - from.samples));
   }
   const jitter = num(audio?.jitter);
-  // The pair of addresses the call goes on: the one the transport names, else the one chosen.
-  const transport = all.find((s) => s.type === 'transport' && str(s.selectedCandidatePairId));
-  const pair =
-    (transport && byId.get(str(transport.selectedCandidatePairId))) ??
-    all.find((s) => s.type === 'candidate-pair' && (s.selected === true || (s.nominated === true && s.state === 'succeeded')));
+  const pair = pairOf(all, byId);
   const rtt = num(pair?.currentRoundTripTime);
   const local = pair ? byId.get(str(pair.localCandidateId)) : undefined;
   const way = local ? [str(local.candidateType), str(local.relayProtocol) || str(local.protocol), str(local.networkType)].filter(Boolean).join(' ') : '';

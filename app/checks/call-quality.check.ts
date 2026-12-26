@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { readQuality, secondsBetween } from '../lib/call-quality';
+import { readQuality, secondsBetween, wayIsStraight } from '../lib/call-quality';
 
 const report = (stats: Record<string, unknown>[]) => new Map(stats.map((s) => [String(s.id), s]));
 
@@ -43,4 +43,28 @@ test('how long it took is said in seconds, only once both times are known', () =
   assert.equal(secondsBetween(1000, 2850), 1.9);
   assert.equal(secondsBetween(0, 2850), null);
   assert.equal(secondsBetween(3000, 0), null);
+});
+
+test('a call counts as straight only with no relay at either end, and not when it cannot be told', () => {
+  const way = (ours: Record<string, unknown>, theirs: Record<string, unknown>, ...more: Record<string, unknown>[]) =>
+    wayIsStraight(
+      report([
+        { id: 't', type: 'transport', selectedCandidatePairId: 'p' },
+        { id: 'p', type: 'candidate-pair', localCandidateId: 'l', remoteCandidateId: 'r' },
+        { id: 'l', type: 'local-candidate', ...ours },
+        { id: 'r', type: 'remote-candidate', ...theirs },
+        ...more,
+      ]),
+    );
+  assert.ok(way({ candidateType: 'host' }, { candidateType: 'host' }));
+  assert.ok(way({ candidateType: 'prflx' }, { candidateType: 'srflx' }));
+  assert.ok(!way({ candidateType: 'relay' }, { candidateType: 'srflx' }));
+  assert.ok(!way({ candidateType: 'host' }, { candidateType: 'relay' }));
+  assert.ok(!way({ candidateType: 'prflx', relayProtocol: 'udp' }, { candidateType: 'host' }));
+  // Found only as the call connected: theirs when they said that address themselves, else maybe their relay's.
+  const said = { id: 's', type: 'remote-candidate', candidateType: 'srflx', ip: '203.0.113.5' };
+  assert.ok(way({ candidateType: 'host' }, { candidateType: 'prflx', address: '203.0.113.5' }, said));
+  assert.ok(!way({ candidateType: 'host' }, { candidateType: 'prflx', address: '198.51.100.9' }, said));
+  assert.ok(!way({ candidateType: 'host' }, { candidateType: 'prflx' }, said));
+  assert.ok(!wayIsStraight(report([])));
 });
