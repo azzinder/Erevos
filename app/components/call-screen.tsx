@@ -14,6 +14,7 @@ import { headsetIn, soundInHeadset, soundName, soundShort, useCallSound } from '
 import { press } from '../lib/haptics';
 import type { CallEnd } from '../lib/call-signal';
 import { t, mark } from '../lib/i18n';
+import { CORNER } from '../lib/own-picture';
 import { CallVideo } from './call-video';
 import { CallChatPanel } from './call-chat';
 import { callChatNow } from '../lib/call-chat';
@@ -24,10 +25,12 @@ import { Silk } from './silk';
 import { useMotion, useTheme } from '../theme/context';
 import { withAlpha } from '../theme/colors';
 import { KeyFace } from './key-face';
+import { OwnPicture } from './own-picture';
 import { Button, Sheet, Text } from './ui';
 
 // A call over the whole chat, in every style: dark, as the picture shows best on it. Shows the other
-// phone's picture or their face drawn from their key, our own camera in a corner, how the call
+// phone's picture or their face drawn from their key, our own camera small, in a corner until a
+// finger takes it elsewhere (own-picture.tsx), how the call
 // stands, and its buttons. It closes itself a moment after the call ends. A call that rings is
 // answered with the camera, or with voice only: a video call so answered shows their picture and
 // sends none, until the camera is turned on where the call's way can. Where it can (an Erevos call
@@ -144,6 +147,8 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
   const [now, setNow] = useState(Date.now());
   // How high the pane of buttons is, so the chat over a video call stays above it (FABLE! χ1).
   const [trayHigh, setTrayHigh] = useState(200);
+  // Where our own small picture was taken to, for as long as the call lasts.
+  const ownSpot = useRef(CORNER);
   const { state } = call;
   // How the call connects (lib/call-quality.ts), shown while the screen was held down; and of the
   // readings so far, how many had a gap in their sound.
@@ -228,14 +233,11 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
           view of a call's picture, resized, drew ours at no size at all once theirs came (a Pixel's
           log, 2026-11-20), so each side saw only the other. */}
       {call.remote ? <CallVideo key={`theirs-${theirVideos}-${theirs ? 'whole' : 'unseen'}`} stream={call.remote} style={theirs ? StyleSheet.absoluteFill : styles.unseen} /> : null}
-      {ours ? (
-        <CallVideo
-          key={`ours-${camera?.id ?? 1}-${theirs ? 'corner' : 'whole'}`}
-          stream={call.local!}
-          own
-          mirror={mirror}
-          style={[styles.own, { top: insets.top + 16 }, theirs ? null : styles.ownWhole]}
-        />
+      {ours && !theirs ? <CallVideo key={`ours-${camera?.id ?? 1}-whole`} stream={call.local!} own mirror={mirror} style={styles.ownWhole} /> : null}
+      {ours && theirs ? (
+        <OwnPicture spot={ownSpot} top={insets.top} bottom={insets.bottom + 16 + trayHigh}>
+          <CallVideo key={`ours-${camera?.id ?? 1}-corner`} stream={call.local!} own mirror={mirror} style={styles.own} />
+        </OwnPicture>
       ) : null}
       {/* Held down, the screen shows how the call connects; it says nothing of it otherwise. */}
       <Pressable style={StyleSheet.absoluteFill} onLongPress={() => setDetails(true)} delayLongPress={800} accessible={false} />
@@ -577,9 +579,9 @@ const styles = StyleSheet.create({
     backgroundColor: END,
   },
   unseen: { position: 'absolute', width: 1, height: 1, opacity: 0 },
-  own: { position: 'absolute', right: 16, width: 108, height: 160, borderRadius: 14, overflow: 'hidden', zIndex: 2 },
+  own: { width: '100%', height: '100%', borderRadius: 14, overflow: 'hidden' },
   // Before their picture comes, ours fills the screen behind the name.
-  ownWhole: { top: 0, right: 0, left: 0, bottom: 0, width: undefined, height: undefined, borderRadius: 0, opacity: 0.55, zIndex: 0 },
+  ownWhole: { position: 'absolute', top: 0, right: 0, left: 0, bottom: 0, opacity: 0.55, zIndex: 0, overflow: 'hidden' },
   top: { alignItems: 'center', gap: 8, paddingHorizontal: 24 },
   shadow: { textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 6 },
   notice: { textAlign: 'center', maxWidth: 420, marginTop: 8 },

@@ -1984,6 +1984,7 @@ appel manqué.
 - **Ta propre image :** dans un appel vidéo, ta caméra remplit l’écran jusqu’à ce que l’image de l’autre arrive ; elle
   passe alors dans une petite fenêtre dans le coin du haut, sur les deux téléphones, pour que chacun voie l’autre et
   soi-même.
+  Fais-la glisser du doigt où tu veux au-dessus des boutons : elle y reste jusqu’à la fin de l’appel.
 - **Changer de caméra :** **Retourner** passe à la caméra suivante. Sur un ordinateur, il ne s’affiche que s’il y a plus
   d’une caméra.
 - **La discussion sur la vidéo :** dans un appel vidéo avec un contact, **Discussion** pose la discussion sur son

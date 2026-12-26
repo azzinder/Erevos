@@ -1893,6 +1893,7 @@ una chiamata persa.
 - **La tua immagine:** in una videochiamata la tua fotocamera riempie lo schermo finché non arriva l’immagine
   dell’altro; poi passa in una piccola finestra nell’angolo in alto, su entrambi i telefoni, così ognuno vede l’altro
   e sé stesso.
+  Trascinala con il dito dove vuoi, sopra i pulsanti: resta lì fino alla fine della chiamata.
 - **Cambiare fotocamera:** **Gira** passa alla fotocamera successiva. Su un computer compare solo se c’è più di una
   fotocamera.
 - **La chat sul video:** in una videochiamata con un contatto, **Chat** mette la chat sopra la sua immagine,

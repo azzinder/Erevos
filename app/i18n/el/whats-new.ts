@@ -4,6 +4,8 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays there until the call ends. It was fixed in the top corner.":
+    "**Η μικρή σου εικόνα στη βιντεοκλήση μετακινείται**: σύρε τη με το δάχτυλο όπου θέλεις πάνω από τα κουμπιά, και μένει εκεί μέχρι να τελειώσει η κλήση. Ήταν κολλημένη στην πάνω γωνία.",
   "**The proxy of an Erevos server as the backup of WireGuard** (Android, Settings, VPN of the app): the backup proxy can be a Shadowsocks server too, and **Scan a QR code** there fills it in.":
     "**Ο proxy ενός server Erevos ως εφεδρικός του WireGuard** (Android, «Ρυθμίσεις», «VPN της εφαρμογής»): ο εφεδρικός proxy μπορεί να είναι και server Shadowsocks, και το **Σάρωσε κωδικό QR** εκεί συμπληρώνει τα στοιχεία του.",
   "**Photos and files straight from phone to phone** (Android), in Erevos's own chats: with you both on SPEED and Erevos open, one of over 1 MB goes straight to your contact's phone, the fastest way, above all on the same Wi-Fi. Where it cannot, or is cut on its way, it goes on through the server. Your contact needs this version too.": "**Φωτογραφίες και αρχεία απευθείας από τηλέφωνο σε τηλέφωνο** (Android), στις δικές συνομιλίες του Erevos: όταν είστε και οι δύο στο SPEED με το Erevos ανοιχτό, ό,τι είναι πάνω από 1 MB πηγαίνει απευθείας στο τηλέφωνο της επαφής σου, με τον πιο γρήγορο τρόπο, κυρίως στο ίδιο Wi-Fi. Όπου δεν γίνεται, ή αν κοπεί στον δρόμο, συνεχίζει μέσω του server. Και η επαφή σου χρειάζεται αυτή την έκδοση.",

@@ -1747,6 +1747,7 @@ a missed call.
   yes; if they say no, the call stays voice.
 - **Your own picture:** in a video call your camera fills the screen until their picture comes; then it moves to a
   small window in the top corner, on both phones, so each of you sees the other and yourself.
+  Drag it with a finger wherever you like above the buttons: it stays there until the call ends.
 - **Switch camera:** **Flip** moves to the next camera. On a computer it shows only when there is more than one camera.
 - **Chat over the video:** in a video call with a contact, **Chat** lays the chat over their picture, see-through:
   drag it by its top, make it bigger or smaller by its corner, and write as in the chat. ✕ or **Chat** again hides it.

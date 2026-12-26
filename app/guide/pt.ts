@@ -1881,6 +1881,7 @@ durou, ou uma chamada perdida.
   a outra pessoa diz sim; se ela diz não, a chamada continua de voz.
 - **Sua própria imagem:** numa videochamada sua câmera ocupa a tela até chegar a imagem do outro; depois vai para uma
   janela pequena no canto de cima, nos dois celulares, para cada um ver o outro e a si mesmo.
+  Arraste-a com o dedo para onde quiser, acima dos botões: ela fica ali até a chamada terminar.
 - **Trocar de câmera:** **Virar** passa para a câmera seguinte. Num computador só aparece quando há mais de uma câmera.
 - **Conversa sobre o vídeo:** numa videochamada com um contato, **Conversa** coloca a conversa sobre a imagem dele,
   transparente: arraste pelo topo, aumente ou diminua pelo canto e escreva como na conversa. ✕ ou **Conversa** de novo

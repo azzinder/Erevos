@@ -1887,6 +1887,7 @@ trasera, y **Colgar**. Cada llamada deja una línea en el chat, como cuánto dur
   otra persona dice que sí; si dice que no, la llamada sigue siendo de voz.
 - **Tu propia imagen:** en una videollamada tu cámara llena la pantalla hasta que llega la imagen del otro; luego pasa
   a una ventana pequeña en la esquina superior, en ambos teléfonos, para que cada uno vea al otro y a sí mismo.
+  Arrástrala con el dedo a donde quieras, por encima de los botones: se queda ahí hasta que termina la llamada.
 - **Cambiar de cámara:** **Girar** pasa a la siguiente cámara. En un ordenador solo aparece cuando hay más de una
   cámara.
 - **Chat sobre el vídeo:** en una videollamada con un contacto, **Chat** pone el chat sobre su imagen, transparente:

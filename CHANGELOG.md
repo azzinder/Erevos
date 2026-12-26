@@ -45,6 +45,8 @@ and 0.1.15 never came out.
   devices either of you has. Where it cannot, or is cut on its way, it goes through the server, and their phone takes only
   what is missing. They are asked first about a file of over 32 MB. Hidden chats too; groups, photos to see once, chats
   set to Through Tor, ANONYMOUS and INVISIBLE stay with the server. Your contact needs this version too (#275).
+- **Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays
+  there until the call ends, after Flip or the camera off and on again too. It was fixed in the top corner (#279).
 
 ### Under the hood
 

@@ -1802,6 +1802,7 @@ mikrofon, uključiti ili isključiti zvučnik, isključiti kameru, prebacivati s
   kaže da; ako kaže ne, poziv ostaje glasovni.
 - **Tvoja slika:** u video pozivu tvoja kamera ispunjava ekran dok ne stigne slika druge strane; onda prelazi u mali
   prozor u gornjem uglu, na oba telefona, pa svako vidi drugog i sebe.
+  Prevuci ga prstom gdje god želiš iznad dugmadi: tu ostaje dok se poziv ne završi.
 - **Promijeniti kameru:** **Promijeni kameru** prelazi na sljedeću kameru. Na računaru se prikazuje samo kad postoji
   više od jedne kamere.
 - **Razgovor preko videa:** u video pozivu sa kontaktom, **Razgovor** stavlja razgovor preko slike, providno:
