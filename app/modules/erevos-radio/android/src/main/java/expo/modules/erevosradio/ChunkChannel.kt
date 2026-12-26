@@ -211,11 +211,11 @@ class ChunkChannel(private val folder: File, private val log: (String) -> Unit =
 
     /**
      * Takes the `n`th chunk of the file `id`, of `size` bytes, into `folder` once it opens with
-     * `fileKey` (hex): true once kept, false when the other does not have it whole. Throws IOException when cut off.
+     * `fileKey` (hex), under the name `kept` here: true once kept, false when the other does not have it whole. Throws IOException when cut off.
      */
     @Synchronized
-    fun take(folder: File, id: String, n: Long, fileKey: String, size: Int): Boolean {
-      if (!ID.matches(id) || !KEY.matches(fileKey) || !CHUNK_SIZES.contains(size) || n < 0 || n > 0xffffffffL) return false
+    fun take(folder: File, id: String, n: Long, fileKey: String, size: Int, kept: String = id): Boolean {
+      if (!ID.matches(id) || !ID.matches(kept) || !KEY.matches(fileKey) || !CHUNK_SIZES.contains(size) || n < 0 || n > 0xffffffffL) return false
       output.write(byteArrayOf(ASK.toByte()) + unhex(id) + u32(n))
       output.flush()
       val head = ByteArray(4)
@@ -230,7 +230,7 @@ class ChunkChannel(private val folder: File, private val log: (String) -> Unit =
       input.readFully(sealed)
       if (!opens(unhex(fileKey), n, sealed, size)) return false
       folder.mkdirs()
-      val target = File(folder, chunkName(id, n))
+      val target = File(folder, chunkName(kept, n))
       val part = File(folder, "${target.name}.part")
       part.writeBytes(sealed)
       if (!part.renameTo(target)) {

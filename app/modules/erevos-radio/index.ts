@@ -57,7 +57,7 @@ type NativeRadio = {
   chunksServe?(on: boolean): Promise<{ port: number; hosts: string[] }>;
   chunksAllow?(key: string, ids: string[]): void;
   chunksForget?(key: string): void;
-  chunksTake?(hosts: string[], port: number, key: string, id: string, n: number, fileKey: string, size: number): Promise<boolean>;
+  chunksTake?(hosts: string[], port: number, key: string, id: string, n: number, fileKey: string, size: number, kept: string): Promise<boolean>;
   addListener<Name extends keyof RadioEvents>(name: Name, listener: RadioEvents[Name]): EventSubscription;
 };
 
@@ -151,10 +151,10 @@ export function chunksForget(key: string): void {
   native?.chunksForget?.(key);
 }
 
-/** Takes one chunk into the app's files, kept only once it opens: true, false when not there whole; rejects when cut off. */
-export async function chunksTake(hosts: string[], port: number, key: string, id: string, n: number, fileKey: string, size: number): Promise<boolean> {
+/** Takes one chunk of the file `id` into the app's files, under the name `kept`, only once it opens: true, false when not there whole; rejects when cut off. */
+export async function chunksTake(hosts: string[], port: number, key: string, id: string, n: number, fileKey: string, size: number, kept = id): Promise<boolean> {
   if (!native?.chunksTake) throw new Error('no chunk channel');
-  return native.chunksTake(hosts, port, key, id, n, fileKey, size);
+  return native.chunksTake(hosts, port, key, id, n, fileKey, size, kept);
 }
 
 export function onRadioEvent<Name extends keyof RadioEvents>(

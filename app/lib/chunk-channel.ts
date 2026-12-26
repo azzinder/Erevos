@@ -22,7 +22,7 @@ const android: ChunkChannel = {
   },
   allow: chunksAllow,
   forget: chunksForget,
-  take: (offer, want, n) => chunksTake(offer.hosts, offer.port, offer.key, want.id, n, toHex(want.key), want.chunk),
+  take: (offer, want, n) => chunksTake(offer.hosts, offer.port, offer.key, want.id, n, toHex(want.key), want.chunk, want.kept),
 };
 
 const post = (op: string, body: unknown) => shellFetch(`/__chunks?op=${op}`, { method: 'POST', body: JSON.stringify(body) });
@@ -37,7 +37,7 @@ const desktop: ChunkChannel = {
   allow: (key, ids) => void post('allow', { key, ids }).catch(() => undefined),
   forget: (key) => void post('forget', { key }).catch(() => undefined),
   take: async (offer, want, n) => {
-    const reply = await post('take', { ...offer, id: want.id, n, fileKey: toHex(want.key), size: want.chunk });
+    const reply = await post('take', { ...offer, id: want.id, n, fileKey: toHex(want.key), size: want.chunk, ...(want.kept ? { kept: want.kept } : {}) });
     if (!reply.ok) throw new Error('cut off');
     return ((await reply.json()) as { kept?: unknown }).kept === true;
   },

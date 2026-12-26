@@ -237,11 +237,11 @@ class ChunkTaker {
 
   /**
    * Takes the `n`th chunk of the file `id` (hex), of `size` bytes, and keeps it in `folder` once it
-   * opens with `fileKey` (hex): 'kept'; 'none' when the other does not have it whole. Throws when cut off.
+   * opens with `fileKey` (hex), under the name `kept`: 'kept'; 'none' when the other does not have it whole. Throws when cut off.
    */
-  take(folder, id, n, fileKey, size) {
+  take(folder, id, n, fileKey, size, kept = id) {
     const work = this.turn.then(async () => {
-      if (!ID.test(id) || !KEY.test(fileKey) || !CHUNK_SIZES.includes(size) || !Number.isInteger(n) || n < 0) return 'none';
+      if (!ID.test(id) || !ID.test(kept) || !KEY.test(fileKey) || !CHUNK_SIZES.includes(size) || !Number.isInteger(n) || n < 0) return 'none';
       const ask = Buffer.alloc(1 + 16 + 4);
       ask[0] = ASK;
       Buffer.from(id, 'hex').copy(ask, 1);
@@ -256,7 +256,7 @@ class ChunkTaker {
       const sealed = await this.read(length);
       if (!opens(Buffer.from(fileKey, 'hex'), n, sealed, size)) return 'none';
       // Kept whole under its name, or not at all.
-      const target = path.join(folder, chunkName(id, n));
+      const target = path.join(folder, chunkName(kept, n));
       const part = `${target}.part`;
       fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
       fs.writeFileSync(part, sealed, { mode: 0o600 });

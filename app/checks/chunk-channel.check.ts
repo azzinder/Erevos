@@ -21,7 +21,7 @@ import { ChunkFetch, type ChunkStore, type ChunkWay, type Wanted } from '../lib/
 import { checkedOffer, ChunkGiver, lanWay, type ChunkChannel, type ChunkOffer } from '../lib/sync/lan-chunks';
 
 const require = createRequire(import.meta.url);
-type Taker = { take(folder: string, id: string, n: number, fileKey: string, size: number): Promise<'kept' | 'none'>; close(): void };
+type Taker = { take(folder: string, id: string, n: number, fileKey: string, size: number, kept?: string): Promise<'kept' | 'none'>; close(): void };
 type Server = { start(): Promise<number>; stop(): void; allow(key: string, ids: string[]): void; forget(key: string): void; takers: Set<unknown> };
 const { ChunkServer, ChunkTaker } = require('../../desktop/chunks.js') as {
   ChunkServer: new (o: { folder: string }) => Server;
@@ -49,7 +49,7 @@ function channelOf(there: string, here: string): ChunkChannel & { server: Server
       try {
         const taker = takers.get(at) ?? (await ChunkTaker.open(offer.hosts, offer.port, offer.key));
         takers.set(at, taker);
-        return (await taker.take(here, want.id, n, toHex(want.key), want.chunk)) === 'kept';
+        return (await taker.take(here, want.id, n, toHex(want.key), want.chunk, want.kept)) === 'kept';
       } catch (error) {
         takers.get(at)?.close();
         takers.delete(at);

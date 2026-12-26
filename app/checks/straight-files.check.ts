@@ -111,7 +111,7 @@ function pair({ wifi = false, rtc = true } = {}) {
         const giver = sides[other];
         if (!offer.hosts.some((h) => giver.hosts.includes(h)) || --side.wifi < 0) throw new Error('cut off');
         assert.ok(giver.keys.get(offer.key)?.includes(want.id));
-        side.chunks.set(`${want.id}-${n}`, giver.chunks.get(`${want.id}-${n}`)!);
+        side.chunks.set(`${want.kept}-${n}`, giver.chunks.get(`${want.id}-${n}`)!);
         return true;
       },
     };
@@ -176,9 +176,12 @@ function fileOn(side: Side, size = 2_500_000): StraightFile {
   return { id, key: toHex(key), size, chunk, count, name: 'film.mp4' };
 }
 
+/** The name the chunks that came have on `side`: its own, never the one they were offered by. */
+const ownName = (side: Side) => [...side.chunks.keys()][0]?.slice(0, 32) ?? '';
+
 const same = (a: Side, b: Side, file: StraightFile, upTo = file.count) => {
   for (let n = 0; n < file.count; n++) {
-    const there = b.chunks.get(`${file.id}-${n}`);
+    const there = b.chunks.get(`${ownName(b)}-${n}`);
     if (n < upTo) assert.deepEqual(there, a.chunks.get(`${file.id}-${n}`), `chunk ${n}`);
     else assert.equal(there, undefined, `chunk ${n}`);
   }
@@ -196,9 +199,11 @@ test('on the same Wi-Fi a file goes by the fast channel, with no connection made
   assert.equal(steps.at(-1), file.count);
   // The key it was given with takes nothing any more.
   assert.equal(A.keys.size, 0);
-  assert.ok(B.held.has(file.id));
+  const own = ownName(B);
+  assert.notEqual(own, file.id);
+  assert.deepEqual([...B.held], [own]);
   // The message finds it once, whole; then it is the message's.
-  assert.deepEqual(B.files.came('A', i, { ...file, via: 'straight' }), { id: file.id, count: file.count, whole: true });
+  assert.deepEqual(B.files.came('A', i, { ...file, via: 'straight' }), { id: own, count: file.count, whole: true });
   assert.equal(B.held.size, 0);
   assert.equal(B.files.came('A', i, { ...file, via: 'straight' }), null);
 });
@@ -237,7 +242,7 @@ for (const cut of ['close', 'silent'] as const)
       same(A, B, file, 1);
       // Said to have come whole, it did not: nothing is taken for it, and what is here stays.
       assert.equal(B.files.came('A', i, { ...file, via: 'straight' }), null);
-      assert.deepEqual(B.files.came('A', i, file), { id: file.id, count: file.count, whole: false });
+      assert.deepEqual(B.files.came('A', i, file), { id: ownName(B), count: file.count, whole: false });
       // Not tried again at once.
       assert.equal(A.files.can('B', file.size), false);
     } finally {
@@ -301,21 +306,80 @@ test('a large file waits for the owner: yes, no, and no word', async () => {
   }
 });
 
-test('the same offer twice is taken once, and a name chunks here have already is refused', async () => {
+test('the same offer twice is taken once', async () => {
+  const { A, B } = pair({ wifi: true });
+  await A.files.give('B', fileOn(A));
+  const said = B.sent.length;
+  await B.files.signal('A', A.sent[0]);
+  assert.equal(B.sent.length, said);
+});
+
+test('a file this phone has is answered as one it has not: the other phone cannot tell, and nothing here is written over', async () => {
   const { A, B } = pair({ wifi: true });
   const file = fileOn(A);
   const { i } = await A.files.give('B', file);
-  const offer = A.sent[0];
-  const said = B.sent.length;
-  await B.files.signal('A', offer);
-  assert.equal(B.sent.length, said);
-  // Once it is a message's, another transfer that names the same chunks touches none of them.
-  B.files.came('A', i, file);
-  const before = B.chunks.get(`${file.id}-0`);
-  assert.ok(offer.k === 'o');
-  await B.files.signal('A', { ...offer, i: 'ab'.repeat(8) });
-  assert.equal(B.sent.at(-1)?.k, 'x');
-  assert.equal(B.chunks.get(`${file.id}-0`), before);
+  const first = B.sent.map((s) => s.k);
+  const came = B.files.came('A', i, file)!;
+  const before = new Map(B.chunks);
+  // Offered again by the same name, and by the very name it has here.
+  for (const id of [file.id, came.id]) {
+    for (let n = 0; n < file.count; n++) A.chunks.set(`${id}-${n}`, A.chunks.get(`${file.id}-${n}`)!);
+    B.sent.length = 0;
+    assert.equal((await A.files.give('B', { ...file, id })).done, true);
+    assert.deepEqual(B.sent.map((s) => s.k), first);
+  }
+  for (const [name, bytes] of before) assert.equal(B.chunks.get(name), bytes);
+  assert.equal(B.chunks.size, 3 * file.count);
+  // And once it was deleted here, still the same.
+  B.chunks.clear();
+  B.sent.length = 0;
+  assert.equal((await A.files.give('B', file)).done, true);
+  assert.deepEqual(B.sent.map((s) => s.k), first);
+});
+
+test('the message through the server comes at any moment of the taking: its chunks are never left noted as unfinished', async () => {
+  // At once, as when the offer, the no and the message are found together in the queue; then later and later.
+  for (let wait = 0; wait < 12; wait++) {
+    const { A, B } = pair({ wifi: true });
+    const file = fileOn(A);
+    // Handed over below, not by the pair.
+    B.deaf = true;
+    A.files.give('B', file).catch(() => undefined);
+    while (!A.sent[0]) await new Promise((resolve) => setImmediate(resolve));
+    const { i } = A.sent[0];
+    const taking = B.files.signal('A', A.sent[0]);
+    for (let n = 0; n < wait; n++) await Promise.resolve();
+    const came = B.files.came('A', i, file);
+    assert.ok(came, `after ${wait}`);
+    await taking;
+    await later(5);
+    assert.equal(B.held.size, 0, `after ${wait}`);
+    // What came is the message's: never deleted under it.
+    for (const name of B.chunks.keys()) assert.ok(name.startsWith(came.id));
+    A.files.closeAll();
+  }
+});
+
+test('the offer, its end and the message at once: nothing is taken, nothing left', async () => {
+  const { A, B } = pair({ wifi: true });
+  B.deaf = true;
+  const file = fileOn(A);
+  const { i } = await A.files.give('B', file);
+  await Promise.all([B.files.signal('A', A.sent[0]), B.files.signal('A', { i, k: 'x' })]);
+  await later(5);
+  assert.deepEqual([B.chunks.size, B.held.size], [0, 0]);
+});
+
+test('an offer found long after, or from a clock far off, is let go with no word', async () => {
+  for (const off of [-61_000, 61_000]) {
+    const { A, B } = pair({ wifi: true });
+    B.deaf = true;
+    await A.files.give('B', fileOn(A));
+    const offer = A.sent[0];
+    assert.ok(offer.k === 'o' && Math.abs(offer.u - Date.now()) < 5000);
+    await B.files.signal('A', { ...offer, u: Date.now() + off });
+    assert.deepEqual([B.sent.length, B.made.length, B.chunks.size], [0, 0, 0]);
+  }
 });
 
 test('only the contact it is from may name a transfer or end it', async () => {
@@ -345,10 +409,11 @@ test('the steps are read strictly, and no address but a local network’s is tak
   const i = 'ab'.repeat(8);
   const f = { id: 'ab'.repeat(16), key: 'cd'.repeat(32), size: 5, chunk: 65536, count: 1, name: 'a' };
   const at = { hosts: ['8.8.8.8', '192.168.1.5'], port: 80, key: 'ef'.repeat(32) };
-  assert.deepEqual(checkedStraight({ i, k: 'o', f, at }), { i, k: 'o', f, at: { ...at, hosts: ['192.168.1.5'] } });
-  assert.equal(checkedStraight({ i, k: 'o', f, at: { ...at, hosts: ['8.8.8.8'] } }), null);
-  assert.equal(checkedStraight({ i, k: 'o', f: { ...f, id: '../../x' }, at }), null);
-  assert.equal(checkedStraight({ i, k: 'o', f }), null);
+  assert.deepEqual(checkedStraight({ i, k: 'o', u: 5, f, at }), { i, k: 'o', u: 5, f, at: { ...at, hosts: ['192.168.1.5'] } });
+  assert.equal(checkedStraight({ i, k: 'o', u: 5, f, at: { ...at, hosts: ['8.8.8.8'] } }), null);
+  assert.equal(checkedStraight({ i, k: 'o', u: 5, f: { ...f, id: '../../x' }, at }), null);
+  assert.equal(checkedStraight({ i, k: 'o', u: 5, f }), null);
+  assert.equal(checkedStraight({ i, k: 'o', f, at }), null);
   assert.equal(checkedStraight({ i, k: 'm', t: 'x' }), null);
   assert.equal(checkedStraight({ i: 'x', k: 'd' }), null);
   assert.deepEqual(onSameNet(['10.0.0.4', '192.168.1.5'], ['192.168.1.9', '8.8.8.8']), ['192.168.1.5']);

@@ -212,12 +212,12 @@ class ErevosRadioModule : Module() {
 
     // Takes one chunk into the app's files, kept only once it opens: true, false when the other does
     // not have it whole; rejects when cut off.
-    AsyncFunction("chunksTake") { hosts: List<String>, port: Int, key: String, id: String, n: Double, fileKey: String, size: Int ->
+    AsyncFunction("chunksTake") { hosts: List<String>, port: Int, key: String, id: String, n: Double, fileKey: String, size: Int, kept: String ->
       val context = appContext.reactContext ?: throw IllegalStateException("No app context")
       val at = "${hosts.joinToString(",")} $port $key"
       try {
         val taker = chunkTakers[at] ?: chunkChannel().open(hosts, port, key).also { chunkTakers[at] = it }
-        taker.take(context.filesDir, id, n.toLong(), fileKey, size)
+        taker.take(context.filesDir, id, n.toLong(), fileKey, size, kept)
       } catch (e: java.io.IOException) {
         chunkTakers.remove(at)?.close()
         throw e

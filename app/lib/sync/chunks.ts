@@ -20,7 +20,8 @@ import { FileDamagedError, openChunk } from '../attachments';
 //   are those that come after.
 
 /** What a file is to bring: its chunks' name, the file's key, the size of each chunk, how many there are. */
-export type Wanted = { id: string; key: Uint8Array; chunk: number; count: number };
+/** A file to bring; `kept`, the name its chunks are kept under here when not the one the other device has them by. */
+export type Wanted = { id: string; key: Uint8Array; chunk: number; count: number; kept?: string };
 
 /**
  * A way to bring a chunk: the `n`th of the file `id` as it is kept there, null when it does not

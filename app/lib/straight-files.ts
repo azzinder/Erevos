@@ -11,8 +11,8 @@ import type { ChunkStore } from './sync/chunks';
 import { lanWay, type ChunkChannel, type ChunkOffer } from './sync/lan-chunks';
 
 // Photos and files straight from phone to phone (#275), in SPEED only (lib/direct.ts): while both
-// phones have Erevos open, a file goes to a contact without the server, which then holds nothing of
-// it. In every other mode, for a chat that goes only through Tor, and while the app's VPN is on, no
+// phones have Erevos open, a file goes to a contact without the server. Only a linked device, on
+// either side, still has a copy through its own phone's server (lib/devices.ts). In every other mode, for a chat that goes only through Tor, and while the app's VPN is on, no
 // step of this is ever made or answered, and the file goes through the server as before.
 //
 // The file is encrypted into chunks first (lib/attachments.ts keepFile), as for the server. The phone
@@ -27,6 +27,9 @@ import { lanWay, type ChunkChannel, type ChunkOffer } from './sync/lan-chunks';
 // What a contact learns by it is what a call in SPEED tells: the phone's internet address. An offer
 // is answered as a «typing» link is (StraightPlace.mayAnswer): only while this phone shows online to
 // them anyway. A file too large to be taken by itself is asked about first.
+//
+// The phone taking keeps the chunks under a name of its own: the one the other phone has them by is
+// that phone's to choose, and would otherwise tell it, or write over, what is here already.
 //
 // The chunks that came are noted as unfinished work (`hold`, lib/pending-chunks.ts) until their
 // message comes, so whatever stops Erevos in between, the next start deletes them; the message then
@@ -55,6 +58,8 @@ const WAITING_MOST = 3;
 const TELL_EVERY = 5_000;
 /** The most addresses tried on the same Wi-Fi. */
 const HOSTS_TRIED = 2;
+/** How far an offer's time may be from this phone's clock: past the wait for its answer, and clocks that differ. */
+const OFFER_LASTS = 60_000;
 const LABEL = 'erevos-file';
 // Both sides open the same channel by its number (lib/typing-links.ts has 7).
 const CHANNEL_ID = 8;
@@ -86,7 +91,7 @@ export type StraightPlace = {
 };
 
 type Give = { i: string; peer: string; file: StraightFile; key: string | null; connection: Connection | null; timer: ReturnType<typeof setTimeout> | null; gave: boolean; end: (done: boolean) => void; progress?: (done: number, count: number) => void };
-type Take = { i: string; peer: string; file: StraightFile; have: number; stopped: boolean; whole: boolean; running: boolean; connection: Connection | null; stop: () => void; expires: ReturnType<typeof setTimeout> | null };
+type Take = { i: string; peer: string; id: string; file: StraightFile; have: number; stopped: boolean; whole: boolean; running: boolean; connection: Connection | null; stop: () => void; expires: ReturnType<typeof setTimeout> | null };
 
 /** What the message of a file finds here of its transfer: the name of the chunks, and whether all came. */
 export type Came = { id: string; count: number; whole: boolean };
@@ -154,7 +159,7 @@ export class StraightFiles {
       const at = await this.lanOffer(give);
       const s = await this.describe(give);
       if (this.gives.get(i) !== give || !this.place.allowed(peer) || (!at && !s)) return { i, done: false };
-      await this.place.send(peer, { i, k: 'o', f: file, ...(at ? { at } : {}), ...(s ? { s } : {}) });
+      await this.place.send(peer, { i, k: 'o', u: Date.now(), f: file, ...(at ? { at } : {}), ...(s ? { s } : {}) });
       this.wait(give, this.waits.answer);
       const done = await ended;
       if (!done) {
@@ -192,8 +197,8 @@ export class StraightFiles {
     take.stop();
     this.takes.delete(i);
     if (take.expires) clearTimeout(take.expires);
-    void this.place.release(take.file.id).catch(() => undefined);
-    return { id: take.file.id, count: take.file.count, whole: take.whole };
+    void this.place.release(take.id).catch(() => undefined);
+    return { id: take.id, count: take.file.count, whole: take.whole };
   }
 
   /** Says to `peer` that the file of their message `tag` is not here, so it goes through the server. */
@@ -305,8 +310,9 @@ export class StraightFiles {
 
   private async offered(peer: string, offer: Extract<StraightSignal, { k: 'o' }>): Promise<void> {
     const { i, f: file } = offer;
-    // Not shown online to them now: let go with no word, as a «typing» link is.
-    if (!this.place.mayAnswer(peer) || this.takes.has(i)) return;
+    // Not shown online to them now, or found in the queue long after they gave up: let go with no
+    // word, as a «typing» link is.
+    if (!this.place.mayAnswer(peer) || this.takes.has(i) || Math.abs(Date.now() - offer.u) > OFFER_LASTS) return;
     const no = () => this.place.send(peer, { i, k: 'x' }).catch(() => undefined);
     const plan = chunkPlan(file.size);
     const theirs = [...this.takes.values()].filter((take) => take.peer === peer);
@@ -315,7 +321,7 @@ export class StraightFiles {
     if (running.length >= TAKES_MOST || running.some((take) => take.peer === peer) || theirs.length >= WAITING_MOST) return void (await no());
     let stop: () => void = () => undefined;
     const stopping = new Promise<void>((resolve) => (stop = resolve));
-    const take: Take = { i, peer, file, have: 0, stopped: false, whole: false, running: true, connection: null, stop: () => undefined, expires: null };
+    const take: Take = { i, peer, id: toHex(randomBytes(16)), file, have: 0, stopped: false, whole: false, running: true, connection: null, stop: () => undefined, expires: null };
     take.stop = () => {
       take.stopped = true;
       closed(take.connection);
@@ -324,8 +330,6 @@ export class StraightFiles {
     this.takes.set(i, take);
     let held = false;
     try {
-      // The name of the chunks is theirs to say: never one that chunks here have already.
-      if ([...this.takes.values()].some((other) => other !== take && other.file.id === file.id) || !(await this.free(file))) throw new Error('named already');
       if (file.size > AUTO_TAKE) {
         const asked = this.place.ask(peer, file);
         if (!asked) throw new Error('not on the screen');
@@ -333,8 +337,9 @@ export class StraightFiles {
         const yes = await Promise.race([asked, stopping.then(() => false), after(this.waits.owner).then(() => false)]);
         if (!yes || take.stopped) throw new Error('not wanted now');
       }
-      await this.place.hold(file.id, file.count);
       held = true;
+      await this.place.hold(take.id, file.count);
+      if (take.stopped) throw new Error('over');
       if (offer.at) await this.overWifi(take, offer.at);
       if (!take.whole && !take.stopped && offer.s) await this.overInternet(take, offer.s, stopping);
       if (!take.whole) throw new Error('cut');
@@ -344,7 +349,10 @@ export class StraightFiles {
     } finally {
       take.running = false;
       closed(take.connection);
-      if (this.takes.get(i) === take) {
+      // Its message came meanwhile, and has the chunks: noted no more, whichever of the two was first.
+      if (this.takes.get(i) !== take) {
+        if (held) await this.place.release(take.id).catch(() => undefined);
+      } else {
         if (!held || take.have === 0 || this.ended) await this.drop(take, held);
         else {
           take.expires = setTimeout(() => void this.drop(take, true), this.waits.kept);
@@ -354,17 +362,12 @@ export class StraightFiles {
     }
   }
 
-  private async free(file: StraightFile): Promise<boolean> {
-    for (let n = 0; n < file.count; n++) if (await this.place.store.read(file.id, n).catch(() => null)) return false;
-    return true;
-  }
-
   private async drop(take: Take, held: boolean): Promise<void> {
     if (take.expires) clearTimeout(take.expires);
     if (this.takes.get(take.i) === take) this.takes.delete(take.i);
     if (!held) return;
-    await this.place.store.drop(take.file.id, take.file.count).catch(() => undefined);
-    await this.place.release(take.file.id).catch(() => undefined);
+    await this.place.store.drop(take.id, take.file.count).catch(() => undefined);
+    await this.place.release(take.id).catch(() => undefined);
   }
 
   private going(take: Take): boolean {
@@ -379,8 +382,9 @@ export class StraightFiles {
     const hosts = onSameNet(at.hosts, ours);
     if (hosts.length === 0) return;
     const { id, count, chunk } = take.file;
+    const kept = take.id;
     const way = lanWay(channel, { ...at, hosts });
-    const want = { id, key: fromHex(take.file.key), chunk, count };
+    const want = { id, key: fromHex(take.file.key), chunk, count, kept };
     let told = 0;
     const tell = () => {
       told = Date.now();
@@ -409,7 +413,7 @@ export class StraightFiles {
     take.connection = connection;
     const channel = connection.createDataChannel?.(LABEL, { negotiated: true, id: CHANNEL_ID, ordered: true }) ?? null;
     if (!channel) return;
-    const { id, count, chunk } = take.file;
+    const { count, chunk } = take.file;
     const key = fromHex(take.file.key);
     await new Promise<void>((resolve) => {
       let timer: ReturnType<typeof setTimeout> | null = null;
@@ -448,7 +452,7 @@ export class StraightFiles {
         wait();
         if (got < chunk) return;
         openChunk(key, take.have, sealed, chunk);
-        await this.place.store.save(id, take.have, sealed);
+        await this.place.store.save(take.id, take.have, sealed);
         take.have++;
         next();
       };

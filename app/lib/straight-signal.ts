@@ -14,13 +14,13 @@ export type StraightFile = { id: string; key: string; size: number; chunk: numbe
 
 /**
  * One step, of the transfer `i`. From the phone giving: `o`, the offer, with where it listens on the
- * same Wi-Fi (`at`) and its description for a way over the internet (`s`). From the one taking: `w`,
+ * same Wi-Fi (`at`) and its description for a way over the internet (`s`), and when, by its clock (`u`, milliseconds). From the one taking: `w`,
  * its owner is asked first; `t`, it takes on the same Wi-Fi, `n` chunks so far; `a`, its description
  * for the way over the internet; `d`, all of it came; `m`, the message with the tag `t` told of a
  * file that is not here, so it is to go through the server. From either: `x`, no, or no more.
  */
 export type StraightSignal =
-  | { i: string; k: 'o'; f: StraightFile; at?: ChunkOffer; s?: string }
+  | { i: string; k: 'o'; u: number; f: StraightFile; at?: ChunkOffer; s?: string }
   | { i: string; k: 'a'; s: string }
   | { i: string; k: 't'; n: number }
   | { i: string; k: 'm'; t: string }
@@ -65,7 +65,7 @@ export function checkedStraight(value: unknown): StraightSignal | null {
       const hosts = offer?.hosts.filter(localHost) ?? [];
       const at = offer && hosts.length > 0 ? { ...offer, hosts } : null;
       const s = isSdp(v.s) ? v.s : null;
-      return f && (at || s) ? { i, k: 'o', f, ...(at ? { at } : {}), ...(s ? { s } : {}) } : null;
+      return f && (at || s) && isCount(v.u, Number.MAX_SAFE_INTEGER) ? { i, k: 'o', u: v.u, f, ...(at ? { at } : {}), ...(s ? { s } : {}) } : null;
     }
     default:
       return null;

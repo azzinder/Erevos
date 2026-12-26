@@ -37,10 +37,10 @@ and 0.1.15 never came out.
   closed and took the call with them. A shorter one left them waiting up to then; now they close as it ends (#276).
 - **Photos and files straight from phone to phone** (Android): with both of you on SPEED and Erevos open, one of over 1 MB
   goes straight to your contact's phone, by the same Wi-Fi where you share one, else over the internet. Their phone then
-  sees your internet address, as in a call, and no server has the file. Where it cannot, or is cut on its way, it goes
-  through the server, and their phone takes only what is missing. They are asked first about a file of over 32 MB. Hidden
-  chats too; groups, photos to see once, chats set to Through Tor, ANONYMOUS and INVISIBLE stay with the server. Your
-  contact needs this version too (#275).
+  sees your internet address, as in a call, and the file goes through no server, but for an encrypted copy to the linked
+  devices either of you has. Where it cannot, or is cut on its way, it goes through the server, and their phone takes only
+  what is missing. They are asked first about a file of over 32 MB. Hidden chats too; groups, photos to see once, chats
+  set to Through Tor, ANONYMOUS and INVISIBLE stay with the server. Your contact needs this version too (#275).
 
 ### Under the hood
 

@@ -874,7 +874,7 @@ async function chunksRequest(request, url) {
   if (op === 'allow' && chunkServer && Array.isArray(body.ids)) chunkServer.allow(String(body.key), body.ids.map(String));
   else if (op === 'forget') chunkServer?.forget(String(body.key));
   else if (op === 'take') {
-    const { hosts, port, key, id, n, fileKey, size } = body;
+    const { hosts, port, key, id, n, fileKey, size, kept } = body;
     if (!Array.isArray(hosts) || !Number.isInteger(port)) return new Response('bad', { status: 400 });
     const at = `${hosts.join(',')} ${port} ${key}`;
     try {
@@ -883,7 +883,7 @@ async function chunksRequest(request, url) {
         taker = await ChunkTaker.open(hosts.map(String), port, String(key));
         chunkTakers.set(at, taker);
       }
-      return Response.json({ kept: (await taker.take(dataPath('files'), String(id), n, String(fileKey), size)) === 'kept' });
+      return Response.json({ kept: (await taker.take(dataPath('files'), String(id), n, String(fileKey), size, kept === undefined ? undefined : String(kept))) === 'kept' });
     } catch {
       chunkTakers.get(at)?.close();
       chunkTakers.delete(at);
