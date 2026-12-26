@@ -120,6 +120,9 @@ test('R8 leaves out unused code only: nothing renamed or rewritten, every module
   const plugin = createRequire(import.meta.url)('../plugins/with-shrunk-release.js') as { RULES: string; PROPERTIES: Record<string, string> };
   assert.equal(plugin.PROPERTIES['android.enableMinifyInReleaseBuilds'], 'true');
   assert.equal(plugin.PROPERTIES['android.enableShrinkResourcesInReleaseBuilds'], 'false');
+  // More than the 2 GB of Expo's template, with which F-Droid's build of 3.0.2 ran out of memory.
+  const heap = /-Xmx(\d+)m\b/.exec(plugin.PROPERTIES['org.gradle.jvmargs'] ?? '');
+  assert.ok(Number(heap?.[1]) >= 4096, 'Gradle has 4 GB at least');
   for (const rule of ['-dontobfuscate', '-dontoptimize', 'native <methods>', 'com.facebook.**', 'expo.modules.**', 'app.erevos.**', 'org.webrtc.**', 'com.google.i18n.phonenumbers.**', '-dontwarn org.webrtc.Dav1dDecoder$Natives']) {
     assert.ok(plugin.RULES.includes(rule), rule);
   }

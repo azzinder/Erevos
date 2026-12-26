@@ -17,6 +17,9 @@ const { withDangerousMod, withGradleProperties } = require('expo/config-plugins'
 const PROPERTIES = {
   'android.enableMinifyInReleaseBuilds': 'true',
   'android.enableShrinkResourcesInReleaseBuilds': 'false',
+  // Gradle's memory: with the 2 GB of Expo's template, F-Droid's build of 3.0.2, which compiles
+  // every library from source, ran out of it as it packed the APK. It changes nothing in the APK.
+  'org.gradle.jvmargs': '-Xmx4096m -XX:MaxMetaspaceSize=1024m',
 };
 
 const MARK = '# with-shrunk-release';
