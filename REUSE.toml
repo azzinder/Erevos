@@ -9,6 +9,7 @@ path = [
   "**/*.lock", "**/*.sum", "**/*.mod", "**/.gitignore", "**/*.desktop", "**/*.service",
   "**/*.html", "sailfish/watch/data/*.conf", "app/assets/guide/*.txt", "desktop/PORTABLE.txt",
   "deploy/fdroid/**/*.txt",
+  "deploy/fdroid/**/*.png",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 azzinder"
