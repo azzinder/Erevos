@@ -98,3 +98,9 @@ test('a Matrix ring is answered only with the PIN, the others also without (#277
   assert.ok(read('app/chat.tsx').includes('nameless: callOnly,'));
   assert.match(read('components/call-host.tsx'), /place !== spaceCalls && shown\?\.place !== xmppCalls && shown\?\.place !== matrixVoip;/);
 });
+
+test('hidden chats open only for such a call take no group call, which would show the group’s name (#278)', () => {
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.equal(chat.split('answerPlaceGroupCalls(').length, 2);
+  assert.match(chat, /placeGroups && !callOnly\s*\? answerPlaceGroupCalls\(/);
+});

@@ -24,7 +24,8 @@ import { copyKey, sameKey, type StoreKey } from './store-key';
 // are the place's contacts. What goes in them goes through the place's relay only, never to phones
 // nearby, and comes to queues of their own there, which the place's moves make and read
 // (lib/queue-move.ts), as the space's do. None is public. Their calls ring while the place's chats
-// are open, which take them (answerPlaceGroupCalls); closed, one started is kept as missed.
+// are open, which take them (answerPlaceGroupCalls); closed, or open only for a call answered with
+// no PIN (app/chat.tsx `callOnly`), one started is kept as missed.
 
 /** A hidden place's groups, and how what comes for them is taken. */
 export type PlaceGroupsAt = GroupsAt & {

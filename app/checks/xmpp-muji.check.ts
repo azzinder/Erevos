@@ -22,6 +22,7 @@ import { after, before, test } from 'node:test';
 import type { ConnectionConfig, Rtc } from '../lib/call';
 import { setCore, type Core } from '../lib/core';
 import { closeGroupCall, groupCallGoingOn, joinGroupCall, shownGroupCall, startGroupCall } from '../lib/group-calls';
+import { setOpenHiddenPlace } from '../lib/hidden-contacts';
 import { ICE, JINGLE, jingleToSdp, RTP, sdpToJingle } from '../lib/jingle-sdp';
 import { addCallLine, addXmppContact, bare, NS, takeStanza, type Taken, type XmppConnection, type XmppState } from '../lib/xmpp';
 import { watchXmppCalls, type XmppCallsSpace } from '../lib/xmpp-calls';
@@ -587,8 +588,25 @@ test("a hidden place's own account's call rings as the place's, ends as its hidd
       ['call-p1', false, '📞 Group call, turned down'],
       ['call-p2', false, '📞 Missed group video call'],
     ]);
+
+    // Open only for a call answered with no PIN: missed too, as its ring would show the group's name (#278).
+    const lent = { space: 4, pocket: 1, key: new Uint8Array(32), erevos: () => [], messages: () => [], open: () => undefined, takeName: async () => '' };
+    open = true;
+    setOpenHiddenPlace({ ...lent, nameless: true });
+    watching.forEach((listener) => listener());
+    await dinoStarts(bob, `p1ace003@${MUC}`, [ANN], 'p3', false, group);
+    await run([eve, place], [bob]);
+    assert.equal(shownGroupCall(), null);
+    assert.equal(xmppGroupCallsKnown(), 0);
+    assert.deepEqual(lines(place, group).at(-1), ['call-p3', false, '📞 Missed group call']);
+    // With the PIN, they ring again.
+    setOpenHiddenPlace({ ...lent, nameless: false });
+    await dinoStarts(bob, `p1ace004@${MUC}`, [ANN], 'p4', false, group);
+    await run([eve, place], [bob]);
+    assert.equal(shownGroupCall()?.call.id, 'p4');
     assert.deepEqual(lines(eve, group), []);
   } finally {
+    setOpenHiddenPlace(null);
     stop();
     for (const device of [eve, bob, place]) device.connection.close();
   }

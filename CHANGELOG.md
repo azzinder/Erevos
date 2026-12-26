@@ -37,6 +37,8 @@ and 0.1.15 never came out.
   it the call showed who was calling, and stopped after 75 seconds (#276, #277).
 - An XMPP call to closed hidden chats, answered without their PIN, shows no name and no face, as Erevos's own calls there
   (Erevos+, #277).
+- A group call that starts in hidden chats, while a call answered there without their PIN connects, is kept as missed: it rang
+  with the group's name (#278).
 - **Photos and files straight from phone to phone** (Android): with both of you on SPEED and Erevos open, one of over 1 MB
   goes straight to your contact's phone, by the same Wi-Fi where you share one, else over the internet. Their phone then
   sees your internet address, as in a call, and the file goes through no server, but for an encrypted copy to the linked

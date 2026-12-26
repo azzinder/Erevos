@@ -455,7 +455,8 @@ nothing outside its hidden chats shows.
   typed on the ring screen (`takeHeldXmppCall`, `components/call-host.tsx`). **Answer** there takes it
   with no PIN, on a screen with no name (`nameless`). One taken back, ended,
   answered on another device or not opened in time is kept as missed, or as its device said. A group
-  call that comes then is kept as missed (`closedInvite` in `app/lib/xmpp-muji.ts`), as the place's own
+  call that comes then, or while the hidden chats are open only for a call answered with no PIN, is kept
+  as missed (`closedInvite` and `onInvite` in `app/lib/xmpp-muji.ts`), as the place's own
   groups' are. Checked in `app/checks/xmpp-calls.check.ts` and `app/checks/xmpp-muji.check.ts`.
 - `app/checks/place-networks.check.ts` checks the stores against the server played in the checks,
   with the real core; not yet on a phone.

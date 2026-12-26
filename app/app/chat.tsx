@@ -1330,13 +1330,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       stop();
     };
   }, [placeGroups]);
-  // Their calls ring while these hidden chats are open (lib/place-groups.ts).
+  // Their calls ring while these hidden chats are open (lib/place-groups.ts). Not while they are only
+  // for a call answered with no PIN: a group call shows its group's name, so it is kept as missed, as closed.
   useEffect(
     () =>
-      placeGroups
+      placeGroups && !callOnly
         ? answerPlaceGroupCalls(currentSpace().space, pocket, (group, from, signal) => void groupCallSignal(placeGroups.calls, group, from, signal, rtc).catch(() => undefined))
         : undefined,
-    [placeGroups, pocket],
+    [placeGroups, pocket, callOnly],
   );
   const [homeUrl, setHomeUrl] = useState('');
   const [homeToken, setHomeToken] = useState('');

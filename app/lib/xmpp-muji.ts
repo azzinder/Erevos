@@ -355,11 +355,12 @@ function onInvite(state: XmppState, connection: XmppConnection, message: XmlElem
   // In a room anyone may enter, anyone in it could make this phone ring, again and again: only a
   // private group's invitation rings, as only there a call is started from here (`start`); in any
   // other it leaves a line of a missed call (12-21 AI-assisted security review).
-  let rings = true;
+  // Nor in hidden chats open only for a call answered with no PIN: it would show the group's name (#278).
+  let rings = !(place && openHiddenPlace()?.nameless);
   if (groupchat) {
     const room = roomOf(state, from);
     if (!room) return;
-    rings = room.private === true;
+    rings &&= room.private === true;
     const nick = from.slice(from.indexOf('/') + 1);
     sender = room.occupants[nick] || bare(child(child(message, 'x', NS_MUC_USER), 'item')?.attrs.jid ?? '');
     mine = sender ? sender === state.jid : nick === room.nick;
