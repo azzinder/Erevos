@@ -9,12 +9,15 @@
 # gets the same APK and hands out the signed one (Binaries, AllowedAPKSigningKeys), so Erevos from
 # F-Droid and from the releases install over each other (docs/reproducible-builds.md).
 # '@VERSION@', '@BUILD@' and '@COMMIT@' are the release's (the build number without its quotes).
+# F-Droid finds each new stable release by itself in the release's version.json and builds its tag.
+# The store's texts are in erevos/fastlane/, the recipe's subdir: both editions are built from this one
+# source, and F-Droid reads the texts of the recipe's own subdir alone.
 # Nothing here is sent to F-Droid.
 
 Categories:
-  - Internet
+  - File Encryption & Vault
+  - Messaging
   - Phone & SMS
-  - Security
 License: AGPL-3.0-or-later
 AuthorName: azzinder
 WebSite: https://lphl.nekten.eu/erevos/
@@ -32,6 +35,7 @@ Builds:
   - versionName: '@VERSION@'
     versionCode: '@BUILD@'
     commit: '@COMMIT@'
+    subdir: deploy/fdroid/erevos
     sudo:
       - echo 'deb https://deb.debian.org/debian bookworm main' > /etc/apt/sources.list.d/bookworm.list
       - apt-get update
@@ -43,14 +47,15 @@ Builds:
         | sha256sum -c -
       - tar -xzf /tmp/node.tar.gz -C /opt
       - mv /opt/node-v22.23.5-linux-x64 /opt/node
-    output: app/android/app/build/outputs/apk/release/app-release-unsigned.apk
+    output: ../../../app/android/app/build/outputs/apk/release/app-release-unsigned.apk
     build:
-      - deploy/fdroid/build.sh erevos $$VERSION$$ $$VERCODE$$
+      - ../build.sh erevos $$VERSION$$ $$VERCODE$$
     ndk: 27.1.12297006
 
 AllowedAPKSigningKeys: 49f0d9be60092f02cf27c5246752550193a67b812129bf53417953b7c8798e69
 
-AutoUpdateMode: None
-UpdateCheckMode: None
+AutoUpdateMode: Version v%v
+UpdateCheckMode: HTTP
+UpdateCheckData: 'https://github.com/azzinder/erevos-releases/releases/latest/download/version.json|"build": (\d+)|.|"name": "([\d.]+)"'
 CurrentVersion: '@VERSION@'
 CurrentVersionCode: '@BUILD@'

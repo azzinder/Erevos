@@ -71,6 +71,11 @@ not (Check for updates, From a phone nearby, Google Drive) then stops: Backups s
 to Google Drive left from before (`lib/google-drive.ts` driveLeftBehind), and an Erevos not from
 F-Droid asks before it installs F-Droid's from a phone nearby (`lib/give-app.ts`).
 
+F-Droid finds a new stable release by itself: the recipe names the release's `version.json`
+(`UpdateCheckData`) and its tag (`AutoUpdateMode`). The store's texts are in the source too, in
+`deploy/fdroid/erevos/fastlane/` and `deploy/fdroid/lite/fastlane/`: both editions are built from
+this one source, and F-Droid reads the texts of the recipe's own `subdir`.
+
 The release APK is then signed once more for Android 17 (`scripts/apk-sign-pair.sh`), with a
 post-quantum pair of keys beside the release key; its other bytes stay as they were, so a build from
 the source compares with it as before. The F-Droid APK has the release key's signature alone, which

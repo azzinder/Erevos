@@ -1,0 +1,42 @@
+<p>Erevos Lite is just the private messages and calls of Erevos, nothing else. Talk with no phone number, no email and no account, with or without internet, in an app that asks for as few permissions as possible. It is part of Project Erevos by LPHL.</p>
+
+<p><b>Talk</b></p>
+<ul>
+<li>Messages, voice and video calls and groups, end-to-end encrypted and post-quantum: PQXDH with ML-KEM-768, ML-DSA signatures and a double ratchet; calls and MLS groups of up to 30 members too</li>
+<li>Add someone with a QR code, a link, a code, or by touching two phones together (NFC). A green shield shows who you verified in person</li>
+<li>«Typing…» in chats and groups, sketches, a nudge, and reminders from any message or calendar file</li>
+<li>Voice messages, photos, files, polls and disappearing messages. Voice messages in words and speak to write, on the phone</li>
+<li>Export any chat as a text file, hidden chats too</li>
+<li>Notes in Chat with myself: lists to tick, a PIN of their own, earlier versions, drawings and handwriting, to and from Joplin and Markdown</li>
+</ul>
+
+<p><b>With or without internet</b></p>
+<ul>
+<li>Choose how visible you are: SPEED, ANONYMOUS (only your servers see your address) or INVISIBLE (everything through Tor)</li>
+<li>A VPN for Erevos alone: WireGuard from your provider's .conf or QR code, with «Never without the VPN» and a backup proxy, leaving the phone's own VPN free. Calls and Tor go through it too</li>
+<li>Through LPHL's server with nothing to type, a server of your own, or Nostr, and a backup server by itself while yours is down. The connection to LPHL's servers is post-quantum</li>
+<li>No internet: Bluetooth, Wi-Fi, LoRa (also over USB-C)</li>
+<li>Outings with live location, SOS, «I'm fine» on a timer and a base phone, over LoRa too. Offline maps of any region you pick, with roads, paths and peaks, encrypted, passed from phone to phone</li>
+<li>Notifications while closed through a UnifiedPush app such as ntfy</li>
+<li>Your look: home as a list or a map of people, each chat in bubbles or as a thread, ready-made looks, and Easy-read view with large letters and strong colours</li>
+</ul>
+
+<p><b>Keep it to yourself</b></p>
+<ul>
+<li>Everything on the phone is encrypted, with a separate key for each space</li>
+<li>A second password for a hidden space, a PIN for each chat, a pattern on the lock screen, a panic button</li>
+<li>SOS to the contacts you chose in one tap, a person-in-danger switch, voice messages heard once and messages on paper as QR codes</li>
+<li>One encrypted backup, to a folder or to your own server over WebDAV (Nextcloud) or SSH (SFTP), and a word when two weeks pass with none</li>
+</ul>
+
+<p><b>Three editions, one core</b></p>
+<ul>
+<li><b>Erevos Lite:</b> only the chats and calls, with the fewest permissions, on Android</li>
+<li><b>Erevos:</b> all of that, plus Phone, SMS, contacts, the Collection and its camera, on Android, Linux, Windows, macOS, Sailfish OS and the web</li>
+<li><b>Erevos+:</b> all of Erevos, plus Matrix, XMPP, Nostr, Telegram, Signal, Messenger and Session in the same list, on Android, Linux, Windows and macOS; on Sailfish OS and the web, Matrix, XMPP and Nostr</li>
+</ul>
+<p>They install side by side, and your data moves with you from one to another.</p>
+
+<p>No ads, no trackers. Free software (AGPL-3.0-or-later, three added terms).</p>
+
+<p><i>Early work: not independently audited.</i></p>

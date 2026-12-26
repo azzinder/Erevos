@@ -12,7 +12,7 @@
 // .github/workflows/fdroid-build.yml check as F-Droid does. Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -47,8 +47,39 @@ test("each recipe names its own app, edition and download, and the release key",
     assert.match(sign, new RegExp(`\\n\\s+APK: ${file.replace(/\./g, '\\.')}\\n`), app);
     assert.match(sign, /\n\s+ANDROID_KEYSTORE="\$RUNNER_TEMP\/release\.keystore" scripts\/fdroid-sign\.sh fdroid-unsigned\.apk "\$APK"/, app);
     assert.equal(field(recipe, 'AllowedAPKSigningKeys'), key.replace(/:/g, '').toLowerCase(), app);
-    assert.match(recipe, new RegExp(`^      - deploy/fdroid/build\\.sh ${edition} \\$\\$VERSION\\$\\$ \\$\\$VERCODE\\$\\$$`, 'm'), app);
-    assert.match(recipe, /^    output: app\/android\/app\/build\/outputs\/apk\/release\/app-release-unsigned\.apk$/m, app);
+    assert.match(recipe, new RegExp(`^      - \\.\\./build\\.sh ${edition} \\$\\$VERSION\\$\\$ \\$\\$VERCODE\\$\\$$`, 'm'), app);
+    assert.match(recipe, /^    output: \.\.\/\.\.\/\.\.\/app\/android\/app\/build\/outputs\/apk\/release\/app-release-unsigned\.apk$/m, app);
+  }
+});
+
+test("F-Droid finds each release in its version.json, by its tag, and the store's texts in the recipe's own subdir", () => {
+  // The release writes version.json as F-Droid's pattern reads it: a space after the colon.
+  for (const { app, edition, name, repo, workflow } of RECIPES) {
+    const recipe = read(`deploy/fdroid/${app}.yml`);
+    assert.equal(field(recipe, 'AutoUpdateMode'), 'Version v%v', app);
+    assert.equal(field(recipe, 'UpdateCheckMode'), 'HTTP', app);
+    const [url, build, same, version] = field(recipe, 'UpdateCheckData')?.replace(/^'|'$/g, '').split('|') ?? [];
+    assert.equal(url, `https://github.com/azzinder/${repo}/releases/latest/download/version.json`, app);
+    assert.equal(same, '.', app);
+    const json = JSON.stringify({ name: '3.0.2', version: '0.1.172', build: 172 }, null, 2);
+    assert.equal(json.match(new RegExp(build))?.[1], '172', app);
+    assert.equal(json.match(new RegExp(version))?.[1], '3.0.2', app);
+    assert.match(read(`.github/workflows/${workflow}`), /version\.json/, app);
+    // F-Droid reads <subdir>/fastlane/metadata/android/ of this recipe's subdir only, so the two
+    // editions, built from one source, each have their own texts. Its limits: 50, 80 and 4000.
+    assert.match(recipe, new RegExp(`^    subdir: deploy/fdroid/${edition}$`, 'm'), app);
+    const texts = `deploy/fdroid/${edition}/fastlane/metadata/android`;
+    const languages = readdirSync(join(TOP, texts));
+    assert.ok(languages.includes('en-US'), app);
+    for (const language of languages) {
+      const text = (file: string) => read(`${texts}/${language}/${file}`).trim();
+      assert.equal(text('title.txt'), name, language);
+      const short = text('short_description.txt'), full = text('full_description.txt');
+      assert.ok(short.length > 0 && short.length <= 80 && !short.endsWith('.'), `${app} ${language}: short description`);
+      assert.ok(full.length > 0 && full.length <= 4000, `${app} ${language}: full description`);
+      // This build has no backups to Google Drive (lib/google-drive.ts).
+      assert.doesNotMatch(full, /Google Drive/, `${app} ${language}`);
+    }
   }
 });
 
@@ -58,7 +89,7 @@ test('the recipes build with the NDK React Native names, one Node checked by its
   const recipes = RECIPES.map(({ app }) => read(`deploy/fdroid/${app}.yml`));
   const builds = recipes.map((recipe) => recipe.slice(recipe.indexOf('\nBuilds:\n'), recipe.indexOf('\nAllowedAPKSigningKeys:')));
   // Both build the same way: the build entries differ only in the edition.
-  assert.equal(builds[0].replace(' erevos ', ' lite '), builds[1]);
+  assert.equal(builds[0].replace(' erevos ', ' lite ').replace('subdir: deploy/fdroid/erevos', 'subdir: deploy/fdroid/lite'), builds[1]);
   const recipe = recipes[0];
   assert.match(recipe, new RegExp(`^    ndk: ${ndk.replace(/\./g, '\\.')}$`, 'm'));
   const node = recipe.match(/nodejs\.org\/dist\/v(\d+\.\d+\.\d+)\/node-v\1-linux-x64\.tar\.gz/)?.[1];

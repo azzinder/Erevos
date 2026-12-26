@@ -1,0 +1,43 @@
+<p>Erevos es una caja fuerte digital privada y una forma privada de hablar, en una sola app. Lo que dices y lo que guardas queda cifrado en tu teléfono, y nadie necesita tu número, tu correo ni una cuenta para encontrarte. Forma parte de Project Erevos, de LPHL.</p>
+
+<p><b>Habla</b></p>
+<ul>
+<li>Mensajes, llamadas de voz y vídeo y grupos, cifrados de extremo a extremo y poscuánticos: PQXDH con ML-KEM-768, firmas ML-DSA y double ratchet; también las llamadas y los grupos MLS de hasta 30 miembros</li>
+<li>Añade a alguien con un código QR, un enlace, un código o juntando dos teléfonos (NFC). Un escudo verde muestra a quién verificaste en persona</li>
+<li>«Escribiendo…» en chats y grupos, encuestas, bocetos, un toque y recordatorios desde cualquier mensaje o archivo de calendario</li>
+<li>Elige cuánto se te ve: SPEED, ANONYMOUS (solo tus servidores ven tu dirección) o INVISIBLE (todo por Tor)</li>
+<li>Una VPN solo para Erevos: WireGuard con el .conf o el código QR de tu proveedor, con «Nunca sin la VPN» y un proxy de reserva, sin ocupar la VPN del teléfono. Las llamadas y Tor también pasan por ella</li>
+<li>Por un servidor, por Nostr o sin internet: Bluetooth, Wi-Fi, radios LoRa (también por USB-C), SMS cifrado. Notificaciones con la app cerrada mediante una app UnifiedPush como ntfy</li>
+<li>Salidas con ubicación en vivo, SOS, «Estoy bien» con temporizador y un teléfono base, también por LoRa. Mapas sin internet de cualquier región, con carreteras, senderos y cumbres, cifrados, que pasan de teléfono a teléfono</li>
+<li>En Android, Erevos puede ser también tu app de Teléfono y SMS. Las llamadas y los SMS normales se marcan como no cifrados</li>
+</ul>
+
+<p><b>Guarda</b></p>
+<ul>
+<li>La Colección: fotos, vídeos, música y archivos de hasta 16 GB, cada uno cifrado con su propia clave</li>
+<li>La cámara propia de Erevos, con Noche, Macro, Ultra HDR, RAW y Pro, pone lo que toma directamente en la Colección, nunca en la galería. También entran, cifradas, las fotos de otras apps de cámara</li>
+<li>Notas en Chat conmigo: listas para marcar, un PIN propio, versiones anteriores, dibujos y escritura a mano, desde y hacia Joplin y Markdown</li>
+<li>Tarjetas: tarjetas de fidelidad, las dos caras de un documento de identidad, tarjetas de embarque y entradas (.pkpass)</li>
+<li>Contactos que solo ve Erevos, una segunda contraseña para un espacio oculto, un PIN para cada chat, un patrón en la pantalla de bloqueo, un botón de pánico</li>
+<li>SOS a los contactos elegidos con un toque, un interruptor de persona en peligro, mensajes de voz de una sola escucha y mensajes en papel como códigos QR</li>
+</ul>
+
+<p><b>Decide</b></p>
+<ul>
+<li>Una copia de seguridad cifrada de todo, en una carpeta o en tu propio servidor por WebDAV (Nextcloud) o SSH (SFTP), con prueba de restauración</li>
+<li>El servidor de LPHL sin escribir nada, un servidor tuyo o ninguno, y un servidor de reserva por sí solo si el tuyo falla. La conexión con los servidores de LPHL y la app web son poscuánticas</li>
+<li>Tu aspecto: el inicio como lista o como mapa de personas, cada chat en burbujas o como hilo, aspectos listos y la vista de lectura fácil</li>
+<li>Android, Linux, Windows, macOS, Sailfish OS, una app web firmada y una app portátil en una memoria USB para Windows y Linux</li>
+</ul>
+
+<p><b>Tres ediciones, un mismo núcleo</b></p>
+<ul>
+<li><b>Erevos Lite:</b> solo los chats y las llamadas, con los menos permisos, en Android</li>
+<li><b>Erevos:</b> todo eso, más Teléfono, SMS, contactos, la Colección y su cámara, en todas ellas</li>
+<li><b>Erevos+:</b> todo Erevos, más Matrix, XMPP, Nostr, Telegram, Signal, Messenger y Session en la misma lista, en Android, Linux, Windows y macOS; en Sailfish OS y la web, Matrix, XMPP y Nostr</li>
+</ul>
+<p>Se instalan una junto a otra, y tus datos van contigo de una a otra.</p>
+
+<p>Sin anuncios ni rastreadores. Software libre (AGPL-3.0-or-later, con tres condiciones añadidas).</p>
+
+<p><i>Trabajo temprano: sin auditoría independiente.</i></p>

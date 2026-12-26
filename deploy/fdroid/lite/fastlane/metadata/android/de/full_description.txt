@@ -1,0 +1,42 @@
+<p>Erevos Lite sind nur die privaten Nachrichten und Anrufe von Erevos, sonst nichts. Sprich ohne Telefonnummer, ohne E-Mail und ohne Konto, mit oder ohne Internet, in einer App, die so wenige Berechtigungen wie möglich verlangt. Sie gehört zu Project Erevos by LPHL.</p>
+
+<p><b>Sprechen</b></p>
+<ul>
+<li>Nachrichten, Sprach- und Videoanrufe und Gruppen, Ende-zu-Ende-verschlüsselt und Post-Quanten-sicher: PQXDH mit ML-KEM-768, ML-DSA-Signaturen und Double Ratchet; ebenso Anrufe und MLS-Gruppen bis 30 Mitglieder</li>
+<li>Füge jemanden per QR-Code, Link, Code oder durch Aneinanderhalten zweier Telefone (NFC) hinzu. Ein grünes Schild zeigt, wen du persönlich bestätigt hast</li>
+<li>«Schreibt…» in Chats und Gruppen, Skizzen, ein Anstupsen und Erinnerungen aus jeder Nachricht oder Kalenderdatei</li>
+<li>Sprachnachrichten, Fotos, Dateien, Umfragen und verschwindende Nachrichten. Sprachnachrichten als Text und Diktieren, auf dem Telefon</li>
+<li>Jeden Chat als Textdatei exportieren, auch versteckte</li>
+<li>Notizen im Chat mit mir selbst: Abhaklisten, eigene PIN, frühere Fassungen, Zeichnungen und Handschrift, Joplin und Markdown</li>
+</ul>
+
+<p><b>Mit oder ohne Internet</b></p>
+<ul>
+<li>Du wählst, wie sichtbar du bist: SPEED, ANONYMOUS (nur deine Server sehen deine Adresse) oder INVISIBLE (alles über Tor)</li>
+<li>Ein VPN nur für Erevos: WireGuard per .conf oder QR-Code des Anbieters, «Nie ohne VPN» und ein Ersatz-Proxy, das VPN des Telefons bleibt frei. Auch Anrufe und Tor laufen hindurch</li>
+<li>Über den Server von LPHL ohne etwas einzutippen, einen eigenen Server oder Nostr. Die Verbindung zu LPHLs Servern ist Post-Quanten-sicher. Ein Ersatzserver springt von selbst ein, wenn deiner ausfällt</li>
+<li>Ohne Internet: Bluetooth, WLAN, LoRa (auch per USB-C)</li>
+<li>Ausflüge mit Live-Standort, SOS, «Mir geht's gut» mit Zeitschaltung und einem Basis-Telefon, auch über LoRa. Offline-Karten jeder Region mit Straßen, Wegen und Gipfeln, verschlüsselt, von Telefon zu Telefon weitergegeben</li>
+<li>Benachrichtigungen bei geschlossener App über eine UnifiedPush-App wie ntfy</li>
+<li>Dein Aussehen: der Start als Liste oder als Karte der Menschen, jeder Chat in Blasen oder als Verlauf, fertige Designs und die Leseansicht mit großer Schrift und kräftigen Farben</li>
+</ul>
+
+<p><b>Bleibt bei dir</b></p>
+<ul>
+<li>Alles auf dem Telefon ist verschlüsselt, mit eigenem Schlüssel für jeden Bereich</li>
+<li>Ein zweites Passwort für einen versteckten Bereich, eine PIN für jeden Chat, ein Muster zum Entsperren, ein Panikknopf</li>
+<li>SOS an die gewählten Kontakte mit einem Tippen, ein Schalter für Menschen in Gefahr, Sprachnachrichten zum einmaligen Hören und Nachrichten auf Papier als QR-Codes</li>
+<li>Eine verschlüsselte Sicherung, in einen Ordner oder auf deinen eigenen Server über WebDAV (Nextcloud) oder SSH (SFTP), und ein Hinweis, wenn zwei Wochen ohne Sicherung vergehen</li>
+</ul>
+
+<p><b>Drei Ausgaben, ein Kern</b></p>
+<ul>
+<li><b>Erevos Lite:</b> nur die Chats und Anrufe, mit den wenigsten Berechtigungen, auf Android</li>
+<li><b>Erevos:</b> all das, dazu Telefon, SMS, Kontakte, die Sammlung und ihre Kamera, auf Android, Linux, Windows, macOS, Sailfish OS und im Web</li>
+<li><b>Erevos+:</b> ganz Erevos, dazu Matrix, XMPP, Nostr, Telegram, Signal, Messenger und Session in derselben Liste, auf Android, Linux, Windows und macOS; auf Sailfish OS und im Web Matrix, XMPP und Nostr</li>
+</ul>
+<p>Sie lassen sich nebeneinander installieren, und deine Daten ziehen von einer zur anderen mit.</p>
+
+<p>Keine Werbung, keine Tracker. Freie Software (AGPL-3.0-or-later, mit drei zusätzlichen Bedingungen).</p>
+
+<p><i>Frühe Arbeit: nicht unabhängig geprüft.</i></p>

@@ -1,0 +1,42 @@
+<p>Erevos Lite su samo Erevosove privatne poruke i pozivi, ništa više. Razgovarajte bez broja telefona, bez e-maila i bez naloga, sa internetom ili bez njega, u aplikaciji koja traži što manje dozvola. Dio je projekta Project Erevos by LPHL.</p>
+
+<p><b>Razgovarajte</b></p>
+<ul>
+<li>Poruke, glasovni i video pozivi i grupe, šifrovani s kraja na kraj i postkvantni: PQXDH sa ML-KEM-768, ML-DSA potpisi i double ratchet; takvi su i pozivi i MLS grupe do 30 članova</li>
+<li>Dodajte nekoga QR kodom, linkom, kodom ili prislanjanjem dva telefona (NFC). Zeleni štit pokazuje koga ste provjerili uživo</li>
+<li>«Piše…» u razgovorima i grupama, skice, gurkanje i podsjetnici iz bilo koje poruke ili kalendarske datoteke</li>
+<li>Glasovne poruke, fotografije, datoteke, ankete i poruke koje nestaju. Glasovne poruke u tekst i diktiranje, na telefonu</li>
+<li>Izvezite bilo koji razgovor kao tekstualnu datoteku, i skrivene</li>
+<li>Bilješke u Razgovoru sa sobom: liste za označavanje, vlastiti PIN, ranije verzije, crteži i rukopis, iz i u Joplin i Markdown</li>
+</ul>
+
+<p><b>Sa internetom ili bez njega</b></p>
+<ul>
+<li>Birate koliko ste vidljivi: SPEED, ANONYMOUS (samo vaši serveri vide vašu adresu) ili INVISIBLE (sve preko Tora)</li>
+<li>VPN samo za Erevos: WireGuard sa .conf datotekom ili QR kodom vašeg pružaoca, uz «Nikad bez VPN-a» i rezervni proxy, bez zauzimanja VPN-a telefona. Kroz njega idu i pozivi i Tor</li>
+<li>Preko servera LPHL-a bez kucanja ičega, preko vašeg servera ili preko Nostra. Veza sa serverima LPHL-a je postkvantna. Rezervni server uskače sam dok vaš ne radi</li>
+<li>Bez interneta: Bluetooth, Wi-Fi, LoRa (i preko USB-C)</li>
+<li>Izleti sa lokacijom uživo, SOS-om, «Dobro sam» sa tajmerom i baznim telefonom, i preko LoRa. Mape bez interneta za svaku regiju, sa putevima, stazama i vrhovima, šifrovane, koje prelaze s telefona na telefon</li>
+<li>Obavještenja dok je aplikacija zatvorena preko UnifiedPush aplikacije kao što je ntfy</li>
+<li>Vaš izgled: početna kao lista ili kao mapa ljudi, svaki razgovor u oblačićima ili kao nit, gotovi izgledi i prikaz za lako čitanje sa velikim slovima i jakim bojama</li>
+</ul>
+
+<p><b>Samo vaše</b></p>
+<ul>
+<li>Sve na telefonu je šifrovano, sa posebnim ključem za svaki prostor</li>
+<li>Druga lozinka za skriveni prostor, PIN za svaki razgovor, uzorak na ekranu za zaključavanje, dugme za paniku</li>
+<li>SOS izabranim kontaktima jednim dodirom, prekidač za osobu u opasnosti, glasovne poruke za jedno slušanje i poruke na papiru kao QR kodovi</li>
+<li>Jedna šifrovana rezervna kopija, u mapu ili na vaš server preko WebDAV-a (Nextcloud) ili SSH-a (SFTP), i riječ kada prođu dvije sedmice bez nje</li>
+</ul>
+
+<p><b>Tri izdanja, jedno jezgro</b></p>
+<ul>
+<li><b>Erevos Lite:</b> samo razgovori i pozivi, sa što manje dozvola, na Androidu</li>
+<li><b>Erevos:</b> sve to, plus Telefon, SMS, kontakti, Zbirka i njena kamera, na Androidu, Linuxu, Windowsu, macOS-u, Sailfish OS-u i webu</li>
+<li><b>Erevos+:</b> cijeli Erevos, plus Matrix, XMPP, Nostr, Telegram, Signal, Messenger i Session na istoj listi, na Androidu, Linuxu, Windowsu i macOS-u; na Sailfish OS-u i webu Matrix, XMPP i Nostr</li>
+</ul>
+<p>Instaliraju se jedno pored drugog, a vaši podaci idu s vama iz jednog u drugo.</p>
+
+<p>Bez reklama, bez trackera. Slobodan softver (AGPL-3.0-or-later, sa tri dodatna uslova).</p>
+
+<p><i>Rani rad: bez nezavisne revizije.</i></p>

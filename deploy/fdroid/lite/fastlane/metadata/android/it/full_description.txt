@@ -1,0 +1,42 @@
+<p>Erevos Lite è solo i messaggi e le chiamate privati di Erevos, nient’altro. Parla senza numero di telefono, senza email e senza account, con o senza internet, in un’app che chiede meno permessi possibile. Fa parte di Project Erevos by LPHL.</p>
+
+<p><b>Parla</b></p>
+<ul>
+<li>Messaggi, chiamate vocali e video e gruppi, cifrati end-to-end e post-quantistici: PQXDH con ML-KEM-768, firme ML-DSA e double ratchet; anche le chiamate e i gruppi MLS fino a 30 membri</li>
+<li>Aggiungi qualcuno con un codice QR, un link, un codice o avvicinando due telefoni (NFC). Uno scudo verde mostra chi hai verificato di persona</li>
+<li>«Sta scrivendo…» in chat e gruppi, schizzi, un trillo e promemoria da qualsiasi messaggio o file di calendario</li>
+<li>Messaggi vocali, foto, file, sondaggi e messaggi che scompaiono. Messaggi vocali in testo e dettatura, sul telefono</li>
+<li>Esporta qualsiasi chat in un file di testo, anche quelle nascoste</li>
+<li>Note in Chat con me stesso: liste da spuntare, un PIN tutto loro, versioni precedenti, disegni e scrittura a mano, da e verso Joplin e Markdown</li>
+</ul>
+
+<p><b>Con o senza internet</b></p>
+<ul>
+<li>Scegli quanto sei visibile: SPEED, ANONYMOUS (solo i tuoi server vedono il tuo indirizzo) o INVISIBLE (tutto tramite Tor)</li>
+<li>Una VPN solo per Erevos: WireGuard con il .conf o il codice QR del tuo fornitore, con «Mai senza la VPN» e un proxy di riserva, senza occupare la VPN del telefono. Anche le chiamate e Tor passano da lì</li>
+<li>Tramite il server di LPHL senza scrivere nulla, un server tuo o Nostr. La connessione ai server di LPHL è post-quantistica. Un server di riserva subentra da solo se il tuo non risponde</li>
+<li>Senza internet: Bluetooth, Wi-Fi, LoRa (anche via USB-C)</li>
+<li>Uscite con posizione dal vivo, SOS, «Sto bene» con timer e un telefono base, anche via LoRa. Mappe offline di ogni regione, con strade, sentieri e vette, cifrate, passate da telefono a telefono</li>
+<li>Notifiche ad app chiusa tramite un’app UnifiedPush come ntfy</li>
+<li>Il tuo aspetto: la home come elenco o come mappa di persone, ogni chat a fumetti o come filo, aspetti pronti e la vista di facile lettura con lettere grandi e colori forti</li>
+</ul>
+
+<p><b>Solo per te</b></p>
+<ul>
+<li>Tutto sul telefono è cifrato, con una chiave diversa per ogni spazio</li>
+<li>Una seconda password per uno spazio nascosto, un PIN per ogni chat, una sequenza sulla schermata di blocco, un pulsante antipanico</li>
+<li>SOS ai contatti scelti con un tocco, un interruttore per persona in pericolo, messaggi vocali da ascoltare una volta e messaggi su carta come codici QR</li>
+<li>Un backup cifrato, in una cartella o sul tuo server via WebDAV (Nextcloud) o SSH (SFTP), e un avviso quando passano due settimane senza</li>
+</ul>
+
+<p><b>Tre edizioni, un solo cuore</b></p>
+<ul>
+<li><b>Erevos Lite:</b> solo le chat e le chiamate, con meno permessi possibile, su Android</li>
+<li><b>Erevos:</b> tutto questo, più Telefono, SMS, contatti, la Raccolta e la sua fotocamera, su Android, Linux, Windows, macOS, Sailfish OS e web</li>
+<li><b>Erevos+:</b> tutto Erevos, più Matrix, XMPP, Nostr, Telegram, Signal, Messenger e Session nella stessa lista, su Android, Linux, Windows e macOS; su Sailfish OS e web, Matrix, XMPP e Nostr</li>
+</ul>
+<p>Si installano una accanto all’altra, e i tuoi dati ti seguono dall’una all’altra.</p>
+
+<p>Niente pubblicità, niente tracker. Software libero (AGPL-3.0-or-later, con tre termini aggiuntivi).</p>
+
+<p><i>Lavoro iniziale: senza audit indipendente.</i></p>
