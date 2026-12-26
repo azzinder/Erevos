@@ -900,8 +900,9 @@ runs the server can take any one phone out alone.
   invite and no account. At the first start, once its steps are done, Erevos takes one on LPHL's server and
   makes your queue there (see [Getting started](#start)); **Use LPHL’s server**, on the home screen of a space with no
   server and no chats, takes one too. The phone makes its token itself and gives the server only its SHA-256. Such a
-  place is for your own chats: it cannot invite or lend places. Each day it may make 20 queues, move 50 MB of files
-  through the server, take what a call through the server needs 30 times and send 5000 messages on to other servers:
+  place is for your own chats: it cannot invite or lend places. Each day it may make 20 queues, move 300 MB of files
+  through the server, each of 100 MB at most, take what a call through the server needs 30 times and send 5000 messages
+  on to other servers:
   past one of those, Erevos says so, and it goes on the next day. At once it may have 8 MB of messages waiting and 20
   held for later, and open places together keep at most half of what the server keeps of each, and of files, so they
   never fill it for everyone. LPHL's server gives 3000 of them at most, 300 a day and 5 a day to one internet address
@@ -1236,7 +1237,7 @@ message stays at **✓**. Public groups have no marks. A computer linked to this
   last, then every other chat and group{+, and the chats of your Matrix, XMPP and Nostr accounts}, with a search; never
   hidden chats. Words and links open in the message field of the one you pick, to read and send there; a photo or file
   goes as soon as that chat or group opens, a photo at the quality you chose for photos{~, and never as an SMS}. A file
-  can be 100 MB at most{+ in an Erevos chat, 50 MB on Matrix and XMPP and 20 MB on Nostr}. It is encrypted as it comes
+  can be 200 MB at most{+ in an Erevos chat, 50 MB on Matrix and XMPP and 20 MB on Nostr}. It is encrypted as it comes
   in, with a key only in Erevos's memory, and waits so on the phone, also while you give the password if Erevos locks
   first; it goes once sent, or when you leave **Send to**.
 - **They see when you read:** your phone tells theirs, as theirs tells yours, unless that chat appears offline (below).
@@ -1611,7 +1612,7 @@ repacks it for it, and where a browser cannot play one, Erevos says so.
 ### Photos and files
 
 In a contact's chat, tap **+** beside the message field, which opens where the keyboard was, then **Photo** to pick one
-from the phone's photos, **Camera** to take one, or **File** for anything else, up to 100 MB. Under them, **Photo
+from the phone's photos, **Camera** to take one, or **File** for anything else, up to 200 MB. Under them, **Photo
 quality** sets how photos go, and
 Erevos remembers it:
 
@@ -1621,7 +1622,7 @@ Erevos remembers it:
   AVIF file, or a larger one, Erevos asks first, as it cannot take them out of it.
 - **90%** and **75%:** a new, smaller photo, quicker to send, that says nothing but its picture.
 
-Their photos and files up to 16 MB come by themselves; tap a bigger one to take it. Tap a photo to see it on the whole
+Their photos and files up to 32 MB come by themselves; tap a bigger one to take it. Tap a photo to see it on the whole
 screen, with its size: two fingers or a double tap zoom in, one finger moves it while zoomed, and a tap hides or shows
 what is around it. Tap a file to save it. Erevos turns with the phone while the phone's **Auto-rotate** is on, and a
 photo shown on its own turns with it even when it is off. **Save** puts a copy in a folder you choose the first time,
@@ -1981,7 +1982,7 @@ out members.
 - **Photos, files and voice messages:** **+** beside the field sends a photo or a file, as in a contact's chat,
   with the same **Photo quality**; hold the microphone while you talk, and let go to send. Each is encrypted with a key of
   its own and put on your server once, and only where it is and its key go to the group, in its encryption. Each
-  member's phone takes it from there through its own server: up to 16 MB by itself while the group is open, a bigger
+  member's phone takes it from there through its own server: up to 32 MB by itself while the group is open, a bigger
   one when tapped. Tap a photo to see it whole, a file to save it, a voice message to play it.
   - **The server keeps it 14 days,** encrypted, as it cannot know when every member has taken it.
   - **Through the server only,** even when members are nearby.
@@ -3969,7 +3970,7 @@ The Collection is an encrypted place for your photos, files and folders, in ever
 - **Inside:** tabs across the top: **Photos** as a grid by month, **Videos**, **Music**, **Cards** (the cards you make and the passes) and the other **Files** as lists, each with the folders that hold any of its files above it (**Files** the empty ones too). **+** takes a photo with the camera, which goes straight here, and to the gallery or to Immich only if you turn that on (below), brings in a file from the phone's files, up to 16 GB, encrypted as it is read with no copy first, or makes a new folder. Press and hold to choose several, to move, send or delete them; press and hold a folder to rename or delete it, which keeps its files.
 - **Encrypted:** each file is encrypted with a key of its own, in pieces named at random lying among the chats' pieces, so nothing on the phone tells a file of the Collection from a photo of a chat. Only the Collection's own catalogue, sealed as the chats are, says which is which. The Collection stays out of screenshots, and closes when the space locks.
 - **Asks again:** where the space has a password, the Collection asks for it each time it opens, and again once Erevos was away more than 30 seconds, before anything of it shows; a fingerprint or face works too where it unlocks Erevos. Wrong passwords count as on the lock screen. A hidden place's Collection asks nothing more, as hidden chats close as soon as Erevos is left.
-- **From a chat or another app:** press and hold a photo or file in a chat, then **Save to the Collection**: it is copied into the Collection of that chat's place. From another app's Share, **Send to** has the **Collection** first, and asks which folder; it goes in as it came, already encrypted, so it never lies unencrypted on the phone. It can be up to 16 GB; one larger than 100 MB can go only to the Collection, as a chat takes 100 MB at most.
+- **From a chat or another app:** press and hold a photo or file in a chat, then **Save to the Collection**: it is copied into the Collection of that chat's place. From another app's Share, **Send to** has the **Collection** first, and asks which folder; it goes in as it came, already encrypted, so it never lies unencrypted on the phone. It can be up to 16 GB; one larger than 200 MB can go only to the Collection, as a chat takes 200 MB at most.
 - **Out of the Collection:** a photo opens on the whole screen, to swipe and zoom, with **Send to a chat**, **Save to phone**, **Information** and **Delete**. Saving to the phone, or opening a file with another app, takes it out unencrypted, and Erevos says so first. Sending to a chat leaves the Collection's copy where it is. From a hidden place's Collection, files go only to the chats and groups of that hidden place, never to the space's, and the space's Collection never to a hidden place's. Swipe, or use the arrows, for the next photo or the one before; **Slideshow** at the top shows them one after the other, every 4 seconds, till a tap.
 - **From a chat:** **+** under the message field, then **Collection**, opens the Collection of that chat's place: tap the photos or files to send, then **Send**, and they go in that chat.
 - **Backups:** a backup holds the Collection with the rest of the phone. **Settings** → **Data and devices** → **Collection**, or the three dots in the Collection, can leave that Collection out of the backups made while it is open: each Collection has its own choice.

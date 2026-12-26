@@ -14,7 +14,7 @@ import { before, test } from 'node:test';
 
 import { blobs } from './files-memory';
 import { ready, relayNote, startRelay } from './real-relay';
-import { AUTO_TAKE, bytesSource, readFile } from '../lib/attachments';
+import { AUTO_TAKE, bigWords, bytesSource, chunkPlan, MAX_FILE, offerRef, readFile, type FileOffer } from '../lib/attachments';
 import * as core from '../lib/core';
 import { setCore, type Core } from '../lib/core';
 import { fromBase64, randomBytes, toHex, utf8Decode } from '../lib/crypto';
@@ -215,6 +215,34 @@ test('a voice message is a small file, and what leaves the group here takes its 
   assert.ok(!hasChunks(taken));
   // Bob's own stay while his group does.
   assert.ok(hasChunks(said(bob, id)[0].file!));
+});
+
+test('a file over 100 MB goes to the group as words an Erevos from before shows, and as the file to one that takes it', { skip: !existsSync(built) || !ready }, async () => {
+  const net = network(() => mine);
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const id = await alice.groups.create('g', [bob.identity], alice.transport);
+  await net.settle();
+  // The largest, as sendFile makes it, with nothing put on the relay: only what is said of it counts here.
+  const { chunk, count } = chunkPlan(MAX_FILE);
+  const offer: FileOffer = { name: `${'x'.repeat(115)}.mkv`, mime: 'video/x-matroska', kind: 'file', size: MAX_FILE, relay: mine, ids: toHex(randomBytes(24 * count)), key: toHex(randomBytes(32)), chunk };
+  const { from: _from, ...ref } = offerRef(offer);
+  await alice.groups.sendFile(id, ref, offer, undefined, alice.transport, {}, 'aabbccddeeff');
+
+  const packet = bob.queue.find((p) => p.length > 0)!;
+  const message = (await core.sealOpen(fromBase64(bob.data.seal), packet.slice(2))).message;
+  const opened = (await core.group.open(fromBase64(bob.data.state), message)).opened;
+  const inside = JSON.parse(utf8Decode((opened as { text: Uint8Array }).text)) as Record<string, unknown>;
+  assert.equal(readBefore(inside), true);
+  assert.equal(inside.text, bigWords(offer));
+
+  await net.settle();
+  const [m] = said(bob, id);
+  assert.equal(m.text, '', 'the words are not for this one');
+  assert.equal(m.tag, 'aabbccddeeff');
+  assert.deepEqual({ ...m.file, id: '' }, { ...offerRef(offer), id: '' });
+  assert.equal(said(alice, id)[0].text, '');
+  assert.deepEqual(filesToTake(bob.groups.messages(id), new Set()), [], 'it waits for a tap');
 });
 
 test('what is taken by itself: still on the relay, small enough, not tried', () => {

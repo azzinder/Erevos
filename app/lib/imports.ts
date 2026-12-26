@@ -93,7 +93,7 @@ const baseOf = (name: string) => name.slice(name.lastIndexOf('/') + 1);
  */
 export async function openExport(name: string, source: FileSource, most: number): Promise<OpenedExport> {
   if (!(await isZip(source))) {
-    if (source.size > most) throw new FileTooLargeError();
+    if (source.size > most) throw new FileTooLargeError(most);
     return { chats: await readExport(name, await source.read(0, source.size)), zip: null, files: new Map() };
   }
   const entries = await zipEntries(source);

@@ -184,7 +184,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
           : t('A file: {name}', { name: file.name })
       : text;
   const q = plain(query.trim());
-  // Larger than a chat takes (100 MB): only the Collection may keep it.
+  // Larger than a chat takes (200 MB): only the Collection may keep it.
   const onlyCollection = !!file?.sealed && file.sealed.size > MAX_FILE;
   const choices = useMemo(() => (targets ? inOrder<Target>([...targets, ...networks], order) : []), [targets, networks, order]);
   const shown = (onlyCollection || readIn || (!!file?.review && CAN_COLLECT && Platform.OS !== 'web' && modules.has('collection')) ? [] : choices).filter((target) => (asked ? target.kind === 'chat' : !withFile || target.kind !== 'sms') && (!q || plain(target.name).includes(q)));
@@ -272,7 +272,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
         const read = await readShared(file);
         try {
           if (read.source.size > MAX_FILE) {
-            setNote(t('Not kept. Files can be 100 MB at most.'));
+            setNote(t('Not kept. Files can be {most} MB at most.', { most: MAX_FILE / 1_000_000 }));
             setBusy(false);
             return;
           }
@@ -350,11 +350,11 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
       {onlyCollection ? (
         <Text tone="muted">
           {toCollection
-            ? t('Chats take files up to 100 MB: this one can go only to the Collection.')
+            ? t('Chats take files up to {most} MB: this one can go only to the Collection.', { most: MAX_FILE / 1_000_000 })
             : // Erevos Lite has no Collection to turn on.
               EDITION === 'lite'
-              ? t('Chats take files up to 100 MB: this one is larger.')
-              : t('Chats take files up to 100 MB: this one can go only to the Collection. Turn the Collection on in Settings → General → Modules.')}
+              ? t('Chats take files up to {most} MB: this one is larger.', { most: MAX_FILE / 1_000_000 })
+              : t('Chats take files up to {most} MB: this one can go only to the Collection. Turn the Collection on in Settings → General → Modules.', { most: MAX_FILE / 1_000_000 })}
         </Text>
       ) : null}
       {note ? <Text color={colors.warning}>{note}</Text> : null}

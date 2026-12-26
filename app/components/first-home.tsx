@@ -167,7 +167,7 @@ export function FirstHome() {
       </View>
       {server.kind === 'ready' && server.open ? (
         <Text variant="caption" tone="muted" style={{ textAlign: 'center' }}>
-          {server.lphl ? t('Free on LPHL’s server: up to 20 new contacts, 50 MB of files and 30 calls through it each day.') : t('A free place on this server, with limits for each day.')}
+          {server.lphl ? t('Free on LPHL’s server: up to 20 new contacts, 300 MB of files and 30 calls through it each day.') : t('A free place on this server, with limits for each day.')}
         </Text>
       ) : null}
       {missing.length > 0 ? (

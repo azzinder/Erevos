@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { clearLeftovers, playVoice, useVoiceRecorder } from '../lib/audio';
-import { bytesSource, FileGoneError, MAX_FILE, readFile, type Source } from '../lib/attachments';
+import { bytesSource, FileGoneError, OLD_MOST, readFile, type Source } from '../lib/attachments';
+import { fileMostFrom, tooLargeToSend, useFileMost } from '../lib/file-most';
 import { filesToTake, sendGroupFile, takeGroupFile, voiceMime } from '../lib/group-media';
 import { t } from '../lib/i18n';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
@@ -111,6 +112,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     };
   }, [groupsAt]);
 
+  const fileMost = useFileMost(own);
   const fileOf = (m: GroupMessage) => (m.file ? (taken[m.file.id] ?? m.file) : undefined);
   const shown = messages.map((m) => (m.file ? { ...m, file: fileOf(m) } : m));
 
@@ -162,9 +164,11 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   // Sends a photo, file or voice message (with `ms`) to the group: its chunks to our relay, then
   // where they are to every member. If any of it cannot go, nothing is kept.
   async function send(what: 'photo' | 'file' | 'voice', source: Source, meta: Omit<FileMeta, 'size'>, ms?: number) {
+    let most = fileMost;
     try {
-      if (source.size > MAX_FILE) throw new TooLargeError();
       const relay = own ?? (await groupsAt.relay());
+      most = await fileMostFrom(relay);
+      if (source.size > most) throw new TooLargeError();
       if (what !== 'voice') say(what === 'photo' ? t('Sending the photo…') : t('Sending the file…'), true);
       await sendGroupFile(
         await groupsAt.groups(),
@@ -181,23 +185,24 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
         },
         thread ? { re: thread } : {},
       );
-      say('');
+      say(source.size > OLD_MOST ? t('Sent. A member whose Erevos is older and does not take files over 100 MB sees a line that asks to update it.') : '');
     } catch (error) {
       say('');
-      onError(error instanceof TooLargeError ? t('Not sent. Files can be 100 MB at most.') : t('Not sent. {reason}', { reason: errorText(error) }));
+      onError(error instanceof TooLargeError ? tooLargeToSend(most) : t('Not sent. {reason}', { reason: errorText(error) }));
     }
   }
 
-  async function sendPicked(kind: 'photo' | 'file', get: () => Promise<Picked | null>) {
+  async function sendPicked(kind: 'photo' | 'file', get: (most: number) => Promise<Picked | null>) {
     // Said once for the group before anything of it goes, before the photo or file is picked.
     if (!(await groupIpGate(id, groupsAt.hidden))) return;
+    const most = await fileMostFrom(own ?? (await groupsAt.relay().catch(() => null)));
     let picked: Picked | null;
     try {
-      picked = await get();
+      picked = await get(most);
     } catch (error) {
       onError(
         error instanceof TooLargeError
-          ? t('Not sent. Files can be 100 MB at most.')
+          ? tooLargeToSend(most)
           : error instanceof NoCameraError
             ? error.message
             : t('Cannot open it. {error}', { error: errorText(error) }),
@@ -237,8 +242,8 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
 
   function sendPickedFile() {
     afterSheet(() =>
-      void sendPicked('file', async () => {
-        const picked = await pickSource(MAX_FILE, true);
+      void sendPicked('file', async (most) => {
+        const picked = await pickSource(most, true);
         if (!picked) return null;
         if (!(await sendsWithPlace(picked))) return null;
         const name = cleanFileName(picked.name);
@@ -425,7 +430,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     <ComposerPanel
       tiles={tiles}
       quality={{ value: quality, onChange: chooseQuality }}
-      foot={t('A file goes as it is, up to 100 MB, with whatever it says inside. The server keeps it, encrypted, 14 days, for each member to take.')}
+      foot={t('A file goes as it is, up to {most} MB, with whatever it says inside. The server keeps it, encrypted, 14 days, for each member to take.', { most: fileMost / 1_000_000 })}
     />
   );
 

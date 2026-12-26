@@ -52,7 +52,7 @@ import { Call, currentCall } from '../lib/call';
 import type { CallSignal } from '../lib/call-signal';
 import { acceptConversation, accountBundle, accountIdentity, accountSign, isSealedState, newAccount, open as openIn, seal as sealIn, setCore, startConversation, type Core } from '../lib/core';
 import { fromBase64, randomBytes, utf8Decode, utf8Encode } from '../lib/crypto';
-import { bytesSource, dropFile, FileGoneError, keepFile, offerRef, readFile, sendFile, takeFile, watchTakenFiles, type FileOffer } from '../lib/attachments';
+import { bytesSource, chunkPlan, dropFile, FileGoneError, keepFile, MAX_FILE, offerRef, OLD_MOST, readFile, sendFile, takeFile, watchTakenFiles, type FileOffer } from '../lib/attachments';
 import { addToCollection, deleteItems, loadCollection, setCollectionOption } from '../lock/collection-data';
 import { bodyOf, fillerKey, FIRST_LIST_AFTER, nextList, readPass, signList, signListPq, signPass, verifyList, type Body } from '../lib/device-list';
 import { forgetLinks, GroupsHeldError, handAccounts, handChunks, handSms, Links, type AccountsWho, type HistoryChoice } from '../lib/devices';
@@ -1179,6 +1179,58 @@ test('photos, files and voice messages go through the phone both ways, and delet
   await pixel.links.settled();
   assert.equal(await onRelay(lasts), false);
 
+  for (const p of [pixel, dell]) p.links.close();
+});
+
+test('a file over 100 MB comes to the phone and the computer, and goes from the computer through the phone, with none of the words for an older Erevos', { skip: !coreReady || !relayReady, timeout: 180_000 }, async () => {
+  const { relay, url, where, phone, take, linkUp } = await setup();
+  const meta = { name: 'film.mkv', mime: 'video/x-matroska', kind: 'file' as const };
+  const send = async ({ chats, queue: own }: Phone, identity: string, offer: FileOffer, file: FileRef) => {
+    const sealed = await chats.e2e.sealFile(identity, offer, own.senderHex, { at: where });
+    if (sealed.first) {
+      await sendMessage(relay, fromHex(sealed.sender), sealed.first);
+      await chats.e2e.firstSent(identity);
+    }
+    await sendMessage(relay, fromHex(sealed.sender), sealed.packet);
+    await chats.history.add({ peer: `contact:${identity}`, text: '', mine: true, at: Date.now(), tag: sealed.tag, file });
+    return sealed.tag;
+  };
+  const kept = (p: Phone, tag: string) => p.chats.history.messages().filter((m) => m.tag === tag).map((m) => [m.text, m.file?.size]);
+  const pixel = await phone(0);
+  const dell = await phone(1);
+  const carol = await phone(2, false);
+  const { identity: account } = await carol.chats.e2e.addContact({ senderHex: pixel.queue.senderHex, key: toBase64Url(pixel.chats.e2e.bundle), relayUrl: url }, carol.queue.senderHex, where);
+  const carolId = carol.chats.e2e.identityHex();
+  await linkUp(pixel, dell);
+
+  // Carol's, the largest: only what is said of it, nothing of it is taken here.
+  const plan = chunkPlan(MAX_FILE);
+  const largest: FileOffer = { ...meta, size: MAX_FILE, relay: url, ids: toHex(randomBytes(24 * plan.count)), key: toHex(randomBytes(32)), chunk: plan.chunk };
+  const fromCarol = await send(carol, account, largest, offerRef(largest));
+  await take(pixel);
+  await take(dell);
+  assert.deepEqual(kept(pixel, fromCarol), [['', MAX_FILE]]);
+  assert.deepEqual(kept(dell, fromCarol), [['', MAX_FILE]]);
+
+  // The computer's, a real one: the phone takes it, puts it on its own relay and says it to Carol.
+  const film = new Uint8Array(OLD_MOST + 1).fill(7);
+  const { ref, offer } = await sendFile(relay, bytesSource(film), meta);
+  const toCarol = await send(dell, carolId, offer, ref);
+  await take(pixel);
+  await take(carol);
+  assert.deepEqual(kept(pixel, toCarol), [['', film.length]]);
+  assert.deepEqual(kept(carol, toCarol), [['', film.length]]);
+  const came = carol.chats.history.messages().find((m) => m.tag === toCarol)!.file!;
+  const bytes = await readFile(await takeFile(relay, came));
+  assert.ok(bytes && bytes.length === film.length && Buffer.compare(bytes, film) === 0);
+
+  // The phone's: the computer sees it as sent.
+  const mine = await send(pixel, carolId, offer, ref);
+  await until(async () => {
+    await take(dell);
+    return dell.chats.history.messages().some((m) => m.tag === mine);
+  });
+  assert.deepEqual(kept(dell, mine), [['', film.length]]);
   for (const p of [pixel, dell]) p.links.close();
 });
 

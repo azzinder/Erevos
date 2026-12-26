@@ -359,7 +359,7 @@ export const screens: Record<string, string> = {
   'Erevos could not reach it now. It tries again by itself each time Erevos opens.': 'O Erevos não conseguiu alcançá-lo agora. Ele tenta de novo sozinho toda vez que o Erevos abre.',
   'Another server': 'Outro servidor',
   'No server yet. LPHL’s is free, and gives you a place by itself.': 'Ainda sem servidor. O do LPHL é grátis e dá um lugar a você sozinho.',
-  'Free on LPHL’s server: up to 20 new contacts, 50 MB of files and 30 calls through it each day.': 'Grátis no servidor do LPHL: até 20 contatos novos, 50 MB de arquivos e 30 chamadas por ele a cada dia.',
+  'Free on LPHL’s server: up to 20 new contacts, 300 MB of files and 30 calls through it each day.': 'Grátis no servidor do LPHL: até 20 contatos novos, 300 MB de arquivos e 30 chamadas por ele a cada dia.',
   'A free place on this server, with limits for each day.': 'Um lugar gratuito neste servidor, com limites para cada dia.',
   'Use LPHL’s server': 'Usar o servidor do LPHL',
   '{n} permission missing': 'falta {n} permissão',

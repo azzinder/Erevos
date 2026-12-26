@@ -5,8 +5,9 @@
 // The Serbo-Croatian of photos, files and voice messages in group chats (i18n/sh/index.ts).
 export const groups: Record<string, string> = {
   'A voice message did not come. {error}': 'Glasovna poruka nije stigla. {error}',
-  'A file goes as it is, up to 100 MB, with whatever it says inside. The server keeps it, encrypted, 14 days, for each member to take.':
-    'Datoteka ide onakva kakva je, do 100 MB, sa svime što je u njoj. Server je čuva, šifriranu, 14 dana, da je svaki član preuzme.',
+  'A file goes as it is, up to {most} MB, with whatever it says inside. The server keeps it, encrypted, 14 days, for each member to take.':
+    'Datoteka ide onakva kakva je, do {most} MB, sa svime što je u njoj. Server je čuva, šifriranu, 14 dana, da je svaki član preuzme.',
+  "Sent. A member whose Erevos is older and does not take files over 100 MB sees a line that asks to update it.": "Poslano. Član čiji je Erevos stariji i ne prima datoteke veće od 100 MB vidi red koji traži da ga ažurira.",
   'Tap to play': 'Dodirnite za reprodukciju',
   'Tap to open': 'Dodirnite za otvaranje',
   // Who got and who read one of ours (components/group-messages.tsx, components/who-read.tsx); Who read it is in Matrix chats too.

@@ -25,6 +25,7 @@ import { pastedLink } from '../lib/open-link';
 import { nearbyOn as nearbyOnNow, nearbySettings, setAwareKept, setCarryingKept, setDirectKept, setLanKept, setNearbyKept } from '../lib/nearby-links';
 import { MAX_SLOW, Nearby, nearby, SMS_LINK, TooLargeForSlowWayError, TooLargeForSmsError, type Delivery, type NearHeard } from '../lib/nearby';
 import { openHeldIn, openPlaceNearby, placeNear, unopenedNearby, type PlaceOpener } from '../lib/place-nearby';
+import { fileMostFrom, tooLargeToSend, useFileMost } from '../lib/file-most';
 import { forgetWhy, tryFailed, type Step } from '../lib/waiting-why';
 import { canWait, dropHeld, goAfter, handOverHidden, heldAfter, heldFor, keepUnsent, newWay, onTriesDue, Owed, OwedError, sendWaiting, takeBack, type SendPlace, type Unsent, type Went } from '../lib/waiting';
 import { currentCall, soon } from '../lib/call';
@@ -47,7 +48,7 @@ import { RemindSheet, remindPlace, type RemindOf } from '../components/chat-writ
 import { IcsSheet, ReminderForSheet } from '../components/ics-sheet';
 import { randomBytes } from '../lib/crypto';
 import { ICS_BYTES, isIcs, readIcs, writeIcs, type IcsEvent } from '../lib/ics';
-import { AUTO_TAKE, FileGoneError, fileSize, keepFile, MAX_FILE, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, bytesSource, refSource, type FileOffer, type Source } from '../lib/attachments';
+import { AUTO_TAKE, FileGoneError, fileSize, keepFile, OLD_MOST, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, bytesSource, refSource, type FileOffer, type Source } from '../lib/attachments';
 import { canRingInBackground, loadMessageNotices, loadRingInBackground, messageCameAt, messageGone, screenOfChat, screenOfHidden, showOnScreen, wantNotices } from '../lib/background';
 import { cleanFileName, cleanMime, deleteChunks, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
@@ -5200,6 +5201,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     return url ? { url, token: relayToken.trim() || undefined } : null;
   }
 
+  const fileMost = useFileMost(ownRelay());
+
   const takingNow = useRef(new Set<string>());
 
   // Takes a photo or file that came, from the relay it is on through ours, and keeps it here; by
@@ -5219,7 +5222,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // What hidden chats take stays on the relay only while their own devices still take it (lib/devices.ts),
       // which the space's never hear of; with none, it goes from the relay at once.
       // A photo that came in pieces through Nostr is taken from those this place keeps (lib/nostr-pieces.ts).
-      const taken = await takeFile(own, ref, (done, count) => setTaking((now) => ({ ...now, [key]: `${Math.floor((done / count) * 100)}%` })), hiddenKey ? (placeLinked() ?? false) : undefined, contactsPlace, itself, isTorChat(peer));
+      const taken = await takeFile(own, ref, (done, count) => setTaking((now) => ({ ...now, [key]: `${Math.floor((done / count) * 100)}%` })), hiddenKey ? (placeLinked() ?? false) : undefined, contactsPlace, itself, isTorChat(peer), true);
       setMessages((list) => list.map((m) => (m.peer === peer && m.tag === tag ? { ...m, file: taken } : m)));
       // Deleted while it came: its chunks go too.
       if (history.current && !(await history.current.setFile(peer, tag, taken))) await deleteChunks(taken.id, taken.count);
@@ -5231,6 +5234,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         setTaking((now) => ({ ...now, [key]: `${Math.floor((error.have / error.count) * 100)}%` }));
         return;
       }
+      // What came stays for the next try only while its message does.
+      if (history.current && !history.current.messages().some((m) => m.file?.id === ref.id)) await deleteChunks(ref.id, ref.count).catch(() => undefined);
       setTaking((now) => ({ ...now, [key]: error instanceof FileGoneError ? 'gone' : 'failed' }));
       // Tapped for: felt as well as said.
       if (!itself) buzzFailed();
@@ -5427,7 +5432,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Sends a photo or file to the contact picked, or to `to` when it is `forwarded` there: its chunks
   // to our relay, then, end-to-end encrypted, where they are and their key. Kept here as it went.
   // If any of it cannot go, nothing is kept. A sticker made from a photo goes as a photo, marked.
-  async function sendAttachment(kind: FileKind, get: () => Promise<Picked | null>, to = selectedContact, forwarded = false) {
+  async function sendAttachment(kind: FileKind, get: (most: number) => Promise<Picked | null>, to = selectedContact, forwarded = false) {
     const peer = to;
     const target = relayTarget();
     const own = ownRelay();
@@ -5444,13 +5449,15 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setNote(notOpen());
       return;
     }
+    // How large it may be: less from a free place on the server (lib/file-most.ts).
+    const most = await fileMostFrom(own);
     let picked: Picked | null;
     try {
-      picked = await get();
+      picked = await get(most);
     } catch (error) {
       setNote(
         error instanceof TooLargeError
-          ? t('Not sent. Files can be 100 MB at most.')
+          ? tooLargeToSend(most)
           : error instanceof NoCameraError
             ? error.message
             : t('Cannot open it. {error}', { error: errorText(error) }),
@@ -5476,7 +5483,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const lasts = forwarded ? 0 : takeVanish();
     if (later !== null) {
       try {
-        if (picked.source.size > MAX_FILE) throw new TooLargeError();
+        if (picked.source.size > most) throw new TooLargeError();
         const ref = await keepFile(picked.source, meta, (done, count) => {
           if (count > 1) {
             const percent = Math.floor((done / count) * 100);
@@ -5485,7 +5492,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         });
         await schedule(peer, later, { file: ref, lasts });
       } catch (error) {
-        setNote(error instanceof TooLargeError ? t('Not sent. Files can be 100 MB at most.') : t('Not scheduled. {reason}', { reason: errorText(error) }));
+        setNote(error instanceof TooLargeError ? tooLargeToSend(most) : t('Not scheduled. {reason}', { reason: errorText(error) }));
       } finally {
         picked.close?.();
       }
@@ -5499,7 +5506,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // How far it came, for the line that says why it waits (lib/waiting-why.ts).
     const step: Step = { file: { done: 0, count: 0 } };
     try {
-      if (picked.source.size > MAX_FILE) throw new TooLargeError();
+      if (picked.source.size > most) throw new TooLargeError();
       setNote(picked.sticker ? t('Sending the sticker…') : what === 'photo' ? t('Sending the photo…') : t('Sending the file…'));
       const progress = (done: number, count: number) => {
         step.file = { done, count };
@@ -5546,7 +5553,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           ? toNostr ? t('Sticker sent through Nostr, end-to-end encrypted.') : t('Sticker sent through the server, end-to-end encrypted.')
           : kind === 'photo'
             ? toNostr ? t('Photo sent through Nostr, end-to-end encrypted.') : t('Photo sent through the server, end-to-end encrypted.')
-            : toNostr ? t('File sent through Nostr, end-to-end encrypted.') : t('File sent through the server, end-to-end encrypted.'),
+            : toNostr
+              ? t('File sent through Nostr, end-to-end encrypted.')
+              : sent.ref.size > OLD_MOST
+                ? t('File sent through the server, end-to-end encrypted. If their Erevos is older and does not take files over 100 MB, they see a line that asks them to update.')
+                : t('File sent through the server, end-to-end encrypted.'),
       );
     } catch (error) {
       if (error instanceof OwedError && kept && offer) {
@@ -5562,7 +5573,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       }
       if (kept) await deleteChunks(kept.id, kept.count).catch(() => undefined);
       if (!canWait(error)) {
-        setNote(error instanceof TooLargeError ? t('Not sent. Files can be 100 MB at most.') : notSent(error));
+        setNote(error instanceof TooLargeError ? tooLargeToSend(most) : notSent(error));
         return;
       }
       // It waits, kept here only, and goes to the relay later (lib/waiting.ts).
@@ -5620,8 +5631,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   function sendPickedFile() {
     afterSheet(() =>
-      void sendAttachment('file', async () => {
-        const picked = await pickSource(MAX_FILE, true);
+      void sendAttachment('file', async (most) => {
+        const picked = await pickSource(most, true);
         if (!picked) return null;
         if (!(await sendsWithPlace(picked))) return null;
         const name = cleanFileName(picked.name);
@@ -9673,7 +9684,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   tiles={tiles}
                   quality={{ value: quality, onChange: chooseQuality }}
                   ways={ways}
-                  foot={t('A file goes as it is, up to 100 MB, with whatever it says inside. The server keeps it, encrypted, until {name} takes it, 14 days at most.', { name: selectedName })}
+                  foot={t('A file goes as it is, up to {most} MB, with whatever it says inside. The server keeps it, encrypted, until {name} takes it, 14 days at most.', { most: fileMost / 1_000_000, name: selectedName })}
                   page={
                     choosingSafety
                       ? {

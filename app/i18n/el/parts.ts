@@ -98,7 +98,9 @@ export const parts: Record<string, string> = {
     '{reason} Το Erevos κρατά την έκδοση που έχει. Στις Ρυθμίσεις → Απόρρητο και ασφάλεια → Αυτή η web εφαρμογή φαίνεται τι απορρίφθηκε.',
 
   // Files and photos (lib/attachments.ts, lib/photo*.ts, lib/pick-*.ts, lib/save-file*.ts, lib/backup-place.web.ts).
-  'Files can be 100 MB at most.': 'Τα αρχεία μπορούν να είναι έως 100 MB.',
+  'Files can be {most} MB at most.': 'Τα αρχεία μπορούν να είναι έως {most} MB.',
+  "A file of {size}, too large for this version of Erevos. Update Erevos, then ask for it again.": "Ένα αρχείο {size}, πολύ μεγάλο για αυτή την έκδοση του Erevos. Ενημέρωσε το Erevos και μετά ζήτησέ το ξανά.",
+  "Too large to open in another app. Save it, and open it from there.": "Πολύ μεγάλο για να ανοίξει σε άλλη εφαρμογή. Αποθήκευσέ το και άνοιξέ το από εκεί.",
   'The file was changed on the way, so it was not kept.': 'Το αρχείο άλλαξε στη διαδρομή, γι’ αυτό δεν κρατήθηκε.',
   'The file is not on the server any more. Files wait there 14 days.': 'Το αρχείο δεν είναι πια στον server. Τα αρχεία περιμένουν εκεί 14 μέρες.',
   'This file is not on this phone.': 'Αυτό το αρχείο δεν είναι σε αυτό το τηλέφωνο.',

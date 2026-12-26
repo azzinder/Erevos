@@ -98,7 +98,9 @@ export const parts: Record<string, string> = {
     '{reason} Erevos mantiene la versión que tiene. En «Ajustes → Privacidad y seguridad → Esta app web» se ve lo que se ha rechazado.',
 
   // Files and photos (lib/attachments.ts, lib/photo*.ts, lib/pick-*.ts, lib/save-file*.ts, lib/backup-place.web.ts).
-  'Files can be 100 MB at most.': 'Los archivos pueden ocupar como máximo 100 MB.',
+  'Files can be {most} MB at most.': 'Los archivos pueden ocupar como máximo {most} MB.',
+  "A file of {size}, too large for this version of Erevos. Update Erevos, then ask for it again.": "Un archivo de {size}, demasiado grande para esta versión de Erevos. Actualiza Erevos y luego pídelo de nuevo.",
+  "Too large to open in another app. Save it, and open it from there.": "Demasiado grande para abrirlo en otra app. Guárdalo y ábrelo desde ahí.",
   'The file was changed on the way, so it was not kept.': 'El archivo se modificó por el camino, así que no se ha guardado.',
   'The file is not on the server any more. Files wait there 14 days.': 'El archivo ya no está en el servidor. Los archivos esperan allí 14 días.',
   'This file is not on this phone.': 'Este archivo no está en este teléfono.',

@@ -5,8 +5,9 @@
 // The Portuguese of photos, files and voice messages in group chats (i18n/pt/index.ts).
 export const groups: Record<string, string> = {
   'A voice message did not come. {error}': 'Uma mensagem de voz não chegou. {error}',
-  'A file goes as it is, up to 100 MB, with whatever it says inside. The server keeps it, encrypted, 14 days, for each member to take.':
-    'Um arquivo vai como está, até 100 MB, com tudo o que tem dentro. O servidor o guarda, criptografado, por 14 dias, para cada membro buscar.',
+  'A file goes as it is, up to {most} MB, with whatever it says inside. The server keeps it, encrypted, 14 days, for each member to take.':
+    'Um arquivo vai como está, até {most} MB, com tudo o que tem dentro. O servidor o guarda, criptografado, por 14 dias, para cada membro buscar.',
+  "Sent. A member whose Erevos is older and does not take files over 100 MB sees a line that asks to update it.": "Enviado. Um membro cujo Erevos é mais antigo e não aceita arquivos acima de 100 MB vê uma linha que pede para atualizar.",
   'Tap to play': 'Toque para ouvir',
   'Tap to open': 'Toque para abrir',
   // Who got and who read one of ours (components/group-messages.tsx, components/who-read.tsx); Who read it is in Matrix chats too.

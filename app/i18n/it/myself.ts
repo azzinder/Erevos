@@ -13,7 +13,7 @@ export const myself: Record<string, string> = {
   'Notes stay encrypted in this space and go to no one but your own linked devices. Photos and files are not in backups.': 'Le note restano cifrate in questo spazio e non vanno a nessuno tranne ai tuoi dispositivi collegati. Foto e file non sono nei backup.',
   'Notes stay on this phone, encrypted in these hidden chats, and go to no one. Photos and files are not in backups.': 'Le note restano su questo telefono, cifrate in queste chat nascoste, e non vanno a nessuno. Foto e file non sono nei backup.',
   'Cannot read your notes. {error}': 'Impossibile leggere le tue note. {error}',
-  'Not kept. Files can be 100 MB at most.': 'Non tenuto. I file possono essere al massimo di 100 MB.',
+  'Not kept. Files can be {most} MB at most.': 'Non tenuto. I file possono essere al massimo di {most} MB.',
   'Delete this note?': 'Eliminare questa nota?',
   'It is deleted from this phone, with what it holds, and cannot be brought back.': 'Viene eliminata da questo telefono, con ciò che contiene, e non si può recuperare.',
   'You have {n} notes, the most there can be. Delete some to make room.': 'Hai {n} note, il massimo possibile. Eliminane alcune per fare spazio.',

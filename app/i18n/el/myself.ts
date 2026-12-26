@@ -13,7 +13,7 @@ export const myself: Record<string, string> = {
   'Notes stay encrypted in this space and go to no one but your own linked devices. Photos and files are not in backups.': 'Οι σημειώσεις μένουν κρυπτογραφημένες σε αυτόν τον χώρο και δεν πηγαίνουν σε κανέναν παρά μόνο στις δικές σου συνδεδεμένες συσκευές. Οι φωτογραφίες και τα αρχεία δεν μπαίνουν στα αντίγραφα ασφαλείας.',
   'Notes stay on this phone, encrypted in these hidden chats, and go to no one. Photos and files are not in backups.': 'Οι σημειώσεις μένουν σε αυτό το τηλέφωνο, κρυπτογραφημένες σε αυτές τις κρυφές συνομιλίες, και δεν πηγαίνουν σε κανέναν. Οι φωτογραφίες και τα αρχεία δεν μπαίνουν στα αντίγραφα ασφαλείας.',
   'Cannot read your notes. {error}': 'Δεν διαβάζονται οι σημειώσεις σου. {error}',
-  'Not kept. Files can be 100 MB at most.': 'Δεν κρατήθηκε. Τα αρχεία μπορούν να είναι έως 100 MB.',
+  'Not kept. Files can be {most} MB at most.': 'Δεν κρατήθηκε. Τα αρχεία μπορούν να είναι έως {most} MB.',
   'Delete this note?': 'Να διαγραφεί αυτή η σημείωση;',
   'It is deleted from this phone, with what it holds, and cannot be brought back.': 'Διαγράφεται από αυτό το τηλέφωνο, μαζί με ό,τι περιέχει, και δεν επανέρχεται.',
   'You have {n} notes, the most there can be. Delete some to make room.': 'Έχεις {n} σημειώσεις, όσες χωράνε. Διάγραψε μερικές για να κάνεις χώρο.',

@@ -963,7 +963,7 @@ ali, então quem cuida do servidor pode tirar qualquer celular sozinho.
   do LPHL e cria ali a sua fila (veja [Primeiros passos](#start)); **Usar o servidor do LPHL**, na tela inicial de um
   espaço sem servidor e sem conversas, também pega um. O celular faz o próprio token e dá ao servidor só o SHA-256 dele.
   Um lugar assim é para as suas próprias conversas: ele não pode convidar nem emprestar lugares. A cada dia pode criar
-  20 filas, passar 50 MB de arquivos pelo servidor, pegar 30 vezes o que uma chamada pelo servidor precisa e enviar 5000
+  20 filas, passar 300 MB de arquivos pelo servidor, cada um de no máximo 100 MB, pegar 30 vezes o que uma chamada pelo servidor precisa e enviar 5000
   mensagens para outros servidores: ao chegar a um desses limites, o Erevos avisa, e tudo continua no dia seguinte. Ao
   mesmo tempo pode ter 8 MB de mensagens esperando e 20 guardadas para mais tarde, e todos os lugares abertos juntos
   ocupam no máximo a metade do que o servidor guarda de cada coisa, e de arquivos, para nunca o encherem para todos. O
@@ -1322,7 +1322,7 @@ este celular mostra as mesmas marcas.
   de SMS| e os grupos} que a tela inicial mostrou por último, depois todas as outras conversas e grupos{+, e as conversas das suas
   contas de Matrix, XMPP e Nostr}, com uma busca; nunca as conversas ocultas. Palavras e links abrem no campo de
   mensagem da que você escolher, para ler e enviar ali; uma foto ou um arquivo vai assim que essa conversa ou grupo
-  abrir, uma foto na qualidade que você escolheu para as fotos{~, e nunca como SMS}. Um arquivo pode ter no máximo 100 MB{+
+  abrir, uma foto na qualidade que você escolheu para as fotos{~, e nunca como SMS}. Um arquivo pode ter no máximo 200 MB{+
   numa conversa do Erevos, 50 MB no Matrix e no XMPP e 20 MB no Nostr}. Ele é criptografado assim que chega, com uma
   chave só na memória do Erevos, e espera assim no celular, também enquanto você digita a senha se o Erevos bloquear
   antes; é removido depois do envio, ou quando você sai de **Enviar para**.
@@ -1734,7 +1734,7 @@ um, o Erevos avisa.
 
 Na conversa de um contato, toque em **+** ao lado do campo de mensagem, que abre onde estava o teclado, e depois em
 **Foto** para escolher uma das fotos do celular, **Câmera** para tirar uma, ou **Arquivo** para qualquer outra coisa,
-até 100 MB. Abaixo deles, **Qualidade da foto** define como as fotos vão, e o Erevos se lembra disso:
+até 200 MB. Abaixo deles, **Qualidade da foto** define como as fotos vão, e o Erevos se lembra disso:
 
 - **Original** (o padrão): a foto exatamente como era, em tamanho real, sem perda de qualidade. Só o que ela diz além
   da imagem é retirado: onde foi tirada, o celular, a hora, as miniaturas. O nome dela é só "photo".
@@ -1742,7 +1742,7 @@ até 100 MB. Abaixo deles, **Qualidade da foto** define como as fotos vão, e o 
   arquivo HEIC ou AVIF, ou maior, o Erevos pergunta antes, pois não consegue tirá-los dele.
 - **90%** e **75%:** uma foto nova, menor, mais rápida de enviar, que não diz nada além da imagem.
 
-As fotos e os arquivos da pessoa de até 16 MB chegam sozinhos; toque num maior para baixá-lo. Toque numa foto para
+As fotos e os arquivos da pessoa de até 32 MB chegam sozinhos; toque num maior para baixá-lo. Toque numa foto para
 vê-la na tela inteira, com o tamanho dela: dois dedos ou um toque duplo a ampliam, um dedo a move enquanto está
 ampliada, e um toque esconde ou mostra o que há em volta. Toque num arquivo para salvá-lo. O Erevos gira com o
 telefone enquanto **Girar automaticamente** estiver ativado nele, e uma foto vista sozinha gira mesmo quando está
@@ -2134,7 +2134,7 @@ ou remove membros.
 - **Fotos, arquivos e mensagens de voz:** **+** ao lado do campo envia uma foto ou um arquivo, como na conversa de um
   contato, com a mesma **Qualidade da foto**; segure o microfone enquanto fala, e solte para enviar. Cada um é
   criptografado com uma chave própria e posto no seu servidor uma vez, e só o lugar onde está e a chave dele vão para o
-  grupo, na criptografia dele. O celular de cada membro o pega de lá pelo próprio servidor: até 16 MB sozinho enquanto o
+  grupo, na criptografia dele. O celular de cada membro o pega de lá pelo próprio servidor: até 32 MB sozinho enquanto o
   grupo está aberto, um maior quando tocado. Toque numa foto para vê-la inteira, num arquivo para salvá-lo, numa
   mensagem de voz para ouvi-la.
   - **O servidor o guarda por 14 dias,** criptografado, pois não tem como saber quando todos os membros o pegaram.
@@ -4264,7 +4264,7 @@ A Coleção é um lugar criptografado para suas fotos, arquivos e pastas, em cad
 - **Dentro:** abas no alto: as **Fotos** em uma grade por mês, os **Vídeos**, a **Música**, os **Cartões** (os que você faz e os passes) e os demais **Arquivos** em listas, cada uma com em cima as pastas que têm algo dela (**Arquivos** também as vazias). O **+** tira uma foto com a câmera, que vai direto para cá, e para a galeria ou o Immich só se você ativar isso (abaixo), traz um arquivo dos arquivos do telefone, de até 16 GB, criptografado enquanto é lido, sem cópia antes, ou cria uma pasta nova. Toque e segure para escolher vários, para movê-los, enviá-los ou apagá-los; toque e segure uma pasta para renomeá-la ou apagá-la, o que mantém os arquivos dela.
 - **Criptografada:** cada arquivo é criptografado com uma chave própria, em pedaços com nomes aleatórios entre os pedaços das conversas, de modo que nada no telefone distingue um arquivo da Coleção de uma foto de uma conversa. Só o catálogo próprio da Coleção, selado como as conversas, diz qual é qual. A Coleção fica fora das capturas de tela e fecha quando o espaço bloqueia.
 - **Pede de novo:** onde o espaço tem senha, a Coleção pede a senha toda vez que abre, e de novo quando o Erevos ficou fora por mais de 30 segundos, antes de mostrar qualquer coisa; impressão digital ou rosto também servem onde desbloqueiam o Erevos. Senhas erradas contam como na tela de bloqueio. A Coleção de um lugar oculto não pede mais nada, porque as conversas ocultas fecham assim que você sai do Erevos.
-- **De uma conversa ou de outro app:** toque e segure uma foto ou um arquivo numa conversa e depois **Salvar na Coleção**: ele é copiado para a Coleção do lugar dessa conversa. Pelo Compartilhar de outro app, o **Enviar para** tem a **Coleção** primeiro e pergunta em qual pasta; ele entra como chegou, já criptografado, por isso nunca fica sem criptografia no celular. Pode ter até 16 GB; um maior que 100 MB só pode ir para a Coleção, pois uma conversa aceita no máximo 100 MB.
+- **De uma conversa ou de outro app:** toque e segure uma foto ou um arquivo numa conversa e depois **Salvar na Coleção**: ele é copiado para a Coleção do lugar dessa conversa. Pelo Compartilhar de outro app, o **Enviar para** tem a **Coleção** primeiro e pergunta em qual pasta; ele entra como chegou, já criptografado, por isso nunca fica sem criptografia no celular. Pode ter até 16 GB; um maior que 200 MB só pode ir para a Coleção, pois uma conversa aceita no máximo 200 MB.
 - **Fora da Coleção:** uma foto abre em tela cheia, para deslizar e dar zoom, com **Enviar para uma conversa**, **Salvar no telefone**, **Informações** e **Apagar**. Salvar no telefone ou abrir um arquivo com outro app o tira sem criptografia, e o Erevos avisa antes. Enviar para uma conversa deixa a cópia da Coleção onde está. Da Coleção de um lugar oculto os arquivos vão só para as conversas e os grupos desse lugar oculto, nunca para os do espaço, e a Coleção do espaço nunca para um lugar oculto. Deslize, ou use as setas, para a foto seguinte ou a anterior; **Apresentação** no topo as mostra uma após a outra, a cada 4 segundos, até um toque.
 - **De uma conversa:** **+** sob o campo da mensagem e depois **Coleção** abre a Coleção do lugar dessa conversa: toque nas fotos ou arquivos a enviar e depois em **Enviar**, e eles vão para essa conversa.
 - **Backups:** um backup guarda a Coleção com o resto do telefone. **Configurações** → **Dados e dispositivos** → **Coleção**, ou os três pontos dentro da Coleção, podem deixar essa Coleção fora dos backups feitos enquanto ela está aberta: cada Coleção tem a sua escolha.

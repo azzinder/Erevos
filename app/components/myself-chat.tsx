@@ -314,7 +314,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
     } catch (error) {
       say(
         error instanceof TooLargeError
-          ? t('Not kept. Files can be 100 MB at most.')
+          ? t('Not kept. Files can be {most} MB at most.', { most: MAX_FILE / 1_000_000 })
           : error instanceof NoCameraError
             ? error.message
             : t('Cannot open it. {error}', { error: errorText(error) }),
@@ -338,7 +338,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       setNextDue(null);
       say('');
     } catch (error) {
-      say(error instanceof TooLargeError ? t('Not kept. Files can be 100 MB at most.') : t('Not kept. {reason}', { reason: errorText(error) }), true);
+      say(error instanceof TooLargeError ? t('Not kept. Files can be {most} MB at most.', { most: MAX_FILE / 1_000_000 }) : t('Not kept. {reason}', { reason: errorText(error) }), true);
     } finally {
       picked.close?.();
     }

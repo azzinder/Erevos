@@ -933,7 +933,7 @@ onaj ko vodi server može ukloniti bilo koji pojedinačni telefon.
   vaš red (pogledajte [Prvi koraci](#start)); **Koristi LPHL-ov server**, na početnom ekranu prostora bez servera i bez
   razgovora, također uzima jedno. Telefon sam pravi svoj token i serveru daje samo njegov SHA-256. Takvo mjesto je za
   vaše vlastite razgovore: ne može pozivati ni posuđivati mjesta. Svaki dan može napraviti 20 redova, provući kroz
-  server 50 MB datoteka, 30 puta uzeti ono što treba pozivu preko servera i poslati 5000 poruka na druge servere: kad
+  server 300 MB datoteka, svaku od najviše 100 MB, 30 puta uzeti ono što treba pozivu preko servera i poslati 5000 poruka na druge servere: kad
   dosegne jedno od toga, Erevos to kaže, a sutradan se nastavlja. Istovremeno može imati 8 MB poruka koje čekaju i 20
   zadržanih za kasnije, a sva otvorena mjesta zajedno zauzimaju najviše polovinu onoga što server čuva od svakog, i od
   datoteka, da ga nikad ne napune za sve. LPHL-ov server ih daje najviše 3000, 300 dnevno i 5 dnevno jednoj internet
@@ -1280,7 +1280,7 @@ ostaje na **✓**. Javne grupe nemaju oznake. Računar povezan s ovim telefonom 
   ekran posljednje prikazao, zatim sve ostale razgovore i grupe{+, i razgovore vaših naloga na Matrixu, XMPP-u i
   Nostru}, s pretragom; nikad skrivene razgovore. Riječi i linkovi otvaraju se u polju za poruku onog koji izaberete,
   da ih tamo pročitate i pošaljete; fotografija ili datoteka ide čim se taj razgovor ili grupa otvori, fotografija u
-  kvalitetu koji ste izabrali za fotografije{~, i nikad kao SMS}. Datoteka može imati najviše 100 MB{+ u Erevos razgovoru,
+  kvalitetu koji ste izabrali za fotografije{~, i nikad kao SMS}. Datoteka može imati najviše 200 MB{+ u Erevos razgovoru,
   50 MB na Matrixu i XMPP-u i 20 MB na Nostru}. Šifrira se čim stigne, ključem samo u Erevosovoj memoriji, i tako čeka
   na telefonu, i dok unosite lozinku ako se Erevos prije zaključa; nestaje kad se pošalje, ili kad napustite
   **Pošalji u**.
@@ -1671,7 +1671,7 @@ ponovo upakuje za njega, a gdje preglednik ne može pustiti neki, Erevos to kaž
 
 U razgovoru s kontaktom dodirnite **+** pored polja za poruku, koje se otvara tamo gdje je bila tastatura, a zatim
 **Fotografija** da izaberete jednu od fotografija telefona, **Kamera** da je snimite, ili **Datoteka** za bilo šta
-drugo, do 100 MB. Ispod njih, **Kvalitet fotografije** određuje kako fotografije idu, a
+drugo, do 200 MB. Ispod njih, **Kvalitet fotografije** određuje kako fotografije idu, a
 Erevos to pamti:
 
 - **Original** (zadano): fotografija tačno onakva kakva je bila, u punoj veličini, bez gubitka kvaliteta. Uklanja se
@@ -1680,7 +1680,7 @@ Erevos to pamti:
   AVIF datoteku, ili veću, Erevos prvo pita, jer to iz nje ne može ukloniti.
 - **90%** i **75%:** nova, manja fotografija, brža za slanje, koja ne govori ništa osim same slike.
 
-Fotografije i datoteke te osobe do 16 MB stižu same; dodirnite veću da je preuzmete. Dodirnite fotografiju da je
+Fotografije i datoteke te osobe do 32 MB stižu same; dodirnite veću da je preuzmete. Dodirnite fotografiju da je
 vidite preko cijelog ekrana, s njenom veličinom: dva prsta ili dvostruki dodir je uvećavaju, jedan prst je pomjera dok
 je uvećana, a jedan dodir skriva ili prikazuje ono što je oko nje. Dodirnite datoteku da je sačuvate. Erevos se okreće
 s telefonom dok je na telefonu uključeno **Automatsko okretanje**, a fotografija prikazana sama okreće se i kad je
@@ -2055,7 +2055,7 @@ redu: svaki telefon ih preuzima od tog jednog. Zato član izlazi tako što zamol
 - **Fotografije, datoteke i glasovne poruke:** **+** pored polja šalje fotografiju ili datoteku, kao u razgovoru s
   kontaktom, s istim **Kvalitet fotografije**; držite mikrofon dok govorite, i pustite da pošaljete. Svaka se
   šifrira vlastitim ključem i jednom stavlja na vaš server, a u grupu, u njenom šifriranju, idu samo njena lokacija i
-  ključ. Telefon svakog člana preuzima je odatle preko vlastitog servera: do 16 MB sam dok je grupa otvorena, veću kad
+  ključ. Telefon svakog člana preuzima je odatle preko vlastitog servera: do 32 MB sam dok je grupa otvorena, veću kad
   se dodirne. Dodirnite fotografiju da je vidite cijelu, datoteku da je sačuvate, glasovnu poruku da je pustite.
   - **Server je čuva 14 dana,** šifriranu, jer ne može znati kada su je preuzeli svi članovi.
   - **Samo preko servera,** čak i kad su članovi u blizini.
@@ -4090,7 +4090,7 @@ Zbirka je šifrirano mjesto za vaše fotografije, datoteke i foldere, u svakom p
 - **Unutra:** kartice na vrhu: **Fotografije** u mreži po mjesecima, **Video snimci**, **Muzika**, **Kartice** (kartice koje napravite i .pkpass karte) i ostali **Fajlovi** u popisima, svaka s folderima iznad koji imaju nešto njeno (**Fajlovi** i prazne). **+** snima fotografiju kamerom, koja ide direktno ovamo, a u galeriju ili na Immich samo ako to uključiš (niže), donosi datoteku iz datoteka telefona, do 16 GB, šifriranu dok se čita, bez kopije prije, ili pravi novi folder. Dugo pritisnite da odaberete više, da ih premjestite, pošaljete ili izbrišete; dugo pritisnite folder da ga preimenujete ili izbrišete, čime njegove datoteke ostaju.
 - **Šifrirana:** svaka datoteka je šifrirana vlastitim ključem, u dijelovima sa slučajnim nazivima među dijelovima razgovora, pa ništa na telefonu ne razlikuje datoteku Zbirke od fotografije iz razgovora. Samo vlastiti katalog Zbirke, zapečaćen kao razgovori, kaže šta je šta. Zbirka ostaje izvan snimaka ekrana i zatvara se kad se prostor zaključa.
 - **Traži ponovo:** gde prostor ima lozinku, Zbirka je traži svaki put kad se otvara, i ponovo kad je Erevos bio napušten duže od 30 sekundi, pre nego što išta pokaže; otisak prsta ili lice takođe rade gde otključavaju Erevos. Pogrešne lozinke se broje kao na ekranu zaključavanja. Zbirka skrivenog mesta ne traži ništa više, jer se skriveni razgovori zatvaraju čim napustite Erevos.
-- **Iz razgovora ili druge aplikacije:** dugo pritisnite fotografiju ili datoteku u razgovoru, pa **Spremi u Zbirku**: kopira se u Zbirku mjesta tog razgovora. Iz Dijeljenja druge aplikacije, **Pošalji u** ima **Zbirku** prvu i pita u koji folder; ulazi kakva je stigla, već šifrirana, pa nikad ne leži nešifrirana na telefonu. Može imati do 16 GB; ona veća od 100 MB može ići samo u Zbirku, jer razgovor prima najviše 100 MB.
+- **Iz razgovora ili druge aplikacije:** dugo pritisnite fotografiju ili datoteku u razgovoru, pa **Spremi u Zbirku**: kopira se u Zbirku mjesta tog razgovora. Iz Dijeljenja druge aplikacije, **Pošalji u** ima **Zbirku** prvu i pita u koji folder; ulazi kakva je stigla, već šifrirana, pa nikad ne leži nešifrirana na telefonu. Može imati do 16 GB; ona veća od 200 MB može ići samo u Zbirku, jer razgovor prima najviše 200 MB.
 - **Iz Zbirke van:** fotografija se otvara preko cijelog ekrana, za listanje i zumiranje, s **Pošalji u razgovor**, **Spremi na telefon**, **Informacije** i **Izbriši**. Spremanje na telefon ili otvaranje datoteke drugom aplikacijom izvodi je nešifriranu, a Erevos to kaže unaprijed. Slanje u razgovor ostavlja kopiju u Zbirci. Iz Zbirke skrivenog mjesta datoteke idu samo u razgovore i grupe tog skrivenog mjesta, nikad u one prostora, a Zbirka prostora nikad u skriveno mjesto. Prevucite, ili koristite strelice, za sljedeću ili prethodnu fotografiju; **Projekcija slajdova** gore ih prikazuje jednu za drugom, svake 4 sekunde, do dodira.
 - **Iz razgovora:** **+** ispod polja poruke, pa **Zbirka**, otvara Zbirku mjesta tog razgovora: dodirnite fotografije ili datoteke za slanje, pa **Pošalji**, i idu u taj razgovor.
 - **Sigurnosne kopije:** sigurnosna kopija sadrži Zbirku s ostatkom telefona. **Postavke** → **Podaci i uređaji** → **Zbirka**, ili tri tačke u Zbirci, mogu ostaviti tu Zbirku izvan kopija napravljenih dok je otvorena: svaka Zbirka ima svoj izbor.

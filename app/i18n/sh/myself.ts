@@ -13,7 +13,7 @@ export const myself: Record<string, string> = {
   'Notes stay encrypted in this space and go to no one but your own linked devices. Photos and files are not in backups.': 'Bilješke ostaju šifrirane u ovom prostoru i ne idu nikome osim vašim vlastitim povezanim uređajima. Fotografije i datoteke nisu u sigurnosnim kopijama.',
   'Notes stay on this phone, encrypted in these hidden chats, and go to no one. Photos and files are not in backups.': 'Bilješke ostaju na ovom telefonu, šifrirane u ovim skrivenim razgovorima, i ne idu nikome. Fotografije i datoteke nisu u sigurnosnim kopijama.',
   'Cannot read your notes. {error}': 'Tvoje bilješke se ne mogu pročitati. {error}',
-  'Not kept. Files can be 100 MB at most.': 'Nije sačuvano. Datoteke mogu imati najviše 100 MB.',
+  'Not kept. Files can be {most} MB at most.': 'Nije sačuvano. Datoteke mogu imati najviše {most} MB.',
   'Delete this note?': 'Izbrisati ovu bilješku?',
   'It is deleted from this phone, with what it holds, and cannot be brought back.': 'Briše se s ovog telefona, sa svim što sadrži, i ne može se vratiti.',
   'You have {n} notes, the most there can be. Delete some to make room.': 'Imaš {n} bilješki, najviše što može. Izbriši neke da napraviš mjesta.',

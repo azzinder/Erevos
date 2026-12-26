@@ -609,7 +609,7 @@ which. The ones below are all optional.
 | `EREVOS_RELAY_PUBLIC_URL` | none | Where browsers reach the relay, such as `https://erevos.lphl.nekten.eu`, on the host of the relay's address. Needed with the issuer. |
 | `EREVOS_RELAY_OIDC_GROUP` | none | A group the account must be in, in userinfo's `groups`, at sign-in and every hourly check. |
 | `EREVOS_RELAY_TTL_DAYS` | 14 | Days a message, or a chunk of a file, waits for its contact. |
-| `EREVOS_RELAY_FILES_MB` | 1024 | Room for chunks of files, all together. |
+| `EREVOS_RELAY_FILES_MB` | 1024 | Room for chunks of files, all together. The app sends files of up to 200 MB, 100 MB from an open place, and all open places together may fill half of this room, so give a relay with open places more: 40960, say, on a disk that has it. |
 | `EREVOS_RELAY_MAX_CONNECTIONS` | 512 | Connections at once. |
 | `EREVOS_RELAY_MAX_TOKENLESS_CONNECTIONS` | 128 | Of those, connections at once on `/sealed`, `/files` and `/join`. |
 | `EREVOS_RELAY_MAX_READING_CONNECTIONS` | 256 | Of those, connections at once on `/read`, where phones read their queues, a group of contacts on each, with no token. |
@@ -621,7 +621,7 @@ which. The ones below are all optional.
 | `EREVOS_RELAY_OPEN` | `off` | `on` gives a place to a phone that has none here, as the app asks at its first start (see [Open places](#open-places)). Needs `EREVOS_RELAY_TOKENS` in a folder the relay may write in. |
 | `EREVOS_RELAY_OPEN_PLACES`, `_DAY`, `_PER_ADDRESS` | 1000, 100, 3 | Open places at once, new ones a day, and new ones a day to one address. |
 | `EREVOS_RELAY_OPEN_UNUSED_DAYS`, `_FIRST_DAYS` | 60, 7 | Days with no connection after which an open place goes; for one that never connected again after the day it was made, days after that day. |
-| `EREVOS_RELAY_OPEN_QUEUES`, `_FILES_MB`, `_CALLS`, `_FORWARDS` | 20, 50, 30, 5000 | What each open place may do a day: new queues, megabytes of files put or fetched, credentials for calls, and connections to other relays. |
+| `EREVOS_RELAY_OPEN_QUEUES`, `_FILES_MB`, `_CALLS`, `_FORWARDS` | 20, 300, 30, 5000 | What each open place may do a day: new queues, megabytes of files put or fetched, credentials for calls, and connections to other relays. |
 | `EREVOS_RELAY_OPEN_QUEUED_MB`, `_LATER` | 8, 20 | What each open place may keep at once: megabytes of messages waiting in its queues, and messages held for later. |
 | `EREVOS_RELAY_LEND` | `off` | `on` lends places to phones that have no relay. |
 | `EREVOS_RELAY_COUPON_KEY` | none | This relay's key for coupons, from `erevos-relay new-coupon-key` (see [Coupons for a second relay](#coupons-for-a-second-relay)). Needs `EREVOS_RELAY_TOKENS`. |
@@ -940,7 +940,7 @@ An open place is for the phone's own chats: its queues, contacts here and on
 other relays, messages held for later and calls. It may not invite or lend. It
 may have a coupon signed for a home relay of its own, one a day and 3 in 30 days, where the relay has a key for that
 (see [Coupons for a second relay](#coupons-for-a-second-relay)). Each day (days are UTC days), each one may make 20 queues,
-put or fetch 50 MB of files through the relay, take credentials for the call
+put or fetch 300 MB of files through the relay, take credentials for the call
 relay 30 times and have the relay connect to another relay for it 5000 times;
 past that the relay answers that its day is full, and the app says it goes on
 tomorrow. At once it may have 8 MB of messages waiting in its queues and 20

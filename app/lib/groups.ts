@@ -40,7 +40,7 @@ import {
 import { newTag, onceSound } from '../lock/history';
 import { checkedLook, type Look } from '../theme/look';
 import { timedStep } from './debug-log';
-import { offerRef, readOffer, type FileFrom, type FileOffer } from './attachments';
+import { fileSaid, offerRef, readFileSaid, type FileFrom, type FileOffer } from './attachments';
 import * as core from './core';
 import { fromBase64, fromBase64Strict, fromHex, randomBytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
 import { fromBase64Url, toBase64Url } from './e2e';
@@ -296,14 +296,22 @@ export function laterDesc(kept: Group['desc'], said: { text: string; at: number 
   return { text: said.text, at: said.at };
 }
 
+// A file too large for an Erevos from before 3.0.3 goes as a text that says so, with the file beside
+// it (lib/attachments.ts fileSaid): such a member's phone shows the words, any other the file.
 function encodeSaid(said: Said): Uint8Array {
+  if (said.t === 'file') {
+    const { file, ...rest } = said;
+    const how = fileSaid(file);
+    return utf8Encode(JSON.stringify({ ...rest, ...how, t: 'big' in how ? 'text' : 'file' }));
+  }
   return utf8Encode(JSON.stringify(said));
 }
 
 function decodeSaid(bytes: Uint8Array): Said | null {
   try {
     const v = JSON.parse(utf8Decode(bytes)) as Record<string, unknown>;
-    if (v.t === 'text' && typeof v.text === 'string' && v.text.length > 0) {
+    const big = v.t === 'text' && v.big !== undefined ? readFileSaid(v) : null;
+    if (!big && v.t === 'text' && typeof v.text === 'string' && v.text.length > 0) {
       return { t: 'text', text: v.text.slice(0, MAX_GROUP_TEXT), tag: typeof v.tag === 'string' ? v.tag : '', ...groupPartsOf(v, true) };
     }
     if (v.t === 'name' && typeof v.name === 'string') return { t: 'name', name: cleanGroupName(v.name) };
@@ -330,8 +338,8 @@ function decodeSaid(bytes: Uint8Array): Said | null {
       const live = checkedLive(v.live);
       if (live) return { t: 'live', live };
     }
-    if (v.t === 'file') {
-      const file = readOffer(v.file);
+    if (v.t === 'file' || big) {
+      const file = big ?? readFileSaid({ file: v.file });
       const voice = file?.kind === 'file' && typeof v.ms === 'number' && v.ms > 0 && v.ms <= MAX_VOICE_MS + 5000;
       if (file) return { t: 'file', file, tag: typeof v.tag === 'string' ? v.tag : '', ...(voice ? { ms: Math.round(v.ms as number) } : {}), ...groupPartsOf(v, false) };
     }
@@ -1236,6 +1244,11 @@ export class Groups {
       if (once) await deleteChunks(ref.id, ref.count).catch(() => undefined);
       this.changed();
     });
+  }
+
+  /** Whether a message of the group still has the file with this id. */
+  hasFile(id: string, file: string): boolean {
+    return this.find(id)?.messages.some((m) => m.file?.id === file) === true;
   }
 
   /** Keeps where a file that came is, once it is taken from the relay. False if its message is gone. */

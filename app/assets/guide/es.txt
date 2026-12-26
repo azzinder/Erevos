@@ -964,7 +964,7 @@ así que quien gestiona el servidor puede sacar a cualquier teléfono por separa
   LPHL y crea allí tu cola (ver [Primeros pasos](#start)); **Usar el servidor de LPHL**, en la pantalla de inicio de un
   espacio sin servidor y sin chats, también toma uno. El teléfono crea su token él mismo y da al servidor solo su
   SHA-256. Un sitio así es para tus propios chats: no puede invitar ni prestar sitios. Cada día puede crear 20 colas,
-  mover 50 MB de archivos por el servidor, tomar 30 veces lo que necesita una llamada por el servidor y enviar 5000
+  mover 300 MB de archivos por el servidor, cada uno de 100 MB como máximo, tomar 30 veces lo que necesita una llamada por el servidor y enviar 5000
   mensajes a otros servidores: al llegar a uno de esos límites, Erevos lo dice, y sigue al día siguiente. A la vez puede
   tener 8 MB de mensajes esperando y 20 guardados para más tarde, y todos los sitios abiertos juntos ocupan como máximo
   la mitad de lo que el servidor guarda de cada cosa, y de archivos, para que nunca lo llenen para todos. El servidor de
@@ -1328,7 +1328,7 @@ marcas. Un ordenador vinculado a este teléfono muestra las mismas marcas.
   última vez la pantalla de inicio, luego todos los demás chats y grupos{+, y los chats de tus cuentas de Matrix, XMPP y
   Nostr}, con una búsqueda; nunca los chats ocultos. Las palabras y los enlaces se abren en el campo de mensaje del que
   elijas, para leerlos y enviarlos ahí; una foto o un archivo sale en cuanto se abre ese chat o grupo, una foto con la
-  calidad que elegiste para las fotos{~, y nunca como SMS}. Un archivo puede tener como mucho 100 MB{+ en un chat de Erevos,
+  calidad que elegiste para las fotos{~, y nunca como SMS}. Un archivo puede tener como mucho 200 MB{+ en un chat de Erevos,
   50 MB en Matrix y XMPP y 20 MB en Nostr}. Se cifra al llegar, con una clave solo en la memoria de Erevos, y así espera
   en el teléfono, también mientras das la contraseña si Erevos se bloquea antes; desaparece una vez enviado, o cuando
   sales de **Enviar a**.
@@ -1739,7 +1739,7 @@ una voz, pero tardaría más en enviarse, sobre todo por Bluetooth. Todos los Er
 ### Fotos y archivos
 
 En el chat de un contacto, toca **+** junto al campo de mensaje, que se abre donde estaba el teclado, y luego **Foto**
-para elegir una de las fotos del teléfono, **Cámara** para hacer una, o **Archivo** para cualquier otra cosa, hasta 100
+para elegir una de las fotos del teléfono, **Cámara** para hacer una, o **Archivo** para cualquier otra cosa, hasta 200
 MB. Debajo, **Calidad de la foto** fija cómo van las fotos, y Erevos lo recuerda:
 
 - **Original** (por defecto): la foto exactamente como era, a tamaño completo, sin perder calidad. Solo se quita lo que
@@ -1748,7 +1748,7 @@ MB. Debajo, **Calidad de la foto** fija cómo van las fotos, y Erevos lo recuerd
   archivo HEIC o AVIF, o uno mayor, Erevos pregunta antes, porque no puede quitárselo.
 - **90%** y **75%:** una foto nueva, más pequeña, más rápida de enviar, que no dice nada más que su imagen.
 
-Sus fotos y archivos de hasta 16 MB llegan solos; toca uno más grande para recogerlo. Toca una foto para verla en toda
+Sus fotos y archivos de hasta 32 MB llegan solos; toca uno más grande para recogerlo. Toca una foto para verla en toda
 la pantalla, con su tamaño: dos dedos o un doble toque la amplían, un dedo la mueve mientras está ampliada, y un toque
 oculta o muestra lo que hay alrededor. Toca un archivo para guardarlo. Erevos gira con el teléfono mientras **Girar
 automáticamente** está activado en él, y una foto vista sola gira incluso cuando está desactivado. **Guardar** pone
@@ -2143,7 +2143,7 @@ añade o saca miembros.
 - **Fotos, archivos y mensajes de voz:** **+** junto al campo envía una foto o un archivo, como en el chat de un
   contacto, con la misma **Calidad de la foto**; mantén pulsado el micrófono mientras hablas, y suelta para enviar.
   Cada uno se cifra con una clave propia y se pone una vez en tu servidor, y solo dónde está y su clave van al grupo, en
-  su cifrado. El teléfono de cada miembro lo recoge de ahí a través de su propio servidor: hasta 16 MB solo mientras el
+  su cifrado. El teléfono de cada miembro lo recoge de ahí a través de su propio servidor: hasta 32 MB solo mientras el
   grupo está abierto, uno más grande al tocarlo. Toca una foto para verla entera, un archivo para guardarlo, un mensaje
   de voz para reproducirlo.
   - **El servidor lo guarda 14 días,** cifrado, ya que no puede saber cuándo lo han recogido todos los miembros.
@@ -4287,7 +4287,7 @@ La Colección es un lugar cifrado para tus fotos, archivos y carpetas, en cada e
 - **Dentro:** pestañas arriba: las **Fotos** en una cuadrícula por meses, los **Vídeos**, la **Música**, las **Tarjetas** (las que haces tú y los pases) y los demás **Archivos** en listas, cada una con encima las carpetas que tienen algo suyo (**Archivos** también las vacías). **+** hace una foto con la cámara, que va directa aquí, y a la galería o a Immich solo si lo activas (abajo), trae un archivo de los archivos del teléfono, de hasta 16 GB, cifrado a medida que se lee, sin copia previa, o crea una carpeta nueva. Mantén pulsado para elegir varios, para moverlos, enviarlos o borrarlos; mantén pulsada una carpeta para renombrarla o borrarla, lo que conserva sus archivos.
 - **Cifrada:** cada archivo se cifra con una clave propia, en trozos con nombres al azar entre los trozos de los chats, de modo que nada en el teléfono distingue un archivo de la Colección de una foto de un chat. Solo el catálogo propio de la Colección, sellado como los chats, dice cuál es cuál. La Colección queda fuera de las capturas de pantalla y se cierra cuando el espacio se bloquea.
 - **Pide de nuevo:** donde el espacio tiene contraseña, la Colección la pide cada vez que se abre, y otra vez cuando Erevos estuvo fuera más de 30 segundos, antes de mostrar nada; también sirve la huella o la cara donde desbloquea Erevos. Las contraseñas erróneas cuentan como en la pantalla de bloqueo. La Colección de un lugar oculto no pide nada más, porque los chats ocultos se cierran en cuanto sales de Erevos.
-- **Desde un chat u otra app:** mantén pulsada una foto o un archivo de un chat y luego **Guardar en la Colección**: se copia en la Colección del lugar de ese chat. Desde Compartir de otra app, **Enviar a** tiene primero la **Colección** y pregunta en qué carpeta; entra tal como llegó, ya cifrado, así que nunca queda sin cifrar en el teléfono. Puede ser de hasta 16 GB; uno de más de 100 MB solo puede ir a la Colección, ya que un chat acepta 100 MB como máximo.
+- **Desde un chat u otra app:** mantén pulsada una foto o un archivo de un chat y luego **Guardar en la Colección**: se copia en la Colección del lugar de ese chat. Desde Compartir de otra app, **Enviar a** tiene primero la **Colección** y pregunta en qué carpeta; entra tal como llegó, ya cifrado, así que nunca queda sin cifrar en el teléfono. Puede ser de hasta 16 GB; uno de más de 200 MB solo puede ir a la Colección, ya que un chat acepta 200 MB como máximo.
 - **Fuera de la Colección:** una foto se abre a pantalla completa, para deslizar y hacer zoom, con **Enviar a un chat**, **Guardar en el teléfono**, **Información** y **Borrar**. Guardar en el teléfono o abrir un archivo con otra app lo saca sin cifrar, y Erevos lo avisa antes. Enviar a un chat deja la copia de la Colección donde está. Desde la Colección de un lugar oculto los archivos van solo a los chats y grupos de ese lugar oculto, nunca a los del espacio, y la Colección del espacio nunca a un lugar oculto. Desliza, o usa las flechas, para la foto siguiente o la anterior; **Presentación** arriba las muestra una tras otra, cada 4 segundos, hasta un toque.
 - **Desde un chat:** **+** bajo el campo del mensaje y luego **Colección** abre la Colección del lugar de ese chat: toca las fotos o archivos que quieras enviar y luego **Enviar**, y van a ese chat.
 - **Copias de seguridad:** una copia guarda la Colección con el resto del teléfono. **Ajustes** → **Datos y dispositivos** → **Colección**, o los tres puntos dentro de la Colección, pueden dejar esa Colección fuera de las copias que se hacen mientras está abierta: cada Colección tiene su propia elección.

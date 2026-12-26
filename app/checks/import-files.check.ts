@@ -295,5 +295,6 @@ withCore('a file larger than an imported one may be stays behind, and a text exp
   // A plain text export has no files to bring in, and is still read whole.
   const plain = await openExport('WhatsApp Chat with Μαρία.txt', bytesSource(utf8Encode(text)), 1000);
   assert.deepEqual([plain.zip, plain.files.size], [null, 0]);
-  await assert.rejects(openExport('WhatsApp Chat with Μαρία.txt', bytesSource(utf8Encode(text)), 10), /100 MB|large/);
+  // The size said is the one a text export may have (components/import-flow.tsx), not a chat's.
+  await assert.rejects(openExport('WhatsApp Chat with Μαρία.txt', { size: 104_857_601, read: async (at: number, length: number) => bytesSource(utf8Encode(text)).read(at, Math.min(length, 100)) }, 104_857_600), /Files can be 104 MB at most/);
 });

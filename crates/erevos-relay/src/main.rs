@@ -104,7 +104,7 @@
 //! phones count as one address, which the relay says in its log, once an
 //! hour at most. Each open place may make `EREVOS_RELAY_OPEN_QUEUES` queues
 //! (20 unless set), put or fetch `EREVOS_RELAY_OPEN_FILES_MB` megabytes of
-//! files through the relay (50 unless set), take credentials for the call
+//! files through the relay (300 unless set), take credentials for the call
 //! relay `EREVOS_RELAY_OPEN_CALLS` times (30 unless set) and have the relay
 //! connect to another relay for it `EREVOS_RELAY_OPEN_FORWARDS` times (5000
 //! unless set) a day; past that, it is told its day is full. It may have

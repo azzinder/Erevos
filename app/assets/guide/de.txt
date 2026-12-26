@@ -1021,8 +1021,8 @@ Telefons dort, sodass, wer den Server betreibt, jedes einzelne Telefon für sich
   Erevos einen auf dem Server von LPHL und legt dort deine Warteschlange an (siehe [Erste Schritte](#start));
   **Server von LPHL nutzen** auf dem Startbildschirm eines Bereichs ohne Server und ohne Chats nimmt auch einen. Das
   Telefon macht sein Token selbst und gibt dem Server nur dessen SHA-256. Ein solcher Platz ist für deine eigenen Chats:
-  Er kann niemanden einladen und keine Plätze verleihen. Am Tag darf er 20 Warteschlangen machen, 50 MB an Dateien über
-  den Server schicken, 30-mal nehmen, was ein Anruf über den Server braucht, und 5000 Nachrichten an andere Server
+  Er kann niemanden einladen und keine Plätze verleihen. Am Tag darf er 20 Warteschlangen machen, 300 MB an Dateien über
+  den Server schicken, jede höchstens 100 MB groß, 30-mal nehmen, was ein Anruf über den Server braucht, und 5000 Nachrichten an andere Server
   weitergeben: Ist eines davon erreicht, sagt Erevos es, und am nächsten Tag geht es weiter. Zugleich darf er 8 MB an
   wartenden Nachrichten und 20 für später gehaltene haben, und alle offenen Plätze zusammen belegen höchstens die Hälfte
   dessen, was der Server davon und an Dateien hält, damit sie ihn nie für alle füllen. Der Server von LPHL vergibt
@@ -1410,7 +1410,7 @@ Markierungen.
   XMPP und Nostr}, mit einer Suche; nie versteckte Chats. Wörter und Links öffnen sich im Nachrichtenfeld des gewählten
   Chats, um sie dort zu lesen und zu senden; ein Foto oder eine Datei geht, sobald sich dieser Chat oder diese Gruppe
   öffnet, ein Foto in der Qualität, die du für Fotos gewählt hast{~, und nie als SMS}. Eine Datei darf in einem
-  Erevos-Chat höchstens 100 MB groß sein{+, bei Matrix und XMPP 50 MB und bei Nostr 20 MB}. Es wird beim Ankommen
+  Erevos-Chat höchstens 200 MB groß sein{+, bei Matrix und XMPP 50 MB und bei Nostr 20 MB}. Es wird beim Ankommen
   verschlüsselt, mit einem Schlüssel nur im Speicher von Erevos, und wartet so auf dem Telefon, auch während du das
   Passwort eingibst, falls Erevos vorher sperrt; es verschwindet, sobald es gesendet ist oder wenn du **Senden an**
   verlässt.
@@ -1851,7 +1851,7 @@ kann, sagt Erevos das.
 
 Tippe im Chat eines Kontakts auf **+** neben dem Nachrichtenfeld, das sich dort öffnet, wo die Tastatur war, dann auf
 **Foto**, um eines aus den Fotos des Telefons zu wählen, auf **Kamera**, um eines aufzunehmen, oder auf **Datei** für
-alles andere, bis zu 100 MB. Darunter legt **Fotoqualität** fest, wie Fotos gehen, und
+alles andere, bis zu 200 MB. Darunter legt **Fotoqualität** fest, wie Fotos gehen, und
 Erevos merkt es sich:
 
 - **Original** (die Voreinstellung): das Foto genau so, wie es war, in voller Größe, ohne Qualitätsverlust. Nur, was es
@@ -1861,7 +1861,7 @@ Erevos merkt es sich:
   eigenen Namen; bei einer HEIC- oder AVIF-Datei, oder einer größeren, fragt Erevos erst, da es das dort nicht entfernen kann.
 - **90%** und **75%:** ein neues, kleineres Foto, schneller zu senden, das nichts außer seinem Bild sagt.
 
-Fotos und Dateien des Kontakts bis 16 MB kommen von selbst; tippe auf ein größeres, um es zu holen. Tippe auf ein
+Fotos und Dateien des Kontakts bis 32 MB kommen von selbst; tippe auf ein größeres, um es zu holen. Tippe auf ein
 Foto, um es auf dem ganzen Bildschirm zu sehen, mit seiner Größe: Zwei Finger oder zweimal Tippen zoomen hinein, ein
 Finger verschiebt es, solange es gezoomt ist, und einmal Tippen blendet aus oder ein, was darum ist. Tippe auf eine
 Datei, um sie zu speichern. Erevos dreht sich mit dem Telefon, solange dort **Automatisch drehen** an ist, und ein
@@ -2281,7 +2281,7 @@ bittet, und nur der Admin fügt Mitglieder hinzu oder nimmt sie heraus.
   Kontakts, mit derselben **Fotoqualität**; halte das Mikrofon gedrückt, während du sprichst, und lass los, um zu
   senden. Jedes wird mit einem eigenen Schlüssel verschlüsselt und einmal auf deinen Server gelegt, und nur wo es liegt und
   sein Schlüssel gehen an die Gruppe, in ihrer Verschlüsselung. Das Telefon jedes Mitglieds holt es von dort über seinen
-  eigenen Server: bis 16 MB von selbst, solange die Gruppe offen ist, ein größeres nach einem Tippen. Tippe auf ein
+  eigenen Server: bis 32 MB von selbst, solange die Gruppe offen ist, ein größeres nach einem Tippen. Tippe auf ein
   Foto, um es ganz zu sehen, auf eine Datei, um sie zu speichern, auf eine Sprachnachricht, um sie abzuspielen.
   - **Der Server bewahrt es 14 Tage auf,** verschlüsselt, da er nicht wissen kann, wann jedes Mitglied es geholt hat.
   - **Nur über den Server,** auch wenn Mitglieder in der Nähe sind.
@@ -4547,7 +4547,7 @@ Die Sammlung ist ein verschlüsselter Ort für deine Fotos, Dateien und Ordner, 
 - **Darin:** oben die Reiter: **Fotos** als Raster nach Monaten, **Videos**, **Musik**, **Karten** (die Karten, die du machst, und die .pkpass-Karten) und die übrigen **Dateien** als Listen, jeder mit den Ordnern darüber, die etwas von ihm enthalten (**Dateien** auch die leeren). **+** nimmt ein Foto mit der Kamera auf, das direkt hierher geht, und in die Galerie oder zu Immich nur, wenn du es einschaltest (unten), holt eine Datei aus den Dateien des Telefons, bis zu 16 GB, verschlüsselt, während sie gelesen wird, ohne Kopie vorher, oder legt einen neuen Ordner an. Gedrückt halten wählt mehrere aus, zum Verschieben, Senden oder Löschen; einen Ordner gedrückt halten, um ihn umzubenennen oder zu löschen, wobei seine Dateien bleiben.
 - **Verschlüsselt:** jede Datei ist mit einem eigenen Schlüssel verschlüsselt, in zufällig benannten Stücken zwischen den Stücken der Chats, sodass nichts auf dem Telefon eine Datei der Sammlung von einem Foto eines Chats unterscheidet. Nur der eigene Katalog der Sammlung, versiegelt wie die Chats, sagt, was was ist. Die Sammlung bleibt aus Screenshots heraus und schließt sich, wenn der Bereich sperrt.
 - **Fragt erneut:** Hat der Bereich ein Passwort, fragt die Sammlung jedes Mal danach, wenn sie sich öffnet, und wieder, wenn Erevos länger als 30 Sekunden weg war, bevor etwas von ihr zu sehen ist; Fingerabdruck oder Gesicht gehen auch, wo sie Erevos entsperren. Falsche Passwörter zählen wie auf dem Sperrbildschirm. Die Sammlung eines versteckten Orts fragt nicht zusätzlich, da versteckte Chats schließen, sobald Erevos verlassen wird.
-- **Aus einem Chat oder einer anderen App:** ein Foto oder eine Datei in einem Chat gedrückt halten, dann **In der Sammlung speichern**: sie wird in die Sammlung des Ortes dieses Chats kopiert. Beim Teilen aus einer anderen App hat **Senden an** die **Sammlung** zuerst und fragt nach dem Ordner; sie kommt so hinein, wie sie ankam, schon verschlüsselt, und liegt so nie unverschlüsselt auf dem Telefon. Sie darf bis 16 GB groß sein; eine über 100 MB kann nur in die Sammlung, da ein Chat höchstens 100 MB nimmt.
+- **Aus einem Chat oder einer anderen App:** ein Foto oder eine Datei in einem Chat gedrückt halten, dann **In der Sammlung speichern**: sie wird in die Sammlung des Ortes dieses Chats kopiert. Beim Teilen aus einer anderen App hat **Senden an** die **Sammlung** zuerst und fragt nach dem Ordner; sie kommt so hinein, wie sie ankam, schon verschlüsselt, und liegt so nie unverschlüsselt auf dem Telefon. Sie darf bis 16 GB groß sein; eine über 200 MB kann nur in die Sammlung, da ein Chat höchstens 200 MB nimmt.
 - **Aus der Sammlung heraus:** ein Foto öffnet sich auf dem ganzen Bildschirm, zum Wischen und Zoomen, mit **An einen Chat senden**, **Auf dem Telefon speichern**, **Informationen** und **Löschen**. Auf dem Telefon speichern oder eine Datei mit einer anderen App öffnen bringt sie unverschlüsselt heraus, und Erevos sagt das vorher. Beim Senden an einen Chat bleibt die Kopie in der Sammlung. Aus der Sammlung eines versteckten Ortes gehen Dateien nur an die Chats und Gruppen dieses versteckten Ortes, nie an die des Bereichs, und die Sammlung des Bereichs nie an einen versteckten Ort. Wische oder nutze die Pfeile für das nächste oder vorige Foto; **Diashow** oben zeigt sie nacheinander, alle 4 Sekunden, bis zu einem Tippen.
 - **Aus einem Chat:** **+** unter dem Nachrichtenfeld, dann **Sammlung**, öffnet die Sammlung des Ortes dieses Chats: die zu sendenden Fotos oder Dateien antippen, dann **Senden**, und sie gehen in diesen Chat.
 - **Sicherungen:** eine Sicherung enthält die Sammlung mit dem Rest des Telefons. **Einstellungen** → **Daten und Geräte** → **Sammlung**, oder die drei Punkte in der Sammlung, können diese Sammlung aus den Sicherungen lassen, die gemacht werden, während sie geöffnet ist: jede Sammlung hat ihre eigene Wahl.

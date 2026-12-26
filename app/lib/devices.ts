@@ -25,6 +25,8 @@ import {
   offerRef,
   onRelay,
   readFile,
+  fileSaid,
+  readFileSaid,
   readOffer,
   sendFile,
   takeFile,
@@ -498,6 +500,9 @@ function parse(plaintext: Uint8Array): Json | null {
     return null;
   }
 }
+
+// Whether a message says a file, either way (lib/attachments.ts fileSaid).
+const saysFile = (m: Json): boolean => isObject(m.file) || isObject(m.big);
 
 function voiceOf(v: unknown): VoicePart | null {
   if (!isObject(v) || !isText(v.data)) return null;
@@ -1623,7 +1628,7 @@ export class Links implements Link, TakenFiles {
       return;
     }
     // Their photo or file stays on the relay until each device took it, and this phone too.
-    const offer = isObject(m.file) ? readOffer(m.file) : null;
+    const offer = readFileSaid(m);
     // A device they wrote it to as well counts it as it comes from them: passed on, it is quiet there.
     const mark = outMarkOf(relayMarkOf(m));
     const copied = mark ? this.copiedTo(m) : new Set<string>();
@@ -4137,15 +4142,15 @@ export class Links implements Link, TakenFiles {
     const here = await this.here().catch(() => null);
     let said = m;
     let file: FileRef | null = null;
-    if (kept && isObject(m.file)) {
+    if (kept && saysFile(m)) {
       // Taken from the device's relay first, then put on this phone's, as the contact deletes theirs
       // once taken. Left where the device put it when its others may take it too: it expires there.
-      const offer = readOffer(m.file);
+      const offer = readFileSaid(m);
       if (!offer) return true;
       if (!here) return false;
       file = await takeFile(here.own, offerRef(offer), undefined, shared);
       const upload = await uploadFile(here.own, file).catch(() => null);
-      said = upload ? { ...m, file: upload } : m;
+      said = upload ? { ...m, ...fileSaid(upload) } : m;
       if (!upload) {
         await this.keepAsSent(peer, m, file, null, WAITING);
         void sendWaiting(this.chats, this.sendPlace(here)).catch(() => undefined);
@@ -4206,7 +4211,7 @@ export class Links implements Link, TakenFiles {
     const timer = e2e.record(peer.slice(CONTACT_PREFIX.length))?.timer ?? 0;
     await history.add({
       peer,
-      text: isText(m.text) ? m.text : '',
+      text: isText(m.text) && !(file && m.big !== undefined) ? m.text : '',
       mine: true,
       // When the device sealed it, as it may have waited on the relay for this phone.
       at: cameAt(0, isTime(m.st) ? m.st : 0),
@@ -4970,11 +4975,11 @@ export class Links implements Link, TakenFiles {
       this.echoes.delete(key);
       let m = echo.m;
       const files: Leaving[] = [];
-      if (isObject(m.file)) {
+      if (saysFile(m)) {
         const here = await this.here().catch(() => null);
         const offer = here && message.file ? (offerOf(message.file) ?? (await uploadFile(here.own, message.file).catch(() => null))) : null;
         if (!offer) continue;
-        m = { ...m, file: offer };
+        m = { ...m, ...fileSaid(offer) };
         files.push({ from: fromOf(offer), phone: !!message.file?.from });
       }
       const mark = (message.mark ?? 0) > 0 ? (message.mark as 1 | 2) : undefined;
@@ -5147,8 +5152,8 @@ export class Links implements Link, TakenFiles {
         // At when the phone sealed it, as a place closed here takes it only as it opens.
         const base: Message = { peer, text: '', mine: true, at: cameAt(0, isTime(m.st) ? m.st : 0, now), tag, lasts, mark: mark ?? 0, ...parts };
         const voice = voiceOf(m.voice);
-        const offer = isObject(m.file) ? readOffer(m.file) : null;
-        if (isText(m.text) && m.text) await history.add({ ...base, text: m.text });
+        const offer = readFileSaid(m);
+        if (isText(m.text) && m.text && !(offer && m.big !== undefined)) await history.add({ ...base, text: m.text });
         else if (voice) {
           const whole = this.voiceParts.add(`out ${peer}`, voice, now);
           if (whole) await history.add({ ...base, voice: await saveClip(whole.audio, whole.ms) });

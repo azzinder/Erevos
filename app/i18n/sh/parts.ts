@@ -98,7 +98,9 @@ export const parts: Record<string, string> = {
     '{reason} Erevos zadržava izdanje koje ima. „Postavke → Privatnost i sigurnost → Ova web-aplikacija“ prikazuje pojedinosti o odbijenom.',
 
   // Files and photos (lib/attachments.ts, lib/photo*.ts, lib/pick-*.ts, lib/save-file*.ts, lib/backup-place.web.ts).
-  'Files can be 100 MB at most.': 'Datoteke mogu imati najviše 100 MB.',
+  'Files can be {most} MB at most.': 'Datoteke mogu imati najviše {most} MB.',
+  "A file of {size}, too large for this version of Erevos. Update Erevos, then ask for it again.": "Datoteka od {size}, prevelika za ovu verziju Erevosa. Ažurirajte Erevos, pa je zatražite ponovo.",
+  "Too large to open in another app. Save it, and open it from there.": "Preveliko za otvaranje u drugoj aplikaciji. Spremite je, pa je otvorite odatle.",
   'The file was changed on the way, so it was not kept.': 'Datoteka je izmijenjena na putu, pa nije sačuvana.',
   'The file is not on the server any more. Files wait there 14 days.': 'Datoteka više nije na serveru. Datoteke tamo čekaju 14 dana.',
   'This file is not on this phone.': 'Ova datoteka nije na ovom telefonu.',

@@ -966,7 +966,7 @@ lì, così chi gestisce il server può togliere un singolo telefono da solo.
   LPHL e ci crea la tua coda (vedi [Per iniziare](#start)); **Usa il server di LPHL**, nella schermata principale di uno
   spazio senza server e senza chat, ne prende uno anch’esso. Il telefono fa il suo token da solo e dà al server solo il
   suo SHA-256. Un posto così è per le tue chat: non può invitare né prestare posti. Ogni giorno può creare 20 code, far
-  passare dal server 50 MB di file, prendere 30 volte ciò che serve a una chiamata tramite il server e inviare 5000
+  passare dal server 300 MB di file, ciascuno di 100 MB al massimo, prendere 30 volte ciò che serve a una chiamata tramite il server e inviare 5000
   messaggi ad altri server: oltre uno di questi limiti, Erevos lo dice, e si riprende il giorno dopo. Allo stesso tempo
   può avere 8 MB di messaggi in attesa e 20 tenuti per dopo, e tutti i posti aperti insieme occupano al massimo la metà
   di ciò che il server tiene di ciascuna cosa, e dei file, così da non riempirlo mai per tutti. Il server di LPHL ne dà
@@ -1326,7 +1326,7 @@ resta a **✓**. I gruppi pubblici non hanno segni. Un computer collegato a ques
   che la schermata principale ha mostrato per ultimi, poi ogni altra chat e gruppo{+, e le chat dei tuoi account Matrix,
   XMPP e Nostr}, con una ricerca; mai le chat nascoste. Parole e link si aprono nel campo del messaggio di quella che
   scegli, da leggere e inviare lì; una foto o un file parte appena quella chat o quel gruppo si apre, una foto con la
-  qualità che hai scelto per le foto{~, e mai come SMS}. Un file può essere al massimo di 100 MB{+ in una chat di Erevos, di
+  qualità che hai scelto per le foto{~, e mai come SMS}. Un file può essere al massimo di 200 MB{+ in una chat di Erevos, di
   50 MB su Matrix e XMPP e di 20 MB su Nostr}. Viene cifrato appena arriva, con una chiave solo nella memoria di Erevos,
   e così aspetta sul telefono, anche mentre dai la password se Erevos si blocca prima; se ne va una volta inviato, o
   quando lasci **Invia a**.
@@ -1739,7 +1739,7 @@ uno, Erevos lo dice.
 
 Nella chat di un contatto, tocca **+** accanto al campo del messaggio, che si apre dove c’era la tastiera, poi **Foto**
 per sceglierne una dalle foto del telefono, **Fotocamera** per scattarne una, o **File** per qualsiasi altra cosa, fino
-a 100 MB. Sotto di essi, **Qualità della foto** imposta come partono le foto, ed
+a 200 MB. Sotto di essi, **Qualità della foto** imposta come partono le foto, ed
 Erevos se lo ricorda:
 
 - **Originale** (l’impostazione predefinita): la foto esattamente com’era, a dimensione piena, senza perdita di
@@ -1749,7 +1749,7 @@ Erevos se lo ricorda:
   per un file HEIC o AVIF, o più grande, Erevos chiede prima, perché non può toglierli.
 - **90%** e **75%:** una foto nuova, più piccola, più veloce da inviare, che non dice nient’altro che la sua immagine.
 
-Le sue foto e i suoi file fino a 16 MB arrivano da soli; tocca uno più grande per prenderlo. Tocca una foto per
+Le sue foto e i suoi file fino a 32 MB arrivano da soli; tocca uno più grande per prenderlo. Tocca una foto per
 vederla a tutto schermo, con le sue dimensioni: due dita o un doppio tocco la ingrandiscono, un dito la sposta mentre
 è ingrandita, e un tocco nasconde o mostra ciò che ha intorno. Tocca un file per salvarlo. Erevos ruota con il
 telefono finché la sua **Rotazione automatica** è attiva, e una foto mostrata da sola ruota anche quando è
@@ -2152,7 +2152,7 @@ solo l’admin aggiunge o rimuove membri.
 - **Foto, file e messaggi vocali:** **+** accanto al campo invia una foto o un file, come nella chat di un contatto,
   con la stessa **Qualità della foto**; tieni premuto il microfono mentre parli, e lascia per inviare. Ognuno viene
   crittografato con una sua chiave e messo una volta sul tuo server, e al gruppo vanno solo dove si trova e la sua
-  chiave, nella sua crittografia. Il telefono di ogni membro lo prende da lì tramite il suo server: fino a 16 MB da solo
+  chiave, nella sua crittografia. Il telefono di ogni membro lo prende da lì tramite il suo server: fino a 32 MB da solo
   mentre il gruppo è aperto, uno più grande quando lo tocca. Tocca una foto per vederla intera, un file per salvarlo, un
   messaggio vocale per riprodurlo.
   - **Il server lo conserva 14 giorni,** crittografato, perché non può sapere quando ogni membro l’ha preso.
@@ -4302,7 +4302,7 @@ La Raccolta è un posto cifrato per le tue foto, i tuoi file e le tue cartelle, 
 - **Dentro:** schede in alto: le **Foto** in una griglia per mesi, i **Video**, la **Musica**, le **Tessere** (quelle che crei tu e le carte .pkpass) e gli altri **File** in elenchi, ciascuna con sopra le cartelle che ne contengono (**File** anche quelle vuote). **+** scatta una foto con la fotocamera, che va direttamente qui, e nella galleria o su Immich solo se lo attivi (più sotto), porta un file dai file del telefono, fino a 16 GB, cifrato mentre viene letto, senza copia prima, o crea una nuova cartella. Tieni premuto per sceglierne più d’uno, per spostarli, inviarli o eliminarli; tieni premuta una cartella per rinominarla o eliminarla, e i suoi file restano.
 - **Cifrata:** ogni file è cifrato con una chiave propria, in pezzi con nomi casuali tra i pezzi delle chat, così nulla sul telefono distingue un file della Raccolta da una foto di una chat. Solo il catalogo proprio della Raccolta, sigillato come le chat, dice qual è quale. La Raccolta resta fuori dagli screenshot e si chiude quando lo spazio si blocca.
 - **Chiede di nuovo:** dove lo spazio ha una password, la Raccolta la chiede ogni volta che si apre, e di nuovo quando Erevos è rimasto lasciato per più di 30 secondi, prima di mostrare qualcosa; vanno anche impronta o volto dove sbloccano Erevos. Le password sbagliate contano come nella schermata di blocco. La Raccolta di un luogo nascosto non chiede altro, perché le chat nascoste si chiudono appena lasci Erevos.
-- **Da una chat o da un’altra app:** tieni premuta una foto o un file in una chat, poi **Salva nella Raccolta**: viene copiato nella Raccolta del luogo di quella chat. Dalla Condivisione di un’altra app, **Invia a** ha per prima la **Raccolta** e chiede in quale cartella; entra così come è arrivato, già cifrato, quindi non resta mai non cifrato sul telefono. Può arrivare a 16 GB; uno più grande di 100 MB può andare solo nella Raccolta, perché una chat accetta al massimo 100 MB.
+- **Da una chat o da un’altra app:** tieni premuta una foto o un file in una chat, poi **Salva nella Raccolta**: viene copiato nella Raccolta del luogo di quella chat. Dalla Condivisione di un’altra app, **Invia a** ha per prima la **Raccolta** e chiede in quale cartella; entra così come è arrivato, già cifrato, quindi non resta mai non cifrato sul telefono. Può arrivare a 16 GB; uno più grande di 200 MB può andare solo nella Raccolta, perché una chat accetta al massimo 200 MB.
 - **Fuori dalla Raccolta:** una foto si apre a schermo intero, per scorrere e ingrandire, con **Invia a una chat**, **Salva sul telefono**, **Informazioni** ed **Elimina**. Salvare sul telefono o aprire un file con un’altra app lo porta fuori non cifrato, e Erevos lo dice prima. Inviare a una chat lascia la copia della Raccolta dov’è. Dalla Raccolta di un luogo nascosto i file vanno solo alle chat e ai gruppi di quel luogo nascosto, mai a quelli dello spazio, e la Raccolta dello spazio mai a un luogo nascosto. Scorri, o usa le frecce, per la foto successiva o la precedente; **Presentazione** in alto le mostra una dopo l’altra, ogni 4 secondi, fino a un tocco.
 - **Da una chat:** **+** sotto il campo del messaggio, poi **Raccolta**, apre la Raccolta del luogo di quella chat: tocca le foto o i file da inviare, poi **Invia**, e vanno in quella chat.
 - **Backup:** un backup contiene la Raccolta insieme al resto del telefono. **Impostazioni** → **Dati e dispositivi** → **Raccolta**, o i tre puntini nella Raccolta, possono lasciare quella Raccolta fuori dai backup fatti mentre è aperta: ogni Raccolta ha la sua scelta.

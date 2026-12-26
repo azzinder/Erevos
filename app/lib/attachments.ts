@@ -15,9 +15,9 @@
 // which addresses put and took them. Self-contained on purpose, so it can run under plain Node for
 // checks.
 
-import { decryptBytes, encryptBytes, fromHex, randomBytes, sha256Bytes, toHex } from './crypto';
+import { decryptBytes, encryptBytes, fromBase64UrlStrict, fromHex, randomBytes, sha256Bytes, toBase64Url, toHex } from './crypto';
 import { gcm } from '@noble/ciphers/aes.js';
-import { deleteChunk, getChunk, isLentToken, isRelayAddress as relayAddress, putChunk, RelaySession, relayPath, sameRelay, torFor, type Relay } from './relay';
+import { canTryLater, deleteChunk, getChunk, isCut, isLentToken, isRelayAddress as relayAddress, putChunk, RelaySession, relayPath, sameRelay, torFor, type Relay } from './relay';
 import {
   CHUNK_SIZES,
   cleanFileName,
@@ -41,12 +41,15 @@ import { nostrOwnTor } from './nostr';
 import { netThroughTor } from './net-http';
 import { t } from './i18n';
 
-/** The largest file that can be sent. */
-export const MAX_FILE = 100 * 1000 * 1000;
+/** The largest file that can be sent (less from a free place on the server, lib/file-most.ts). */
+export const MAX_FILE = 200 * 1000 * 1000;
+
+/** The largest file an Erevos from before 3.0.3 takes: a larger one is said in a way of its own (bigSaid). */
+export const OLD_MOST = 100 * 1000 * 1000;
 
 /** Photos and files that came, up to this size, are taken from the relay as soon as they come
  *  (as takesItself says). */
-export const AUTO_TAKE = 16 * 1000 * 1000;
+export const AUTO_TAKE = 32 * 1000 * 1000;
 
 /** Where a file that came waits on the relay until taken: the relay, and its chunks' ids (hex, one after another). */
 export type FileFrom = FromRef;
@@ -89,8 +92,8 @@ export type FileOffer = FileMeta & { relay: string; ids: string; key: string; ch
 export const NOSTR_PHOTO_MOST = 3 * 1000 * 1000;
 
 export class FileTooLargeError extends Error {
-  constructor() {
-    super(t('Files can be 100 MB at most.'));
+  constructor(most = MAX_FILE) {
+    super(t('Files can be {most} MB at most.', { most: Math.floor(most / 1_000_000) }));
   }
 }
 
@@ -185,6 +188,29 @@ export function readOffer(value: unknown, most = MAX_FILE): FileOffer | null {
   return { ...meta, ...sticker, relay: v.relay, ids: v.ids, key: v.key, chunk: v.chunk };
 }
 
+/** The words a file larger than OLD_MOST goes with, all an Erevos from before 3.0.3 shows of it. */
+export const bigWords = (file: Pick<FileMeta, 'size'>): string =>
+  t('A file of {size}, too large for this version of Erevos. Update Erevos, then ask for it again.', { size: fileSize(file.size) });
+
+/**
+ * How a message says a file (`file`), or, one larger than OLD_MOST, which an Erevos from before
+ * 3.0.3 would drop without a word: as words that ask to update (`text`), with the file beside them
+ * (`big`), which only an Erevos that takes it reads. Its chunks' ids go there in base64url, a third
+ * shorter, so that the message still fits the largest size the core pads one to.
+ */
+export function fileSaid(file: FileOffer): { file: FileOffer } | { text: string; big: FileOffer } {
+  return file.size > OLD_MOST ? { text: bigWords(file), big: { ...file, ids: toBase64Url(fromHex(file.ids)) } } : { file };
+}
+
+/** The file a message says, either way (fileSaid), or null. */
+export function readFileSaid(value: { file?: unknown; big?: unknown }): FileOffer | null {
+  if (value.big === undefined) return readOffer(value.file);
+  const big = value.big as Partial<FileOffer> | null;
+  const ids = typeof big?.ids === 'string' ? fromBase64UrlStrict(big.ids) : null;
+  const offer = ids && readOffer({ ...big, ids: toHex(ids) });
+  return offer && offer.size > OLD_MOST ? offer : null;
+}
+
 // What a file to send says of itself, cleaned: a sticker only while it is small enough to be one,
 // hidden only when a photo and not a sticker, to see once only when hidden, shared chats only when a file,
 // to hear once only when a sound file.
@@ -271,7 +297,7 @@ export async function sendFile(
  */
 export async function keepFile(source: Source, meta: Omit<FileMeta, 'size'>, progress?: Progress, most = MAX_FILE, hold?: (id: string, count: number) => Promise<void>): Promise<FileRef> {
   const size = source.size;
-  if (size > most) throw new FileTooLargeError();
+  if (size > most) throw new FileTooLargeError(most);
   const { chunk, count } = chunkPlan(size);
   const key = randomBytes(32);
   const id = newFileId();
@@ -357,9 +383,11 @@ export function takesItself(own: Relay | null, from: FileFrom): boolean {
  * account's other devices say (see watchTakenFiles): while one still takes it, it stays there
  * until it did; a hidden place's chat names its own devices instead (lib/devices.ts, its links).
  * Returns where it is now kept. If any chunk is missing or was changed, nothing is kept. A photo
- * that came in pieces through Nostr is taken from those `place` keeps, the chat's own.
+ * that came in pieces through Nostr is taken from those `place` keeps, the chat's own. With `goOn`,
+ * for a file whose message is kept here with its id, a take cut on the way, or stopped by the
+ * server's limits, leaves what came: the next goes on from there, and deleting the message deletes it.
  */
-export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progress, leave?: boolean | TakenFiles, place: PiecePlace | null = null, itself = false, torChat = !!own?.torChat): Promise<FileRef> {
+export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progress, leave?: boolean | TakenFiles, place: PiecePlace | null = null, itself = false, torChat = !!own?.torChat, goOn = false): Promise<FileRef> {
   const { from, ...taken } = ref;
   if (!from) return ref;
   // Taken by itself (`itself`), never from where its sender chose straight: see takesItself.
@@ -374,11 +402,12 @@ export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progr
   const ids = Array.from({ length: ref.count }, (_, n) => fromHex(from.ids.slice(n * ID_HEX, (n + 1) * ID_HEX)));
   // Every chunk already here and whole, from a take the app did not get to record before it
   // ended: nothing to fetch, and nothing to throw away when the relay no longer has them.
-  const kept = await keptWhole(ref, key);
+  const whole = await keptPieces(ref, key);
+  const kept = whole.count === ref.count && whole.size === ref.size;
   const session = await RelaySession.open(at, true);
   try {
-    let size = 0;
-    for (let n = 0; n < ref.count && !kept; n++) {
+    let size = whole.size;
+    for (let n = whole.count; n < ref.count; n++) {
       const sealed = await getChunk(session, ids[n], via);
       if (!sealed) throw new FileGoneError();
       size += openChunk(key, n, sealed, ref.chunk).length;
@@ -389,7 +418,7 @@ export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progr
     // Taken: the relay need not keep it. One it cannot delete expires there.
     if (!left) for (const id of ids) await deleteChunk(session, id, via).catch(() => false);
   } catch (error) {
-    if (!kept) await deleteChunks(ref.id, ref.count).catch(() => undefined);
+    if (!kept && !(goOn && (isCut(error) || canTryLater(error)))) await deleteChunks(ref.id, ref.count).catch(() => undefined);
     throw error;
   } finally {
     session.close();
@@ -398,19 +427,20 @@ export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progr
   return taken;
 }
 
-// Whether every chunk of `ref` is kept here, each one opening to its size: a file taken before.
-async function keptWhole(ref: FileRef, key: Uint8Array): Promise<boolean> {
+// How many chunks of `ref` are kept here from its first on, each one opening, and how much of the
+// file they hold: all of them for a file taken before, some for a take that was cut.
+async function keptPieces(ref: FileRef, key: Uint8Array): Promise<{ count: number; size: number }> {
   let size = 0;
   for (let n = 0; n < ref.count; n++) {
     const sealed = await readChunk(ref.id, n).catch(() => null);
-    if (!sealed) return false;
+    if (!sealed) return { count: n, size };
     try {
       size += openChunk(key, n, sealed, ref.chunk).length;
     } catch {
-      return false;
+      return { count: n, size };
     }
   }
-  return size === ref.size;
+  return { count: ref.count, size };
 }
 
 /** The photo's pieces have not all come through Nostr yet: `have` of `count`. They are taken when they have. */

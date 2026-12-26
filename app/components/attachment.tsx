@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { Animated, Image, PanResponder, Platform, Pressable, StyleSheet, View, type ImageStyle, type StyleProp, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { fileSize, readFile } from '../lib/attachments';
+import { fileSize, OLD_MOST, readFile } from '../lib/attachments';
 import { t } from '../lib/i18n';
 import { photoUri, releaseUri } from '../lib/photo-uri';
 import { CAN_OPEN_FILE, openFileWith } from '../lib/open-with';
@@ -220,6 +220,8 @@ export function useShownPhotos(files: FileRef[], onError: (error: unknown) => vo
 
 /** Opens a chat's file with the app the phone offers for its kind (a PDF reader), from memory (lib/open-with.ts). */
 export async function openRefWith(ref: FileRef): Promise<void> {
+  // It is handed over whole, from memory (lib/open-with.ts): more than this a phone may not hold twice.
+  if (ref.size > OLD_MOST) throw new Error(t('Too large to open in another app. Save it, and open it from there.'));
   const bytes = await readFile(ref);
   if (!bytes) throw new Error(t('The file could not be fetched.'));
   await openFileWith(ref.name, ref.mime, bytes);

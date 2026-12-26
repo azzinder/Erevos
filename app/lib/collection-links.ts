@@ -13,7 +13,7 @@ import {
   type CollectionItem,
   type CollectionPlace,
 } from '../lock/collection-data';
-import { MAX_FILE, type FileOffer } from './attachments';
+import type { FileOffer } from './attachments';
 import { fetchChunk, serverFolder } from './collection-webdav';
 import { fromHex } from './crypto';
 import { ChunkFetch, type ChunkStore, type ChunkWay, type Wanted } from './sync/chunks';
@@ -62,6 +62,9 @@ const store: ChunkStore = { read: readChunk, save: saveChunk, drop: deleteChunks
 
 /** The most files asked of the relay at once. */
 const MOST_ASKED = 20;
+/** The largest file that goes to another device through the server: put there and taken, it fits in a free
+ *  place's day (lib/file-most.ts), and an Erevos from before 3.0.3 takes it too. */
+const RELAY_MOST = 100 * 1000 * 1000;
 /** How long a device that was asked has to put the files on the relay. */
 const ANSWER_WITHIN = 90_000;
 
@@ -209,7 +212,7 @@ export class CollectionSync {
     if (!c.devices || !kept) return false;
     const ways = [...this.io.ways(), ...this.serverWay(c)(kept.file)];
     if ((await this.fetch.bring(wantOf(kept.file), ways)).end === 'done') return true;
-    if (kept.file.size > MAX_FILE) return false;
+    if (kept.file.size > RELAY_MOST) return false;
     await this.byRelay([kept.file]);
     return (await readChunk(kept.file.id, kept.file.count - 1)) !== null && (await this.fetch.bring(wantOf(kept.file), [])).end === 'done';
   }
@@ -256,7 +259,7 @@ export class CollectionSync {
     const list: { id: string; offer: FileOffer }[] = [];
     for (const id of ids.slice(0, MOST_ASKED)) {
       const ref = refs.get(id);
-      if (!ref || ref.size > MAX_FILE) continue;
+      if (!ref || ref.size > RELAY_MOST) continue;
       try {
         list.push({ id, offer: await this.io.upload(ref) });
       } catch {

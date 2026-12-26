@@ -1019,7 +1019,7 @@ téléphone sur ce serveur, si bien que celui qui fait tourner le serveur peut r
   **Utiliser le serveur de LPHL**, sur l’écran d’accueil d’un espace sans serveur et sans discussions, en prend une
   aussi. Le téléphone fait son jeton lui-même et ne donne au serveur que son SHA-256. Une telle place est pour tes
   propres discussions : elle ne peut ni inviter ni prêter de places. Chaque jour, elle peut créer 20 files d’attente,
-  faire passer 50 Mo de fichiers par le serveur, prendre 30 fois ce qu’il faut à un appel par le serveur et envoyer 5000
+  faire passer 300 Mo de fichiers par le serveur, chacun de 100 Mo au plus, prendre 30 fois ce qu’il faut à un appel par le serveur et envoyer 5000
   messages vers d’autres serveurs : au-delà de l’une de ces limites, Erevos le dit, et ça reprend le lendemain. En même
   temps, elle peut avoir 8 Mo de messages en attente et 20 gardés pour plus tard, et toutes les places ouvertes ensemble
   occupent au plus la moitié de ce que le serveur garde de chacun, et de fichiers, pour ne jamais le remplir pour tout
@@ -1405,7 +1405,7 @@ dont l’{=Erevos} est plus ancien que ces marques ne dit rien, donc il reste so
   discussions de tes comptes Matrix, XMPP et Nostr}, avec une recherche ; jamais les discussions masquées. Les mots et
   les liens s’ouvrent dans le champ de message de celui que tu choisis, à relire et envoyer là ; une photo ou un
   fichier part dès que cette discussion ou ce groupe s’ouvre, une photo à la qualité que tu as choisie pour les photos{~,
-  et jamais en SMS}. Un fichier peut faire 100 Mo au plus{+ dans une discussion Erevos, 50 Mo sur Matrix et XMPP et 20 Mo
+  et jamais en SMS}. Un fichier peut faire 200 Mo au plus{+ dans une discussion Erevos, 50 Mo sur Matrix et XMPP et 20 Mo
   sur Nostr}. Il est chiffré dès son arrivée, avec une clé seulement dans la mémoire d’Erevos, et attend ainsi sur le
   téléphone, aussi pendant que tu donnes le mot de passe si Erevos se verrouille d’abord ; il disparaît une fois
   envoyé, ou quand tu quittes **Envoyer à**.
@@ -1838,7 +1838,7 @@ ne peut pas en lire un, Erevos le dit.
 
 Dans la discussion d’un contact, appuie sur **+** à côté du champ de message, qui s’ouvre là où était le clavier, puis
 sur **Photo** pour en choisir une parmi les photos du téléphone, **Appareil photo** pour en prendre une, ou **Fichier**
-pour tout le reste, jusqu’à 100 Mo. En dessous, **Qualité de la photo** règle comment partent les photos, et Erevos s’en
+pour tout le reste, jusqu’à 200 Mo. En dessous, **Qualité de la photo** règle comment partent les photos, et Erevos s’en
 souvient :
 
 - **Original** (par défaut) : la photo exactement telle qu’elle était, en pleine taille, sans perte de qualité. Seul ce
@@ -1848,7 +1848,7 @@ souvient :
   pour un fichier HEIC ou AVIF, ou plus grand, Erevos demande d’abord, car il ne peut pas les en retirer.
 - **90%** et **75% :** une nouvelle photo, plus petite, plus rapide à envoyer, qui ne dit rien d’autre que son image.
 
-Leurs photos et fichiers jusqu’à 16 Mo arrivent tout seuls ; appuie sur un plus gros pour le récupérer. Appuie sur une
+Leurs photos et fichiers jusqu’à 32 Mo arrivent tout seuls ; appuie sur un plus gros pour le récupérer. Appuie sur une
 photo pour la voir sur tout l’écran, avec sa taille : deux doigts ou un double appui zooment, un doigt la déplace tant
 qu’elle est zoomée, et un appui cache ou montre ce qu’il y a autour. Appuie sur un fichier pour l’enregistrer. Erevos
 tourne avec le téléphone tant que sa **Rotation automatique** est activée, et une photo montrée seule tourne même
@@ -2265,7 +2265,7 @@ l’admin, et seul l’admin ajoute ou retire des membres.
 - **Photos, fichiers et messages vocaux :** **+** à côté du champ envoie une photo ou un fichier, comme dans la
   discussion d’un contact, avec la même **Qualité de la photo** ; maintiens le micro pendant que tu parles, et relâche
   pour envoyer. Chacun est chiffré avec sa propre clé et déposé une fois sur ton serveur, et seuls son emplacement et sa
-  clé vont au groupe, dans son chiffrement. Le téléphone de chaque membre le prend là par son propre serveur : jusqu’à 16
+  clé vont au groupe, dans son chiffrement. Le téléphone de chaque membre le prend là par son propre serveur : jusqu’à 32
   Mo tout seul tant que le groupe est ouvert, un plus gros quand on appuie dessus. Appuie sur une photo pour la voir en
   entier, sur un fichier pour l’enregistrer, sur un message vocal pour l’écouter.
   - **Le serveur le garde 14 jours,** chiffré, car il ne peut pas savoir quand chaque membre l’a pris.
@@ -4515,7 +4515,7 @@ La Collection est un endroit chiffré pour tes photos, tes fichiers et tes dossi
 - **Dedans :** des onglets en haut : les **Photos** en grille par mois, les **Vidéos**, la **Musique**, les **Cartes** (celles que tu fais et les cartes .pkpass) et les autres **Fichiers** en listes, chacun avec au-dessus les dossiers qui en contiennent (**Fichiers** aussi les vides). **+** prend une photo avec l’appareil photo, qui va directement ici, et dans la galerie ou sur Immich seulement si tu l’actives (plus bas), apporte un fichier depuis les fichiers du téléphone, jusqu’à 16 Go, chiffré à mesure qu’il est lu, sans copie préalable, ou crée un nouveau dossier. Un appui long permet d’en choisir plusieurs, pour les déplacer, les envoyer ou les supprimer ; un appui long sur un dossier pour le renommer ou le supprimer, ce qui garde ses fichiers.
 - **Chiffrée :** chaque fichier est chiffré avec une clé à lui, en morceaux nommés au hasard parmi les morceaux des discussions, si bien que rien sur le téléphone ne distingue un fichier de la Collection d’une photo d’une discussion. Seul le catalogue propre à la Collection, scellé comme les discussions, dit lequel est lequel. La Collection reste hors des captures d’écran et se ferme quand l’espace se verrouille.
 - **Redemande :** là où l’espace a un mot de passe, la Collection le demande chaque fois qu’elle s’ouvre, et de nouveau quand Erevos a été quitté plus de 30 secondes, avant de rien montrer ; l’empreinte ou le visage marchent aussi là où ils déverrouillent Erevos. Les mauvais mots de passe comptent comme sur l’écran de verrouillage. La Collection d’un lieu masqué ne demande rien de plus, car les discussions masquées se ferment dès qu’on quitte Erevos.
-- **Depuis une discussion ou une autre app :** appuie longuement sur une photo ou un fichier d’une discussion, puis **Enregistrer dans la Collection** : il est copié dans la Collection du lieu de cette discussion. Depuis Partager d’une autre app, **Envoyer à** a la **Collection** en premier et demande dans quel dossier ; il y entre tel qu’il est arrivé, déjà chiffré, et ne se trouve donc jamais non chiffré sur le téléphone. Il peut faire jusqu’à 16 Go ; un fichier de plus de 100 Mo ne peut aller que dans la Collection, car une discussion prend 100 Mo au plus.
+- **Depuis une discussion ou une autre app :** appuie longuement sur une photo ou un fichier d’une discussion, puis **Enregistrer dans la Collection** : il est copié dans la Collection du lieu de cette discussion. Depuis Partager d’une autre app, **Envoyer à** a la **Collection** en premier et demande dans quel dossier ; il y entre tel qu’il est arrivé, déjà chiffré, et ne se trouve donc jamais non chiffré sur le téléphone. Il peut faire jusqu’à 16 Go ; un fichier de plus de 200 Mo ne peut aller que dans la Collection, car une discussion prend 200 Mo au plus.
 - **Hors de la Collection :** une photo s’ouvre en plein écran, pour balayer et zoomer, avec **Envoyer à une discussion**, **Enregistrer sur le téléphone**, **Informations** et **Supprimer**. Enregistrer sur le téléphone ou ouvrir un fichier avec une autre app le sort non chiffré, et Erevos le dit d’abord. Envoyer à une discussion laisse la copie de la Collection où elle est. Depuis la Collection d’un lieu caché, les fichiers vont seulement aux discussions et aux groupes de ce lieu caché, jamais à ceux de l’espace, et la Collection de l’espace jamais à un lieu caché. Glisse, ou utilise les flèches, pour la photo suivante ou la précédente ; **Diaporama** en haut les montre l’une après l’autre, toutes les 4 secondes, jusqu’à un toucher.
 - **Depuis une discussion :** **+** sous le champ du message, puis **Collection**, ouvre la Collection du lieu de cette discussion : touche les photos ou fichiers à envoyer, puis **Envoyer**, et ils partent dans cette discussion.
 - **Sauvegardes :** une sauvegarde contient la Collection avec le reste du téléphone. **Réglages** → **Données et appareils** → **Collection**, ou les trois points dans la Collection, peuvent laisser cette Collection hors des sauvegardes faites pendant qu’elle est ouverte : chaque Collection a son propre choix.

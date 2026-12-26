@@ -269,7 +269,7 @@ test("LPHL's place is promised only once taken, a home with no server warns firs
   assert.ok(home.indexOf("{server.kind === 'none' ? (") < doors && home.indexOf("{server.kind === 'refused' || server.kind === 'failed' ? (") < doors);
   // Under the two ways, a free place's limits for a day: LPHL's as they are set, another's in general.
   assert.ok(home.indexOf("{server.kind === 'ready' && server.open ? (") > doors);
-  assert.ok(home.includes("t('Free on LPHL’s server: up to 20 new contacts, 50 MB of files and 30 calls through it each day.')"));
+  assert.ok(home.includes("t('Free on LPHL’s server: up to 20 new contacts, 300 MB of files and 30 calls through it each day.')"));
   // The place is kept as a free one, and known as such only for the token it was given with.
   const place = read('lib/open-place.ts');
   assert.ok(place.includes('ownToken: { ...ownToken(LPHL_RELAY, token), open: true }'));

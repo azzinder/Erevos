@@ -98,7 +98,7 @@ test('an offer is read only when it holds together', () => {
   assert.equal(readOffer({ ...OFFER, relay: 'http://example.org' }), null);
   assert.equal(readOffer({ ...OFFER, key: 'x' }), null);
   assert.equal(readOffer({ ...OFFER, kind: 'virus' }), null);
-  assert.equal(readOffer({ ...OFFER, size: 200_000_000 }), null, 'over 100 MB');
+  assert.equal(readOffer({ ...OFFER, size: 200_000_001, chunk: 1024 * 1024, ids: 'ab'.repeat(24 * 191) }), null, 'over 200 MB');
   assert.equal(readOffer({ ...OFFER, name: '../../etc/passwd' })?.name, 'passwd');
   assert.equal(readOffer('nothing'), null);
 });

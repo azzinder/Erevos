@@ -407,7 +407,7 @@ open class ShareActivity : Activity() {
     // As an Erevos before this named its plain copies, and lib/collection-out.ts names a photo's.
     private const val OLD_COPY = "erevos-shared-"
     // As the Collection keeps at most (MOST_CHUNKS chunks of 1 MiB, lib/collection-data.ts
-    // MAX_COLLECTION_FILE), and the words a message holds. A chat sends at most 100 MB
+    // MAX_COLLECTION_FILE), and the words a message holds. A chat sends at most 200 MB
     // (lib/attachments.ts MAX_FILE): Send to offers a larger file only to the Collection.
     private val MOST_FILE = SealedFile.MOST_CHUNKS.toLong() * SealedFile.room(1 shl 20)
     private const val MOST_TEXT = 64 * 1024

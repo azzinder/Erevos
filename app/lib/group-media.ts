@@ -50,7 +50,14 @@ export async function sendGroupFile(
  * if its message went meanwhile, and then nothing is kept.
  */
 export async function takeGroupFile(groups: Groups, id: string, own: Relay, ref: FileRef, progress?: Progress, itself = false): Promise<FileRef | null> {
-  const taken = await takeFile(own, ref, progress, true, null, itself);
+  let taken: FileRef;
+  try {
+    taken = await takeFile(own, ref, progress, true, null, itself, undefined, true);
+  } catch (error) {
+    // What came stays for the next try only while its message does.
+    if (!groups.hasFile(id, ref.id)) await deleteChunks(ref.id, ref.count).catch(() => undefined);
+    throw error;
+  }
   if (await groups.setFile(id, taken)) return taken;
   await deleteChunks(taken.id, taken.count).catch(() => undefined);
   return null;

@@ -10,7 +10,7 @@ import { COPIES_LAST, EMPTY_FANOUT, keepFanoutFile, loadFanoutData, MAX_COPIES, 
 import { isReactionEmoji, isTag, newTag } from '../lock/history';
 
 import * as core from './core';
-import { readOffer, type FileOffer } from './attachments';
+import { fileSaid, readFileSaid, type FileOffer } from './attachments';
 import { acts, carriedOf, toCarry, type Carried } from './chat-parts';
 import { decodeCall, type CallSignal } from './call-signal';
 import { decodeGroup, encodeGroup, type GroupSignal } from './group-signal';
@@ -582,7 +582,7 @@ function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, t
       ...(got.length > 0 ? { got } : {}),
       ...(read.length > 0 ? { read } : {}),
       ...(voice ? { voice: encodeVoice(voice) } : {}),
-      ...(file ? { file } : {}),
+      ...(file ? fileSaid(file) : {}),
       ...(on > 0 ? { on, onAt } : {}),
       ...(ask ? { ask } : {}),
       ...(call ? { call } : {}),
@@ -750,13 +750,15 @@ function decodeReaction(value: unknown): Reaction | null {
 
 function decodeMessage(bytes: Uint8Array): Message {
   try {
-    const value = JSON.parse(utf8Decode(unpacked(bytes))) as Partial<Record<keyof Message, unknown>>;
+    const value = JSON.parse(utf8Decode(unpacked(bytes))) as Partial<Record<keyof Message | 'big', unknown>>;
+    const file = readFileSaid(value);
     return {
       from: typeof value.from === 'string' && /^[0-9a-f]{48}$/.test(value.from) ? value.from : '',
       relay: isRelay(value.relay) ? value.relay : '',
       relayKey: isRelayKey(value.relayKey) ? value.relayKey : '',
       spare: checkedSpare(value.spare),
-      text: typeof value.text === 'string' ? value.text : '',
+      // The words beside a large file are for an Erevos that cannot take it (lib/attachments.ts fileSaid).
+      text: typeof value.text === 'string' && !(file && value.big !== undefined) ? value.text : '',
       tag: isTag(value.tag) ? value.tag : '',
       erase: decodeErase(value.erase),
       timer: isTimer(value.timer) ? value.timer : null,
@@ -765,7 +767,7 @@ function decodeMessage(bytes: Uint8Array): Message {
       got: tags(value.got),
       read: tags(value.read),
       voice: decodeVoice(value.voice),
-      file: readOffer(value.file),
+      file,
       on: isOn(value.on) ? value.on : 0,
       onAt: isTime(value.onAt) ? value.onAt : 0,
       ask: value.ask === true,

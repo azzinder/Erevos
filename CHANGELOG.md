@@ -21,6 +21,13 @@ and 0.1.15 never came out.
 - **The app's own VPN is faster** (Android, with WireGuard): a message no longer waits for the far side to answer its
   first piece before the second goes, and photos and files come and go faster, more so the further away the server is,
   and on a weak signal too (#271).
+- **Files of up to 200 MB** in Erevos's own chats and groups (100 MB before), and photos and files of up to 32 MB come by
+  themselves (16 MB before); tap a bigger one to take it. A download cut on its way, or stopped by the day's limit, goes on
+  from the piece that was missing. From a free place on the server, a file can be 100 MB at most, and files take 300 MB a
+  day, sent and taken (50 MB before, once the server is set so). **Update Erevos on your linked devices too, and ask your
+  contacts to:** an older one cannot take a file over 100 MB, and shows a line that asks to update. The Collection's files
+  still go to your linked devices through the server up to 100 MB, and a file over 100 MB opens in another app only once
+  saved (#273).
 
 ### Under the hood
 
@@ -28,6 +35,8 @@ and 0.1.15 never came out.
   a wrong key, shows as the VPN being down, and nothing goes straight around it (#270).
 - What the app sends through its own WireGuard waits its turn in the app and is sent again as soon as it is known to be
   lost, as a phone's own connections do. One lost packet used to stop a large file for a second or more (#271).
+- The relay gives an open place 300 MB of files a day unless set (`EREVOS_RELAY_OPEN_FILES_MB`, 50 before). A relay with
+  open places wants more room for files than the 1024 MB it takes unless set (`EREVOS_RELAY_FILES_MB`) (#273).
 
 ## 3.2.2 (2026-12-26)
 

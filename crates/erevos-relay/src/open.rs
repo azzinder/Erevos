@@ -116,7 +116,7 @@ pub const DEFAULT_UNUSED_DAYS: u64 = 60;
 pub const DEFAULT_FIRST_DAYS: u64 = 7;
 /// Megabytes of files each open place may put or fetch through the relay a
 /// day, unless set (`EREVOS_RELAY_OPEN_FILES_MB`).
-pub const DEFAULT_FILES_MB: u64 = 50;
+pub const DEFAULT_FILES_MB: u64 = 300;
 /// Credentials for the call relay each open place may take a day, unless set
 /// (`EREVOS_RELAY_OPEN_CALLS`).
 pub const DEFAULT_CALLS: u64 = 30;
