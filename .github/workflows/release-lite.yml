@@ -113,7 +113,7 @@ jobs:
           LITE_TOKEN: ${{ secrets.LITE_RELEASES_TOKEN }}
           # As release.yml: builds that nothing names, with Erevos+'s test builds 126 to 136 on
           # azzinder/ErevosPlus, never published.
-          EREVOS_BUILT: "67 68 126 127 128 129 130 131 132 133 134 135 136"
+          EREVOS_BUILT: "67 68 126 127 128 129 130 131 132 133 134 135 136 168 169 170 171"
           RELEASES_REPO: azzinder/erevos-releases
         run: |
           # Every build so far, as release.yml reads them, Erevos Lite's among them: Erevos and Erevos

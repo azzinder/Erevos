@@ -8,9 +8,12 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## 3.2.2 (2026-12-25)
+## 3.2.2 (2026-12-26)
 
 Erevos 3.0.2 for Erevos's own chats and calls, with what is below.
+
+Checked by Erevos's own tests, but not tried by hand on a phone yet: the backup server taken by itself, the last fix of
+how soon a call is heard, the pattern on the lock screen, the QR code of a proxy, and the VPN with a real Mullvad account.
 
 ### For you
 
@@ -31,9 +34,13 @@ Erevos 3.0.2 for Erevos's own chats and calls, with what is below.
 - What goes to a contact's server through another is post-quantum too, and so is Tor's connection to its first relay
   where that relay can.
 
-## 3.0.2 (2026-12-25)
+## 3.0.2 (2026-12-26)
 
 Calls that no longer close Erevos on Android, a pattern on the lock screen, and post-quantum encryption in more places.
+
+Checked by Erevos's own tests, but not tried by hand on a phone yet: the backup server taken by itself, the last fix of
+how soon a call is heard, the pattern on the lock screen, the QR code of a proxy, **Touch phones** on Sailfish OS, and
+the VPN with a real Mullvad account.
 
 ### For you
 
