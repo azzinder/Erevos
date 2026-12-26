@@ -12,8 +12,12 @@ import { useEffect, useState } from 'react';
 // opens the place — the call offer waits on the place's message queue meanwhile, or, for a call to
 // the place's own Matrix or XMPP account, with that account (lib/matrix-calls.ts, lib/xmpp-calls.ts).
 
-/** A hidden call ringing now: which space and pocket, and when it began. */
-export type HiddenRinging = { space: number; pocket: number; at: number };
+/** A hidden call ringing now: which space and pocket, and when it began. `pin`: only the PIN answers it. */
+export type HiddenRinging = { space: number; pocket: number; at: number; pin?: true };
+
+/** Whether a call of the chat `where` is answered only with the PIN, also where the place receives
+ *  while closed: a Matrix one, as Element Call's window shows who is in it. */
+export const ringNeedsPin = (where: string): boolean => where.startsWith('matrix:');
 
 let ringing: HiddenRinging | null = null;
 const listeners = new Set<() => void>();

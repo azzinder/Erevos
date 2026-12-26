@@ -23,12 +23,13 @@ import { after, before, test } from 'node:test';
 import type { ConnectionConfig, Rtc } from '../lib/call';
 import { closeCall, shownCall } from '../lib/calls';
 import { setCore, type Core } from '../lib/core';
+import { setOpenHiddenPlace } from '../lib/hidden-contacts';
 import { hiddenRinging, setHiddenRinging } from '../lib/hidden-ring';
 import { onPlaceNetworkRing } from '../lib/network-notices';
 import { ICE, JINGLE, jingleToSdp, RTP, sdpToJingle } from '../lib/jingle-sdp';
 import { setThroughTor } from '../lib/relay';
 import { addCallLine, addXmppContact, NS, takeStanza, XmppError, type Taken, type XmppConnection, type XmppState } from '../lib/xmpp';
-import { startXmppCall, takeHeldXmppCall, watchXmppCalls, xmppCallSessions, xmppPlaceCalls, type XmppCallsSpace } from '../lib/xmpp-calls';
+import { startXmppCall, takeHeldXmppCall, watchXmppCalls, xmppCallSessions, xmppCalls, xmppPlaceCalls, type XmppCallsSpace } from '../lib/xmpp-calls';
 import { child, children, el, type XmlElement } from '../lib/xmpp-xml';
 import { FakeConnection, FakeStream, FakeTrack } from './fake-rtc';
 import { DOMAIN, person, Server, settle } from './xmpp-server';
@@ -686,6 +687,16 @@ test("a call to a closed hidden place's own account that receives rings with no 
     await both();
     const shown = shownCall()!;
     assert.equal(shown.place, xmppPlaceCalls);
+    // Answered with no PIN, its screen shows no name (#277); opened with the PIN, the contact's.
+    const lent = { space: 5, pocket: 2, key: new Uint8Array(32), erevos: () => [], messages: () => [], open: () => undefined, takeName: async () => '' };
+    setOpenHiddenPlace({ ...lent, nameless: true });
+    assert.equal(xmppPlaceCalls.nameless, true);
+    assert.ok(!xmppCalls.nameless);
+    setOpenHiddenPlace(lent);
+    assert.ok(!xmppPlaceCalls.nameless);
+    // They closed with its screen still there, saying it ended: no name comes on it.
+    setOpenHiddenPlace(null);
+    assert.equal(xmppPlaceCalls.nameless, true);
     assert.deepEqual([shown.call.id, shown.call.peer, shown.call.state, shown.call.video], ['p3', `xmpp:${BOB}`, 'incoming', true]);
     assert.equal(cameJmi(bob, 'ringing').attrs.from, cat.connection.fullJid);
     // The PIN on the ring screen answers it: this one, once.

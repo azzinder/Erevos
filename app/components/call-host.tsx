@@ -25,7 +25,7 @@ import { sha256Bytes, toHex, utf8Encode } from '../lib/crypto';
 import { learnSpaceNames, spaceCalls } from '../lib/space-calls';
 import { onSpaceGroupCall, spaceGroupCalls } from '../lib/space-groups';
 import { rtc } from '../lib/webrtc';
-import { watchMatrixVoip } from '../lib/matrix-voip';
+import { matrixVoip, watchMatrixVoip } from '../lib/matrix-voip';
 import { takeHeldXmppCall, watchXmppCalls, xmppCalls, xmppPlaceCalls, XMPP_PREFIX } from '../lib/xmpp-calls';
 import { xmppGroupCalls, xmppPlaceGroupCalls } from '../lib/xmpp-muji';
 import { elementCall } from '../lib/element-call-window';
@@ -237,7 +237,7 @@ export function CallHost() {
         // A hidden call just opened by its PIN on the ring screen (lib/hidden-ring.ts): the owner
         // already chose to answer it, so it is answered at once. Never a call of the space's; of a
         // hidden place's XMPP account, only one that rang while the place was closed (lib/xmpp-calls.ts).
-        const hidden = shown?.place === xmppPlaceCalls ? takeHeldXmppCall(call.id) : shown?.place !== spaceCalls && shown?.place !== xmppCalls;
+        const hidden = shown?.place === xmppPlaceCalls ? takeHeldXmppCall(call.id) : shown?.place !== spaceCalls && shown?.place !== xmppCalls && shown?.place !== matrixVoip;
         if (call.state === 'incoming' && hidden && takeHiddenAnswer()) {
           callAudio?.stopRinging?.();
           void callPermissions(call.video).then((granted) => (granted ? (setSpeaker(call.video), callAudio?.start(call.video), call.answer()) : call.decline()));

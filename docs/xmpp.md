@@ -452,7 +452,8 @@ nothing outside its hidden chats shows.
   call from one of its contacts is held (`hold`, `XmppCallsSpace.closed`): nothing is said back, the
   phone rings "Incoming call" with no name (`placeNetworkRang`, the hidden ring screen), and once the
   PIN opens the place within the minute it rings there (`promote`), answered at once when the PIN was
-  typed on the ring screen (`takeHeldXmppCall`, `components/call-host.tsx`). One taken back, ended,
+  typed on the ring screen (`takeHeldXmppCall`, `components/call-host.tsx`). **Answer** there takes it
+  with no PIN, on a screen with no name (`nameless`). One taken back, ended,
   answered on another device or not opened in time is kept as missed, or as its device said. A group
   call that comes then is kept as missed (`closedInvite` in `app/lib/xmpp-muji.ts`), as the place's own
   groups' are. Checked in `app/checks/xmpp-calls.check.ts` and `app/checks/xmpp-muji.check.ts`.

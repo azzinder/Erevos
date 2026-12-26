@@ -320,6 +320,12 @@ function callsOf(place: boolean): CallPlace {
       return jingleToSdp(s.initiate, 'initiator', s.id);
     },
 
+    // Answered with no PIN, as Erevos's own there; and once its hidden chats closed, while its screen says it ended.
+    get nameless() {
+      const open = openHiddenPlace();
+      return place && (!open || !!open.nameless);
+    },
+
     // Content-add adds media, and changes none: a video call answered without the camera says
     // video goes both ways all the same, as the apps here expect, and the camera goes on it later.
     addsOnly: true,

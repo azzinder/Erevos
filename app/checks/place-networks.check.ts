@@ -24,7 +24,7 @@ import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
 import { setOpenHiddenPlace, type OpenHiddenPlace } from '../lib/hidden-contacts';
 import { defaultMatrixHttp, sendText, setMatrixHttp, signIn, startChat, sync } from '../lib/matrix';
-import { followMatrixPlaces, matrixJoin, matrixNow, matrixSignIn, matrixUnread, runMatrix, stopMatrix } from '../lib/matrix-store';
+import { followMatrixPlaces, matrixCallAccount, matrixJoin, matrixNow, matrixSignIn, matrixUnread, runMatrix, stopMatrix } from '../lib/matrix-store';
 import { networkUnreadAt, onNetworkMessage, onPlaceNetworkMessage } from '../lib/network-notices';
 import { actingWhere, showWhere } from '../lib/network-place';
 import { DEFAULT_INBOX, LOOKUP_RELAYS, npubOf } from '../lib/nostr-dm';
@@ -372,6 +372,42 @@ test('Matrix: a place that receives while closed keeps syncing, and what comes t
     followMatrixPlaces(6, [], null);
     stopCame();
     stopPlaceCame();
+    stopMatrix();
+    setCurrentSpace(null);
+    setMatrixHttp(defaultMatrixHttp);
+  }
+});
+
+test('Matrix: in hidden chats opened for a call answered with no PIN, its account stays a closed place’s, so its calls wait for the PIN (#277)', { skip: !coreReady }, async () => {
+  const server = new Homeserver();
+  setMatrixHttp(async (request) => {
+    if (request.url.includes('/sync?timeout=30000')) await new Promise((resolve) => setTimeout(resolve, 20));
+    return server.answer(request);
+  });
+  const open = hiddenPlace(6, 2, randomBytes(32));
+  setCurrentSpace(6, randomBytes(32));
+  let stop = () => {};
+  try {
+    runMatrix();
+    setOpenHiddenPlace(open);
+    stop = watchPlaceNetworks();
+    await until(() => matrixNow('place').loaded, 'the place’s account to load');
+    await inPlace(() => matrixSignIn('eve', MATRIX_PASSWORD, HS));
+    const state = matrixCallAccount.place.now()!;
+    assert.ok(state);
+    assert.equal(matrixCallAccount.closed(state), null);
+
+    setOpenHiddenPlace({ ...open, nameless: true });
+    assert.equal(matrixCallAccount.place.now(), null);
+    const closed = matrixCallAccount.closed(state);
+    assert.deepEqual([closed?.space, closed?.pocket], [6, 2]);
+
+    // The PIN typed: the same account, the open place's.
+    setOpenHiddenPlace(open);
+    assert.equal(matrixCallAccount.place.now(), state);
+  } finally {
+    stop();
+    setOpenHiddenPlace(null);
     stopMatrix();
     setCurrentSpace(null);
     setMatrixHttp(defaultMatrixHttp);

@@ -270,7 +270,9 @@ nothing outside its hidden chats shows.
   (`MatrixCallsSpace.closed`): the phone rings "Incoming call" with no name (`placeNetworkRang`, the
   hidden ring screen), and once the PIN opens the place while it still rings, it rings there
   (`promote`, `MatrixCall.held`), answered at once when the PIN was typed on the ring screen
-  (`components/call-host.tsx`). One the caller left, turned down or answered on another device, or not
+  (`components/call-host.tsx`). Only the PIN answers it (`ringNeedsPin` in `app/lib/hidden-ring.ts`), as Element Call
+  shows names: in hidden chats opened for another call answered with no PIN (`OpenHiddenPlace.nameless`) the account
+  stays a closed place's (`app/lib/place-networks.ts`). One the caller left, turned down or answered on another device, or not
   opened in time, is kept as missed, or as its device said. Checked in `app/checks/matrix-calls.check.ts`.
 - `app/checks/place-networks.check.ts` checks the stores against the homeserver played in the checks,
   with the real core; not yet on a phone.

@@ -24,8 +24,8 @@ import { Button, Input, Text } from './ui';
 // whoever holds the phone sees a call, nothing of the hidden chats. A small, discreet sign opens a
 // PIN field; the right PIN opens the place and answers the call that waits on its message queue
 // (app/chat.tsx). Answer takes the call with no PIN where the place receives while closed, with
-// no name and the hidden chats left closed; elsewhere it asks for the PIN too. Decline stops the ring. A wrong PIN does nothing and
-// says nothing (searchHidden counts it apart, as the home search does), so it stays deniable.
+// no name and the hidden chats left closed; elsewhere, and for a Matrix call, it asks for the PIN
+// too. Decline stops the ring. A wrong PIN does nothing and says nothing (searchHidden counts it apart, as the home search does), so it stays deniable.
 // Over the password screen (`locked`, app/_layout.tsx) the PIN never stands in for the password:
 // the sign steps aside, the ringtone going on, for the password; once it opens the space, the ring
 // shows again and the sign opens the PIN field.
@@ -50,10 +50,10 @@ export function HiddenRingHost({ locked = false }: { locked?: boolean }) {
     };
   }, []);
   if (!ringing || shownCall() || shownGroupCall() || aside === ringing) return null;
-  return <HiddenRingScreen space={ringing.space} pocket={ringing.pocket} onSign={locked ? () => setAside(ringing) : undefined} />;
+  return <HiddenRingScreen space={ringing.space} pocket={ringing.pocket} needsPin={!!ringing.pin} onSign={locked ? () => setAside(ringing) : undefined} />;
 }
 
-function HiddenRingScreen({ space, pocket, onSign }: { space: number; pocket: number; onSign?: () => void }) {
+function HiddenRingScreen({ space, pocket, needsPin, onSign }: { space: number; pocket: number; needsPin: boolean; onSign?: () => void }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   // 'ringing' shows the call; 'pin' the field behind the discreet sign and Answer.
@@ -75,9 +75,10 @@ function HiddenRingScreen({ space, pocket, onSign }: { space: number; pocket: nu
   // open, lib/place-receiver.ts): the call is answered with no PIN, on a call screen with no name
   // and no face, and the hidden chats stay closed (app/chat.tsx `callOnly`), as the maintainer
   // chose. Hidden chats that only ring while closed (lib/hidden-ring.ts) have no key here before
-  // the PIN, so Answer asks for it there, as over the password screen it steps aside.
+  // the PIN, so Answer asks for it there, as over the password screen it steps aside. It asks for
+  // it for a Matrix call too, which would show names (lib/hidden-ring.ts ringNeedsPin).
   function answer() {
-    if (onSign || closing.current) return askPin();
+    if (onSign || needsPin || closing.current) return askPin();
     const place = receivingPlaces().find((one) => one.space === space && one.pocket === pocket);
     if (!place) return askPin();
     closing.current = true;
@@ -163,10 +164,9 @@ function HiddenRingScreen({ space, pocket, onSign }: { space: number; pocket: nu
 /**
  * What shows from Answer with no PIN (app/chat.tsx `callOnly`) until the call it answered comes, as
  * its caller may have hung up or the network be slow: the call screen's look, with no name and no
- * face, saying it connects, and **End**, which closes the hidden chats at once. `on`: the call came in
- * a window of its own, over this one (a Matrix call): only End stays, which ends it too.
+ * face, saying it connects, and **End**, which closes the hidden chats at once.
  */
-export function HiddenCallWaiting({ on = false, onEnd }: { on?: boolean; onEnd: () => void }) {
+export function HiddenCallWaiting({ onEnd }: { onEnd: () => void }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.screen}>
@@ -174,11 +174,9 @@ export function HiddenCallWaiting({ on = false, onEnd }: { on?: boolean; onEnd: 
         <View style={styles.face}>
           <PersonIcon color="rgba(255,255,255,0.32)" size={48} />
         </View>
-        {on ? null : (
-          <Text variant="body" color="rgba(255,255,255,0.8)" style={styles.shadow}>
-            {t('Connecting…')}
-          </Text>
-        )}
+        <Text variant="body" color="rgba(255,255,255,0.8)" style={styles.shadow}>
+          {t('Connecting…')}
+        </Text>
       </View>
       <View style={[styles.buttons, { paddingBottom: insets.bottom + 28 }]}>
         <Round title={t('End')} color="#C62828" onPress={onEnd} />

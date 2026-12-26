@@ -25,7 +25,7 @@ import { onContactQueuesChanged } from './contact-queues';
 import { currentGroupCall } from './group-call';
 import { placeGroupTells } from './hidden-contacts';
 import { startHiddenNotices } from './hidden-notices';
-import { hiddenRinging, onHiddenRingingChange, ringLeavesLock, setHiddenRinging } from './hidden-ring';
+import { hiddenRinging, onHiddenRingingChange, ringLeavesLock, ringNeedsPin, setHiddenRinging } from './hidden-ring';
 import { startHiddenRinging } from './hidden-ring-notices';
 import { iconNumberOn } from './icon-number';
 import { networkChanged } from './network-change';
@@ -636,7 +636,7 @@ export function startBackground(): () => void {
   // as for the space's calls, with its chat's own ringtone where that is known and chosen; stop after it has rung a while unanswered (a missed call).
   const onRing = (space: number, pocket: number, at = Date.now(), chat = '', video = false) => {
     if (currentCall() || currentGroupCall() || hiddenRinging()) return;
-    setHiddenRinging({ space, pocket, at });
+    setHiddenRinging({ space, pocket, at, ...(ringNeedsPin(chat) ? { pin: true as const } : {}) });
     try {
       // The notice says no more than a call: not that it is a video call.
       const tone = callTone(video, chat, pocket);

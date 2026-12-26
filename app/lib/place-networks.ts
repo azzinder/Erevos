@@ -34,7 +34,8 @@ export function watchPlaceNetworks(): () => void {
       closeAll();
       return;
     }
-    followMatrixPlaces(space, wanted, shown);
+    // Element Call shows names: with no PIN typed, a Matrix call still waits for it (lib/hidden-ring.ts).
+    followMatrixPlaces(space, wanted, open?.nameless ? null : shown);
     followXmppPlaces(space, wanted, shown);
     followNostrDmPlaces(space, wanted, shown);
   };
