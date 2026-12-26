@@ -2675,12 +2675,13 @@ Nessuno di essi vede ciò che scrivi o dici: resta crittografato end-to-end.
 **Da sapere:**
 
 - **Anche le foto e i file vanno diretti** (Android): ciò che supera 1 MB va direttamente dal tuo telefono a quello
-  del tuo contatto, mentre avete entrambi Erevos aperto e siete in **SPEED**. È la via più veloce, soprattutto sullo
+  del tuo contatto, mentre avete entrambi {=Erevos} aperto e siete in **SPEED**. È la via più veloce, soprattutto sullo
   stesso Wi-Fi. Il file non passa allora da nessun server, tranne una copia crittografata per i dispositivi collegati
   che uno di voi ha, e il telefono del tuo contatto vede il tuo indirizzo. Dove non si può, o se si interrompe, passa
   dal server, e l’altro telefono prende solo ciò che manca. Per un file di oltre 32 MB gli viene chiesto prima. I
   gruppi, le foto da vedere una volta, le chat impostate su **Tramite Tor**, i computer e ciò che invii con
-  **ANONYMOUS** o **INVISIBLE** passano sempre dal server.
+  **ANONYMOUS** o **INVISIBLE** passano sempre dal server.{+ Questo vale solo per le chat proprie di Erevos: un
+  file in una chat di un’altra rete passa dai server di quella rete.}
 - **Una chiamata non sempre può andare diretta:** alcune reti, soprattutto quelle mobili, non lasciano entrare nulla da
   fuori. Passa allora da un server per le chiamate, tramite il quale una chiamata si collega da qualsiasi rete. Quando
   nessuno dei due ha un server per le chiamate, la schermata della chiamata dice **Impossibile collegare direttamente la

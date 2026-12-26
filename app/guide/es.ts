@@ -2668,12 +2668,13 @@ Ninguno de ellos ve lo que escribes o dices: eso sigue cifrado de extremo a extr
 **Conviene saber:**
 
 - **Las fotos y los archivos también van directos** (Android): lo que pasa de 1 MB va directamente de tu teléfono al
-  de tu contacto mientras los dos tenéis Erevos abierto y estáis en **SPEED**. Es la vía más rápida, sobre todo en la
+  de tu contacto mientras los dos tenéis {=Erevos} abierto y estáis en **SPEED**. Es la vía más rápida, sobre todo en la
   misma wifi. El archivo no pasa entonces por ningún servidor, salvo una copia cifrada para los dispositivos
   vinculados que tenga uno de los dos, y el teléfono de tu contacto ve tu dirección. Donde no se puede, o si se corta,
   va por el servidor, y su teléfono solo toma lo que falta. Para un archivo de más de 32 MB se le pregunta antes. Los
   grupos, las fotos para ver una vez, los chats puestos en **Por Tor**, los ordenadores y lo que envías con
-  **ANONYMOUS** o **INVISIBLE** van siempre por el servidor.
+  **ANONYMOUS** o **INVISIBLE** van siempre por el servidor.{+ Esto vale solo para los chats propios de Erevos: un
+  archivo en un chat de otra red va por los servidores de esa red.}
 - **Una llamada no siempre puede ir directa:** algunas redes, sobre todo las móviles, no dejan entrar nada desde fuera.
   Entonces va por un servidor de llamadas, con el que una llamada conecta desde cualquier red. Cuando ninguno de los dos
   tiene un servidor de llamadas, la pantalla de la llamada dice **La llamada no se pudo conectar directamente**, y el

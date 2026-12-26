@@ -2795,12 +2795,13 @@ Aucun d’eux ne voit ce que tu écris ou dis : cela reste chiffré de bout en b
 **Bon à savoir :**
 
 - **Les photos et les fichiers vont directement aussi** (Android) : ce qui dépasse 1 Mo va directement de ton
-  téléphone à celui de ton contact, tant que vous avez tous les deux Erevos ouvert et êtes en **SPEED**. C’est la voie
+  téléphone à celui de ton contact, tant que vous avez tous les deux {=Erevos} ouvert et êtes en **SPEED**. C’est la voie
   la plus rapide, surtout sur le même Wi-Fi. Le fichier ne passe alors par aucun serveur, sauf une copie chiffrée pour
   les appareils associés que l’un de vous a, et le téléphone de ton contact voit ton adresse. Là où c’est impossible,
   ou si c’est coupé, il passe par le serveur, et l’autre téléphone ne prend que ce qui manque. Pour un fichier de plus
   de 32 Mo, on lui demande d’abord. Les groupes, les photos à voir une fois, les discussions réglées sur **Par Tor**,
-  les ordinateurs et ce que tu envoies avec **ANONYMOUS** ou **INVISIBLE** passent toujours par le serveur.
+  les ordinateurs et ce que tu envoies avec **ANONYMOUS** ou **INVISIBLE** passent toujours par le serveur.{+ Cela ne vaut que pour les discussions propres à Erevos : un
+  fichier dans une discussion d’un autre réseau passe par les serveurs de ce réseau.}
 - **Un appel ne peut pas toujours passer directement :** certains réseaux, surtout mobiles, ne laissent rien entrer de
   l’extérieur. Il passe alors par un serveur d’appel, par lequel un appel aboutit depuis n’importe quel réseau. Quand
   aucun de vous deux n’a de serveur d’appel, l’écran d’appel dit **L’appel n’a pas pu aboutir directement**, et la

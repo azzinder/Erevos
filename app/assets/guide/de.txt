@@ -2820,12 +2820,13 @@ Keiner von ihnen sieht, was du schreibst oder sagst: Das bleibt Ende-zu-Ende-ver
 **Gut zu wissen:**
 
 - **Auch Fotos und Dateien gehen direkt** (Android): Was größer als 1 MB ist, geht direkt von deinem Telefon an das
-  deines Kontakts, solange ihr beide Erevos offen habt und auf **SPEED** seid. Das ist der schnellste Weg, vor allem
+  deines Kontakts, solange ihr beide {=Erevos} offen habt und auf **SPEED** seid. Das ist der schnellste Weg, vor allem
   im selben WLAN. Die Datei geht dann über keinen Server, außer einer verschlüsselten Kopie für verknüpfte Geräte, die
   einer von euch hat, und das Telefon deines Kontakts sieht deine Adresse. Wo das nicht geht oder es abbricht, geht
   sie über den Server, und das andere Telefon lädt nur, was fehlt. Bei einer Datei über 32 MB wird dort erst gefragt.
   Gruppen, Fotos zum einmaligen Ansehen, Chats auf **Über Tor**, Computer und was du mit **ANONYMOUS** oder
-  **INVISIBLE** sendest, gehen immer über den Server.
+  **INVISIBLE** sendest, gehen immer über den Server.{+ Das gilt nur für die eigenen Chats von Erevos:
+  Eine Datei im Chat eines anderen Netzwerks geht über dessen Server.}
 - **Ein Anruf geht nicht immer direkt:** Manche Netze, vor allem Mobilfunknetze, lassen nichts von außen herein. Er geht
   dann über einen Anruf-Server, über den ein Anruf aus jedem Netz zustande kommt. Hat keiner von euch beiden einen
   Anruf-Server, sagt der Anrufbildschirm **Der Anruf kam nicht direkt zustande**, und der Chat behält diese Zeile.

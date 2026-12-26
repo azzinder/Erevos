@@ -2653,12 +2653,13 @@ Nenhum deles vê o que você escreve ou diz: isso continua criptografado de pont
 **Bom saber:**
 
 - **As fotos e os arquivos também vão direto** (Android): o que passa de 1 MB vai direto do seu celular para o do seu
-  contato, enquanto vocês dois estão com o Erevos aberto e em **SPEED**. É o caminho mais rápido, sobretudo no mesmo
+  contato, enquanto vocês dois estão com o {=Erevos} aberto e em **SPEED**. É o caminho mais rápido, sobretudo no mesmo
   Wi-Fi. O arquivo não passa então por nenhum servidor, exceto uma cópia criptografada para os dispositivos conectados
   que um de vocês tenha, e o celular do seu contato vê o seu endereço. Onde não dá, ou se for cortado, vai pelo
   servidor, e o outro celular baixa só o que falta. Para um arquivo de mais de 32 MB, pergunta-se antes ao contato. Os
   grupos, as fotos para ver uma vez, as conversas definidas como **Pelo Tor**, os computadores e o que você envia com
-  **ANONYMOUS** ou **INVISIBLE** vão sempre pelo servidor.
+  **ANONYMOUS** ou **INVISIBLE** vão sempre pelo servidor.{+ Isso vale só para as conversas próprias do Erevos: um
+  arquivo em uma conversa de outra rede vai pelos servidores dessa rede.}
 - **Uma chamada nem sempre consegue ir direto:** algumas redes, sobretudo as móveis, não deixam nada entrar de fora. Ela
   passa então por um servidor de chamadas, pelo qual uma chamada conecta de qualquer rede. Quando nenhum dos dois tem um
   servidor de chamadas, a tela da chamada diz **A chamada não conectou direto**, e a conversa guarda essa linha.

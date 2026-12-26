@@ -2482,7 +2482,8 @@ None of them sees what you write or say: that stays end-to-end encrypted.
   file then goes through no server, but for an encrypted copy to the linked devices either of you has, and your
   contact's phone sees your address. Where it cannot, or is cut, it goes through the server, and their phone takes
   only what is missing. For a file of over 32 MB they are asked first. Groups, photos to see once, chats set to
-  **Through Tor**, computers, and what you send with **ANONYMOUS** or **INVISIBLE** always go through the server.
+  **Through Tor**, computers, and what you send with **ANONYMOUS** or **INVISIBLE** always go through the server.{+ This is for
+  Erevos's own chats alone: a file in a chat of another network goes through that network's servers.}
 - **A call cannot always go straight:** some networks, mobile ones above all, let nothing in from outside. It then goes
   through a call server, which connects from any network. Where neither of you has a call server, the call screen says
   **The call could not connect directly**, and the chat keeps that line.

@@ -163,6 +163,34 @@ test("Erevos+ keeps «Erevos» where it speaks of the other person's app or of w
   }
 });
 
+test("a file straight from phone to phone needs both to have «Erevos» open, whichever theirs is, and is of its own chats (#275)", async () => {
+  const both = [...KEEPS_EREVOS].filter((text) => text.includes('goes straight from phone to phone too'));
+  const news = [...KEEPS_SOME.keys()].filter((text) => text.startsWith('**Photos and files straight from phone to phone**'));
+  assert.deepEqual([both.length, news.length], [1, 1]);
+  const flags = globalThis as { __EREVOS_PLAIN_NAMES__?: boolean };
+  const was = flags.__EREVOS_PLAIN_NAMES__;
+  try {
+    flags.__EREVOS_PLAIN_NAMES__ = false;
+    for (const lang of ['de', 'el', 'en', 'es', 'fr', 'it', 'pt', 'sh'] as const) {
+      await setLang(lang);
+      for (const [edition, name] of [['plus', 'Erevos+'], ['lite', 'Erevos Lite']] as const) {
+        const names = (text: string) => text.match(/Erevos(?:\+| Lite)?/g);
+        assert.deepEqual(names(tFor(edition, both[0]!)), ['Erevos'], `${lang} ${edition}`);
+        assert.deepEqual(names(tFor(edition, news[0]!)), [name, 'Erevos'], `${lang} ${edition}`);
+      }
+      // The guide's paragraph of it, as its source is.
+      const guide = readFileSync(new URL(`../guide/${lang}.ts`, import.meta.url), 'utf8');
+      const said = guide.split(/\n(?=- )/).filter((item) => /\*\*SPEED\*\*/.test(item) && /32 M[Bo]/.test(item) && item.includes('ANONYMOUS'));
+      assert.equal(said.length, 1, lang);
+      assert.equal(said[0]!.split('{+')[0]!.match(/\{=Erevos\}|Erevos/g)?.join(), '{=Erevos}', lang);
+      assert.equal(said[0]!.includes('{+'), true, lang);
+    }
+  } finally {
+    await setLang('en');
+    flags.__EREVOS_PLAIN_NAMES__ = was;
+  }
+});
+
 test("Erevos Lite keeps «Erevos» for the other person's app, and its guide names what the app shows as the app does", async () => {
   const flags = globalThis as { __EREVOS_PLAIN_NAMES__?: boolean };
   const was = flags.__EREVOS_PLAIN_NAMES__;

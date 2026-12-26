@@ -2540,11 +2540,12 @@ Nijedan od njih ne vidi šta pišete ili govorite: to ostaje šifrirano s kraja 
 **Dobro je znati:**
 
 - **I fotografije i datoteke idu direktno** (Android): sve veće od 1 MB ide direktno s vašeg telefona na telefon vašeg
-  kontakta, dok oboje imate otvoren Erevos i na **SPEED** ste. To je najbrži put, naročito na istom Wi-Fi-ju. Datoteka
+  kontakta, dok oboje imate otvoren {=Erevos} i na **SPEED** ste. To je najbrži put, naročito na istom Wi-Fi-ju. Datoteka
   tada ne ide ni preko jednog servera, osim šifrirane kopije za povezane uređaje koje neko od vas ima, a telefon vašeg
   kontakta vidi vašu adresu. Gdje to ne može, ili ako se prekine, ide preko servera, a drugi telefon preuzima samo ono
   što nedostaje. Za datoteku veću od 32 MB prvo se pita. Grupe, fotografije za jedno gledanje, razgovori postavljeni
-  na **Preko Tora**, računari i ono što šaljete sa **ANONYMOUS** ili **INVISIBLE** uvijek idu preko servera.
+  na **Preko Tora**, računari i ono što šaljete sa **ANONYMOUS** ili **INVISIBLE** uvijek idu preko servera.{+ To važi samo za vlastite razgovore aplikacije
+  Erevos: datoteka u razgovoru druge mreže ide preko servera te mreže.}
 - **Poziv ne ide uvijek direktno:** neke mreže, naročito mobilne, ne puštaju ništa izvana. Tada ide preko servera za
   pozive, preko kojeg se poziv uspostavlja iz bilo koje mreže. Kada nijedno od vas nema server za pozive, ekran poziva
   kaže **Poziv se nije uspostavio direktno**, a razgovor zadržava taj red.

@@ -28,7 +28,7 @@ export const NEXT: Changes = {
     mark("**The proxy of an Erevos server as the backup of WireGuard** (Android, Settings, VPN of the app): the backup proxy can be a Shadowsocks server too, and **Scan a QR code** there fills it in."),
     mark("**A WireGuard file and a proxy stay saved side by side** (Android, Settings, VPN of the app): adding one deleted the other. Now you choose there which one Erevos uses, with a tap."),
     mark("**Files of up to 200 MB** in Erevos's own chats and groups, twice as large as before, and photos and files of up to 32 MB come by themselves; tap a bigger one to take it. One cut on its way goes on from where it stopped. From a free place on the server: 100 MB a file and 300 MB a day. Update Erevos on your linked devices too, and ask your contacts to: an older one shows only a line about a file over 100 MB."),
-    mark("**Photos and files straight from phone to phone** (Android): with you both on SPEED and Erevos open, one of over 1 MB goes straight to your contact's phone, the fastest way, above all on the same Wi-Fi. Where it cannot, or is cut on its way, it goes on through the server. Your contact needs this version too."),
+    mark("**Photos and files straight from phone to phone** (Android), in Erevos's own chats: with you both on SPEED and Erevos open, one of over 1 MB goes straight to your contact's phone, the fastest way, above all on the same Wi-Fi. Where it cannot, or is cut on its way, it goes on through the server. Your contact needs this version too."),
   ],
   underTheHood: [],
 };
