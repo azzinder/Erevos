@@ -11,6 +11,9 @@
 // found. Their JavaScript finds no native module
 // (requireOptionalNativeModule), as in a browser, and lib/modules.ts never offers them.
 //
+// Neither Erevos Lite nor the plain Erevos has Matrix, so Element Call's window (erevos-webcall) and
+// Element Call itself, a web app of 7 MB that npm's package carries built, are left out of both.
+//
 // What the Collection's module brings for the Collection alone goes too: the Camera's icon among
 // the phone's apps and the activity it opens, and the one other cameras show what they took with
 // (ReviewActivity, #230) (modules/erevos-collection AndroidManifest.xml), named
@@ -20,7 +23,10 @@
 const { withAndroidManifest, withSettingsGradle } = require('expo/config-plugins');
 
 /** The local modules Erevos Lite has not. */
-const NOT_IN_LITE = ['erevos-phone', 'erevos-sms'];
+const NOT_IN_LITE = ['erevos-phone', 'erevos-sms', 'erevos-webcall'];
+
+/** The local modules the plain Erevos has not: Matrix calls' own. */
+const NOT_IN_EREVOS = ['erevos-webcall'];
 
 /** What the Collection's manifest declares for its camera, which Erevos Lite has not: by kind. */
 const { THEME_COLORS } = require('./with-launcher-icons');
@@ -39,7 +45,7 @@ const CAMERA_NOT_IN_LITE = {
 const TOOLS = 'http://schemas.android.com/tools';
 
 const USE = 'expoAutolinking.useExpoModules()';
-const MARK = '// Erevos Lite: modules left out (plugins/with-edition-modules.js)';
+const MARK = '// Modules this edition has not (plugins/with-edition-modules.js)';
 
 /** `contents` of settings.gradle with `names` left out of autolinking. */
 function excluding(contents, names) {
@@ -64,11 +70,12 @@ function removing(manifest, names) {
 }
 
 module.exports = function withEditionModules(config, { edition } = {}) {
-  if (edition !== 'lite') return config;
+  if (edition !== 'lite' && edition !== 'erevos') return config;
   const without = withSettingsGradle(config, (c) => {
-    c.modResults.contents = excluding(c.modResults.contents, NOT_IN_LITE);
+    c.modResults.contents = excluding(c.modResults.contents, edition === 'lite' ? NOT_IN_LITE : NOT_IN_EREVOS);
     return c;
   });
+  if (edition !== 'lite') return without;
   return withAndroidManifest(without, (c) => {
     c.modResults = removing(c.modResults, CAMERA_NOT_IN_LITE);
     return c;
@@ -78,4 +85,5 @@ module.exports = function withEditionModules(config, { edition } = {}) {
 module.exports.excluding = excluding;
 module.exports.removing = removing;
 module.exports.NOT_IN_LITE = NOT_IN_LITE;
+module.exports.NOT_IN_EREVOS = NOT_IN_EREVOS;
 module.exports.CAMERA_NOT_IN_LITE = CAMERA_NOT_IN_LITE;

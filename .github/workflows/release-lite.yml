@@ -212,7 +212,7 @@ jobs:
           npm ci
           npx expo prebuild --platform android --no-install
           # Erevos Lite leaves the Phone and the SMS out (plugins/with-edition-modules.js).
-          grep -q "expoAutolinking.exclude = \['erevos-phone', 'erevos-sms'\]" android/settings.gradle \
+          grep -q "expoAutolinking.exclude = \['erevos-phone', 'erevos-sms', 'erevos-webcall'\]" android/settings.gradle \
             || { echo "::error::settings.gradle does not leave out the Phone and the SMS"; cat android/settings.gradle; exit 1; }
 
       # Gradle's own download, and the plugins it fetches before it builds anything (React Native's

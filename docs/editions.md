@@ -42,6 +42,8 @@ and script names the plain Erevos `erevos`.
   `networks` feature. `app/modules/erevos-core/android/build.gradle` builds it without them for
   every edition but Erevos+; asked anyway, they answer that they are in Erevos+. Nostr for Erevos's
   own messages (relays carrying sealed packets) is in all three.
+- Element Call (`erevos-webcall`), for Matrix calls, is in Erevos+ alone:
+  `app/plugins/with-edition-modules.js` leaves it out of the plain Erevos and Erevos Lite.
 - Erevos Lite: `app/plugins/with-edition-modules.js` leaves the Phone's and the SMS's native modules
   (`erevos-phone`, `erevos-sms`) out of the app (`expoAutolinking.exclude` in settings.gradle), so
   neither their code nor the permissions of their manifests (calls, call log, SMS, MMS) are in it.

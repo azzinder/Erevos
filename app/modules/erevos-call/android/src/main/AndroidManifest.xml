@@ -39,6 +39,10 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   </queries>
 
   <application>
+    <!-- No web page in Erevos tells Google where it goes (Safe Browsing), nor how WebView fares (its metrics). -->
+    <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+    <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+
     <service
       android:name="expo.modules.erevoscall.ReceiveService"
       android:exported="false"

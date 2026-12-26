@@ -295,7 +295,7 @@ test("a test APK of Erevos Lite is looked at as its release is: its app, and not
   const looks = [...new Set(release.filter((line) => /^if (grep -E "SMS|unzip -p)/.test(line)))];
   assert.equal(looks.length, 2);
   for (const look of looks) assert.ok(trial.includes(look), look);
-  assert.ok(trial.some((line) => line.includes("expoAutolinking.exclude = \\['erevos-phone', 'erevos-sms'\\]")));
+  assert.ok(trial.some((line) => line.includes("expoAutolinking.exclude = \\['erevos-phone', 'erevos-sms', 'erevos-webcall'\\]")));
   assert.ok(trial.some((line) => line.includes('lite) app=app.erevos.lite ;; *) app=app.erevos ;;')));
 });
 

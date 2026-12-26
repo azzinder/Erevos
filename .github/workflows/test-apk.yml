@@ -134,7 +134,7 @@ jobs:
           npm ci
           npx expo prebuild --platform android --no-install
           # Erevos Lite leaves the Phone and the SMS out (plugins/with-edition-modules.js).
-          [ "$EREVOS_EDITION" != lite ] || grep -q "expoAutolinking.exclude = \['erevos-phone', 'erevos-sms'\]" android/settings.gradle \
+          [ "$EREVOS_EDITION" != lite ] || grep -q "expoAutolinking.exclude = \['erevos-phone', 'erevos-sms', 'erevos-webcall'\]" android/settings.gradle \
             || { echo "::error::settings.gradle does not leave out the Phone and the SMS"; cat android/settings.gradle; exit 1; }
 
       # As in the releases (release-android.yml says why): before the release key is there.

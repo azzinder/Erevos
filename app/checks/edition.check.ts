@@ -284,6 +284,25 @@ test("Erevos Lite's app has no Camera: its icon among the phone's apps and what 
   assert.equal(inEdition('collection', 'erevos'), true);
 });
 
+test('Element Call is in Erevos+ alone, and every edition keeps web pages from telling Google where they go', () => {
+  const plugin = createRequire(import.meta.url)('../plugins/with-edition-modules.js') as {
+    NOT_IN_LITE: string[]; NOT_IN_EREVOS: string[]; excluding: (contents: string, names: string[]) => string;
+  };
+  assert.deepEqual(plugin.NOT_IN_EREVOS, ['erevos-webcall']);
+  assert.deepEqual(plugin.NOT_IN_LITE, ['erevos-phone', 'erevos-sms', 'erevos-webcall']);
+  assert.equal(inEdition('matrix', 'erevos') || inEdition('matrix', 'lite'), false);
+  // Left out before the modules are found, and once, however often it is asked.
+  const settings = 'expoAutolinking.useExpoModules()\n';
+  const once = plugin.excluding(settings, plugin.NOT_IN_EREVOS);
+  assert.match(once, /expoAutolinking\.exclude = \['erevos-webcall'\]\nexpoAutolinking\.useExpoModules\(\)/);
+  assert.equal(plugin.excluding(once, plugin.NOT_IN_EREVOS), once);
+  // WebView's Safe Browsing and metrics are turned off by a module that no edition leaves out.
+  assert.ok(![...plugin.NOT_IN_LITE, ...plugin.NOT_IN_EREVOS].includes('erevos-call'));
+  const manifest = readFileSync('modules/erevos-call/android/src/main/AndroidManifest.xml', 'utf8');
+  assert.match(manifest, /WebView\.EnableSafeBrowsing" android:value="false"/);
+  assert.match(manifest, /WebView\.MetricsOptOut" android:value="true"/);
+});
+
 test("the guide's post-quantum calls keep «Erevos» for the other person's app, in every edition", async () => {
   // The other phone may have any edition: the lines say Erevos in Erevos Lite and Erevos+ too.
   const says = ['between two Erevos new enough', 'with an older Erevos on the other side', 'Between two Erevos new enough, its frames', 'between Erevos new enough, post-quantum too'];
