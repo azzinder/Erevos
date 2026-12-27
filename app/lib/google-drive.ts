@@ -16,6 +16,9 @@ import {
   passing,
   sendBare,
   sentOf,
+  Silent,
+  SILENT_TRIES,
+  stoppedText,
   tooLargeText,
   tryAgain,
   Unreached,
@@ -31,6 +34,7 @@ import { CAN_DRIVE, DRIVE_CLIENT_ID, DRIVE_PACKAGE } from './google-drive-ids';
 import { t } from './i18n';
 import type { HttpMethod } from './net-http';
 import { secureDelete, secureGet, secureSet } from './secure';
+import { StoppedError, unlessStopped } from './server-silence';
 import { keyFrom, type StoreKey } from './store-key';
 
 // Automatic backups (lib/backup-folder.ts) kept in Google Drive too, when the owner wants it, on
@@ -434,7 +438,7 @@ async function madeFolder(account: DriveAccount): Promise<string> {
 
 // The settings with the folder Erevos made in the Drive: the one kept while it is there and not in
 // the bin, else the one found by its name, or a new one, and what went to the one before forgotten.
-async function folderThere(drive: DriveBackup): Promise<DriveBackup> {
+async function folderThere(drive: DriveBackup, stop?: AbortSignal): Promise<DriveBackup> {
   if (drive.folder) {
     const answer = await call(drive, 'GET', `${FILES}/${drive.folder}?fields=id,trashed`, { most: LIST_MOST });
     if (answer.status !== 404) {
@@ -445,6 +449,7 @@ async function folderThere(drive: DriveBackup): Promise<DriveBackup> {
   }
   const folder = (await foundFolder(drive)) || (await madeFolder(drive));
   const next: DriveBackup = folder === drive.folder ? drive : { ...drive, folder, names: [], parts: {}, held: [], unfinished: [], locked: [], last: 0 };
+  if (stop?.aborted) throw new StoppedError('stopped');
   await saveDriveBackup(next);
   return next;
 }
@@ -521,6 +526,7 @@ async function resumable(account: DriveAccount, name: string, bytes: Uint8Array)
 // CloudError with why not.
 async function upload(account: DriveAccount, name: string, bytes: Uint8Array): Promise<DriveFile> {
   let id = '';
+  let silences = 0;
   await tryAgain(async () => {
     try {
       const answer = bytes.length > RESUMABLE_ABOVE ? await resumable(account, name, bytes) : await multipart(account, name, bytes);
@@ -529,7 +535,7 @@ async function upload(account: DriveAccount, name: string, bytes: Uint8Array): P
       return { said, again: drivePassing(answer) };
     } catch (error) {
       if (!(error instanceof Unreached)) throw error;
-      return { said: error.message, again: true };
+      return { said: error.message, again: !(error instanceof Silent) || ++silences < SILENT_TRIES };
     }
   });
   return { id: ID.test(id) ? id : '', name, size: bytes.length, when: Date.now() };
@@ -567,13 +573,17 @@ function drivePlace(account: DriveAccount): BarePlace {
       let files: Map<string, DriveFile[]>;
       try {
         files = await there();
-      } catch {
+      } catch (error) {
+        if (error instanceof Silent) throw error;
         return false;
       }
       for (const file of files.get(name) ?? []) {
         const status = await call(account, 'DELETE', `${FILES}/${file.id}`).then(
           (answer) => answer.status,
-          () => 0,
+          (error) => {
+            if (error instanceof Silent) throw error;
+            return 0;
+          },
         );
         if (status !== 404 && (status < 200 || status >= 300)) return false;
         const left = (files.get(name) ?? []).filter((each) => each.id !== file.id);
@@ -594,7 +604,8 @@ function drivePlace(account: DriveAccount): BarePlace {
 /**
  * Sends a bare backup to Google Drive as sendToCloud does to a server (sendBare): into the folder
  * Erevos made there, made again should it be gone, and what went to the one before then forgotten.
- * Returns the settings as they are after it; one that failed says why in `error`.
+ * Returns the settings as they are after it; one that failed says why in `error`. `stop` ends it at
+ * once, as sendToCloud's does.
  */
 export async function sendToDrive(
   drive: DriveBackup,
@@ -603,12 +614,13 @@ export async function sendToDrive(
   now = Date.now(),
   book?: Map<string, PartMade[]>,
   check?: CheckSent<DriveBackup>,
+  stop?: AbortSignal,
 ): Promise<DriveBackup> {
   let start: DriveBackup;
   try {
-    start = await folderThere(drive);
+    start = await unlessStopped(folderThere(drive, stop), stop);
   } catch (error) {
-    const failed = { ...drive, error: errorText(error) };
+    const failed = { ...drive, error: error instanceof StoppedError ? stoppedText() : errorText(error) };
     const stored = await loadDriveBackup();
     if (stored && stored.refresh === drive.refresh) await saveDriveBackup({ ...stored, error: failed.error });
     return failed;
@@ -617,10 +629,20 @@ export async function sendToDrive(
   // while it went, what this run knows went is not written back (as for a server, sendToCloud).
   const write = async (value: DriveBackup) => {
     const stored = await loadDriveBackup();
+    if (stop?.aborted) throw new StoppedError('stopped');
     if (!stored || stored.refresh !== start.refresh) return;
     await saveDriveBackup({ ...stored, ...sentOf(value), folder: value.folder });
   };
-  return sendBare(start, drivePlace(start), write, make, keep, now, book, check);
+  try {
+    return await unlessStopped(sendBare(start, drivePlace(start), write, make, keep, now, book, check, stop), stop);
+  } catch (error) {
+    if (!(error instanceof StoppedError)) throw error;
+    const stored = await loadDriveBackup();
+    if (!stored || stored.refresh !== start.refresh) return stored ?? start;
+    const left = { ...stored, error: stoppedText() };
+    await saveDriveBackup(left);
+    return left;
+  }
 }
 
 /**

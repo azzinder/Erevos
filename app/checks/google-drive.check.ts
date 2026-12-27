@@ -46,6 +46,7 @@ import {
 } from '../lib/google-drive';
 import { CAN_DRIVE, canDrive, DRIVE_CLIENT_ID, DRIVE_CLIENT_IDS, driveClientFor } from '../lib/google-drive-ids';
 import { hrefLink, linkHref } from '../lib/open-link';
+import { setSilence } from '../lib/server-silence';
 import { PACKAGES } from '../lib/update-channel';
 import { NEXT, VERSIONS, whatsNewOf } from '../lib/whats-new';
 
@@ -574,6 +575,41 @@ test('backups go in one request, or a resumable upload above 5 MB, and the oldes
     assert.equal(gone.missing, 1);
     assert.ok(!checkedWhole(gone));
   } finally {
+    done(google);
+  }
+});
+
+test('#281: Google Drive that takes a file and says nothing is asked twice and left; a restore does not wait for it', async () => {
+  const google = fresh();
+  let hung = 0;
+  try {
+    const drive = await signedIn(google);
+    setCloudHttp(async (method, url, headers, body, most, tor) => {
+      if (url.includes('/upload/')) {
+        hung++;
+        return new Promise<never>(() => undefined);
+      }
+      return google.http(method, url, headers, body, most, tor);
+    });
+    setSilence(20);
+    const failed = await sendToDrive(drive, async () => randomBytes(1000), 3, NOW);
+    assert.match(failed.error, /did not answer in time/);
+    assert.equal(hung, 2);
+    setSilence(3000);
+    const stop = new AbortController();
+    const going = sendToDrive(failed, async () => randomBytes(1000), 3, NOW + 1, undefined, undefined, stop.signal);
+    while (hung < 3) await new Promise((resolve) => setTimeout(resolve, 5));
+    stop.abort();
+    assert.match((await going).error, /stopped for the restore/);
+    assert.match((await loadDriveBackup())!.error, /stopped for the restore/);
+    assert.equal(hung, 3);
+    // Whole once it answers, with nothing left of the ones before.
+    setCloudHttp(google.http);
+    const sent = await sendToDrive((await loadDriveBackup())!, async () => randomBytes(1000), 3, NOW + 2);
+    assert.equal(sent.error, '');
+    assert.deepEqual(google.inFolder().filter((file) => !file.folder).map((file) => file.name), sent.names);
+  } finally {
+    setSilence(null);
     done(google);
   }
 });

@@ -55,10 +55,10 @@ export function BackupHealthCard({ health, when, place, holds, tested, readBack,
         </Text>
       ) : (
         <>
-          <Text style={hint}>{health.at ? t('{when}, in {place}.', { when, place }) : t('None yet: the first is made while Erevos is open.')}</Text>
+          <Text style={hint}>{health.at ? t('{when}, in {place}.', { when, place }) : health.kind === 'late' ? t('There is one, but this device’s clock was ahead when it was made, so when is not known.') : t('None yet: the first is made while Erevos is open.')}</Text>
           {health.kind === 'late' ? (
             <Text variant="caption" color={colors.warning} style={hint}>
-              {t('It is older than automatic backups should leave it. Keep Erevos open for a moment, or press Back up now.')}
+              {health.at ? t('It is older than automatic backups should leave it. Keep Erevos open for a moment, or press Back up now.') : t('Erevos makes a new one by itself. Keep it open for a moment, or press Back up now.')}
             </Text>
           ) : null}
           {health.problem ? (

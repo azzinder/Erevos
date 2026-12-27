@@ -30,7 +30,14 @@ export const HTTP_MOST = 100 * 1024 * 1024;
 
 export type HttpMethod = 'GET' | 'PUT' | 'POST' | 'DELETE' | 'PROPFIND' | 'MKCOL';
 export type HttpAnswer = { status: number; bytes: Uint8Array; reason?: string; location?: string };
-export type Http = (method: HttpMethod, url: string, headers: Record<string, string>, body?: Uint8Array, most?: number) => Promise<HttpAnswer>;
+
+/** How a request is watched by one who waits for it only so long (lib/backup-cloud.ts): `signal`
+ *  ends it, `alive` is told each time something of the answer came, or it begins anew another way,
+ *  and `bounded` that from here the way it goes ends one that got no answer by itself, as the core
+ *  does through Tor (crates/erevos-tor) and the desktop app's shell. */
+export type Watch = { signal: AbortSignal; alive(): void; bounded(): void };
+
+export type Http = (method: HttpMethod, url: string, headers: Record<string, string>, body?: Uint8Array, most?: number, watch?: Watch) => Promise<HttpAnswer>;
 
 const megabytes = (bytes: number) => String(Math.floor(bytes / (1024 * 1024)));
 
@@ -47,9 +54,10 @@ export class HttpTooLargeError extends Error {
 /**
  * The body of `response`, `most` bytes at most: throws HttpTooLargeError as soon as the length the
  * server says, or the bytes read so far, pass it, and calls `stop` (which aborts the request) so
- * no more comes. With no stream to read, the length said is weighed, then the whole body.
+ * no more comes. With no stream to read, the length said is weighed, then the whole body. `alive`
+ * is told of each piece that came.
  */
-export async function readCapped(response: Response, most: number, stop?: () => void): Promise<Uint8Array> {
+export async function readCapped(response: Response, most: number, stop?: () => void, alive?: () => void): Promise<Uint8Array> {
   const reader = response.body && typeof response.body.getReader === 'function' ? response.body.getReader() : null;
   const tooLarge = () => {
     if (reader) void reader.cancel().catch(() => undefined);
@@ -68,6 +76,7 @@ export async function readCapped(response: Response, most: number, stop?: () => 
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
+    alive?.();
     if (!value?.length) continue;
     got += value.length;
     if (got > most) throw tooLarge();
@@ -84,7 +93,7 @@ export async function readCapped(response: Response, most: number, stop?: () => 
 }
 
 /** A request straight, its answer read with readCapped. GETs go through the fetch that streams. */
-export async function fetchCapped(url: string, init: RequestInit, most: number = HTTP_MOST): Promise<{ response: Response; bytes: Uint8Array }> {
+export async function fetchCapped(url: string, init: RequestInit, most: number = HTTP_MOST, alive?: () => void): Promise<{ response: Response; bytes: Uint8Array }> {
   const stop = new AbortController();
   const outer = init.signal;
   if (outer) {
@@ -93,14 +102,15 @@ export async function fetchCapped(url: string, init: RequestInit, most: number =
   }
   const method = (init.method ?? 'GET').toUpperCase();
   const response = await (method === 'GET' ? streamingFetch : fetch)(url, { ...init, signal: stop.signal });
-  return { response, bytes: await readCapped(response, most, () => stop.abort()) };
+  alive?.();
+  return { response, bytes: await readCapped(response, most, () => stop.abort(), alive) };
 }
 
 // Straight, an answer keeps the address it names (Location), as a resumable upload to Google Drive
 // is given its own (lib/google-drive.ts); through Tor the core gives no headers back.
-async function straight(method: HttpMethod, url: string, headers: Record<string, string>, body: Uint8Array | undefined, most: number): Promise<HttpAnswer> {
+async function straight(method: HttpMethod, url: string, headers: Record<string, string>, body: Uint8Array | undefined, most: number, watch?: Watch): Promise<HttpAnswer> {
   try {
-    const { response, bytes } = await fetchCapped(url, { method, headers, body: body as unknown as BodyInit | undefined }, most);
+    const { response, bytes } = await fetchCapped(url, { method, headers, body: body as unknown as BodyInit | undefined, signal: watch?.signal }, most, watch?.alive);
     return { status: response.status, bytes, reason: response.headers.get('x-reason') ?? undefined, location: response.headers.get('location') ?? undefined };
   } catch (error) {
     throw heldOr(error);
@@ -129,8 +139,10 @@ export function heldOr(error: unknown): unknown {
   return vpnHolds() || AT_DOOR.test(said) ? new VpnHeldError() : error;
 }
 
-async function viaTor(method: HttpMethod, url: string, headers: Record<string, string>, body: Uint8Array | undefined, most: number): Promise<HttpAnswer> {
+async function viaTor(method: HttpMethod, url: string, headers: Record<string, string>, body: Uint8Array | undefined, most: number, watch?: Watch): Promise<HttpAnswer> {
   let answer: Uint8Array;
+  // The core ends one that stalls, and any after ten minutes.
+  watch?.bounded();
   try {
     answer = await torHttp(JSON.stringify({ method, url, headers }), body ?? new Uint8Array(0));
   } catch (error) {
@@ -141,18 +153,19 @@ async function viaTor(method: HttpMethod, url: string, headers: Record<string, s
   return { status: (answer[0] << 8) | answer[1], bytes: answer.slice(2) };
 }
 
-export const netHttp: Http = async (method, url, headers, body, most = HTTP_MOST) => {
+export const netHttp: Http = async (method, url, headers, body, most = HTTP_MOST, watch) => {
   const cap = Math.min(most, HTTP_MOST);
   if (!(canTorHttp() && torFor(false))) {
     if (throughTor()) throw new Error(t('Tor is not ready.'));
-    return straight(method, url, headers, body, cap);
+    return straight(method, url, headers, body, cap, watch);
   }
   try {
-    return await viaTor(method, url, headers, body, cap);
+    return await viaTor(method, url, headers, body, cap, watch);
   } catch (error) {
     // Too large through Tor is too large straight too.
     if (throughTor() || error instanceof HttpTooLargeError) throw error;
-    return straight(method, url, headers, body, cap);
+    watch?.alive();
+    return straight(method, url, headers, body, cap, watch);
   }
 };
 
@@ -210,10 +223,10 @@ export class NoTorError extends Error {
  * Tor is started for it, whatever the space's way, and it waits while Tor starts; nothing goes
  * straight, should Tor fail or not be in this build (NoTorError).
  */
-export const ownTorHttp: Http = async (method, url, headers, body, most = HTTP_MOST) => {
+export const ownTorHttp: Http = async (method, url, headers, body, most = HTTP_MOST, watch) => {
   if (!canTorHttp()) throw new NoTorError();
   await torForChat();
-  return viaTor(method, url, headers, body, Math.min(most, HTTP_MOST));
+  return viaTor(method, url, headers, body, Math.min(most, HTTP_MOST), watch);
 };
 
 /**

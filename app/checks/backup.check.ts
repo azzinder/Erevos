@@ -18,6 +18,7 @@ import { mock, test } from 'node:test';
 
 import { decryptBytes, encryptBytes, HARD, hardCost, nodeStyleGcm, randomBytes, setGcm, setHardCost, setPbkdf2, sha256Bytes, toHex, utf8Decode, utf8Encode, webCryptoPbkdf2 } from '../lib/crypto';
 import { backupMade } from '../lib/backup-remind';
+import { setSilence } from '../lib/server-silence';
 import { backupSummary, madeByName } from '../lib/backup-summary';
 import { SmsLink } from '../lib/sms-link';
 import { sendDue, waitsForOwner } from '../lib/sms-later';
@@ -119,7 +120,7 @@ import type { MatrixState } from '../lib/matrix';
 import { newNostrDm, type NostrDmState } from '../lib/nostr-dm';
 import type { XmppState } from '../lib/xmpp';
 import { cloudRequest as browserRequest } from '../lib/backup-http.web';
-import { changeAutoBackup, CHECK_MS, checkAutoBackup, checkMadeBackup, checkSentBackup, checkSentNamed, folderOfAnotherApp, isAutoBackupPassword, KEEP, loadAutoBackup, runAutoBackup, setSettleWaits, startAutoBackup, stopAutoBackup } from '../lib/backup-folder';
+import { changeAutoBackup, CHECK_MS, checkAutoBackup, checkBackupsNow, checkMadeBackup, checkSentBackup, checkSentNamed, folderOfAnotherApp, holdAutoBackups, isAutoBackupPassword, KEEP, loadAutoBackup, runAutoBackup, setSettleWaits, startAutoBackup, stopAutoBackup } from '../lib/backup-folder';
 import { phoneCallsEntry } from '../lib/backup-calls';
 import { checkedWhole, checkListed, checkProblem, loadChecks, newestIn } from '../lib/backup-check';
 import { folderPlace, loadLedger, saveLedger, serverPlace, type Ledger } from '../lib/backup-ledger';
@@ -130,7 +131,7 @@ import { phoneSettingsForBackup, putPhoneSettings } from '../lib/backup-native';
 import { deleteBackupFiles, listBackupFiles, partsIn, writeBackup } from '../lib/backup-place';
 import { rulesFrom, rulesJson } from '../lib/phone-rules';
 import { blobs, files, stampsTold } from './files-memory';
-import { nativeFolders, onFolderWrite, progressGone, progressShown } from './device-memory';
+import { folderNames, nativeFolders, onFolderWrite, progressGone, progressShown } from './device-memory';
 import { folders, looks, sending, sendOn, writes } from './folder-memory';
 import { panic } from './panic-memory';
 import { clearPhone, phone as phoneModule } from './phone-memory';
@@ -598,7 +599,9 @@ t('a backup being restored shows how far it is, under Restore a backup and in a 
   // The screen: how far it is told from the start of a restore to its end, whatever ends it, and
   // shown under Restore a backup, not as a backup being made.
   const screen = readFileSync(join(import.meta.dirname, '..', 'app', 'backup.tsx'), 'utf8');
-  assert.match(screen, /const restoring = beginBackupMaking\(\);\s*restoring\.making\(\s*names\.length\s*\?\s*\{ step: t\("Putting back photos, files and voice messages…"\), percent: 0, restoring: true \}\s*:\s*\{ step: t\("Putting back chats, contacts and settings…"\), percent: null, restoring: true \},\s*\);\s*try \{/);
+  // What an automatic backup under way still writes is waited for first, and said (#281).
+  assert.match(screen, /setBusy\(true\);\s*const restoring = beginBackupMaking\(\);\s*(\/\/[^\n]*\s*)*restoring\.making\(\{ step: t\("Waiting for the automatic backup under way to stop…"\), percent: null, restoring: true \}\);\s*const releaseBackups = await holdAutoBackups\(\);/);
+  assert.match(screen, /let left: string\[\] = \[\];\s*restoring\.making\(\s*names\.length\s*\?\s*\{ step: t\("Putting back photos, files and voice messages…"\), percent: 0, restoring: true \}\s*:\s*\{ step: t\("Putting back chats, contacts and settings…"\), percent: null, restoring: true \},\s*\);\s*try \{/);
   assert.match(screen, /await restoreBackup\(\s*backup,\s*source\?\.read \?\? null,\s*progress\(false, restoring\),/);
   // Once the last of its photos, files and voice messages is back, it says the chats, contacts and
   // settings go back, not those at 100%.
@@ -2630,7 +2633,7 @@ t('into a folder on the phone: the parts as they are made, then the backup; the 
   looks.count = 0;
   for (const n of [1, 2, 3, 4]) {
     const written = await writeBackup(uri, (parts) => makeBackup(key, { parts }), day(n), 3);
-    assert.deepEqual(written, { name: `erevos-backup-2026-11-0${n}-0312.erevos`, size: written.size, parts: 2, partsSize: written.partsSize });
+    assert.deepEqual(written, { name: `erevos-backup-2026-11-0${n}-0312.erevos`, size: written.size, parts: 2, partsSize: written.partsSize, files: [1, 2].map((part) => partFileName(`erevos-backup-2026-11-0${n}-0312`, part)).concat(written.name) });
     // The files beside it, as large together as they lie in the folder.
     const beside = [1, 2].map((part) => folders.get(uri)!.get(partFileName(`erevos-backup-2026-11-0${n}-0312`, part))!.length);
     assert.equal(written.partsSize, beside[0] + beside[1]);
@@ -2698,7 +2701,7 @@ t('a build before the folder functions writes, lists and deletes in the folder t
   try {
     for (const n of [1, 2, 3, 4]) {
       const written = await writeBackup(uri, (parts) => makeBackup(key, { parts }), day(n), 3);
-      assert.deepEqual(written, { name: `erevos-backup-2026-11-0${n}-0312.erevos`, size: written.size, parts: 2, partsSize: written.partsSize });
+      assert.deepEqual(written, { name: `erevos-backup-2026-11-0${n}-0312.erevos`, size: written.size, parts: 2, partsSize: written.partsSize, files: [1, 2].map((part) => partFileName(`erevos-backup-2026-11-0${n}-0312`, part)).concat(written.name) });
     }
     const folder = folders.get(uri)!;
     const kept = [2, 3, 4].flatMap((n) => [`erevos-backup-2026-11-0${n}-0312.erevos`, `erevos-backup-2026-11-0${n}-0312.part1.erevos`, `erevos-backup-2026-11-0${n}-0312.part2.erevos`]);
@@ -3844,6 +3847,217 @@ t("an automatic backup into another app's folder, as DAVx5's, is made once that 
     setSettleWaits(null);
     sending.delete(uri);
     await stopAutoBackup();
+  }
+});
+
+// What the phone's keystore keeps of the backups' settings.
+const cloudKept = () => JSON.parse(store.get('erevos.backup-cloud') ?? 'null') as CloudBackup | null;
+const soon = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+t('#281: a server that takes the connection and never answers is left: the run ends and says why, and once it answers the next one goes whole', async () => {
+  const uri = 'content://com.android.externalstorage.documents/tree/primary%3ASilent';
+  folders.set(uri, new Map());
+  const there = new Map<string, Uint8Array>();
+  const server = davServer(there, () => 'app-pass');
+  // What it says nothing to, and how many times it was asked so.
+  let deaf: (method: string) => boolean = () => false;
+  let silences = 0;
+  setCloudHttp(async (method, url, headers, body) => {
+    if (deaf(method)) {
+      silences++;
+      return new Promise<never>(() => undefined);
+    }
+    return server(method, url, headers, body);
+  });
+  try {
+    await phone();
+    photos(3);
+    const start = new Date(2026, 5, 1, 3, 12).getTime();
+    await startAutoBackup(1, uri, await backupKey('auto-pass'));
+    await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    setSilence(20);
+    deaf = (method) => method === 'PUT';
+    const run = await runAutoBackup(false, start);
+    // Into the folder it went, and the server's says why it did not.
+    assert.equal(run.auto?.error, '');
+    assert.equal(run.auto?.last, start);
+    assert.match(run.cloud?.error ?? '', /did not answer in time/);
+    // Asked twice, then nothing more.
+    assert.equal(silences, 2);
+    // What waited behind it goes: the check, and a restore.
+    await checkBackupsNow(start);
+    (await holdAutoBackups())();
+
+    // It answers again: the next one goes whole.
+    deaf = () => false;
+    const next = await runAutoBackup(true, start + 86_400_000);
+    assert.equal(next.cloud?.error, '');
+    assert.equal(next.cloud?.names.length, 1);
+    assert.deepEqual(next.cloud?.unfinished, []);
+
+    // Silent to everything, with many files to delete there: not waited for one by one.
+    const cloud = cloudKept()!;
+    store.set('erevos.backup-cloud', JSON.stringify({ ...cloud, unfinished: [{ seed: 'a'.repeat(32), count: 40 }], held: [{ seed: 'b'.repeat(32), left: '0-39' }] }));
+    deaf = () => true;
+    silences = 0;
+    const last = await runAutoBackup(true, start + 2 * 86_400_000);
+    assert.match(last.cloud?.error ?? '', /did not answer in time/);
+    assert.ok(silences <= 4, `asked ${silences} times`);
+    // Nothing of what is still to be deleted there is forgotten.
+    assert.ok(last.cloud?.unfinished.some((of) => of.seed === 'a'.repeat(32)));
+    assert.deepEqual(last.cloud?.held, [{ seed: 'b'.repeat(32), left: '0-39' }]);
+    assert.deepEqual(last.cloud?.names, next.cloud?.names);
+  } finally {
+    setSilence(null);
+    setCloudHttp(null);
+    await stopAutoBackup();
+    await stopCloudBackup();
+  }
+});
+
+t('#281: a restore does not wait for what an automatic backup sends; what is left of it writes nothing after, and is deleted next time', async () => {
+  const uri = 'content://com.android.externalstorage.documents/tree/primary%3AHeld';
+  folders.set(uri, new Map());
+  const there = new Map<string, Uint8Array>();
+  const server = davServer(there, () => 'app-pass');
+  let puts = 0;
+  let answerLate: (() => void) | null = null;
+  setCloudHttp(async (method, url, headers, body) => {
+    // The second part hangs, and is taken after all much later.
+    if (method === 'PUT' && ++puts === 2) await new Promise<void>((resolve) => (answerLate = resolve));
+    return server(method, url, headers, body);
+  });
+  try {
+    await phone();
+    photos(6);
+    const start = new Date(2026, 5, 1, 3, 12).getTime();
+    await startAutoBackup(1, uri, await backupKey('auto-pass'));
+    await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    const run = runAutoBackup(false, start);
+    while (!answerLate) await soon(5);
+    const asked = Date.now();
+    const release = await holdAutoBackups();
+    assert.ok(Date.now() - asked < 2000);
+    const ended = await run;
+    // The folder's is whole and counts; the server's says it stopped.
+    assert.equal(ended.auto?.last, start);
+    assert.equal(ended.auto?.error, '');
+    assert.match(ended.cloud?.error ?? '', /stopped for the restore/);
+    // None begins while it is held.
+    assert.equal((await runAutoBackup(true, start + 1000)).auto?.last, start);
+    // As the restore writes its own over everything, the request that hung ends: it changes nothing.
+    const kept = new Map(store);
+    (answerLate as () => void)();
+    await soon(100);
+    assert.deepEqual(new Map(store), kept);
+    assert.equal(puts, 2);
+    release();
+    // Not restored after all: what went of it is known, goes, and the next one is whole.
+    assert.equal(cloudKept()?.unfinished.length, 1);
+    const next = await runAutoBackup(true, start + 86_400_000);
+    assert.equal(next.cloud?.error, '');
+    assert.deepEqual(next.cloud?.unfinished, []);
+    const [name] = next.cloud!.names;
+    assert.equal(there.size, 1 + (next.cloud!.parts[name]?.count ?? 0));
+  } finally {
+    setCloudHttp(null);
+    await stopAutoBackup();
+    await stopCloudBackup();
+  }
+});
+
+t('#281: a backup made while the clock was ahead does not hold back the next ones, in the folder nor on the server', async () => {
+  const uri = 'content://com.android.externalstorage.documents/tree/primary%3AClock';
+  folders.set(uri, new Map());
+  const there = new Map<string, Uint8Array>();
+  const server = davServer(there, () => 'app-pass');
+  setCloudHttp(async (method, url, headers, body) => server(method, url, headers, body));
+  try {
+    await phone();
+    photos(2);
+    const real = new Date(2026, 5, 1, 3, 12).getTime();
+    const day = 86_400_000;
+    await startAutoBackup(1, uri, await backupKey('auto-pass'));
+    await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    const ahead = await runAutoBackup(false, real + 400 * day);
+    assert.equal(ahead.auto?.last, real + 400 * day);
+    // The clock is right again: one at the first look, then each day as before, never twice a day.
+    for (let d = 1; d <= 5; d++) {
+      const run = await runAutoBackup(false, real + d * day);
+      assert.equal(run.auto?.error, '');
+      assert.equal(run.auto?.last, real + d * day);
+      assert.equal(run.cloud?.last, real + d * day);
+      const again = await runAutoBackup(false, real + d * day + 3_600_000);
+      assert.equal(again.auto?.last, real + d * day);
+    }
+    // The newest made are the ones kept, not the one whose name says the latest date.
+    const names = [...folders.get(uri)!.keys()].filter((name) => backupFileOf(name) && name === backupFileName(backupFileOf(name)!.stem));
+    assert.equal(names.length, KEEP);
+    assert.ok(!names.some((name) => name.includes('2027')), names.join());
+    assert.equal(cloudKept()?.names.length, KEEP);
+  } finally {
+    setCloudHttp(null);
+    await stopAutoBackup();
+    await stopCloudBackup();
+  }
+});
+
+t('#281: a backup that failed its check leaves none of its files in a folder whose app names them its own way, nor one the app closing cut short', async () => {
+  await phone();
+  photos(4);
+  const uri = 'content://at.bitfire.davdroid.webdav/tree/281';
+  folders.set(uri, new Map());
+  setSettleWaits([], async () => undefined);
+  const start = new Date(2026, 5, 2, 3, 12).getTime();
+  try {
+    await startAutoBackup(1, uri, await backupKey('auto-pass'));
+    assert.equal((await runAutoBackup(false, start)).auto?.error, '');
+    const good = [...folders.get(uri)!.keys()].sort();
+    // The folder's app gives every file from now on a name none of Erevos's: the check finds no backup.
+    folderNames.of = (asked) => `copy of ${asked}`;
+    photos(3);
+    const failed = await runAutoBackup(true, start + 86_400_000);
+    assert.notEqual(failed.auto?.error, '');
+    assert.doesNotMatch(failed.auto?.error ?? '', /undefined|null/);
+    assert.equal(failed.auto?.last, start);
+    assert.deepEqual([...folders.get(uri)!.keys()].sort(), good);
+
+    // Closed after two files, one of them renamed: the next one takes both away first.
+    const stem = backupStem(start + 2 * 86_400_000);
+    folders.get(uri)!.set(partFileName(stem, 1), new Uint8Array(9));
+    folders.get(uri)!.set('copy of a part', new Uint8Array(9));
+    folders.get(uri)!.set('mine.txt', new Uint8Array(9));
+    store.set('erevos.backup-writing', JSON.stringify({ folder: uri, stem, renamed: ['copy of a part'] }));
+    folderNames.of = (asked) => asked;
+    const next = await runAutoBackup(true, start + 3 * 86_400_000);
+    assert.equal(next.auto?.error, '');
+    const left = [...folders.get(uri)!.keys()];
+    assert.ok(!left.includes('copy of a part') && !left.includes(partFileName(stem, 1)));
+    assert.ok(left.includes('mine.txt'));
+    assert.ok(good.every((name) => left.includes(name)));
+    assert.equal(store.has('erevos.backup-writing'), false);
+  } finally {
+    folderNames.of = (asked) => asked;
+    setSettleWaits(null);
+    await stopAutoBackup();
+  }
+});
+
+t('#281: a folder that names a file otherwise is written down as it is, while the backup goes there', async () => {
+  await phone();
+  photos(2);
+  const uri = 'content://at.bitfire.davdroid.webdav/tree/282';
+  folders.set(uri, new Map());
+  const told: string[][] = [];
+  folderNames.of = (asked) => `copy of ${asked}`;
+  try {
+    const written = await writeBackup(uri, toServer(await backupKey('hand-pass')), Date.now(), 0, async (_stem, renamed) => void told.push([...renamed]));
+    assert.deepEqual(told[0], []);
+    assert.equal(told.length, 1 + written.files.length);
+    assert.deepEqual([...told.at(-1)!].sort(), [...written.files].sort());
+    assert.deepEqual([...folders.get(uri)!.keys()].sort(), [...written.files].sort());
+  } finally {
+    folderNames.of = (asked) => asked;
   }
 });
 

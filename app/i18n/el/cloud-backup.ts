@@ -498,4 +498,14 @@ export const cloudBackup: Record<string, string> = {
     "Η Συλλογή που κρατάς έξω από τα αντίγραφα: οι φωτογραφίες και τα αρχεία της σε αυτό το τηλέφωνο σβήνονται, και κανένα αντίγραφο δεν τα έχει. Αντίγραψέ τα πρώτα αλλού.",
   "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
     "Ομάδα που έφτιαξες εσύ, αν προχώρησε μετά το αντίγραφο: τα μέλη της δεν βλέπουν πια ό,τι γράφεις εκεί. Φτιάξ’ την ξανά και πρόσθεσέ τα.",
+  "The server did not answer in time, so Erevos stopped waiting for it.":
+    "Ο server δεν απάντησε εγκαίρως, και το Erevos σταμάτησε να τον περιμένει.",
+  "It stopped for the restore, and goes again next time.":
+    "Σταμάτησε για την επαναφορά, και ξαναγίνεται την επόμενη φορά.",
+  "Waiting for the automatic backup under way to stop…":
+    "Περιμένω να σταματήσει το αυτόματο αντίγραφο που γίνεται τώρα…",
+  "There is one, but this device’s clock was ahead when it was made, so when is not known.":
+    "Υπάρχει ένα, αλλά το ρολόι της συσκευής ήταν μπροστά όταν έγινε, γι’ αυτό δεν ξέρουμε πότε.",
+  "Erevos makes a new one by itself. Keep it open for a moment, or press Back up now.":
+    "Το Erevos κάνει καινούριο μόνο του. Κράτα το ανοιχτό για λίγο ή πάτησε «Αντίγραφο τώρα».",
 };

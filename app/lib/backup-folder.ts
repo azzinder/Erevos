@@ -3,9 +3,9 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { note, noteError } from './debug-log';
-import { backupFileName, backupFileOf, earlierParts, hardBackupKey, isBackupPassword, makeBackup, newBackupHard, partFileName, sortStems, unneededFiles, type BackupKey, type MakeOptions, type PartMade } from '../lock/backup';
+import { backupFileName, backupFileOf, earlierParts, hardBackupKey, isBackupPassword, makeBackup, newBackupHard, sortStems, unneededFiles, type BackupKey, type MakeOptions, type PartMade } from '../lock/backup';
 
-import { cloudFiles, loadCloudBackup, sendToCloud, type CloudBackup } from './backup-cloud';
+import { cloudFiles, loadCloudBackup, sendToCloud, stoppedText, type CloudBackup } from './backup-cloud';
 import { phoneCallsForBackup } from './backup-calls';
 import { drivePlace, folderPlace, loadLedger, saveLedger, serverPlace, type Book, type Ledger } from './backup-ledger';
 import { phoneSettingsForBackup } from './backup-native';
@@ -13,6 +13,7 @@ import { AUTO_SAMPLE, checkBackup, checkedWhole, checkListed, checkNewestSent, c
 import { backupFilesIn, deleteBackupFiles, listBackupFiles, writeBackup } from './backup-place';
 import { backupProgress, backupProgressEnded } from './backup-notice';
 import { beginAutoBackupShown } from './backup-making';
+import { passedSince, toCome } from './backup-clock';
 import { phoneSmsForBackup } from './backup-sms';
 import { driveFiles, loadDriveBackup, sendToDrive, type DriveBackup } from './google-drive';
 import { t } from './i18n';
@@ -21,6 +22,7 @@ import { panicFolderChanged } from './panic';
 import { fromBase64, isHardCost, sha256Bytes, toBase64, toHex, type HardCost } from './crypto';
 import { secureDelete, secureGet, secureSet } from './secure';
 import { checkedCollectionSkips } from './collection-webdav';
+import { StoppedError } from './server-silence';
 
 export { backupFilesIn, CAN_AUTO_BACKUP, CAN_BACK_UP, CAN_CLOUD_BACKUP, CAN_CLOUD_RESTORE, CLOUD_NEEDS_CORS, folderLabel, partsIn, pickFolder, pickParts, PICKS_PART_FILES, writeBackup, type PartSource, type Written } from './backup-place';
 
@@ -170,13 +172,18 @@ async function keepAutoResult(ran: AutoBackup, result: Partial<Pick<AutoBackup, 
 
 // Restoring a backup: no automatic backup begins meanwhile, which would keep half of what was
 // here and half of what the backup brings as a good backup; and the restore waits for one under
-// way to end, which else would write its settings over the restored ones. Held until released,
-// or until Erevos starts again, as it does after a restore.
+// way to end, which else would write its settings over the restored ones. What it sends to a server
+// or to Google Drive is not waited for, as that may take hours, or never end where the server says
+// nothing (#281): it stops there, and what went of it is deleted next time. What it writes into the
+// folder ends first. Held until released, or until Erevos starts again, as it does after a restore.
 let heldForRestore = false;
+// Stops what the run under way sends.
+let stopSending: AbortController | null = null;
 
-/** Waits for an automatic backup under way and lets none begin until the function it returns is called. */
+/** Ends an automatic backup under way, once what it writes into the folder is whole, and lets none begin until the function it returns is called. */
 export async function holdAutoBackups(): Promise<() => void> {
   heldForRestore = true;
+  stopSending?.abort();
   try {
     await running;
   } catch {
@@ -252,8 +259,11 @@ async function settled(folder: string, check: (at: number) => Promise<Checked | 
 // The automatic backup being written into its folder, kept from before its first file until it is
 // whole there: one the app closing cut short leaves parts that no backup names, which stayed until
 // the next one that went through, and on a nearly full disk kept that very one from going through.
-// They go before the next one is written (12-21 AI-assisted security review).
+// They go before the next one is written (12-21 AI-assisted security review). `renamed`: the files
+// of it the folder's app named otherwise than asked, which its stem does not find (#281).
 const WRITING = 'erevos.backup-writing';
+
+const namesOf = (value: unknown): string[] => (Array.isArray(value) ? value.filter((name): name is string => typeof name === 'string' && !!name) : []);
 
 async function dropCutShort(folder: string): Promise<void> {
   const was = await secureGet(WRITING)
@@ -261,14 +271,19 @@ async function dropCutShort(folder: string): Promise<void> {
     .catch(() => null);
   if (!was || was.folder !== folder || typeof was.stem !== 'string') return;
   const stem = was.stem;
+  const renamed = namesOf((was as { renamed?: unknown }).renamed);
   const there = await listBackupFiles(folder);
   if (!there) return;
   // Whole after all, as when only the last step was cut: it stays, for the check to look at.
-  if (!there.has(backupFileName(stem))) await deleteBackupFiles(folder, [...there.keys()].filter((name) => backupFileOf(name)?.stem === stem));
+  if (!there.has(backupFileName(stem))) await deleteBackupFiles(folder, [...[...there.keys()].filter((name) => backupFileOf(name)?.stem === stem), ...renamed]);
   await secureDelete(WRITING);
 }
 
-async function intoFolder(folder: string, key: BackupKey, options: Omit<MakeOptions, 'parts'>, now: number, book: Book): Promise<{ name: string; parts: number } | null> {
+// The backup just written into the folder: its name, how many parts it wrote, and every file of it,
+// by the names the folder gave them.
+type Made = { name: string; parts: number; files: string[] };
+
+async function intoFolder(folder: string, key: BackupKey, options: Omit<MakeOptions, 'parts'>, now: number, book: Book): Promise<Made | null> {
   await dropCutShort(folder).catch((error) => noteError('backup', error, true));
   const there = await listBackupFiles(folder);
   if (!there) {
@@ -298,10 +313,10 @@ async function intoFolder(folder: string, key: BackupKey, options: Omit<MakeOpti
       }
     : undefined;
   let made: PartMade[] = [];
-  const written = await writeBackup(folder, (parts) => makeBackup(key, { ...options, parts, earlier, sound, made: (named) => (made = named) }), now, 0, (stem) => secureSet(WRITING, JSON.stringify({ folder, stem })));
+  const written = await writeBackup(folder, (parts) => makeBackup(key, { ...options, parts, earlier, sound, made: (named) => (made = named) }), now, 0, (stem, renamed) => secureSet(WRITING, JSON.stringify({ folder, stem, ...(renamed.length ? { renamed } : {}) })));
   await secureDelete(WRITING).catch(() => undefined);
   book.set(written.name, made);
-  return { name: written.name, parts: written.parts };
+  return { name: written.name, parts: written.parts, files: written.files };
 }
 
 // Once the backup `name` was found whole there: the folder keeps the KEEP newest backups this phone
@@ -318,12 +333,11 @@ async function keptOnly(folder: string, book: Book, name: string): Promise<void>
 
 // A backup the check did not find whole: its own file and the parts it wrote go, and the book
 // forgets it, so the folder is as before it and the next one is made anew. The backups before it
-// all stay.
-async function dropUnchecked(folder: string, book: Book, made: { name: string; parts: number }): Promise<void> {
-  const stem = backupFileOf(made.name)!.stem;
+// all stay. Its files go by the names the folder gave them, which may be none of Erevos's own where
+// the folder's app named one otherwise (#281).
+async function dropUnchecked(folder: string, book: Book, made: Made): Promise<void> {
   book.delete(made.name);
-  const own = [made.name, ...Array.from({ length: made.parts }, (_, i) => partFileName(stem, i + 1))];
-  await deleteBackupFiles(folder, own).catch((error) => noteError('backup', error, true));
+  await deleteBackupFiles(folder, made.files).catch((error) => noteError('backup', error, true));
 }
 
 // How far an automatic backup's photos, files and voice messages are, `step` saying where they go,
@@ -381,14 +395,16 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
       if (result.key) ranKey = result.key;
       auto = await keepAutoResult(ran, result, before);
     };
-    if (checking && failedAt && now - failedAt < RETRY_MS) return { auto, cloud, drive };
+    if (checking && failedAt && !passedSince(failedAt, RETRY_MS, now)) return { auto, cloud, drive };
     const every = auto.every * DAY;
-    const due = !serverOnly && !!auto.folder && (force || now - auto.last >= every);
+    const due = !serverOnly && !!auto.folder && (force || passedSince(auto.last, every, now));
     // Without a folder, the server's and Google Drive's go by themselves, as often.
-    const cloudDue = !!cloud && (serverOnly || due || cloud.last < auto.last || (!auto.folder && (force || now - cloud.last >= every)));
-    const driveDue = !!drive && !serverOnly && (due || drive.last < auto.last || (!auto.folder && (force || now - drive.last >= every)));
+    const cloudDue = !!cloud && (serverOnly || due || toCome(cloud.last, now) || cloud.last < auto.last || (!auto.folder && (force || passedSince(cloud.last, every, now))));
+    const driveDue = !!drive && !serverOnly && (due || toCome(drive.last, now) || drive.last < auto.last || (!auto.folder && (force || passedSince(drive.last, every, now))));
     if (!due && !cloudDue && !driveDue) return { auto, cloud, drive };
     note('backup', 'start', { folder: due, server: cloudDue, drive: driveDue }, true);
+    const stop = new AbortController();
+    stopSending = stop;
     // How far it is shows in a notice meanwhile, once it takes more than a few seconds, and on
     // Backups, also after leaving it and coming back (lib/backup-making.ts).
     const shown = beginAutoBackupShown();
@@ -414,7 +430,9 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
       const native = await phoneSettingsForBackup();
       // Without the open space's Collection when its owner keeps it out of backups, or while its
       // server, asked now, has it whole.
-      const skip = await checkedCollectionSkips();
+      const skip = await checkedCollectionSkips({ stop: stop.signal });
+      // A restore began: nothing of this one goes anywhere.
+      if (stop.signal.aborted) throw new StoppedError(stoppedText());
       const key = { key: fromBase64(ranKey), salt: fromBase64(ran.salt), iter: ran.iter, hard: { ...hard, salt: fromBase64(hard.salt) } };
       // What the backups made before named, in the places they go to now: only those are kept.
       const ledger = await loadLedger(key.key);
@@ -461,6 +479,7 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
           } catch (error) {
             checked = { at: now, parts: 0, read: 0, missing: 0, damaged: 0, opened: false, error: errorText(error) };
           }
+          if (stop.signal.aborted) throw new StoppedError(stoppedText());
           await saveCheck('server', checked);
           return checkProblem(checked);
         };
@@ -475,6 +494,7 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
           now,
           book,
           checkServerSent,
+          stop.signal,
         );
         note('backup', 'server', { ok: !cloud.error }, true);
       }
@@ -492,6 +512,7 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
           } catch (error) {
             checked = { at: now, parts: 0, read: 0, missing: 0, damaged: 0, opened: false, error: errorText(error) };
           }
+          if (stop.signal.aborted) throw new StoppedError(stoppedText());
           await saveCheck('drive', checked);
           return checkProblem(checked);
         };
@@ -506,6 +527,7 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
           now,
           book,
           checkDriveSent,
+          stop.signal,
         );
         // A folder made there anew, as when the one before was deleted: the book goes with it.
         if (drive.folder !== was) {
@@ -527,6 +549,7 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
   })().finally(() => {
     running = null;
     runningWith = null;
+    stopSending = null;
   });
   return running;
 }

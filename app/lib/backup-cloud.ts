@@ -9,9 +9,10 @@ import { fromHex, randomBytes, sameBytes, sha256Bytes, toBase64, toHex, utf8Deco
 import { t } from './i18n';
 import { cloudRequest } from './backup-http';
 import { isSftp, sftpAsk, sftpLabel, sftpListed, SftpNotSent, sftpPlace, sftpStatusText, type SftpOp } from './backup-sftp';
-import { HTTP_MOST, HttpTooLargeError, NoTorError, type HttpMethod } from './net-http';
+import { HTTP_MOST, HttpTooLargeError, NoTorError, type HttpMethod, type Watch } from './net-http';
 import { throughTor, torFor, waitForTor } from './relay';
 import { secureDelete, secureGet, secureSet } from './secure';
+import { SilenceError, StoppedError, unlessSilent, unlessStopped, waitFor } from './server-silence';
 
 // Automatic backups (lib/backup-folder.ts) sent to a server too, when the owner wants it: a folder
 // on a server that speaks WebDAV, as Nextcloud, ownCloud and many storage services do, the owner's
@@ -197,7 +198,7 @@ const CLOUD = 'erevos.backup-cloud';
 export type CloudAnswer = { status: number; bytes: Uint8Array; location?: string };
 
 /** How a request goes to the server; with `tor`, only through Tor. The checks put a server of their own here. */
-export type CloudHttp = (method: HttpMethod, url: string, headers: Record<string, string>, body?: Uint8Array, most?: number, tor?: boolean) => Promise<CloudAnswer>;
+export type CloudHttp = (method: HttpMethod, url: string, headers: Record<string, string>, body?: Uint8Array, most?: number, tor?: boolean, watch?: Watch) => Promise<CloudAnswer>;
 
 /** The largest backup that comes back from a server: what any download takes (lib/net-http.ts),
  *  100 MB. A larger one is downloaded from the server by hand and opened as a file. */
@@ -238,6 +239,9 @@ export class NotSignedIn extends CloudError {}
 
 /** The server could not be reached for this request: it may be, a moment later. */
 export class Unreached extends CloudError {}
+
+/** The server gave no answer for as long as it is waited for (lib/server-silence.ts). */
+export class Silent extends Unreached {}
 
 /** The server keeps that name, or its folder, locked (423): as Nextcloud keeps a file for up to an
  *  hour after it cut its upload off, there too slow for its own time limit. Asked again under the
@@ -294,8 +298,9 @@ async function ask(method: HttpMethod, url: string, headers: Record<string, stri
   if (!tor && throughTor() && !canTorHttp()) throw new CloudError(t('This space sends Everything through Tor, and Tor here cannot reach a server, so nothing went to it.'));
   if (!tor && canTorHttp()) await waitForTor(torWaitMs);
   try {
-    return await http(method, url, headers, body, most, tor);
+    return await unlessSilent(waitFor(body?.length ?? 0, tor), (watch) => http(method, url, headers, body, most, tor, watch));
   } catch (error) {
+    if (error instanceof SilenceError) throw new Silent(t('The server did not answer in time, so Erevos stopped waiting for it.'));
     if (error instanceof HttpTooLargeError) throw new CloudError(tooLargeText(error.most));
     if (error instanceof NoTorError) throw new CloudError(error.message);
     throw new Unreached(
@@ -457,6 +462,9 @@ export function setCloudRetry(ms: number[]): void {
 /** Whether a status says the server may take it if asked again: busy, locked or slow, not a clear no. */
 export const passing = (status: number) => status === 408 || status === 423 || status === 425 || status === 429 || (status >= 500 && status !== 507);
 
+/** How many times something is sent to a server that says nothing at all. */
+export const SILENT_TRIES = 2;
+
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -475,8 +483,9 @@ export async function tryAgain(send: () => Promise<{ said: string | null; again:
 
 // Sends `bytes` to the server as `name`, again after a while when the server is busy or cannot be
 // reached for a moment. Throws Locked at once when the server keeps that name locked, else
-// CloudError with why not.
+// CloudError with why not. One that says nothing at all is asked once more only: each time is minutes.
 function put(cloud: CloudBackup, name: string, bytes: Uint8Array): Promise<void> {
+  let silences = 0;
   return tryAgain(async () => {
     try {
       const { status } = await reach(cloud, 'PUT', name, { headers: { 'Content-Type': 'application/octet-stream' }, body: bytes });
@@ -485,16 +494,20 @@ function put(cloud: CloudBackup, name: string, bytes: Uint8Array): Promise<void>
       return { said: said(cloud, status), again: isSftp(cloud.url) ? status >= 500 : passing(status) };
     } catch (error) {
       if (!(error instanceof Unreached)) throw error;
-      return { said: error.message, again: true };
+      return { said: error.message, again: !(error instanceof Silent) || ++silences < SILENT_TRIES };
     }
   });
 }
 
-// Deletes `name` on the server: whether it is gone now, as one already gone is.
+// Deletes `name` on the server: whether it is gone now, as one already gone is. Throws Silent when
+// the server says nothing at all (untilSilent).
 async function gone(cloud: CloudBackup, name: string): Promise<boolean> {
   const status = await reach(cloud, 'DELETE', name).then(
     (answer) => answer.status,
-    () => 0,
+    (error) => {
+      if (error instanceof Silent) throw error;
+      return 0;
+    },
   );
   return status === 404 || !said(cloud, status);
 }
@@ -518,7 +531,7 @@ export type BarePlace = {
    *  reached for a moment (tryAgain). Throws Locked when the place keeps that name locked, so
    *  that what goes there may go under another; else CloudError with why not. */
   put(name: string, bytes: Uint8Array): Promise<void>;
-  /** Deletes `name` there: whether it is gone now, as one already gone is. */
+  /** Deletes `name` there: whether it is gone now, as one already gone is. Throws Silent when the place says nothing at all. */
   gone(name: string): Promise<boolean>;
   /** The parts there, each with its size, -1 where the place does not say it. Throws CloudError with why not. */
   parts(): Promise<Map<string, number>>;
@@ -537,6 +550,40 @@ export async function readsBack(place: Required<Pick<BarePlace, 'read'>>, part: 
   // One the place will not give back is taken as not whole: it goes anew, and never stops a backup.
   const bytes = await place.read(part.name).catch(() => null);
   return !!bytes && bytes.length === part.size && toHex(sha256Bytes(bytes)) === part.sha;
+}
+
+// `place` for one backup sent there. Once it said nothing at all twice in a row (Silent), or once to
+// what is sent, which is asked twice by itself, it is asked nothing more: a backup deletes and reads
+// back hundreds of files there, and would wait minutes for each. Nor once `stop` says so. What it
+// did not delete stays to be deleted next time.
+function untilSilent(place: BarePlace, stop?: AbortSignal): BarePlace {
+  let silent: Silent | null = null;
+  let row = 0;
+  const asked = async <T>(ask: () => Promise<T>, enough = SILENT_TRIES): Promise<T> => {
+    if (stop?.aborted) throw new StoppedError('stopped');
+    if (silent) throw silent;
+    try {
+      const answer = await ask();
+      row = 0;
+      return answer;
+    } catch (error) {
+      if (!(error instanceof Silent)) row = 0;
+      else if (++row >= enough) silent = error;
+      throw error;
+    }
+  };
+  const { backups, read } = place;
+  return {
+    put: (name, bytes) => asked(() => place.put(name, bytes), 1),
+    gone: (name) =>
+      asked(() => place.gone(name)).catch((error) => {
+        if (error instanceof Silent || error instanceof StoppedError) return false;
+        throw error;
+      }),
+    parts: () => asked(() => place.parts()),
+    ...(backups ? { backups: () => asked(() => backups()) } : {}),
+    ...(read ? { read: (name: string) => asked(() => read(name)) } : {}),
+  };
 }
 
 // The server's folder, as sendBare sends to it.
@@ -653,7 +700,9 @@ export type CloudReuse = { earlier: PartMade[]; made: (parts: PartMade[]) => voi
  * the `keep` newest, with the parts no backup kept there names. Returns the settings as they are
  * after it; one that failed says why in `error`. With `book` (lib/backup-ledger.ts), as automatic
  * backups give it, `make` is given the parts of the backups kept there that the folder lists whole,
- * to name again, and the book is told what it named.
+ * to name again, and the book is told what it named. `stop` ends it at once, as a restore asks
+ * (lib/backup-folder.ts holdAutoBackups): nothing more is kept or sent, and what went of it is
+ * deleted next time, as of one the app closing cut short.
  */
 export async function sendToCloud(
   cloud: CloudBackup,
@@ -662,6 +711,7 @@ export async function sendToCloud(
   now = Date.now(),
   book?: Map<string, PartMade[]>,
   check?: CheckSent<CloudBackup>,
+  stop?: AbortSignal,
 ): Promise<CloudBackup> {
   // What went is kept over the settings as they are NOW, never as they were when this began: a
   // backup may go for minutes, and the server stopped, another one set, a new password or the Tor
@@ -671,6 +721,7 @@ export async function sendToCloud(
   const same = (now: CloudBackup) => now.url === cloud.url && now.user === cloud.user && now.password === cloud.password && !!now.tor === !!cloud.tor && now.key === cloud.key && now.pin === cloud.pin;
   const write = async (value: CloudBackup) => {
     const stored = await loadCloudBackup();
+    if (stop?.aborted) throw new StoppedError('stopped');
     if (!stored || !same(stored)) changed = true;
     // Another server, or none: what this run knows went is of a place no longer set.
     if (!stored || stored.url !== cloud.url) return;
@@ -684,10 +735,23 @@ export async function sendToCloud(
       await place.put(name, bytes);
     },
   };
-  const sent = await sendBare(cloud, guarded, write, make, keep, now, book, check);
+  let sent: CloudBackup;
+  try {
+    sent = await unlessStopped(sendBare(cloud, guarded, write, make, keep, now, book, check, stop), stop);
+  } catch (error) {
+    if (!(error instanceof StoppedError)) throw error;
+    const stored = await loadCloudBackup();
+    if (!stored || stored.url !== cloud.url) return stored ?? cloud;
+    const left = { ...stored, error: stoppedText() };
+    await secureSet(CLOUD, JSON.stringify(left));
+    return left;
+  }
   // As kept: with the settings of now, or none when the server was stopped meanwhile.
   return changed ? ((await loadCloudBackup()) ?? sent) : sent;
 }
+
+/** Why a backup did not go: a restore began meanwhile. */
+export const stoppedText = (): string => t('It stopped for the restore, and goes again next time.');
 
 /**
  * Checks a backup just sent, by its name there and the settings it went with: what is wrong with it, or '' when it is whole. Only
@@ -698,18 +762,21 @@ export type CheckSent<S> = (name: string, sent: S) => Promise<string>;
 /**
  * Sends a bare backup to `place` as sendToCloud does to a server, from what went there before
  * (`start`), which `write` keeps as it changes: before each AHEAD parts, once the backup is there,
- * and at the end. Returns it as it is after it; one that failed says why in `error`.
+ * and at the end. Returns it as it is after it; one that failed says why in `error`. Once `stop`
+ * says so it asks the place nothing more; whoever gave it does not wait for the end.
  */
 export async function sendBare<S extends BareSent>(
   start: S,
-  place: BarePlace,
+  asked: BarePlace,
   write: (value: S) => Promise<void>,
   make: (part: PartSink, reuse?: CloudReuse) => Promise<Uint8Array>,
   keep: number,
   now = Date.now(),
   book?: Map<string, PartMade[]>,
   check?: CheckSent<S>,
+  stop?: AbortSignal,
 ): Promise<S> {
+  const place = untilSilent(asked, stop);
   let next = start;
   // Taken as it is only once written: a write that fails leaves it as it was, which is what the
   // end writes again, with why.

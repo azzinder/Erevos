@@ -51,7 +51,8 @@
  *                              "Erevos", no cookies, no redirects; answers 200 with
  *                              the server's status in X-Erevos-Status and its body, 413 when that
  *                              body is larger than 100 MB (read as it comes and stopped there),
- *                              502 when it cannot be reached. Nothing of it is logged.
+ *                              502 when it cannot be reached, 504 when it says nothing for minutes
+ *                              (server-wait.js). Nothing of it is logged.
  *   /__window                  the window (app/lib/desktop.ts): GET says whether Erevos keeps
  *                              running when it is closed, PUT ?keep=1 or 0 sets it, PUT ?show=1
  *                              brings it back (a call, a tapped notice), POST gives the words of
@@ -125,6 +126,7 @@ const { hasPlain, sealPlain } = require('./secrets');
 const vault = require('./vault');
 const { unlockWords } = require('./unlock-words');
 const { permissions } = require('./permissions');
+const { silence, waitFor } = require('./server-wait');
 
 const ORIGIN = 'app://erevos';
 const CALL_ORIGIN = 'app://element-call';
@@ -965,7 +967,7 @@ const WEBDAV_MOST = 100 * 1024 * 1024;
 
 /** The body of `answer`, `most` bytes at most, read as it comes: null as soon as it is larger
  *  (by the length it says, or by what came), and the rest is not fetched. */
-async function readCapped(answer, most, stop) {
+async function readCapped(answer, most, stop, alive) {
   const said = Number(answer.headers.get('content-length') ?? '');
   if (Number.isFinite(said) && said > most) {
     stop();
@@ -978,6 +980,7 @@ async function readCapped(answer, most, stop) {
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
+    alive?.();
     got += value.length;
     if (got > most) {
       void reader.cancel().catch(() => undefined);
@@ -1009,15 +1012,25 @@ async function webdav(request, url) {
     if (value) headers[name] = value;
   }
   const body = method === 'PUT' || method === 'PROPFIND' ? Buffer.from(await request.arrayBuffer()) : undefined;
+  // One that says nothing for minutes is ended: the page is told, and does not wait with no end (server-wait.js).
+  const stop = new AbortController();
+  let silent = false;
+  const wait = silence(waitFor(body?.length ?? 0), () => {
+    silent = true;
+    stop.abort();
+  });
   try {
-    const stop = new AbortController();
     const answer = await net.fetch(target.href, { method, headers, body, credentials: 'omit', redirect: 'error', cache: 'no-store', signal: stop.signal });
-    const said = await readCapped(answer, WEBDAV_MOST, () => stop.abort());
+    wait.alive();
+    const said = await readCapped(answer, WEBDAV_MOST, () => stop.abort(), wait.alive);
     if (!said) return new Response('the answer is too large', { status: 413 });
     return new Response(said, { status: 200, headers: { 'X-Erevos-Status': String(answer.status) } });
   } catch (error) {
+    if (silent) return new Response('the server did not answer in time', { status: 504 });
     // Chromium's own words (net::ERR_…), which hold no password: the request's headers are not in them.
     return new Response(String(error?.message ?? error).slice(0, 200), { status: 502 });
+  } finally {
+    wait.done();
   }
 }
 

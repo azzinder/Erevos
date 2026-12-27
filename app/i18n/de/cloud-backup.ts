@@ -496,4 +496,14 @@ export const cloudBackup: Record<string, string> = {
     "Die Sammlung, die du aus den Backups heraushältst: Ihre Fotos und Dateien auf diesem Telefon werden gelöscht, und kein Backup enthält sie. Kopiere sie vorher woandershin.",
   "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
     "Eine Gruppe, die du selbst erstellt hast, falls sie seit dem Backup weitergegangen ist: Ihre Mitglieder sehen nicht mehr, was du dort schreibst. Erstelle sie neu und füge sie hinzu.",
+  "The server did not answer in time, so Erevos stopped waiting for it.":
+    "Der Server hat nicht rechtzeitig geantwortet, deshalb wartet Erevos nicht länger auf ihn.",
+  "It stopped for the restore, and goes again next time.":
+    "Es wurde für die Wiederherstellung angehalten und läuft beim nächsten Mal wieder.",
+  "Waiting for the automatic backup under way to stop…":
+    "Warten, bis das laufende automatische Backup anhält…",
+  "There is one, but this device’s clock was ahead when it was made, so when is not known.":
+    "Es gibt eines, aber die Uhr dieses Geräts ging vor, als es gemacht wurde, daher ist nicht bekannt, wann.",
+  "Erevos makes a new one by itself. Keep it open for a moment, or press Back up now.":
+    "Erevos macht von selbst ein neues. Lass es einen Moment offen oder tippe auf „Jetzt sichern“.",
 };

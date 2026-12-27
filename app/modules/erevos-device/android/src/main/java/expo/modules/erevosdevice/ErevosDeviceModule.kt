@@ -418,9 +418,10 @@ class ErevosDeviceModule : Module() {
       Panic.renew(app)
     }
 
-    // The keys in the phone's keystore go now, ahead of a wipe that follows (Panic.keysGone).
+    // The keys in the phone's keystore go now, and a waiting move's password, ahead of a wipe that follows (Panic.keysGone).
     Function("panicKeys") {
-      Panic.keysGone()
+      val app = context?.applicationContext ?: return@Function false
+      Panic.keysGone(app)
     }
 
     Function("seenPanicRefused") {

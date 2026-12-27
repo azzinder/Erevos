@@ -32,6 +32,7 @@ import { CAN_CLOUD_BACKUP } from './backup-place';
 import { note } from './debug-log';
 import { askServer, cloudFolder, CloudError, cloudStatusText, listFolder, Missing, type CloudAnswer, type CloudServer } from './backup-cloud';
 import { fromHex, randomBytes, toHex } from './crypto';
+import { StoppedError, unlessStopped } from './server-silence';
 import { plural } from './i18n';
 
 // The Collection on a WebDAV server: each space's and hidden place's own choice, off until its
@@ -288,7 +289,7 @@ export function collectionServerSilent(): boolean {
   return serverSilent;
 }
 
-export async function checkedCollectionSkips({ move = false }: { move?: boolean } = {}): Promise<Set<string>> {
+export async function checkedCollectionSkips({ move = false, stop }: { move?: boolean; stop?: AbortSignal } = {}): Promise<Set<string>> {
   const skip = new Set<string>();
   serverSilent = false;
   for (const place of openPlaces()) {
@@ -308,7 +309,12 @@ export async function checkedCollectionSkips({ move = false }: { move?: boolean 
       continue;
     }
     if (!serverHoldsAll(place, collection)) continue;
-    const whole = await listedWhole(collection);
+    // Left at once when a restore began meanwhile: its answer is not waited for, and changes nothing.
+    const whole = await unlessStopped(listedWhole(collection), stop).catch((error) => {
+      if (error instanceof StoppedError) return null;
+      throw error;
+    });
+    if (stop?.aborted) return skip;
     if (whole === false) await forgetServerWhole(place, collection.server!.folder).catch(() => undefined);
     else if (whole || !move) {
       if (!whole) serverSilent = true;

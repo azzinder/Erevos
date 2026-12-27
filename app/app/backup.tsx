@@ -1564,8 +1564,14 @@ export default function Backups() {
         // Nothing may keep what was here over what the backup brings: the receiver stops first,
         // and starts again with the space as restored.
         const releaseReceiver = await holdReceiver();
-        // Nor does an automatic backup run meanwhile: one under way ends first, and none begins
-        // until the restore is over (lib/backup-folder.ts holdAutoBackups).
+        // How far it is shows under Restore a backup, and in a notice, until Erevos closes the
+        // space to open the backup's (lib/backup-making.ts).
+        setBusy(true);
+        const restoring = beginBackupMaking();
+        // Nor does an automatic backup run meanwhile: one under way stops sending, and what it
+        // writes into its folder ends first; none begins until the restore is over
+        // (lib/backup-folder.ts holdAutoBackups).
+        restoring.making({ step: t("Waiting for the automatic backup under way to stop…"), percent: null, restoring: true });
         const releaseBackups = await holdAutoBackups();
         // And all that goes on for the open space stops, its networks with what they hold in
         // memory: started again only when the restore changed nothing (lib/space-running.ts).
@@ -1578,10 +1584,6 @@ export default function Backups() {
         let told = "";
         let toldCalls = "";
         let left: string[] = [];
-        setBusy(true);
-        // How far it is shows under Restore a backup, and in a notice, until Erevos closes the
-        // space to open the backup's (lib/backup-making.ts).
-        const restoring = beginBackupMaking();
         restoring.making(
           names.length
             ? { step: t("Putting back photos, files and voice messages…"), percent: 0, restoring: true }

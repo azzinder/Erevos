@@ -39,6 +39,8 @@ export const device = {
 export const nativeFolders = { on: true };
 // What a check has done each time a file is written through them: nothing, unless it says.
 export const onFolderWrite = { run: (): void => undefined };
+// The name the folder's app gives a file it is asked to make: the one asked, unless a check says.
+export const folderNames = { of: (asked: string): string => asked };
 
 const uriOf = (folder: string, name: string) => `${folder}#${encodeURIComponent(name)}`;
 
@@ -50,8 +52,9 @@ const folderFiles = async (folder: string): Promise<{ name: string; size: number
 const folderWrite = async (folder: string, name: string, bytes: Uint8Array): Promise<{ name: string; uri: string }> => {
   const there = folders.get(folder);
   if (!there) throw new Error('That folder is not there any more.');
-  let free = name;
-  for (let n = 1; there.has(free); n++) free = `${name} (${n})`;
+  const named = folderNames.of(name);
+  let free = named;
+  for (let n = 1; there.has(free); n++) free = `${named} (${n})`;
   if (writes.failAt > 0 && --writes.failAt === 0) throw new Error(writes.said);
   keep(folder, free, bytes);
   onFolderWrite.run();

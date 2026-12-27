@@ -31,6 +31,7 @@ export const NEXT: Changes = {
     mark("**Photos and files straight from phone to phone** (Android), in Erevos's own chats: with you both on SPEED and Erevos open, one of over 1 MB goes straight to your contact's phone, the fastest way, above all on the same Wi-Fi. Where it cannot, or is cut on its way, it goes on through the server. Your contact needs this version too."),
     mark("**Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays there until the call ends. It was fixed in the top corner."),
     mark("**A clearer picture in video calls that go straight from phone to phone** (SPEED), on Wi-Fi and on mobile data, where they can take up to about 2 GB an hour. Through a call server it stays as it was. Each of you sends the clearer picture once their own app has this version. With **Quality** in the call you choose less data, or 1080p while it goes straight."),
+    mark("**Automatic backups no longer stop without a word**: a server that takes the connection and says nothing is left after a few minutes, and the next backups and a restore no longer wait behind it. A backup made while the phone's clock was ahead no longer holds back the next ones."),
   ],
   underTheHood: [],
 };

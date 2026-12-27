@@ -63,7 +63,7 @@ export function folderLabel(path: string): string {
 }
 
 /** A backup written: its file's name, its size, how many parts went beside it and their size together, and where, when the folder does not say. */
-export type Written = { name: string; size: number; parts: number; partsSize: number; where?: string };
+export type Written = { name: string; size: number; parts: number; partsSize: number; files: string[]; where?: string };
 
 const query = (folder: string, name?: string, keep?: number) =>
   `/__backup?folder=${encodeURIComponent(folder)}${name === undefined ? '' : `&name=${encodeURIComponent(name)}`}${keep === undefined ? '' : `&keep=${keep}`}`;
@@ -86,7 +86,7 @@ async function put(folder: string, name: string, bytes: Uint8Array, keep: number
  * Makes a backup into the folder: `make` makes it, giving each part as it is made, then the backup
  * itself. With `keep`, deletes the older backups there but the `keep` newest, with their parts.
  */
-export async function writeBackup(folder: string, make: (part: PartSink) => Promise<Uint8Array>, now = Date.now(), keep = 0, began?: (stem: string) => Promise<void>): Promise<Written> {
+export async function writeBackup(folder: string, make: (part: PartSink) => Promise<Uint8Array>, now = Date.now(), keep = 0, began?: (stem: string, renamed: string[]) => Promise<void>): Promise<Written> {
   if (!SHELL) {
     const parts: globalThis.File[] = [];
     const stem = uniqueStem(now);
@@ -98,10 +98,10 @@ export async function writeBackup(folder: string, make: (part: PartSink) => Prom
     const name = backupFileName(stem);
     const how = await handOverAll([new File([bytes as BlobPart], name, { type: 'application/octet-stream' }), ...parts]);
     if (!how) throw new Error(t('Not saved: the share sheet was closed.'));
-    return { name, size: bytes.length, parts: parts.length, partsSize: parts.reduce((sum, part) => sum + part.size, 0), where: how === 'shared' ? t('the place you chose') : t('the downloads folder') };
+    return { name, size: bytes.length, parts: parts.length, partsSize: parts.reduce((sum, part) => sum + part.size, 0), files: [...parts.map((part) => part.name), name], where: how === 'shared' ? t('the place you chose') : t('the downloads folder') };
   }
   const stem = SHELL === 'electron' ? freeStem(backupStem(now), await namesIn(folder)) : uniqueStem(now);
-  await began?.(stem);
+  await began?.(stem, []);
   const written: string[] = [];
   let partsSize = 0;
   let bytes: Uint8Array;
@@ -119,7 +119,7 @@ export async function writeBackup(folder: string, make: (part: PartSink) => Prom
     if (SHELL === 'electron') for (const name of written) await shellFetch(query(folder, name), { method: 'DELETE' }).catch(() => undefined);
     throw error;
   }
-  return { name: backupFileName(stem), size: bytes.length, parts: written.length, partsSize };
+  return { name: backupFileName(stem), size: bytes.length, parts: written.length, partsSize, files: [...written, backupFileName(stem)] };
 }
 
 /** The backups' files in a folder, their own and their parts', each with its size (-1 where the

@@ -93,6 +93,12 @@ internal object Move {
     return !dir.exists() || dir.deleteRecursively()
   }
 
+  /** Deletes the password of a move that waits, and all its note says: its files open nothing any more. */
+  fun forgetPassword(context: Context): Boolean {
+    val note = File(outDir(context), NOTE)
+    return !note.exists() || note.delete()
+  }
+
   /** As lib/move-note.ts MOVE_WAITS: how long a move waits to be taken. */
   private const val WAITS = 24L * 60 * 60 * 1000
   const val STALE = "expo.modules.erevosdevice.MOVE_STALE"

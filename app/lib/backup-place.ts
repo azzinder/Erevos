@@ -58,8 +58,8 @@ export function folderLabel(uri: string): string {
   return path.replace(/^primary:/, '') || path;
 }
 
-/** A backup written: its file's name, its size, how many parts went beside it and their size together, and where, when the folder does not say. */
-export type Written = { name: string; size: number; parts: number; partsSize: number; where?: string };
+/** A backup written: its file's name, its size, how many parts went beside it and their size together, every file of it by the name the folder gave it, and where, when the folder does not say. */
+export type Written = { name: string; size: number; parts: number; partsSize: number; files: string[]; where?: string };
 
 const filesIn = (folder: Directory): File[] => folder.list().filter((entry): entry is File => entry instanceof File);
 
@@ -133,29 +133,41 @@ async function deleteEntries(entries: readonly Entry[]): Promise<void> {
 /**
  * Makes a backup into the folder: `make` makes it, giving each part as it is made, which is
  * written at once, and the backup itself at the end, written last. With `keep`, deletes the older
- * backups there but the `keep` newest, with their parts.
+ * backups there but the `keep` newest, with their parts. `began` is told the name it takes before
+ * its first file is written, and again as the folder names files of it otherwise than asked, with
+ * those names.
  */
-export async function writeBackup(folder: string, make: (part: PartSink) => Promise<Uint8Array>, now = Date.now(), keep = 0, began?: (stem: string) => Promise<void>): Promise<Written> {
+export async function writeBackup(folder: string, make: (part: PartSink) => Promise<Uint8Array>, now = Date.now(), keep = 0, began?: (stem: string, renamed: string[]) => Promise<void>): Promise<Written> {
   const stem = freeStem(backupStem(now), (await entriesOf(folder)).map((entry) => entry.name));
   // Told the name it takes before its first file is written: one cut short by the app closing is then known (lib/backup-folder.ts).
-  await began?.(stem);
+  await began?.(stem, []);
+  const renamed: string[] = [];
+  const write = async (name: string, bytes: Uint8Array): Promise<Entry> => {
+    const made = await writeEntry(folder, name, bytes);
+    if (made.name !== name) {
+      renamed.push(made.name);
+      // Kept each time for a few, then now and then: a folder that names every file its own way has thousands.
+      if (renamed.length <= 16 || renamed.length % 64 === 0) await began?.(stem, renamed).catch(() => undefined);
+    }
+    return made;
+  };
   const written: Entry[] = [];
   let bytes: Uint8Array;
   let file: Entry;
   try {
     bytes = await make(async (part) => {
-      const made = await writeEntry(folder, partFileName(stem, written.length + 1), part);
+      const made = await write(partFileName(stem, written.length + 1), part);
       written.push(made);
       return made.name;
     });
     // Last, so one cut short leaves none of its files there.
-    file = await writeEntry(folder, backupFileName(stem), bytes);
+    file = await write(backupFileName(stem), bytes);
   } catch (error) {
     await deleteEntries(written);
     throw error;
   }
   if (keep) await prune(folder, keep);
-  return { name: file.name, size: bytes.length, parts: written.length, partsSize: written.reduce((sum, part) => sum + part.size, 0) };
+  return { name: file.name, size: bytes.length, parts: written.length, partsSize: written.reduce((sum, part) => sum + part.size, 0), files: [...written.map((part) => part.name), file.name] };
 }
 
 /** The backups' files in a folder, their own and their parts', each with its size (-1 where the

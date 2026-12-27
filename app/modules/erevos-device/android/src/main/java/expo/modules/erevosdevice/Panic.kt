@@ -267,7 +267,7 @@ internal object Panic {
     // The keys first, before anything that takes time (12-21 AI-assisted security review): from
     // here nothing Erevos keeps on the phone can be read, should the phone be taken, turned off or
     // Erevos closed before the rest is done.
-    keysGone()
+    keysGone(app)
     val telling = runCatching { tellAll(app, activity) }.getOrDefault(false)
     Thread {
       Log.i(TAG, "Wiping")
@@ -301,11 +301,18 @@ internal object Panic {
    * step of every wipe; the panic password asks for it by itself too, before it sends what it has
    * to send (lock/panic-sends.ts), which needs none of them.
    */
-  fun keysGone(): Boolean = runCatching {
-    val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-    for (alias in keys.aliases().toList()) runCatching { keys.deleteEntry(alias) }
-    true
-  }.getOrDefault(false)
+  fun keysGone(context: Context): Boolean {
+    // A move to another edition that waits is a whole backup no key of the Keystore holds, with its
+    // password beside it (Move.kt): the password first, a small file, then its files, once the keys went (#281).
+    runCatching { Move.forgetPassword(context) }
+    val gone = runCatching {
+      val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+      for (alias in keys.aliases().toList()) runCatching { keys.deleteEntry(alias) }
+      true
+    }.getOrDefault(false)
+    runCatching { Move.clear(context) }
+    return gone
+  }
 
   // The automatic backups in their folder (a tree Android's folder picker gave, lib/backup-place.ts).
   private fun deleteBackups(context: Context, folder: String) {

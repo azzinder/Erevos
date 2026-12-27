@@ -54,6 +54,12 @@ and 0.1.15 never came out.
 - **Quality** in a video call: **Automatic** (up to 720p), **Less data** (360p, the picture they send too when their Erevos
   has this version) or **1080p**, for the picture you send, only while the call goes straight. 1080p sends up to 4.5 Mbps,
   about 2 GB an hour each way, and warms the phone. Each call starts with Automatic (#280).
+- **Automatic backups no longer stop without a word**: a backup server, or Google Drive, that took the connection and then
+  said nothing was waited for with no end, and the next backups and a restore waited behind it. Now it is left after about
+  three minutes without a sign of life (longer for a file on its way, and through Tor), the card on **Backups** says why, and
+  it is tried again later. A restore stops what an automatic backup is sending, and says so while it waits (#281).
+- **A backup made while the phone's clock was ahead no longer holds back the next ones**: none was made until that time
+  came, and the card said all was well. Now a new one is made at once (#281).
 
 ### Under the hood
 
@@ -69,6 +75,10 @@ and 0.1.15 never came out.
   open places wants more room for files than the 1024 MB it takes unless set (`EREVOS_RELAY_FILES_MB`) (#273).
 - A linked device brought its history in packs from the phone, but packs still waiting when it was closed were dropped at
   the next start; now they are kept, and it goes on (#275).
+- With a move to another edition waiting, a wipe deletes its password first, before the phone's keys, and its files right
+  after them: they waited for the last step, some seconds later (#281).
+- An automatic backup that failed its check takes its files out of the folder by the names the folder's app gave them; one
+  that app had renamed could stay there, also after Erevos closed midway (#281).
 
 ## 3.2.2 (2026-12-26)
 

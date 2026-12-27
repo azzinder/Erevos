@@ -787,7 +787,7 @@ t('a backup takes the Collection in once its folder on the server is gone, as af
 t('backups by hand and automatic ones ask the server first, and a move to another edition brings everything but what the server has whole now', async () => {
   const read = (file: string) => readFileSync(join(import.meta.dirname, '..', file), 'utf8');
   assert.match(read('lib/edition-move.ts'), /const skip = await checkedCollectionSkips\(\{ move: true \}\);/);
-  assert.match(read('lib/backup-folder.ts'), /const skip = await checkedCollectionSkips\(\);/);
+  assert.match(read('lib/backup-folder.ts'), /const skip = await checkedCollectionSkips\(\{ stop: stop\.signal \}\);/);
   assert.equal((read('app/backup.tsx').match(/const skip = await checkedCollectionSkips\(\);\n\s*const out = await openCollectionsLeftOut\(\);/g) ?? []).length, 2);
   for (const file of ['lib/edition-move.ts', 'lib/backup-folder.ts', 'app/backup.tsx']) assert.doesNotMatch(read(file), /openCollectionSkips/);
 });

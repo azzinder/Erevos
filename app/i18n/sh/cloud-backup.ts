@@ -496,4 +496,14 @@ export const cloudBackup: Record<string, string> = {
     "Zbirka koju držite izvan kopija: njene fotografije i datoteke na ovom telefonu se brišu, a nijedna kopija ih nema. Prvo ih kopirajte negdje drugdje.",
   "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
     "Grupa koju ste sami napravili, ako je odmakla od kopije: njeni članovi više ne vide šta tamo pišete. Napravite je ponovo i dodajte ih.",
+  "The server did not answer in time, so Erevos stopped waiting for it.":
+    "Server nije odgovorio na vrijeme, pa je Erevos prestao da ga čeka.",
+  "It stopped for the restore, and goes again next time.":
+    "Zaustavljena je zbog vraćanja, i ponoviće se sljedeći put.",
+  "Waiting for the automatic backup under way to stop…":
+    "Čeka se da se zaustavi automatska rezervna kopija koja je u toku…",
+  "There is one, but this device’s clock was ahead when it was made, so when is not known.":
+    "Postoji jedna, ali je sat ovog uređaja išao naprijed kad je napravljena, pa se ne zna kada.",
+  "Erevos makes a new one by itself. Keep it open for a moment, or press Back up now.":
+    "Erevos sam pravi novu. Ostavite ga otvorenim na trenutak ili pritisnite „Napravi kopiju sada“.",
 };

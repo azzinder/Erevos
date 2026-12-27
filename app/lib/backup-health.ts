@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { checkedWhole, checkProblem, type Checked } from './backup-check';
+import { toCome } from './backup-clock';
 import { t } from './i18n';
 
 // What the card at the top of Backups says (app/backup.tsx, components/backup-health.tsx): the last
@@ -17,7 +18,8 @@ export type BackupPlace = { where: 'folder' | 'server' | 'drive'; last: number; 
 
 /** `off`: there are no automatic backups. Otherwise the newest backup that is confirmed (`at`, 0 if
  *  none, in `where`), and `problem`, '' when nothing is wrong: `none` made yet, `ok`, `late` (older
- *  than automatic backups should leave it), or `failed` (the last one, or the check after it). */
+ *  than automatic backups should leave it, or, with `at` 0, made while the clock was ahead, so when
+ *  is not known), or `failed` (the last one, or the check after it). */
 export type BackupHealth =
   | { kind: 'off' }
   | { kind: 'none' | 'ok' | 'late' | 'failed'; at: number; where: BackupPlace['where'] | null; problem: string };
@@ -40,9 +42,12 @@ export function backupHealth(auto: { every: number; error: string } | null, plac
   if (!auto) return { kind: 'off' };
   let at = 0;
   let where: BackupPlace['where'] | null = null;
+  // One made while the clock was ahead: when is not known, so it is never "all is well" (#281).
+  let unknown = false;
   for (const place of places) {
     const last = confirmed(place);
-    if (last > at) {
+    if (toCome(last, now)) unknown = true;
+    else if (last > at) {
       at = last;
       where = place.where;
     }
@@ -54,7 +59,7 @@ export function backupHealth(auto: { every: number; error: string } | null, plac
     : unwhole
       ? checkProblem(unwhole)
       : '';
-  const kind = problem ? 'failed' : !at ? 'none' : now - at > lateAfter(auto.every) ? 'late' : 'ok';
+  const kind = problem ? 'failed' : !at ? (unknown ? 'late' : 'none') : now - at > lateAfter(auto.every) ? 'late' : 'ok';
   return { kind, at, where, problem };
 }
 
