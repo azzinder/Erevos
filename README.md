@@ -227,7 +227,7 @@ Of 225 features: Erevos Lite 171, Erevos 208, Erevos+ 225.
 | Group calls: voice up to 8, video up to 4 | ✓ | ✓ | ✓ |
 | Walkie-talkie inside the chat <sub>Bluetooth too</sub> | ✓ | ✓ | ✓ |
 | Answer with voice or video, add video, speaker or Bluetooth | ✓ | ✓ | ✓ |
-| Quality in a video call that goes straight: automatic up to 720p, less data, or 1080p <sub>Erevos's own calls; can take about 2 GB an hour, and 1080p that much for each side's picture</sub> | ✓ | ✓ | ✓ |
+| Quality in a video call: automatic up to 720p, less data, or 1080p while it goes straight <sub>Erevos's own calls; can take about 2 GB an hour, and 1080p that much for each side's picture</sub> | ✓ | ✓ | ✓ |
 | Your own small picture in a video call goes where you drag it <sub>Erevos+: in Telegram, Signal and Session calls too</sub> | ✓ | ✓ | ✓ |
 | The other side is told when a call's screen is recorded <sub>Android 15 and later; groups too</sub> | ✓ | ✓ | ✓ |
 | Calls with no server in between <sub>Direct, signalled through Nostr</sub> | ✓ | ✓ | ✓ |
@@ -272,7 +272,7 @@ Of 225 features: Erevos Lite 171, Erevos 208, Erevos+ 225.
 | In SPEED, photos and files go straight from phone to phone too <sub>Android, over 1 MB, with Erevos open on both; the other phone then sees your address, as in a call; where it cannot, through the server</sub> | ✓ | ✓ | ✓ |
 | One chat through Tor only | ✓ | ✓ | ✓ |
 | A VPN for Erevos alone: WireGuard from your provider's .conf or QR code, or a SOCKS5, HTTPS or Shadowsocks 2022 proxy, also from a QR code, with «Never without the VPN» and a backup proxy <sub>Leaves the phone's own VPN free; calls and Tor go through it on a phone; Shadowsocks on Android; on a computer the proxy, with no calls; Erevos+: its other networks and Signal calls too; not in the web app</sub> | ✓ | ✓ | ✓ |
-| A WireGuard file and a proxy stay saved side by side, and you tap the one Erevos uses <sub>On a phone; the backup proxy can be Shadowsocks too, as the one of an Erevos server is</sub> | ✓ | ✓ | ✓ |
+| A WireGuard file and a proxy stay saved side by side, and you tap the one Erevos uses <sub>On Android; the backup proxy can be Shadowsocks too, as the one of an Erevos server is</sub> | ✓ | ✓ | ✓ |
 | A post-quantum key for the VPN, agreed with Mullvad's server by itself <sub>Android; with another provider when its file has a PresharedKey; home says when the VPN has none</sub> | ✓ | ✓ | ✓ |
 | A warning before your address shows <sub>Erevos+: in the other networks, also who can read that chat</sub> | ✓ | ✓ | ✓ |
 | Words for a server's operator to tell your phone apart, only if you type them <sub>Each space its own</sub> | ✓ | ✓ | ✓ |
@@ -443,7 +443,6 @@ Of 225 features: Erevos Lite 171, Erevos 208, Erevos+ 225.
 
 - **Not audited.** The cryptography follows published designs, but no independent expert has checked the code.
   An [AI-assisted review](#ai-assisted-security-review-november-2026) is not a substitute for one.
-- **Not everything has been tried on real phones.** The newest features among them.
 - **A server sees some things.** Not what you write, but when messages arrive and, unless the space is on INVISIBLE, the address
   your phone connects from.
 - **Not everything is post-quantum.** Chats, calls between apps new enough, groups of up to 30 members (an older group
