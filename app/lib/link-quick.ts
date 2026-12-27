@@ -32,7 +32,9 @@ export type QuickGrant = { t: 'grant'; s: string; relay: string; rk?: string; co
 export type QuickOffer = { t: 'offer'; s: string; link: string };
 export type QuickLinked = { t: 'linked'; s: string; code: string };
 export type QuickCheck = { t: 'check'; s: string };
-export type QuickMessage = QuickGrant | QuickOffer | QuickLinked | QuickCheck;
+/** A step of the connection trial with a browser (lib/pc-trial.ts): a side's description, and from the phone the key it reads on. */
+export type QuickPc = { t: 'pc'; s: string; sdp: string; to?: string };
+export type QuickMessage = QuickGrant | QuickOffer | QuickLinked | QuickCheck | QuickPc;
 
 /** The Nostr relays both read and write on for a link: the ones Erevos's Nostr chats start with. */
 export const QUICK_RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net'];
@@ -117,5 +119,11 @@ export function readQuick(text: string, secret: string): QuickMessage | null {
     return /^[0-9 ]{1,40}$/.test(code) ? { t: 'linked', s: secret, code } : null;
   }
   if (said.t === 'check') return { t: 'check', s: secret };
+  if (said.t === 'pc') {
+    const sdp = str(said.sdp) ?? '';
+    const to = str(said.to) ?? '';
+    if (!sdp.startsWith('v=0') || (to && !HEX64.test(to))) return null;
+    return { t: 'pc', s: secret, sdp, ...(to ? { to } : {}) };
+  }
   return null;
 }

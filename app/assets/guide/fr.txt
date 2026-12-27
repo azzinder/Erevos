@@ -5991,7 +5991,7 @@ encore passer de main en main, et le téléphone qui le reçoit peut vérifier q
 
 ## Les écrans de test {#tests}
 
-Deux écrans sous **Réglages** → **Pour les tests** servent à tester les connexions, étape par étape.
+Trois écrans sous **Réglages** → **Pour les tests** servent à tester les connexions, étape par étape.
 
 - **Test radio (Android) :** **Autorisations** demande à Android ce dont la radio a besoin, **Démarrer** et **Arrêter**
   activent et désactivent le Bluetooth et le Wi-Fi Aware, **Envoyer bonjour** envoie un simple message de test au Test
@@ -5999,6 +5999,11 @@ Deux écrans sous **Réglages** → **Pour les tests** servent à tester les con
 - **Test du serveur (Wi-Fi) :** **Créer une file d’attente** crée une file d’attente sur un serveur et affiche deux
   identifiants. Donne l’**identifiant d’expéditeur** au téléphone qui t’écrit, et garde l’**identifiant de
   destinataire** pour toi. **Envoyer** et **Recevoir** déplacent des messages à la main.
+- **Essai de connexion avec un ordinateur (Android) :** montre si un navigateur sur un ordinateur et ce téléphone se
+  trouvent sur le même Wi-Fi, et restent connectés avec le téléphone verrouillé. Ouvre la page d’essai sur l’ordinateur
+  (faite du code source avec `pwa/pc-trial.mjs`), puis appuie sur **Scanner le code**. Seuls des nombres vont et viennent,
+  directement entre les deux ; pour se trouver, un message chiffré passe de chaque côté par des serveurs Nostr publics.
+  Il se termine après 15 minutes, et ne démarre pas tant que le VPN de l’app est activé.
 
 > Avec un seul téléphone, tu peux quand même essayer une discussion par le serveur : tes discussions et tes **Discussions
 > masquées** ont chacune leur propre file d’attente sur un serveur et leurs propres clés. Crée les deux files d’attente

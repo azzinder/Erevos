@@ -5425,13 +5425,18 @@ iz ruke u ruku, a telefon koji ga prima može provjeriti da je pravi.
 
 ## Ekrani za testiranje {#tests}
 
-Dva ekrana pod **Postavke** → **Za testiranje** služe za testiranje veza, korak po korak.
+Tri ekrana pod **Postavke** → **Za testiranje** služe za testiranje veza, korak po korak.
 
 - **Test radija (Android):** **Dozvole** traži od Androida ono što je radiju potrebno, **Pokreni** i **Zaustavi**
   uključuju i isključuju Bluetooth i Wi-Fi Aware, **Pošalji pozdrav** šalje običnu testnu poruku na Test radija
   telefona u blizini (razgovor je ne prikazuje), a **Zapisnik** pokazuje šta se desilo.
 - **Test servera (Wi-Fi):** **Napravi red** pravi red na serveru i prikazuje dva identifikatora. **ID za slanje** dajte
   telefonu koji vam piše, a **ID za primanje** čuvajte u tajnosti. **Pošalji** i **Primi** ručno prenose poruke.
+- **Proba veze s računalom (Android):** pokazuje nalaze li se preglednik na računalu i ovaj telefon na istoj Wi-Fi mreži i
+  ostaju li povezani sa zaključanim telefonom. Otvorite probnu stranicu na računalu (pravi se iz izvornog koda s
+  \`pwa/pc-trial.mjs\`), zatim dodirnite **Skeniraj kod**. Idu samo brojevi, izravno između njih; da se nađu, sa svake
+  strane prolazi jedna šifrirana poruka kroz javne Nostr servere. Završava nakon 15 minuta i ne počinje dok je uključen
+  VPN aplikacije.
 
 > I s jednim telefonom možete isprobati razgovor preko servera: vaši razgovori i vaši **Skriveni razgovori** imaju
 > svaki vlastiti red na serveru i vlastite ključeve. Napravite oba reda na istom serveru, u jednom dodirnite **Podijeli

@@ -5255,13 +5255,18 @@ hand to hand, and the phone that takes it can check it is the real one.
 
 ## The test screens {#tests}
 
-Two screens under **Settings** → **For testing** are there to test the connections, step by step.
+Three screens under **Settings** → **For testing** are there to test the connections, step by step.
 
 - **Radio test (Android):** **Permissions** asks Android for what the radio needs, **Start** and **Stop** turn
   Bluetooth and Wi-Fi Aware on and off, **Send hello** sends a plain test message to the nearby phone's Radio test (a
   chat does not show it), and the **Log** shows what happened.
 - **Server test (Wi-Fi):** **Create queue** makes a queue on a server and shows two ids. Give the **sender id** to
   the phone that writes to you, and keep the **recipient id** private. **Send** and **Receive** move messages by hand.
+- **Connection trial with a computer (Android):** shows whether a browser on a computer and this phone find each other
+  on the same Wi-Fi, and stay connected with the phone locked. Open the trial page on the computer (made from the source
+  code with \`pwa/pc-trial.mjs\`), then tap **Scan the code**. Only numbers go back and forth, straight between the two;
+  for them to find each other, one encrypted message goes each way through public Nostr servers. It ends after 15
+  minutes, and does not start while the VPN of the app is on.
 
 > With one phone you can still try a chat through the server: your chats and your **Hidden chats** each have their
 > own server queue and their own keys. Create both queues on the same server, tap **Share my contact link** in one and

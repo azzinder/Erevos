@@ -264,6 +264,7 @@ export const SETTINGS: SettingsGroup[] = [
     items: [
       { id: 'relay-test', title: mark('Server test'), detail: mark('For testing a server'), href: '/relay', when: uses('erevos') },
       { id: 'radio-test', title: mark('Radio test'), detail: mark('For testing the nearby link'), href: '/radio', when: phoneUses('erevos') },
+      { id: 'pc-trial', title: mark('Connection trial with a computer'), detail: mark('Whether a browser and this phone find each other on the Wi-Fi'), href: '/pc-trial', when: phoneUses('erevos') },
       // The open space's log for testing (lib/debug-log.ts), in every build.
       { id: 'debug-log', title: mark('Log for testing'), detail: mark('What Erevos does and its errors, to find a fault'), href: '/debug-log' },
     ],

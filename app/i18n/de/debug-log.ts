@@ -32,4 +32,40 @@ export const debugLogText: Record<string, string> = {
     "Das Protokoll leeren?",
   "What it noted goes. It stays on and notes again from now.":
     "Was es aufgeschrieben hat, wird gelöscht. Es bleibt an und schreibt ab jetzt wieder.",
+  "Connection trial with a computer":
+    "Verbindungstest mit einem Computer",
+  "Whether a browser and this phone find each other on the Wi-Fi":
+    "Ob ein Browser und dieses Telefon sich im WLAN finden",
+  "Stopped.":
+    "Angehalten.",
+  "Stopped on the computer.":
+    "Am Computer angehalten.",
+  "The computer did not answer. Make a new code there and scan it again.":
+    "Der Computer hat nicht geantwortet. Erstelle dort einen neuen Code und scanne ihn erneut.",
+  "The two did not find each other. Check that both are on the same Wi-Fi, or try this phone’s hotspot.":
+    "Die beiden haben sich nicht gefunden. Prüfe, ob beide im selben WLAN sind, oder versuche den Hotspot dieses Telefons.",
+  "The computer is not on this network, so it was closed.":
+    "Der Computer ist nicht in diesem Netzwerk, deshalb wurde getrennt.",
+  "The connection was lost.":
+    "Die Verbindung ging verloren.",
+  "Ended after 15 minutes, the longest a trial goes on.":
+    "Nach 15 Minuten beendet, länger dauert ein Test nicht.",
+  "It did not work: {error}":
+    "Es hat nicht geklappt: {error}",
+  "This is not the code of the trial page.":
+    "Das ist nicht der Code der Testseite.",
+  "Android did not let Erevos reach the local network.":
+    "Android hat Erevos nicht ins lokale Netzwerk gelassen.",
+  "Open the trial page on a computer on the same Wi-Fi, then scan the code it shows. Only numbers go back and forth, nothing of your chats.":
+    "Öffne die Testseite auf einem Computer im selben WLAN und scanne den Code, den sie zeigt. Es gehen nur Zahlen hin und her, nichts aus deinen Chats.",
+  "Looking for it on the Wi-Fi…":
+    "Suche ihn im WLAN…",
+  "Connected. Now lock the phone and leave it for five minutes.":
+    "Verbunden. Sperre jetzt das Telefon und lass es fünf Minuten liegen.",
+  "Found in {found} s. {count} numbers came, the longest silence was {longest} s.":
+    "Gefunden in {found} s. {count} Zahlen kamen, die längste Stille war {longest} s.",
+  "Network: {net}":
+    "Netzwerk: {net}",
+  "Scan the code":
+    "Den Code scannen",
 };

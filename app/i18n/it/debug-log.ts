@@ -32,4 +32,40 @@ export const debugLogText: Record<string, string> = {
     "Svuotare il registro?",
   "What it noted goes. It stays on and notes again from now.":
     "Ciò che ha annotato viene eliminato. Resta attivo e annota di nuovo da adesso.",
+  "Connection trial with a computer":
+    "Prova di connessione con un computer",
+  "Whether a browser and this phone find each other on the Wi-Fi":
+    "Se un browser e questo telefono si trovano sul Wi-Fi",
+  "Stopped.":
+    "Fermata.",
+  "Stopped on the computer.":
+    "Fermata sul computer.",
+  "The computer did not answer. Make a new code there and scan it again.":
+    "Il computer non ha risposto. Crea lì un nuovo codice e scansionalo di nuovo.",
+  "The two did not find each other. Check that both are on the same Wi-Fi, or try this phone’s hotspot.":
+    "I due non si sono trovati. Controlla che siano sullo stesso Wi-Fi, o prova l’hotspot di questo telefono.",
+  "The computer is not on this network, so it was closed.":
+    "Il computer non è su questa rete, quindi è stato chiuso.",
+  "The connection was lost.":
+    "La connessione è andata persa.",
+  "Ended after 15 minutes, the longest a trial goes on.":
+    "Terminata dopo 15 minuti, la durata massima di una prova.",
+  "It did not work: {error}":
+    "Non ha funzionato: {error}",
+  "This is not the code of the trial page.":
+    "Questo non è il codice della pagina di prova.",
+  "Android did not let Erevos reach the local network.":
+    "Android non ha lasciato che Erevos raggiungesse la rete locale.",
+  "Open the trial page on a computer on the same Wi-Fi, then scan the code it shows. Only numbers go back and forth, nothing of your chats.":
+    "Apri la pagina di prova su un computer sullo stesso Wi-Fi e scansiona il codice che mostra. Vanno e vengono solo numeri, niente delle tue chat.",
+  "Looking for it on the Wi-Fi…":
+    "Lo cerco sul Wi-Fi…",
+  "Connected. Now lock the phone and leave it for five minutes.":
+    "Connessi. Ora blocca il telefono e lascialo per cinque minuti.",
+  "Found in {found} s. {count} numbers came, the longest silence was {longest} s.":
+    "Trovato in {found} s. Sono arrivati {count} numeri, il silenzio più lungo è stato di {longest} s.",
+  "Network: {net}":
+    "Rete: {net}",
+  "Scan the code":
+    "Scansiona il codice",
 };

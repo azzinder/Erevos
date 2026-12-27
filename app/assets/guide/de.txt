@@ -6003,7 +6003,7 @@ trotzdem von Hand zu Hand gehen, und das Telefon, das es bekommt, kann prüfen, 
 
 ## Die Testbildschirme {#tests}
 
-Zwei Bildschirme unter **Einstellungen** → **Zum Testen** sind dazu da, die Verbindungen Schritt für Schritt zu
+Drei Bildschirme unter **Einstellungen** → **Zum Testen** sind dazu da, die Verbindungen Schritt für Schritt zu
 testen.
 
 - **Funktest (Android):** **Berechtigungen** bittet Android um das, was der Funk braucht, **Starten** und **Stoppen**
@@ -6012,6 +6012,11 @@ testen.
 - **Servertest (WLAN):** **Warteschlange anlegen** legt eine Warteschlange auf einem Server an und zeigt zwei IDs. Gib
   die **Absender-ID** dem Telefon, das dir schreibt, und behalte die **Empfänger-ID** für dich. **Senden** und
   **Empfangen** bewegen Nachrichten von Hand.
+- **Verbindungstest mit einem Computer (Android):** zeigt, ob ein Browser auf einem Computer und dieses Telefon sich im
+  selben WLAN finden und bei gesperrtem Telefon verbunden bleiben. Öffne die Testseite auf dem Computer (aus dem Quellcode
+  mit `pwa/pc-trial.mjs` gemacht) und tippe auf **Den Code scannen**. Es gehen nur Zahlen hin und her, direkt zwischen
+  beiden; damit sie sich finden, geht je eine verschlüsselte Nachricht über öffentliche Nostr-Server. Er endet nach 15
+  Minuten und startet nicht, solange das VPN der App an ist.
 
 > Mit einem Telefon kannst du trotzdem einen Chat über den Server ausprobieren: Deine Chats und
 > **Versteckte Chats** haben jeweils ihre eigene Server-Warteschlange und ihre eigenen Schlüssel. Lege beide

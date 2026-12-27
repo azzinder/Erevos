@@ -5689,13 +5689,18 @@ pasando de mano en mano, y el teléfono que lo recibe puede comprobar que es el 
 
 ## Las pantallas de prueba {#tests}
 
-Dos pantallas en **Ajustes** → **Para pruebas** sirven para probar las conexiones, paso a paso.
+Tres pantallas en **Ajustes** → **Para pruebas** sirven para probar las conexiones, paso a paso.
 
 - **Prueba de radio (Android):** **Permisos** pide a Android lo que necesita la radio, **Iniciar** y **Detener**
   encienden y apagan Bluetooth y Wi-Fi Aware, **Enviar hola** envía un mensaje de prueba simple a la Prueba de radio
   del teléfono cercano (un chat no lo muestra), y el **Registro** muestra lo que pasó.
 - **Prueba del servidor (Wi-Fi):** **Crear cola** crea una cola en un servidor y muestra dos ids. Da el **sender id** al
   teléfono que te escribe, y guarda en privado el **recipient id**. **Enviar** y **Recibir** mueven mensajes a mano.
+- **Prueba de conexión con un ordenador (Android):** muestra si un navegador en un ordenador y este teléfono se encuentran
+  en la misma Wi-Fi, y si siguen conectados con el teléfono bloqueado. Abre la página de prueba en el ordenador (hecha del
+  código fuente con \`pwa/pc-trial.mjs\`) y toca **Escanear el código**. Solo van y vienen números, directamente entre los
+  dos; para encontrarse, pasa un mensaje cifrado de cada lado por servidores públicos de Nostr. Termina a los 15 minutos,
+  y no empieza mientras el VPN de la app está activado.
 
 > Con un solo teléfono igualmente puedes probar un chat por el servidor: tus chats y tus **Chats ocultos** tienen cada uno
 > su propia cola en el servidor y sus propias claves. Crea las dos colas en el mismo servidor, toca **Compartir mi enlace de
