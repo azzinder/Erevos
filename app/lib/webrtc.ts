@@ -3,12 +3,16 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { requireOptionalNativeModule } from 'expo-modules-core';
+import { AppState, Dimensions, PixelRatio, Platform } from 'react-native';
 import { mediaDevices, RTCPeerConnection } from 'react-native-webrtc';
 
-import type { Connection, Rtc, Stream } from './call';
+import { device } from '../modules/erevos-device';
+import type { Connection, Rtc, Stream, Track } from './call';
 import type { FrameKeys } from './call-frames';
 import { t } from './i18n';
+import { keepPrivate } from './screen-privacy';
 import { watchScreenRecording } from './screen-recording';
+import { phoneScreens, type Phone } from './screen-share';
 import { lentOnly, vpnCallsCan, vpnOn } from './vpn-now';
 
 // WebRTC on the phone (react-native-webrtc, Google's WebRTC built by Jitsi, with no Google
@@ -24,6 +28,38 @@ const VIDEO = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720
 type Frames = { callFramesCan?(): boolean; callFrames?(connection: number, send: Uint8Array, receive: Uint8Array): Promise<boolean> };
 const native = requireOptionalNativeModule<Frames>('ErevosCore');
 let can: boolean | null = null;
+
+// This phone's screen shown in a call (lib/screen-share.ts, ScreenShare.kt), on Android alone.
+const phone: Phone | null =
+  Platform.OS === 'android' && device?.screenSharePrepare
+    ? {
+        async capture(scale) {
+          const stream = await mediaDevices.getDisplayMedia({ android: { resolutionScale: scale } });
+          const [track] = stream.getVideoTracks();
+          return { track: track as unknown as Track & { release?(): void } };
+        },
+        size: () => {
+          const { width, height } = Dimensions.get('screen');
+          return { width: PixelRatio.getPixelSizeForLayoutSize(width), height: PixelRatio.getPixelSizeForLayoutSize(height) };
+        },
+        keepOut: (on) => keepPrivate('sharing', on),
+        prepare: (channel) => device?.screenSharePrepare?.(channel) === true,
+        notice: (title, text, stop, back) => device?.screenShareNotice?.(title, text, stop, back),
+        stop: () => device?.screenShareStop?.(),
+        locked: () => device?.screenLocked?.() === true,
+        onStop: (told) => {
+          const heard = device?.addListener('onScreenShare', (event) => told(event.why));
+          return () => heard?.remove();
+        },
+        inFront: () => AppState.currentState === 'active',
+        onFront: (told) => {
+          const heard = AppState.addEventListener('change', told);
+          return () => heard.remove();
+        },
+        arrowAllowed: () => device?.arrowAllowed?.() === true,
+        arrowAt: (x, y, name) => device?.arrowAt?.(x, y, name),
+      }
+    : null;
 
 export const rtc: Rtc = {
   connect: (config) => {
@@ -49,6 +85,7 @@ export const rtc: Rtc = {
   },
   // Android 15 and later: whether the screen is being recorded (lib/screen-recording.ts).
   recording: watchScreenRecording,
+  screen: phoneScreens(phone),
   async frames(connection: Connection, keys: FrameKeys) {
     const id = (connection as unknown as { _pcId?: unknown })._pcId;
     if (typeof id !== 'number' || !native?.callFrames) return false;

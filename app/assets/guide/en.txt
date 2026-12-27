@@ -1754,6 +1754,18 @@ a missed call.
 - **Quality:** the button of the same name in the call. **Automatic** goes up to 720p. **Less data** makes both pictures
   small (360p), if their {=Erevos} has this too. **1080p** makes the picture you send larger, only while the call goes
   straight; it can take about 2 GB an hour for what you send alone, and warms the phone. For the next call it is Automatic again.
+- **Show your screen:** in a call, **Show screen** lets the other side see live what is on your phone (Android),
+  outside Erevos too, for help with a setting for example. They only watch and cannot tap anything. {=Erevos} itself
+  is never seen: where it is, they see black. Everything else is: photos, other apps, their notifications and what you
+  type. It stops with **Stop showing it**, with **Stop** in its notice, as the screen goes off or locks, and with the
+  call. Your camera is off meanwhile. On a computer you choose a screen or a window, and Erevos covers your chats
+  while you show it. An iPhone, a phone's browser and Sailfish OS can only watch. Both sides need an {=Erevos} as new
+  as this one. Not in group calls{+, nor in XMPP and Matrix calls}. No bank and no service asks to see your screen: if
+  someone does, end the call.
+- **Point on their screen:** while an Android phone shows you its screen, tap the picture and an arrow with your name
+  shows there for a moment. It presses nothing. It needs one permission on their phone, **Display over other apps**,
+  which Erevos asks for before they show the screen; if Android does not let them turn it on, open Erevos's **App
+  info**, tap ⋮ and **Allow restricted settings** first. **Closer** makes the picture larger, and a finger moves it.
 - **Switch camera:** **Flip** moves to the next camera. On a computer it shows only when there is more than one camera.
 - **Chat over the video:** in a video call with a contact, **Chat** lays the chat over their picture, see-through:
   drag it by its top, make it bigger or smaller by its corner, and write as in the chat. ✕ or **Chat** again hides it.

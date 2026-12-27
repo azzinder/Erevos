@@ -14,6 +14,10 @@ and 0.1.15 never came out.
 
 - **Open after an update** (Android 15 and later): the button in Android's installer opens Erevos, where it only closed
   its own window (#283).
+- **Show your screen in a call**: **Show screen** lets the other side of an Erevos call see live what is on your Android
+  phone, outside Erevos too, or on your computer. They only watch, and can point with an arrow on an Android phone once
+  you allow it. Erevos itself stays out of the picture, and it stops as the screen locks. Both sides need this version
+  (#284).
 
 ### Under the hood
 

@@ -411,7 +411,7 @@ test('the chat over a 1:1 video call: its latest lines with words, kept on the s
   assert.deepEqual(keptPanel({ x: -50, y: -50, w: 10, h: 10 }, 400, 800, 40, 100), { x: 8, y: 48, w: PANEL_LEAST.w, h: PANEL_LEAST.h });
   assert.deepEqual(keptPanel({ x: 390, y: 790, w: 2000, h: 2000 }, 400, 800, 40, 100), { x: 8, y: 48, w: 384, h: 644 });
   const screen = readFileSync(new URL('../components/call-screen.tsx', import.meta.url), 'utf8');
-  assert.match(screen, /const canChat = call\.video && call\.peer\.startsWith\(CONTACT_PREFIX\) && !nameless && state === 'connected';/);
+  assert.match(screen, /const canChat = call\.video && !covering && call\.peer\.startsWith\(CONTACT_PREFIX\) && !nameless && state === 'connected';/);
   const group = readFileSync(new URL('../components/group-call-screen.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(group, /CallChatPanel/);
 });

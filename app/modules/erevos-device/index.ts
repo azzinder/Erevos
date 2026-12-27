@@ -13,6 +13,8 @@ export type DeviceEvents = {
   onNfcTouch: (event: { got?: string; gave?: boolean }) => void;
   /** Whether the screen is being recorded now (screenRecordingWatch, Android 15 and later). Missing in a build before it. */
   onScreenRecording: (event: { recorded: boolean }) => void;
+  /** The screen shown in a call must stop: Stop on its notice (`outside`), or the phone's screen went off (`locked`). Missing in a build before it. */
+  onScreenShare: (event: { why: 'outside' | 'locked' }) => void;
 };
 
 /**
@@ -88,6 +90,20 @@ type Device = {
   /** Watches whether the screen is being recorded, told as onScreenRecording at once and as it changes, until screenRecordingStop. False where Android cannot tell (before 15). Missing in a build before it. */
   screenRecordingWatch?(): boolean;
   screenRecordingStop?(): void;
+  /** Before Android asks whether the screen may be shown in a call (ScreenShare.kt): the channel of its notice, and what stops it, told as onScreenShare. Missing in a build before it, as the six below. */
+  screenSharePrepare?(channel: string): boolean;
+  /** The screen is shown: its notice in these words, with Stop and the way back to the call. */
+  screenShareNotice?(title: string, text: string, stop: string, back: string): void;
+  /** The screen is shown no more: its notice, the arrow and the service go. */
+  screenShareStop?(): void;
+  /** Whether the phone is locked, or its screen off, now. */
+  screenLocked?(): boolean;
+  /** Whether Erevos may show over other apps, for the arrow. */
+  arrowAllowed?(): boolean;
+  /** Opens Android's screen where the owner lets it. */
+  askArrow?(): boolean;
+  /** Shows the arrow there, 0 to 1 across and down the screen, for a moment, with `name` beside it. */
+  arrowAt?(x: number, y: number, name: string): void;
   /** Screenshots set to Always, kept on the phone so screens that open before the app's code runs (a call's) are kept out too (SecureScreens.kt). Missing in a build before it. */
   setSecureAlways?(on: boolean): boolean;
   /** The curtain over a space with a password lock (Curtain.kt, lib/curtain.ts): from now on the phone covers the screens as they go out of sight, in the colour `ground` (Android's own number for it), and keeps them covered when they come back after more than `after` ms; under 0, no longer. Missing in a build before it, as the four below. */

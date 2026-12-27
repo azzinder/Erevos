@@ -158,14 +158,17 @@ internal object Birthdays {
     val launch = if (open.resolveActivity(context.packageManager) != null) open else Intent(Intent.ACTION_MAIN).setClassName(context.packageName, "${context.packageName}.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val tap = PendingIntent.getActivity(context, NOTICE, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     fun builder() = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(context)
+    val nameless = Words.say(context, "A birthday today", "Γενέθλια σήμερα")
+    // While the screen is shown in a call (erevos-device ScreenShare.kt): as on a locked phone, no name and no age.
+    val shown = System.getProperty("erevos.sharing") != null
     val public = builder()
       .setSmallIcon(android.R.drawable.ic_menu_my_calendar)
-      .setContentTitle(Words.say(context, "A birthday today", "Γενέθλια σήμερα"))
+      .setContentTitle(nameless)
       .build()
     val notice = builder()
       .setSmallIcon(android.R.drawable.ic_menu_my_calendar)
-      .setContentTitle(title)
-      .apply { if (text != null) setContentText(text) }
+      .setContentTitle(if (shown) nameless else title)
+      .apply { if (text != null && !shown) setContentText(text) }
       .setVisibility(Notification.VISIBILITY_PRIVATE)
       .setPublicVersion(public)
       .setContentIntent(tap)

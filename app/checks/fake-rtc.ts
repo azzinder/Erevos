@@ -127,8 +127,8 @@ export class FakeConnection implements Connection {
     return track;
   }
   removeTrack(sender: unknown) {
-    this.added = this.added.filter((track) => track !== sender);
-    for (const t of this.transceivers) if (t.sender.track === sender) t.sender.track = null;
+    this.added = this.added.filter((track) => track !== sender && track !== (sender as FakeSender | null)?.track);
+    for (const t of this.transceivers) if (t.sender === sender || t.sender.track === sender) t.sender.track = null;
   }
   getSenders() {
     return this.transceivers.map((t) => t.sender);

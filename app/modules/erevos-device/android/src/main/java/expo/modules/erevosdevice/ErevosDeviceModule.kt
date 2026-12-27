@@ -48,7 +48,7 @@ class ErevosDeviceModule : Module() {
     // Where the phone was found, once findPlace started looking: lat, lon, how near, metres (-1
     // when the phone does not say) and how long ago, seconds; or `error` "timeout" when nothing
     // came in time.
-    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording")
+    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare")
 
     // Puts the text on the clipboard, on the main thread, as Android's clipboard wants. False when
     // there is no app context to reach it from.
@@ -106,6 +106,45 @@ class ErevosDeviceModule : Module() {
       ScreenRecording.stop()
     }
 
+    // The screen shown in a call (ScreenShare.kt, lib/screen-share.ts). Before Android asks the owner:
+    // the channel of its notice, named `channel`, and what stops it, told as onScreenShare. False with no app context.
+    Function("screenSharePrepare") { channel: String ->
+      val app = context ?: return@Function false
+      runCatching { ScreenShare.prepare(app, channel) }.isSuccess
+    }
+
+    // It is shown: its notice in the app's words, with Stop and the way back to the call.
+    Function("screenShareNotice") { title: String, text: String, stop: String, back: String ->
+      context?.let { ScreenShare.notice(it, title, text, stop, back) }
+      Unit
+    }
+
+    // It is shown no more: the notice, the arrow and the service go.
+    Function("screenShareStop") {
+      context?.let { ScreenShare.stop(it) }
+      Unit
+    }
+
+    // Whether the phone is locked, or its screen off.
+    Function("screenLocked") {
+      context?.let { ScreenShare.locked(it) } ?: false
+    }
+
+    // Whether Erevos may show over other apps, for the arrow; and Android's screen that lets it.
+    Function("arrowAllowed") {
+      context?.let { ScreenShare.arrowAllowed(it) } ?: false
+    }
+
+    Function("askArrow") {
+      context?.let { ScreenShare.askArrow(it) } ?: false
+    }
+
+    // The arrow there on the screen, 0 to 1 across and down, for a moment, with `name` beside it ('' for none).
+    Function("arrowAt") { x: Double, y: Double, name: String ->
+      context?.let { ScreenShare.point(it, x, y, name) }
+      Unit
+    }
+
     // Screenshots set to Always (lib/screen-privacy.ts): kept on the phone, so a screen that opens
     // before the app's code runs, as the phone's call screen does, is kept out too.
     Function("setSecureAlways") { on: Boolean ->
@@ -122,6 +161,7 @@ class ErevosDeviceModule : Module() {
       SecureScreens.register(context?.applicationContext as? Application)
       LivePlace.listener = { what -> sendEvent("onLivePlace", what) }
       NfcTouch.listener = { what -> sendEvent("onNfcTouch", what) }
+      ScreenShare.listener = { why -> sendEvent("onScreenShare", mapOf("why" to why)) }
       ScreenRecording.listener = { recorded -> sendEvent("onScreenRecording", mapOf("recorded" to recorded)) }
     }
 
@@ -131,6 +171,8 @@ class ErevosDeviceModule : Module() {
       NfcTouch.stop()
       ScreenRecording.listener = null
       ScreenRecording.stop()
+      ScreenShare.listener = null
+      context?.applicationContext?.let { ScreenShare.stop(it) }
       context?.applicationContext?.let { LivePlace.stop(it) }
     }
 

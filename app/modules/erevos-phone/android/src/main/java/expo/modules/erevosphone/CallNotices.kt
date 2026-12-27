@@ -97,8 +97,12 @@ internal object CallNotices {
 
   private fun post(context: Context, manager: NotificationManager, id: Int, call: Call, ringing: Boolean) {
     channels(context, manager)
-    val caller = Callers.of(context, call)
-    val name = caller.name ?: caller.number.takeIf { it.isNotEmpty() }?.let { Callers.shown(context, it) }
+    val who = Callers.of(context, call)
+    // While the screen is shown in a call (erevos-device ScreenShare.kt), who calls is said on the
+    // call's own screen alone, which is kept out of it.
+    val shared = System.getProperty("erevos.sharing") != null
+    val caller = if (shared) Caller(who.number, null, null) else who
+    val name = if (shared) Words.say(context, "Phone call", "Τηλεφωνική κλήση") else caller.name ?: caller.number.takeIf { it.isNotEmpty() }?.let { Callers.shown(context, it) }
       ?: Callers.hidden(context, call) ?: Words.say(context, "Unknown number", "Άγνωστος αριθμός")
     val state = Calls.state(call)
     val key = listOf(Calls.id(call), name, caller.photo != null, state, call.details.connectTimeMillis, Words.lang(context)).joinToString("|")

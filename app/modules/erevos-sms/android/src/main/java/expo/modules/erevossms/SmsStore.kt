@@ -572,7 +572,8 @@ internal object SmsStore {
       .setAutoCancel(true)
       // In place of the one showing, without a sound again.
       .setOnlyAlertOnce(again)
-    detailed = details && address != null && text != null && code == null
+    // While the screen is shown in a call (erevos-device ScreenShare.kt), who wrote and what is said to no one.
+    detailed = details && System.getProperty("erevos.sharing") == null && address != null && text != null && code == null
     val from = address
     val words = text
     if (detailed && from != null && words != null) {

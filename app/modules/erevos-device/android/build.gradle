@@ -20,4 +20,7 @@ android {
 dependencies {
   // Finding a screen of the app by the name it gave it (Curtain.kt).
   implementation 'com.facebook.react:react-android'
+  // The service and notice react-native-webrtc shows the screen in a call with (ErevosScreen.java):
+  // built against only, as the app has them already.
+  compileOnly project(':react-native-webrtc')
 }

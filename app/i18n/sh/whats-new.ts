@@ -4,6 +4,8 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Show your screen in a call**: in an Erevos call, **Show screen** lets the other side see live what is on your Android phone or your computer, outside Erevos too, for help with a setting for example. They only watch. Your chats are never in the picture. On an Android phone they can point with an arrow, once you allow it. Both sides need this version.":
+    "**Pokažite svoj ekran u pozivu**: u pozivu Erevosa, **Pokaži ekran** pušta drugu stranu da uživo vidi šta je na vašem Android telefonu ili računaru, i izvan Erevosa, na primjer za pomoć s nekom postavkom. Samo gleda. Vaši razgovori nikad nisu na slici. Na Android telefonu može pokazivati strelicom, ako dozvolite. Obje strane trebaju ovu verziju.",
   "**Erevos Lite 3.2.3**: with what Erevos 3.0.3 brought to its chats: files of up to 200 MB, straight from phone to phone where they can go, a clearer picture in video calls, sounds of its own for each chat, a faster VPN of the app, and automatic backups that do not stop without a word.":
     "**Erevos Lite 3.2.3**: sa onim što je Erevos 3.0.3 donio njegovim razgovorima: datoteke do 200 MB, direktno s telefona na telefon gdje može, jasnija slika u video pozivima, vlastiti zvuci za svaki razgovor, brži VPN aplikacije, i automatske rezervne kopije koje ne staju bez riječi.",
   "**Each chat has three sounds of its own** (Android): for its messages, its voice calls and its video calls. Set them in the chat's notifications. Hidden chats can have them too, only once you accept a warning: whoever is near and hears it can tell which chat it is.":

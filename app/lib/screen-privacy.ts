@@ -14,6 +14,8 @@ import { secureGet, secureSet } from './secure';
 // Screenshots, or every screen does with it set to Always (#190): the setting is the phone's, the
 // same in every space, so it tells nothing of which opened. Every activity of Erevos follows, a
 // call's screen too (SecureScreens.kt).
+// While the phone's screen is shown in a call (`sharing`, lib/screen-share.ts), all of Erevos is kept
+// out of it, whatever the setting.
 // Other platforms have no such switch, and nothing happens there.
 
 const KEY = 'erevos.screen-private';
@@ -28,7 +30,7 @@ const reasons = new Map<string, number>();
 
 /** Keeps the screen private while any reason asks for it: `why` asks, or no longer. Said again on
  *  every change, so a screen made anew (Erevos swiped away and opened) gets it too. */
-export function keepPrivate(why: 'lock' | 'hidden' | 'chat' | 'collection' | 'shots' | 'once', on: boolean): void {
+export function keepPrivate(why: 'lock' | 'hidden' | 'chat' | 'collection' | 'shots' | 'once' | 'sharing', on: boolean): void {
   const was = reasons.get(why) ?? 0;
   const now = why === 'lock' ? (on ? 1 : 0) : Math.max(0, was + (on ? 1 : -1));
   if (now) reasons.set(why, now);

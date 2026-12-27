@@ -656,3 +656,21 @@ before WebRTC's own encryption and packetization, with keys only the chat's encr
   ratchet, and in a post-quantum group (§8); in a classic group, or a chat with an Erevos from before,
   no more than its encryption. The call screen says **post-quantum** once the keys are set, and **not
   post-quantum** once answered without them. Not audited.
+
+### 10.1 A screen shown in a call (`app/lib/call.ts`, `app/lib/screen-share.ts`)
+
+A side of a one-to-one call can show its screen in place of its camera's picture. The picture goes as any other of the
+call, on the same connection, its frames encrypted again as above; a voice call gets a picture for it by a change of the
+call (`reoffer`). What is said about it goes in the chat's encrypted messages, as the other signals:
+
+- **`scr`** in an offer, an answer or a `reoffer`: this side can be shown a screen. To one that did not say it, none is shown.
+- **`screen`** `{ on, n, covered, arrow }`: the screen is shown, or no longer; whether Erevos is in front there now, so
+  that the picture is black; whether the other side may point. `n` counts up: one that is not newer is dropped. With both
+  at once, the caller's stays.
+- **`point`** `{ x, y, n }`: where the other side pointed, 0 to 1 across and down the picture. It draws an arrow there for
+  a moment and nothing else. It is dropped when no screen is shown, when Erevos covers it, or without Android's permission.
+
+Nobody can ask for a screen, and no signal starts one: only its owner does, in Erevos and then in the system's own
+question. On Android every window of Erevos is kept out of the picture (`FLAG_SECURE`) from before that question until
+after the end, its notices say no name and no text meanwhile, and it ends as the screen goes off. On a computer the call's
+screen covers all of Erevos, with no name on it.

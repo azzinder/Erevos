@@ -1883,6 +1883,20 @@ durou, ou uma chamada perdida.
 - **Qualidade:** o botão com esse nome na chamada. **Automático** vai até 720p. **Menos dados** deixa as duas imagens
   pequenas (360p), se o {=Erevos} deles também tiver isso. **1080p** aumenta a imagem que você envia, só enquanto a chamada
   vai direto; só para o que você envia pode gastar cerca de 2 GB por hora, e esquenta o celular. Na próxima chamada volta a Automático.
+- **Mostrar a sua tela:** em uma chamada, **Mostrar tela** deixa o outro lado ver ao vivo o que está no seu celular
+  (Android), também fora do Erevos, por exemplo para ajudar com uma configuração. Só vê, não pode tocar em nada. O
+  próprio {=Erevos} nunca aparece: no lugar dele fica preto. Todo o resto aparece: fotos, outros apps, as notificações
+  deles e o que você digita. Termina com **Parar de mostrar**, com **Parar** na notificação, quando a tela apaga ou é
+  bloqueada, e com a chamada. Enquanto isso, a sua câmera fica desligada. Em um computador, você escolhe uma tela ou
+  uma janela, e o Erevos cobre as suas conversas enquanto você mostra. Um iPhone, o navegador de um celular e o
+  Sailfish OS só podem ver. Os dois lados precisam de um {=Erevos} tão novo quanto este. Não em chamadas de grupo{+,
+  nem em chamadas XMPP e Matrix}. Nenhum banco e nenhum serviço pede para ver a sua tela: se pedirem, encerre a
+  chamada.
+- **Apontar na tela do outro lado:** enquanto um celular Android mostra a tela a você, toque na imagem e ali aparece
+  por um momento uma seta com o seu nome. Ela não aperta nada. Precisa de uma permissão naquele celular, **Sobrepor a
+  outros apps**, que o Erevos pede antes de mostrar a tela; se o Android não deixar ativá-la, abra lá primeiro as
+  **Informações do app** do Erevos, toque em ⋮ e em **Permitir configurações restritas**. **Mais perto** aumenta a
+  imagem, e o dedo a move.
 - **Trocar de câmera:** **Virar** passa para a câmera seguinte. Num computador só aparece quando há mais de uma câmera.
 - **Conversa sobre o vídeo:** numa videochamada com um contato, **Conversa** coloca a conversa sobre a imagem dele,
   transparente: arraste pelo topo, aumente ou diminua pelo canto e escreva como na conversa. ✕ ou **Conversa** de novo

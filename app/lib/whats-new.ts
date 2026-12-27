@@ -24,7 +24,9 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [],
+  forYou: [
+    mark("**Show your screen in a call**: in an Erevos call, **Show screen** lets the other side see live what is on your Android phone or your computer, outside Erevos too, for help with a setting for example. They only watch. Your chats are never in the picture. On an Android phone they can point with an arrow, once you allow it. Both sides need this version."),
+  ],
   underTheHood: [],
 };
 

@@ -112,7 +112,7 @@
  * With --smoke the app opens, waits for its first screen, says so and quits: the check the GitHub
  * runners make of each build (.github/workflows/desktop.yml), where nobody can look.
  */
-const { app, BrowserWindow, Menu, Notification, Tray, dialog, nativeImage, net, protocol, safeStorage, session, shell, webContents } = require('electron');
+const { app, BrowserWindow, Menu, Notification, Tray, desktopCapturer, dialog, nativeImage, net, powerMonitor, protocol, safeStorage, session, shell, systemPreferences, webContents } = require('electron');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -126,6 +126,7 @@ const { hasPlain, sealPlain } = require('./secrets');
 const vault = require('./vault');
 const { unlockWords } = require('./unlock-words');
 const { permissions } = require('./permissions');
+const { Screens, systemAsks } = require('./screen');
 const { silence, waitFor } = require('./server-wait');
 
 const ORIGIN = 'app://erevos';
@@ -1386,6 +1387,26 @@ const playsNow = () => (plays ??= new Plays(dataPath('files')));
 let streams = null;
 const streamsNow = () => (streams ??= new Streams(ORIGIN));
 
+// The computer's screen shown in a call (screen.js, app/lib/screen-sources.ts).
+const screens = new Screens({
+  capturer: desktopCapturer,
+  ask: systemAsks(process.platform, process.env),
+  refused: () => MAC && ['denied', 'restricted'].includes(systemPreferences.getMediaAccessStatus('screen')),
+  own: () => window?.getMediaSourceId() ?? '',
+});
+
+/** GET lists what can be shown; PUT ?pick=<id> gives it to the page's next question; ?on=1 while one is shown, ?on=0 after. */
+async function screenRequest(request, url) {
+  if (request.method === 'GET') return Response.json(await screens.list());
+  if (request.method !== 'PUT') return new Response('', { status: 405 });
+  const pick = url.searchParams.get('pick');
+  if (pick !== null) return new Response(null, { status: screens.choose(pick) ? 204 : 404 });
+  // The window itself is kept out where the system can (Windows, a Mac before its newer capture); the
+  // page covers what is in it all the same (components/call-share.tsx).
+  window?.setContentProtection(url.searchParams.get('on') === '1');
+  return new Response(null, { status: 204 });
+}
+
 function handle(request) {
   const url = new URL(request.url);
   if (url.host === 'element-call') return serveCall(url.pathname);
@@ -1412,6 +1433,7 @@ function handle(request) {
     if (url.pathname === '/__chunks') return chunksRequest(request, url);
     if (url.pathname === '/__latest') return latest();
     if (url.pathname === '/__webdav') return webdav(request, url);
+    if (url.pathname === '/__screen') return screenRequest(request, url);
     if (url.pathname === '/__window') return windowRequest(request, url);
     if (url.pathname === '/__vpn') return vpnRequest(request);
     if (url.pathname === '/__wipe') return wipe(request, url);
@@ -1537,7 +1559,22 @@ if (!app.requestSingleInstanceLock()) {
     // What the pages may use, by where it is asked from (desktop/permissions.js); anything else is
     // refused without a prompt. Copying a contact link is allowed too.
     const fromCall = (...urls) => urls.some((url) => typeof url === 'string' && (url === CALL_ORIGIN || url.startsWith(`${CALL_ORIGIN}/`)));
-    const allowed = permissions(ORIGIN, CALL_ORIGIN);
+    const allowed = permissions(ORIGIN, CALL_ORIGIN, () => screens.waiting);
+    // A page's question for a screen gets only what was chosen in Erevos just before, and only its own
+    // page; with nothing chosen it is refused, as Element Call's always is.
+    session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
+      const refuse = () => {
+        try {
+          callback({});
+        } catch {
+          // Electron says so to the page, and throws here too.
+        }
+      };
+      if (request.securityOrigin !== `${ORIGIN}/` && request.securityOrigin !== ORIGIN) return refuse();
+      void screens.take().then((source) => (source ? callback({ video: source }) : refuse()), refuse);
+    });
+    // Windows and a Mac tell of the computer being locked: a screen shown then stops (lib/screen-sources.ts).
+    powerMonitor.on('lock-screen', () => void window?.webContents.executeJavaScript("window.dispatchEvent(new Event('erevos-locked'))").catch(() => undefined));
     session.defaultSession.setPermissionRequestHandler((_contents, permission, callback, details) => callback(allowed(permission, details)));
     session.defaultSession.setPermissionCheckHandler((_contents, permission, requestingOrigin, details) => allowed(permission, { ...details, requestingOrigin }));
     // As on Android: Element Call's frame reaches no tracker, and not the homeserver itself, which

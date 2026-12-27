@@ -21,6 +21,11 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   <!-- Whether the screen is being recorded during a call (ScreenRecording.kt, Android 15 and later):
        given as Erevos is installed, asked of no one. -->
   <uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
+  <!-- The phone's screen shown in a call (ScreenShare.kt): the service Android wants running meanwhile,
+       react-native-webrtc's own, and the arrow of the one who helps, over other apps, which the owner
+       lets it show in Android's settings, or not. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
   <!-- An invite or a contact link given by touching phones (NfcShare.kt), on phones that can. -->
   <uses-permission android:name="android.permission.NFC" />
   <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />

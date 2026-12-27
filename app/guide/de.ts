@@ -2016,6 +2016,20 @@ und **Auflegen**. Jeder Anruf hinterlässt eine Zeile im Chat, etwa wie lange er
 - **Qualität:** die Taste mit diesem Namen im Anruf. **Automatisch** geht bis 720p. **Weniger Daten** macht beide Bilder
   klein (360p), wenn das {=Erevos} der anderen Seite das auch kann. **1080p** macht das Bild größer, das du sendest, nur
   solange der Anruf direkt geht; allein für das Gesendete kann es etwa 2 GB pro Stunde brauchen, und das Telefon wird warm. Beim nächsten Anruf gilt wieder Automatisch.
+- **Deinen Bildschirm zeigen:** im Anruf lässt **Bildschirm zeigen** die andere Seite live sehen, was auf deinem
+  Telefon ist (Android), auch außerhalb von Erevos, zum Beispiel für Hilfe bei einer Einstellung. Sie sieht nur zu und
+  kann nichts antippen. {=Erevos} selbst ist nie zu sehen: an seiner Stelle ist Schwarz. Alles andere schon: Fotos,
+  andere Apps, ihre Benachrichtigungen und was du tippst. Es endet mit **Nicht mehr zeigen**, mit **Stoppen** in der
+  Benachrichtigung, wenn der Bildschirm ausgeht oder gesperrt wird, und mit dem Anruf. Deine Kamera ist solange aus.
+  Auf einem Computer wählst du einen Bildschirm oder ein Fenster, und Erevos verdeckt deine Chats, solange du zeigst.
+  Ein iPhone, der Browser eines Telefons und Sailfish OS können nur zusehen. Beide Seiten brauchen ein {=Erevos} so
+  neu wie dieses. Nicht in Gruppenanrufen{+ und nicht in Anrufen über XMPP und Matrix}. Keine Bank und keine Behörde
+  will deinen Bildschirm sehen: Bittet dich jemand darum, beende den Anruf.
+- **Auf ihren Bildschirm zeigen:** solange dir ein Android-Telefon seinen Bildschirm zeigt, tippe auf das Bild, und
+  dort erscheint kurz ein Pfeil mit deinem Namen. Er drückt nichts. Er braucht auf jenem Telefon eine Berechtigung,
+  **Über anderen Apps einblenden**, um die Erevos vor dem Zeigen bittet; lässt Android sie nicht einschalten, öffne
+  dort zuerst die **App-Info** von Erevos, tippe auf ⋮ und **Eingeschränkte Einstellungen zulassen**. **Näher** macht
+  das Bild größer, und der Finger verschiebt es.
 - **Kamera wechseln:** **Wechseln** geht zur nächsten Kamera. Auf einem Computer erscheint es nur, wenn es mehr als eine
   Kamera gibt.
 - **Chat über dem Video:** In einem Videoanruf mit einem Kontakt legt **Chat** den Chat durchsichtig über das Bild:

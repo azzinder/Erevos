@@ -40,6 +40,7 @@
       "portable-update.js",
       "unlock-words.js",
       "permissions.js",
+      "screen.js",
       "server-wait.js",
       "unlock.html",
       "unlock.js",

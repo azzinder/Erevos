@@ -33,9 +33,10 @@ export type CallSignal =
   // `reoffer`: the phone that offers, or answers, takes a new description of the call once it goes
   // on (below); one from before says nothing of it, and is sent none.
   // `fk2`: this side's half of the frame key (lib/call-frames.ts), hex; none from a phone that cannot.
-  // `rec`: it takes `recording` below; `sav`: it takes `saving`.
-  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk2?: string; rec?: true; sav?: true }
-  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk2?: string; rec?: true; sav?: true }
+  // `rec`: it takes `recording` below; `sav`: it takes `saving`; `scr`: it takes `screen` and `point`,
+  // and a `reoffer` that adds a screen.
+  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk2?: string; rec?: true; sav?: true; scr?: true }
+  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk2?: string; rec?: true; sav?: true; scr?: true }
   // Ringing on their phone now: the caller hears it ring rather than wait in silence.
   | { id: string; kind: 'ringing' }
   // `by`: from the caller, which device of the account called answered (`taken`) or turned it down:
@@ -43,20 +44,29 @@ export type CallSignal =
   | { id: string; kind: 'end'; reason: CallEnd; by?: string }
   // While the call goes on, a new description of it from either side, as video is added to it or a
   // camera turned on (lib/call.ts); and the other side's answer, or with no `sdp`, its no.
-  | { id: string; kind: 'reoffer'; sdp: string }
+  // `scr`: what it adds is the screen of the one who offers, only to be seen (lib/call.ts shareScreen):
+  // taken without asking, as it turns no camera on.
+  | { id: string; kind: 'reoffer'; sdp: string; scr?: true }
   | { id: string; kind: 'reanswer'; sdp?: string }
   // The screen of the phone that says it is being recorded now (`on`), or no longer: said only to a
   // phone whose offer or answer said `rec`, and only where Android tells (lib/screen-recording.ts).
   | { id: string; kind: 'recording'; on: boolean }
   // The one who says it wants to use less data (`on`), or no longer: the other's picture goes small.
   // Said only to a phone whose offer or answer said `sav`.
-  | { id: string; kind: 'saving'; on: boolean };
+  | { id: string; kind: 'saving'; on: boolean }
+  // The one who says it shows its screen in the call (`on`), or no longer. `covered`: Erevos itself is
+  // in front there now, so the picture is black; `arrow`: it can show `point` on its screen. `n` counts
+  // these up, so one that comes late or twice is not taken. Said only to a phone whose offer or
+  // answer said `scr`.
+  | { id: string; kind: 'screen'; on: boolean; n: number; covered?: true; arrow?: true }
+  // Where the one who sees a shared screen points: how far across and down it, 0 to 1. Counted as above.
+  | { id: string; kind: 'point'; x: number; y: number; n: number };
 
 /** Longest session description sent: it must fit in one message with room to spare. */
 export const MAX_SDP = 12_000;
 
-// The frame key's half, and whether it takes word of recording, and of less data.
-const also = (v: Record<string, unknown>) => ({ ...(isFrameHalf(v.fk2) ? { fk2: v.fk2 } : {}), ...(v.rec === true ? { rec: true as const } : {}), ...(v.sav === true ? { sav: true as const } : {}) });
+// The frame key's half, and whether it takes word of recording, of less data, and of a shared screen.
+const also = (v: Record<string, unknown>) => ({ ...(isFrameHalf(v.fk2) ? { fk2: v.fk2 } : {}), ...(v.rec === true ? { rec: true as const } : {}), ...(v.sav === true ? { sav: true as const } : {}), ...(v.scr === true ? { scr: true as const } : {}) });
 
 const ENDS: CallEnd[] = ['hangup', 'decline', 'busy', 'missed', 'failed', 'taken'];
 const isBy = (v: unknown): v is string => typeof v === 'string' && (v === '' || /^[0-9a-f]{64}$/.test(v));
@@ -64,6 +74,9 @@ const isBy = (v: unknown): v is string => typeof v === 'string' && (v === '' || 
 export function isCallId(value: unknown): value is string {
   return typeof value === 'string' && /^[0-9a-f]{16}$/.test(value);
 }
+
+const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0;
+const isPart = (value: unknown): value is number => typeof value === 'number' && value >= 0 && value <= 1;
 
 const isSdp = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MAX_SDP && value.startsWith('v=0');
@@ -81,7 +94,7 @@ export function decodeCall(value: unknown): CallSignal | null {
     case 'answer':
       return isSdp(v.sdp) ? { id, kind: 'answer', sdp: v.sdp, ...(v.reoffer === true ? { reoffer: true as const } : {}), ...also(v) } : null;
     case 'reoffer':
-      return isSdp(v.sdp) ? { id, kind: 'reoffer', sdp: v.sdp } : null;
+      return isSdp(v.sdp) ? { id, kind: 'reoffer', sdp: v.sdp, ...(v.scr === true ? { scr: true as const } : {}) } : null;
     case 'reanswer':
       if (v.sdp === undefined) return { id, kind: 'reanswer' };
       return isSdp(v.sdp) ? { id, kind: 'reanswer', sdp: v.sdp } : null;
@@ -91,6 +104,12 @@ export function decodeCall(value: unknown): CallSignal | null {
       return typeof v.on === 'boolean' ? { id, kind: 'recording', on: v.on } : null;
     case 'saving':
       return typeof v.on === 'boolean' ? { id, kind: 'saving', on: v.on } : null;
+    case 'screen':
+      return typeof v.on === 'boolean' && isCount(v.n)
+        ? { id, kind: 'screen', on: v.on, n: v.n, ...(v.covered === true ? { covered: true as const } : {}), ...(v.arrow === true ? { arrow: true as const } : {}) }
+        : null;
+    case 'point':
+      return isPart(v.x) && isPart(v.y) && isCount(v.n) ? { id, kind: 'point', x: v.x, y: v.y, n: v.n } : null;
     case 'end':
       if (!ENDS.includes(v.reason as CallEnd)) return null;
       // One answered elsewhere says where; without it, it says nothing.

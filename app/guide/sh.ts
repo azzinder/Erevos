@@ -1814,6 +1814,19 @@ mikrofon, uključiti ili isključiti zvučnik, isključiti kameru, prebacivati s
 - **Kvalitet:** dugme s tim imenom u pozivu. **Automatski** ide do 720p. **Manje podataka** smanjuje obje slike (360p), ako
   to ima i njihov {=Erevos}. **1080p** povećava sliku koju šaljete, samo dok poziv ide direktno; samo za ono što šaljete
   može potrošiti oko 2 GB na sat, i grije telefon. U sljedećem pozivu opet je Automatski.
+- **Pokazati svoj ekran:** u pozivu, **Pokaži ekran** pušta drugu stranu da uživo vidi šta je na vašem telefonu
+  (Android), i izvan Erevosa, na primjer za pomoć s nekom postavkom. Samo gleda i ne može ništa dodirnuti. Sam
+  {=Erevos} se nikad ne vidi: na njegovom mjestu je crno. Sve ostalo se vidi: fotografije, druge aplikacije, njihova
+  obavještenja i ono što pišete. Prestaje s **Prestani pokazivati**, sa **Zaustavi** u obavještenju, kad se ekran
+  ugasi ili zaključa, i s krajem poziva. Vaša kamera je za to vrijeme isključena. Na računaru birate ekran ili prozor,
+  a Erevos prekriva vaše razgovore dok pokazujete. iPhone, preglednik telefona i Sailfish OS mogu samo gledati. Obje
+  strane trebaju {=Erevos} nov kao ovaj. Ne u grupnim pozivima{+, ni u pozivima XMPP i Matrix}. Nijedna banka i
+  nijedna služba ne traži da vidi vaš ekran: ako vam to traže, prekinite poziv.
+- **Pokazati mjesto na njihovom ekranu:** dok vam Android telefon pokazuje svoj ekran, dodirnite sliku i tamo se na
+  trenutak pojavi strelica s vašim imenom. Ona ništa ne pritiska. Treba joj jedna dozvola na tom telefonu, **Prikaz
+  preko drugih aplikacija**, koju Erevos traži prije pokazivanja ekrana; ako Android ne da da se uključi, tamo prvo
+  otvorite **Informacije o aplikaciji** za Erevos, dodirnite ⋮ i **Dozvoli ograničene postavke**. **Bliže** povećava
+  sliku, a prst je pomjera.
 - **Promijeniti kameru:** **Promijeni kameru** prelazi na sljedeću kameru. Na računaru se prikazuje samo kad postoji
   više od jedne kamere.
 - **Razgovor preko videa:** u video pozivu sa kontaktom, **Razgovor** stavlja razgovor preko slike, providno:

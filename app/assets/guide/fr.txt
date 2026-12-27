@@ -1991,6 +1991,20 @@ appel manqué.
 - **Qualité :** le bouton de ce nom dans l’appel. **Automatique** va jusqu’à 720p. **Moins de données** rend les deux images
   petites (360p), si leur {=Erevos} le peut aussi. **1080p** agrandit l’image que tu envoies, seulement tant que l’appel
   passe directement ; rien que pour l’envoi, il peut prendre environ 2 Go par heure, et le téléphone chauffe. À l’appel suivant, c’est de nouveau Automatique.
+- **Montrer ton écran :** dans un appel, **Montrer l’écran** laisse l’autre côté voir en direct ce qu’il y a sur ton
+  téléphone (Android), même hors d’Erevos, par exemple pour t’aider avec un réglage. Il regarde seulement et ne peut
+  rien toucher. {=Erevos} lui-même ne se voit jamais : à sa place, il y a du noir. Tout le reste se voit : photos,
+  autres applications, leurs notifications et ce que tu écris. Cela s’arrête avec **Arrêter de montrer**, avec
+  **Arrêter** dans sa notification, quand l’écran s’éteint ou se verrouille, et avec l’appel. Ta caméra est éteinte
+  pendant ce temps. Sur un ordinateur, tu choisis un écran ou une fenêtre, et Erevos couvre tes discussions tant que
+  tu montres. Un iPhone, le navigateur d’un téléphone et Sailfish OS peuvent seulement regarder. Les deux côtés ont
+  besoin d’un {=Erevos} aussi récent que celui-ci. Pas dans les appels de groupe{+, ni dans les appels XMPP et
+  Matrix}. Aucune banque et aucun service ne demande à voir ton écran : si on te le demande, mets fin à l’appel.
+- **Pointer sur son écran :** quand un téléphone Android te montre son écran, touche l’image et une flèche à ton nom
+  s’y affiche un instant. Elle n’appuie sur rien. Il lui faut une autorisation sur ce téléphone, **Superposition aux
+  autres applications**, qu’Erevos demande avant de montrer l’écran ; si Android ne laisse pas l’activer, ouvre
+  d’abord là-bas les **Infos de l’application** d’Erevos, touche ⋮ puis **Autoriser les paramètres restreints**.
+  **Plus près** agrandit l’image, et le doigt la déplace.
 - **Changer de caméra :** **Retourner** passe à la caméra suivante. Sur un ordinateur, il ne s’affiche que s’il y a plus
   d’une caméra.
 - **La discussion sur la vidéo :** dans un appel vidéo avec un contact, **Discussion** pose la discussion sur son

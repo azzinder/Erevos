@@ -12,7 +12,7 @@ import { test } from 'node:test';
 
 const require = createRequire(import.meta.url);
 const { permissions } = require('../../desktop/permissions.js') as {
-  permissions: (app: string, call: string) => (permission: string, details?: Record<string, unknown>) => boolean;
+  permissions: (app: string, call: string, screen?: () => boolean) => (permission: string, details?: Record<string, unknown>) => boolean;
 };
 
 const allowed = permissions('app://erevos', 'app://element-call');
@@ -38,6 +38,17 @@ test('Element Call’s frame: the microphone, the camera and copying, but no not
   assert.equal(allowed('geolocation', call), false);
 });
 
+test('a screen (#284): to Erevos’s own page alone, and only while one its person chose waits', () => {
+  let waiting = false;
+  const with_ = permissions('app://erevos', 'app://element-call', () => waiting);
+  assert.equal(with_('display-capture', app), false);
+  waiting = true;
+  assert.equal(with_('display-capture', app), true);
+  assert.equal(with_('display-capture', call), false);
+  assert.equal(with_('display-capture', {}), false);
+  assert.equal(with_('display-capture', { requestingUrl: 'https://evil.example/', embeddingOrigin: 'app://erevos' }), false);
+});
+
 test('anything asked from another place, or from nowhere said, is refused, the microphone and notices too', () => {
   const elsewhere = [
     {},
@@ -59,9 +70,10 @@ test('the window asks and checks through that one rule, and the package carries 
   const main = readFileSync(new URL('../../desktop/main.js', import.meta.url), 'utf8');
   assert.match(main, /setPermissionRequestHandler\(\(_contents, permission, callback, details\) => callback\(allowed\(permission, details\)\)\)/);
   assert.match(main, /setPermissionCheckHandler\(\(_contents, permission, requestingOrigin, details\) => allowed\(permission, \{ \.\.\.details, requestingOrigin \}\)\)/);
-  assert.match(main, /const allowed = permissions\(ORIGIN, CALL_ORIGIN\);/);
+  assert.match(main, /const allowed = permissions\(ORIGIN, CALL_ORIGIN, \(\) => screens\.waiting\);/);
   const files = (JSON.parse(readFileSync(new URL('../../desktop/package.json', import.meta.url), 'utf8')) as { build: { files: string[] } }).build.files;
   assert.ok(files.includes('permissions.js'));
+  assert.ok(files.includes('screen.js'));
 });
 
 test('the spell checker fetches no dictionary from Google: it has no language before anything else', () => {

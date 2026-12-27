@@ -111,6 +111,8 @@ export interface Track {
   _switchCamera?(): void;
   /** Another size of picture from the same camera, while it goes on. */
   applyConstraints?(constraints: { width: { ideal: number }; height: { ideal: number }; frameRate: { ideal: number } }): Promise<void>;
+  /** The system ended it (a shared screen stopped from outside Erevos). */
+  addEventListener?(type: 'ended', listener: () => void): void;
   /** Which camera it is: `environment` is one facing away, whose picture is not mirrored. */
   getSettings?(): { deviceId?: string; facingMode?: string };
 }
@@ -186,6 +188,30 @@ export interface Rtc {
   /** Watches whether this phone's screen is being recorded, told at once and as it changes, until
    *  the function it gives back is called; null where it cannot tell (lib/screen-recording.ts). */
   recording?(told: (recorded: boolean) => void): (() => void) | null;
+  /** This device's screen, shown in a call. */
+  screen?: Screens;
+}
+
+/** Why a shared screen of ours is no longer shown: stopped here; from outside Erevos, by the notice or the
+ *  system; the phone locked; the owner or the system refused; or it did not go. */
+export type ScreenEnd = 'here' | 'outside' | 'locked' | 'refused' | 'failed' | 'theirs';
+/** This device's screen, while it is shown in a call (lib/screen-share.ts). */
+export interface OpenScreen {
+  readonly track: Track;
+  /** Lets go of it all: the capture, its notice, the arrow, what kept Erevos out of the picture. */
+  close(): void;
+}
+export interface Screens {
+  /** Whether this device can show its screen. */
+  can(): boolean;
+  /** Asks the owner, through the system, and opens it; null when they say no. `ended`: it stopped from
+   *  outside the call; `changed`: `covered` or `arrow` below may have. */
+  open(told: { ended(why: ScreenEnd): void; changed(): void }): Promise<OpenScreen | null>;
+  /** Whether Erevos is in front now, so the picture is black; whether the arrow can be shown over other apps. */
+  covered(): boolean;
+  arrow(): boolean;
+  /** Shows the arrow there, `x` across and `y` down the screen, 0 to 1. */
+  point(x: number, y: number): void;
 }
 
 export type CallState =
@@ -292,6 +318,13 @@ export type PictureQuality = 'low' | 'auto' | 'high';
 /** The most our picture takes in LOW, half as wide and as high (360p), and in HIGH. */
 export const LOW_VIDEO_BITRATE = 400_000;
 export const HIGH_VIDEO_BITRATE = 4_500_000;
+/** How often the one who shows its screen says so again, milliseconds: word of it lost on the way would leave
+ *  their screen without the picture, or with a black one for a frozen one. */
+export const SCREEN_AGAIN_MS = 20_000;
+/** At most one point of the arrow in this time goes to them, milliseconds: the last one of those tapped. */
+export const POINT_EVERY_MS = 500;
+/** How long after our screen stopped being shown the phone may still say it is recorded because of it, milliseconds. */
+export const SCREEN_SETTLES_MS = 3_000;
 /** How long after word of less data could not be sent it is tried again, milliseconds. */
 export const SAVE_AGAIN_MS = 5_000;
 /** How often a call that may go straight looks at which way it goes, milliseconds. */
@@ -643,6 +676,13 @@ export class Call {
   /** Their screen is being recorded now, as their phone said; ours, as this one tells (lib/screen-recording.ts). */
   theyRecord = false;
   weRecord = false;
+  /** Our screen: not shown, on its way (the system asks, or they have not taken it yet), or shown to them; and why it last stopped. */
+  sharing: 'no' | 'asking' | 'on' = 'no';
+  shareEnded: ScreenEnd | null = null;
+  /** Their screen is shown to us; it is black, as they are in Erevos now; and they can show where we point. */
+  theyShare = false;
+  theyCovered = false;
+  theyTakePoints = false;
   private connection: Connection | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly options: CallOptions;
@@ -673,6 +713,26 @@ export class Call {
   private seenStraight = false;
   private theyTakeSaving = false;
   private savingAgain: ReturnType<typeof setTimeout> | null = null;
+  // They take a shared screen (CallSignal's scr). Ours while it is shown, what sends it, and our camera
+  // that waits meanwhile; what of the last one is still being put away.
+  private theyTakeScreen = false;
+  private screen: { open: OpenScreen; sender: Sender | null; camera: Track | null } | null = null;
+  private screenBusy = false;
+  private stopAsked: ScreenEnd | null = null;
+  private screenAgain: ReturnType<typeof setInterval> | null = null;
+  // How many of our words about the screen, and points, went; the last of theirs taken.
+  private saidScreen = 0;
+  private saidPoints = 0;
+  private heardScreen = 0;
+  private heardPoint = 0;
+  private pointing: { x: number; y: number } | null = null;
+  private pointTimer: ReturnType<typeof setTimeout> | null = null;
+  // What sends pictures from here in a call whose screen or camera went: used again, as a new one
+  // would come beside it, and their screen shows the first.
+  private spare: Sender | null = null;
+  // Whether the phone says its screen is recorded, also while that is our own sharing.
+  private recorded = false;
+  private settling: ReturnType<typeof setTimeout> | null = null;
   private lookingAtWay = false;
   // A voice call answered with the camera: video is asked for once it connects.
   private videoWanted = false;
@@ -718,6 +778,7 @@ export class Call {
     call.theyChange = signal.reoffer === true;
     call.theyTakeRecording = signal.rec === true;
     call.theyTakeSaving = signal.sav === true;
+    call.theyTakeScreen = signal.scr === true;
     call.theirHalf = signal.fk2 ?? '';
     current = call;
     call.wait(RING_MS, 'missed', true);
@@ -878,6 +939,7 @@ export class Call {
       if (signal.reoffer) this.theyChange = true;
       if (signal.rec) this.theyTakeRecording = true;
       if (signal.sav) this.theyTakeSaving = true;
+      if (signal.scr) this.theyTakeScreen = true;
       this.answeredAt = Date.now();
       this.set('connecting');
       this.wait(CONNECT_MS, 'failed', true);
@@ -903,7 +965,7 @@ export class Call {
       // The same that came twice, through the account's phone and straight: taken once.
       if (signal.sdp === this.lastChange) return;
       this.lastChange = signal.sdp;
-      this.videoAsked(signal.sdp);
+      this.videoAsked(signal.sdp, true, signal.scr === true);
     } else if (signal.kind === 'reanswer') {
       this.reanswered?.(signal.sdp ?? null);
     } else if (signal.kind === 'recording' && this.theyRecord !== signal.on) {
@@ -913,6 +975,14 @@ export class Call {
       this.theySave = signal.on;
       this.setPictures();
       this.changed();
+    } else if (signal.kind === 'screen' && this.theyTakeScreen && signal.n > this.heardScreen) {
+      this.heardScreen = signal.n;
+      this.theirScreen(signal.on, signal.covered === true, signal.arrow === true);
+    } else if (signal.kind === 'point' && this.sharing === 'on' && signal.n > this.heardPoint) {
+      this.heardPoint = signal.n;
+      const screens = this.options.rtc.screen;
+      // Nothing to point at while Erevos itself is in front.
+      if (screens && !screens.covered()) screens.point(signal.x, signal.y);
     }
   }
 
@@ -934,7 +1004,8 @@ export class Call {
     // No camera to turn on: one answered with voice only is turned on by turnCameraOn.
     if (!off && !this.hasCamera) return;
     this.cameraOff = off;
-    this.local?.getVideoTracks().forEach((track) => (track.enabled = !off));
+    // While our screen is shown in its place it stays off, and comes back as chosen here.
+    this.local?.getVideoTracks().forEach((track) => (track.enabled = !off && !this.screen));
     // Its size, should it have changed while it was off.
     this.setPictures();
     this.changed();
@@ -984,6 +1055,7 @@ export class Call {
 
   /** Front camera to back, or back; in a browser, the next camera there is. */
   switchCamera(): void {
+    if (this.screen) return;
     void turnCamera(this.options.rtc, this.local, this.connection ? [this.connection] : [], () => this.state !== 'ended').then((turned) => {
       if (!turned) return;
       this.setPictures();
@@ -995,17 +1067,17 @@ export class Call {
 
   // A change of the call can be asked for now: where its way can, connected, nothing else being changed.
   private get changeable(): boolean {
-    return this.theyChange && this.state === 'connected' && !this.addingVideo && !this.taking && this.videoOffer === null && !this.settled;
+    return this.theyChange && this.state === 'connected' && !this.addingVideo && !this.taking && this.videoOffer === null && !this.settled && this.sharing === 'no' && !this.screenBusy;
   }
 
   /** Whether video can be added to this voice call from here: once it is connected, where its way of calling can. */
   get canAddVideo(): boolean {
-    return !this.video && this.changeable;
+    return !this.video && this.changeable && !this.theyShare;
   }
 
   /** Whether our camera can be turned on in a video call answered without it. */
   get canTurnCameraOn(): boolean {
-    if (!this.video || this.hasCamera || this.state !== 'connected' || this.addingVideo) return false;
+    if (!this.video || this.hasCamera || this.state !== 'connected' || this.addingVideo || this.sharing !== 'no' || this.screenBusy) return false;
     return !!this.idle || (this.changeable && !this.options.events.addsOnly);
   }
 
@@ -1021,7 +1093,7 @@ export class Call {
     if (!connection || !(this.canAddVideo || (this.canTurnCameraOn && !this.idle))) return;
     this.addingVideo = true;
     this.changed();
-    let camera: { track: Track; sender: unknown } | null = null;
+    let camera: { track: Track; sender: unknown; again?: Sender } | null = null;
     let offered = false;
     try {
       camera = await this.camera(connection);
@@ -1083,18 +1155,19 @@ export class Call {
    * Their new description of the call, while it goes on. In a voice call it asks to add video, and
    * waits ASK_MS for acceptVideo or declineVideo; in a video call it is taken at once, as their
    * camera turned on. `ask` false: taken at once in either (Matrix's calls, which have no no).
+   * `screen`: it adds their screen, only to be seen, so nothing of ours turns on: taken at once.
    */
-  videoAsked(sdp: string, ask = true): void {
+  videoAsked(sdp: string, ask = true, screen = false): void {
     // Where media can only be added (XMPP's), more of it in a video call is not taken.
     const more = this.video && !!this.options.events.addsOnly;
     // Pictures other than VP8, while the frames are encrypted once more: they could not be read.
     const unfit = this.keys !== null && !videoIsVp8(sdp);
-    if (more || unfit || this.state !== 'connected' || this.addingVideo || this.taking || this.videoOffer !== null || this.settled) {
+    if (more || unfit || (this.sharing !== 'no' && (screen || !this.video)) || this.screenBusy || this.state !== 'connected' || this.addingVideo || this.taking || this.videoOffer !== null || this.settled) {
       this.answerChange(null).catch(() => undefined);
       return;
     }
-    if (this.video || !ask) {
-      void this.takeChange(sdp);
+    if (this.video || !ask || screen) {
+      void this.takeChange(sdp, screen);
       return;
     }
     this.videoOffer = sdp;
@@ -1110,7 +1183,7 @@ export class Call {
     this.stopAsking();
     this.taking = true;
     this.changed();
-    let camera: { track: Track; sender: unknown } | null = null;
+    let camera: { track: Track; sender: unknown; again?: Sender } | null = null;
     try {
       camera = await this.camera(connection);
       await connection.setRemoteDescription({ type: 'offer', sdp: remoteSdp(offer, this.nearOnly) });
@@ -1148,7 +1221,7 @@ export class Call {
 
   // Their answer to our new description: the call's way's (XMPP's content-add, Matrix's
   // negotiate), or Erevos's own signals, waiting ADD_MS for theirs.
-  private changeMedia(sdp: string): Promise<string> {
+  private changeMedia(sdp: string, screen = false): Promise<string> {
     const add = this.options.events.addMedia;
     if (add) return add(this.id, sdp);
     return new Promise((resolve, reject) => {
@@ -1160,7 +1233,7 @@ export class Call {
       };
       const timer = setTimeout(() => done(null), ADD_MS);
       this.reanswered = done;
-      this.options.events.send({ id: this.id, kind: 'reoffer', sdp }).catch(() => done(null));
+      this.options.events.send({ id: this.id, kind: 'reoffer', sdp, ...(screen ? { scr: true as const } : {}) }).catch(() => done(null));
     });
   }
 
@@ -1173,7 +1246,7 @@ export class Call {
 
   // Their new description taken as it is, with nothing of ours added: their camera turned on in a
   // video call, or (Matrix's) whatever they changed, their picture added to a voice call too.
-  private async takeChange(offer: string): Promise<void> {
+  private async takeChange(offer: string, screen = false): Promise<void> {
     const connection = this.connection;
     if (!connection) return;
     this.taking = true;
@@ -1184,6 +1257,11 @@ export class Call {
       const sdp = await this.ourSdp(connection);
       if ((this.state as CallState) === 'ended') return;
       await this.answerChange(sdp);
+      if (screen) {
+        // Their screen: seen, and the call stays what it was. Whether it is covered comes with their next word.
+        this.theirScreen(true, this.theyCovered, this.theyTakePoints);
+        return;
+      }
       // Their picture, added to a voice call: it shows, and our camera stays off until turned on.
       if (!this.video && /^m=video /m.test(offer)) {
         this.video = true;
@@ -1201,7 +1279,7 @@ export class Call {
   }
 
   // The camera's track, in the stream of the call's sound and on its way to them.
-  private async camera(connection: Connection): Promise<{ track: Track; sender: unknown }> {
+  private async camera(connection: Connection): Promise<{ track: Track; sender: unknown; again?: Sender }> {
     const camera = await this.options.rtc.media({ audio: false, video: true });
     camera.getAudioTracks().forEach((track) => track.stop());
     const [track] = camera.getVideoTracks();
@@ -1212,18 +1290,28 @@ export class Call {
     }
     const local = this.local ?? camera;
     if (local !== camera) local.addTrack?.(track);
-    const sender = connection.addTrack(track, local);
+    let sender: unknown;
+    const spare = this.spare;
+    if (spare?.replaceTrack) {
+      this.spare = null;
+      await spare.replaceTrack(track);
+      sender = spare;
+    } else sender = connection.addTrack(track, local);
     void capVideo(sender, track, !this.nearOnly);
     this.setPictures();
     void this.countCameras();
     // Its sender gets our frame key before a picture of it goes.
     await this.seal(connection);
-    return { track, sender };
+    return { track, sender, ...(spare && sender === spare ? { again: spare } : {}) };
   }
 
-  private dropCamera(connection: Connection, camera: { track: Track; sender: unknown }): void {
+  private dropCamera(connection: Connection, camera: { track: Track; sender: unknown; again?: Sender }): void {
     try {
-      connection.removeTrack?.(camera.sender);
+      // What sent a screen before is kept for the next picture, as it was.
+      if (camera.again) {
+        this.spare = camera.again;
+        void camera.again.replaceTrack?.(null).catch(() => undefined);
+      } else connection.removeTrack?.(camera.sender);
     } catch {
       // Gone with the connection.
     }
@@ -1232,7 +1320,7 @@ export class Call {
   }
 
   // Back to the voice call as it was: our offer taken back, the camera off.
-  private async takeBack(connection: Connection, camera: { track: Track; sender: unknown } | null, offered: boolean): Promise<void> {
+  private async takeBack(connection: Connection, camera: { track: Track; sender: unknown; again?: Sender } | null, offered: boolean): Promise<void> {
     if (offered) {
       try {
         await connection.setLocalDescription({ type: 'rollback', sdp: '' });
@@ -1341,6 +1429,7 @@ export class Call {
     if (reason === 'failed' && this.options.relay && !this.connectedAt) forgetCallRelays();
     this.stopWaiting();
     this.stopAsking();
+    this.dropScreen();
     this.ended = { reason, byUs, ...(elsewhere ? { elsewhere } : {}) };
     this.state = 'ended';
     this.keys?.send.fill(0);
@@ -1376,7 +1465,7 @@ export class Call {
   }
 
   private async lookAtWay(): Promise<void> {
-    if (this.lookingAtWay || !this.hasCamera) return;
+    if (this.lookingAtWay || (!this.hasCamera && !this.screen)) return;
     this.lookingAtWay = true;
     try {
       const report = await soon(this.stats(), WAY_WAIT_MS, null);
@@ -1404,13 +1493,13 @@ export class Call {
     const most = low ? LOW_VIDEO_BITRATE : high ? HIGH_VIDEO_BITRATE : this.nearOnly ? Infinity : this.seenStraight ? STRAIGHT_VIDEO_BITRATE : RELAY_VIDEO_BITRATE;
     for (const sender of this.connection?.getSenders?.() ?? []) if (sender.track?.kind === 'video') void holdVideo(sender, most, low ? 2 : 1);
     // A camera that is off is not asked: a new size would turn it on.
-    if (!this.cameraOff) this.local?.getVideoTracks().forEach((track) => sizeCamera(track, high ? 1080 : 720));
+    if (!this.cameraOff && !this.screen) this.local?.getVideoTracks().forEach((track) => sizeCamera(track, high ? 1080 : 720));
   }
 
-  // Erevos's own calls say they take word of the other's screen being recorded, and of their wish for
-  // less data; XMPP's and Matrix's cannot.
-  private takes(): { rec?: true; sav?: true } {
-    return this.options.frames ? { rec: true, sav: true } : {};
+  // Erevos's own calls say they take word of the other's screen being recorded, of their wish for
+  // less data, and of their screen being shown; XMPP's and Matrix's cannot.
+  private takes(): { rec?: true; sav?: true; scr?: true } {
+    return this.options.frames ? { rec: true, sav: true, scr: true } : {};
   }
 
   // Once connected, Erevos's own call watches whether this phone's screen is being recorded, where
@@ -1419,17 +1508,261 @@ export class Call {
   private watchRecording() {
     if (this.stopWatching || !this.options.frames || !this.options.rtc.recording) return;
     this.stopWatching = this.options.rtc.recording((recorded) => {
-      if (this.state === 'ended' || recorded === this.weRecord) return;
-      this.weRecord = recorded;
-      if (this.recordingAgain) clearInterval(this.recordingAgain);
-      this.recordingAgain = null;
-      if (this.theyTakeRecording) {
-        const say = () => this.say({ id: this.id, kind: 'recording', on: recorded });
-        say();
-        if (recorded) this.recordingAgain = setInterval(say, RECORDING_AGAIN_MS);
-      }
-      this.changed();
+      this.recorded = recorded;
+      this.tellRecording();
     });
+  }
+
+  // While our own screen is shown in the call Android says it is recorded, which is only that: not
+  // told. One that began before stays told, and one still on a moment after is told then.
+  private tellRecording() {
+    const recorded = this.recorded;
+    if (this.state === 'ended' || recorded === this.weRecord) return;
+    if (recorded && (this.sharing !== 'no' || this.settling)) return;
+    this.weRecord = recorded;
+    if (this.recordingAgain) clearInterval(this.recordingAgain);
+    this.recordingAgain = null;
+    if (this.theyTakeRecording) {
+      const say = () => this.say({ id: this.id, kind: 'recording', on: recorded });
+      say();
+      if (recorded) this.recordingAgain = setInterval(say, RECORDING_AGAIN_MS);
+    }
+    this.changed();
+  }
+
+  /** Whether our screen could be shown in this call: this device can, and theirs takes it. */
+  get canShareScreen(): boolean {
+    if (!this.screens || !this.theyTakeScreen || this.state !== 'connected' || this.sharing !== 'no' || this.screenBusy || this.theyShare) return false;
+    return (!!this.pictureSender() && !this.addingVideo && !this.taking && this.videoOffer === null) || this.changeable;
+  }
+
+  /** Whether this device could show its screen, but their Erevos is too old to take it. */
+  get screenTooOld(): boolean {
+    return !!this.screens && this.state === 'connected' && !this.theyTakeScreen;
+  }
+
+  private get screens(): Screens | null {
+    const screens = this.options.frames ? this.options.rtc.screen : undefined;
+    try {
+      return screens?.can() ? screens : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // What sends our camera, or sent a picture of ours before.
+  private pictureSender(): Sender | null {
+    const camera = this.local?.getVideoTracks()[0];
+    const sender = camera ? this.connection?.getSenders?.().find((s) => s.track === camera || (!!s.track && s.track.id !== undefined && s.track.id === camera.id)) : this.spare;
+    return sender?.replaceTrack ? sender : null;
+  }
+
+  private idles(sender: unknown): sender is Sender {
+    return !!sender && typeof sender === 'object' && typeof (sender as Sender).replaceTrack === 'function' && !(sender as Sender).track;
+  }
+
+  /**
+   * Shows this device's screen to them, once its owner says yes to the system's own question. Where
+   * our camera's picture goes already, or went, the screen goes in its place, and the camera waits,
+   * off; else the call is described anew with it, which their phone takes without asking. Their
+   * camera is not touched, and nothing of theirs turns on.
+   */
+  async shareScreen(): Promise<void> {
+    const screens = this.screens;
+    const connection = this.connection;
+    if (!screens || !connection || !this.canShareScreen) return;
+    this.sharing = 'asking';
+    this.screenBusy = true;
+    this.shareEnded = null;
+    this.stopAsked = null;
+    this.changed();
+    let why: ScreenEnd | null = null;
+    try {
+      let gone: ScreenEnd | null = null;
+      let mine: OpenScreen | null = null;
+      const open = await screens.open({
+        ended: (end) => {
+          gone = end;
+          if (mine && this.screen?.open === mine) this.stopScreen(end);
+        },
+        changed: () => {
+          if (mine && this.screen?.open === mine && this.sharing === 'on') this.sayScreen();
+        },
+      });
+      mine = open;
+      if (!open) why = 'refused';
+      else if (gone || this.stopAsked || (this.state as CallState) !== 'connected' || this.theyShare) {
+        open.close();
+        why = gone ?? this.stopAsked ?? (this.theyShare ? 'theirs' : 'failed');
+      } else {
+        const sender = this.pictureSender();
+        const camera = this.local?.getVideoTracks()[0] ?? null;
+        if (camera) camera.enabled = false;
+        this.screen = { open, sender, camera };
+        if (sender) {
+          if (!camera) this.spare = null;
+          await sender.replaceTrack!(open.track);
+        } else await this.offerScreen(connection, open.track);
+        // Stopped, or the call over, while it was on its way.
+        if ((this.state as CallState) === 'ended') return;
+        if (this.stopAsked) why = this.stopAsked;
+        else {
+          this.sharing = 'on';
+          this.sayScreen();
+          this.screenAgain = setInterval(() => this.sayScreen(), SCREEN_AGAIN_MS);
+          void this.lookAtWay();
+          this.setPictures();
+        }
+      }
+    } catch {
+      why = this.stopAsked ?? 'failed';
+    }
+    if ((this.state as CallState) === 'ended') return;
+    if (why) await this.putAway(why);
+    this.screenBusy = false;
+    this.changed();
+  }
+
+  /** Our screen is shown no more: the call goes on, our camera as it was before. */
+  stopScreen(why: ScreenEnd = 'here'): void {
+    if (this.sharing === 'no' || this.state === 'ended' || this.stopAsked) return;
+    this.stopAsked = why;
+    // At once, whatever still waits: nothing more of the screen is taken.
+    this.screen?.open.close();
+    // On its way to them: put away once their answer came, or did not.
+    if (this.sharing === 'asking') {
+      this.changed();
+      return;
+    }
+    this.screenBusy = true;
+    void this.putAway(why).then(() => {
+      this.screenBusy = false;
+      if (this.state !== 'ended') this.changed();
+    });
+  }
+
+  // The screen as a new picture in the call: its description anew, taken there without asking.
+  private async offerScreen(connection: Connection, track: Track): Promise<void> {
+    let offered = false;
+    let answered = false;
+    try {
+      connection.addTrack(track, this.local!);
+      const sender = connection.getSenders?.().find((s) => s.track === track || (!!s.track && s.track.id !== undefined && s.track.id === track.id)) ?? null;
+      if (this.screen) this.screen.sender = sender;
+      void capVideo(sender, track, !this.nearOnly);
+      // Its sender gets our frame key before a picture of it goes.
+      await this.seal(connection);
+      await connection.setLocalDescription(await connection.createOffer());
+      offered = true;
+      await this.seal(connection);
+      const answer = await this.changeMedia(this.sent(await this.ourSdp(connection)), true);
+      if ((this.state as CallState) === 'ended') return;
+      await connection.setRemoteDescription({ type: 'answer', sdp: remoteSdp(answer, this.nearOnly) });
+      answered = true;
+      await this.seal(connection);
+    } catch (error) {
+      if ((this.state as CallState) === 'ended') return;
+      const sender = this.screen?.sender ?? null;
+      if (offered && !answered) {
+        try {
+          await connection.setLocalDescription({ type: 'rollback', sdp: '' });
+        } catch {
+          this.settled = true;
+        }
+      }
+      if (!answered) {
+        try {
+          connection.removeTrack?.(sender);
+        } catch {
+          // Gone with the connection.
+        }
+        if (this.screen) this.screen.sender = null;
+      }
+      throw error;
+    }
+  }
+
+  // What the screen took is put back: the camera on what sends it, or nothing on it until there is something.
+  private async putAway(why: ScreenEnd): Promise<void> {
+    const screen = this.screen;
+    this.screen = null;
+    this.sharing = 'no';
+    this.shareEnded = why;
+    if (this.screenAgain) clearInterval(this.screenAgain);
+    this.screenAgain = null;
+    screen?.open.close();
+    // Whether they took it or not: their answer may be what was lost.
+    if (screen) this.sayScreen();
+    this.changed();
+    const camera = screen?.camera && this.local?.getVideoTracks().includes(screen.camera) ? screen.camera : null;
+    if (camera) camera.enabled = !this.cameraOff;
+    await screen?.sender?.replaceTrack?.(camera).catch(() => undefined);
+    if (this.idles(screen?.sender)) this.spare = screen.sender;
+    this.stopAsked = null;
+    this.setPictures();
+    this.settle();
+  }
+
+  // The phone says a moment later that its screen is recorded no more: until then what it says is of our own sharing.
+  private settle() {
+    if (this.settling) clearTimeout(this.settling);
+    this.settling = setTimeout(() => {
+      this.settling = null;
+      this.tellRecording();
+    }, SCREEN_SETTLES_MS);
+  }
+
+  // The call is over: all of it goes, with nothing said.
+  private dropScreen() {
+    this.screen?.open.close();
+    this.screen = null;
+    this.stopAsked ??= 'here';
+    this.sharing = 'no';
+    this.theyShare = false;
+    this.spare = null;
+    this.pointing = null;
+    if (this.screenAgain) clearInterval(this.screenAgain);
+    if (this.pointTimer) clearTimeout(this.pointTimer);
+    if (this.settling) clearTimeout(this.settling);
+    this.screenAgain = this.pointTimer = this.settling = null;
+  }
+
+  // How our screen is shown now, to them.
+  private sayScreen() {
+    const on = this.sharing === 'on';
+    const screens = this.options.rtc.screen;
+    this.say({ id: this.id, kind: 'screen', on, n: ++this.saidScreen, ...(on && screens?.covered() ? { covered: true as const } : {}), ...(on && screens?.arrow() ? { arrow: true as const } : {}) });
+  }
+
+  private theirScreen(on: boolean, covered: boolean, arrow: boolean) {
+    // Both at once: the caller's goes on, the other's stops, on both phones the same. One the system
+    // still asks about here gives way to theirs.
+    if (on && this.sharing !== 'no') {
+      if (this.outgoing && this.screen) return;
+      this.stopScreen('theirs');
+    }
+    const was = `${this.theyShare} ${this.theyCovered} ${this.theyTakePoints}`;
+    this.theyShare = on;
+    this.theyCovered = on && covered;
+    this.theyTakePoints = on && arrow;
+    if (was !== `${this.theyShare} ${this.theyCovered} ${this.theyTakePoints}`) this.changed();
+  }
+
+  /** Points at their screen, `x` across and `y` down it, 0 to 1: at most one in POINT_EVERY_MS goes, the last. */
+  pointAt(x: number, y: number): void {
+    if (!this.theyShare || !this.theyTakePoints || this.theyCovered || this.state !== 'connected') return;
+    const part = (n: number) => Math.round(Math.min(1, Math.max(0, n)) * 10_000) / 10_000;
+    this.pointing = { x: part(x), y: part(y) };
+    if (this.pointTimer) return;
+    const go = () => {
+      const at = this.pointing;
+      this.pointing = null;
+      this.pointTimer = null;
+      if (!at || !this.theyShare || this.theyCovered || this.state !== 'connected') return;
+      this.say({ id: this.id, kind: 'point', ...at, n: ++this.saidPoints });
+      this.pointTimer = setTimeout(go, POINT_EVERY_MS);
+    };
+    go();
   }
 
   /** Whether they are told when this phone's screen is being recorded: their Erevos takes it. */

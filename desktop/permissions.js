@@ -8,10 +8,11 @@
 // (setPermissionCheckHandler), by where it is asked from. Erevos's own page (`app`): the microphone,
 // for voice messages, while Voice is held, and for calls; the camera for its own video calls
 // (app/lib/webrtc.web.ts); the notice that messages came (app/lib/desktop.ts); copying a contact
-// link. Element Call's frame (`call`), for a Matrix call: the microphone and camera, and copying.
+// link; and a screen shown in a call, only while one its person chose waits to be given (`screen`,
+// desktop/screen.js). Element Call's frame (`call`), for a Matrix call: the microphone and camera, and copying.
 // Anything else, and anything asked from somewhere else or from nowhere said, is refused without a
 // prompt (12-20 AI-assisted security review: audio, notices and copying were given to any origin).
-function permissions(app, call) {
+function permissions(app, call, screen = () => false) {
   const of = (origin) => (url) => typeof url === 'string' && (url === origin || url.startsWith(`${origin}/`));
   const fromApp = of(app);
   const fromCall = of(call);
@@ -28,6 +29,7 @@ function permissions(app, call) {
     if (!from) return false;
     if (permission === 'clipboard-sanitized-write') return true;
     if (permission === 'notifications') return from === 'app';
+    if (permission === 'display-capture') return from === 'app' && screen();
     // Asked: the kinds wanted (mediaTypes); checked: the one kind, or 'unknown' as when the devices
     // are listed (mediaType).
     if (permission === 'media') return (details.mediaTypes ?? [details.mediaType ?? 'audio']).every((type) => type === 'audio' || type === 'video' || type === 'unknown');

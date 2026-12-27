@@ -1900,6 +1900,20 @@ una chiamata persa.
 - **Qualità:** il pulsante con questo nome nella chiamata. **Automatico** arriva fino a 720p. **Meno dati** rende piccole
   tutte e due le immagini (360p), se anche il loro {=Erevos} lo ha. **1080p** ingrandisce l’immagine che invii, solo mentre
   la chiamata va diretta; solo per quello che invii può usare circa 2 GB all’ora, e scalda il telefono. Alla chiamata successiva torna Automatico.
+- **Mostrare il tuo schermo:** in una chiamata, **Mostra lo schermo** lascia vedere dal vivo all’altra parte ciò che
+  c’è sul tuo telefono (Android), anche fuori da Erevos, per esempio per un aiuto con un’impostazione. Guarda soltanto
+  e non può toccare nulla. {=Erevos} non si vede mai: al suo posto c’è nero. Tutto il resto sì: foto, altre app, le
+  loro notifiche e ciò che scrivi. Finisce con **Smetti di mostrare**, con **Ferma** nella sua notifica, quando lo
+  schermo si spegne o si blocca, e con la chiamata. Intanto la tua fotocamera è spenta. Su un computer scegli uno
+  schermo o una finestra, ed Erevos copre le tue chat finché mostri. Un iPhone, il browser di un telefono e Sailfish
+  OS possono solo guardare. Tutte e due le parti hanno bisogno di un {=Erevos} recente come questo. Non nelle chiamate
+  di gruppo{+, né in quelle XMPP e Matrix}. Nessuna banca e nessun servizio chiede di vedere il tuo schermo: se te lo
+  chiedono, chiudi la chiamata.
+- **Indicare sul suo schermo:** mentre un telefono Android ti mostra il suo schermo, tocca l’immagine e lì compare per
+  un momento una freccia con il tuo nome. Non preme nulla. Le serve un permesso su quel telefono, **Mostra sopra altre
+  app**, che Erevos chiede prima di mostrare lo schermo; se Android non lascia attivarlo, apri prima lì le
+  **Informazioni app** di Erevos, tocca ⋮ e **Consenti impostazioni con limitazioni**. **Più vicino** ingrandisce
+  l’immagine, e il dito la sposta.
 - **Cambiare fotocamera:** **Gira** passa alla fotocamera successiva. Su un computer compare solo se c’è più di una
   fotocamera.
 - **La chat sul video:** in una videochiamata con un contatto, **Chat** mette la chat sopra la sua immagine,

@@ -181,13 +181,15 @@ object LivePlace {
     if (!loud || Build.VERSION.SDK_INT < 26 || notifications.getNotificationChannel(channel) == null) makeChannel(notifications, channel, hidden, loud)
     val launch = Intent(Intent.ACTION_MAIN).setClassName(context.packageName, "${context.packageName}.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val tap = PendingIntent.getActivity(context, ALARM_ID + id, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    // While the screen is shown in a call (ScreenShare.kt): as on a locked phone, neither who nor where.
+    val shown = ScreenShare.on
     fun builder() = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, channel) else @Suppress("DEPRECATION") Notification.Builder(context)
     val public = builder().setSmallIcon(android.R.drawable.ic_dialog_alert).setContentTitle(hidden).build()
     val notice = builder()
       .setSmallIcon(android.R.drawable.ic_dialog_alert)
-      .setContentTitle(title)
-      .setContentText(text)
-      .setStyle(Notification.BigTextStyle().bigText(text))
+      .setContentTitle(if (shown) hidden else title)
+      .setContentText(if (shown) null else text)
+      .setStyle(if (shown) null else Notification.BigTextStyle().bigText(text))
       .setAutoCancel(true)
       .setCategory(if (loud) Notification.CATEGORY_ALARM else Notification.CATEGORY_MESSAGE)
       .setVisibility(Notification.VISIBILITY_PRIVATE)

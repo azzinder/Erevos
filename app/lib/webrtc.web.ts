@@ -5,6 +5,9 @@
 import type { Connection, Rtc, Stream, Track } from './call';
 import type { FrameKeys } from './call-frames';
 import { t } from './i18n';
+import { onComputerLock, screenShown } from './screen-sources';
+import { handheld, pageScreens, type PageMedia } from './screen-share';
+import { SHELL } from './shell';
 import { vpnOn } from './vpn-now';
 
 // WebRTC in the browser, for the web build. lib/webrtc.ts is the phone's. A camera is switched by
@@ -76,6 +79,12 @@ export const rtc: Rtc = {
   media: async ({ audio, video }) =>
     (await navigator.mediaDevices.getUserMedia({ audio, video: video ? { facingMode: 'user', ...SIZE } : false })) as unknown as Stream,
   cameras: async () => (await cameraIds()).length,
+  // A computer's screen shown in a call (lib/screen-share.ts).
+  screen: pageScreens(
+    () => navigator.mediaDevices as unknown as PageMedia | undefined,
+    () => SHELL !== 'sailfish' && !handheld(navigator.userAgent, navigator.maxTouchPoints),
+    { on: () => screenShown(true), off: () => screenShown(false), onLock: onComputerLock },
+  ),
   framesCan: () => transformOf() !== null && typeof Worker !== 'undefined' && !!globalThis.crypto?.subtle,
   async frames(connection: Connection, keys: FrameKeys) {
     const Transform = transformOf();

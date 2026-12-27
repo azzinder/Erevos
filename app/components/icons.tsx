@@ -844,3 +844,43 @@ export function SpeakerIcon({ color, size = 24 }: Props) {
     </Grid>
   );
 }
+
+/** A screen shown to someone: a screen, and an arrow going up out of it. */
+export function ScreenIcon({ color, size = 24 }: Props) {
+  const k = size / 24;
+  return (
+    <Grid size={size}>
+      <View style={[box(k, { x: 5, y: 2, w: 14, h: 20 }), { borderWidth: 2 * k, borderColor: color, borderRadius: 3.5 * k }]} />
+      <Bar k={k} color={color} x={11} y={8} w={2} h={8.5} />
+      <View style={[box(k, { x: 9.4, y: 7.6, w: 5.2, h: 5.2 }), { borderTopWidth: 2 * k, borderLeftWidth: 2 * k, borderColor: color, transform: [{ rotate: '45deg' }] }]} />
+    </Grid>
+  );
+}
+
+/** Pointing at a place: a ring round a dot. */
+export function PointIcon({ color, size = 24 }: Props) {
+  const k = size / 24;
+  return (
+    <Grid size={size}>
+      <View style={[box(k, { x: 4.5, y: 4.5, w: 15, h: 15 }), { borderWidth: 2 * k, borderColor: color, borderRadius: 8 * k }]} />
+      <Dot k={k} color={color} x={9.75} y={9.75} d={4.5} />
+      <Bar k={k} color={color} x={11} y={1} w={2} h={5} />
+      <Bar k={k} color={color} x={11} y={18} w={2} h={5} />
+      <Bar k={k} color={color} x={1} y={11} w={5} h={2} />
+      <Bar k={k} color={color} x={18} y={11} w={5} h={2} />
+    </Grid>
+  );
+}
+
+/** Looking closer: a lens with a plus, or with a minus once closer. */
+export function CloserIcon({ color, size = 24, closer = false }: Props & { closer?: boolean }) {
+  const k = size / 24;
+  return (
+    <Grid size={size}>
+      <View style={[box(k, { x: 2.5, y: 2.5, w: 15, h: 15 }), { borderWidth: 2 * k, borderColor: color, borderRadius: 8 * k }]} />
+      <Bar k={k} color={color} x={7} y={9} w={6} h={2} />
+      {closer ? null : <Bar k={k} color={color} x={9} y={7} w={2} h={6} />}
+      <View style={[box(k, { x: 14.5, y: 17.2, w: 8, h: 2.2 }), { borderRadius: 1.1 * k, backgroundColor: color, transform: [{ rotate: '45deg' }] }]} />
+    </Grid>
+  );
+}

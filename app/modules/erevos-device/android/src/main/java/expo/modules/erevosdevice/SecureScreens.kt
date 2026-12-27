@@ -7,10 +7,13 @@ package expo.modules.erevosdevice
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.view.WindowManager
+import android.view.inspector.WindowInspector
 import java.util.WeakHashMap
 
 // Screens kept out of screenshots, screen recordings and the recent apps preview (FLAG_SECURE,
@@ -28,6 +31,10 @@ import java.util.WeakHashMap
 //   starts before the app's code runs (the phone's call screen, for a call that rings with Erevos
 //   closed) is kept out too. It says only that this phone keeps Erevos out of screenshots: the
 //   setting is the phone's, the same in every space.
+//
+// The windows an activity already has open over it (React Native's Modal, as a call's screen is, takes
+// the flag of its activity only as it opens) follow too, as what is asked changes: a screen shared from
+// a call (ScreenShare.kt) must not show the call's own.
 //
 // Everything here runs on the main thread, but `asked` and `always`, which the app's thread sets.
 internal object SecureScreens : Application.ActivityLifecycleCallbacks {
@@ -75,6 +82,29 @@ internal object SecureScreens : Application.ActivityLifecycleCallbacks {
   private fun applyAll(current: Activity?) {
     current?.let { live[it] = true }
     for (activity in live.keys.toList()) apply(activity)
+    for (view in windows()) apply(view)
+  }
+
+  // Every window of the app now, activities' and those over them.
+  @Suppress("UNCHECKED_CAST")
+  private fun windows(): List<View> = runCatching {
+    if (Build.VERSION.SDK_INT >= 29) return@runCatching WindowInspector.getGlobalWindowViews()
+    // Before Android 10 the same list has no door of its own.
+    val global = Class.forName("android.view.WindowManagerGlobal")
+    val views = global.getDeclaredField("mViews").apply { isAccessible = true }
+    (views.get(global.getMethod("getInstance").invoke(null)) as List<View>).toList()
+  }.getOrDefault(emptyList())
+
+  private fun apply(view: View) {
+    val params = view.layoutParams as? WindowManager.LayoutParams ?: return
+    // What shows over other apps is no screen of Erevos's: the arrow, which they are to see.
+    @Suppress("DEPRECATION")
+    if (params.type == WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY || params.type == WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY) return
+    val secure = WindowManager.LayoutParams.FLAG_SECURE
+    val flags = if (wanted()) params.flags or secure else params.flags and secure.inv()
+    if (flags == params.flags) return
+    params.flags = flags
+    runCatching { view.context.getSystemService(WindowManager::class.java)?.updateViewLayout(view, params) }
   }
 
   private fun apply(activity: Activity) {
