@@ -24,19 +24,35 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [
-    mark("**The proxy of an Erevos server as the backup of WireGuard** (Android, Settings, VPN of the app): the backup proxy can be a Shadowsocks server too, and **Scan a QR code** there fills it in."),
-    mark("**A WireGuard file and a proxy stay saved side by side** (Android, Settings, VPN of the app): adding one deleted the other. Now you choose there which one Erevos uses, with a tap."),
-    mark("**Files of up to 200 MB** in Erevos's own chats and groups, twice as large as before, and photos and files of up to 32 MB come by themselves; tap a bigger one to take it. One cut on its way goes on from where it stopped. From a free place on the server: 100 MB a file and 300 MB a day. Update Erevos on your linked devices too, and ask your contacts to: an older one shows only a line about a file over 100 MB."),
-    mark("**Photos and files straight from phone to phone** (Android), in Erevos's own chats: with you both on SPEED and Erevos open, one of over 1 MB goes straight to your contact's phone, the fastest way, above all on the same Wi-Fi. Where it cannot, or is cut on its way, it goes on through the server. Your contact needs this version too."),
-    mark("**Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays there until the call ends. It was fixed in the top corner."),
-    mark("**A clearer picture in video calls that go straight from phone to phone** (SPEED), on Wi-Fi and on mobile data, where they can take up to about 2 GB an hour. Through a call server it stays as it was. Each of you sends the clearer picture once their own app has this version. With **Quality** in the call you choose less data, or 1080p while it goes straight."),
-    mark("**Automatic backups no longer stop without a word**: a server that takes the connection and says nothing is left after a few minutes, and the next backups and a restore no longer wait behind it. A backup made while the phone's clock was ahead no longer holds back the next ones."),
-  ],
+  forYou: [],
   underTheHood: [],
 };
 
 export const VERSIONS: WhatsNew[] = [
+  {
+    version: '3.2.3',
+    forYou: [
+      mark("**Erevos Lite 3.2.3**: with what Erevos 3.0.3 brought to its chats: files of up to 200 MB, straight from phone to phone where they can go, a clearer picture in video calls, sounds of its own for each chat, a faster VPN of the app, and automatic backups that do not stop without a word."),
+    ],
+    underTheHood: [],
+  },
+  {
+    version: '3.0.3',
+    forYou: [
+      mark("**Files of up to 200 MB** in Erevos's own chats and groups, twice as large as before, and photos and files of up to 32 MB come by themselves; tap a bigger one to take it. One cut on its way goes on from where it stopped. From a free place on the server: 100 MB a file and 300 MB a day. Update Erevos on your linked devices too, and ask your contacts to: an older one shows only a line about a file over 100 MB."),
+      mark("**Photos and files straight from phone to phone** (Android), in Erevos's own chats: with you both on SPEED and Erevos open, one of over 1 MB goes straight to your contact's phone, the fastest way, above all on the same Wi-Fi. Where it cannot, or is cut on its way, it goes on through the server. Your contact needs this version too."),
+      mark("**A clearer picture in video calls that go straight from phone to phone** (SPEED), on Wi-Fi and on mobile data, where they can take up to about 2 GB an hour. Through a call server it stays as it was. Each of you sends the clearer picture once their own app has this version. With **Quality** in the call you choose less data, or 1080p while it goes straight."),
+      mark("**Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays there until the call ends. It was fixed in the top corner."),
+      mark("**Each chat has three sounds of its own** (Android): for its messages, its voice calls and its video calls. Set them in the chat's notifications. Hidden chats can have them too, only once you accept a warning: whoever is near and hears it can tell which chat it is."),
+      mark("**The app's own VPN is faster** (Android, with WireGuard): messages, photos and files wait less on the way, more so the further away the server is."),
+      mark("**The proxy of an Erevos server as the backup of WireGuard** (Android, Settings, VPN of the app): the backup proxy can be a Shadowsocks server too, and **Scan a QR code** there fills it in."),
+      mark("**A WireGuard file and a proxy stay saved side by side** (Android, Settings, VPN of the app): adding one deleted the other. Now you choose there which one Erevos uses, with a tap."),
+      mark("**Automatic backups no longer stop without a word**: a server that takes the connection and says nothing is left after a few minutes, and the next backups and a restore no longer wait behind it. A backup made while the phone's clock was ahead no longer holds back the next ones."),
+    ],
+    underTheHood: [
+      mark("**Element Call**, the page for Matrix calls, is in Erevos+ alone, so Erevos and Erevos Lite are smaller."),
+    ],
+  },
   {
     version: '3.2.2',
     forYou: [

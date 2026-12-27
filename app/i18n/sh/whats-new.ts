@@ -4,6 +4,14 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Lite 3.2.3**: with what Erevos 3.0.3 brought to its chats: files of up to 200 MB, straight from phone to phone where they can go, a clearer picture in video calls, sounds of its own for each chat, a faster VPN of the app, and automatic backups that do not stop without a word.":
+    "**Erevos Lite 3.2.3**: sa onim što je Erevos 3.0.3 donio njegovim razgovorima: datoteke do 200 MB, direktno s telefona na telefon gdje može, jasnija slika u video pozivima, vlastiti zvuci za svaki razgovor, brži VPN aplikacije, i automatske rezervne kopije koje ne staju bez riječi.",
+  "**Each chat has three sounds of its own** (Android): for its messages, its voice calls and its video calls. Set them in the chat's notifications. Hidden chats can have them too, only once you accept a warning: whoever is near and hears it can tell which chat it is.":
+    "**Svaki razgovor ima tri vlastita zvuka** (Android): za svoje poruke, svoje glasovne pozive i svoje video pozive. Biraju se u obavještenjima razgovora. Mogu ih imati i skriveni razgovori, ali tek kad prihvatiš upozorenje: ko je blizu i čuje zvuk može znati koji je to razgovor.",
+  "**The app's own VPN is faster** (Android, with WireGuard): messages, photos and files wait less on the way, more so the further away the server is.":
+    "**Vlastiti VPN aplikacije je brži** (Android, s WireGuardom): poruke, fotografije i datoteke manje čekaju na putu, i to se više osjeti što je server dalje.",
+  "**Element Call**, the page for Matrix calls, is in Erevos+ alone, so Erevos and Erevos Lite are smaller.":
+    "**Element Call**, stranica za Matrix pozive, postoji samo u Erevos+, pa su Erevos i Erevos Lite manji.",
   "**Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays there until the call ends. It was fixed in the top corner.":
     "**Tvoja mala slika u video pozivu se pomjera**: prevuci je prstom gdje god želiš iznad dugmadi, i tu ostaje dok se poziv ne završi. Bila je fiksna u gornjem uglu.",
   "**A clearer picture in video calls that go straight from phone to phone** (SPEED), on Wi-Fi and on mobile data, where they can take up to about 2 GB an hour. Through a call server it stays as it was. Each of you sends the clearer picture once their own app has this version. With **Quality** in the call you choose less data, or 1080p while it goes straight.":

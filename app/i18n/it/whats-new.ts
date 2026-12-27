@@ -4,6 +4,14 @@
 
 // The Italian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/it/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Lite 3.2.3**: with what Erevos 3.0.3 brought to its chats: files of up to 200 MB, straight from phone to phone where they can go, a clearer picture in video calls, sounds of its own for each chat, a faster VPN of the app, and automatic backups that do not stop without a word.":
+    "**Erevos Lite 3.2.3**: con ciò che Erevos 3.0.3 ha portato alle sue chat: file fino a 200 MB, diretti da telefono a telefono dove si può, un’immagine più nitida nelle videochiamate, suoni propri per ogni chat, una VPN dell’app più veloce, e backup automatici che non si fermano senza dirlo.",
+  "**Each chat has three sounds of its own** (Android): for its messages, its voice calls and its video calls. Set them in the chat's notifications. Hidden chats can have them too, only once you accept a warning: whoever is near and hears it can tell which chat it is.":
+    "**Ogni chat ha tre suoni propri** (Android): per i suoi messaggi, le sue chiamate vocali e le sue videochiamate. Si scelgono nelle notifiche della chat. Anche le chat nascoste possono averli, solo dopo che accetti un avviso: chi è vicino e sente il suono può capire di quale chat si tratta.",
+  "**The app's own VPN is faster** (Android, with WireGuard): messages, photos and files wait less on the way, more so the further away the server is.":
+    "**La VPN propria dell’app è più veloce** (Android, con WireGuard): messaggi, foto e file aspettano meno per strada, e si nota di più quanto più lontano è il server.",
+  "**Element Call**, the page for Matrix calls, is in Erevos+ alone, so Erevos and Erevos Lite are smaller.":
+    "**Element Call**, la pagina per le chiamate Matrix, è solo in Erevos+, quindi Erevos ed Erevos Lite sono più piccoli.",
   "**Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays there until the call ends. It was fixed in the top corner.":
     "**La tua piccola immagine in una videochiamata si sposta**: trascinala con il dito dove vuoi, sopra i pulsanti, e resta lì fino alla fine della chiamata. Era fissa nell’angolo in alto.",
   "**A clearer picture in video calls that go straight from phone to phone** (SPEED), on Wi-Fi and on mobile data, where they can take up to about 2 GB an hour. Through a call server it stays as it was. Each of you sends the clearer picture once their own app has this version. With **Quality** in the call you choose less data, or 1080p while it goes straight.":

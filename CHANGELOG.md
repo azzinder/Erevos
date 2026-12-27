@@ -8,7 +8,30 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
+## 3.2.3 (2026-12-27)
+
+Erevos 3.0.3 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- **Files of up to 200 MB** in chats and groups, 100 MB from a free place on the server, and photos and files of up to
+  32 MB come by themselves. One cut on its way goes on from where it stopped (#273).
+- **Photos and files straight from phone to phone**, with both of you on SPEED and Erevos open, else through the server
+  (#275).
+- **A clearer picture in video calls that go straight from phone to phone**, with **Quality** to choose it, and your own
+  small picture goes where you drag it (#279, #280).
+- **Each chat has three sounds of its own**: messages, voice calls and video calls, hidden chats too after a warning (#274).
+- **The app's own VPN is faster** with WireGuard, keeps a file and a proxy side by side, and takes the proxy of an Erevos
+  server as the backup (#270, #271, #272).
+- **Automatic backups no longer stop without a word** when a server says nothing, or after the phone's clock was ahead (#281).
+
+### Under the hood
+
+- Element Call, the page for Matrix calls, is in Erevos+ alone, so Erevos Lite is smaller.
+
+## 3.0.3 (2026-12-27)
+
+Larger files that go straight from phone to phone, a clearer picture in video calls, and a faster VPN of the app.
 
 ### For you
 
@@ -33,10 +56,6 @@ and 0.1.15 never came out.
 - **Hidden chats can have them too**, off until you choose one in the chat itself and accept a warning: whoever is near and
   hears it can tell which chat it is. While they are closed it plays only with **Receive while closed** on. A sound a chat had
   before it was moved to the hidden ones does not play there (#274).
-- **A Matrix call to closed hidden chats is answered only with their PIN** (Erevos+): **Answer** asks for it first. Without
-  it the call showed who was calling, and stopped after 75 seconds (#276, #277).
-- An XMPP call to closed hidden chats, answered without their PIN, shows no name and no face, as Erevos's own calls there
-  (Erevos+, #277).
 - A group call that starts in hidden chats, while a call answered there without their PIN connects, is kept as missed: it rang
   with the group's name (#278).
 - **Photos and files straight from phone to phone** (Android): with both of you on SPEED and Erevos open, one of over 1 MB
@@ -63,10 +82,11 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- Element Call, the page for Matrix calls, is in Erevos+ alone, so Erevos is smaller.
+- F-Droid's build of Erevos has more memory: that of 3.0.2 ran out of it, so 3.0.2 went out without that package.
 - A camera turned on in a video call answered without it is held to the same bitrate as any other; it was not (#280).
 - The notice of a hidden chat with a sound of its own is, to Android, one without sound: its history and the phone's settings
   do not say that such a chat was heard (#274).
-- One-to-one Matrix calls of the older kind ring with their room's own ringtone; they rang with the phone's (#274).
 - A Shadowsocks backup proxy counts as up only once it has answered: one that takes connections and says nothing, as with
   a wrong key, shows as the VPN being down, and nothing goes straight around it (#270).
 - What the app sends through its own WireGuard waits its turn in the app and is sent again as soon as it is known to be

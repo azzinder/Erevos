@@ -4,6 +4,14 @@
 
 // The French of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/fr/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Lite 3.2.3**: with what Erevos 3.0.3 brought to its chats: files of up to 200 MB, straight from phone to phone where they can go, a clearer picture in video calls, sounds of its own for each chat, a faster VPN of the app, and automatic backups that do not stop without a word.":
+    "**Erevos Lite 3.2.3** : avec ce qu’Erevos 3.0.3 a apporté à ses discussions : des fichiers jusqu’à 200 Mo, directement de téléphone à téléphone quand c’est possible, une image plus nette dans les appels vidéo, des sons propres à chaque discussion, un VPN de l’application plus rapide, et des sauvegardes automatiques qui ne s’arrêtent pas sans rien dire.",
+  "**Each chat has three sounds of its own** (Android): for its messages, its voice calls and its video calls. Set them in the chat's notifications. Hidden chats can have them too, only once you accept a warning: whoever is near and hears it can tell which chat it is.":
+    "**Chaque discussion a trois sons à elle** (Android) : pour ses messages, ses appels vocaux et ses appels vidéo. Ils se règlent dans les notifications de la discussion. Les discussions masquées peuvent en avoir aussi, seulement une fois que tu acceptes un avertissement : quelqu’un de proche qui entend le son peut savoir de quelle discussion il s’agit.",
+  "**The app's own VPN is faster** (Android, with WireGuard): messages, photos and files wait less on the way, more so the further away the server is.":
+    "**Le VPN propre à l’application est plus rapide** (Android, avec WireGuard) : les messages, les photos et les fichiers attendent moins en route, d’autant plus que le serveur est loin.",
+  "**Element Call**, the page for Matrix calls, is in Erevos+ alone, so Erevos and Erevos Lite are smaller.":
+    "**Element Call**, la page pour les appels Matrix, n’est que dans Erevos+ : Erevos et Erevos Lite sont donc plus petits.",
   "**Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays there until the call ends. It was fixed in the top corner.":
     "**Ta petite image dans un appel vidéo se déplace** : fais-la glisser du doigt où tu veux au-dessus des boutons, et elle y reste jusqu’à la fin de l’appel. Elle était fixée dans le coin du haut.",
   "**A clearer picture in video calls that go straight from phone to phone** (SPEED), on Wi-Fi and on mobile data, where they can take up to about 2 GB an hour. Through a call server it stays as it was. Each of you sends the clearer picture once their own app has this version. With **Quality** in the call you choose less data, or 1080p while it goes straight.":

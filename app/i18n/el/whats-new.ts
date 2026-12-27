@@ -4,6 +4,14 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Lite 3.2.3**: with what Erevos 3.0.3 brought to its chats: files of up to 200 MB, straight from phone to phone where they can go, a clearer picture in video calls, sounds of its own for each chat, a faster VPN of the app, and automatic backups that do not stop without a word.":
+    "**Erevos Lite 3.2.3**: με ό,τι έφερε το Erevos 3.0.3 στις συνομιλίες του: αρχεία έως 200 MB, απευθείας από τηλέφωνο σε τηλέφωνο όπου γίνεται, πιο καθαρή εικόνα στις βιντεοκλήσεις, δικοί της ήχοι για κάθε συνομιλία, πιο γρήγορο VPN της εφαρμογής, και αυτόματα αντίγραφα που δεν σταματούν χωρίς να το πουν.",
+  "**Each chat has three sounds of its own** (Android): for its messages, its voice calls and its video calls. Set them in the chat's notifications. Hidden chats can have them too, only once you accept a warning: whoever is near and hears it can tell which chat it is.":
+    "**Κάθε συνομιλία έχει τρεις δικούς της ήχους** (Android): για τα μηνύματά της, τις φωνητικές κλήσεις και τις βιντεοκλήσεις της. Τους ορίζεις στις ειδοποιήσεις της συνομιλίας. Μπορούν να έχουν και οι κρυφές συνομιλίες, μόνο αφού δεχτείς μια προειδοποίηση: όποιος είναι κοντά και ακούσει τον ήχο μπορεί να καταλάβει ποια συνομιλία είναι.",
+  "**The app's own VPN is faster** (Android, with WireGuard): messages, photos and files wait less on the way, more so the further away the server is.":
+    "**Το VPN της ίδιας της εφαρμογής είναι πιο γρήγορο** (Android, με WireGuard): μηνύματα, φωτογραφίες και αρχεία περιμένουν λιγότερο στον δρόμο, και περισσότερο κερδίζεις όσο πιο μακριά είναι ο server.",
+  "**Element Call**, the page for Matrix calls, is in Erevos+ alone, so Erevos and Erevos Lite are smaller.":
+    "**Το Element Call**, η σελίδα για τις κλήσεις του Matrix, υπάρχει μόνο στο Erevos+, οπότε το Erevos και το Erevos Lite είναι μικρότερα.",
   "**Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays there until the call ends. It was fixed in the top corner.":
     "**Η μικρή σου εικόνα στη βιντεοκλήση μετακινείται**: σύρε τη με το δάχτυλο όπου θέλεις πάνω από τα κουμπιά, και μένει εκεί μέχρι να τελειώσει η κλήση. Ήταν κολλημένη στην πάνω γωνία.",
   "**A clearer picture in video calls that go straight from phone to phone** (SPEED), on Wi-Fi and on mobile data, where they can take up to about 2 GB an hour. Through a call server it stays as it was. Each of you sends the clearer picture once their own app has this version. With **Quality** in the call you choose less data, or 1080p while it goes straight.":
