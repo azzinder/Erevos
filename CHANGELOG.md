@@ -10,6 +10,11 @@ and 0.1.15 never came out.
 
 ## Unreleased
 
+### For you
+
+- **Open after an update** (Android 15 and later): the button in Android's installer opens Erevos, where it only closed
+  its own window (#283).
+
 ### Under the hood
 
 - **Connection trial with a computer** (Android, Settings, For testing): shows whether a page in a computer's browser and

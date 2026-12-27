@@ -24,8 +24,7 @@ import no.nordicsemi.android.dfu.DfuServiceListenerHelper
 class ErevosDfuService : DfuBaseService() {
   @Suppress("UNCHECKED_CAST")
   override fun getNotificationTarget(): Class<out Activity>? {
-    val name = packageManager.getLaunchIntentForPackage(packageName)?.component?.className ?: return null
-    return runCatching { Class.forName(name) as Class<out Activity> }.getOrNull()
+    return runCatching { Class.forName("$packageName.MainActivity") as Class<out Activity> }.getOrNull()
   }
 
   override fun isDebug(): Boolean = false

@@ -27,7 +27,8 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
       android:label="@string/erevos_calculator"
       android:icon="@drawable/erevos_calculator"
       android:roundIcon="@drawable/erevos_calculator">
-      <intent-filter>
+      <!-- Before the Phone's and the others' icons, as Erevos's own (plugins/with-launcher-icons.js). -->
+      <intent-filter android:order="1">
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>

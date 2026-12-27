@@ -98,8 +98,8 @@ class LivePlaceService : Service() {
     if (Build.VERSION.SDK_INT >= 26) {
       notifications?.createNotificationChannel(NotificationChannel(CHANNEL, title, NotificationManager.IMPORTANCE_LOW))
     }
-    val launch = packageManager.getLaunchIntentForPackage(packageName)
-    val tap = launch?.let { PendingIntent.getActivity(this, ID, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
+    val launch = Intent(Intent.ACTION_MAIN).setClassName(packageName, "$packageName.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val tap = PendingIntent.getActivity(this, ID, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val stop = PendingIntent.getService(this, ID + 1, Intent(this, LivePlaceService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(this)
     builder
@@ -111,7 +111,7 @@ class LivePlaceService : Service() {
       // Seen locked too: it says nothing of whom.
       .setVisibility(Notification.VISIBILITY_PUBLIC)
       .addAction(Notification.Action.Builder(null, stopLabel, stop).build())
-    tap?.let { builder.setContentIntent(it) }
+    builder.setContentIntent(tap)
     return builder.build()
   }
 
@@ -179,8 +179,8 @@ object LivePlace {
     // The alarms' channel keeps the name it was made with (sosAlarmChannel, as Erevos starts), the
     // one the SOS screen and the guide name: an outing's alarm does not rename it.
     if (!loud || Build.VERSION.SDK_INT < 26 || notifications.getNotificationChannel(channel) == null) makeChannel(notifications, channel, hidden, loud)
-    val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
-    val tap = launch?.let { PendingIntent.getActivity(context, ALARM_ID + id, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
+    val launch = Intent(Intent.ACTION_MAIN).setClassName(context.packageName, "${context.packageName}.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val tap = PendingIntent.getActivity(context, ALARM_ID + id, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     fun builder() = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, channel) else @Suppress("DEPRECATION") Notification.Builder(context)
     val public = builder().setSmallIcon(android.R.drawable.ic_dialog_alert).setContentTitle(hidden).build()
     val notice = builder()
@@ -196,7 +196,7 @@ object LivePlace {
       @Suppress("DEPRECATION")
       notice.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL)
     }
-    tap?.let { notice.setContentIntent(it) }
+    notice.setContentIntent(tap)
     runCatching { notifications.notify(ALARM_ID + id, notice.build()) }
   }
 

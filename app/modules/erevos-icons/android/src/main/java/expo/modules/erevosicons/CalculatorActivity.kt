@@ -304,13 +304,8 @@ class CalculatorActivity : Activity() {
   }
 
   private fun launchErevos() {
-    val open = packageManager.getLaunchIntentForPackage(packageName)?.apply {
-      action = Intent.ACTION_VIEW
-      data = Uri.parse("erevos://?show=erevos&from=launcher")
-      categories?.toList()?.forEach { removeCategory(it) }
-      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    } ?: return finishAndRemoveTask()
-    startActivity(open)
+    val open = Intent(Intent.ACTION_VIEW, Uri.parse("erevos://?show=erevos&from=launcher")).setClassName(packageName, "$packageName.MainActivity")
+    startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     finishAndRemoveTask()
   }
 

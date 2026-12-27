@@ -149,6 +149,7 @@ class ErevosIconsModule : Module() {
       val packages = context.packageManager
       packages.setComponentEnabledSetting(Calculator.component(context), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
       hideAll(context, "erevos")
+      Front.keep(context)
       applyCamera(context)
       recount(context)
       true
@@ -191,10 +192,27 @@ internal fun calculatorOff(context: Context) {
   val color = Calculator.prefs(context).getString(Calculator.EREVOS_COLOR, null)?.takeIf { it in COLORS } ?: ICONS.getValue("erevos").first
   show(context, "erevos", color, "now")
   context.packageManager.setComponentEnabledSetting(Calculator.component(context), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+  Front.keep(context)
   Calculator.forgetCode(context)
   Calculator.prefs(context).edit().remove(Calculator.EREVOS_COLOR).apply()
   applyCamera(context)
   recount(context)
+}
+
+/** Erevos's front door while the calculator stands in place of its icons, off otherwise: with it on,
+ *  Open in Android's installer does nothing (plugins/with-launcher-icons.js, #283). */
+internal object Front {
+  fun keep(context: Context) {
+    val door = ComponentName(context.packageName, "${context.packageName}.ErevosFront")
+    val state = if (Calculator.isOn(context)) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+    runCatching {
+      val packages = context.packageManager
+      val now = packages.getComponentEnabledSetting(door)
+      // Off in the manifest and never turned on: nothing to do.
+      if (now == state || (now == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED)) return
+      packages.setComponentEnabledSetting(door, state, PackageManager.DONT_KILL_APP)
+    }
+  }
 }
 
 /** What the Camera's icon follows: the owner's wish, and the Collection being on (on at first). */

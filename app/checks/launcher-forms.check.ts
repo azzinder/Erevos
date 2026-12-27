@@ -8,6 +8,7 @@
 // colours of the modules' own background layers.
 
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
@@ -219,4 +220,80 @@ test("the icons follow the app's own look by day, and Appearance shows them unde
   assert.ok(read('app/appearance.tsx').includes('<IconsFollowLine />'));
   // A fixed colour chosen takes the icon off the theme.
   assert.ok(read('components/launcher-icons.tsx').includes('if (follows?.[icon]) setFollowing(icon, false);'));
+});
+
+// Android's own two rules, as in its sources: the front door of an app (getLaunchIntentForPackage in
+// ApplicationPackageManager: a door of INFO first, else the first of LAUNCHER; the package's
+// activities were sorted by their filters' order as it was read, PackageImpl.sortActivities)
+// and Open in its installer (openInstalledApp in packageinstaller's InstallLaunch.kt, from Android 15),
+// which starts that door only when it is one of LAUNCHER.
+type Door = { name: string; category: string; order: number; on: boolean };
+const frontDoor = (doors: Door[]) => {
+  const on = doors.filter((door) => door.on).sort((a, b) => b.order - a.order);
+  return on.find((door) => door.category === 'INFO') ?? on.find((door) => door.category === 'LAUNCHER');
+};
+const installerOpens = (doors: Door[]) => {
+  const door = frontDoor(doors);
+  return door?.category === 'LAUNCHER' ? door.name : null;
+};
+
+test("Open in Android's installer, after an update, opens Erevos (#283)", async () => {
+  type Node = { $?: Record<string, string>; action?: Node[]; category?: Node[]; 'intent-filter'?: Node[] };
+  const plugin = createRequire(import.meta.url)('../plugins/with-launcher-icons.js') as (c: Record<string, unknown>) => { mods: { android: { manifest: (c: unknown) => Promise<any> } } };
+  const main = (category: string): Node => ({
+    $: { 'android:name': '.MainActivity' },
+    'intent-filter': [{ action: [{ $: { 'android:name': 'android.intent.action.MAIN' } }], category: [{ $: { 'android:name': `android.intent.category.${category}` } }] }],
+  });
+  const made = async (application: Record<string, Node[]>) =>
+    (await plugin({ name: 'Erevos', slug: 'erevos' }).mods.android.manifest({
+      modResults: { manifest: { $: {}, application: [{ $: {}, ...application }] } },
+      modRequest: { platform: 'android', modName: 'manifest' },
+      modRawConfig: {},
+    })).modResults.manifest.application[0] as Record<string, Node[]>;
+  const doorsOf = (application: Record<string, Node[]>): Door[] =>
+    [...application.activity, ...application['activity-alias']].flatMap((node) =>
+      (node['intent-filter'] ?? []).flatMap((filter) =>
+        (filter.category ?? []).map((category) => ({
+          name: node.$!['android:name'],
+          category: category.$!['android:name'].replace('android.intent.category.', ''),
+          order: Number(filter.$?.['android:order'] ?? 0),
+          on: node.$!['android:enabled'] !== 'false',
+        })),
+      ),
+    );
+  // The Phone's icon stands before Erevos's here: which one opens must not hang on where the merge puts them.
+  const phone: Door = { name: 'Phone', category: 'LAUNCHER', order: 0, on: true };
+  // From a clean prebuild, and over a manifest an older Erevos left with INFO on MainActivity.
+  for (const category of ['LAUNCHER', 'INFO']) {
+    const application = await made({ activity: [main(category)] });
+    const again = await made(application);
+    assert.deepEqual(doorsOf(again), doorsOf(application), 'made twice, the same');
+    const doors = [phone, ...doorsOf(application)];
+    assert.equal(installerOpens(doors), '.ErevosIconRed');
+    // Another colour chosen.
+    const blue = doors.map((door) => (door.name.startsWith('.ErevosIcon') ? { ...door, on: door.name === '.ErevosIconBlue' } : door));
+    assert.equal(installerOpens(blue), '.ErevosIconBlue');
+    // Behind the calculator Erevos's icons are off and its own door on: a library's notice opens Erevos.
+    const calculator: Door = { name: 'Calculator', category: 'LAUNCHER', order: 1, on: true };
+    const hidden = [calculator, ...doors.map((door) => ({ ...door, on: door.name === '.ErevosFront' || door.name === 'Phone' }))];
+    assert.equal(frontDoor(hidden)?.name, '.ErevosFront');
+    assert.equal(doors.find((door) => door.name === '.ErevosFront')?.on, false, 'off until then');
+  }
+  // What 3.0.3 had: MainActivity by INFO, which the installer does not start.
+  assert.equal(installerOpens([phone, { name: '.MainActivity', category: 'INFO', order: 0, on: true }, { name: '.ErevosIconRed', category: 'LAUNCHER', order: 0, on: true }]), null);
+});
+
+test("Erevos's own door behind the calculator goes on and off with it, and what is Erevos's own asks for MainActivity (#283)", () => {
+  const icons = 'modules/erevos-icons/android/src/main/java/expo/modules/erevosicons/';
+  const kotlin = read(`${icons}ErevosIconsModule.kt`);
+  assert.match(kotlin, /hideAll\(context, "erevos"\)\n {6}Front\.keep\(context\)/);
+  assert.match(kotlin, /internal fun calculatorOff[\s\S]*?COMPONENT_ENABLED_STATE_DISABLED[^\n]*\n {2}Front\.keep\(context\)/);
+  assert.match(read(`${icons}ErevosIconsPackage.kt`), /override fun onCreate\(application: Application\) = Front\.keep\(application\)/);
+  assert.match(read('modules/erevos-icons/android/src/main/AndroidManifest.xml'), /<intent-filter android:order="1">/);
+  // An icon's alias goes off with another colour: a notice, a player or a radio's update holding it would open nothing.
+  for (const file of ['erevos-call/android/src/main/java/expo/modules/erevoscall/Notices.kt', 'erevos-sms/android/src/main/java/expo/modules/erevossms/SmsStore.kt', 'erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/Birthdays.kt', 'erevos-device/android/src/main/java/expo/modules/erevosdevice/Updates.kt', 'erevos-device/android/src/main/java/expo/modules/erevosdevice/Reminders.kt', 'erevos-device/android/src/main/java/expo/modules/erevosdevice/LivePlace.kt', 'erevos-device/android/src/main/java/expo/modules/erevosdevice/Backups.kt', 'erevos-device/android/src/main/java/expo/modules/erevosdevice/Move.kt', 'erevos-collection/android/src/main/java/expo/modules/erevoscollection/PlayerService.kt', 'erevos-radio/android/src/main/java/expo/modules/erevosradio/RadioDfu.kt', 'erevos-icons/android/src/main/java/expo/modules/erevosicons/CalculatorActivity.kt']) {
+    const code = read(`modules/${file}`);
+    assert.ok(!code.includes('getLaunchIntentForPackage('), file);
+    assert.ok(code.includes('.MainActivity"'), file);
+  }
 });

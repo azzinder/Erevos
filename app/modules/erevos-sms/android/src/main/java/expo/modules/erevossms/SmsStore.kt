@@ -562,7 +562,7 @@ internal object SmsStore {
     // It opens the SMS (erevos://?show=sms), as their icon does: with the password lock, the
     // password given then opens only them (app/_layout.tsx).
     val sms = Intent(Intent.ACTION_VIEW, Uri.parse("erevos://?show=sms")).setPackage(context.packageName)
-    val launch = if (sms.resolveActivity(context.packageManager) != null) sms else context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+    val launch = if (sms.resolveActivity(context.packageManager) != null) sms else Intent(Intent.ACTION_MAIN).setClassName(context.packageName, "${context.packageName}.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val open = PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, if (quiet) OWN_CHANNEL else CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(context)
     builder

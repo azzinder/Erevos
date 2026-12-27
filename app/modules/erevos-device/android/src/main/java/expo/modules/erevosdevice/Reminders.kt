@@ -160,7 +160,7 @@ internal object Reminders {
       else Words.say(context, "Reminder", "Υπενθύμιση")
     val text = Words.say(context, "Open Chat with myself to read it", "Άνοιξε τη Συνομιλία με τον εαυτό μου")
     val open = Intent(Intent.ACTION_VIEW, Uri.parse("erevos://myself")).setPackage(context.packageName)
-    val launch = if (open.resolveActivity(context.packageManager) != null) open else context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+    val launch = if (open.resolveActivity(context.packageManager) != null) open else Intent(Intent.ACTION_MAIN).setClassName(context.packageName, "${context.packageName}.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val tap = PendingIntent.getActivity(context, NOTICE, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(context)
     val notice = builder

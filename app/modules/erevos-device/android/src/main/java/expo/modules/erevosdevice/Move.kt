@@ -171,8 +171,7 @@ internal object Move {
   /** Opens the edition `pkg`, when it is one of the three and installed: whether it opened. */
   fun open(context: Context, pkg: String): Boolean {
     if (pkg == context.packageName || pkg !in PACKAGES) return false
-    val intent = context.packageManager.getLaunchIntentForPackage(pkg) ?: return false
-    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val intent = Intent(Intent.ACTION_MAIN).setClassName(pkg, "$pkg.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     return try {
       context.startActivity(intent)
       // A move made for it has its end set from now, should neither app be opened again.

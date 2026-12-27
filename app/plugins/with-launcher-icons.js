@@ -18,26 +18,32 @@ const COLORS = ['red', 'orange', 'green', 'blue', 'violet', 'dark', ...THEME_COL
 const FIRST = 'red';
 const LAUNCHER = 'android.intent.category.LAUNCHER';
 const INFO = 'android.intent.category.INFO';
+const FRONT = '.ErevosFront';
 
 module.exports = function withLauncherIcons(config) {
   return withAndroidManifest(config, (c) => {
     const application = c.modResults.manifest.application[0];
     const main = (application.activity || []).find((activity) => activity.$['android:name'] === '.MainActivity');
     if (!main) throw new Error('with-launcher-icons: no .MainActivity in the manifest');
-    // MAIN stays (Android starts the app with it); only the launcher's category goes. In its place
-    // INFO, which puts no icon among the apps: what opens Erevos from a notice asks Android for the
-    // app's front door (getLaunchIntentForPackage), which is MainActivity itself by INFO before any
-    // launcher icon, so it stays Erevos also while a calculator stands in place of its icons
-    // (modules/erevos-icons, CalculatorActivity.kt) and they are all off.
+    // MAIN stays (Android starts the app with it); only the launcher's category goes. The app's front
+    // door (getLaunchIntentForPackage) is then the icon that is on: Open in Android's installer, after
+    // an update, opens only a door of the LAUNCHER category and does nothing with one of INFO, which
+    // Android takes first where there is one (#283). `order` puts Erevos's icons before the Phone's,
+    // the SMS's and the others': Android sorts an app's activities by it as it reads the package
+    // (ParsingPackageUtils, PackageImpl.sortActivities), and takes the first. While a calculator
+    // stands in place of Erevos's icons they are all off, and FRONT, an INFO door off until then
+    // (modules/erevos-icons, Front), keeps what opens Erevos from a library's notice opening Erevos,
+    // not the calculator.
     for (const filter of main['intent-filter'] || []) {
-      const actions = (filter.action || []).map((action) => action.$['android:name']);
-      const had = (filter.category || []).some((category) => category.$['android:name'] === LAUNCHER);
       filter.category = (filter.category || []).filter((category) => category.$['android:name'] !== LAUNCHER && category.$['android:name'] !== INFO);
-      if (had || (actions.includes('android.intent.action.MAIN') && filter.category.length === 0)) filter.category.push({ $: { 'android:name': INFO } });
     }
     const label = main.$['android:label'] || application.$['android:label'];
     application['activity-alias'] = [
-      ...(application['activity-alias'] || []).filter((alias) => !String(alias.$['android:name']).startsWith('.ErevosIcon')),
+      ...(application['activity-alias'] || []).filter((alias) => !String(alias.$['android:name']).startsWith('.ErevosIcon') && alias.$['android:name'] !== FRONT),
+      {
+        $: { 'android:name': FRONT, 'android:targetActivity': '.MainActivity', 'android:enabled': 'false', 'android:exported': 'true' },
+        'intent-filter': [{ action: [{ $: { 'android:name': 'android.intent.action.MAIN' } }], category: [{ $: { 'android:name': INFO } }] }],
+      },
       ...COLORS.map((color) => ({
         $: {
           'android:name': `.ErevosIcon${color[0].toUpperCase()}${color.slice(1)}`,
@@ -48,7 +54,7 @@ module.exports = function withLauncherIcons(config) {
           'android:roundIcon': `@mipmap/erevos_launcher_${color}`,
           ...(label ? { 'android:label': label } : {}),
         },
-        'intent-filter': [{ action: [{ $: { 'android:name': 'android.intent.action.MAIN' } }], category: [{ $: { 'android:name': LAUNCHER } }] }],
+        'intent-filter': [{ $: { 'android:order': '1' }, action: [{ $: { 'android:name': 'android.intent.action.MAIN' } }], category: [{ $: { 'android:name': LAUNCHER } }] }],
       })),
     ];
     return c;

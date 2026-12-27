@@ -155,7 +155,7 @@ internal object Birthdays {
       else -> null
     }
     val open = Intent(Intent.ACTION_VIEW, Uri.parse("erevos://contacts")).setPackage(context.packageName)
-    val launch = if (open.resolveActivity(context.packageManager) != null) open else context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+    val launch = if (open.resolveActivity(context.packageManager) != null) open else Intent(Intent.ACTION_MAIN).setClassName(context.packageName, "${context.packageName}.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val tap = PendingIntent.getActivity(context, NOTICE, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     fun builder() = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(context)
     val public = builder()

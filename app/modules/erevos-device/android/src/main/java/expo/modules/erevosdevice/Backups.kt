@@ -9,6 +9,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.util.Log
 
@@ -34,7 +35,7 @@ internal object Backups {
     if (Build.VERSION.SDK_INT >= 26) {
       notifications.createNotificationChannel(NotificationChannel(CHANNEL, channel, NotificationManager.IMPORTANCE_DEFAULT))
     }
-    val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+    val launch = Intent(Intent.ACTION_MAIN).setClassName(context.packageName, "${context.packageName}.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val tap = PendingIntent.getActivity(context, NOTICE, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(context)
     val notice = builder
@@ -61,7 +62,7 @@ internal object Backups {
     if (Build.VERSION.SDK_INT >= 26) {
       notifications.createNotificationChannel(NotificationChannel(PROGRESS_CHANNEL, channel, NotificationManager.IMPORTANCE_LOW))
     }
-    val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+    val launch = Intent(Intent.ACTION_MAIN).setClassName(context.packageName, "${context.packageName}.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val tap = PendingIntent.getActivity(context, PROGRESS, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, PROGRESS_CHANNEL).setTimeoutAfter(PROGRESS_LASTS) else @Suppress("DEPRECATION") Notification.Builder(context)
     val notice = builder

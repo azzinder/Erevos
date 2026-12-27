@@ -67,9 +67,8 @@ class PlayerService : MediaSessionService() {
       .setId("erevos-collection")
       .setCallback(callback)
       .setMediaButtonPreferences(ImmutableList.of(stop))
-    packageManager.getLaunchIntentForPackage(packageName)?.let { open ->
-      builder.setSessionActivity(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-    }
+    val open = Intent(Intent.ACTION_MAIN).setClassName(packageName, "$packageName.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    builder.setSessionActivity(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
     session = builder.build().also { addSession(it) }
     Playing.service = this
   }

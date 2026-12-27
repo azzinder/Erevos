@@ -5,10 +5,12 @@
 package expo.modules.erevosicons
 
 import android.app.Activity
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import expo.modules.core.interfaces.ApplicationLifecycleListener
 import expo.modules.core.interfaces.Package
 import expo.modules.core.interfaces.ReactActivityLifecycleListener
 
@@ -21,6 +23,13 @@ class ErevosIconsPackage : Package {
   override fun createReactActivityLifecycleListeners(activityContext: Context?): List<ReactActivityLifecycleListener> {
     return listOf(IconTap)
   }
+
+  override fun createApplicationLifecycleListeners(context: Context?): List<ApplicationLifecycleListener> = listOf(AtStart)
+}
+
+// A calculator chosen before Erevos had this door (an update from 3.0.3 or older) gets it as Erevos starts.
+private object AtStart : ApplicationLifecycleListener {
+  override fun onCreate(application: Application) = Front.keep(application)
 }
 
 private object IconTap : ReactActivityLifecycleListener {
