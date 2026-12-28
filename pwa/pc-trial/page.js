@@ -50,6 +50,45 @@
       .filter((line) => !line.startsWith('a=candidate:') || isLocal(line.split(' ')[4] ?? ''))
       .join('\r\n');
 
+  // The addresses on local networks a description says, each with how it is reached (udp, tcp).
+  // Not its kind of network: a phone's Wi-Fi was said with the cost of mobile data (a Pixel, 2026-12-28).
+  const addressesOf = (sdp) => {
+    const all = new Map();
+    for (const line of localOnly(sdp).split(/\r?\n/)) {
+      if (!line.startsWith('a=candidate:')) continue;
+      const [, , way, , address] = line.split(' ');
+      const one = all.get(address) ?? { address, ways: [] };
+      if (!one.ways.includes(way.toLowerCase())) one.ways.push(way.toLowerCase());
+      all.set(address, one);
+    }
+    return [...all.values()];
+  };
+
+  // Waits for a connection's addresses: they come at once, but a browser may say much later, or not
+  // at all, that they all did.
+  const gathered = (connection) =>
+    new Promise((done) => {
+      const look = () => connection.iceGatheringState === 'complete' && done();
+      connection.onicegatheringstatechange = look;
+      connection.onicecandidate = ({ candidate }) => candidate?.candidate && setTimeout(done, 500);
+      setTimeout(done, 3000);
+      look();
+    });
+
+  // Whether this browser lets a page use the local network at all: some settings, and add-ons that
+  // keep WebRTC from telling addresses, leave it none, and then no phone is ever found.
+  async function canReach() {
+    const connection = new RTCPeerConnection({ iceServers: [] });
+    try {
+      connection.createDataChannel('look');
+      await connection.setLocalDescription(await connection.createOffer());
+      await gathered(connection);
+      return addressesOf(connection.localDescription.sdp).length > 0;
+    } finally {
+      connection.close();
+    }
+  }
+
   let run = null;
 
   function show(kind, title, more = '') {
@@ -82,6 +121,9 @@
       lastBack: 0,
       longest: 0,
       result: '',
+      phone: [],
+      said: null,
+      tried: '',
     };
     run = me;
     for (const id of ['numbers', 'copy', 'again', 'stop']) $(id).hidden = true;
@@ -92,6 +134,7 @@
     $('code').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
     $('code').hidden = false;
     show('', say('Scan this with the phone', 'Σκάναρέ το με το κινητό'), say('In Erevos: Settings, For testing, Connection trial with a computer.', 'Στο Erevos: Ρυθμίσεις, Για δοκιμές, Δοκιμή σύνδεσης με υπολογιστή.'));
+    void canReach().then((can) => !can && end(me, 'hidden'), () => {});
     for (const url of RELAYS) read(me, url);
     me.timers.push(setTimeout(() => !me.taken && end(me, 'code'), CODE_MS));
   }
@@ -149,6 +192,7 @@
   async function answer(me, { sdp, to }) {
     const connection = new RTCPeerConnection({ iceServers: [] });
     me.connection = connection;
+    me.phone = addressesOf(sdp);
     const data = connection.createDataChannel('erevos-pc-trial', { negotiated: true, id: 9, ordered: true });
     me.data = data;
     data.onopen = () => opened(me);
@@ -156,16 +200,11 @@
     data.onclose = () => end(me, 'cut');
     connection.onconnectionstatechange = () => connection.connectionState === 'failed' && end(me, me.open ? 'cut' : 'find');
     me.timers.push(setTimeout(() => !me.open && end(me, 'find'), FIND_MS));
+    me.timers.push(setInterval(() => !me.open && !me.over && void tries(me).catch(() => {}), PING_MS));
     await connection.setRemoteDescription({ type: 'offer', sdp: localOnly(sdp) });
     await connection.setLocalDescription(await connection.createAnswer());
-    await new Promise((done) => {
-      const look = () => connection.iceGatheringState === 'complete' && done();
-      connection.onicegatheringstatechange = look;
-      // Its addresses here come at once; a browser may say much later, or not at all, that they all did.
-      connection.onicecandidate = ({ candidate }) => candidate && setTimeout(done, 500);
-      setTimeout(done, 3000);
-      look();
-    });
+    await gathered(connection);
+    me.said = addressesOf(connection.localDescription.sdp).length;
     if (me.over) return;
     const text = JSON.stringify({ v: 1, t: 'pc', s: me.secret, sdp: localOnly(connection.localDescription.sdp) });
     const time = new Uint8Array(8);
@@ -256,14 +295,30 @@
   const WHY = {
     code: ['The code ran out', 'Ο κωδικός έληξε', 'Make a new one with Try again.', 'Φτιάξε νέο με το «Ξανά».'],
     find: ['They did not find each other', 'Δεν βρέθηκαν μεταξύ τους', 'The introduction worked, but the local network did not. Check that both are on the same Wi‑Fi, or try the phone’s hotspot.', 'Η γνωριμία έγινε, αλλά όχι η σύνδεση στο τοπικό δίκτυο. Δες αν είναι και τα δύο στο ίδιο Wi‑Fi, ή δοκίμασε το hotspot του κινητού.'],
+    hidden: ['This browser keeps pages off the local network', 'Ο browser δεν αφήνει τη σελίδα στο τοπικό δίκτυο', 'A setting or an add-on does it, such as «Prevent WebRTC from leaking local IP addresses» of uBlock Origin. Turn it off, or open this page in another browser.', 'Το κάνει μια ρύθμιση ή ένα πρόσθετο, όπως το «Prevent WebRTC from leaking local IP addresses» του uBlock Origin. Κλείσε το, ή άνοιξε τη σελίδα σε άλλο browser.'],
     cut: ['The connection was lost', 'Η σύνδεση χάθηκε', '', ''],
     phone: ['Stopped on the phone', 'Σταμάτησε από το κινητό', '', ''],
     stopped: ['Stopped', 'Σταμάτησε', '', ''],
     failed: ['It did not work', 'Δεν δούλεψε', '', ''],
   };
 
+  // How far the two came in looking for each other, for the result: which tries went out, and
+  // whether anything of the phone's reached this computer.
+  async function tries(me) {
+    const all = [];
+    (await me.connection?.getStats())?.forEach((stat) => all.push(stat));
+    const pairs = all.filter((stat) => stat.type === 'candidate-pair');
+    const sum = (key) => pairs.reduce((n, pair) => n + (pair[key] ?? 0), 0);
+    const here = all.filter((stat) => stat.type === 'local-candidate').length;
+    // Given up on, the pairs go: what they came to before that stays.
+    if (!pairs.length && me.tried) return;
+    const states = pairs.map((pair) => pair.state).join(' ');
+    me.tried = `here ${here}, said ${me.said}, pairs ${pairs.length} (${states}), sent ${sum('requestsSent')}, answered ${sum('responsesReceived')}, from the phone ${sum('requestsReceived')}`;
+  }
+
   function end(me, why, error = '') {
     if (me.over) return;
+    void tries(me).catch(() => {});
     me.over = true;
     const at = Date.now();
     for (const timer of me.timers) clearTimeout(timer);
@@ -287,7 +342,7 @@
 
   function report(me) {
     const rows = me.open ? numbers(me, Date.now()).map(([name, value]) => `${name}: ${value}`) : [];
-    return [`Erevos ${say('connection trial', 'δοκιμή σύνδεσης')}`, navigator.userAgent, `${say('State', 'Κατάσταση')}: ${me.result || 'on'}`, ...rows].join('\n');
+    return [`Erevos ${say('connection trial', 'δοκιμή σύνδεσης')}`, navigator.userAgent, `${say('State', 'Κατάσταση')}: ${me.result || 'on'}`, ...rows, ...(me.phone.length ? [`${say('Phone', 'Κινητό')}: ${me.phone.map(({ address, ways }) => `${address} ${ways.join('+')}`).join(', ')}`] : []), ...(me.tried ? [`${say('Tries', 'Προσπάθειες')}: ${me.tried}`] : [])].join('\n');
   }
 
   $('again').onclick = start;
