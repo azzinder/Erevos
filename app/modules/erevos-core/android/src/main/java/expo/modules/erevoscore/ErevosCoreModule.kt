@@ -10,6 +10,9 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import java.io.File
+import java.util.concurrent.Callable
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -359,10 +362,27 @@ private suspend fun <T> torIo(call: () -> T): T = withContext(torThreads) { tor(
 // Voice messages written out (crates/erevos-speech), one after another, off Expo's one thread.
 private val speechThread = Dispatchers.Default.limitedParallelism(1)
 
-// The JNI functions in crates/erevos-ffi/src/android.rs. The library is built into the app by
-// this module's build.gradle.
-/** Tor's pluggable transports (lyrebird) inside the app: where each listens, one per line. */
+/**
+ * Tor's pluggable transports (lyrebird) inside the app: where each listens, one per line.
+ *
+ * lyrebird is Go, and on Android every Go library of an app keeps its hold on a thread in the same
+ * one place of that thread (bionic's TLS_SLOT_APP). Erevos+ has a second one, Messenger's engine:
+ * a thread that enters both takes the first one's state for the second's, and the app ends within
+ * seconds (#286). So lyrebird is loaded and called on a thread of its own ([own]), whoever asks,
+ * and nothing else ever runs there.
+ */
 internal object ErevosTransports {
+  private val thread = Executors.newSingleThreadExecutor { Thread(it, "erevos-transports").apply { isDaemon = true } }
+
+  /** Runs `call` on lyrebird's thread and waits for it; what it throws is thrown here. */
+  private fun <T> own(call: () -> T): T =
+    try {
+      thread.submit(Callable { call() }).get()
+    } catch (e: ExecutionException) {
+      throw e.cause ?: e
+    }
+
+  // Read inside [own] alone: loading the library starts its Go.
   private val loaded: Boolean by lazy {
     try {
       System.loadLibrary("lyrebird")
@@ -376,8 +396,7 @@ internal object ErevosTransports {
   @JvmStatic private external fun via(door: ByteArray)
 
   /** The VPN's door, or "" for none, for every transport's next connection to its bridge. */
-  @Synchronized
-  fun via(door: String) {
+  fun via(door: String) = own {
     if (loaded) via(door.toByteArray())
   }
 
@@ -395,26 +414,24 @@ internal object ErevosTransports {
    * listens and its secret, "127.0.0.1:<port> <secret>". Throws what it says when it cannot start,
    * as "soar <what>", and when this build has no road at all.
    */
-  @Synchronized
   fun road(conf: String): String {
-    if (!loaded) throw IllegalStateException("soar none")
-    val said = String(soarStart(conf.toByteArray()))
+    val said = own { if (loaded) String(soarStart(conf.toByteArray())) else throw IllegalStateException("soar none") }
     if (said.startsWith("error ")) throw IllegalArgumentException("soar " + said.removePrefix("error "))
     return said
   }
 
   /** The DNS road stops, if it runs. */
-  @Synchronized
-  fun roadStop() {
+  fun roadStop() = own {
     if (loaded) soarStop()
   }
 
   /** Started once for the life of the app; empty when this build has none or they could not start. */
-  @Synchronized
   fun listening(state: File): String {
-    if (!loaded) return ""
-    state.mkdirs()
-    val said = String(start(state.path.toByteArray()))
+    val said = own {
+      if (!loaded) return@own ""
+      state.mkdirs()
+      String(start(state.path.toByteArray()))
+    }
     return if (said.startsWith("error ")) "" else said
   }
 }

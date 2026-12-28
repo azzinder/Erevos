@@ -28,6 +28,8 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Tor's bridges and the DNS road have a thread of their own** (Android): another library of the same kind in the app, as
+  Erevos+ has for Messenger, no longer mixes with them (#286).
 - **Connection trial with a computer** (Android, Settings, For testing): shows whether a page in a computer's browser and
   the phone find each other, and stay connected with the phone locked: on the same Wi-Fi, or else, as under a VPN of the
   whole phone, through the call server beside the phone's server, encrypted between the two. Only numbers go over it,
