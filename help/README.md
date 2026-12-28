@@ -33,4 +33,7 @@ a name would say who is in Erevos.
     sh help/checks/run.sh
 
 The first gives `help/out/erevos-help-unsigned.apk`; it must be signed with the key Erevos is signed with.
+`.github/workflows/help-apk.yml` (by hand: Actions, help-apk, Run workflow) does both on GitHub and signs it so, with the
+pair Android 17 goes by too: one APK for Erevos, Erevos Lite and Erevos+, kept as the run's artifact for three days.
+A new one goes over the one on a phone only with a higher `versionCode` in `AndroidManifest.xml`, or the same.
 Android 8 (API 26) and later; a phone with Android's Advanced Protection on does not let it have its permission.

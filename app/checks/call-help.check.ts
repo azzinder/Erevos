@@ -458,3 +458,20 @@ test('Erevos Help writes down no name of who helped', () => {
     for (const [, given] of code.matchAll(/opened\.(?:begin|add)\(([^;]*)\);/g)) assert.doesNotMatch(given, /who/, file);
   }
 });
+
+// The two apps talk only when Android says their signatures are the same, and Android 17 goes by the pair:
+// an Erevos Help with the release key alone would find no Erevos there.
+test('the APK of Erevos Help is signed as every Erevos is, and goes nowhere by itself', () => {
+  const flow = read('../.github/workflows/help-apk.yml');
+  const steps = flow.split(/\n {6}- /).slice(1);
+  const at = (what: string) => steps.findIndex((one) => one.includes(what));
+  const [checks, builds, signs, looks, keeps] = [at('sh help/checks/run.sh'), at('sh help/build.sh'), at('scripts/apk-sign-pair.sh "$APK"'), at('node pwa/apk.mjs "$APK" app.erevos.help'), at('upload-artifact')];
+  assert.ok(checks >= 0 && checks <= builds && builds < signs && signs < looks && looks < keeps);
+  // The keys are there for that step alone, and only on main.
+  steps.forEach((one, i) => assert.equal(/secrets\./.test(one), i === signs));
+  assert.match(flow, /"\$GITHUB_REF_NAME" = main/);
+  assert.match(flow, /^on:\n {2}workflow_dispatch:\n\npermissions: \{\}$/m);
+  assert.doesNotMatch(flow, /contents: write|gh release|RELEASES_TOKEN/);
+  // release.yml counts the runs whose title ends in a build number; this has none.
+  assert.doesNotMatch(/^run-name: (.*)$/m.exec(flow)![1], /build/);
+});

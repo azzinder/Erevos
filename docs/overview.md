@@ -514,6 +514,9 @@ of Erevos or of Erevos Lite from main, to try on a phone before a release: signe
 release key, kept as the run's artifact for three days, in no release, and never offered by **Check
 for updates**. The next release has a number above it and installs over it.
 
+`.github/workflows/help-apk.yml`, by hand too, builds and signs the APK of Erevos Help ([help/](../help/README.md)) the same
+way, in no release either.
+
 A test release before a version is named as in `4.0.0-rc.1` (a release candidate; also
 `-alpha.<n>` and `-beta.<n>`): it comes after 3.x and before 4.0.0, the one after it is
 `4.0.0-rc.2`, and it goes out as the latest release like any other, so **Check for updates**
