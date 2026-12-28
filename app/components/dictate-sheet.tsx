@@ -13,7 +13,7 @@ import { downloadModel, letGoOfModel, MODEL_BYTES, modelHere, writeOut } from '.
 import { speechLanguage } from '../lib/speech-language';
 import { useColors } from '../theme/context';
 import { MicIcon } from './icons';
-import { SpeechLanguageRow } from './speech-language';
+import { SpeechLanguageRow, useSpeechPlace } from './speech-language';
 import { Button, Row, Sheet, Text } from './ui';
 
 // Dictation: speak, and the words are written into the message field, to change before sending.
@@ -47,6 +47,8 @@ export function DictateSheet({ open, onWords, onClose }: {
   // Where the model comes from: LPHL's server, or a web folder the owner named (lib/models-server.ts).
   const host = useModelsHost();
   const colors = useColors();
+  // Whose language: the space's, or the hidden place's these chats are.
+  const place = useSpeechPlace();
   const recorder = useVoiceRecorder();
   // The latest of what the bar gave, for a result that comes after it drew again.
   const told = useRef({ onWords, onClose });
@@ -84,7 +86,7 @@ export function DictateSheet({ open, onWords, onClose }: {
     setStep({ at: 'writing' });
     try {
       const sound = await recorder.stop();
-      const words = sound ? await writeOut(sound.audio, await speechLanguage('write')) : '';
+      const words = sound ? await writeOut(sound.audio, await speechLanguage('write', place)) : '';
       if (turn.current !== mine) return;
       if (!words) {
         setStep({ at: 'failed', why: t('No words were heard.') });

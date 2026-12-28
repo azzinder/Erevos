@@ -151,6 +151,10 @@ export type SpaceData = {
   // The helper servers a direct call asks for this phone's internet address (STUN, lib/direct.ts
   // callHelpers), as typed: left out, the build's own; empty, none.
   stun?: string;
+  // The language chosen for a voice message in words, and for Speak to write
+  // (lib/speech-language.ts): left out for the one heard, as at first.
+  speechVoice?: string;
+  speechWrite?: string;
 };
 
 /**
@@ -250,6 +254,9 @@ function seal(key: StoreKey, data: SpaceData): string {
   return encryptText(key, json.padEnd(Math.max(1, Math.ceil(json.length / BLOCK)) * BLOCK, ' '));
 }
 
+// A language's code, as the speech model knows it: which ones it knows is lib/speech-language.ts's.
+const isLanguage = (v: unknown): v is string => typeof v === 'string' && /^[a-z]{2,3}$/.test(v);
+
 const isHex = (v: unknown, length: number): v is string => typeof v === 'string' && v.length === length && /^[0-9a-f]+$/.test(v);
 
 function checkedSpareRelay(value: unknown, inner = false): SpareRelay {
@@ -341,6 +348,8 @@ function checked(value: unknown): SpaceData {
     ...ipSeenOf(v.ipSeen),
     direct: v.direct !== false,
     ...(typeof v.stun === 'string' && v.stun.length <= STUN_MOST ? { stun: v.stun } : {}),
+    ...(isLanguage(v.speechVoice) ? { speechVoice: v.speechVoice } : {}),
+    ...(isLanguage(v.speechWrite) ? { speechWrite: v.speechWrite } : {}),
   };
 }
 

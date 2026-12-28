@@ -1707,7 +1707,8 @@ abre o modelo de novo. Onde ninguém fala, em silêncio ou ruído, não escreve 
 **Fale para escrever:** toque no microfone ao lado do campo da mensagem, em um chat ou em um grupo, e escolha **Fale para escrever**: a partir daí, segurar o microfone escuta em vez de gravar uma mensagem de voz, até você escolher **Mensagem de voz** no mesmo menu. Fale; toque em **Pronto**, e suas palavras são escritas no campo, para você mudar antes de enviar. Usa o
 mesmo modelo de voz de **Em palavras**, baixado uma vez quando você diz, e tudo é feito no seu celular: nem sua voz
 nem as palavras dela saem dele, e o som não é guardado. Ouve por até dois minutos e pode errar. Só no Android. Aqui
-**Idioma falado** é uma escolha à parte, para o que você fala.
+**Idioma falado** é uma escolha à parte, para o que você fala. Cada espaço guarda as próprias escolhas, e as conversas
+ocultas dele também.
 
 **Traduzir:** segure uma mensagem, no chat de um contato ou em um grupo, e escolha **Traduzir**: o seu celular traduz
 para o seu idioma, ou para o inglês, para você ler ou copiar, entre grego, inglês, alemão, espanhol, francês e

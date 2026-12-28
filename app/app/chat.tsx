@@ -120,6 +120,7 @@ import { SelectBar, selectAction, useSelection } from '../components/select-bar'
 import { PollSheet } from '../components/poll';
 import { SketchSheet } from '../components/sketch-sheet';
 import { SKETCH_PICTURE, sketchName } from '../lib/sketch';
+import { SpeechPlaceProvider } from '../components/speech-language';
 import { SpeechSheet } from '../components/speech-sheet';
 import { nextRate } from '../lib/voice-wave';
 import { TranslateSheet } from '../components/translate-sheet';
@@ -447,6 +448,8 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
   useEffect(() => (callOnly ? onCallChange(() => setCallsChanged((n) => n + 1)) : undefined), [callOnly]);
   const [hiddenPlace, setHiddenPlace] = useState<HiddenPlace | null>(() => (fromSearch || callOnly ? takeHidden() : null));
   const hiddenKey = hiddenPlace?.key ?? null;
+  // The language spoken chosen in hidden chats is kept with them (components/speech-language.tsx).
+  const speechPlace = useMemo(() => (hiddenPlace ? { space: currentSpace().space, pocket: hiddenPlace.pocket, key: hiddenPlace.key } : null), [hiddenPlace]);
   // Hidden chats keep out of screenshots and the recent apps preview while open, as long as
   // Screenshots in Privacy and security is on (the default); turned off, they allow them as the
   // other chats do.
@@ -563,13 +566,17 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
           )}
           {hiddenKey && callOnly ? (
             <View style={layout.gone}>
-              <Chat hiddenKey={hiddenKey} pocket={hiddenPlace?.pocket ?? 0} shown={false} callOnly onHidden={closeHidden} onLook={() => undefined} />
+              <SpeechPlaceProvider value={speechPlace}>
+                <Chat hiddenKey={hiddenKey} pocket={hiddenPlace?.pocket ?? 0} shown={false} callOnly onHidden={closeHidden} onLook={() => undefined} />
+              </SpeechPlaceProvider>
             </View>
           ) : null}
           {/* Until the call answered with no PIN comes, the nameless call screen says it connects, with End. */}
           {hiddenKey && callOnly && !currentCall() ? <HiddenCallWaiting onEnd={closeHidden} /> : null}
           {hiddenKey && callOnly ? null : hiddenKey ? (
-            <Chat hiddenKey={hiddenKey} pocket={hiddenPlace?.pocket ?? 0} shown onHidden={closeHidden} onChangePassword={() => (alone ? passwordFirst() : setAsking(true))} onGiveWay={lock.passwordLock ? () => (alone ? passwordFirst() : setGiving(true)) : undefined} onLook={setChatLook} />
+            <SpeechPlaceProvider value={speechPlace}>
+              <Chat hiddenKey={hiddenKey} pocket={hiddenPlace?.pocket ?? 0} shown onHidden={closeHidden} onChangePassword={() => (alone ? passwordFirst() : setAsking(true))} onGiveWay={lock.passwordLock ? () => (alone ? passwordFirst() : setGiving(true)) : undefined} onLook={setChatLook} />
+            </SpeechPlaceProvider>
           ) : null}
           <PasswordSheet
             visible={asking}

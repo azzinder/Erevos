@@ -12,7 +12,7 @@ import { errorText } from '../lib/chat-screen';
 import { t } from '../lib/i18n';
 import { deleteModel, downloadModel, letGoOfModel, MODEL_BYTES, modelHere, writeOut } from '../lib/speech';
 import { speechLanguage } from '../lib/speech-language';
-import { SpeechLanguageRow } from './speech-language';
+import { SpeechLanguageRow, useSpeechPlace } from './speech-language';
 import { Button, Row, Sheet, Text, TextButton } from './ui';
 
 // A voice message written out (lib/speech.ts), from its menu in a chat or a group. The first
@@ -37,6 +37,8 @@ export function SpeechSheet({ sound, onClose, onWords }: {
 }) {
   // Where the model comes from: LPHL's server, or a web folder the owner named (lib/models-server.ts).
   const host = useModelsHost();
+  // Whose language: the space's, or the hidden place's these chats are.
+  const place = useSpeechPlace();
   const [step, setStep] = useState<Step>({ at: 'writing' });
   const [copied, setCopied] = useState(false);
   const stopping = useRef<AbortController | null>(null);
@@ -48,7 +50,7 @@ export function SpeechSheet({ sound, onClose, onWords }: {
     try {
       const audio = await read();
       if (!audio) throw new Error(t("This voice message's sound is gone."));
-      const words = await writeOut(audio, await speechLanguage('voice'));
+      const words = await writeOut(audio, await speechLanguage('voice', place));
       if (turn.current === mine) {
         setStep({ at: 'done', words });
         if (words.trim()) onWords?.(words.trim());

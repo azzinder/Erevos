@@ -1827,7 +1827,7 @@ bei Stille oder Rauschen, schreibt es nichts, statt Wörter, die niemand gesagt 
 vor dem Senden ändern kannst. Es nutzt dasselbe Sprachmodell wie **In Worten**, einmal geladen, wenn du es sagst, und
 alles geschieht auf deinem Telefon: Weder deine Stimme noch ihre Worte verlassen es, und der Ton wird nicht behalten.
 Es hört bis zu zwei Minuten zu und kann Fehler machen. Nur auf Android. **Gesprochene Sprache** ist hier eine eigene
-Wahl, für das, was du sagst.
+Wahl, für das, was du sagst. Jeder Bereich behält seine eigene Wahl, und seine versteckten Chats auch.
 
 **Übersetzen:** Halte eine Nachricht gedrückt, im Chat mit einem Kontakt oder in einer Gruppe, und wähle **Übersetzen**:
 Dein Telefon übersetzt sie in deine Sprache, zum Lesen oder Kopieren, zwischen Griechisch, Englisch, Deutsch, Spanisch,

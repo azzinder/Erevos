@@ -5,13 +5,18 @@
 import { useEffect, useState } from 'react';
 
 import { device } from '../modules/erevos-device';
-import { secureDelete, secureGet, secureSet } from './secure';
+import { currentSpace, onSpaceChange } from '../lock/keys';
+import { loadHiddenData, loadSpaceData, updateHiddenData, updateSpaceData, type SpaceData } from '../lock/space-data';
+import { secureDelete } from './secure';
+import { keyName, type StoreKey } from './store-key';
 
 // The language the speech model writes in (lib/speech.ts): the one it hears by itself, unless the
 // owner chose one (components/speech-language.tsx). What the owner says and what others say are
 // often not in the same language, so each has its own choice: 'write' for Speak to write, 'voice'
-// for a voice message in words. Kept on this device, for every space and chat, and in no backup:
-// it says nothing of any chat. No language needs a download of its own: the one model knows all.
+// for a voice message in words. Each space keeps its own two, encrypted with its data
+// (lock/space-data.ts), and so does each hidden place, for all its chats: a language chosen in
+// hidden chats shows nowhere else, as it would tell of them. They go into a backup with that data,
+// and to no linked device. No language needs a download of its own: the one model knows all.
 
 export type SpeechUse = 'voice' | 'write';
 
@@ -124,56 +129,92 @@ export const LANGUAGES: readonly (readonly [code: string, own: string, english: 
   ['zh', '中文', 'Chinese'],
 ];
 
-const KEYS: Record<SpeechUse, string> = { voice: 'erevos.speech-language', write: 'erevos.dictate-language' };
+/** Whose choice: the hidden place's these chats are, or null for the space that is open. */
+export type SpeechPlace = { space: number; pocket: number; key: StoreKey } | null;
+
+const FIELD = { voice: 'speechVoice', write: 'speechWrite' } as const satisfies Record<SpeechUse, keyof SpaceData>;
 
 /** What was kept: a language the model knows, and anything else is the one heard. */
-export function readSpeechLanguage(raw: string | null): SpeechLanguage {
+export function readSpeechLanguage(raw: string | null | undefined): SpeechLanguage {
   return LANGUAGES.some(([code]) => code === raw) ? raw! : '';
 }
 
-const now: Record<SpeechUse, SpeechLanguage> = { voice: '', write: '' };
-const loaded: Partial<Record<SpeechUse, Promise<void>>> = {};
-// Chosen since Erevos opened: what was kept before, should it be read only after, does not count.
-const chosen = new Set<SpeechUse>();
+// Chosen since Erevos opened, by whose and for what: it counts before what is kept, which may be
+// read before the choice is written, or never take it.
+const chosen = new Map<string, SpeechLanguage>();
 const listeners = new Set<() => void>();
 
-function load(use: SpeechUse): Promise<void> {
-  return (loaded[use] ??= secureGet(KEYS[use]).then(
-    (raw) => {
-      if (chosen.has(use)) return;
-      now[use] = readSpeechLanguage(raw);
-      for (const listener of listeners) listener();
-    },
-    () => undefined,
-  ));
+// A test build kept one choice for the whole phone, one made in hidden chats too: it goes.
+let older: Promise<unknown> | null = null;
+function forgetOlder(): void {
+  older ??= Promise.all(['erevos.speech-language', 'erevos.dictate-language'].map((name) => secureDelete(name))).catch(() => (older = null));
 }
 
-/** The language to write in, once what was kept is read. */
-export async function speechLanguage(use: SpeechUse): Promise<SpeechLanguage> {
-  await load(use);
-  return now[use];
+/** Where the choice of `place` is kept, as it is now: a space that closes meanwhile changes nothing of it. */
+function keptAt(use: SpeechUse, place: SpeechPlace) {
+  const { space, key } = place ?? currentSpace();
+  const pocket = place?.pocket;
+  return {
+    name: `${use}/${space}/${pocket ?? ''}/${keyName(key)}`,
+    load: () => (pocket === undefined ? loadSpaceData(space, key) : loadHiddenData(space, pocket, key)),
+    save: (patch: Partial<SpaceData>) => (pocket === undefined ? updateSpaceData(space, key, patch) : updateHiddenData(space, pocket, key, patch)),
+  };
+}
+
+/** The language to write in, once what was kept is read; the one heard where nothing can be read, or no space is open. */
+export async function speechLanguage(use: SpeechUse, place: SpeechPlace): Promise<SpeechLanguage> {
+  forgetOlder();
+  try {
+    const at = keptAt(use, place);
+    const kept = chosen.has(at.name) ? '' : readSpeechLanguage((await at.load())[FIELD[use]]);
+    return chosen.get(at.name) ?? kept;
+  } catch {
+    return '';
+  }
 }
 
 /** Keeps the language to write in, '' for the one heard. It holds till Erevos closes even where it cannot be kept. */
-export async function setSpeechLanguage(use: SpeechUse, language: SpeechLanguage): Promise<void> {
-  chosen.add(use);
-  now[use] = readSpeechLanguage(language);
-  for (const listener of listeners) listener();
-  await (now[use] ? secureSet(KEYS[use], now[use]) : secureDelete(KEYS[use])).catch(() => undefined);
+export async function setSpeechLanguage(use: SpeechUse, language: SpeechLanguage, place: SpeechPlace): Promise<void> {
+  try {
+    const at = keptAt(use, place);
+    const next = readSpeechLanguage(language);
+    chosen.set(at.name, next);
+    for (const listener of listeners) listener();
+    await at.save({ [FIELD[use]]: next || undefined });
+  } catch {
+    // It holds till Erevos closes; with no space open there is nothing to choose for.
+  }
 }
 
-/** The language chosen now, and each change of it. */
-export function useSpeechLanguage(use: SpeechUse): SpeechLanguage {
-  const [language, setLanguage] = useState(now[use]);
+/** The language chosen now, and each change of it; null until what was kept is read. */
+export function useSpeechLanguage(use: SpeechUse, place: SpeechPlace): SpeechLanguage | null {
+  const [language, setLanguage] = useState<SpeechLanguage | null>(null);
   useEffect(() => {
-    const listener = () => setLanguage(now[use]);
-    listeners.add(listener);
-    void load(use);
-    listener();
-    return () => void listeners.delete(listener);
-  }, [use]);
+    let turn = 0;
+    const read = () => {
+      const mine = ++turn;
+      void speechLanguage(use, place).then((now) => mine === turn && setLanguage(now));
+    };
+    // Another space opens: its own choice, and never the one before it meanwhile. It is told just before it is open.
+    const off = onSpaceChange(() => {
+      turn++;
+      setLanguage(null);
+      void Promise.resolve().then(read);
+    });
+    listeners.add(read);
+    setLanguage(null);
+    read();
+    return () => {
+      turn = -1;
+      off();
+      listeners.delete(read);
+    };
+  }, [use, place]);
   return language;
 }
+
+// Languages a phone may know by another code than the model: Javanese, and on an older Android the three it calls as Java first did.
+const OTHER_CODES: Record<string, string> = { jw: 'jv', he: 'iw', id: 'in', yi: 'ji' };
 
 /** A language as the owner picks it: its name in the app's language, or its own where the phone has none, and its own. */
 export type NamedLanguage = { code: string; name: string; own: string; english: string };
@@ -182,14 +223,14 @@ export type NamedLanguage = { code: string; name: string; own: string; english: 
 export function namedLanguages(lang: string): NamedLanguage[] {
   let names: string[] = [];
   try {
-    // Javanese is 'jv' everywhere but in the model. A phone that does not know a language gives its code back.
+    // A phone that does not know a language gives its code back.
     names = device?.languageNames?.(LANGUAGES.map(([code]) => (code === 'jw' ? 'jv' : code)), lang) ?? [];
   } catch {
     // Each by its own name.
   }
   const list = LANGUAGES.map(([code, own, english], i) => {
     const said = names[i]?.trim();
-    const known = said && said !== code && said !== 'jv' ? said : lang === 'en' ? english : own;
+    const known = said && said !== code && said !== OTHER_CODES[code] ? said : lang === 'en' ? english : own;
     return { code, name: known.charAt(0).toLocaleUpperCase() + known.slice(1), own, english };
   });
   list.sort((a, b) => Number(b.code === lang) - Number(a.code === lang) || a.name.localeCompare(b.name));

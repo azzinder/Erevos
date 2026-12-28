@@ -1593,7 +1593,8 @@ noise, it writes nothing, rather than words nobody said.
 **Done**, and your words are written into the field, to change before you send them. It uses the same speech model as
 **In words**, downloaded once when you say so, and all of it is done on your phone: neither your voice nor its words
 leave it, and the sound is not kept. It listens for up to two minutes, and may make mistakes. Only on Android.
-**Language spoken** here is a choice of its own, for what you say.
+**Language spoken** here is a choice of its own, for what you say. Each space keeps its own choices,
+and so do its hidden chats.
 
 **Translate:** hold a message, in a contact's chat or a group, and choose **Translate**: your phone translates it into
 your language, to read or copy, between Greek, English, German, Spanish, French and Italian. It guesses the message's

@@ -2,18 +2,27 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { lang, t } from '../lib/i18n';
-import { languagesWith, namedLanguages, setSpeechLanguage, useSpeechLanguage, type SpeechLanguage, type SpeechUse } from '../lib/speech-language';
+import { languagesWith, namedLanguages, setSpeechLanguage, useSpeechLanguage, type SpeechLanguage, type SpeechPlace, type SpeechUse } from '../lib/speech-language';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { Input, Text } from './ui';
 
 // The language spoken, in the sheets that write out speech (components/speech-sheet.tsx,
 // components/dictate-sheet.tsx): the one the model hears by itself, or one chosen from the list a
-// tap on the row opens. Kept for the next time (lib/speech-language.ts).
+// tap on the row opens. Kept for the next time (lib/speech-language.ts), by the space, or by the
+// hidden place whose chats the sheet is in (app/chat.tsx says so around them).
+
+const SpeechPlaceContext = createContext<SpeechPlace>(null);
+
+/** Around a hidden place's chats: the languages chosen inside are that place's. */
+export const SpeechPlaceProvider = SpeechPlaceContext.Provider;
+
+/** Whose choice of language counts here: a hidden place's, or null for the open space's. */
+export const useSpeechPlace = (): SpeechPlace => useContext(SpeechPlaceContext);
 
 export function SpeechLanguageRow({ use, disabled, onChosen }: {
   use: SpeechUse;
@@ -23,7 +32,8 @@ export function SpeechLanguageRow({ use, disabled, onChosen }: {
   onChosen?: (language: SpeechLanguage) => void;
 }) {
   const colors = useColors();
-  const chosen = useSpeechLanguage(use);
+  const place = useSpeechPlace();
+  const chosen = useSpeechLanguage(use, place);
   const [picking, setPicking] = useState(false);
   const [words, setWords] = useState('');
   const list = useMemo(() => namedLanguages(lang()), []);
@@ -35,7 +45,7 @@ export function SpeechLanguageRow({ use, disabled, onChosen }: {
   function choose(language: SpeechLanguage) {
     setPicking(false);
     if (language === chosen) return;
-    void setSpeechLanguage(use, language);
+    void setSpeechLanguage(use, language, place);
     onChosen?.(language);
   }
 
@@ -65,7 +75,7 @@ export function SpeechLanguageRow({ use, disabled, onChosen }: {
         style={({ pressed }) => [styles.row, (pressed || disabled) && { opacity: 0.6 }]}
       >
         <Text variant="bodyStrong" style={styles.grow}>
-          {t('Language spoken: {name}', { name: list.find((l) => l.code === chosen)?.name ?? t('Automatic') })}
+          {t('Language spoken: {name}', { name: chosen === null ? '…' : (list.find((l) => l.code === chosen)?.name ?? t('Automatic')) })}
         </Text>
         <Text variant="label" color={colors.primary}>
           {picking ? t('Close') : t('Change')}

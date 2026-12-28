@@ -1809,7 +1809,8 @@ parle, dans le silence ou le bruit, il n’écrit rien, plutôt que des mots que
 **Parler pour écrire :** touche le micro à côté du champ du message, dans une discussion ou un groupe, et choisis **Parler pour écrire** : dès lors, le micro maintenu écoute au lieu d’enregistrer un message vocal, jusqu’à ce que tu choisisses **Message vocal** dans le même menu. Parle ; touche **Terminé**, et tes mots s’écrivent dans le champ, pour les modifier avant de les envoyer.
 Il utilise le même modèle vocal que **En mots**, téléchargé une fois quand tu le dis, et tout se fait sur ton
 téléphone : ni ta voix ni ses mots ne le quittent, et le son n’est pas gardé. Il écoute jusqu’à deux minutes et peut
-se tromper. Seulement sur Android. Ici, **Langue parlée** est un choix à part, pour ce que tu dis.
+se tromper. Seulement sur Android. Ici, **Langue parlée** est un choix à part, pour ce que tu dis. Chaque espace garde ses propres
+choix, et ses discussions masquées aussi.
 
 **Traduire :** reste appuyé sur un message, dans le chat d’un contact ou dans un groupe, et choisis **Traduire** : ton
 téléphone le traduit dans ta langue, pour le lire ou le copier, entre le grec, l’anglais, l’allemand, l’espagnol, le

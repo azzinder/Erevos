@@ -1645,7 +1645,7 @@ riječi koje niko nije rekao.
 dodirni **Gotovo**, i tvoje riječi se upisuju u polje, da ih promijeniš prije slanja. Koristi isti govorni model kao
 **Riječima**, preuzet jednom kad ti kažeš, i sve se radi na tvom telefonu: ni tvoj glas ni njegove riječi ga ne
 napuštaju, a zvuk se ne čuva. Sluša do dvije minute i može griješiti. Samo na Androidu. **Jezik koji se govori** ovdje
-je zaseban izbor, za ono što ti govoriš.
+je zaseban izbor, za ono što ti govoriš. Svaki prostor čuva svoje izbore, a tako i njegovi skriveni razgovori.
 
 **Prevedi:** drži pritisnutu poruku, u razgovoru s kontaktom ili u grupi, i izaberi **Prevedi**: tvoj telefon je
 prevodi na tvoj jezik, ili na engleski, da je pročitaš ili kopiraš, između grčkog, engleskog, njemačkog, španjolskog,
