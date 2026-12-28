@@ -9,12 +9,14 @@ import { device } from '../modules/erevos-device';
 import { speechCore } from './core';
 import { t } from './i18n';
 import { loadModelsServer } from './models-server';
+import type { SpeechLanguage } from './speech-language';
 import { soundOf } from './voice';
 import { DOWNLOAD_TRIES, stalled } from './updates';
 
 // A voice message written out, on the phone (components/speech-sheet.tsx). The words are heard by
 // a speech model, Whisper small (OpenAI's, MIT), run by the core (crates/erevos-speech): it hears
-// about a hundred languages, and says which it heard. The model is not in the app, as it is 268
+// about a hundred languages, and writes in the one it finds, or in the one the owner chose
+// (lib/speech-language.ts). The model is not in the app, as it is 268
 // MB: it is downloaded once, when the owner asks for it, from the models' folder (lib/models-server.ts), and checked by the core
 // against its SHA-256 before it is opened. Downloading it is the only thing that leaves the
 // phone, and it says nothing of any message; the sound and its words never do. Android only, from
@@ -97,11 +99,11 @@ function pathOf(uri: string): string {
 const utf8 = (text: string) => new TextEncoder().encode(text);
 
 /**
- * The words of a voice message's sound, written out on this phone; empty when no words were
- * heard. Throws when it cannot be: no model, a model that is not the one expected (then it is
+ * The words of a voice message's sound, written out on this phone in `language` (a code of
+ * lib/speech-language.ts, '' for the one heard); empty when no words were heard. Throws when it cannot be: no model, a model that is not the one expected (then it is
  * deleted, to be downloaded again), or a sound Android does not read.
  */
-export async function writeOut(audio: Uint8Array): Promise<string> {
+export async function writeOut(audio: Uint8Array, language: SpeechLanguage): Promise<string> {
   const speech = speechCore();
   if (!speech || !device?.voiceSamples) throw new Error(t('This Erevos cannot write out voice messages.'));
   if (!modelHere()) throw new Error(t('The speech model is not on this phone.'));
@@ -124,7 +126,7 @@ export async function writeOut(audio: Uint8Array): Promise<string> {
   }
   if (!read || read.length < 6) throw new Error(t('Android could not read the sound of this voice message.'));
   try {
-    const words = await speech.speechText(utf8(pathOf(modelFile().uri)), read.subarray(4), read.subarray(0, 4), new Uint8Array());
+    const words = await speech.speechText(utf8(pathOf(modelFile().uri)), read.subarray(4), read.subarray(0, 4), utf8(language));
     return new TextDecoder().decode(words).trim();
   } catch (e) {
     if (String(e).includes('not the one expected')) {

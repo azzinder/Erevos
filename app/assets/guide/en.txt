@@ -1577,15 +1577,18 @@ in browsers that make Opus themselves (WebCodecs); the walkie-talkie keeps your 
 **In words:** hold a voice message, in a contact's chat or a group, and choose **In words**: your phone writes out
 what was said, to read or copy. The first time it downloads a speech model of 268 MB, once you say so, from Erevos's
 own server, which sees your address as for any download; then all of it is done on your phone, and neither the sound
-nor its words leave it. It hears about a hundred languages, Greek among them, and finds the one spoken. It may make
-mistakes, and the words are not kept. **Delete the speech model**, under it, frees the space. Only on Android, and it
-needs a phone with about 2 GB of memory free, as it takes about 1.5 GB while it writes; should that fail, the next try
-opens the model again. Where nobody speaks, in silence or noise, it writes nothing, rather than words nobody said.
+nor its words leave it. It hears about a hundred languages, Greek among them, and finds the one spoken. When it takes it
+for another, choose it under **Language spoken**: it needs no other download, the words are written out anew, and it
+stays so until you choose **Automatic** again. It may make mistakes, and the words are not kept. **Delete the speech
+model**, under it, frees the space. Only on Android, and it needs a phone with about 2 GB of memory free, as it takes
+about 1.5 GB while it writes; should that fail, the next try opens the model again. Where nobody speaks, in silence or
+noise, it writes nothing, rather than words nobody said.
 
 **Speak to write:** tap the microphone beside the message field, in a chat or a group, and choose **Speak to write**: from then on, holding the microphone listens instead of recording a voice message, until you choose **Voice message** in the same menu. Speak; tap
 **Done**, and your words are written into the field, to change before you send them. It uses the same speech model as
 **In words**, downloaded once when you say so, and all of it is done on your phone: neither your voice nor its words
 leave it, and the sound is not kept. It listens for up to two minutes, and may make mistakes. Only on Android.
+**Language spoken** here is a choice of its own, for what you say.
 
 **Translate:** hold a message, in a contact's chat or a group, and choose **Translate**: your phone translates it into
 your language, to read or copy, between Greek, English, German, Spanish, French and Italian. It guesses the message's

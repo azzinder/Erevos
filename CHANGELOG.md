@@ -18,6 +18,9 @@ and 0.1.15 never came out.
   phone, outside Erevos too, or on your computer. They only watch, and can point with an arrow on an Android phone once
   you allow it. Erevos itself stays out of the picture, and it stops as the screen locks. Both sides need this version
   (#284).
+- **Choose the language spoken** in **In words** and **Speak to write** (Android): Erevos still finds it by itself, and
+  where it takes it for another, as it may when little is said, you choose it among the 99 its speech model knows, with
+  no other download. What you say and what others send you each keep their own choice.
 
 ### Under the hood
 

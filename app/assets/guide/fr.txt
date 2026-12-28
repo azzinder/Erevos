@@ -1794,15 +1794,17 @@ qui font eux-mêmes de l’Opus (WebCodecs) ; le talkie-walkie garde ta voix.
 téléphone écrit ce qui a été dit, pour le lire ou le copier. La première fois, il télécharge un modèle vocal de 268
 Mo, quand tu le dis, depuis le serveur d’Erevos lui-même, qui voit ton adresse comme pour tout téléchargement ;
 ensuite tout se fait sur ton téléphone, et ni le son ni ses mots ne le quittent. Il comprend une centaine de langues,
-dont le grec, et reconnaît celle qui est parlée. Il peut se tromper, et les mots ne sont pas gardés. **Supprimer le
-modèle vocal**, en dessous, libère la place. Seulement sur Android, et il faut un téléphone avec environ 2 Go de
-mémoire libre, car il en prend environ 1,5 Go pendant qu’il écrit ; si cela échoue, l’essai suivant rouvre le modèle.
-Là où personne ne parle, dans le silence ou le bruit, il n’écrit rien, plutôt que des mots que personne n’a dits.
+dont le grec, et reconnaît celle qui est parlée. Quand il la confond avec une autre, choisis-la sous **Langue parlée** :
+aucun autre téléchargement n’est nécessaire, les mots sont écrits à nouveau, et cela reste ainsi jusqu’à ce que tu
+choisisses de nouveau **Automatique**. Il peut se tromper, et les mots ne sont pas gardés. **Supprimer le modèle
+vocal**, en dessous, libère la place. Seulement sur Android, et il faut un téléphone avec environ 2 Go de mémoire libre,
+car il en prend environ 1,5 Go pendant qu’il écrit ; si cela échoue, l’essai suivant rouvre le modèle. Là où personne ne
+parle, dans le silence ou le bruit, il n’écrit rien, plutôt que des mots que personne n’a dits.
 
 **Parler pour écrire :** touche le micro à côté du champ du message, dans une discussion ou un groupe, et choisis **Parler pour écrire** : dès lors, le micro maintenu écoute au lieu d’enregistrer un message vocal, jusqu’à ce que tu choisisses **Message vocal** dans le même menu. Parle ; touche **Terminé**, et tes mots s’écrivent dans le champ, pour les modifier avant de les envoyer.
 Il utilise le même modèle vocal que **En mots**, téléchargé une fois quand tu le dis, et tout se fait sur ton
 téléphone : ni ta voix ni ses mots ne le quittent, et le son n’est pas gardé. Il écoute jusqu’à deux minutes et peut
-se tromper. Seulement sur Android.
+se tromper. Seulement sur Android. Ici, **Langue parlée** est un choix à part, pour ce que tu dis.
 
 **Traduire :** reste appuyé sur un message, dans le chat d’un contact ou dans un groupe, et choisis **Traduire** : ton
 téléphone le traduit dans ta langue, pour le lire ou le copier, entre le grec, l’anglais, l’allemand, l’espagnol, le

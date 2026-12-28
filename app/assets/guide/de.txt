@@ -1811,15 +1811,18 @@ Opus erzeugen (WebCodecs); das Walkie-Talkie behält deine Stimme.
 Worten**: Dein Telefon schreibt auf, was gesagt wurde, zum Lesen oder Kopieren. Beim ersten Mal lädt es, wenn du es
 sagst, ein Sprachmodell von 268 MB vom eigenen Server von Erevos, der deine Adresse sieht wie bei jedem Download;
 danach geschieht alles auf deinem Telefon, und weder der Ton noch seine Worte verlassen es. Es versteht etwa hundert
-Sprachen, Griechisch darunter, und erkennt die gesprochene. Es kann Fehler machen, und die Worte werden nicht
-gespeichert. **Sprachmodell löschen**, darunter, gibt den Platz frei. Nur auf Android, und das Telefon braucht etwa 2
-GB freien Arbeitsspeicher, da es beim Schreiben etwa 1,5 GB belegt; schlägt das fehl, öffnet der nächste Versuch das
-Modell neu. Wo niemand spricht, bei Stille oder Rauschen, schreibt es nichts, statt Wörter, die niemand gesagt hat.
+Sprachen, Griechisch darunter, und erkennt die gesprochene. Verwechselt es sie mit einer anderen, wähle sie unter
+**Gesprochene Sprache**: Es braucht keinen weiteren Download, die Worte werden neu geschrieben, und es bleibt dabei, bis
+du wieder **Automatisch** wählst. Es kann Fehler machen, und die Worte werden nicht gespeichert. **Sprachmodell
+löschen**, darunter, gibt den Platz frei. Nur auf Android, und das Telefon braucht etwa 2 GB freien Arbeitsspeicher, da
+es beim Schreiben etwa 1,5 GB belegt; schlägt das fehl, öffnet der nächste Versuch das Modell neu. Wo niemand spricht,
+bei Stille oder Rauschen, schreibt es nichts, statt Wörter, die niemand gesagt hat.
 
 **Sprechen statt tippen:** Tippe auf das Mikrofon neben dem Nachrichtenfeld, in einem Chat oder einer Gruppe, und wähle **Sprechen statt tippen**: Von da an hört das gedrückt gehaltene Mikrofon zu, statt eine Sprachnachricht aufzunehmen, bis du im selben Menü **Sprachnachricht** wählst. Sprich; tippe auf **Fertig**, und deine Worte werden ins Feld geschrieben, damit du sie
 vor dem Senden ändern kannst. Es nutzt dasselbe Sprachmodell wie **In Worten**, einmal geladen, wenn du es sagst, und
 alles geschieht auf deinem Telefon: Weder deine Stimme noch ihre Worte verlassen es, und der Ton wird nicht behalten.
-Es hört bis zu zwei Minuten zu und kann Fehler machen. Nur auf Android.
+Es hört bis zu zwei Minuten zu und kann Fehler machen. Nur auf Android. **Gesprochene Sprache** ist hier eine eigene
+Wahl, für das, was du sagst.
 
 **Übersetzen:** Halte eine Nachricht gedrückt, im Chat mit einem Kontakt oder in einer Gruppe, und wähle **Übersetzen**:
 Dein Telefon übersetzt sie in deine Sprache, zum Lesen oder Kopieren, zwischen Griechisch, Englisch, Deutsch, Spanisch,

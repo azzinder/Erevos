@@ -1698,14 +1698,16 @@ Android 10 e posteriores, e em navegadores que fazem Opus sozinhos (WebCodecs); 
 telefone escreve o que foi dito, para você ler ou copiar. Na primeira vez ele baixa um modelo de voz de 268 MB, quando
 você disser, do próprio servidor do Erevos, que vê o seu endereço como em qualquer download; depois tudo é feito no
 seu telefone, e nem o som nem as palavras dele saem do aparelho. Entende cerca de cem idiomas, entre eles o grego, e
-reconhece o que está sendo falado. Pode errar, e as palavras não são guardadas. **Apagar o modelo de voz**, logo
-abaixo, libera o espaço. Só no Android, e precisa de um telefone com cerca de 2 GB de memória livre, pois enquanto
-escreve ocupa cerca de 1,5 GB; se falhar, a próxima tentativa abre o modelo de novo. Onde ninguém fala, em silêncio ou
-ruído, não escreve nada, em vez de palavras que ninguém disse.
+reconhece o que está sendo falado. Quando o confunde com outro, escolha-o em **Idioma falado**: não precisa de outro
+download, as palavras são escritas de novo, e fica assim até você escolher **Automático** outra vez. Pode errar, e as
+palavras não são guardadas. **Apagar o modelo de voz**, logo abaixo, libera o espaço. Só no Android, e precisa de um
+telefone com cerca de 2 GB de memória livre, pois enquanto escreve ocupa cerca de 1,5 GB; se falhar, a próxima tentativa
+abre o modelo de novo. Onde ninguém fala, em silêncio ou ruído, não escreve nada, em vez de palavras que ninguém disse.
 
 **Fale para escrever:** toque no microfone ao lado do campo da mensagem, em um chat ou em um grupo, e escolha **Fale para escrever**: a partir daí, segurar o microfone escuta em vez de gravar uma mensagem de voz, até você escolher **Mensagem de voz** no mesmo menu. Fale; toque em **Pronto**, e suas palavras são escritas no campo, para você mudar antes de enviar. Usa o
 mesmo modelo de voz de **Em palavras**, baixado uma vez quando você diz, e tudo é feito no seu celular: nem sua voz
-nem as palavras dela saem dele, e o som não é guardado. Ouve por até dois minutos e pode errar. Só no Android.
+nem as palavras dela saem dele, e o som não é guardado. Ouve por até dois minutos e pode errar. Só no Android. Aqui
+**Idioma falado** é uma escolha à parte, para o que você fala.
 
 **Traduzir:** segure uma mensagem, no chat de um contato ou em um grupo, e escolha **Traduzir**: o seu celular traduz
 para o seu idioma, ou para o inglês, para você ler ou copiar, entre grego, inglês, alemão, espanhol, francês e

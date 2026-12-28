@@ -27,6 +27,7 @@ import expo.modules.kotlin.Promise
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.util.Locale
 
 // What a chat asks of the phone itself and React Native does not give: the clipboard, for Copy in
 // a message's menu, where the phone is, once, to send as a place, keeping Erevos's screen out of
@@ -552,6 +553,13 @@ class ErevosDeviceModule : Module() {
     AsyncFunction("voiceOpus") { pcm: ByteArray, rate: Int ->
       val app = context?.applicationContext ?: return@AsyncFunction null
       Voice.opus(app, pcm, rate)
+    }
+
+    // The names of languages in the app's language, to choose the one spoken (lib/speech-language.ts).
+    // Serbo-Croatian's names, in Latin letters, are Croatian's in Java's tables.
+    Function("languageNames") { codes: List<String>, into: String ->
+      val locale = Locale.forLanguageTag(if (into == "sh") "hr" else into)
+      codes.map { Locale.forLanguageTag(it).getDisplayLanguage(locale) }
     }
 
     // Starts looking for where the phone is, once: what it finds comes as onPlace. Says "" when it

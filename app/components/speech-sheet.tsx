@@ -11,6 +11,8 @@ import { CAN_COPY, copyText } from '../lib/clipboard';
 import { errorText } from '../lib/chat-screen';
 import { t } from '../lib/i18n';
 import { deleteModel, downloadModel, letGoOfModel, MODEL_BYTES, modelHere, writeOut } from '../lib/speech';
+import { speechLanguage } from '../lib/speech-language';
+import { SpeechLanguageRow } from './speech-language';
 import { Button, Row, Sheet, Text, TextButton } from './ui';
 
 // A voice message written out (lib/speech.ts), from its menu in a chat or a group. The first
@@ -46,7 +48,7 @@ export function SpeechSheet({ sound, onClose, onWords }: {
     try {
       const audio = await read();
       if (!audio) throw new Error(t("This voice message's sound is gone."));
-      const words = await writeOut(audio);
+      const words = await writeOut(audio, await speechLanguage('voice'));
       if (turn.current === mine) {
         setStep({ at: 'done', words });
         if (words.trim()) onWords?.(words.trim());
@@ -93,12 +95,20 @@ export function SpeechSheet({ sound, onClose, onWords }: {
     onClose();
   }
 
+  // Another language chosen: words written out before, or a failure, are written out anew in it.
+  function again() {
+    if (!sound || (step.at !== 'done' && step.at !== 'failed') || !modelHere()) return;
+    setCopied(false);
+    void write(sound, ++turn.current);
+  }
+
   async function copy(words: string) {
     if (await copyText(words)) setCopied(true);
   }
 
   return (
     <Sheet visible={!!sound} onClose={onClose} title={t('Voice message in words')}>
+      {sound ? <SpeechLanguageRow use="voice" disabled={step.at === 'writing'} onChosen={again} /> : null}
       {step.at === 'need' ? (
         <>
           <Text>

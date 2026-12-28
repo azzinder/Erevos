@@ -10,8 +10,10 @@ import { useVoiceRecorder } from '../lib/audio';
 import { errorText } from '../lib/chat-screen';
 import { t } from '../lib/i18n';
 import { downloadModel, letGoOfModel, MODEL_BYTES, modelHere, writeOut } from '../lib/speech';
+import { speechLanguage } from '../lib/speech-language';
 import { useColors } from '../theme/context';
 import { MicIcon } from './icons';
+import { SpeechLanguageRow } from './speech-language';
 import { Button, Row, Sheet, Text } from './ui';
 
 // Dictation: speak, and the words are written into the message field, to change before sending.
@@ -82,7 +84,7 @@ export function DictateSheet({ open, onWords, onClose }: {
     setStep({ at: 'writing' });
     try {
       const sound = await recorder.stop();
-      const words = sound ? await writeOut(sound.audio) : '';
+      const words = sound ? await writeOut(sound.audio, await speechLanguage('write')) : '';
       if (turn.current !== mine) return;
       if (!words) {
         setStep({ at: 'failed', why: t('No words were heard.') });
@@ -143,6 +145,7 @@ export function DictateSheet({ open, onWords, onClose }: {
 
   return (
     <Sheet visible={open} onClose={onClose} title={t('Speak to write')}>
+      <SpeechLanguageRow use="write" disabled={step.at === 'writing'} />
       {step.at === 'need' ? (
         <>
           <Text>

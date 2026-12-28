@@ -1710,14 +1710,16 @@ posteriores, y en navegadores que hacen Opus ellos mismos (WebCodecs); el walkie
 tu teléfono escribe lo que se dijo, para leerlo o copiarlo. La primera vez descarga un modelo de voz de 268 MB, cuando
 tú lo digas, del propio servidor de Erevos, que ve tu dirección como en cualquier descarga; después todo se hace en tu
 teléfono, y ni el sonido ni sus palabras salen de él. Entiende unos cien idiomas, el griego entre ellos, y reconoce el
-que se habla. Puede equivocarse, y las palabras no se guardan. **Borrar el modelo de voz**, debajo, libera el espacio.
-Solo en Android, y necesita un teléfono con unos 2 GB de memoria libre, pues mientras escribe ocupa unos 1,5 GB; si
-falla, el siguiente intento vuelve a abrir el modelo. Donde nadie habla, en silencio o con ruido, no escribe nada, en
-vez de palabras que nadie dijo.
+que se habla. Cuando lo confunde con otro, elígelo en **Idioma hablado**: no necesita otra descarga, las palabras se
+escriben de nuevo, y queda así hasta que vuelvas a elegir **Automático**. Puede equivocarse, y las palabras no se
+guardan. **Borrar el modelo de voz**, debajo, libera el espacio. Solo en Android, y necesita un teléfono con unos 2 GB
+de memoria libre, pues mientras escribe ocupa unos 1,5 GB; si falla, el siguiente intento vuelve a abrir el modelo.
+Donde nadie habla, en silencio o con ruido, no escribe nada, en vez de palabras que nadie dijo.
 
 **Habla para escribir:** toca el micrófono junto al campo del mensaje, en un chat o un grupo, y elige **Habla para escribir**: desde entonces, al mantener pulsado el micrófono escucha en vez de grabar un mensaje de voz, hasta que elijas **Mensaje de voz** en el mismo menú. Habla; toca **Hecho**, y tus palabras se escriben en el campo, para cambiarlas antes de enviarlas. Usa el mismo
 modelo de voz que **En palabras**, descargado una vez cuando lo dices, y todo se hace en tu teléfono: ni tu voz ni sus
-palabras salen de él, y el sonido no se guarda. Escucha hasta dos minutos y puede cometer errores. Solo en Android.
+palabras salen de él, y el sonido no se guarda. Escucha hasta dos minutos y puede cometer errores. Solo en Android. Aquí
+**Idioma hablado** es una elección aparte, para lo que dices tú.
 
 **Traducir:** mantén pulsado un mensaje, en el chat de un contacto o en un grupo, y elige **Traducir**: tu teléfono lo
 traduce a tu idioma, para leerlo o copiarlo, entre griego, inglés, alemán, español, francés e italiano. Adivina el
