@@ -5663,11 +5663,14 @@ Três telas em **Configurações** → **Para testes** servem para testar as con
 - **Teste do servidor (Wi-Fi):** **Criar fila** cria uma fila num servidor e mostra dois IDs. Dê o **ID de remetente** ao
   celular que escreve para você, e guarde o **ID de destinatário** só para você. **Enviar** e **Receber** movem as
   mensagens à mão.
-- **Teste de conexão com um computador (Android):** mostra se um navegador em um computador e este celular se encontram no
-  mesmo Wi-Fi, e se continuam conectados com o celular bloqueado. Abra a página de teste no computador (feita do
-  código-fonte com \`pwa/pc-trial.mjs\`) e toque em **Escanear o código**. Só números vão e voltam, direto entre os dois;
-  para se encontrarem, uma mensagem criptografada de cada lado passa por servidores Nostr públicos. Termina após 15
-  minutos, e não começa enquanto a VPN do app está ligada.
+- **Teste de conexão com um computador (Android):** mostra se um navegador em um computador e este celular se encontram, e
+  se continuam conectados com o celular bloqueado. Abra a página de teste no computador (feita do código-fonte com
+  \`pwa/pc-trial.mjs\`) e toque em **Escanear o código**. Eles se procuram no mesmo Wi-Fi; onde isso não funciona, como com
+  uma VPN do celular inteiro, eles se encontram no servidor de chamadas ao lado do seu servidor, e o que dizem fica
+  criptografado entre os dois. A tela diz qual caminho foi usado. Só números vão e voltam; para se encontrarem, uma mensagem
+  criptografada de cada lado passa por servidores Nostr públicos, e com a do celular a página toma emprestado por até
+  12 horas o acesso dele ao servidor de chamadas. Termina após 15 minutos. Enquanto a VPN do app está ligada, passa só pelo
+  servidor.
 
 > Com um só celular você ainda pode testar uma conversa pelo servidor: as suas conversas e as suas **Conversas ocultas**
 > têm cada uma a sua própria fila no servidor e as suas próprias chaves. Crie as duas filas no mesmo servidor, toque em

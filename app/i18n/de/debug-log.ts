@@ -42,8 +42,8 @@ export const debugLogText: Record<string, string> = {
     "Am Computer angehalten.",
   "The computer did not answer. Make a new code there and scan it again.":
     "Der Computer hat nicht geantwortet. Erstelle dort einen neuen Code und scanne ihn erneut.",
-  "The two did not find each other. Check that both are on the same Wi-Fi, or try this phone’s hotspot.":
-    "Die beiden haben sich nicht gefunden. Prüfe, ob beide im selben WLAN sind, oder versuche den Hotspot dieses Telefons.",
+  "The two did not find each other, neither on the Wi-Fi nor through the server.":
+    "Die beiden haben sich nicht gefunden, weder im WLAN noch über den Server.",
   "The computer is not on this network, so it was closed.":
     "Der Computer ist nicht in diesem Netzwerk, deshalb wurde getrennt.",
   "The connection was lost.":
@@ -56,10 +56,14 @@ export const debugLogText: Record<string, string> = {
     "Das ist nicht der Code der Testseite.",
   "Android did not let Erevos reach the local network.":
     "Android hat Erevos nicht ins lokale Netzwerk gelassen.",
-  "Open the trial page on a computer on the same Wi-Fi, then scan the code it shows. Only numbers go back and forth, nothing of your chats.":
-    "Öffne die Testseite auf einem Computer im selben WLAN und scanne den Code, den sie zeigt. Es gehen nur Zahlen hin und her, nichts aus deinen Chats.",
-  "Looking for it on the Wi-Fi…":
-    "Suche ihn im WLAN…",
+  "Open the trial page on a computer, then scan the code it shows. The two look for each other on the Wi-Fi, and else through your server. Only numbers go back and forth, nothing of your chats.":
+    "Öffne die Testseite auf einem Computer und scanne den Code, den sie zeigt. Die beiden suchen sich im WLAN und sonst über deinen Server. Es gehen nur Zahlen hin und her, nichts aus deinen Chats.",
+  "Looking for the computer…":
+    "Suche den Computer…",
+  "Way: through the server.":
+    "Weg: über den Server.",
+  "Way: straight, on the Wi-Fi.":
+    "Weg: direkt, im WLAN.",
   "Connected. Now lock the phone and leave it for five minutes.":
     "Verbunden. Sperre jetzt das Telefon und lass es fünf Minuten liegen.",
   "Found in {found} s. {count} numbers came, the longest silence was {longest} s.":

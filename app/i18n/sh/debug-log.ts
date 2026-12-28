@@ -42,8 +42,8 @@ export const debugLogText: Record<string, string> = {
     "Zaustavljeno na računalu.",
   "The computer did not answer. Make a new code there and scan it again.":
     "Računalo nije odgovorilo. Napravi ondje novi kod i skeniraj ga ponovno.",
-  "The two did not find each other. Check that both are on the same Wi-Fi, or try this phone’s hotspot.":
-    "Nisu se našli. Provjeri jesu li oba na istoj Wi-Fi mreži ili probaj pristupnu točku ovog telefona.",
+  "The two did not find each other, neither on the Wi-Fi nor through the server.":
+    "Nisu se našli, ni na Wi-Fi mreži ni preko servera.",
   "The computer is not on this network, so it was closed.":
     "Računalo nije na ovoj mreži, pa je veza zatvorena.",
   "The connection was lost.":
@@ -56,10 +56,14 @@ export const debugLogText: Record<string, string> = {
     "Ovo nije kod probne stranice.",
   "Android did not let Erevos reach the local network.":
     "Android nije pustio Erevos na lokalnu mrežu.",
-  "Open the trial page on a computer on the same Wi-Fi, then scan the code it shows. Only numbers go back and forth, nothing of your chats.":
-    "Otvori probnu stranicu na računalu na istoj Wi-Fi mreži i skeniraj kod koji pokaže. Idu samo brojevi, ništa iz tvojih razgovora.",
-  "Looking for it on the Wi-Fi…":
-    "Tražim ga na Wi-Fi mreži…",
+  "Open the trial page on a computer, then scan the code it shows. The two look for each other on the Wi-Fi, and else through your server. Only numbers go back and forth, nothing of your chats.":
+    "Otvorite probnu stranicu na računalu i skenirajte kod koji pokazuje. Traže se na Wi-Fi mreži, a inače preko vašeg servera. Idu samo brojevi, ništa iz vaših razgovora.",
+  "Looking for the computer…":
+    "Tražim računalo…",
+  "Way: through the server.":
+    "Put: preko servera.",
+  "Way: straight, on the Wi-Fi.":
+    "Put: izravno, na Wi-Fi mreži.",
   "Connected. Now lock the phone and leave it for five minutes.":
     "Povezano. Sada zaključaj telefon i ostavi ga pet minuta.",
   "Found in {found} s. {count} numbers came, the longest silence was {longest} s.":

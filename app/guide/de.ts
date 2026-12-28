@@ -6034,11 +6034,14 @@ testen.
 - **Servertest (WLAN):** **Warteschlange anlegen** legt eine Warteschlange auf einem Server an und zeigt zwei IDs. Gib
   die **Absender-ID** dem Telefon, das dir schreibt, und behalte die **Empfänger-ID** für dich. **Senden** und
   **Empfangen** bewegen Nachrichten von Hand.
-- **Verbindungstest mit einem Computer (Android):** zeigt, ob ein Browser auf einem Computer und dieses Telefon sich im
-  selben WLAN finden und bei gesperrtem Telefon verbunden bleiben. Öffne die Testseite auf dem Computer (aus dem Quellcode
-  mit \`pwa/pc-trial.mjs\` gemacht) und tippe auf **Den Code scannen**. Es gehen nur Zahlen hin und her, direkt zwischen
-  beiden; damit sie sich finden, geht je eine verschlüsselte Nachricht über öffentliche Nostr-Server. Er endet nach 15
-  Minuten und startet nicht, solange das VPN der App an ist.
+- **Verbindungstest mit einem Computer (Android):** zeigt, ob ein Browser auf einem Computer und dieses Telefon sich
+  finden und bei gesperrtem Telefon verbunden bleiben. Öffne die Testseite auf dem Computer (aus dem Quellcode mit
+  \`pwa/pc-trial.mjs\` gemacht) und tippe auf **Den Code scannen**. Sie suchen sich im selben WLAN; wo das nicht geht, etwa
+  mit einem VPN für das ganze Telefon, treffen sie sich am Anrufserver neben deinem Server, und was sie sagen, bleibt
+  zwischen den beiden verschlüsselt. Der Bildschirm sagt, welchen Weg es nahm. Es gehen nur Zahlen hin und her; damit sie
+  sich finden, geht je eine verschlüsselte Nachricht über öffentliche Nostr-Server, und mit der des Telefons leiht sich die
+  Seite für bis zu 12 Stunden dessen Zugang zum Anrufserver. Er endet nach 15 Minuten. Solange das VPN der App an ist, geht
+  er nur über den Server.
 
 > Mit einem Telefon kannst du trotzdem einen Chat über den Server ausprobieren: Deine Chats und
 > **Versteckte Chats** haben jeweils ihre eigene Server-Warteschlange und ihre eigenen Schlüssel. Lege beide

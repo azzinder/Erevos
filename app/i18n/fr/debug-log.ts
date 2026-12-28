@@ -42,8 +42,8 @@ export const debugLogText: Record<string, string> = {
     "Arrêté sur l’ordinateur.",
   "The computer did not answer. Make a new code there and scan it again.":
     "L’ordinateur n’a pas répondu. Créez-y un nouveau code et scannez-le de nouveau.",
-  "The two did not find each other. Check that both are on the same Wi-Fi, or try this phone’s hotspot.":
-    "Les deux ne se sont pas trouvés. Vérifiez qu’ils sont sur le même Wi-Fi, ou essayez le partage de connexion de ce téléphone.",
+  "The two did not find each other, neither on the Wi-Fi nor through the server.":
+    "Les deux ne se sont pas trouvés, ni sur le Wi-Fi ni par le serveur.",
   "The computer is not on this network, so it was closed.":
     "L’ordinateur n’est pas sur ce réseau, la connexion a donc été fermée.",
   "The connection was lost.":
@@ -56,10 +56,14 @@ export const debugLogText: Record<string, string> = {
     "Ce n’est pas le code de la page d’essai.",
   "Android did not let Erevos reach the local network.":
     "Android n’a pas laissé Erevos accéder au réseau local.",
-  "Open the trial page on a computer on the same Wi-Fi, then scan the code it shows. Only numbers go back and forth, nothing of your chats.":
-    "Ouvrez la page d’essai sur un ordinateur du même Wi-Fi, puis scannez le code affiché. Seuls des nombres vont et viennent, rien de vos discussions.",
-  "Looking for it on the Wi-Fi…":
-    "Recherche sur le Wi-Fi…",
+  "Open the trial page on a computer, then scan the code it shows. The two look for each other on the Wi-Fi, and else through your server. Only numbers go back and forth, nothing of your chats.":
+    "Ouvre la page d’essai sur un ordinateur, puis scanne le code qu’elle affiche. Les deux se cherchent sur le Wi-Fi, et sinon par ton serveur. Seuls des nombres vont et viennent, rien de tes discussions.",
+  "Looking for the computer…":
+    "Recherche de l’ordinateur…",
+  "Way: through the server.":
+    "Chemin : par le serveur.",
+  "Way: straight, on the Wi-Fi.":
+    "Chemin : direct, sur le Wi-Fi.",
   "Connected. Now lock the phone and leave it for five minutes.":
     "Connectés. Verrouillez maintenant le téléphone et laissez-le cinq minutes.",
   "Found in {found} s. {count} numbers came, the longest silence was {longest} s.":

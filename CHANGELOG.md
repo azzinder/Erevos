@@ -25,8 +25,10 @@ and 0.1.15 never came out.
 ### Under the hood
 
 - **Connection trial with a computer** (Android, Settings, For testing): shows whether a page in a computer's browser and
-  the phone find each other on the same Wi-Fi, and stay connected with the phone locked. Only numbers go over it, nothing
-  of the chats. It is a trial for reading and writing the phone's chats on someone else's computer for a while (#282).
+  the phone find each other, and stay connected with the phone locked: on the same Wi-Fi, or else, as under a VPN of the
+  whole phone, through the call server beside the phone's server, encrypted between the two. Only numbers go over it,
+  nothing of the chats. It is a trial for reading and writing the phone's chats on someone else's computer for a while
+  (#282).
 
 ## 3.2.3 (2026-12-27)
 

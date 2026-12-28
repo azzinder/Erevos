@@ -42,8 +42,8 @@ export const debugLogText: Record<string, string> = {
     "Fermata sul computer.",
   "The computer did not answer. Make a new code there and scan it again.":
     "Il computer non ha risposto. Crea lì un nuovo codice e scansionalo di nuovo.",
-  "The two did not find each other. Check that both are on the same Wi-Fi, or try this phone’s hotspot.":
-    "I due non si sono trovati. Controlla che siano sullo stesso Wi-Fi, o prova l’hotspot di questo telefono.",
+  "The two did not find each other, neither on the Wi-Fi nor through the server.":
+    "I due non si sono trovati, né sul Wi-Fi né tramite il server.",
   "The computer is not on this network, so it was closed.":
     "Il computer non è su questa rete, quindi è stato chiuso.",
   "The connection was lost.":
@@ -56,10 +56,14 @@ export const debugLogText: Record<string, string> = {
     "Questo non è il codice della pagina di prova.",
   "Android did not let Erevos reach the local network.":
     "Android non ha lasciato che Erevos raggiungesse la rete locale.",
-  "Open the trial page on a computer on the same Wi-Fi, then scan the code it shows. Only numbers go back and forth, nothing of your chats.":
-    "Apri la pagina di prova su un computer sullo stesso Wi-Fi e scansiona il codice che mostra. Vanno e vengono solo numeri, niente delle tue chat.",
-  "Looking for it on the Wi-Fi…":
-    "Lo cerco sul Wi-Fi…",
+  "Open the trial page on a computer, then scan the code it shows. The two look for each other on the Wi-Fi, and else through your server. Only numbers go back and forth, nothing of your chats.":
+    "Apri la pagina di prova su un computer e scansiona il codice che mostra. I due si cercano sul Wi-Fi, e altrimenti tramite il tuo server. Vanno e vengono solo numeri, niente delle tue chat.",
+  "Looking for the computer…":
+    "Cerco il computer…",
+  "Way: through the server.":
+    "Via: tramite il server.",
+  "Way: straight, on the Wi-Fi.":
+    "Via: diretta, sul Wi-Fi.",
   "Connected. Now lock the phone and leave it for five minutes.":
     "Connessi. Ora blocca il telefono e lascialo per cinque minuti.",
   "Found in {found} s. {count} numbers came, the longest silence was {longest} s.":

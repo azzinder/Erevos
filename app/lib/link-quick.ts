@@ -32,8 +32,9 @@ export type QuickGrant = { t: 'grant'; s: string; relay: string; rk?: string; co
 export type QuickOffer = { t: 'offer'; s: string; link: string };
 export type QuickLinked = { t: 'linked'; s: string; code: string };
 export type QuickCheck = { t: 'check'; s: string };
-/** A step of the connection trial with a browser (lib/pc-trial.ts): a side's description, and from the phone the key it reads on. */
-export type QuickPc = { t: 'pc'; s: string; sdp: string; to?: string };
+/** A step of the connection trial with a browser (lib/pc-trial.ts): a side's description, and from the phone the key it reads on
+ *  and, when its server has one, the call server the two may meet at. */
+export type QuickPc = { t: 'pc'; s: string; sdp: string; to?: string; turn?: { urls: string[]; username: string; credential: string } };
 export type QuickMessage = QuickGrant | QuickOffer | QuickLinked | QuickCheck | QuickPc;
 
 /** The Nostr relays both read and write on for a link: the ones Erevos's Nostr chats start with. */
@@ -123,7 +124,16 @@ export function readQuick(text: string, secret: string): QuickMessage | null {
     const sdp = str(said.sdp) ?? '';
     const to = str(said.to) ?? '';
     if (!sdp.startsWith('v=0') || (to && !HEX64.test(to))) return null;
-    return { t: 'pc', s: secret, sdp, ...(to ? { to } : {}) };
+    const turn = readTurn(said.turn);
+    return { t: 'pc', s: secret, sdp, ...(to ? { to } : {}), ...(turn ? { turn } : {}) };
   }
   return null;
+}
+
+// The call server a trial's wrap may name; anything not in shape is left out, and the two are on their own.
+function readTurn(value: unknown): NonNullable<QuickPc['turn']> | null {
+  if (!value || typeof value !== 'object') return null;
+  const { urls, username, credential } = value as Record<string, unknown>;
+  const at = Array.isArray(urls) ? urls.filter((url): url is string => typeof url === 'string' && /^turns?:[^\s]+$/.test(url)) : [];
+  return at.length > 0 && typeof username === 'string' && typeof credential === 'string' ? { urls: at, username, credential } : null;
 }

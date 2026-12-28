@@ -5277,11 +5277,13 @@ Three screens under **Settings** → **For testing** are there to test the conne
   chat does not show it), and the **Log** shows what happened.
 - **Server test (Wi-Fi):** **Create queue** makes a queue on a server and shows two ids. Give the **sender id** to
   the phone that writes to you, and keep the **recipient id** private. **Send** and **Receive** move messages by hand.
-- **Connection trial with a computer (Android):** shows whether a browser on a computer and this phone find each other
-  on the same Wi-Fi, and stay connected with the phone locked. Open the trial page on the computer (made from the source
-  code with \`pwa/pc-trial.mjs\`), then tap **Scan the code**. Only numbers go back and forth, straight between the two;
-  for them to find each other, one encrypted message goes each way through public Nostr servers. It ends after 15
-  minutes, and does not start while the VPN of the app is on.
+- **Connection trial with a computer (Android):** shows whether a browser on a computer and this phone find each other,
+  and stay connected with the phone locked. Open the trial page on the computer (made from the source code with
+  \`pwa/pc-trial.mjs\`), then tap **Scan the code**. They look for each other on the same Wi-Fi; where that does not work,
+  as under a VPN of the whole phone, they meet at the call server beside your server, and what they say stays encrypted
+  between the two. The screen says which way it went. Only numbers go back and forth; for them to find each other, one
+  encrypted message goes each way through public Nostr servers, and the phone's one lends the page its access to the
+  call server for up to 12 hours. It ends after 15 minutes. While the VPN of the app is on it goes only through the server.
 
 > With one phone you can still try a chat through the server: your chats and your **Hidden chats** each have their
 > own server queue and their own keys. Create both queues on the same server, tap **Share my contact link** in one and

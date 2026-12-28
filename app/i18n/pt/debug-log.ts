@@ -42,8 +42,8 @@ export const debugLogText: Record<string, string> = {
     "Parado no computador.",
   "The computer did not answer. Make a new code there and scan it again.":
     "O computador não respondeu. Crie um código novo lá e escaneie de novo.",
-  "The two did not find each other. Check that both are on the same Wi-Fi, or try this phone’s hotspot.":
-    "Os dois não se encontraram. Veja se ambos estão no mesmo Wi-Fi, ou tente o ponto de acesso deste telefone.",
+  "The two did not find each other, neither on the Wi-Fi nor through the server.":
+    "Os dois não se encontraram, nem no Wi-Fi nem pelo servidor.",
   "The computer is not on this network, so it was closed.":
     "O computador não está nesta rede, por isso foi fechado.",
   "The connection was lost.":
@@ -56,10 +56,14 @@ export const debugLogText: Record<string, string> = {
     "Este não é o código da página de teste.",
   "Android did not let Erevos reach the local network.":
     "O Android não deixou o Erevos acessar a rede local.",
-  "Open the trial page on a computer on the same Wi-Fi, then scan the code it shows. Only numbers go back and forth, nothing of your chats.":
-    "Abra a página de teste em um computador no mesmo Wi-Fi e escaneie o código que ela mostra. Só números vão e voltam, nada das suas conversas.",
-  "Looking for it on the Wi-Fi…":
-    "Procurando no Wi-Fi…",
+  "Open the trial page on a computer, then scan the code it shows. The two look for each other on the Wi-Fi, and else through your server. Only numbers go back and forth, nothing of your chats.":
+    "Abra a página de teste em um computador e escaneie o código que ela mostra. Os dois se procuram no Wi-Fi e, se não der, pelo seu servidor. Só números vão e voltam, nada das suas conversas.",
+  "Looking for the computer…":
+    "Procurando o computador…",
+  "Way: through the server.":
+    "Caminho: pelo servidor.",
+  "Way: straight, on the Wi-Fi.":
+    "Caminho: direto, no Wi-Fi.",
   "Connected. Now lock the phone and leave it for five minutes.":
     "Conectados. Agora bloqueie o telefone e deixe-o por cinco minutos.",
   "Found in {found} s. {count} numbers came, the longest silence was {longest} s.":

@@ -6021,10 +6021,13 @@ Trois écrans sous **Réglages** → **Pour les tests** servent à tester les co
   identifiants. Donne l’**identifiant d’expéditeur** au téléphone qui t’écrit, et garde l’**identifiant de
   destinataire** pour toi. **Envoyer** et **Recevoir** déplacent des messages à la main.
 - **Essai de connexion avec un ordinateur (Android) :** montre si un navigateur sur un ordinateur et ce téléphone se
-  trouvent sur le même Wi-Fi, et restent connectés avec le téléphone verrouillé. Ouvre la page d’essai sur l’ordinateur
-  (faite du code source avec \`pwa/pc-trial.mjs\`), puis appuie sur **Scanner le code**. Seuls des nombres vont et viennent,
-  directement entre les deux ; pour se trouver, un message chiffré passe de chaque côté par des serveurs Nostr publics.
-  Il se termine après 15 minutes, et ne démarre pas tant que le VPN de l’app est activé.
+  trouvent, et restent connectés avec le téléphone verrouillé. Ouvre la page d’essai sur l’ordinateur (faite du code source
+  avec \`pwa/pc-trial.mjs\`), puis appuie sur **Scanner le code**. Ils se cherchent sur le même Wi-Fi ; là où cela ne marche
+  pas, comme avec un VPN de tout le téléphone, ils se retrouvent au serveur d’appels à côté de ton serveur, et ce qu’ils
+  disent reste chiffré entre les deux. L’écran dit quel chemin a été pris. Seuls des nombres vont et viennent ; pour se
+  trouver, un message chiffré passe de chaque côté par des serveurs Nostr publics, et avec celui du téléphone la page
+  emprunte pour 12 heures au plus son accès au serveur d’appels. Il se termine après 15 minutes. Tant que le VPN de l’app est
+  activé, il passe seulement par le serveur.
 
 > Avec un seul téléphone, tu peux quand même essayer une discussion par le serveur : tes discussions et tes **Discussions
 > masquées** ont chacune leur propre file d’attente sur un serveur et leurs propres clés. Crée les deux files d’attente

@@ -5723,11 +5723,13 @@ Tre schermate in **Impostazioni** → **Per i test** servono a provare i collega
   telefono vicino (una chat non lo mostra), e il **Registro** mostra cosa è successo.
 - **Test del server (Wi-Fi):** **Crea coda** crea una coda su un server e mostra due id. Dai l’**ID mittente** al
   telefono che ti scrive, e tieni privato l’**ID destinatario**. **Invia** e **Ricevi** spostano i messaggi a mano.
-- **Prova di connessione con un computer (Android):** mostra se un browser su un computer e questo telefono si trovano
-  sullo stesso Wi-Fi, e restano connessi con il telefono bloccato. Apri la pagina di prova sul computer (fatta dal codice
-  sorgente con `pwa/pc-trial.mjs`), poi tocca **Scansiona il codice**. Vanno e vengono solo numeri, direttamente tra i due;
-  per trovarsi, un messaggio cifrato per parte passa da server Nostr pubblici. Finisce dopo 15 minuti, e non parte mentre
-  la VPN dell’app è attiva.
+- **Prova di connessione con un computer (Android):** mostra se un browser su un computer e questo telefono si trovano, e
+  restano connessi con il telefono bloccato. Apri la pagina di prova sul computer (fatta dal codice sorgente con
+  `pwa/pc-trial.mjs`), poi tocca **Scansiona il codice**. Si cercano sullo stesso Wi-Fi; dove non funziona, come con una
+  VPN di tutto il telefono, si incontrano al server delle chiamate accanto al tuo server, e ciò che dicono resta cifrato tra
+  i due. Lo schermo dice quale via ha preso. Vanno e vengono solo numeri; per trovarsi, un messaggio cifrato per parte passa
+  da server Nostr pubblici, e con quello del telefono la pagina prende in prestito per 12 ore al massimo il suo accesso al server
+  delle chiamate. Finisce dopo 15 minuti. Mentre la VPN dell’app è attiva, passa solo dal server.
 
 > Con un solo telefono puoi comunque provare una chat tramite il server: le tue chat e le tue **Chat nascoste** hanno
 > ognuna la sua coda sul server e le sue chiavi. Crea entrambe le code sullo stesso server, tocca **Condividi il mio link

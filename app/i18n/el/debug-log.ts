@@ -42,8 +42,8 @@ export const debugLogText: Record<string, string> = {
     "Σταμάτησε από τον υπολογιστή.",
   "The computer did not answer. Make a new code there and scan it again.":
     "Ο υπολογιστής δεν απάντησε. Φτιάξε εκεί νέο κωδικό και σκάναρέ τον ξανά.",
-  "The two did not find each other. Check that both are on the same Wi-Fi, or try this phone’s hotspot.":
-    "Δεν βρέθηκαν μεταξύ τους. Δες αν είναι και τα δύο στο ίδιο Wi-Fi, ή δοκίμασε το hotspot αυτού του κινητού.",
+  "The two did not find each other, neither on the Wi-Fi nor through the server.":
+    "Δεν βρέθηκαν μεταξύ τους, ούτε στο Wi-Fi ούτε μέσα από τον server.",
   "The computer is not on this network, so it was closed.":
     "Ο υπολογιστής δεν είναι σε αυτό το δίκτυο, γι’ αυτό έκλεισε.",
   "The connection was lost.":
@@ -56,10 +56,14 @@ export const debugLogText: Record<string, string> = {
     "Αυτός δεν είναι ο κωδικός της σελίδας δοκιμής.",
   "Android did not let Erevos reach the local network.":
     "Το Android δεν άφησε το Erevos να φτάσει στο τοπικό δίκτυο.",
-  "Open the trial page on a computer on the same Wi-Fi, then scan the code it shows. Only numbers go back and forth, nothing of your chats.":
-    "Άνοιξε τη σελίδα δοκιμής σε υπολογιστή στο ίδιο Wi-Fi και σκάναρε τον κωδικό που δείχνει. Πηγαινοέρχονται μόνο αριθμοί, τίποτα από τις συνομιλίες σου.",
-  "Looking for it on the Wi-Fi…":
-    "Τον ψάχνω στο Wi-Fi…",
+  "Open the trial page on a computer, then scan the code it shows. The two look for each other on the Wi-Fi, and else through your server. Only numbers go back and forth, nothing of your chats.":
+    "Άνοιξε τη σελίδα δοκιμής σε υπολογιστή και σκάναρε τον κωδικό που δείχνει. Ψάχνουν ο ένας τον άλλον στο Wi-Fi, και αλλιώς μέσα από τον server σου. Πηγαινοέρχονται μόνο αριθμοί, τίποτα από τις συνομιλίες σου.",
+  "Looking for the computer…":
+    "Ψάχνω τον υπολογιστή…",
+  "Way: through the server.":
+    "Δρόμος: μέσα από τον server.",
+  "Way: straight, on the Wi-Fi.":
+    "Δρόμος: κατευθείαν, στο Wi-Fi.",
   "Connected. Now lock the phone and leave it for five minutes.":
     "Συνδέθηκαν. Κλείδωσε τώρα το κινητό και άφησέ το πέντε λεπτά.",
   "Found in {found} s. {count} numbers came, the longest silence was {longest} s.":
