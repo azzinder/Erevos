@@ -43,6 +43,8 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
     <package android:name="app.erevos" />
     <package android:name="app.erevos.plus" />
     <package android:name="app.erevos.lite" />
+    <!-- Erevos Help (Help.kt), which taps for one who helps in a call. -->
+    <package android:name="app.erevos.help" />
   </queries>
 
   <application>

@@ -11,6 +11,7 @@ import { chooseSource, screenSources, type ScreenSource, type ScreenSources } fr
 import { CLOSER, partOf, pictureFrame, type Place, type Size } from '../lib/shared-view';
 import { device } from '../modules/erevos-device';
 import { useColors } from '../theme/context';
+import { HelpBlocked, HelpGiven } from './call-help';
 import { CallVideo } from './call-video';
 import { Button, Sheet, Text } from './ui';
 
@@ -27,7 +28,20 @@ export function ShareSheet({ call, name, visible, onClose, onShare }: { call: Ca
   const colors = useColors();
   const [arrow, setArrow] = useState(false);
   const [found, setFound] = useState<ScreenSources | 'failed' | null>(null);
+  const [mayAsk, setMayAsk] = useState(false);
   const old = call.screenTooOld;
+
+  // Whether they may ask to tap too (lib/call-help.ts): said before the screen is shown.
+  useEffect(() => {
+    if (!visible) return;
+    let gone = false;
+    void call.help.look().then(() => {
+      if (!gone) setMayAsk(call.help.may);
+    });
+    return () => {
+      gone = true;
+    };
+  }, [visible, call]);
 
   // Android's own setting for the arrow, read again as its owner comes back from it.
   useEffect(() => {
@@ -105,7 +119,9 @@ export function ShareSheet({ call, name, visible, onClose, onShare }: { call: Ca
       <Text variant="body">
         {COVERS_ITSELF
           ? t('{name} will see live what is on the screen or the window you choose, and cannot click anything.', { name })
-          : t('{name} will see live what you do on the phone, outside Erevos too, and cannot tap anything.', { name })}
+          : mayAsk
+            ? t('{name} will see live what you do on the phone, outside Erevos too. To tap on it they must ask, and you say yes or no in the call.', { name })
+            : t('{name} will see live what you do on the phone, outside Erevos too, and cannot tap anything.', { name })}
       </Text>
       <Text variant="body">{COVERS_ITSELF ? t('Not seen: your chats. Erevos covers them while you show it.') : t('Not seen: Erevos. In its place there is black.')}</Text>
       <Text variant="body">{t('Seen: photos, other apps, their notifications, and what you type.')}</Text>
@@ -128,24 +144,26 @@ export function ShareSheet({ call, name, visible, onClose, onShare }: { call: Ca
   );
 }
 
-/** While this device's screen is shown, or about to be: that it is, and its stop. */
-export function SharingNow({ call }: { call: Call }) {
+/** While this device's screen is shown, or about to be: that it is, and its stop, which comes before
+ *  the rest so that it shows on a low screen too. */
+export function SharingNow({ call, name }: { call: Call; name: string }) {
   const on = call.sharing === 'on';
   return (
     <View style={styles.now} accessibilityLiveRegion="polite">
       <Text variant="title" color="#FFFFFF" style={styles.middle}>
         {on ? t('You are showing your screen') : t('Starting…')}
       </Text>
-      {on ? (
-        <Text variant="body" color="rgba(255,255,255,0.9)" style={styles.middle}>
-          {COVERS_ITSELF ? t('Your chats are covered: Erevos hides the list, messages and names until you stop.') : t('While you are in Erevos, the other side sees black.')}
-        </Text>
-      ) : null}
+      {on ? <HelpGiven call={call} name={name} /> : null}
       <Pressable onPress={() => call.stopScreen()} accessibilityRole="button" accessibilityLabel={t('Stop showing it')} style={({ pressed }) => [styles.stop, { opacity: pressed ? 0.8 : 1 }]}>
         <Text variant="label" color="#8C1D18" style={{ fontSize: 16 }}>
           {t('Stop showing it')}
         </Text>
       </Pressable>
+      {on ? (
+        <Text variant="body" color="rgba(255,255,255,0.9)" style={styles.middle}>
+          {COVERS_ITSELF ? t('Your chats are covered: Erevos hides the list, messages and names until you stop.') : t('While you are in Erevos, the other side sees black.')}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -193,10 +211,13 @@ export function ShareEnded({ call }: { call: Call }) {
 const RING_MS = 1_200;
 // A finger that moved less than this pointed; one that moved more took the picture along.
 const STILL = 8;
+// Held still this long, it is a long tap; milliseconds.
+const HELD_MS = 500;
 
 /**
  * Their screen: whole in the room there is, or closer, moved with a finger. With `pointing`, a tap
- * goes to them as the arrow. The picture is made anew as it gets closer, as Android's view of a
+ * goes to them as the arrow; and while we help there (lib/call-help.ts), what the finger does is done
+ * on their screen: a tap, a long tap, and, with the picture whole, a swipe. The picture is made anew as it gets closer, as Android's view of a
  * call's picture may draw at no size once resized (call-screen.tsx).
  */
 export function SharedScreen({ call, pointing, closer }: { call: Call; pointing: boolean; closer: boolean }) {
@@ -210,6 +231,7 @@ export function SharedScreen({ call, pointing, closer }: { call: Call; pointing:
   const now = useRef({ call, pointing, closer, room, picture, zoom, by, frame });
   now.current = { call, pointing, closer, room, picture, zoom, by, frame };
   const from = useRef<Place>({ x: 0, y: 0 });
+  const helping = call.help.helping;
 
   useEffect(() => setBy({ x: 0, y: 0 }), [closer]);
   useEffect(() => {
@@ -218,20 +240,38 @@ export function SharedScreen({ call, pointing, closer }: { call: Call; pointing:
     return () => clearTimeout(timer);
   }, [ring]);
 
+  const down = useRef({ x: 0, y: 0, at: 0 });
   const finger = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
-      onPanResponderGrant: () => {
+      onPanResponderGrant: (e) => {
         const { frame, room } = now.current;
         // From where it lies, not from further than it could go.
         from.current = { x: frame.x - (room.width - frame.width) / 2, y: frame.y - (room.height - frame.height) / 2 };
+        down.current = { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY, at: Date.now() };
       },
       onPanResponderMove: (_, g) => {
         if (now.current.closer && Math.hypot(g.dx, g.dy) >= STILL) setBy({ x: from.current.x + g.dx, y: from.current.y + g.dy });
       },
       onPanResponderRelease: (e, g) => {
-        const { call, pointing, frame } = now.current;
-        if (!pointing || Math.hypot(g.dx, g.dy) >= STILL) return;
+        const { call, pointing, closer, frame } = now.current;
+        const still = Math.hypot(g.dx, g.dy) < STILL;
+        if (call.help.helping) {
+          const start = partOf(down.current, frame);
+          const ms = Date.now() - down.current.at;
+          if (!start) return;
+          if (still) {
+            if (call.help.act({ do: ms >= HELD_MS ? 'hold' : 'tap', x: start.x, y: start.y })) setRing(down.current);
+            return;
+          }
+          if (closer) return;
+          // One that left the picture ends at its edge.
+          const inside = (n: number) => Math.min(1, Math.max(0, n));
+          const end = { x: inside((down.current.x + g.dx - frame.x) / frame.width), y: inside((down.current.y + g.dy - frame.y) / frame.height) };
+          call.help.act({ do: 'swipe', x: start.x, y: start.y, toX: end.x, toY: end.y, ms: Math.min(1_500, Math.max(100, Math.round(ms))) });
+          return;
+        }
+        if (!pointing || !still) return;
         const at = { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY };
         const part = partOf(at, frame);
         if (!part) return;
@@ -265,8 +305,9 @@ export function SharedScreen({ call, pointing, closer }: { call: Call; pointing:
         </View>
       ) : (
         // Over the picture, so where the finger is counts from the room's own corner.
-        <View {...finger.panHandlers} style={[StyleSheet.absoluteFill, HELD]} accessible accessibilityLabel={pointing ? t('Tap where you want to point.') : t('Their screen')} />
+        <View {...finger.panHandlers} style={[StyleSheet.absoluteFill, HELD]} accessible accessibilityLabel={helping ? t('Their screen: what you tap here is tapped there.') : pointing ? t('Tap where you want to point.') : t('Their screen')} />
       )}
+      {helping?.blocked && !call.theyCovered ? <HelpBlocked /> : null}
       {ring ? <View pointerEvents="none" style={[styles.ring, { left: ring.x - 22, top: ring.y - 22 }]} /> : null}
     </View>
   );

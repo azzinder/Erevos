@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 import { afterEach, mock, test } from 'node:test';
 
 import { ADD_MS, Call, currentCall, POINT_EVERY_MS, SCREEN_AGAIN_MS, SCREEN_SETTLES_MS, type OpenScreen, type Rtc, type ScreenEnd, type Track } from '../lib/call';
+import type { HelpHand } from '../lib/call-help';
 import { decodeCall, type CallSignal } from '../lib/call-signal';
 import { LinkedCalls } from '../lib/linked-calls';
 import { ASKED_FOR_MS, handheld, KEPT_OUT_AFTER_MS, namePointer, pageScreens, phoneScreens, screenScale, type Phone } from '../lib/screen-share';
@@ -59,7 +60,20 @@ function phone({ can = true, answer = async () => true as boolean } = {}) {
       point: (x, y) => void points.push([x, y]),
     },
   };
-  return { ...base, rtc, opened, points, now, record: (on: boolean) => told?.(on) };
+  // Erevos Help on it (lib/call-help.ts).
+  const help = { ready: false, did: [] as string[], told: null as Parameters<HelpHand['begin']>[2] | null };
+  rtc.help = {
+    ready: () => help.ready,
+    asks: (who) => void help.did.push(`asks ${who}`),
+    asksNoMore: () => undefined,
+    begin: (who, ms, each) => {
+      help.did.push(`begin ${who} ${ms}`);
+      help.told = each;
+    },
+    act: (act) => void help.did.push(act.do),
+    end: () => void help.did.push('end'),
+  };
+  return { ...base, rtc, opened, points, now, help, record: (on: boolean) => told?.(on) };
 }
 
 const kinds = (sent: CallSignal[]) => sent.map((s) => (s.kind === 'screen' ? `screen ${s.on ? 'on' : 'off'}` : s.kind));
@@ -79,7 +93,7 @@ async function pair({ camera = false, a = phone(), b = phone(), drop = (_: CallS
   };
   ours = Call.start({
     peer: 'contact:b', video: camera, relay: TURN, rtc: a.rtc, frames: true,
-    events: { onChange: () => undefined, send: async (s) => { sentA.push(s); if (!drop(s)) queueMicrotask(() => theirs?.receive(over(s))); } },
+    events: { onChange: () => undefined, helper: async () => 'Nikos', send: async (s) => { sentA.push(s); if (!drop(s)) queueMicrotask(() => theirs?.receive(over(s))); } },
   });
   made.push(ours);
   await settle();
@@ -117,6 +131,53 @@ test('what is said of a shared screen is read, and nothing that is not it', () =
   for (const bad of [{ kind: 'screen', on: true }, { kind: 'screen', n: 1 }, { kind: 'screen', on: true, n: 0 }, { kind: 'screen', on: true, n: 1.5 }, { kind: 'point', x: -0.1, y: 0, n: 1 }, { kind: 'point', x: 0.5, y: 1.01, n: 1 }, { kind: 'point', x: NaN, y: 0, n: 1 }, { kind: 'point', x: 0.5, y: '0', n: 1 }]) assert.equal(decodeCall({ id: ID, ...bad }), null);
   assert.deepEqual(decodeCall({ id: ID, kind: 'reoffer', sdp: 'v=0', scr: true }), { id: ID, kind: 'reoffer', sdp: 'v=0', scr: true });
   assert.deepEqual(decodeCall({ id: ID, kind: 'answer', sdp: 'v=0', scr: true }), { id: ID, kind: 'answer', sdp: 'v=0', scr: true });
+});
+
+test('in a call with its screen shown, one let in advance asks, taps after a yes, and all of it ends with the screen', async () => {
+  const a = phone();
+  a.help.ready = true;
+  const { ours, theirs, sentA } = await pair({ a });
+  assert.equal(theirs.help.canAsk, false);
+  await ours.shareScreen();
+  await settle();
+  assert.equal(theirs.help.canAsk, true);
+  theirs.help.ask();
+  await settle();
+  await ours.help.answer(5);
+  await settle();
+  a.help.told!.now({ left: 299_000, blocked: false, waits: false });
+  await settle();
+  assert.equal(theirs.help.act({ do: 'tap', x: 0.5, y: 0.5 }), true);
+  await settle();
+  ours.stopScreen();
+  await settle();
+  assert.deepEqual(a.help.did, ['asks Nikos', 'begin Nikos 300000', 'tap', 'end']);
+  assert.deepEqual([theirs.help.helping, theirs.help.canAsk, ours.help.given, ours.state], [null, false, null, 'connected']);
+  // Without Erevos Help, or its permission, none of it is said.
+  a.help.ready = false;
+  sentA.length = 0;
+  await ours.shareScreen();
+  await settle();
+  assert.equal(theirs.help.canAsk, false);
+  assert.ok(sentA.every((s) => !('help' in s)));
+
+  // The phone locks, or the call ends, while they help.
+  for (const over of [() => a.opened.at(-1)!.end('locked'), () => ours.hangUp()]) {
+    if (ours.sharing === 'on') ours.stopScreen();
+    await settle();
+    a.help.ready = true;
+    await ours.shareScreen();
+    await settle();
+    theirs.help.ask();
+    await settle();
+    await ours.help.answer(5);
+    await settle();
+    assert.ok(theirs.help.helping);
+    a.help.did.length = 0;
+    over();
+    await settle();
+    assert.deepEqual([a.help.did, theirs.help.helping], [['end'], null]);
+  }
 });
 
 test('in a voice call the screen comes without asking, no camera turns on, and it stays a voice call after', async () => {

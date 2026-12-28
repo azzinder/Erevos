@@ -674,3 +674,29 @@ Nobody can ask for a screen, and no signal starts one: only its owner does, in E
 question. On Android every window of Erevos is kept out of the picture (`FLAG_SECURE`) from before that question until
 after the end, its notices say no name and no text meanwhile, and it ends as the screen goes off. On a computer the call's
 screen covers all of Erevos, with no name on it.
+
+### 10.2 Taps on the screen shown (`app/lib/call-help.ts`, `help/`)
+
+On Android the owner of a screen that is shown can let the other side tap on it, through a second app, Erevos Help
+(`app.erevos.help`), which alone holds Android's accessibility permission. It has no internet access and no way in but
+Erevos: each of the two answers the other only when both are signed with the same key. The signals, in the chat's
+encrypted messages:
+
+- **`help`** in `screen`: this side can be helped by the other now: Erevos Help is here with its permission, and its owner
+  switched this contact on. Only a contact verified in person can be, and nobody is by default.
+- **`helpask`** `{ on, n, at }`: the helper asks, or asks no more. It is dropped when `help` was not said, 60 seconds after
+  `at`, within 30 seconds of the last one, and after two answers of no in the same call.
+- **`helping`** `{ on, n, left, blocked, waits, why }`: the owner's answer and then, every 5 seconds, how it stands: the
+  milliseconds left, whether what is in front is only the owner's, whether the owner is touching. After 20 seconds without
+  one the helper stops.
+- **`act`** `{ n, at, act }`: one tap, hold, swipe, Back, Home, or text of up to 500 letters. It is dropped when nobody was
+  let, when not newer than the last, 4 seconds after `at`, and at under 200 ms after the one before.
+
+The owner says yes in Erevos, in that call, for 5, 10 or 15 minutes; no signal does it for them. Erevos Help keeps the time
+itself and ends with the call, with the screen, with Erevos, and with its own Stop, which stays over everything with a red
+frame. It decides on every act by what is in front (`help/src/app/erevos/help/Rules.java`): never Erevos or itself, what
+installs or gives permissions, the settings of permissions, accounts and the lock, the lock screen, a password's field, an
+app that is known for a bank or a wallet, or, from Android 14 on, a window that refuses its picture (`FLAG_SECURE`). A bank it does not know
+and that lets its picture be taken is not recognised. While the owner touches the screen, and for a moment after, nothing
+is pressed. All of it is asked again just before the finger goes down, as another window may have come up. What was opened and when is kept in Erevos Help for 30 days and nowhere else; never who helped, as
+Erevos Help has no lock and the name could be of a hidden space.

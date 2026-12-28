@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+<resources>
+  <string name="app" translatable="false">Erevos Help</string>
+  <string name="permission_short">Lets someone you trust help you in an Erevos call</string>
+  <string name="permission_what">With this, someone you chose can tap, scroll and write on this phone during an Erevos call, only after you say yes in that call, for at most 15 minutes. A red frame and a Stop button show all the while. It does nothing at any other time. It cannot open Erevos, install apps, or change permissions and the lock. It has no internet access.</string>
+  <string name="title">So someone you trust can help you</string>
+  <string name="once">You set this up once, with no hurry. While you are in a call, Android may not allow step 2.</string>
+  <string name="scam">If someone on the phone told you to install this app, stop here and hang up.</string>
+  <string name="step_erevos">Connection with Erevos</string>
+  <string name="step_erevos_found">Found on this phone.</string>
+  <string name="step_erevos_none">No Erevos was found on this phone. Install it first.</string>
+  <string name="step_permission">Accessibility permission</string>
+  <string name="step_permission_what">With it, the one who helps can tap on your screen. It does nothing until you say yes in a call.</string>
+  <string name="step_permission_on">Given. It does nothing until you say yes in a call.</string>
+  <string name="open_settings">Open Android\'s settings</string>
+  <string name="restricted">If Android says «Restricted setting»: open the app\'s info, tap the three dots at the top, and allow restricted settings.</string>
+  <string name="app_info">App info</string>
+  <string name="step_people">Who can ask</string>
+  <string name="step_people_what">Only contacts you verified in person. You choose them in Erevos.</string>
+  <string name="open_people">Choose in Erevos</string>
+  <string name="see_opened">See what was opened</string>
+  <string name="opened_title">What was opened</string>
+  <string name="opened_kept">Kept only on this phone, for 30 days, without who helped.</string>
+  <string name="opened_none">Nobody has helped yet.</string>
+  <string name="opened_nothing">Nothing was opened.</string>
+  <string name="forget">Delete the list</string>
+  <string name="ok">OK</string>
+  <string name="not_opened">It could not be opened.</string>
+  <string name="helps">%1$s is tapping on your phone</string>
+  <string name="ends_in">Ends in %1$s · Touch the screen and they wait</string>
+  <string name="waits">They wait for you · Ends in %1$s</string>
+  <string name="stop">Stop</string>
+  <string name="over">It is over. Nobody taps any more.</string>
+  <string name="over_what">%1$s no longer taps on your phone. The call goes on.</string>
+  <string name="asks">%1$s asks to tap on your phone</string>
+  <string name="asks_what">You answer in the call, in Erevos.</string>
+  <string name="to_call">To the call</string>
+  <string name="not_now">Not now</string>
+</resources>

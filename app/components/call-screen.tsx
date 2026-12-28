@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, Vibration, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Call, PictureQuality } from '../lib/call';
@@ -18,10 +18,11 @@ import { CORNER } from '../lib/own-picture';
 import { namePointer } from '../lib/screen-share';
 import { CallVideo } from './call-video';
 import { CallChatPanel } from './call-chat';
+import { HelpAsked, HelpWrite, useHelpingSays } from './call-help';
 import { COVERS_ITSELF, ShareEnded, SharedScreen, ShareSheet, SharingNow } from './call-share';
 import { callChatNow } from '../lib/call-chat';
 import { router } from 'expo-router';
-import { CameraIcon, ChatsIcon, CloserIcon, MicIcon, OptionsIcon, PersonIcon, PhoneIcon, PointIcon, ScreenIcon, SpeakerIcon, VideoIcon } from './icons';
+import { BackIcon, CameraIcon, ChatsIcon, CloseIcon, CloserIcon, HouseIcon, MicIcon, OptionsIcon, PencilIcon, PersonIcon, PhoneIcon, PointIcon, ScreenIcon, SpeakerIcon, TapIcon, VideoIcon } from './icons';
 import { Halo } from './halo';
 import { Silk } from './silk';
 import { useMotion, useTheme } from '../theme/context';
@@ -219,6 +220,11 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
   const [pointing, setPointing] = useState(true);
   const [closer, setCloser] = useState(false);
   const [asking, setAsking] = useState(false);
+  // We help on their screen (lib/call-help.ts): the buttons are of their phone then.
+  const helping = watching && !!call.help.helping;
+  const helpSays = useHelpingSays(call, now);
+  const watchedTop = WATCHED_TOP + (helpSays ? HELP_LINE : 0);
+  const [writing, setWriting] = useState(false);
   const wide = useWindowDimensions().width >= WIDE;
   const beside = watching && wide;
   // Under it, the buttons take one line, so it has the room; More has the others.
@@ -265,20 +271,20 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
       {call.remote && !(watching && !call.theyCovered) ? <CallVideo key={`theirs-${theirVideos}-${theirs ? 'whole' : 'unseen'}`} stream={call.remote} style={theirs ? StyleSheet.absoluteFill : styles.unseen} /> : null}
       {ours && !theirs && !watching ? <CallVideo key={`ours-${camera?.id ?? 1}-whole`} stream={call.local!} own mirror={mirror} style={styles.ownWhole} /> : null}
       {ours && (theirs || watching) ? (
-        <OwnPicture spot={ownSpot} top={insets.top + (beside ? BESIDE_OWN : watching ? WATCHED_TOP : 0)} bottom={insets.bottom + 16 + trayHigh}>
+        <OwnPicture spot={ownSpot} top={insets.top + (beside ? BESIDE_OWN : watching ? watchedTop : 0)} bottom={insets.bottom + 16 + trayHigh}>
           <CallVideo key={`ours-${camera?.id ?? 1}-corner`} stream={call.local!} own mirror={mirror} style={styles.own} />
         </OwnPicture>
       ) : null}
       {/* Held down, the screen shows how the call connects; it says nothing of it otherwise. */}
       <Pressable style={StyleSheet.absoluteFill} onLongPress={() => setDetails(true)} delayLongPress={800} accessible={false} />
       {watching ? (
-        <View style={[styles.watched, beside ? { top: insets.top + 16, bottom: insets.bottom + 16, right: SIDE + 32 } : { top: insets.top + WATCHED_TOP, bottom: insets.bottom + 16 + trayHigh + 12 }]}>
+        <View style={[styles.watched, beside ? { top: insets.top + 16, bottom: insets.bottom + 16, right: SIDE + 32 } : { top: insets.top + watchedTop, bottom: insets.bottom + 16 + trayHigh + 12 }]}>
           <SharedScreen call={call} pointing={pointing && call.theyTakePoints} closer={closer} />
         </View>
       ) : null}
       {sharing ? <View pointerEvents="none" style={styles.redFrame} /> : null}
-      <View style={[styles.top, { paddingTop: insets.top + 12 }, beside ? styles.topBeside : null]} pointerEvents={sharing ? 'box-none' : 'none'}>
-        {secured && !theirs && !watching ? (
+      <View style={[styles.top, { paddingTop: insets.top + 12 }, beside ? styles.topBeside : null, sharing ? [styles.topAbove, { bottom: insets.bottom + 16 + trayHigh + 8 }] : null]} pointerEvents={sharing ? 'box-none' : 'none'}>
+        {secured && !theirs && !watching && !(sharing && call.help.given) ? (
           <View style={styles.pill}>
             <View style={[styles.dot, { backgroundColor: state === 'connected' ? '#3DD68C' : '#F5B83D' }]} />
             <Text variant="caption" color="rgba(255,255,255,0.78)" numberOfLines={1}>
@@ -297,13 +303,23 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
             </Halo>
           </View>
         )}
-        <Text variant="title" color="#FFFFFF" style={[styles.shadow, theirs || watching ? null : styles.name]} numberOfLines={1}>
+        <Text variant="title" color="#FFFFFF" style={[styles.shadow, theirs || watching ? null : styles.name, styles.whole]} numberOfLines={1}>
           {covering ? t('In a call') : name}
         </Text>
-        <Text variant="body" color="rgba(255,255,255,0.8)" style={[styles.shadow, styles.time]}>
+        <Text variant="body" color="rgba(255,255,255,0.8)" style={[styles.shadow, styles.time, styles.whole]}>
           {watching ? t('Shows you the screen · {time}', { time: callStatus(call, now) }) : callStatus(call, now)}
         </Text>
-        {sharing ? <SharingNow call={call} /> : null}
+        {watching && helpSays ? (
+          <Text variant="bodyStrong" color="#7DD3FC" style={[styles.shadow, { textAlign: 'center' }]} numberOfLines={2} accessibilityLiveRegion="polite">
+            {helpSays}
+          </Text>
+        ) : null}
+        {/* On a low screen it scrolls, so nothing of it is under the buttons. */}
+        {sharing ? (
+          <ScrollView style={styles.nowPlace} contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
+            <SharingNow call={call} name={name} />
+          </ScrollView>
+        ) : null}
         {watching ? null : <ShareEnded call={call} />}
         {secured && theirs ? (
           <Text variant="caption" color="rgba(255,255,255,0.6)" style={styles.shadow}>
@@ -345,10 +361,25 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
             <>
               <Tight.Provider value={tight}>
               <View style={[styles.grid, tight ? { rowGap: 10 } : null]}>
-                <Round title={call.muted ? t('Unmute') : t('Mute')} on={call.muted} icon={(c) => <MicIcon color={c} />} onPress={() => call.setMuted(!call.muted)} />
-                <CallSound speaker={speaker} onSpeaker={onSpeaker} withIcon />
-                {watching && !call.theyCovered ? <Round title={closer ? t('Whole picture') : t('Closer')} on={closer} icon={(c) => <CloserIcon color={c} closer={closer} />} onPress={() => setCloser(!closer)} /> : null}
-                {watching && call.theyTakePoints && !call.theyCovered ? <Round title={t('Point')} on={pointing} icon={(c) => <PointIcon color={c} />} onPress={() => setPointing(!pointing)} /> : null}
+                {helping ? (
+                  <>
+                    {call.theyCovered ? null : <Round title={t('Back')} icon={(c) => <BackIcon color={c} />} onPress={() => call.help.act({ do: 'back' })} />}
+                    <Round title={t('Home screen')} icon={(c) => <HouseIcon color={c} />} onPress={() => call.help.act({ do: 'home' })} />
+                    {call.theyCovered ? null : <Round title={t('Write')} icon={(c) => <PencilIcon color={c} />} onPress={() => setWriting(true)} />}
+                    <Round title={t('Stop tapping')} icon={(c) => <CloseIcon color={c} />} onPress={() => call.help.leave()} />
+                  </>
+                ) : null}
+                {helping && !rest ? null : (
+                  <>
+                    <Round title={call.muted ? t('Unmute') : t('Mute')} on={call.muted} icon={(c) => <MicIcon color={c} />} onPress={() => call.setMuted(!call.muted)} />
+                    {/* In one line, asking takes its place: More has it then. */}
+                    {!rest && (call.help.canAsk || call.help.asking) ? null : <CallSound speaker={speaker} onSpeaker={onSpeaker} withIcon />}
+                    {watching && !call.theyCovered ? <Round title={closer ? t('Whole picture') : t('Closer')} on={closer} icon={(c) => <CloserIcon color={c} closer={closer} />} onPress={() => setCloser(!closer)} /> : null}
+                  </>
+                )}
+                {watching && call.theyTakePoints && !call.theyCovered && !helping ? <Round title={t('Point')} on={pointing} icon={(c) => <PointIcon color={c} />} onPress={() => setPointing(!pointing)} /> : null}
+                {watching && call.help.canAsk ? <Round title={t('Ask to tap')} icon={(c) => <TapIcon color={c} />} onPress={() => call.help.ask()} /> : null}
+                {watching && call.help.asking ? <Round title={t('Ask no more')} on icon={(c) => <TapIcon color={c} />} onPress={() => call.help.leave()} /> : null}
                 {tight ? <Round title={t('More')} on={more} icon={(c) => <OptionsIcon color={c} size={24} />} onPress={() => setMore(!more)} /> : null}
                 {sharing || !rest ? null : call.hasCamera ? (
                   <Round title={call.cameraOff ? t('Camera on') : t('Camera off')} on={call.cameraOff} icon={(c) => <VideoIcon color={c} />} onPress={() => call.setCameraOff(!call.cameraOff)} />
@@ -366,6 +397,8 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
               </View>
               <EndButton title={t('End')} onPress={() => call.hangUp()} />
               </Tight.Provider>
+              <HelpAsked call={call} name={name} />
+              <HelpWrite call={call} visible={writing} onClose={() => setWriting(false)} />
               <ShareSheet call={call} name={name} visible={asking} onClose={() => setAsking(false)} onShare={share} />
             </>
           )}
@@ -387,6 +420,8 @@ const WIDE = 900;
 const SIDE = 320;
 // The room the name takes above their screen.
 const WATCHED_TOP = 86;
+// And the line under it of how helping there goes, two lines of words at most.
+const HELP_LINE = 48;
 // Where our own small picture starts beside it: under the name.
 const BESIDE_OWN = 160;
 // The face's size, and the colours of Answer and End (#152, as the phone's call screen).
@@ -652,6 +687,9 @@ const styles = StyleSheet.create({
   topBeside: { position: 'absolute', top: 40, left: 'auto', right: 16, width: SIDE },
   watched: { position: 'absolute', left: 12, right: 12 },
   // Ours is shown: a red edge all round, whatever else is on the screen.
+  topAbove: { position: 'absolute', top: 0, left: 0, right: 0 },
+  whole: { flexShrink: 0 },
+  nowPlace: { alignSelf: 'stretch', flexShrink: 1, flexGrow: 0 },
   redFrame: { ...StyleSheet.absoluteFill, borderWidth: 5, borderColor: '#D93025', zIndex: 4 },
   trayPlace: { position: 'absolute', left: 14, right: 14, bottom: 0, alignItems: 'center' },
   tray: {

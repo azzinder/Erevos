@@ -176,8 +176,20 @@ test('the chat asks once about someone new: until they are checked, or the quest
   assert.equal(alice.asksCheck(carolId), true);
   await alice.markVerified(carolId, 3000);
   assert.equal(alice.asksCheck(carolId), false);
+  // Only one checked can be let ask to help on this phone (lib/help.ts); with the mark goes that too, and it does not come back with it.
+  await alice.setHelp(carolId, true);
+  assert.equal(alice.mayHelp(carolId), true);
+  assert.equal((await E2E.open('space', 0, aliceKey)).mayHelp(carolId), true);
   await alice.unverify(carolId);
   assert.equal(alice.asksCheck(carolId), false);
+  assert.equal(alice.mayHelp(carolId), false);
+  await assert.rejects(alice.setHelp(carolId, true));
+  await alice.markVerified(carolId, 4000);
+  assert.equal(alice.mayHelp(carolId), false);
+  await alice.setHelp(carolId, true);
+  await alice.setHelp(carolId, false);
+  assert.equal(alice.mayHelp(carolId), false);
+  await alice.unverify(carolId);
 
   // The chat shows it over the messages, with the check that exists and a way to put it off.
   const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');

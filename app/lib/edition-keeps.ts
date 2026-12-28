@@ -12,6 +12,10 @@ export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
   "A photo or file of over 1 MB goes straight from phone to phone too (Android), while you both have Erevos open and are on SPEED: your contact's phone then sees your address, and the file goes through no server, but for a copy to the linked devices either of you has. Where it cannot, it goes through the server.",
   "Your screen is being recorded. Their Erevos is too old to be told.",
   "360p for your picture. Their Erevos is too old to make theirs smaller too.",
+  "The Erevos of {name} is too old to show your screen there. Once it is updated, this works.",
+  "In Erevos now",
+  "Chats are never seen. The picture comes back once Erevos is left there.",
+  "Erevos, permissions, installing, the lock, banks and passwords do not open from afar.",
   "Your screen is being recorded: the others are told, where their Erevos is new enough.",
   "Each automatic backup goes there too, into the folder named Erevos, which keeps the {n} newest.",
   "An Erevos older than this one rings for such a call, and then cannot connect.",
@@ -122,6 +126,7 @@ export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
 // the edition's name (false). A translation with as many «Erevos» follows the same order; one with another
 // count keeps each as written (lib/edition.ts namedFor).
 export const KEEPS_SOME: ReadonlyMap<string, readonly boolean[]> = new Map<string, readonly boolean[]>([
+  ["**Show your screen in a call**: in an Erevos call, **Show screen** lets the other side see live what is on your Android phone or your computer, outside Erevos too, for help with a setting for example. They only watch. Your chats are never in the picture. On an Android phone they can point with an arrow, once you allow it. Both sides need this version.", [true, false]],
   ["**Photos and files straight from phone to phone** (Android), in Erevos's own chats: with you both on SPEED and Erevos open, one of over 1 MB goes straight to your contact's phone, the fastest way, above all on the same Wi-Fi. Where it cannot, or is cut on its way, it goes on through the server. Your contact needs this version too.", [false, true]],
   ["**Automatic backups to Google Drive**: on Android they can now go to your Google Drive too, encrypted, into a folder named Erevos, or only there. Erevos first says what Google then knows: your account, when a backup comes and how big it is. Sign in with Google under **Backups** or at the first start; **Restore from Google Drive** brings one back. See [Backups](#backup).", [true, false]],
   ["Each automatic backup can also go to your Google Drive, into a folder named Erevos that Erevos makes there. Google gets random bytes under a random name and cannot open them, but it knows your account, when one comes and how big it is. Nothing goes until you sign in with Google.", [true, false]],

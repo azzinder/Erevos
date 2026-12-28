@@ -183,6 +183,8 @@ export const SETTINGS: SettingsGroup[] = [
       { id: 'live', title: mark('Who sees where I am'), detail: mark('Your live location: with whom, until when, and Stop all'), href: '/live', when: phoneUses('erevos') },
       // SOS (lib/sos.ts): chosen contacts asked for help, with where the phone is.
       { id: 'sos', title: mark('SOS'), detail: mark('Ask chosen contacts for help, with where you are'), href: '/sos', when: uses('erevos') },
+      // Who may ask to tap on this phone in a call where its screen is shown, with Erevos Help (lib/help.ts).
+      { id: 'help', title: mark('Help from someone you trust'), detail: mark('Who can ask to tap on this phone, in a call where you show the screen'), href: '/help', when: phoneUses('erevos') },
       // The person-in-danger switch (lib/dead-switch.ts): words that go by themselves if Erevos is not opened.
       { id: 'dead-switch', title: mark("Person-in-danger switch"), detail: mark('Words that go by themselves if you do not open Erevos'), href: '/dead-switch', when: uses('erevos') },
       { id: 'panic', title: mark('Panic button'), detail: mark('Wipe Erevos at once, from here, a panic app or a panic password'), href: '/panic' },

@@ -21,6 +21,9 @@ and 0.1.15 never came out.
 - **Choose the language spoken** in **In words** and **Speak to write** (Android): Erevos still finds it by itself, and
   where it takes it for another, as it may when little is said, you choose it among the 99 its speech model knows, with
   no other download. What you say and what others send you each keep their own choice.
+- **Help from someone you trust** (Android): with a second, small app, **Erevos Help**, someone you verified in person can
+  also tap, scroll and write on the phone whose screen you show, once you say yes in that call, for 15 minutes at most and
+  with **Stop** over everything. They can never open Erevos, install an app, or change permissions and the lock (#285).
 
 ### Under the hood
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+<!-- No events while nobody helps (Hand.java asks for them only then). canTakeScreenshot: only to ask
+     Android whether a window lets itself be pictured, as a bank's does not; the picture is thrown away. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canPerformGestures="true"
+    android:canRetrieveWindowContent="true"
+    android:canTakeScreenshot="true"
+    android:isAccessibilityTool="false"
+    android:description="@string/permission_what"
+    android:summary="@string/permission_short"
+    android:settingsActivity="app.erevos.help.Main" />

@@ -4,6 +4,7 @@
 
 import { frameKeys, newFrameHalf, videoIsVp8, vp8Only, type FrameKeys } from './call-frames';
 import { wayIsStraight } from './call-quality';
+import { CallHelp, type HelpHand } from './call-help';
 import { MAX_SDP, type CallEnd, type CallSignal } from './call-signal';
 import { randomBytes, toHex } from './crypto';
 import { forgetCallRelays, type CallRelay } from './relay';
@@ -190,6 +191,8 @@ export interface Rtc {
   recording?(told: (recorded: boolean) => void): (() => void) | null;
   /** This device's screen, shown in a call. */
   screen?: Screens;
+  /** Erevos Help on this phone (lib/help.ts), for one who helps on its screen while it is shown. */
+  help?: HelpHand;
 }
 
 /** Why a shared screen of ours is no longer shown: stopped here; from outside Erevos, by the notice or the
@@ -250,6 +253,9 @@ export type CallEvents = {
   /** An answer without our camera still says video goes both ways, as other XMPP apps expect: our
    *  camera, turned on later, goes on it with nothing more to say. */
   bothWays?: boolean;
+  /** The contact's name, when the owner let them ask to help on this phone and checked their key in
+   *  person; null when not (lib/help.ts). Without it nobody may ask. */
+  helper?(): Promise<string | null>;
 };
 
 export type CallOptions = {
@@ -752,6 +758,9 @@ export class Call {
   private keys: FrameKeys | null = null;
   private keysSet = false;
 
+  /** Help on the screen that is shown (lib/call-help.ts), on either side. */
+  readonly help: CallHelp;
+
   private constructor(id: string, outgoing: boolean, offer: string, options: CallOptions) {
     this.id = id;
     this.peer = options.peer;
@@ -760,6 +769,19 @@ export class Call {
     this.state = outgoing ? 'calling' : 'incoming';
     this.offer = offer;
     this.options = options;
+    const { helper } = options.events;
+    this.help = new CallHelp({
+      id,
+      say: (signal) => this.say(signal),
+      changed: () => this.changed(),
+      sharing: () => this.sharing === 'on',
+      covered: () => options.rtc.screen?.covered() === true,
+      watching: () => this.theyShare && this.state === 'connected',
+      theyCovered: () => this.theyCovered,
+      sayScreen: () => this.sayScreen(),
+      hand: options.frames ? options.rtc.help : undefined,
+      ...(helper ? { helper } : {}),
+    });
   }
 
   /** Calls a contact. Throws if a call is already in progress. */
@@ -977,7 +999,9 @@ export class Call {
       this.changed();
     } else if (signal.kind === 'screen' && this.theyTakeScreen && signal.n > this.heardScreen) {
       this.heardScreen = signal.n;
-      this.theirScreen(signal.on, signal.covered === true, signal.arrow === true);
+      this.theirScreen(signal.on, signal.covered === true, signal.arrow === true, signal.help === true);
+    } else if (signal.kind === 'helpask' || signal.kind === 'helping' || signal.kind === 'act') {
+      if (this.theyTakeScreen && this.state === 'connected') this.help.receive(signal);
     } else if (signal.kind === 'point' && this.sharing === 'on' && signal.n > this.heardPoint) {
       this.heardPoint = signal.n;
       const screens = this.options.rtc.screen;
@@ -1259,7 +1283,7 @@ export class Call {
       await this.answerChange(sdp);
       if (screen) {
         // Their screen: seen, and the call stays what it was. Whether it is covered comes with their next word.
-        this.theirScreen(true, this.theyCovered, this.theyTakePoints);
+        this.theirScreen(true, this.theyCovered, this.theyTakePoints, this.help.mayAsk);
         return;
       }
       // Their picture, added to a voice call: it shows, and our camera stays off until turned on.
@@ -1609,7 +1633,11 @@ export class Call {
         else {
           this.sharing = 'on';
           this.sayScreen();
-          this.screenAgain = setInterval(() => this.sayScreen(), SCREEN_AGAIN_MS);
+          this.screenAgain = setInterval(() => {
+            this.sayScreen();
+            void this.help.look();
+          }, SCREEN_AGAIN_MS);
+          void this.help.look();
           void this.lookAtWay();
           this.setPictures();
         }
@@ -1627,6 +1655,7 @@ export class Call {
   stopScreen(why: ScreenEnd = 'here'): void {
     if (this.sharing === 'no' || this.state === 'ended' || this.stopAsked) return;
     this.stopAsked = why;
+    this.help.stop(why === 'locked' ? 'locked' : 'stopped');
     // At once, whatever still waits: nothing more of the screen is taken.
     this.screen?.open.close();
     // On its way to them: put away once their answer came, or did not.
@@ -1714,6 +1743,7 @@ export class Call {
 
   // The call is over: all of it goes, with nothing said.
   private dropScreen() {
+    this.help.drop();
     this.screen?.open.close();
     this.screen = null;
     this.stopAsked ??= 'here';
@@ -1731,10 +1761,10 @@ export class Call {
   private sayScreen() {
     const on = this.sharing === 'on';
     const screens = this.options.rtc.screen;
-    this.say({ id: this.id, kind: 'screen', on, n: ++this.saidScreen, ...(on && screens?.covered() ? { covered: true as const } : {}), ...(on && screens?.arrow() ? { arrow: true as const } : {}) });
+    this.say({ id: this.id, kind: 'screen', on, n: ++this.saidScreen, ...(on && screens?.covered() ? { covered: true as const } : {}), ...(on && screens?.arrow() ? { arrow: true as const } : {}), ...(on && this.help.may ? { help: true as const } : {}) });
   }
 
-  private theirScreen(on: boolean, covered: boolean, arrow: boolean) {
+  private theirScreen(on: boolean, covered: boolean, arrow: boolean, help: boolean) {
     // Both at once: the caller's goes on, the other's stops, on both phones the same. One the system
     // still asks about here gives way to theirs.
     if (on && this.sharing !== 'no') {
@@ -1745,7 +1775,8 @@ export class Call {
     this.theyShare = on;
     this.theyCovered = on && covered;
     this.theyTakePoints = on && arrow;
-    if (was !== `${this.theyShare} ${this.theyCovered} ${this.theyTakePoints}`) this.changed();
+    const other = this.help.screen(on, help);
+    if (other || was !== `${this.theyShare} ${this.theyCovered} ${this.theyTakePoints}`) this.changed();
   }
 
   /** Points at their screen, `x` across and `y` down it, 0 to 1: at most one in POINT_EVERY_MS goes, the last. */

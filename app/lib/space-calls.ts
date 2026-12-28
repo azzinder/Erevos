@@ -12,6 +12,7 @@ import { callRelayThroughVpn } from './vpn';
 import { canRelaySeal } from './core';
 import { callHelpers, linksNow } from './direct';
 import { toBase64Url, type E2E } from './e2e';
+import { helperName } from './help';
 import { nearby, type Delivery } from './nearby';
 import { nostrReady } from './nostr';
 import { nostrOnlyWay } from './nostr-chats';
@@ -114,6 +115,10 @@ export const spaceCalls: CallPlace = {
     if (e2e.endpoint()) return true;
     if (e2e.queueOf(identity)?.sender && (await settings().catch(() => null))) return true;
     return directWith(e2e, identity) && e2e.readsOnNostr(identity) && nostrReady();
+  },
+  async helper(identity) {
+    const { e2e } = await spaceChats();
+    return helperName(e2e, identity);
   },
   async torChat(identity) {
     const { e2e } = await spaceChats();

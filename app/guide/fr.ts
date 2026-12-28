@@ -478,7 +478,7 @@ langue et en anglais, comme **Einstellungen · Settings**, pour qu’on les trou
 | **Général** | **Langue**, {~**Modules**, |}**Mises à jour**, **Donner Erevos à un téléphone proche** (Android), **Nouveautés**, **À propos d’Erevos**, **Soutenir Erevos** et **Autorisations** (Android et l’app web). Voir Langue ci-dessous, {~[Modules](#modules), |}[Mises à jour](#updates) et [Erevos vers un téléphone proche](#give-app). |
 | **Apparence** | **Style et couleurs** (rendu, verre, style, thème, couleurs et texte sur les zones colorées, avec l’aperçu), **Fond d’écran**, **Messages** (la forme des bulles), **Icônes du lanceur** (Android), **Widget** (Android) et **Vibrer au toucher** (Android). Voir [Apparence](#appearance). |
 | **Notifications** | **En arrière-plan** (Android et l’app pour ordinateur) : recevoir et sonner quand Erevos est fermé, et la notification des messages ; sur un ordinateur, si Erevos continue de tourner fenêtre fermée. **Notifications quand l’app est fermée** : Web Push dans l’app web, une app UnifiedPush sur Android. **Nombre sur l’icône** : combien de messages ne sont pas lus, sur l’icône d’Erevos. Voir [Sur un iPhone](#iphone) et [Sur un ordinateur](#desktop). |
-| **Confidentialité et sécurité** | **À quel point es-tu visible ?** (SPEED, ANONYMOUS ou INVISIBLE : qui voit ton adresse internet, et comment passent les appels), **Verrou et second mot de passe** (verrouiller à l’ouverture d’Erevos, le mot de passe, la confidentialité de l’écran, l’empreinte digitale ou le visage, le second mot de passe), **Discussions masquées** (les codes PIN des 4 emplacements), **Bouton de panique** (avec le mot de passe de panique), **Calculatrice à la place d’Erevos** (Android, dans Apparence), **Captures d’écran** (Android) et **Cette app web** (l’app web seulement). Voir [À quel point es-tu visible ?](#direct), [Verrou par mot de passe](#lock), [Second mot de passe](#second), [Discussions masquées](#hidden) et [Bouton de panique](#panic). Voir aussi [Me supprimer partout](#forget). |
+| **Confidentialité et sécurité** | **À quel point es-tu visible ?** (SPEED, ANONYMOUS ou INVISIBLE : qui voit ton adresse internet, et comment passent les appels), **Verrou et second mot de passe** (verrouiller à l’ouverture d’Erevos, le mot de passe, la confidentialité de l’écran, l’empreinte digitale ou le visage, le second mot de passe), **Discussions masquées** (les codes PIN des 4 emplacements), **L’aide d’une personne de confiance** (qui peut demander à toucher ce téléphone dans un appel), **Bouton de panique** (avec le mot de passe de panique), **Calculatrice à la place d’Erevos** (Android, dans Apparence), **Captures d’écran** (Android) et **Cette app web** (l’app web seulement). Voir [À quel point es-tu visible ?](#direct), [Verrou par mot de passe](#lock), [Second mot de passe](#second), [Discussions masquées](#hidden) et [Bouton de panique](#panic). Voir aussi [Me supprimer partout](#forget). |
 | **Serveur et réseaux** | **Voies**, **Serveur** (il ouvre **Ajouter un contact** avec **Pour les utilisateurs avancés** ouvert), **Serveur d’attache**, **Tor** (Android), **Nostr**{+,}{- et} **Radio LoRa** (Android){+, **Matrix**, **XMPP** et **Discussions Nostr**}. Voir [Discuter par un serveur](#relay), [Serveur d’attache](#home-relay), [Par Tor](#tor), [Par Nostr](#nostr){+,}{- et} [Par une radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) et [Discussions avec d’autres applis Nostr](#nostr-chats)}. |
 [~] | **Téléphone et SMS** (Android) | **Téléphone**, les réglages de l’app Téléphone, les mêmes que **Téléphone** → **Réglages**. **SMS**, en parties : **Erevos comme app SMS**, **Trouver Erevos derrière un numéro**, **SMS quand rien d’autre ne marche**, **Noms de tes contacts**, **Archivées, spam et corbeille**, **Filtre anti-spam**, **Numéros bloqués**, **Annuler l’envoi d’un SMS**, **Deux SIM** (seulement avec deux SIM) et **Nouveau SMS**. Voir [Téléphone](#phone) et [SMS](#sms). |
 | **Données et appareils** | **Sauvegardes**, **Morceaux de sauvegarde**, **Appareils associés** et **Discussions importées**. Voir [Sauvegardes](#backup), [Morceaux de sauvegarde chez des amis](#backup-pieces), [Appareils associés](#devices) et [Discussions importées](#import). |
@@ -2000,18 +2000,32 @@ appel manqué.
   passe directement ; rien que pour l’envoi, il peut prendre environ 2 Go par heure, et le téléphone chauffe. À l’appel suivant, c’est de nouveau Automatique.
 - **Montrer ton écran :** dans un appel, **Montrer l’écran** laisse l’autre côté voir en direct ce qu’il y a sur ton
   téléphone (Android), même hors d’Erevos, par exemple pour t’aider avec un réglage. Il regarde seulement et ne peut
-  rien toucher. {=Erevos} lui-même ne se voit jamais : à sa place, il y a du noir. Tout le reste se voit : photos,
-  autres applications, leurs notifications et ce que tu écris. Cela s’arrête avec **Arrêter de montrer**, avec
-  **Arrêter** dans sa notification, quand l’écran s’éteint ou se verrouille, et avec l’appel. Ta caméra est éteinte
-  pendant ce temps. Sur un ordinateur, tu choisis un écran ou une fenêtre, et Erevos couvre tes discussions tant que
-  tu montres. Un iPhone, le navigateur d’un téléphone et Sailfish OS peuvent seulement regarder. Les deux côtés ont
-  besoin d’un {=Erevos} aussi récent que celui-ci. Pas dans les appels de groupe{+, ni dans les appels XMPP et
-  Matrix}. Aucune banque et aucun service ne demande à voir ton écran : si on te le demande, mets fin à l’appel.
+  rien toucher, sauf si tu prépares **L’aide d’une personne de confiance**, plus bas. Erevos lui-même ne se voit
+  jamais : à sa place, il y a du noir. Tout le reste se voit : photos, autres applications, leurs notifications et ce
+  que tu écris. Cela s’arrête avec **Arrêter de montrer**, avec **Arrêter** dans sa notification, quand l’écran
+  s’éteint ou se verrouille, et avec l’appel. Ta caméra est éteinte pendant ce temps. Sur un ordinateur, tu choisis un
+  écran ou une fenêtre, et Erevos couvre tes discussions tant que tu montres. Un iPhone, le navigateur d’un téléphone
+  et Sailfish OS peuvent seulement regarder. Les deux côtés ont besoin d’un {=Erevos} aussi récent que celui-ci. Pas
+  dans les appels de groupe{+, ni dans les appels XMPP et Matrix}. Aucune banque et aucun service ne demande à voir
+  ton écran : si on te le demande, mets fin à l’appel.
 - **Pointer sur son écran :** quand un téléphone Android te montre son écran, touche l’image et une flèche à ton nom
   s’y affiche un instant. Elle n’appuie sur rien. Il lui faut une autorisation sur ce téléphone, **Superposition aux
-  autres applications**, qu’Erevos demande avant de montrer l’écran ; si Android ne laisse pas l’activer, ouvre
-  d’abord là-bas les **Infos de l’application** d’Erevos, touche ⋮ puis **Autoriser les paramètres restreints**.
+  autres applications**, qu’{=Erevos} demande avant de montrer l’écran ; si Android ne laisse pas l’activer, ouvre
+  d’abord là-bas les **Infos de l’application** d’{=Erevos}, touche ⋮ puis **Autoriser les paramètres restreints**.
   **Plus près** agrandit l’image, et le doigt la déplace.
+- **Laisser quelqu’un toucher à ta place :** sur Android, une personne de confiance peut aussi toucher le téléphone
+  que tu montres, par exemple pour agrandir les lettres. Il faut une deuxième petite appli, **Erevos Help**, et son
+  autorisation d’accessibilité : prépare-la une fois, quand personne n’est au téléphone avec toi, dans **Réglages →
+  Confidentialité et sécurité → L’aide d’une personne de confiance**, et choisis là qui peut demander. Seuls des
+  contacts que tu as vérifiés en personne peuvent être choisis, et personne n’est activé d’office. Dans un appel où tu
+  montres ton écran, l’autre côté touche **Demander à toucher**, et tu dis oui dans cet appel, pour 5, 10 ou 15
+  minutes. Pendant tout ce temps, un cadre rouge et le bouton **Arrêter** restent par-dessus tout, et quand tu touches
+  l’écran toi-même, tout attend. Il n’est jamais possible d’ouvrir Erevos, d’installer une appli, de changer les
+  autorisations ou le verrouillage, ni de toucher là où le téléphone reconnaît une banque ou un mot de passe. Erevos
+  Help reconnaît les banques à leur nom et aux écrans qui refusent d’être photographiés, une peut donc lui échapper :
+  garde ta banque fermée. Ce qui a été ouvert est noté dans Erevos Help pendant 30 jours, sur ton téléphone seulement,
+  jamais qui a aidé.
+  Pas là où la Protection Avancée d’Android est activée.
 - **Changer de caméra :** **Retourner** passe à la caméra suivante. Sur un ordinateur, il ne s’affiche que s’il y a plus
   d’une caméra.
 - **La discussion sur la vidéo :** dans un appel vidéo avec un contact, **Discussion** pose la discussion sur son

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+<resources>
+  <string name="permission_short">Perché una persona di fiducia ti aiuti in una chiamata Erevos</string>
+  <string name="permission_what">Con questa autorizzazione, una persona che hai scelto può toccare, scorrere e scrivere su questo telefono durante una chiamata Erevos, solo dopo il tuo sì in quella chiamata e per 15 minuti al massimo. Per tutto il tempo si vedono una cornice rossa e un pulsante Ferma. Il resto del tempo non fa nulla. Non può aprire Erevos, installare app né cambiare autorizzazioni e blocco. Non ha accesso a internet.</string>
+  <string name="title">Perché una persona di fiducia possa aiutarti</string>
+  <string name="once">Lo prepari una volta, con calma. Durante una chiamata Android potrebbe non permettere il passo 2.</string>
+  <string name="scam">Se qualcuno al telefono ti ha detto di installare questa app, fermati qui e riaggancia.</string>
+  <string name="step_erevos">Collegamento con Erevos</string>
+  <string name="step_erevos_found">Trovato su questo telefono.</string>
+  <string name="step_erevos_none">Nessun Erevos trovato su questo telefono. Installalo prima.</string>
+  <string name="step_permission">Autorizzazione di accessibilità</string>
+  <string name="step_permission_what">Con questa, chi ti aiuta può toccare il tuo schermo. Non fa nulla finché non dici sì in una chiamata.</string>
+  <string name="step_permission_on">Concessa. Non fa nulla finché non dici sì in una chiamata.</string>
+  <string name="open_settings">Apri le impostazioni di Android</string>
+  <string name="restricted">Se Android dice «Impostazione limitata»: apri le informazioni dell’app, tocca i tre puntini in alto e consenti le impostazioni limitate.</string>
+  <string name="app_info">Informazioni sull’app</string>
+  <string name="step_people">Chi può chiederlo</string>
+  <string name="step_people_what">Solo contatti che hai verificato di persona. Li scegli in Erevos.</string>
+  <string name="open_people">Scegli in Erevos</string>
+  <string name="see_opened">Vedi cosa è stato aperto</string>
+  <string name="opened_title">Cosa è stato aperto</string>
+  <string name="opened_kept">Resta solo su questo telefono, per 30 giorni, senza dire chi ha aiutato.</string>
+  <string name="opened_none">Nessuno ti ha ancora aiutato.</string>
+  <string name="opened_nothing">Non è stato aperto nulla.</string>
+  <string name="forget">Elimina l’elenco</string>
+  <string name="ok">OK</string>
+  <string name="not_opened">Non è stato possibile aprirlo.</string>
+  <string name="helps">%1$s sta toccando il tuo schermo</string>
+  <string name="ends_in">Finisce tra %1$s · Tocca lo schermo e si mette in attesa</string>
+  <string name="waits">In attesa · Finisce tra %1$s</string>
+  <string name="stop">Ferma</string>
+  <string name="over">È finita. Nessuno tocca più.</string>
+  <string name="over_what">%1$s non tocca più il tuo schermo. La chiamata continua.</string>
+  <string name="asks">%1$s chiede di toccare il tuo schermo</string>
+  <string name="asks_what">Rispondi nella chiamata, in Erevos.</string>
+  <string name="to_call">Alla chiamata</string>
+  <string name="not_now">Non ora</string>
+</resources>

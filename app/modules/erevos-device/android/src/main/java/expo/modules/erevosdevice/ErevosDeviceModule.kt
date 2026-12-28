@@ -49,7 +49,7 @@ class ErevosDeviceModule : Module() {
     // Where the phone was found, once findPlace started looking: lat, lon, how near, metres (-1
     // when the phone does not say) and how long ago, seconds; or `error` "timeout" when nothing
     // came in time.
-    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare")
+    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare", "onHelp")
 
     // Puts the text on the clipboard, on the main thread, as Android's clipboard wants. False when
     // there is no app context to reach it from.
@@ -146,6 +146,40 @@ class ErevosDeviceModule : Module() {
       Unit
     }
 
+    // Erevos Help (Help.kt, lib/help.ts): whether it is there and may tap; its own screen; the question
+    // of the one who helps over the app in front; and the help itself, told as onHelp.
+    Function("helpState") {
+      context?.let { Help.state(it) } ?: "none"
+    }
+
+    Function("helpOpen") {
+      context?.let { Help.open(it) } ?: false
+    }
+
+    Function("helpAsks") { who: String ->
+      context?.let { Help.asks(it, who) }
+      Unit
+    }
+
+    Function("helpAsksNoMore") {
+      Help.asksNoMore()
+      Unit
+    }
+
+    Function("helpBegin") { who: String, ms: Double ->
+      context?.let { Help.begin(it, who, ms) } ?: false
+    }
+
+    Function("helpAct") { kind: String, x: Double, y: Double, toX: Double, toY: Double, ms: Int, text: String ->
+      Help.act(kind, x, y, toX, toY, ms, text)
+      Unit
+    }
+
+    Function("helpEnd") {
+      Help.end()
+      Unit
+    }
+
     // Screenshots set to Always (lib/screen-privacy.ts): kept on the phone, so a screen that opens
     // before the app's code runs, as the phone's call screen does, is kept out too.
     Function("setSecureAlways") { on: Boolean ->
@@ -163,6 +197,7 @@ class ErevosDeviceModule : Module() {
       LivePlace.listener = { what -> sendEvent("onLivePlace", what) }
       NfcTouch.listener = { what -> sendEvent("onNfcTouch", what) }
       ScreenShare.listener = { why -> sendEvent("onScreenShare", mapOf("why" to why)) }
+      Help.listener = { how -> sendEvent("onHelp", how) }
       ScreenRecording.listener = { recorded -> sendEvent("onScreenRecording", mapOf("recorded" to recorded)) }
     }
 
@@ -173,6 +208,8 @@ class ErevosDeviceModule : Module() {
       ScreenRecording.listener = null
       ScreenRecording.stop()
       ScreenShare.listener = null
+      Help.listener = null
+      Help.end()
       context?.applicationContext?.let { ScreenShare.stop(it) }
       context?.applicationContext?.let { LivePlace.stop(it) }
     }

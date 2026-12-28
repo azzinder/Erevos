@@ -453,7 +453,7 @@ como **Ajustes · Settings**, para encontrarlo en un idioma que no sabes leer.
 | **General** | **Idioma**, {~**Módulos**, |}**Actualizaciones**, **Dar Erevos a un teléfono cercano** (Android), **Novedades**, **Acerca de Erevos**, **Apoyar Erevos** y **Permisos** (Android y la app web). Ver Idioma más abajo, {~[Módulos](#modules), |}[Actualizaciones](#updates) y [Erevos a un teléfono cercano](#give-app). |
 | **Apariencia** | **Estilo y colores** (acabado, cristal, estilo, tema, colores y texto sobre zonas de color, con la vista previa), **Fondo de pantalla**, **Mensajes** (la forma de las burbujas), **Iconos del lanzador** (Android), **Widget** (Android) y **Vibrar al tocar** (Android). Ver [Apariencia](#appearance). |
 | **Notificaciones** | **En segundo plano** (Android y la app de ordenador): recibir y sonar mientras Erevos está cerrado, y el aviso de mensajes; en un ordenador, si Erevos sigue funcionando con la ventana cerrada. **Notificaciones con la app cerrada**: Web Push en la app web, una app de UnifiedPush en Android. **Número en el icono**: cuántos mensajes no has leído, en el icono de Erevos. Ver [En un iPhone](#iphone) y [En un ordenador](#desktop). |
-| **Privacidad y seguridad** | **¿Cuánto se te ve?** (SPEED, ANONYMOUS o INVISIBLE: quién ve tu dirección de internet, y cómo van las llamadas), **Bloqueo y segunda contraseña** (bloquear al abrir Erevos, la contraseña, la privacidad de la pantalla, huella o cara, la segunda contraseña), **Chats ocultos** (los PIN de los 4 lugares), **Botón de pánico** (con la contraseña de pánico), **Calculadora en lugar de Erevos** (Android, en Apariencia), **Capturas de pantalla** (Android) y **Esta app web** (solo la app web). Ver [¿Cuánto se te ve?](#direct), [Bloqueo con contraseña](#lock), [Segunda contraseña](#second), [Chats ocultos](#hidden) y [Botón de pánico](#panic). Ver también [Borrarme de todas partes](#forget). |
+| **Privacidad y seguridad** | **¿Cuánto se te ve?** (SPEED, ANONYMOUS o INVISIBLE: quién ve tu dirección de internet, y cómo van las llamadas), **Bloqueo y segunda contraseña** (bloquear al abrir Erevos, la contraseña, la privacidad de la pantalla, huella o cara, la segunda contraseña), **Chats ocultos** (los PIN de los 4 lugares), **Ayuda de alguien de confianza** (quién puede pedir tocar en este teléfono en una llamada), **Botón de pánico** (con la contraseña de pánico), **Calculadora en lugar de Erevos** (Android, en Apariencia), **Capturas de pantalla** (Android) y **Esta app web** (solo la app web). Ver [¿Cuánto se te ve?](#direct), [Bloqueo con contraseña](#lock), [Segunda contraseña](#second), [Chats ocultos](#hidden) y [Botón de pánico](#panic). Ver también [Borrarme de todas partes](#forget). |
 | **Servidor y redes** | **Caminos**, **Servidor** (abre **Añadir un contacto** con **Para usuarios avanzados** abierto), **Servidor de casa**, **Tor** (Android), **Nostr**{+,}{- y} **Radio LoRa** (Android){+, **Matrix**, **XMPP** y **Chats de Nostr**}. Ver [Chatear a través de un servidor](#relay), [Servidor de casa](#home-relay), [A través de Tor](#tor), [A través de Nostr](#nostr){+,}{- y} [Con una radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) y [Chats con otras apps de Nostr](#nostr-chats)}. |
 [~] | **Teléfono y SMS** (Android) | **Teléfono**, los ajustes de la app de teléfono, los mismos que **Teléfono** → **Ajustes**. **SMS**, en partes: **Erevos como app de SMS**, **Descubrir Erevos en un número**, **SMS cuando nada más funciona**, **Nombres de tus contactos**, **Archivadas, spam y papelera**, **Filtro de spam**, **Números bloqueados**, **Deshacer el envío de un SMS**, **Dos SIM** (solo con dos SIM) y **SMS nuevo**. Ver [Teléfono](#phone) y [SMS](#sms). |
 | **Datos y dispositivos** | **Copias de seguridad**, **Piezas de copias**, **Dispositivos vinculados** y **Chats importados**. Ver [Copias de seguridad](#backup), [Piezas de copias con amigos](#backup-pieces), [Dispositivos vinculados](#devices) y [Chats importados](#import). |
@@ -1893,17 +1893,29 @@ trasera, y **Colgar**. Cada llamada deja una línea en el chat, como cuánto dur
   directamente; solo por lo que envías puede gastar unos 2 GB por hora, y calienta el teléfono. En la siguiente llamada vuelve a Automático.
 - **Mostrar tu pantalla:** en una llamada, **Mostrar pantalla** deja que la otra parte vea en directo lo que hay en tu
   teléfono (Android), también fuera de Erevos, por ejemplo para ayudarte con un ajuste. Solo mira, no puede tocar
-  nada. {=Erevos} no se ve nunca: en su lugar hay negro. Todo lo demás sí: fotos, otras aplicaciones, sus
-  notificaciones y lo que escribes. Termina con **Dejar de mostrar**, con **Detener** en su notificación, cuando la
-  pantalla se apaga o se bloquea, y con la llamada. Tu cámara está apagada mientras tanto. En un ordenador eliges una
-  pantalla o una ventana, y Erevos tapa tus chats mientras la muestras. Un iPhone, el navegador de un teléfono y
-  Sailfish OS solo pueden mirar. Las dos partes necesitan un {=Erevos} tan nuevo como este. No en llamadas de grupo{+,
-  ni en llamadas de XMPP y Matrix}. Ningún banco ni servicio pide ver tu pantalla: si te lo piden, termina la llamada.
+  nada, salvo que configures **Ayuda de alguien de confianza**, más abajo. Erevos no se ve nunca: en su lugar hay
+  negro. Todo lo demás sí: fotos, otras aplicaciones, sus notificaciones y lo que escribes. Termina con **Dejar de
+  mostrar**, con **Detener** en su notificación, cuando la pantalla se apaga o se bloquea, y con la llamada. Tu cámara
+  está apagada mientras tanto. En un ordenador eliges una pantalla o una ventana, y Erevos tapa tus chats mientras la
+  muestras. Un iPhone, el navegador de un teléfono y Sailfish OS solo pueden mirar. Las dos partes necesitan un
+  {=Erevos} tan nuevo como este. No en llamadas de grupo{+, ni en llamadas de XMPP y Matrix}. Ningún banco ni servicio
+  pide ver tu pantalla: si te lo piden, termina la llamada.
 - **Señalar en su pantalla:** mientras un teléfono Android te muestra su pantalla, toca la imagen y allí aparece un
   momento una flecha con tu nombre. No pulsa nada. Necesita un permiso en ese teléfono, **Mostrar sobre otras
-  aplicaciones**, que Erevos pide antes de mostrar la pantalla; si Android no deja activarlo, abre allí primero la
-  **Información de la aplicación** de Erevos, toca ⋮ y **Permitir ajustes restringidos**. **Más cerca** agranda la
+  aplicaciones**, que {=Erevos} pide antes de mostrar la pantalla; si Android no deja activarlo, abre allí primero la
+  **Información de la aplicación** de {=Erevos}, toca ⋮ y **Permitir ajustes restringidos**. **Más cerca** agranda la
   imagen, y el dedo la mueve.
+- **Dejar que alguien toque por ti:** en Android, alguien de confianza también puede tocar en el teléfono que
+  muestras, por ejemplo para agrandar las letras. Hace falta una segunda aplicación pequeña, **Erevos Help**, y su
+  permiso de accesibilidad: configúrala una vez, cuando no estés hablando con nadie por teléfono, en **Ajustes →
+  Privacidad y seguridad → Ayuda de alguien de confianza**, y elige allí quién puede pedirlo. Solo se pueden elegir
+  contactos que has verificado en persona, y nadie está activado de entrada. En una llamada en la que muestras tu
+  pantalla, la otra parte toca **Pedir tocar**, y tú dices que sí en esa llamada, durante 5, 10 o 15 minutos. Todo ese
+  tiempo se ven encima de todo un marco rojo y el botón **Parar**, y cuando tocas tú la pantalla, espera. Nunca puede
+  abrir Erevos, instalar una aplicación, cambiar permisos o el bloqueo, ni tocar donde el teléfono reconoce un banco o
+  una contraseña. Erevos Help conoce los bancos por su nombre y por las pantallas que no se dejan capturar, así que
+  alguno puede escapársele: mantén tu banco cerrado. Lo que se abrió queda anotado en Erevos Help durante 30 días,
+  solo en tu teléfono, nunca quién ayudó. No donde esté activada la Protección avanzada de Android.
 - **Cambiar de cámara:** **Girar** pasa a la siguiente cámara. En un ordenador solo aparece cuando hay más de una
   cámara.
 - **Chat sobre el vídeo:** en una videollamada con un contacto, **Chat** pone el chat sobre su imagen, transparente:

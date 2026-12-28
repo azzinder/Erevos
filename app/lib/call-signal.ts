@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { isFrameHalf } from './call-frames';
+import { checkedAct, isHelpEnd, type HelpAct, type HelpEnd } from './call-help';
 
 // What two phones say to each other to set up a call, inside end-to-end encrypted messages
 // (lib/e2e.ts). A call is a WebRTC connection (lib/call.ts). The offer and the answer carry each
@@ -55,12 +56,21 @@ export type CallSignal =
   // Said only to a phone whose offer or answer said `sav`.
   | { id: string; kind: 'saving'; on: boolean }
   // The one who says it shows its screen in the call (`on`), or no longer. `covered`: Erevos itself is
-  // in front there now, so the picture is black; `arrow`: it can show `point` on its screen. `n` counts
+  // in front there now, so the picture is black; `arrow`: it can show `point` on its screen; `help`: the
+  // one who sees it may ask to tap there too (lib/call-help.ts). `n` counts
   // these up, so one that comes late or twice is not taken. Said only to a phone whose offer or
   // answer said `scr`.
-  | { id: string; kind: 'screen'; on: boolean; n: number; covered?: true; arrow?: true }
+  | { id: string; kind: 'screen'; on: boolean; n: number; covered?: true; arrow?: true; help?: true }
   // Where the one who sees a shared screen points: how far across and down it, 0 to 1. Counted as above.
-  | { id: string; kind: 'point'; x: number; y: number; n: number };
+  | { id: string; kind: 'point'; x: number; y: number; n: number }
+  // The one who sees a shared screen asks to tap on it too (`on`), or no longer asks or taps. Said only to
+  // a phone whose `screen` said `help`. `at`: when, by the sender's clock, so what comes late is let go.
+  | { id: string; kind: 'helpask'; on: boolean; n: number; at: number }
+  // The one whose screen it is: they may (`on`), `left` milliseconds more, but not where they are now
+  // (`blocked`), or not while the owner's finger is on it (`waits`); or they may not, and `why`.
+  | { id: string; kind: 'helping'; on: boolean; n: number; left?: number; blocked?: true; waits?: true; why?: HelpEnd }
+  // What the one who helps did on that screen.
+  | { id: string; kind: 'act'; n: number; at: number; act: HelpAct };
 
 /** Longest session description sent: it must fit in one message with room to spare. */
 export const MAX_SDP = 12_000;
@@ -76,6 +86,7 @@ export function isCallId(value: unknown): value is string {
 }
 
 const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0;
+const isTime = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0;
 const isPart = (value: unknown): value is number => typeof value === 'number' && value >= 0 && value <= 1;
 
 const isSdp = (value: unknown): value is string =>
@@ -106,10 +117,20 @@ export function decodeCall(value: unknown): CallSignal | null {
       return typeof v.on === 'boolean' ? { id, kind: 'saving', on: v.on } : null;
     case 'screen':
       return typeof v.on === 'boolean' && isCount(v.n)
-        ? { id, kind: 'screen', on: v.on, n: v.n, ...(v.covered === true ? { covered: true as const } : {}), ...(v.arrow === true ? { arrow: true as const } : {}) }
+        ? { id, kind: 'screen', on: v.on, n: v.n, ...(v.covered === true ? { covered: true as const } : {}), ...(v.arrow === true ? { arrow: true as const } : {}), ...(v.help === true ? { help: true as const } : {}) }
         : null;
     case 'point':
       return isPart(v.x) && isPart(v.y) && isCount(v.n) ? { id, kind: 'point', x: v.x, y: v.y, n: v.n } : null;
+    case 'helpask':
+      return typeof v.on === 'boolean' && isCount(v.n) && isTime(v.at) ? { id, kind: 'helpask', on: v.on, n: v.n, at: v.at } : null;
+    case 'helping':
+      return typeof v.on === 'boolean' && isCount(v.n)
+        ? { id, kind: 'helping', on: v.on, n: v.n, ...(Number.isSafeInteger(v.left) && (v.left as number) >= 0 && (v.left as number) <= 3_600_000 ? { left: v.left as number } : {}), ...(v.blocked === true ? { blocked: true as const } : {}), ...(v.waits === true ? { waits: true as const } : {}), ...(isHelpEnd(v.why) ? { why: v.why } : {}) }
+        : null;
+    case 'act': {
+      const act = checkedAct(v.act);
+      return act && isCount(v.n) && isTime(v.at) ? { id, kind: 'act', n: v.n, at: v.at, act } : null;
+    }
     case 'end':
       if (!ENDS.includes(v.reason as CallEnd)) return null;
       // One answered elsewhere says where; without it, it says nothing.

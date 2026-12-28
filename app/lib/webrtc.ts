@@ -9,6 +9,7 @@ import { mediaDevices, RTCPeerConnection } from 'react-native-webrtc';
 import { device } from '../modules/erevos-device';
 import type { Connection, Rtc, Stream, Track } from './call';
 import type { FrameKeys } from './call-frames';
+import { helpHand } from './help';
 import { t } from './i18n';
 import { keepPrivate } from './screen-privacy';
 import { watchScreenRecording } from './screen-recording';
@@ -86,6 +87,7 @@ export const rtc: Rtc = {
   // Android 15 and later: whether the screen is being recorded (lib/screen-recording.ts).
   recording: watchScreenRecording,
   screen: phoneScreens(phone),
+  help: helpHand,
   async frames(connection: Connection, keys: FrameKeys) {
     const id = (connection as unknown as { _pcId?: unknown })._pcId;
     if (typeof id !== 'number' || !native?.callFrames) return false;

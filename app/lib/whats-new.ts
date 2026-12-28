@@ -27,6 +27,7 @@ export const NEXT: Changes = {
   forYou: [
     mark("**Show your screen in a call**: in an Erevos call, **Show screen** lets the other side see live what is on your Android phone or your computer, outside Erevos too, for help with a setting for example. They only watch. Your chats are never in the picture. On an Android phone they can point with an arrow, once you allow it. Both sides need this version."),
     mark("**Choose the language spoken** in **In words** and **Speak to write**: Erevos still finds it by itself, and where it takes it for another, you choose it, with no other download. What you say and what others send you each keep their own choice."),
+    mark("**Help from someone you trust**: on Android, with a second small app, **Erevos Help**, someone you verified in person can also tap on the phone whose screen you show, to make the letters larger for example. You say yes in that call, for 15 minutes at most, and **Stop** shows over everything. Set it up from Settings, when nobody is on the phone with you."),
   ],
   underTheHood: [],
 };

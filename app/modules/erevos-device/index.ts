@@ -15,6 +15,8 @@ export type DeviceEvents = {
   onScreenRecording: (event: { recorded: boolean }) => void;
   /** The screen shown in a call must stop: Stop on its notice (`outside`), or the phone's screen went off (`locked`). Missing in a build before it. */
   onScreenShare: (event: { why: 'outside' | 'locked' }) => void;
+  /** How a help through Erevos Help goes (helpBegin): `state`, with `left` ms, whether they may not tap there (`blocked`), whether it waits for the owner's finger (`waits`); or that it `ended` (`why`), could not begin (`refused`), or Erevos Help is `gone`. Missing in a build before it. */
+  onHelp: (event: { what: string; left?: number; blocked?: boolean; waits?: boolean; why?: string }) => void;
 };
 
 /**
@@ -104,6 +106,18 @@ type Device = {
   askArrow?(): boolean;
   /** Shows the arrow there, 0 to 1 across and down the screen, for a moment, with `name` beside it. */
   arrowAt?(x: number, y: number, name: string): void;
+  /** Erevos Help, the app that taps for one who helps (Help.kt, lib/help.ts): not installed (`none`), not signed as this app is (`strange`), without its permission (`off`), or `ready`. Missing in a build before it, as the six below. */
+  helpState?(): 'none' | 'strange' | 'off' | 'ready';
+  /** Opens it. */
+  helpOpen?(): boolean;
+  /** Says over the app in front that `who` asks to help. */
+  helpAsks?(who: string): void;
+  helpAsksNoMore?(): void;
+  /** `who` helps from now for `ms`: false when it cannot start; the rest is told as onHelp. */
+  helpBegin?(who: string, ms: number): boolean;
+  /** What they do: `tap`, `hold`, `swipe`, `back`, `home` or `type`, at places 0 to 1 across and down the screen. */
+  helpAct?(kind: string, x: number, y: number, toX: number, toY: number, ms: number, text: string): void;
+  helpEnd?(): void;
   /** Screenshots set to Always, kept on the phone so screens that open before the app's code runs (a call's) are kept out too (SecureScreens.kt). Missing in a build before it. */
   setSecureAlways?(on: boolean): boolean;
   /** The curtain over a space with a password lock (Curtain.kt, lib/curtain.ts): from now on the phone covers the screens as they go out of sight, in the colour `ground` (Android's own number for it), and keeps them covered when they come back after more than `after` ms; under 0, no longer. Missing in a build before it, as the four below. */

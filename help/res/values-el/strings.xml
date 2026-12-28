@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+<resources>
+  <string name="permission_short">Για να σε βοηθά κάποιος δικός σου σε κλήση Erevos</string>
+  <string name="permission_what">Με αυτήν, κάποιος που διάλεξες μπορεί να πατά, να κυλά και να γράφει σε αυτό το κινητό μέσα σε κλήση Erevos, μόνο αφού πεις «ναι» σε εκείνη την κλήση, και για 15 λεπτά το πολύ. Όλη την ώρα φαίνονται κόκκινο πλαίσιο και κουμπί «Στοπ». Όλες τις άλλες ώρες δεν κάνει τίποτα. Δεν μπορεί να ανοίξει το Erevos, να εγκαταστήσει εφαρμογές ή να αλλάξει άδειες και κλείδωμα. Δεν έχει πρόσβαση στο internet.</string>
+  <string name="title">Για να μπορεί να σε βοηθήσει κάποιος δικός σου</string>
+  <string name="once">Το στήνεις μία φορά, με ησυχία. Όσο μιλάς σε κλήση, το Android μπορεί να μην αφήνει το βήμα 2.</string>
+  <string name="scam">Αν σου είπε κάποιος στο τηλέφωνο να βάλεις αυτή την εφαρμογή, σταμάτα εδώ και κλείσε του.</string>
+  <string name="step_erevos">Σύνδεση με το Erevos</string>
+  <string name="step_erevos_found">Βρέθηκε σε αυτό το κινητό.</string>
+  <string name="step_erevos_none">Δεν βρέθηκε Erevos σε αυτό το κινητό. Εγκατάστησέ το πρώτα.</string>
+  <string name="step_permission">Άδεια προσβασιμότητας</string>
+  <string name="step_permission_what">Με αυτήν ο βοηθός πατά στην οθόνη σου. Δεν κάνει τίποτα μέχρι να πεις «ναι» μέσα σε κλήση.</string>
+  <string name="step_permission_on">Δόθηκε. Δεν κάνει τίποτα μέχρι να πεις «ναι» μέσα σε κλήση.</string>
+  <string name="open_settings">Άνοιγμα ρυθμίσεων του Android</string>
+  <string name="restricted">Αν το Android πει «Περιορισμένη ρύθμιση»: άνοιξε τα στοιχεία της εφαρμογής, πάτησε τις τρεις τελείες πάνω, και επίτρεψε τις περιορισμένες ρυθμίσεις.</string>
+  <string name="app_info">Στοιχεία εφαρμογής</string>
+  <string name="step_people">Ποιοι μπορούν να ζητήσουν</string>
+  <string name="step_people_what">Μόνο επαφές που έχεις επαληθεύσει από κοντά. Τους διαλέγεις μέσα στο Erevos.</string>
+  <string name="open_people">Διάλεξε στο Erevos</string>
+  <string name="see_opened">Δες τι άνοιξε</string>
+  <string name="opened_title">Τι άνοιξε</string>
+  <string name="opened_kept">Μένει μόνο σε αυτό το κινητό, για 30 μέρες, χωρίς το ποιος βοήθησε.</string>
+  <string name="opened_none">Δεν έχει βοηθήσει κανείς ακόμα.</string>
+  <string name="opened_nothing">Δεν άνοιξε τίποτα.</string>
+  <string name="forget">Διαγραφή της λίστας</string>
+  <string name="ok">Εντάξει</string>
+  <string name="not_opened">Δεν άνοιξε.</string>
+  <string name="helps">%1$s: πατά στο κινητό σου</string>
+  <string name="ends_in">Τελειώνει σε %1$s · Άγγιξε την οθόνη και περιμένει</string>
+  <string name="waits">Σε περιμένει · Τελειώνει σε %1$s</string>
+  <string name="stop">Στοπ</string>
+  <string name="over">Τελείωσε. Κανείς δεν πατά πια.</string>
+  <string name="over_what">%1$s: δεν πατά πια στο κινητό σου. Η κλήση συνεχίζεται.</string>
+  <string name="asks">%1$s: ζητά να πατά στο κινητό σου</string>
+  <string name="asks_what">Απαντάς μέσα στην κλήση, στο Erevos.</string>
+  <string name="to_call">Στην κλήση</string>
+  <string name="not_now">Όχι τώρα</string>
+</resources>

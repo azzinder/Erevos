@@ -70,6 +70,9 @@ export type Contact = {
    *  Only this phone knows it. Missing: over LoRa only when nothing else took it, or they were last
    *  heard on it. */
   lora?: true;
+  /** They may ask to help on this phone, in a call where its screen is shown to them (lib/help.ts):
+   *  set by the owner, for one whose key was checked in person (`verified`). Only this phone knows it. */
+  help?: true;
   /** The key of the small packets between the two (lib/small-packet.ts), base64url, made by either
    *  phone and given in a message (Message.sk); `skMe` this phone's number under it, `skCount` the
    *  count of the last it sealed, `skHas` that they said they have it (Message.skh). */
@@ -943,6 +946,7 @@ function checkedContact(value: unknown): Contact | null {
     ...(v.tor === true ? { tor: true as const } : {}),
     ...(checkedVoice(v.voice) ? { voice: checkedVoice(v.voice) } : {}),
     ...(v.lora === true ? { lora: true as const } : {}),
+    ...(v.help === true && isTime(v.verified) && v.verified > 0 ? { help: true as const } : {}),
     heldGot: heldTags(v.heldGot),
     heldRead: heldTags(v.heldRead),
     phone: isText(v.phone) && /^\+?\d{3,20}$/.test(v.phone) ? v.phone : '',

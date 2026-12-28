@@ -66,6 +66,9 @@ export type CallPlace = {
   /** Erevos's own calls, sealed in the chat's post-quantum encryption: their signals carry the halves
    *  of a key that encrypts the call's frames once more (lib/call-frames.ts). Not XMPP's or Matrix's. */
   frames?: boolean;
+  /** The contact's name, when they may ask to help on this phone while its screen is shown to them
+   *  (lib/help.ts, lib/call-help.ts); null when not. The space's own chats alone have it. */
+  helper?(identity: string): Promise<string | null>;
   /** Told of each call signal of a contact as it is read here: the space's own calls note it in the log for testing (lib/call-notes.ts). */
   came?(signal: CallSignal): void;
 };
@@ -150,6 +153,7 @@ function events(place: CallPlace, identity: string) {
     answerMedia: place.answerMedia ? (id: string, sdp: string | null) => place.answerMedia!(identity, id, sdp) : undefined,
     addsOnly: place.addsOnly,
     bothWays: place.bothWays,
+    helper: place.helper ? () => place.helper!(identity) : undefined,
     onChange: (call: Call) => {
       if (call.state === 'ended' && shown?.call === call) place.line(call.peer, call.outgoing, endedLine(call), call.id);
       changed();

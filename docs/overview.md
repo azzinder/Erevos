@@ -457,6 +457,8 @@ phones (a Pixel and two other Android phones) and computers:
 - `desktop/`: the Electron app.
 - `pwa/`: the web app's service worker, build and signing tools.
 - `sailfish/`: the Sailfish OS shell.
+- `help/`: Erevos Help, a small Android app of its own with the accessibility permission, for taps on a screen shown in a
+  call. See its [README](../help/README.md).
 - `transports/`: the Go module for lyrebird, Tor's pluggable transports for bridges.
 
 ## Build

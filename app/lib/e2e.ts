@@ -2907,6 +2907,23 @@ export class E2E {
     });
   }
 
+  /** Whether a contact may ask to help on this phone (Contact.help): only one checked in person, on the account's own phone. */
+  mayHelp(identity: string): boolean {
+    const contact = this.find(identity);
+    return contact?.help === true && !!contact.verified && !contact.request && !this.onLinkedDevice();
+  }
+
+  /** Lets a contact ask to help on this phone, or no longer. Refused for one whose key was not checked in person. */
+  setHelp(identity: string, on: boolean): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (!contact) throw new Error(t('No such contact.'));
+      if (on && (!contact.verified || contact.request || this.onLinkedDevice())) throw new Error(t('Only a contact you verified in person can be chosen.'));
+      const { help: _was, ...rest } = contact;
+      await this.save(this.withContact(on ? { ...rest, help: true as const } : rest));
+    });
+  }
+
   /** Whether the owner set what goes to `identity` to go over LoRa too (Contact.lora). */
   loraToo(identity: string): boolean {
     return this.find(identity)?.lora === true;
@@ -3601,7 +3618,8 @@ export class E2E {
     return this.run(async () => {
       const contact = this.find(identity);
       if (!contact?.verified) return;
-      const { verified: _verified, verifiedBy: _by, verifiedPq: _pq, ...rest } = contact;
+      // Who may help is one checked: checked again, they are chosen again.
+      const { verified: _verified, verifiedBy: _by, verifiedPq: _pq, help: _help, ...rest } = contact;
       await this.save(this.withContact(rest));
     });
   }
@@ -5272,6 +5290,7 @@ export class E2E {
       ...(known?.pqGiven && (stale || message.ag !== 1) ? { pqGiven: true as const } : {}),
       ...(known?.verified && known.verifiedBy ? { verifiedBy: known.verifiedBy } : {}),
       ...(known?.verified && known.verifiedPq ? { verifiedPq: true as const } : {}),
+      ...(known?.verified && known.help ? { help: true as const } : {}),
       // Someone new is asked about once, in their chat (Contact.toCheck).
       ...(known ? (known.toCheck && !known.verified ? { toCheck: true as const } : {}) : { toCheck: true as const }),
       // The name they go by stays, unless they say otherwise now. A conversation they start anew

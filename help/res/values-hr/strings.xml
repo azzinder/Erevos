@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+<resources>
+  <string name="permission_short">Da vam osoba od povjerenja pomogne u pozivu Erevosa</string>
+  <string name="permission_what">S ovim osoba koju ste odabrali može dodirivati, pomicati i pisati na ovom telefonu tijekom poziva u Erevosu, tek nakon što u tom pozivu kažete da, i najviše 15 minuta. Cijelo vrijeme vide se crveni okvir i dugme Zaustavi. Inače ne radi ništa. Ne može otvoriti Erevos, instalirati aplikacije ni mijenjati dozvole i zaključavanje. Nema pristup internetu.</string>
+  <string name="title">Da vam može pomoći osoba od povjerenja</string>
+  <string name="once">Ovo postavljate jednom, bez žurbe. Tijekom poziva Android možda neće dopustiti korak 2.</string>
+  <string name="scam">Ako vam je netko na telefonu rekao da instalirate ovu aplikaciju, stanite ovdje i prekinite vezu.</string>
+  <string name="step_erevos">Veza s Erevosom</string>
+  <string name="step_erevos_found">Pronađen na ovom telefonu.</string>
+  <string name="step_erevos_none">Na ovom telefonu nema Erevosa. Prvo ga instalirajte.</string>
+  <string name="step_permission">Dozvola za pristupačnost</string>
+  <string name="step_permission_what">S njom osoba koja pomaže može dodirivati vaš ekran. Ne radi ništa dok u pozivu ne kažete da.</string>
+  <string name="step_permission_on">Dana je. Ne radi ništa dok u pozivu ne kažete da.</string>
+  <string name="open_settings">Otvori postavke Androida</string>
+  <string name="restricted">Ako Android kaže «Ograničena postavka»: otvorite informacije o aplikaciji, dodirnite tri tačke gore i dozvolite ograničene postavke.</string>
+  <string name="app_info">Informacije o aplikaciji</string>
+  <string name="step_people">Tko može zatražiti</string>
+  <string name="step_people_what">Samo kontakti koje ste provjerili uživo. Birate ih u Erevosu.</string>
+  <string name="open_people">Odaberi u Erevosu</string>
+  <string name="see_opened">Pogledaj što je otvoreno</string>
+  <string name="opened_title">Što je otvoreno</string>
+  <string name="opened_kept">Ostaje samo na ovom telefonu, 30 dana, bez toga ko je pomogao.</string>
+  <string name="opened_none">Još nitko nije pomagao.</string>
+  <string name="opened_nothing">Ništa nije otvoreno.</string>
+  <string name="forget">Izbriši popis</string>
+  <string name="ok">U redu</string>
+  <string name="not_opened">Nije se otvorilo.</string>
+  <string name="helps">%1$s dodiruje vaš telefon</string>
+  <string name="ends_in">Završava za %1$s · Dodirnite ekran i čekat će vas</string>
+  <string name="waits">Čeka vas · Završava za %1$s</string>
+  <string name="stop">Zaustavi</string>
+  <string name="over">Gotovo je. Nitko više ne dodiruje.</string>
+  <string name="over_what">%1$s više ne dodiruje vaš telefon. Poziv se nastavlja.</string>
+  <string name="asks">%1$s traži da dodiruje vaš telefon</string>
+  <string name="asks_what">Odgovarate u pozivu, u Erevosu.</string>
+  <string name="to_call">Na poziv</string>
+  <string name="not_now">Ne sada</string>
+</resources>

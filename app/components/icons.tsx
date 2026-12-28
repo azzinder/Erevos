@@ -872,6 +872,28 @@ export function PointIcon({ color, size = 24 }: Props) {
   );
 }
 
+/** Asking to tap on their screen: a finger on a ring. */
+export function TapIcon({ color, size = 24 }: Props) {
+  const k = size / 24;
+  return (
+    <Grid size={size}>
+      <View style={[box(k, { x: 4.5, y: 1.5, w: 15, h: 15 }), { borderWidth: 2 * k, borderColor: color, borderRadius: 8 * k }]} />
+      <View style={[box(k, { x: 9, y: 7, w: 6, h: 15.5 }), { borderRadius: 3 * k, backgroundColor: color }]} />
+    </Grid>
+  );
+}
+
+/** Android's Home, on their phone: a house. */
+export function HouseIcon({ color, size = 24 }: Props) {
+  const k = size / 24;
+  return (
+    <Grid size={size}>
+      <View style={[box(k, { x: 5.9, y: 4.4, w: 12.2, h: 12.2 }), { borderTopWidth: 2 * k, borderLeftWidth: 2 * k, borderColor: color, borderTopLeftRadius: 2 * k, transform: [{ rotate: '45deg' }] }]} />
+      <View style={[box(k, { x: 5.5, y: 10, w: 13, h: 11 }), { borderLeftWidth: 2 * k, borderRightWidth: 2 * k, borderBottomWidth: 2 * k, borderColor: color, borderBottomLeftRadius: 2 * k, borderBottomRightRadius: 2 * k }]} />
+    </Grid>
+  );
+}
+
 /** Looking closer: a lens with a plus, or with a minus once closer. */
 export function CloserIcon({ color, size = 24, closer = false }: Props & { closer?: boolean }) {
   const k = size / 24;

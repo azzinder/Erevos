@@ -343,6 +343,26 @@ someone who holds the unlocked phone and looks closely, or who is let into one s
 If your safety depends on no one learning that a second space exists, keep these switches off and
 do not hand the unlocked phone over for long.
 
+## Someone who helps on the phone, in a call
+
+With Erevos Help ([help/README.md](../help/README.md)) installed and its accessibility permission given, a contact verified in
+person whom the owner switched on can ask, in a call where the phone's screen is shown, to tap on it. The owner says yes in
+that call, for at most 15 minutes. What it leaves open, and to whom:
+
+- **The helper** sees all that is shown, as anyone a screen is shown to, and can open, change or delete what the owner could
+  in any app that is not shut: photos, mail and other messengers among them. Erevos, installing, permissions, the lock,
+  known banks and wallets, password fields and windows that refuse their picture are shut. The owner watches, and Stop, a
+  touch or the lock ends or holds it.
+- **A bank Erevos Help does not know**, whose windows let their picture be taken, is not shut; before Android 14, where
+  that cannot be asked, no bank it does not know is. Erevos asks for banks to be
+  closed before each yes.
+- **Someone on the phone who talks the owner into it** needs a contact verified face to face first, which a stranger is
+  not. A person the owner does know and trusts wrongly is not stopped by this.
+- **The permission itself** stays given between calls. Erevos Help has no internet access and answers only an Erevos signed
+  with its own key, so another app gains nothing from it; a compromised Android does not need it.
+- **Whoever opens Erevos Help** on the unlocked phone sees what was opened while someone helped, and when, for 30 days. It
+  has no lock, so it keeps no name of who helped: that would say who is in Erevos, or in a second space.
+
 ## Out of scope
 
 - **Process memory.** While a space is open, its key and the conversations' secrets are in the

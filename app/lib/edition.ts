@@ -53,9 +53,9 @@ export function editionName(edition: Edition = EDITION): string {
 
 /** `text` (already in the app's language) with the app's name as `edition` has it: in Erevos+ each
  *  «Erevos» is «Erevos+», in Erevos Lite «Erevos Lite», so the same words serve both editions in every language. A word that names
- *  more than the app is left: ErevosGram, a path or address (azzinder/Erevos, Erevos.apk). */
+ *  more than the app is left: ErevosGram, Erevos Help (help/, one app for all three), a path or address (azzinder/Erevos, Erevos.apk). */
 export function named(text: string, edition: Edition = EDITION): string {
-  return edition === 'erevos' ? text : text.replace(/(?<![\w/.-])Erevos(?![\w+/-])(?!\.\w)(?! Lite\b)/g, editionName(edition));
+  return edition === 'erevos' ? text : text.replace(/(?<![\w/.-])Erevos(?![\w+/-])(?!\.\w)(?! (?:Lite|Help)\b)/g, editionName(edition));
 }
 
 /** Whether `t` gives the edition's own name (lib/i18n.ts): always in the app; the checks read the
@@ -80,7 +80,7 @@ export function namedFor(key: string, words: string, edition: Edition = EDITION)
   if (edition === 'erevos' || namesEditions(key)) return words;
   const keep = KEEPS_SOME.get(key);
   if (!keep) return named(words, edition);
-  const name = /(?<![\w/.-])Erevos(?![\w+/-])(?!\.\w)(?! Lite\b)/g;
+  const name = /(?<![\w/.-])Erevos(?![\w+/-])(?!\.\w)(?! (?:Lite|Help)\b)/g;
   if ((words.match(name)?.length ?? 0) !== keep.length) return words;
   let at = 0;
   return words.replace(name, (found) => (keep[at++] ? found : editionName(edition)));

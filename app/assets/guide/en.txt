@@ -426,7 +426,7 @@ phone's own settings do. In the other languages it is named in that language and
 | **General** | **Language**, {~**Modules**, |}**Updates**, **Give Erevos to a phone nearby** (Android), **What's new**, **About Erevos**, **Support Erevos** and **Permissions** (Android and the web app). See Language below, {~[Modules](#modules), |}[Updates](#updates) and [Erevos to a phone nearby](#give-app). |
 | **Appearance** | **Style and colours** (look, glass, style, theme, colours and text on coloured areas, with the preview), **Wallpaper**, **Messages** (the bubbles' shape), **Launcher icons** (Android), **Widget** (Android) and **Vibrate on touch** (Android). See [Appearance](#appearance). |
 | **Notifications** | **In the background** (Android and the computer app): receiving and ringing while Erevos is closed, and the notice for messages; on a computer, whether Erevos keeps running with its window closed. **Notifications while closed**: Web Push in the web app, a UnifiedPush app on Android. **Number on the icon**: how many messages are not read, on Erevos's icon. See [On an iPhone](#iphone) and [On a computer](#desktop). |
-| **Privacy and security** | **How visible are you?** (SPEED, ANONYMOUS or INVISIBLE: who sees your internet address, and how calls go), **Lock and second password** (lock when Erevos opens, the password, screen privacy, fingerprint or face, the second password), **Hidden chats** (the PINs of the 4 places), **Panic button** (with the panic password), **Calculator in place of Erevos** (Android, under Appearance), **Screenshots** (Android) and **This web app** (the web app only). See [How visible are you?](#direct), [Password lock](#lock), [Second password](#second), [Hidden chats](#hidden) and [Panic button](#panic). See also [Delete me from everywhere](#forget). |
+| **Privacy and security** | **How visible are you?** (SPEED, ANONYMOUS or INVISIBLE: who sees your internet address, and how calls go), **Lock and second password** (lock when Erevos opens, the password, screen privacy, fingerprint or face, the second password), **Hidden chats** (the PINs of the 4 places), **Help from someone you trust** (who can ask to tap on this phone in a call), **Panic button** (with the panic password), **Calculator in place of Erevos** (Android, under Appearance), **Screenshots** (Android) and **This web app** (the web app only). See [How visible are you?](#direct), [Password lock](#lock), [Second password](#second), [Hidden chats](#hidden) and [Panic button](#panic). See also [Delete me from everywhere](#forget). |
 | **Server and networks** | **Ways**, **Server** (it opens **Add a contact** with **For advanced users** open), **Home server**, **Tor** (Android), **Nostr**{+,}{- and} **LoRa radio** (Android){+, **Matrix**, **XMPP** and **Nostr chats**}. See [Chat through a server](#relay), [Home server](#home-relay), [Through Tor](#tor), [Through Nostr](#nostr){+,}{- and} [Over a LoRa radio](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) and [Chats with other Nostr apps](#nostr-chats)}. |
 [~] | **Phone and SMS** (Android) | **Phone**, the phone app's settings, the same as **Phone** → **Settings**. **SMS**, in parts: **Erevos as the SMS app**, **Find Erevos on a number**, **SMS when nothing else works**, **Names from your contacts**, **Archived, Spam and Trash**, **Spam filter**, **Blocked numbers**, **Taking an SMS back**, **Two SIMs** (only with two SIMs) and **New SMS**. See [Phone](#phone) and [SMS](#sms). |
 | **Data and devices** | **Backups**, **Backup pieces**, **Linked devices** and **Imported chats**. See [Backups](#backup), [Backup pieces with friends](#backup-pieces), [Linked devices](#devices) and [Imported chats](#import). |
@@ -1758,17 +1758,28 @@ a missed call.
   small (360p), if their {=Erevos} has this too. **1080p** makes the picture you send larger, only while the call goes
   straight; it can take about 2 GB an hour for what you send alone, and warms the phone. For the next call it is Automatic again.
 - **Show your screen:** in a call, **Show screen** lets the other side see live what is on your phone (Android),
-  outside Erevos too, for help with a setting for example. They only watch and cannot tap anything. {=Erevos} itself
-  is never seen: where it is, they see black. Everything else is: photos, other apps, their notifications and what you
-  type. It stops with **Stop showing it**, with **Stop** in its notice, as the screen goes off or locks, and with the
-  call. Your camera is off meanwhile. On a computer you choose a screen or a window, and Erevos covers your chats
-  while you show it. An iPhone, a phone's browser and Sailfish OS can only watch. Both sides need an {=Erevos} as new
-  as this one. Not in group calls{+, nor in XMPP and Matrix calls}. No bank and no service asks to see your screen: if
-  someone does, end the call.
+  outside Erevos too, for help with a setting for example. They only watch and cannot tap anything, unless you set up
+  **Help from someone you trust**, below. Erevos itself is never seen: where it is, they see black. Everything else
+  is: photos, other apps, their notifications and what you type. It stops with **Stop showing it**, with **Stop** in
+  its notice, as the screen goes off or locks, and with the call. Your camera is off meanwhile. On a computer you
+  choose a screen or a window, and Erevos covers your chats while you show it. An iPhone, a phone's browser and
+  Sailfish OS can only watch. Both sides need an {=Erevos} as new as this one. Not in group calls{+, nor in XMPP and
+  Matrix calls}. No bank and no service asks to see your screen: if someone does, end the call.
 - **Point on their screen:** while an Android phone shows you its screen, tap the picture and an arrow with your name
   shows there for a moment. It presses nothing. It needs one permission on their phone, **Display over other apps**,
-  which Erevos asks for before they show the screen; if Android does not let them turn it on, open Erevos's **App
-  info**, tap ⋮ and **Allow restricted settings** first. **Closer** makes the picture larger, and a finger moves it.
+  which {=Erevos} asks for before they show the screen; if Android does not let them turn it on, open {=Erevos}'s
+  **App info**, tap ⋮ and **Allow restricted settings** first. **Closer** makes the picture larger, and a finger moves
+  it.
+- **Let someone tap for you:** on Android, someone you trust can also tap on the phone you show, to make the letters
+  larger for example. It needs a second, small app, **Erevos Help**, and its accessibility permission: set it up once,
+  when nobody is on the phone with you, from **Settings → Privacy and security → Help from someone you trust**, and
+  choose there who can ask. Only contacts you verified in person can be chosen, and nobody is on by default. In a call
+  where you show your screen they press **Ask to tap**, and you say yes in that call, for 5, 10 or 15 minutes. All the
+  while a red frame and a **Stop** button show over everything, and when you touch the screen yourself they wait. They
+  can never open Erevos, install an app, change permissions or the lock, or tap where the phone recognises a bank or a
+  password. Erevos Help knows the banks by their names and by the screens they close to pictures, so one may escape
+  it: keep your bank closed. What was opened is listed in Erevos Help for 30 days, on your phone only, never who helped. Not where
+  Android's Advanced Protection is on.
 - **Switch camera:** **Flip** moves to the next camera. On a computer it shows only when there is more than one camera.
 - **Chat over the video:** in a video call with a contact, **Chat** lays the chat over their picture, see-through:
   drag it by its top, make it bigger or smaller by its corner, and write as in the chat. ✕ or **Chat** again hides it.

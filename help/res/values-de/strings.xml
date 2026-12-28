@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+<resources>
+  <string name="permission_short">Damit dir jemand, dem du vertraust, in einem Erevos-Anruf helfen kann</string>
+  <string name="permission_what">Damit kann jemand, den du ausgewählt hast, während eines Erevos-Anrufs auf diesem Handy tippen, scrollen und schreiben, erst nachdem du in diesem Anruf Ja gesagt hast, und höchstens 15 Minuten lang. Die ganze Zeit sind ein roter Rahmen und eine Stopp-Taste zu sehen. Sonst tut es nichts. Es kann Erevos nicht öffnen, keine Apps installieren und weder Berechtigungen noch die Sperre ändern. Es hat keinen Internetzugang.</string>
+  <string name="title">Damit dir jemand helfen kann, dem du vertraust</string>
+  <string name="once">Du richtest es einmal ein, in Ruhe. Während eines Anrufs lässt Android Schritt 2 vielleicht nicht zu.</string>
+  <string name="scam">Wenn dir jemand am Telefon gesagt hat, du sollst diese App installieren, hör hier auf und leg auf.</string>
+  <string name="step_erevos">Verbindung mit Erevos</string>
+  <string name="step_erevos_found">Auf diesem Handy gefunden.</string>
+  <string name="step_erevos_none">Auf diesem Handy wurde kein Erevos gefunden. Installiere es zuerst.</string>
+  <string name="step_permission">Berechtigung für Bedienungshilfen</string>
+  <string name="step_permission_what">Damit kann die helfende Person auf deinem Bildschirm tippen. Sie tut nichts, bis du in einem Anruf Ja sagst.</string>
+  <string name="step_permission_on">Erteilt. Sie tut nichts, bis du in einem Anruf Ja sagst.</string>
+  <string name="open_settings">Android-Einstellungen öffnen</string>
+  <string name="restricted">Wenn Android «Eingeschränkte Einstellung» meldet: Öffne die App-Info, tippe oben auf die drei Punkte und erlaube eingeschränkte Einstellungen.</string>
+  <string name="app_info">App-Info</string>
+  <string name="step_people">Wer fragen darf</string>
+  <string name="step_people_what">Nur Kontakte, die du persönlich überprüft hast. Du wählst sie in Erevos aus.</string>
+  <string name="open_people">In Erevos auswählen</string>
+  <string name="see_opened">Ansehen, was geöffnet wurde</string>
+  <string name="opened_title">Was geöffnet wurde</string>
+  <string name="opened_kept">Bleibt nur auf diesem Handy, 30 Tage lang, ohne wer geholfen hat.</string>
+  <string name="opened_none">Noch hat niemand geholfen.</string>
+  <string name="opened_nothing">Es wurde nichts geöffnet.</string>
+  <string name="forget">Liste löschen</string>
+  <string name="ok">OK</string>
+  <string name="not_opened">Es ließ sich nicht öffnen.</string>
+  <string name="helps">%1$s tippt auf deinem Handy</string>
+  <string name="ends_in">Endet in %1$s · Berühre den Bildschirm, dann wird gewartet</string>
+  <string name="waits">Es wird auf dich gewartet · Endet in %1$s</string>
+  <string name="stop">Stopp</string>
+  <string name="over">Es ist vorbei. Niemand tippt mehr.</string>
+  <string name="over_what">%1$s tippt nicht mehr auf deinem Handy. Der Anruf geht weiter.</string>
+  <string name="asks">%1$s möchte auf deinem Handy tippen</string>
+  <string name="asks_what">Du antwortest im Anruf, in Erevos.</string>
+  <string name="to_call">Zum Anruf</string>
+  <string name="not_now">Nicht jetzt</string>
+</resources>

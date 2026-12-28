@@ -445,7 +445,7 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
 | **Općenito** | **Jezik**, {~**Moduli**, |}**Ažuriranja**, **Daj Erevos obližnjem telefonu** (Android), **Šta je novo**, **O Erevosu**, **Podržite Erevos** i **Dozvole** (Android i web-aplikacija). Pogledajte Jezik ispod, {~[Moduli](#modules), |}[Ažuriranja](#updates) i [Erevos obližnjem telefonu](#give-app). |
 | **Izgled** | **Stil i boje** (površina, staklo, stil, tema, boje i tekst na obojenim površinama, s pregledom), **Pozadina**, **Poruke** (oblik oblačića), **Ikone u pokretaču** (Android), **Widget** (Android) i **Vibracija na dodir** (Android). Pogledajte [Izgled](#appearance). |
 | **Obavijesti** | **U pozadini** (Android i aplikacija za računar): primanje i zvonjenje dok je Erevos zatvoren, i obavijest o porukama; na računaru, ostaje li Erevos pokrenut sa zatvorenim prozorom. **Obavijesti dok je Erevos zatvoren**: Web Push u web-aplikaciji, UnifiedPush aplikacija na Androidu. **Broj na ikoni**: koliko poruka nije pročitano, na ikoni Erevosa. Pogledajte [Na iPhoneu](#iphone) i [Na računaru](#desktop). |
-| **Privatnost i sigurnost** | **Koliko ste vidljivi?** (SPEED, ANONYMOUS ili INVISIBLE: ko vidi vašu internet adresu, i kako idu pozivi), **Zaključavanje i druga lozinka** (zaključavanje pri otvaranju Erevosa, lozinka, privatnost ekrana, otisak prsta ili lice, druga lozinka), **Skriveni razgovori** (PIN-ovi 4 mjesta), **Gumb za paniku** (s lozinkom za paniku), **Kalkulator umjesto Erevosa** (Android, u Izgledu), **Snimci ekrana** (Android) i **Ova web-aplikacija** (samo web-aplikacija). Pogledajte [Koliko ste vidljivi?](#direct), [Zaključavanje lozinkom](#lock), [Druga lozinka](#second), [Skriveni razgovori](#hidden) i [Gumb za paniku](#panic). Vidi i [Obriši me odasvud](#forget). |
+| **Privatnost i sigurnost** | **Koliko ste vidljivi?** (SPEED, ANONYMOUS ili INVISIBLE: ko vidi vašu internet adresu, i kako idu pozivi), **Zaključavanje i druga lozinka** (zaključavanje pri otvaranju Erevosa, lozinka, privatnost ekrana, otisak prsta ili lice, druga lozinka), **Skriveni razgovori** (PIN-ovi 4 mjesta), **Pomoć osobe od povjerenja** (tko može zatražiti da dodiruje ovaj telefon u pozivu), **Gumb za paniku** (s lozinkom za paniku), **Kalkulator umjesto Erevosa** (Android, u Izgledu), **Snimci ekrana** (Android) i **Ova web-aplikacija** (samo web-aplikacija). Pogledajte [Koliko ste vidljivi?](#direct), [Zaključavanje lozinkom](#lock), [Druga lozinka](#second), [Skriveni razgovori](#hidden) i [Gumb za paniku](#panic). Vidi i [Obriši me odasvud](#forget). |
 | **Server i mreže** | **Putevi**, **Server** (otvara **Dodaj kontakt** s otvorenim **Za napredne korisnike**), **Kućni server**, **Tor** (Android), **Nostr**{+,}{- i} **LoRa radio** (Android){+, **Matrix**, **XMPP** i **Nostr razgovori**}. Pogledajte [Razgovor preko servera](#relay), [Kućni server](#home-relay), [Preko Tora](#tor), [Preko Nostra](#nostr){+,}{- i} [Preko LoRa radija](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) i [Razgovori s drugim Nostr aplikacijama](#nostr-chats)}. |
 [~] | **Telefon i SMS** (Android) | **Telefon**, postavke aplikacije za telefon, iste kao **Telefon** → **Postavke**. **SMS**, u dijelovima: **Erevos kao SMS aplikacija**, **Pronađi Erevos na broju**, **SMS kad ništa drugo ne radi**, **Imena iz vaših kontakata**, **Arhiva, spam i otpad**, **Filter spama**, **Blokirani brojevi**, **Povlačenje SMS-a**, **Dvije SIM kartice** (samo s dvije SIM kartice) i **Novi SMS**. Pogledajte [Telefon](#phone) i [SMS](#sms). |
 | **Podaci i uređaji** | **Rezervne kopije**, **Dijelovi rezervne kopije**, **Povezani uređaji** i **Uvezeni razgovori**. Pogledajte [Rezervne kopije](#backup), [Dijelovi rezervne kopije kod prijatelja](#backup-pieces), [Povezani uređaji](#devices) i [Uvezeni razgovori](#import). |
@@ -1818,18 +1818,30 @@ mikrofon, uključiti ili isključiti zvučnik, isključiti kameru, prebacivati s
   to ima i njihov {=Erevos}. **1080p** povećava sliku koju šaljete, samo dok poziv ide direktno; samo za ono što šaljete
   može potrošiti oko 2 GB na sat, i grije telefon. U sljedećem pozivu opet je Automatski.
 - **Pokazati svoj ekran:** u pozivu, **Pokaži ekran** pušta drugu stranu da uživo vidi šta je na vašem telefonu
-  (Android), i izvan Erevosa, na primjer za pomoć s nekom postavkom. Samo gleda i ne može ništa dodirnuti. Sam
-  {=Erevos} se nikad ne vidi: na njegovom mjestu je crno. Sve ostalo se vidi: fotografije, druge aplikacije, njihova
-  obavještenja i ono što pišete. Prestaje s **Prestani pokazivati**, sa **Zaustavi** u obavještenju, kad se ekran
-  ugasi ili zaključa, i s krajem poziva. Vaša kamera je za to vrijeme isključena. Na računaru birate ekran ili prozor,
-  a Erevos prekriva vaše razgovore dok pokazujete. iPhone, preglednik telefona i Sailfish OS mogu samo gledati. Obje
-  strane trebaju {=Erevos} nov kao ovaj. Ne u grupnim pozivima{+, ni u pozivima XMPP i Matrix}. Nijedna banka i
-  nijedna služba ne traži da vidi vaš ekran: ako vam to traže, prekinite poziv.
+  (Android), i izvan Erevosa, na primjer za pomoć s nekom postavkom. Samo gleda i ne može ništa dodirnuti, osim ako
+  postavite **Pomoć osobe od povjerenja**, niže. Sam Erevos se nikad ne vidi: na njegovom mjestu je crno. Sve ostalo
+  se vidi: fotografije, druge aplikacije, njihova obavještenja i ono što pišete. Prestaje s **Prestani pokazivati**,
+  sa **Zaustavi** u obavještenju, kad se ekran ugasi ili zaključa, i s krajem poziva. Vaša kamera je za to vrijeme
+  isključena. Na računaru birate ekran ili prozor, a Erevos prekriva vaše razgovore dok pokazujete. iPhone, preglednik
+  telefona i Sailfish OS mogu samo gledati. Obje strane trebaju {=Erevos} nov kao ovaj. Ne u grupnim pozivima{+, ni u
+  pozivima XMPP i Matrix}. Nijedna banka i nijedna služba ne traži da vidi vaš ekran: ako vam to traže, prekinite
+  poziv.
 - **Pokazati mjesto na njihovom ekranu:** dok vam Android telefon pokazuje svoj ekran, dodirnite sliku i tamo se na
   trenutak pojavi strelica s vašim imenom. Ona ništa ne pritiska. Treba joj jedna dozvola na tom telefonu, **Prikaz
-  preko drugih aplikacija**, koju Erevos traži prije pokazivanja ekrana; ako Android ne da da se uključi, tamo prvo
-  otvorite **Informacije o aplikaciji** za Erevos, dodirnite ⋮ i **Dozvoli ograničene postavke**. **Bliže** povećava
-  sliku, a prst je pomjera.
+  preko drugih aplikacija**, koju {=Erevos} traži prije pokazivanja ekrana; ako Android ne da da se uključi, tamo prvo
+  otvorite **Informacije o aplikaciji** za {=Erevos}, dodirnite ⋮ i **Dozvoli ograničene postavke**. **Bliže**
+  povećava sliku, a prst je pomjera.
+- **Pustiti nekoga da dodiruje umjesto vas:** na Androidu osoba od povjerenja može i dodirivati telefon koji
+  pokazujete, na primjer da poveća slova. Za to treba druga, mala aplikacija, **Erevos Help**, i njena dozvola za
+  pristupačnost: postavite je jednom, kad ni s kim ne razgovarate telefonom, u **Postavke → Privatnost i sigurnost →
+  Pomoć osobe od povjerenja**, i tamo odaberite tko može zatražiti. Mogu se odabrati samo kontakti koje ste provjerili
+  uživo, i nitko nije unaprijed uključen. U pozivu u kojem pokazujete svoj ekran druga strana dodirne **Zatraži
+  dodirivanje**, a vi u tom pozivu kažete da, na 5, 10 ili 15 minuta. Cijelo vrijeme se iznad svega vide crveni okvir
+  i dugme **Zaustavi**, a kad sami dodirnete ekran, druga strana čeka. Nikada ne može otvoriti Erevos, instalirati
+  aplikaciju, promijeniti dozvole ili zaključavanje, ni dodirivati tamo gdje telefon prepozna banku ili lozinku.
+  Erevos Help banke poznaje po imenu i po ekranima koji ne daju da se slikaju, pa mu neka može promaći: držite svoju
+  banku zatvorenom. Što je otvoreno zapisano je u Erevos Helpu 30 dana, samo na vašem telefonu, nikad ko je pomogao. Ne tamo gdje je
+  uključena Androidova Napredna zaštita.
 - **Promijeniti kameru:** **Promijeni kameru** prelazi na sljedeću kameru. Na računaru se prikazuje samo kad postoji
   više od jedne kamere.
 - **Razgovor preko videa:** u video pozivu sa kontaktom, **Razgovor** stavlja razgovor preko slike, providno:

@@ -452,7 +452,7 @@ inglese, come **Impostazioni · Settings**, così la trovi anche in una lingua c
 | **Generali** | **Lingua**, {~**Moduli**, |}**Aggiornamenti**, **Dai Erevos a un telefono vicino** (Android), **Novità**, **Informazioni su Erevos**, **Sostieni Erevos** e **Autorizzazioni** (Android e la web app). Vedi Lingua più sotto, {~[Moduli](#modules), |}[Aggiornamenti](#updates) e [Erevos a un telefono vicino](#give-app). |
 | **Aspetto** | **Stile e colori** (finitura, vetro, stile, tema, colori e testo sulle aree colorate, con l’anteprima), **Sfondo**, **Messaggi** (la forma delle nuvolette), **Icone del launcher** (Android), **Widget** (Android) e **Vibrazione al tocco** (Android). Vedi [Aspetto](#appearance). |
 | **Notifiche** | **In background** (Android e l’app per computer): ricevere e squillare mentre Erevos è chiuso, e l’avviso dei messaggi; su un computer, se Erevos continua a funzionare con la finestra chiusa. **Notifiche ad app chiusa**: Web Push nella web app, un’app UnifiedPush su Android. **Numero sull’icona**: quanti messaggi non sono stati letti, sull’icona di Erevos. Vedi [Su iPhone](#iphone) e [Su un computer](#desktop). |
-| **Privacy e sicurezza** | **Quanto sei visibile?** (SPEED, ANONYMOUS o INVISIBLE: chi vede il tuo indirizzo internet, e come vanno le chiamate), **Blocco e seconda password** (blocco all’apertura di Erevos, la password, la privacy dello schermo, impronta o volto, la seconda password), **Chat nascoste** (i PIN dei 4 posti), **Pulsante di panico** (con la password di panico), **Calcolatrice al posto di Erevos** (Android, in Aspetto), **Screenshot** (Android) e **Questa web app** (solo la web app). Vedi [Quanto sei visibile?](#direct), [Blocco con password](#lock), [Seconda password](#second), [Chat nascoste](#hidden) e [Pulsante di panico](#panic). Vedi anche [Cancellami da ovunque](#forget). |
+| **Privacy e sicurezza** | **Quanto sei visibile?** (SPEED, ANONYMOUS o INVISIBLE: chi vede il tuo indirizzo internet, e come vanno le chiamate), **Blocco e seconda password** (blocco all’apertura di Erevos, la password, la privacy dello schermo, impronta o volto, la seconda password), **Chat nascoste** (i PIN dei 4 posti), **Aiuto da una persona di fiducia** (chi può chiedere di toccare questo telefono in una chiamata), **Pulsante di panico** (con la password di panico), **Calcolatrice al posto di Erevos** (Android, in Aspetto), **Screenshot** (Android) e **Questa web app** (solo la web app). Vedi [Quanto sei visibile?](#direct), [Blocco con password](#lock), [Seconda password](#second), [Chat nascoste](#hidden) e [Pulsante di panico](#panic). Vedi anche [Cancellami da ovunque](#forget). |
 | **Server e reti** | **Vie**, **Server** (apre **Aggiungi un contatto** con **Per utenti esperti** aperto), **Server di casa**, **Tor** (Android), **Nostr**{+,}{- e} **Radio LoRa** (Android){+, **Matrix**, **XMPP** e **Chat Nostr**}. Vedi [Chat tramite un server](#relay), [Server di casa](#home-relay), [Tramite Tor](#tor), [Tramite Nostr](#nostr){+,}{- e} [Con una radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) e [Chat con altre app Nostr](#nostr-chats)}. |
 [~] | **Telefono e SMS** (Android) | **Telefono**, le impostazioni dell’app Telefono, le stesse di **Telefono** → **Impostazioni**. **SMS**, in parti: **Erevos come app per gli SMS**, **Scopri Erevos dietro un numero**, **SMS quando nient’altro funziona**, **Nomi dai tuoi contatti**, **Archiviate, Spam e Cestino**, **Filtro antispam**, **Numeri bloccati**, **Annullare l’invio di un SMS**, **Due SIM** (solo con due SIM) e **Nuovo SMS**. Vedi [Telefono](#phone) e [SMS](#sms). |
 | **Dati e dispositivi** | **Backup**, **Pezzi del backup**, **Dispositivi collegati** e **Chat importate**. Vedi [Backup](#backup), [Pezzi del backup presso amici](#backup-pieces), [Dispositivi collegati](#devices) e [Chat importate](#import). |
@@ -1898,18 +1898,29 @@ una chiamata persa.
   la chiamata va diretta; solo per quello che invii può usare circa 2 GB all’ora, e scalda il telefono. Alla chiamata successiva torna Automatico.
 - **Mostrare il tuo schermo:** in una chiamata, **Mostra lo schermo** lascia vedere dal vivo all’altra parte ciò che
   c’è sul tuo telefono (Android), anche fuori da Erevos, per esempio per un aiuto con un’impostazione. Guarda soltanto
-  e non può toccare nulla. {=Erevos} non si vede mai: al suo posto c’è nero. Tutto il resto sì: foto, altre app, le
-  loro notifiche e ciò che scrivi. Finisce con **Smetti di mostrare**, con **Ferma** nella sua notifica, quando lo
-  schermo si spegne o si blocca, e con la chiamata. Intanto la tua fotocamera è spenta. Su un computer scegli uno
-  schermo o una finestra, ed Erevos copre le tue chat finché mostri. Un iPhone, il browser di un telefono e Sailfish
-  OS possono solo guardare. Tutte e due le parti hanno bisogno di un {=Erevos} recente come questo. Non nelle chiamate
-  di gruppo{+, né in quelle XMPP e Matrix}. Nessuna banca e nessun servizio chiede di vedere il tuo schermo: se te lo
-  chiedono, chiudi la chiamata.
+  e non può toccare nulla, a meno che tu prepari **Aiuto da una persona di fiducia**, più sotto. Erevos non si vede
+  mai: al suo posto c’è nero. Tutto il resto sì: foto, altre app, le loro notifiche e ciò che scrivi. Finisce con
+  **Smetti di mostrare**, con **Ferma** nella sua notifica, quando lo schermo si spegne o si blocca, e con la
+  chiamata. Intanto la tua fotocamera è spenta. Su un computer scegli uno schermo o una finestra, ed Erevos copre le
+  tue chat finché mostri. Un iPhone, il browser di un telefono e Sailfish OS possono solo guardare. Tutte e due le
+  parti hanno bisogno di un {=Erevos} recente come questo. Non nelle chiamate di gruppo{+, né in quelle XMPP e
+  Matrix}. Nessuna banca e nessun servizio chiede di vedere il tuo schermo: se te lo chiedono, chiudi la chiamata.
 - **Indicare sul suo schermo:** mentre un telefono Android ti mostra il suo schermo, tocca l’immagine e lì compare per
   un momento una freccia con il tuo nome. Non preme nulla. Le serve un permesso su quel telefono, **Mostra sopra altre
-  app**, che Erevos chiede prima di mostrare lo schermo; se Android non lascia attivarlo, apri prima lì le
-  **Informazioni app** di Erevos, tocca ⋮ e **Consenti impostazioni con limitazioni**. **Più vicino** ingrandisce
+  app**, che {=Erevos} chiede prima di mostrare lo schermo; se Android non lascia attivarlo, apri prima lì le
+  **Informazioni app** di {=Erevos}, tocca ⋮ e **Consenti impostazioni con limitazioni**. **Più vicino** ingrandisce
   l’immagine, e il dito la sposta.
+- **Lasciare che qualcuno tocchi per te:** su Android, una persona di fiducia può anche toccare il telefono che
+  mostri, per esempio per ingrandire le lettere. Serve una seconda piccola app, **Erevos Help**, e il suo permesso di
+  accessibilità: preparala una volta, quando non sei al telefono con nessuno, da **Impostazioni → Privacy e sicurezza
+  → Aiuto da una persona di fiducia**, e scegli lì chi può chiederlo. Si possono scegliere solo contatti che hai
+  verificato di persona, e nessuno è attivo in partenza. In una chiamata in cui mostri il tuo schermo, l’altra parte
+  tocca **Chiedi di toccare**, e tu dici sì in quella chiamata, per 5, 10 o 15 minuti. Per tutto il tempo si vedono
+  sopra a tutto una cornice rossa e il pulsante **Ferma**, e quando tocchi tu lo schermo, aspetta. Non può mai aprire
+  Erevos, installare un’app, cambiare permessi o blocco, né toccare dove il telefono riconosce una banca o una
+  password. Erevos Help riconosce le banche dal nome e dagli schermi che non si lasciano fotografare, quindi qualcuna
+  può sfuggirgli: tieni chiusa la tua banca. Quello che è stato aperto resta scritto in Erevos Help per 30 giorni,
+  solo sul tuo telefono, mai chi ha aiutato. Non dove è attiva la Protezione avanzata di Android.
 - **Cambiare fotocamera:** **Gira** passa alla fotocamera successiva. Su un computer compare solo se c’è più di una
   fotocamera.
 - **La chat sul video:** in una videochiamata con un contatto, **Chat** mette la chat sopra la sua immagine,
