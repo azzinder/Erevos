@@ -3859,6 +3859,11 @@ Isključeno je dok to ne uključite.
   novi ključ. Dodavanje ili uklanjanje otiska prsta ili lica tjera Android da odbaci taj ključ: tada se ovo
   isključuje, i ponovo ga uključujete. Ključ koji prestane raditi na neki drugi način također ovo isključuje, nakon
   tri pokušaja zaredom u kojima se nije mogao upotrijebiti. Ako samo telefon tada nije odgovorio, ostaje uključeno i ovaj put se traži lozinka. Zašto se isključilo piše u **Zapisu za testiranje**. Ništa ne napušta telefon.
+- **Kad opcija nedostaje:** ako telefon Erevosu ne nudi otisak prsta ni lice, ekran s lozinkom (ako ste ga uključili) i
+  **Otisak prsta ili lice** u zaključavanju kažu zašto: ništa nije podešeno, nedostaje sigurnosno ažuriranje, ili telefon
+  sada ne dopušta aplikacijama da ga koriste. Ako njegova podešavanja to već dopuštaju, isključite to tamo i ponovo
+  uključite. Erevos zbog toga ništa ne isključuje, a dugme se vraća čim ga telefon ponudi. Ako ste u međuvremenu dodali ili
+  uklonili otisak ili lice, uključite ga ponovo.
 - **Kad telefon odbije ključ:** ključ više ne traži i da telefon bude otključan: na nekim telefonima
   Keystore je smatrao telefon zaključanim dok je bio otvoren, i odmah odbijao čak i novi ključ. Ako Erevos stalno
   kaže da mu telefon nije dao da koristi ključ, otvori lozinkom i jednom isključi i ponovo uključi otključavanje

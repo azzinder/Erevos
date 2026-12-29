@@ -65,6 +65,8 @@ export interface BiometricPrompt {
 export interface BiometricSealer {
   /** Android 11 or later, with a strong fingerprint or face set up. */
   available(): boolean;
+  /** Why it is not available, as the phone says it: 'unset', 'update', 'held-<number>', or 'never' where nothing can be done. Null when it is, or it cannot tell. */
+  why?(): string | null;
   /** Whether the Keystore key is there, and still works, or 'unknown' when that cannot be told now. The phone answers off the app's own thread. */
   keyState(): KeyState | Promise<KeyState>;
   /** Makes a new Keystore key, asks for a fingerprint or face and seals `data` (base64). */
@@ -193,6 +195,48 @@ export async function biometricOffered(sealer: BiometricSealer, config?: LockCon
     offeredLast = on;
   }
   return on;
+}
+
+/**
+ * Why the phone offers no fingerprint or face now, in words, or null where there is nothing to say:
+ * it does offer one, or never can (#287). The option used to go from the lock screen and from Lock
+ * with no word of why. What was turned on is still kept, and works again once the phone offers it,
+ * unless fingerprints or faces changed meanwhile: Android then dropped the key, and the button says so.
+ */
+export function biometricAway(sealer: BiometricSealer): string | null {
+  if (sealer.available()) return null;
+  const why = sealer.why?.() ?? null;
+  if (why === null || why === 'never') return null;
+  if (why === 'unset') return t('The phone says no fingerprint or face that apps can trust is set up on it. Set one up in the phone’s own Settings, then come back here.');
+  if (why === 'update') return t('The phone wants a security update before apps can use its fingerprint or face.');
+  return t('The phone does not let Erevos use its fingerprint or face now. Look in the phone’s own Settings, where fingerprints are set up, whether apps may use them. If they may already, turn that off and on again.');
+}
+
+// What the phone last answered, as the debug log has it.
+let awayNoted: string | null = null;
+
+/**
+ * What the setting shows as Erevos comes to the front again (#287): `on`, null where the phone offers
+ * none, and why it does not. It asks nothing of the Keystore and turns nothing off: Lock may be what
+ * is kept behind the password screen, where a key Android dropped meanwhile (a fingerprint added in
+ * the phone's Settings) must be left for the button to find out and say. biometricOn does that as
+ * the setting is opened.
+ */
+export async function biometricAgain(sealer: BiometricSealer): Promise<{ on: boolean | null; away: string | null }> {
+  if (!sealer.available()) return { on: null, away: biometricAway(sealer) };
+  return { on: await biometricOffered(sealer), away: null };
+}
+
+/** What the password screen says where a fingerprint or face is turned on and the phone offers none now (#287): null otherwise. Nothing is turned off by asking. */
+export async function biometricAwayWhileOn(sealer: BiometricSealer, config: LockConfig): Promise<string | null> {
+  const away = biometricAway(sealer);
+  if (!away) awayNoted = null;
+  if (!away || !parse(await secureGet(ENTRY)) || !isPasswordLocked(config)) return null;
+  // Once for each answer of the phone, not at every return to Erevos.
+  const why = sealer.why?.() ?? '';
+  if (why !== awayNoted) noteWhileLocked('lock', 'biometric-away', { why });
+  awayNoted = why;
+  return away;
 }
 
 /** Whether a fingerprint or face can open Erevos: shown the same in every space. Asks the Keystore whether its key still works, so only where the setting shows. */

@@ -52,13 +52,20 @@ class ErevosBiometricModule : Module() {
     Name("ErevosBiometric")
 
     // Whether the phone can: Android 11 or later, with a strong fingerprint or face set up.
-    Function("available") {
-      val context = appContext.reactContext
-      if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-        false
-      } else {
-        val manager = context.getSystemService(BiometricManager::class.java)
-        manager?.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
+    Function("available") { strongCheck() == BiometricManager.BIOMETRIC_SUCCESS }
+
+    // Why it cannot, as Android answers it (#287), for the screens to say and the debug log to keep:
+    // null when it can, "never" where there is nothing to do about it (an older Android, or no such
+    // sensor), "unset" with no strong fingerprint or face set up, "update" when Android wants a
+    // security update first, and "held-" with Android's own number for the rest: the sensor did not
+    // answer, or the phone does not let apps use it.
+    Function("why") {
+      when (val said = strongCheck()) {
+        BiometricManager.BIOMETRIC_SUCCESS -> null
+        null, BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE -> "never"
+        BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> "unset"
+        BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED -> "update"
+        else -> "held-$said"
       }
     }
 
@@ -138,6 +145,13 @@ class ErevosBiometricModule : Module() {
       }
       null
     }
+  }
+
+  // What Android says of a strong fingerprint or face check now: null where it cannot be asked.
+  private fun strongCheck(): Int? {
+    val context = appContext.reactContext
+    if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+    return context.getSystemService(BiometricManager::class.java)?.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
   }
 
   // Shows Android's own fingerprint and face prompt for this one use of the cipher, and resolves

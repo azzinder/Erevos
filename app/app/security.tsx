@@ -46,7 +46,7 @@ import {
   saveMessageNotices,
   saveRingInBackground,
 } from '../lib/background';
-import { BiometricError, biometricOn, turnOffBiometric, turnOnBiometric } from '../lock/biometric';
+import { BiometricError, biometricAgain, biometricAway, biometricOn, turnOffBiometric, turnOnBiometric } from '../lock/biometric';
 import { dropOthersLockedSpeed, loadLockConfig, lockWithPassword, ownSpaceKey, removePasswordLock, removeSecondPassword, setLockPassword, type LockConfig } from '../lock/config';
 import { useLock } from '../lock/context';
 import { prepareHidden, removeHiddenPassword, setHiddenPassword, type HiddenPlace } from '../lock/hidden';
@@ -98,6 +98,8 @@ export default function Security() {
   const [place, setPlace] = useState(0);
   // Whether a fingerprint or face opens Erevos: null where the phone cannot.
   const [biometric, setBiometric] = useState<boolean | null>(null);
+  // Why the phone offers none now, where something can be done about it (#287).
+  const [away, setAway] = useState<string | null>(null);
   // How long in the background before the lock (lib/relock-after.ts), for the whole phone.
   // What opens this space at the lock besides (lock/hidden-way.ts), and whether one is being set.
   const [way, setWayShown] = useState<WayKind | null>(null);
@@ -126,9 +128,28 @@ export default function Security() {
     saveAdminLabel(value)
       .then(setSeenAs)
       .catch((error) => setNote(String(error?.message ?? error)));
+  const readBiometric = async () => {
+    setAway(biometricAway(biometricSealer));
+    setBiometric(biometricSealer.available() ? await biometricOn(biometricSealer) : null);
+  };
+  // Back from the phone's own Settings, where one is set up or let to apps: asked again (#287), in a
+  // way that turns nothing off, as this screen may be behind the password screen then.
+  useEffect(() => {
+    const front = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      biometricAgain(biometricSealer).then(
+        (now) => {
+          setBiometric(now.on);
+          setAway(now.away);
+        },
+        () => undefined,
+      );
+    });
+    return () => front.remove();
+  }, []);
   const reload = async () => {
     setConfig(await loadLockConfig());
-    setBiometric(biometricSealer.available() ? await biometricOn(biometricSealer) : null);
+    await readBiometric();
     setWayShown(await wayOf(space, { key: currentSpace().key, pocket: SPACE_WAY }).catch(() => null));
     setRelock(await loadRelockAfter());
     setScreenPrivate(await loadScreenPrivacyMode());
@@ -361,6 +382,13 @@ export default function Security() {
                       <Button title={t('Turn on')} kind="secondary" compact onPress={() => setEditing('biometric')} />
                     )}
                   </Row>
+                </Card>
+              ) : away ? (
+                <Card>
+                  <Text variant="bodyStrong">{t('Fingerprint or face')}</Text>
+                  <Text variant="caption" tone="muted" style={hint}>
+                    {away}
+                  </Text>
                 </Card>
               ) : null}
 

@@ -4,6 +4,8 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and Settings say why and what to do, where the option only disappeared.":
+    "**Nema otiska prsta ili lica** (Android): kada ga telefon ne nudi aplikacijama, zaključani ekran i Podešavanja kažu zašto i šta da uradite; ranije je opcija samo nestajala.",
   "**Erevos Help with one tap**: its link in the guide, and a button in Settings, download it in Erevos, with no web page. Erevos checks its signature, and Android asks to install it.":
     "**Erevos Help jednim dodirom**: njegov link u vodiču i dugme u Postavkama preuzimaju ga u Erevosu, bez web-stranice. Erevos provjerava njegov potpis, a Android pita treba li ga instalirati.",
   "**Erevos Lite 3.2.4**: with what Erevos 3.0.4 brought to its chats: your screen shown live in a call, help from someone you trust who can tap on it, the language spoken chosen by you, and an **Open** in Android's installer that opens Erevos after an update.":

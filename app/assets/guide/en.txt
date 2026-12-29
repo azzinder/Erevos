@@ -3755,6 +3755,11 @@ is off unless you turn it on.
   fingerprint or face makes Android drop that key: it is then off, and you turn it on again. A key that stops working
   in some other way turns it off too, after three tries in a row in which the key could not be used. When the phone only did not answer that once, it stays on and the password is asked this time. Why it turned off is in the **Log for testing**. Nothing leaves
   the phone.
+- **When the option is not there:** if the phone offers Erevos no fingerprint or face, the password screen (where you had
+  turned it on) and **Fingerprint or face** in Lock say why: none is set up, a security update is missing, or the phone
+  does not let apps use it now. If its Settings do let apps use it, turn that off and on again there. Erevos turns
+  nothing off for this, and the button comes back once the phone offers it. If you added or removed a fingerprint or
+  face meanwhile, turn it on again.
 - **When the phone refuses the key:** the key no longer also asks that the phone be
   unlocked: on some phones the Keystore took the phone for locked while it was open, and refused even a new key at
   once. If Erevos keeps saying the phone did not let it use the key, open with your password and turn fingerprint

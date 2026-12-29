@@ -80,4 +80,10 @@ export const more: Record<string, string> = {
     'Το τηλέφωνο δεν δέχτηκε το δακτυλικό ή το πρόσωπό σου, γιατί το κλειδί του στο Erevos είναι παλαιότερου είδους, που το τηλέφωνο το αρνείται μετά από κάποιους τρόπους ξεκλειδώματος, όπως το Smart Lock. Ένα νέο κλειδί δουλεύει κάθε φορά. Το τηλέφωνο θα ζητήσει το δακτυλικό ή το πρόσωπό σου μία ή δύο φορές.',
   'No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.':
     'Δεν φτιάχτηκε νέο κλειδί, οπότε το ξεκλείδωμα με δακτυλικό ή πρόσωπο είναι τώρα ανενεργό. Μπορείς να το ενεργοποιήσεις ξανά στις Ρυθμίσεις → Απόρρητο και ασφάλεια → Κλείδωμα και δεύτερος κωδικός.',
+  'The phone says no fingerprint or face that apps can trust is set up on it. Set one up in the phone’s own Settings, then come back here.':
+    'Το τηλέφωνο λέει ότι δεν έχει ρυθμισμένο δακτυλικό αποτύπωμα ή πρόσωπο που να μπορούν να το εμπιστευτούν οι εφαρμογές. Ρύθμισέ το στις Ρυθμίσεις του τηλεφώνου και γύρνα εδώ.',
+  'The phone wants a security update before apps can use its fingerprint or face.':
+    'Το τηλέφωνο ζητά ενημέρωση ασφαλείας πριν αφήσει τις εφαρμογές να χρησιμοποιήσουν το δακτυλικό αποτύπωμα ή το πρόσωπο.',
+  'The phone does not let Erevos use its fingerprint or face now. Look in the phone’s own Settings, where fingerprints are set up, whether apps may use them. If they may already, turn that off and on again.':
+    'Το τηλέφωνο δεν αφήνει τώρα το Erevos να χρησιμοποιήσει το δακτυλικό αποτύπωμα ή το πρόσωπο. Δες στις Ρυθμίσεις του τηλεφώνου, εκεί που ρυθμίζονται τα αποτυπώματα, αν επιτρέπεται στις εφαρμογές να τα χρησιμοποιούν. Αν επιτρέπεται ήδη, κλείσε το και άνοιξέ το ξανά.',
 };

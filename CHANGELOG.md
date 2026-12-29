@@ -14,6 +14,8 @@ and 0.1.15 never came out.
 
 - **Erevos Help with one tap** (Android): its link in the guide, and a button in **Help from someone you trust**, download
   it in Erevos, with no web page. Erevos checks that it is signed as itself, and Android asks to install it (#285).
+- **Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and **Lock and
+  second password** say why and what to do, and look again when you come back; the option only disappeared (#287).
 
 ## 3.2.4 (2026-12-29)
 

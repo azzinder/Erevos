@@ -4065,6 +4065,11 @@ anche così. È disattivato finché non lo attivi.
   fa scartare ad Android quella chiave: allora è disattivata, e la riattivi. Anche una chiave che smette di funzionare
   in altro modo porta alla disattivazione, dopo tre tentativi di fila in cui non si è potuta usare. Se solo il telefono non ha risposto quella volta, resta attivo e questa volta viene chiesta la password. Perché si è disattivato è scritto nel **Registro per i test**. Niente lascia il
   telefono.
+- **Quando l’opzione manca:** se il telefono non offre a Erevos impronta o volto, la schermata della password (se l’avevi
+  attivato) e **Impronta o volto** nel blocco dicono perché: non ne è configurato nessuno, manca un aggiornamento di
+  sicurezza, o il telefono ora non lascia usarlo alle app. Se le sue impostazioni lo permettono già, disattivalo lì e
+  riattivalo. Erevos non disattiva nulla per questo, e il pulsante torna appena il telefono lo offre. Se nel frattempo
+  hai aggiunto o tolto un’impronta o un volto, attivalo di nuovo.
 - **Quando il telefono rifiuta la chiave:** la chiave non chiede più anche che il telefono sia
   sbloccato: su alcuni telefoni il Keystore credeva il telefono bloccato mentre era aperto, e rifiutava subito perfino
   una chiave nuova. Se Erevos continua a dire che il telefono non gli ha lasciato usare la chiave, apri con la tua

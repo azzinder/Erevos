@@ -15,6 +15,9 @@ import { test } from 'node:test';
 import { decryptText, encryptText, fromBase64, randomBytes, setHardCost, setPbkdf2, toBase64, toHex, webCryptoPbkdf2 } from '../lib/crypto';
 import {
   BiometricError,
+  biometricAgain,
+  biometricAway,
+  biometricAwayWhileOn,
   biometricOffered,
   biometricWords,
   biometricOfferedBefore,
@@ -74,6 +77,9 @@ class FakePhone implements BiometricSealer {
   // How many times the Keystore was asked whether the key still works: each one is a use of the key started.
   asked = 0;
   available = () => !this.bare;
+  // What Android answers while it offers none (#287).
+  says = 'unset';
+  why = () => (this.bare ? this.says : null);
   // Off the app's own thread on the phone, so it answers later.
   keyState = async (): Promise<KeyState> => {
     this.asked++;
@@ -678,5 +684,84 @@ test('no window of the space\'s screens shows over the password screen (#220)', 
       if (!name.endsWith('.tsx') || name === 'behind-lock.tsx' || name === 'call-host.tsx') continue;
       assert.doesNotMatch(readFileSync(join(root, dir, name), 'utf8'), /<Modal\b/, `${dir}/${name}`);
     }
+  }
+});
+
+test('a phone that offers no fingerprint now says why, on the lock screen and in Lock, and nothing is turned off (#287)', async () => {
+  await locked();
+  const phone = new FakePhone();
+  const config = await loadLockConfig();
+  await turnOffBiometric(phone);
+  // Offered: nothing to say.
+  assert.equal(biometricAway(phone), null);
+  await turnOnBiometric(phone, 0, 'real-1111', PROMPT);
+  assert.equal(await biometricAwayWhileOn(phone, config), null);
+
+  phone.bare = true;
+  const said = new Set<string>();
+  for (const says of ['unset', 'update', 'held-1', 'held-21']) {
+    phone.says = says;
+    const words = biometricAway(phone);
+    assert.ok(words, says);
+    said.add(words);
+    assert.equal(await biometricAwayWhileOn(phone, config), words);
+  }
+  assert.equal(said.size, 3);
+  // Kept all the while: the button is back as soon as the phone offers one, and it opens.
+  assert.equal(await biometricOn(phone), false);
+  assert.notEqual(store.get(ENTRY), undefined);
+  phone.bare = false;
+  assert.equal(await biometricAwayWhileOn(phone, config), null);
+  assert.equal(await biometricOffered(phone, config), true);
+  assert.equal((await unlockWithBiometric(phone, PROMPT))?.space, 0);
+
+  // No such sensor, or a build that cannot tell: no word, as before.
+  phone.bare = true;
+  phone.says = 'never';
+  assert.equal(biometricAway(phone), null);
+  assert.equal(biometricAway({ ...phone, available: () => false, why: undefined } as unknown as BiometricSealer), null);
+  // Never turned on: the lock screen says nothing, only Lock does.
+  phone.says = 'unset';
+  await turnOffBiometric(phone);
+  assert.equal(await biometricAwayWhileOn(phone, config), null);
+  assert.ok(biometricAway(phone));
+});
+
+test('Lock kept behind the password screen turns nothing off as Erevos comes to the front: the button stays, and says it (#287)', async () => {
+  await locked();
+  const phone = new FakePhone();
+  const config = await loadLockConfig();
+  await turnOnBiometric(phone, 0, 'real-1111', PROMPT);
+  phone.asked = 0;
+  // Away to the phone's Settings with none offered, and back once a fingerprint was added there,
+  // which has Android drop the key.
+  phone.bare = true;
+  assert.deepEqual(await biometricAgain(phone), { on: null, away: biometricAway(phone) });
+  phone.bare = false;
+  phone.dropped = true;
+  assert.deepEqual(await biometricAgain(phone), { on: true, away: null });
+  assert.deepEqual(await biometricAgain(phone), { on: true, away: null });
+  assert.equal(phone.asked, 0);
+  assert.notEqual(store.get(ENTRY), undefined);
+  // The password screen still has its button; pressing it finds out, and only then is it off.
+  assert.equal(await biometricOffered(phone, config), true);
+  assert.equal(await unlockWithBiometric(phone, PROMPT), null);
+  assert.equal(store.get(ENTRY), undefined);
+  assert.deepEqual(await biometricAgain(phone), { on: false, away: null });
+  // What the front asks in Lock is that alone, never what may turn it off.
+  const lock = readFileSync(join(import.meta.dirname, '../app/security.tsx'), 'utf8');
+  const from = lock.indexOf("AppState.addEventListener('change'");
+  const front = lock.slice(from, lock.indexOf('front.remove()', from));
+  assert.ok(from > 0 && front.includes('biometricAgain('));
+  assert.doesNotMatch(front, /biometricOn\(|readBiometric\(|reload\(/);
+});
+
+test('both screens say why, and ask the phone again as Erevos comes to the front (#287)', () => {
+  for (const [file, words] of [
+    ['../lock/gate.tsx', ['biometricAwayWhileOn(biometricSealer, config)', ') : away ? (', "AppState.addEventListener('change', (state) => state === 'active' && look())"]],
+    ['../app/security.tsx', ['setAway(biometricAway(biometricSealer))', ') : away ? (', "if (state !== 'active') return;\n      biometricAgain(biometricSealer).then("]],
+  ] as const) {
+    const source = readFileSync(join(import.meta.dirname, file), 'utf8');
+    for (const word of words) assert.ok(source.includes(word), `${file}: ${word}`);
   }
 });

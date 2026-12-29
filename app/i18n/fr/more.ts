@@ -80,4 +80,10 @@ export const more: Record<string, string> = {
     'Le téléphone n’a pas accepté ton empreinte ou ton visage, car sa clé dans Erevos est d’un type plus ancien que le téléphone refuse après certaines façons de le déverrouiller, comme Smart Lock. Une nouvelle clé fonctionne à chaque fois. Le téléphone demandera ton empreinte ou ton visage une ou deux fois.',
   'No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.':
     'Aucune nouvelle clé n’a été créée, donc le déverrouillage par empreinte ou visage est désactivé maintenant. Tu peux le réactiver dans Réglages → Confidentialité et sécurité → Verrou et second mot de passe.',
+  'The phone says no fingerprint or face that apps can trust is set up on it. Set one up in the phone’s own Settings, then come back here.':
+    'Le téléphone indique qu’aucune empreinte digitale ni aucun visage fiable pour les applis n’est configuré. Configure-le dans les réglages du téléphone, puis reviens ici.',
+  'The phone wants a security update before apps can use its fingerprint or face.':
+    'Le téléphone demande une mise à jour de sécurité avant que les applis puissent utiliser l’empreinte digitale ou le visage.',
+  'The phone does not let Erevos use its fingerprint or face now. Look in the phone’s own Settings, where fingerprints are set up, whether apps may use them. If they may already, turn that off and on again.':
+    'Le téléphone ne laisse pas Erevos utiliser l’empreinte digitale ou le visage pour le moment. Regarde dans les réglages du téléphone, là où les empreintes se configurent, si les applis peuvent les utiliser. Si oui, désactive cette option puis réactive-la.',
 };

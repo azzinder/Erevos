@@ -80,4 +80,10 @@ export const more: Record<string, string> = {
     'O telefone não aceitou a tua impressão digital ou o teu rosto, porque a sua chave no Erevos é de um tipo mais antigo que o telefone recusa depois de algumas formas de o desbloquear, como o Smart Lock. Uma chave nova funciona sempre. O telefone vai pedir a tua impressão digital ou o teu rosto uma ou duas vezes.',
   'No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.':
     'Nenhuma chave nova foi criada, então o desbloqueio por impressão digital ou rosto está desativado agora. Você pode ativá-lo de novo em Configurações → Privacidade e segurança → Bloqueio e segunda senha.',
+  'The phone says no fingerprint or face that apps can trust is set up on it. Set one up in the phone’s own Settings, then come back here.':
+    'O celular diz que não há impressão digital ou rosto configurado em que os apps possam confiar. Configure nas configurações do celular e volte aqui.',
+  'The phone wants a security update before apps can use its fingerprint or face.':
+    'O celular pede uma atualização de segurança antes que os apps possam usar a impressão digital ou o rosto.',
+  'The phone does not let Erevos use its fingerprint or face now. Look in the phone’s own Settings, where fingerprints are set up, whether apps may use them. If they may already, turn that off and on again.':
+    'O celular não deixa o Erevos usar a impressão digital ou o rosto agora. Veja nas configurações do celular, onde se configuram as impressões digitais, se os apps podem usá-las. Se já puderem, desative e ative de novo.',
 };

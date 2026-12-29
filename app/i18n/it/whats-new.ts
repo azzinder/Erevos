@@ -4,6 +4,8 @@
 
 // The Italian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/it/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and Settings say why and what to do, where the option only disappeared.":
+    "**Impronta o volto assente** (Android): quando il telefono non lo offre alle app, la schermata di blocco e le Impostazioni dicono perché e cosa fare; prima l’opzione spariva e basta.",
   "**Erevos Help with one tap**: its link in the guide, and a button in Settings, download it in Erevos, with no web page. Erevos checks its signature, and Android asks to install it.":
     "**Erevos Help con un tocco**: il suo link nella guida, e un pulsante nelle Impostazioni, lo scaricano in Erevos, senza pagine web. Erevos ne controlla la firma, e Android chiede se installarlo.",
   "**Erevos Lite 3.2.4**: with what Erevos 3.0.4 brought to its chats: your screen shown live in a call, help from someone you trust who can tap on it, the language spoken chosen by you, and an **Open** in Android's installer that opens Erevos after an update.":

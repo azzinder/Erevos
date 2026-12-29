@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useRef, useState } from 'react';
-import { Image, Keyboard, Platform, StyleSheet, View } from 'react-native';
+import { AppState, Image, Keyboard, Platform, StyleSheet, View } from 'react-native';
 
 import { gradientStyle } from '../components/glass';
 import { KeyboardAvoidingView } from '../components/keyboard';
@@ -15,7 +15,7 @@ import { mixHex, withAlpha } from '../theme/colors';
 import { withLightness } from '../theme/bubbles';
 import { useColors, useTheme } from '../theme/context';
 
-import { BiometricError, biometricOffered, biometricOfferedBefore, biometricRenewWanted, renewBiometric, skipBiometricRenew, unlockWithBiometric } from './biometric';
+import { BiometricError, biometricAwayWhileOn, biometricOffered, biometricOfferedBefore, biometricRenewWanted, renewBiometric, skipBiometricRenew, unlockWithBiometric } from './biometric';
 import { PanicPasswordError, unlock, type LockConfig, type Unlocked } from './config';
 import type { HiddenPlace } from './hidden';
 import { openPattern, openWay, SPACE_WAY, WAY_PIN_LEAST } from './hidden-way';
@@ -58,6 +58,8 @@ export function PasswordGate({ config, space, onUnlock, onHidden }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [biometric, setBiometric] = useState(biometricOfferedBefore);
+  // Turned on, and the phone offers none now: why, in place of the button (#287).
+  const [away, setAway] = useState<string | null>(null);
   // The fingerprint was asked for, and Android's prompt has not shown yet: the button says so.
   const [asking, setAsking] = useState(false);
   // The space the password opened, held while the screen offers to renew the fingerprint key (#208).
@@ -72,14 +74,24 @@ export function PasswordGate({ config, space, onUnlock, onHidden }: {
 
   useEffect(() => {
     let live = true;
-    biometricOffered(biometricSealer, config).then(
-      (on) => live && setBiometric(on),
-      () => live && setBiometric(false),
-    );
+    const look = () => {
+      biometricOffered(biometricSealer, config).then(
+        (on) => live && setBiometric(on),
+        () => live && setBiometric(false),
+      );
+      biometricAwayWhileOn(biometricSealer, config).then(
+        (why) => live && setAway(why),
+        () => live && setAway(null),
+      );
+    };
+    look();
+    // Again as Erevos comes to the front: the phone may offer one by then, or no more (#287).
+    const front = AppState.addEventListener('change', (state) => state === 'active' && look());
     return () => {
       live = false;
+      front.remove();
     };
-    // Once, as it shows: the lock it was given is the one it asks of.
+    // As it shows: the lock it was given is the one it asks of.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -263,6 +275,10 @@ export function PasswordGate({ config, space, onUnlock, onHidden }: {
             <Button title={t('Unlock')} onPress={submit} disabled={!password} loading={busy && !asking} style={styles.stretch} />
             {biometric ? (
               <Button title={t('Fingerprint or face')} kind="secondary" onPress={fingerprint} disabled={busy} loading={asking} style={styles.stretch} />
+            ) : away ? (
+              <Text variant="caption" tone="muted" style={styles.stretch}>
+                {away}
+              </Text>
             ) : null}
           </>
         )}

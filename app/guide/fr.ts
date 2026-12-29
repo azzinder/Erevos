@@ -4259,6 +4259,11 @@ peut aussi s’ouvrir avec. C’est désactivé tant que tu ne l’actives pas.
   une nouvelle. Ajouter ou retirer une empreinte ou un visage fait abandonner cette clé par Android : c’est alors
   désactivé, et tu l’actives de nouveau. Une clé qui cesse de fonctionner d’une autre façon le désactive aussi, après
   trois essais de suite où elle n’a pas pu servir. Si seul le téléphone n’a pas répondu cette fois-là, il reste activé et le mot de passe est demandé cette fois. Pourquoi il s’est désactivé figure dans le **Journal pour les tests**. Rien ne quitte le téléphone.
+- **Quand l’option manque :** si le téléphone ne propose à Erevos ni empreinte ni visage, l’écran du mot de passe (si tu
+  l’avais activé) et **Empreinte digitale ou visage** dans le verrouillage disent pourquoi : rien n’est configuré, une mise
+  à jour de sécurité manque, ou le téléphone ne laisse pas les applis s’en servir pour le moment. Si ses réglages le
+  permettent déjà, désactive-le là puis réactive-le. Erevos ne désactive rien pour cela, et le bouton revient dès que le
+  téléphone le propose. Si entre-temps tu as ajouté ou retiré une empreinte ou un visage, réactive-le.
 - **Quand le téléphone refuse la clé :** la clé ne demande plus en plus que le téléphone soit
   déverrouillé : sur certains téléphones, le Keystore croyait le téléphone verrouillé alors qu’il était ouvert, et
   refusait aussitôt même une clé neuve. Si Erevos répète que le téléphone ne l’a pas laissé se servir de la clé, ouvre

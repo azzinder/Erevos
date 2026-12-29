@@ -80,4 +80,10 @@ export const more: Record<string, string> = {
     'Telefon nije prihvatio tvoj otisak ili lice, jer je njegov ključ u Erevosu starije vrste, koju telefon odbija nakon nekih načina otključavanja, poput Smart Locka. Novi ključ radi svaki put. Telefon će jednom ili dvaput tražiti tvoj otisak ili lice.',
   'No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.':
     'Novi ključ nije napravljen, pa je otključavanje otiskom ili licem sada isključeno. Možeš ga ponovo uključiti u Postavke → Privatnost i sigurnost → Zaključavanje i druga lozinka.',
+  'The phone says no fingerprint or face that apps can trust is set up on it. Set one up in the phone’s own Settings, then come back here.':
+    'Telefon javlja da nije podešen otisak prsta ili lice kojem aplikacije mogu vjerovati. Podesite ga u podešavanjima telefona, pa se vratite ovde.',
+  'The phone wants a security update before apps can use its fingerprint or face.':
+    'Telefon traži sigurnosno ažuriranje prije nego što aplikacije mogu da koriste otisak prsta ili lice.',
+  'The phone does not let Erevos use its fingerprint or face now. Look in the phone’s own Settings, where fingerprints are set up, whether apps may use them. If they may already, turn that off and on again.':
+    'Telefon sada ne dozvoljava Erevosu da koristi otisak prsta ili lice. Pogledajte u podešavanjima telefona, tamo gdje se podešavaju otisci, da li aplikacije smeju da ih koriste. Ako već smeju, isključite to pa ponovo uključite.',
 };

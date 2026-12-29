@@ -80,4 +80,10 @@ export const more: Record<string, string> = {
     'El teléfono no aceptó tu huella o tu rostro, porque su clave en Erevos es de un tipo antiguo que el teléfono rechaza tras algunas formas de desbloquearlo, como Smart Lock. Una clave nueva funciona siempre. El teléfono pedirá tu huella o tu rostro una o dos veces.',
   'No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.':
     'No se creó una clave nueva, así que el desbloqueo con huella o cara está desactivado ahora. Puedes activarlo otra vez en Ajustes → Privacidad y seguridad → Bloqueo y segunda contraseña.',
+  'The phone says no fingerprint or face that apps can trust is set up on it. Set one up in the phone’s own Settings, then come back here.':
+    'El teléfono dice que no tiene configurada una huella o cara en la que las apps puedan confiar. Configúrala en los ajustes del teléfono y vuelve aquí.',
+  'The phone wants a security update before apps can use its fingerprint or face.':
+    'El teléfono pide una actualización de seguridad antes de que las apps puedan usar la huella o la cara.',
+  'The phone does not let Erevos use its fingerprint or face now. Look in the phone’s own Settings, where fingerprints are set up, whether apps may use them. If they may already, turn that off and on again.':
+    'El teléfono no deja que Erevos use la huella o la cara ahora. Mira en los ajustes del teléfono, donde se configuran las huellas, si las apps pueden usarlas. Si ya pueden, desactívalo y vuelve a activarlo.',
 };

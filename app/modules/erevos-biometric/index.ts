@@ -11,6 +11,8 @@ import { BiometricError, biometricWords, logKind, type BiometricSealer, type Key
 // or in a build made before this module was added.
 type Native = {
   available(): boolean;
+  /** Not in a build from before #287. */
+  why?(): string | null;
   /** A build from before 3.0.0-rc.3 answers at once, on the app's own thread. */
   keyState(): string | Promise<string>;
   seal(data: string, title: string, cancel: string): Promise<Sealed>;
@@ -42,6 +44,13 @@ export const biometricSealer: BiometricSealer = {
       return native?.available() === true;
     } catch {
       return false;
+    }
+  },
+  why: () => {
+    try {
+      return native?.why?.() ?? null;
+    } catch {
+      return null;
     }
   },
   keyState: async () => {

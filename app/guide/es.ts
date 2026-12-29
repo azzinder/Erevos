@@ -4055,6 +4055,11 @@ abrirse con ella. Está desactivado salvo que lo actives.
   desactívalo y actívalo una vez para tener una nueva. Añadir o quitar una huella o una cara hace que Android descarte
   esa clave: entonces queda desactivado, y lo vuelves a activar. Una clave que deja de funcionar de otro modo también
   lo desactiva, tras tres intentos seguidos en los que no se pudo usar. Si solo el teléfono no respondió esa vez, sigue activado y esta vez se pide la contraseña. Por qué se desactivó queda en el **Registro para pruebas**. Nada sale del teléfono.
+- **Cuando falta la opción:** si el teléfono no ofrece a Erevos huella ni cara, la pantalla de la contraseña (si lo tenías
+  activado) y **Huella o cara** en el bloqueo dicen por qué: no hay ninguna configurada, falta una actualización de
+  seguridad o el teléfono no deja ahora que las apps la usen. Si sus ajustes ya lo permiten, desactívalo allí y vuelve a
+  activarlo. Erevos no desactiva nada por esto, y el botón vuelve en cuanto el teléfono la ofrece. Si entretanto
+  añadiste o quitaste una huella o cara, actívalo de nuevo.
 - **Cuando el teléfono rechaza la clave:** la clave ya no pide además que el teléfono esté
   desbloqueado: en algunos teléfonos el Keystore daba el teléfono por bloqueado mientras estaba abierto, y rechazaba
   al instante incluso una clave nueva. Si Erevos sigue diciendo que el teléfono no le dejó usar la clave, abre con tu

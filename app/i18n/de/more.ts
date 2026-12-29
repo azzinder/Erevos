@@ -80,4 +80,10 @@ export const more: Record<string, string> = {
     'Das Telefon hat deinen Fingerabdruck oder dein Gesicht nicht angenommen, da sein Schlüssel in Erevos von einer älteren Art ist, die das Telefon nach manchen Arten des Entsperrens ablehnt, etwa mit Smart Lock. Ein neuer Schlüssel funktioniert jedes Mal. Das Telefon fragt ein- oder zweimal nach deinem Fingerabdruck oder Gesicht.',
   'No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.':
     'Es wurde kein neuer Schlüssel erstellt, daher ist das Entsperren mit Fingerabdruck oder Gesicht jetzt aus. Du kannst es wieder einschalten unter Einstellungen → Datenschutz und Sicherheit → Sperre und zweites Passwort.',
+  'The phone says no fingerprint or face that apps can trust is set up on it. Set one up in the phone’s own Settings, then come back here.':
+    'Das Telefon meldet, dass kein Fingerabdruck oder Gesicht eingerichtet ist, dem Apps vertrauen können. Richte es in den Einstellungen des Telefons ein und komm dann hierher zurück.',
+  'The phone wants a security update before apps can use its fingerprint or face.':
+    'Das Telefon verlangt ein Sicherheitsupdate, bevor Apps Fingerabdruck oder Gesicht nutzen können.',
+  'The phone does not let Erevos use its fingerprint or face now. Look in the phone’s own Settings, where fingerprints are set up, whether apps may use them. If they may already, turn that off and on again.':
+    'Das Telefon lässt Erevos Fingerabdruck oder Gesicht gerade nicht nutzen. Sieh in den Einstellungen des Telefons bei den Fingerabdrücken nach, ob Apps sie nutzen dürfen. Wenn ja, schalte das aus und wieder ein.',
 };
