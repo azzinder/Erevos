@@ -333,10 +333,15 @@ test('a call server in a wrap is taken only in shape', () => {
   for (const bad of [null, 'x', [], {}, { ...TURN, urls: [] }, { ...TURN, urls: 'turn:x' }, { ...TURN, username: 1 }, { urls: TURN.urls }]) assert.equal(read(bad), undefined);
 });
 
-test('the phone says the page is not there only where its server says so', async () => {
-  const says = (status: number) => (async () => new Response(null, { status })) as typeof fetch;
+test('the phone says the page is not there only where its server has none', async () => {
+  const says = (status: number, type = 'text/javascript') => (async () => new Response(null, { status, headers: { 'content-type': type } })) as typeof fetch;
   assert.equal(await pageMissing(says(404)), true);
   assert.equal(await pageMissing(says(200)), false);
+  // A server with an older web app gives the app's page for any address it does not know.
+  assert.equal(await pageMissing(says(200, 'text/html; charset=utf-8')), true);
+  let asked = '';
+  await pageMissing((async (url: string) => ((asked = url), new Response(null))) as unknown as typeof fetch);
+  assert.match(asked, /\/pc\/pc\.js$/);
   assert.equal(await pageMissing(says(502)), false);
   assert.equal(await pageMissing((async () => { throw new Error('offline'); }) as typeof fetch), false);
   assert.equal(await pageMissing((() => new Promise(() => undefined)) as unknown as typeof fetch, 10), false);

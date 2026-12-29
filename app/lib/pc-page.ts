@@ -12,7 +12,9 @@ export const PC_PAGE = `${WEB_ORIGIN}/pc`;
 export const PC_ADDRESS = PC_PAGE.replace(/^https:\/\//, '');
 const ASK_MS = 6_000;
 
-/** Whether its server says there is no such page. Not answered, or anything else: not known, so false. */
+/** Whether its server has no such page. A server with an older web app may say so, or give the app's
+ *  own page in its place, as for any address it does not know (deploy/web/install.sh): so the page's
+ *  script is asked for, and a page of HTML is not it. Not answered, or anything else: not known, so false. */
 export async function pageMissing(fetchImpl: typeof fetch = fetch, ms = ASK_MS): Promise<boolean> {
   const stop = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -23,8 +25,8 @@ export async function pageMissing(fetchImpl: typeof fetch = fetch, ms = ASK_MS):
     }, ms);
   });
   try {
-    const answer = await Promise.race([fetchImpl(`${PC_PAGE}/`, { method: 'HEAD', headers: { 'Cache-Control': 'no-cache' }, signal: stop.signal }), late]);
-    return answer?.status === 404;
+    const answer = await Promise.race([fetchImpl(`${PC_PAGE}/pc.js`, { method: 'HEAD', headers: { 'Cache-Control': 'no-cache' }, signal: stop.signal }), late]);
+    return answer?.status === 404 || (answer?.status === 200 && /^text\/html\b/i.test(answer.headers.get('content-type') ?? ''));
   } catch {
     return false;
   } finally {
