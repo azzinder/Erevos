@@ -4,6 +4,8 @@
 
 // The Italian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/it/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Help with one tap**: its link in the guide, and a button in Settings, download it in Erevos, with no web page. Erevos checks its signature, and Android asks to install it.":
+    "**Erevos Help con un tocco**: il suo link nella guida, e un pulsante nelle Impostazioni, lo scaricano in Erevos, senza pagine web. Erevos ne controlla la firma, e Android chiede se installarlo.",
   "**Erevos Lite 3.2.4**: with what Erevos 3.0.4 brought to its chats: your screen shown live in a call, help from someone you trust who can tap on it, the language spoken chosen by you, and an **Open** in Android's installer that opens Erevos after an update.":
     "**Erevos Lite 3.2.4**: con ciò che Erevos 3.0.4 ha portato alle sue chat: il tuo schermo dal vivo in una chiamata, l’aiuto di qualcuno di fiducia che può toccarlo, la lingua parlata scelta da te, e un **Apri** nel programma di installazione di Android che apre Erevos dopo un aggiornamento.",
   "**Open after an update** (Android 15 and later): the button in Android's installer opens Erevos, where it only closed its own window.":

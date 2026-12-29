@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { AppState, Pressable, StyleSheet, View } from 'react-native';
 
+import { getErevosHelp } from '../components/help-link';
 import { KeyFace } from '../components/key-face';
 import { Button, Card, Page, SectionTitle, Text, Toggle } from '../components/ui';
 import { plainError } from '../lib/error-text';
@@ -39,6 +40,7 @@ export default function HelpScreen() {
   const [state, setState] = useState<HelpState>(() => helpState());
   const [people, setPeople] = useState<Helper[]>([]);
   const [trouble, setTrouble] = useState('');
+  const [getting, setGetting] = useState(false);
   const e2e = spaceChatsNow()?.e2e ?? null;
 
   // Its permission is given in Android's settings: read again as its owner comes back.
@@ -51,6 +53,11 @@ export default function HelpScreen() {
     const heard = AppState.addEventListener('change', read);
     return () => heard.remove();
   }, [e2e]);
+
+  function download() {
+    setGetting(true);
+    void getErevosHelp().finally(() => setGetting(false));
+  }
 
   async function change(who: Helper) {
     if (!e2e) return;
@@ -72,7 +79,7 @@ export default function HelpScreen() {
       </View>
       <Card>
         <Text>{stateSays(state)}</Text>
-        {state === 'none' ? <Text tone="muted">{t('Where to get it is in the user guide, under Voice and video calls.')}</Text> : null}
+        {state === 'none' ? <Button title={t('Download Erevos Help')} loading={getting} onPress={download} /> : null}
         {state === 'off' || state === 'ready' ? <Button title={t('Open Erevos Help')} kind={state === 'off' ? 'primary' : 'secondary'} onPress={() => void openHelp()} /> : null}
       </Card>
       {state === 'cannot' ? null : (

@@ -73,8 +73,11 @@ test('every reason the Kotlin side gives has words', () => {
 test('the receiving Erevos keeps only Erevos, signed as it is, not older, with the hash of the code', () => {
   const nearby = read(KOTLIN, 'NearbyApk.kt');
   const check = nearby.slice(nearby.indexOf('private fun check('));
-  assert.match(check, /archive\.packageName != context\.packageName\) return "other-app"/);
-  assert.match(check, /if \(!sameKeys\(signers\(mine\) \?: return "other-signer", theirs\)\) return "other-signer"/);
+  assert.match(check, /checked\(context, apk, context\.packageName\)\n\s+if \(archive == null\) return error/);
+  const looks = nearby.slice(nearby.indexOf('private fun checked('), nearby.indexOf('private fun check('));
+  assert.match(looks, /archive\.packageName != pkg\) return null to "other-app"/);
+  assert.match(looks, /signers\(own\(context\)\) \?: return null to "other-signer"/);
+  assert.match(looks, /return if \(sameKeys\(mine, theirs\)\) archive to null else null to "other-signer"/);
   // Android 17 goes by the post-quantum key of a release, whose history begins with the release key:
   // an Erevos from before takes one from after, and the other way round (F-Droid's has the first alone).
   assert.match(nearby, /signing\.signingCertificateHistory/);

@@ -407,7 +407,7 @@ t('the screen: a pass opens as a card, Straight only after Tor did not get there
   // The pass's own file fetches nothing.
   assert.doesNotMatch(read('lib/pkpass.ts'), /fetch\(|cloudRequest|Http\b/);
   const http = read('lib/net-http.ts');
-  assert.match(http, /export const straightHttp: Http = async \(method, url, headers, body, most = HTTP_MOST\) => \{\s*if \(throughTor\(\)\) throw new AllThroughTorError\(\);\s*return straight\(/);
+  assert.match(http, /export const straightHttp: Http = async \(method, url, headers, body, most = HTTP_MOST, watch\) => \{\s*if \(throughTor\(\)\) throw new AllThroughTorError\(\);\s*return straight\(/);
   assert.match(read('lib/backup-http.web.ts'), /export async function straightRequest\([^)]*\): Promise<HttpAnswer> \{\s*if \(throughTor\(\)\) throw new AllThroughTorError\(\);/);
 });
 

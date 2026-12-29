@@ -1904,8 +1904,8 @@ durou, ou uma chamada perdida.
   exemplo para aumentar as letras. É preciso um segundo aplicativo, pequeno, o **Erevos Help**, e a permissão de
   acessibilidade dele: prepare-o uma vez, quando não estiver falando com ninguém no telefone, em **Configurações →
   Privacidade e segurança → Ajuda de alguém de confiança**, e escolha ali quem pode pedir.
-  Baixe-o da [página da versão estável do {=Erevos}](https://github.com/azzinder/erevos-releases/releases/latest), e de nenhum outro lugar:
-  [erevos-help-android.apk](https://github.com/azzinder/erevos-releases/releases/latest/download/erevos-help-android.apk).
+  [Baixar o Erevos Help](https://github.com/azzinder/erevos-releases/releases/latest/download/erevos-help-android.apk): o arquivo vem na hora, sem página da web, e o Android pergunta se deve instalá-lo. Não o pegue de
+  nenhum outro lugar.
   Só podem ser escolhidos
   contatos que você verificou pessoalmente, e ninguém vem ativado. Em uma chamada em que você mostra a sua tela, o
   outro lado toca em **Pedir para tocar**, e você diz sim nessa chamada, por 5, 10 ou 15 minutos. Durante todo esse

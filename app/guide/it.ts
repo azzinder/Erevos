@@ -1920,8 +1920,8 @@ una chiamata persa.
   mostri, per esempio per ingrandire le lettere. Serve una seconda piccola app, **Erevos Help**, e il suo permesso di
   accessibilità: preparala una volta, quando non sei al telefono con nessuno, da **Impostazioni → Privacy e sicurezza
   → Aiuto da una persona di fiducia**, e scegli lì chi può chiederlo.
-  Scaricala dalla [pagina della versione stabile di {=Erevos}](https://github.com/azzinder/erevos-releases/releases/latest), e da nessun’altra parte:
-  [erevos-help-android.apk](https://github.com/azzinder/erevos-releases/releases/latest/download/erevos-help-android.apk).
+  [Scarica Erevos Help](https://github.com/azzinder/erevos-releases/releases/latest/download/erevos-help-android.apk): il file arriva subito, senza pagine web, e Android chiede se installarlo. Non prenderla da nessun’altra
+  parte.
   Si possono scegliere solo contatti che hai
   verificato di persona, e nessuno è attivo in partenza. In una chiamata in cui mostri il tuo schermo, l’altra parte
   tocca **Chiedi di toccare**, e tu dici sì in quella chiamata, per 5, 10 o 15 minuti. Per tutto il tempo si vedono

@@ -194,9 +194,9 @@ export class AllThroughTorError extends Error {
  * send straight once it did not go through Tor (a pass's update, lib/collection-pass.ts), and
  * never while the space sends everything through Tor (AllThroughTorError).
  */
-export const straightHttp: Http = async (method, url, headers, body, most = HTTP_MOST) => {
+export const straightHttp: Http = async (method, url, headers, body, most = HTTP_MOST, watch) => {
   if (throughTor()) throw new AllThroughTorError();
-  return straight(method, url, headers, body, Math.min(most, HTTP_MOST));
+  return straight(method, url, headers, body, Math.min(most, HTTP_MOST), watch);
 };
 
 /**

@@ -7,18 +7,21 @@ import { Fragment } from 'react';
 import { Linking, Platform, Text as RNText, View, type TextStyle } from 'react-native';
 
 import { parseInline, type GuideBlock } from '../lib/guide';
+import { HELP_APK } from '../lib/help-apk';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 
+import { getErevosHelp } from './help-link';
 import { Card, fontStyle, Text } from './ui';
 
 // The guide's blocks on screen, as in LPHL FASOULI (src/components/guide.tsx there).
 
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'ui-monospace, Menlo, Consolas, monospace' });
 
-/** Opens a link of the guide: another section ("#id") or a web page. */
+/** Opens a link of the guide: another section ("#id"), Erevos Help's APK, which Erevos downloads itself, or a web page. */
 export function openGuideLink(link: string): void {
   if (link.startsWith('#')) router.push({ pathname: '/guide/[id]', params: { id: link.slice(1) } });
+  else if (link === HELP_APK) void getErevosHelp();
   else void Linking.openURL(link).catch(() => undefined);
 }
 

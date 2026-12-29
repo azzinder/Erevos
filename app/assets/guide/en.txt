@@ -1775,8 +1775,8 @@ a missed call.
   larger for example. It needs a second, small app, **Erevos Help**, and its accessibility permission: set it up once,
   when nobody is on the phone with you, from **Settings → Privacy and security → Help from someone you trust**, and
   choose there who can ask.
-  Download it from [the page of {=Erevos}'s stable release](https://github.com/azzinder/erevos-releases/releases/latest), and from nowhere else:
-  [erevos-help-android.apk](https://github.com/azzinder/erevos-releases/releases/latest/download/erevos-help-android.apk).
+  [Download Erevos Help](https://github.com/azzinder/erevos-releases/releases/latest/download/erevos-help-android.apk): the file comes at once, with no web page, and Android asks to install it. Take it from nowhere
+  else.
   Only contacts you verified in person can be chosen, and nobody is on by default. In a call
   where you show your screen they press **Ask to tap**, and you say yes in that call, for 5, 10 or 15 minutes. All the
   while a red frame and a **Stop** button show over everything, and when you touch the screen yourself they wait. They

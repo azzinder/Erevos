@@ -559,6 +559,11 @@ class ErevosDeviceModule : Module() {
       }.start()
     }
 
+    // Whether a package Erevos downloaded is `pkg` signed as this Erevos is: null, or why not (lib/help-apk.ts).
+    AsyncFunction("packageTrouble") { path: String, pkg: String ->
+      context?.let { NearbyApk.signedAsThis(it, path, pkg) ?: "" } ?: "not-apk"
+    }
+
     Function("nearbyAppProgress") {
       NearbyApk.progress()
     }

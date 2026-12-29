@@ -2013,8 +2013,8 @@ appel manqué.
   que tu montres, par exemple pour agrandir les lettres. Il faut une deuxième petite appli, **Erevos Help**, et son
   autorisation d’accessibilité : prépare-la une fois, quand personne n’est au téléphone avec toi, dans **Réglages →
   Confidentialité et sécurité → L’aide d’une personne de confiance**, et choisis là qui peut demander.
-  Télécharge-la depuis [la page de la version stable d’{=Erevos}](https://github.com/azzinder/erevos-releases/releases/latest), et de nulle part ailleurs :
-  [erevos-help-android.apk](https://github.com/azzinder/erevos-releases/releases/latest/download/erevos-help-android.apk).
+  [Télécharger Erevos Help](https://github.com/azzinder/erevos-releases/releases/latest/download/erevos-help-android.apk) : le fichier arrive aussitôt, sans page web, et Android demande s’il faut l’installer. Ne la prends
+  nulle part ailleurs.
   Seuls des
   contacts que tu as vérifiés en personne peuvent être choisis, et personne n’est activé d’office. Dans un appel où tu
   montres ton écran, l’autre côté touche **Demander à toucher**, et tu dis oui dans cet appel, pour 5, 10 ou 15

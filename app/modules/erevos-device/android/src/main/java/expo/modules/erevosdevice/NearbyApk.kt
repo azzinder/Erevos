@@ -182,14 +182,26 @@ ${if (words["note"].isNullOrEmpty()) "" else "<p><strong>${w("note")}</strong></
     )
   }
 
+  /**
+   * Whether the package at `path` is the app `pkg`, signed as this Erevos is, before it is handed to
+   * Android's installer (Erevos Help, lib/help-apk.ts): null, or why not: "not-apk", "other-app",
+   * "other-signer".
+   */
+  fun signedAsThis(context: Context, path: String, pkg: String): String? = checked(context, File(path), pkg).second
+
+  private fun checked(context: Context, apk: File, pkg: String): Pair<PackageInfo?, String?> {
+    val archive = context.packageManager.getPackageArchiveInfo(apk.path, SIGNED) ?: return null to "not-apk"
+    if (archive.packageName != pkg) return null to "other-app"
+    val mine = signers(own(context)) ?: return null to "other-signer"
+    val theirs = signers(archive) ?: return null to "other-signer"
+    return if (sameKeys(mine, theirs)) archive to null else null to "other-signer"
+  }
+
   private fun check(context: Context, apk: File): String? {
-    val archive = context.packageManager.getPackageArchiveInfo(apk.path, SIGNED) ?: return "not-apk"
-    if (archive.packageName != context.packageName) return "other-app"
-    val mine = own(context)
-    val theirs = signers(archive) ?: return "other-signer"
-    if (!sameKeys(signers(mine) ?: return "other-signer", theirs)) return "other-signer"
+    val (archive, error) = checked(context, apk, context.packageName)
+    if (archive == null) return error
     val build = build(archive)
-    val current = build(mine)
+    val current = build(own(context))
     return if (build < current) "older" else if (build == current) "same" else null
   }
 

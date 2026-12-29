@@ -110,6 +110,8 @@ type Device = {
   helpState?(): 'none' | 'strange' | 'off' | 'ready';
   /** Opens it. */
   helpOpen?(): boolean;
+  /** Whether the APK at `path` is the app `pkg`, signed as this one is: '' when it is, else `not-apk`, `other-app` or `other-signer` (NearbyApk.kt). */
+  packageTrouble?(path: string, pkg: string): Promise<string>;
   /** Says over the app in front that `who` asks to help. */
   helpAsks?(who: string): void;
   helpAsksNoMore?(): void;
