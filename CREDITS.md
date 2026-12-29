@@ -492,7 +492,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [negotiator](https://github.com/jshttp/negotiator) | 0.6.4 | MIT |
 | [negotiator](https://github.com/jshttp/negotiator) | 1.1.0 | MIT |
 | [node-fetch](https://github.com/bitinn/node-fetch) | 2.7.0 | MIT |
-| [node-forge](https://github.com/digitalbazaar/forge) | 1.4.4 | (BSD-3-Clause OR GPL-2.0) |
+| [node-forge](https://github.com/digitalbazaar/forge) | 1.5.0 | (BSD-3-Clause OR GPL-2.0) |
 | [node-int64](https://github.com/broofa/node-int64) | 0.4.0 | MIT |
 | [node-releases](https://github.com/chicoxyzzy/node-releases) | 2.0.61 | MIT |
 | [noxcturnal](https://github.com/expo/noxcturnal) | 0.1.14 | MIT |
