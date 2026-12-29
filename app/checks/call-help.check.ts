@@ -485,7 +485,7 @@ test('each release carries Erevos Help', () => {
   assert.match(publish, /^ {4}needs: \[.*\bhelp\]$/m);
   const [takes, lists] = [publish.indexOf('name: erevos-help-android'), publish.indexOf('sha256sum erevos-*')];
   assert.ok(takes > 0 && takes < lists);
-  assert.match(publish, /if: \$\{\{ needs\.help\.result == 'success' \}\}/);
+  assert.match(publish, /if: \$\{\{ needs\.help\.result == 'success' \}\}\n {8}continue-on-error: true$/m);
   assert.match(publish, /package erevos-help-android\.apk "/);
   assert.match(publish, /\[ -f files\/erevos-help-android\.apk \] \|\| missing=/);
   // Erevos Help alone is no release.

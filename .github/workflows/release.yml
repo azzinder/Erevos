@@ -871,6 +871,7 @@ jobs:
       # Not there when its job failed: the release goes out without it, and says so.
       - name: Take Erevos Help
         if: ${{ needs.help.result == 'success' }}
+        continue-on-error: true
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: erevos-help-android

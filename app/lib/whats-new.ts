@@ -24,16 +24,29 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [
-    mark("**Show your screen in a call**: in an Erevos call, **Show screen** lets the other side see live what is on your Android phone or your computer, outside Erevos too, for help with a setting for example. They only watch. Your chats are never in the picture. On an Android phone they can point with an arrow, once you allow it. Both sides need this version."),
-    mark("**Choose the language spoken** in **In words** and **Speak to write**: Erevos still finds it by itself, and where it takes it for another, you choose it, with no other download. What you say and what others send you each keep their own choice."),
-    mark("**Help from someone you trust**: on Android, with a second small app, **Erevos Help**, someone you verified in person can also tap on the phone whose screen you show, to make the letters larger for example. You say yes in that call, for 15 minutes at most, and **Stop** shows over everything. Set it up from Settings, when nobody is on the phone with you."),
-    mark("**Your phone's chats on a computer for a while** (Android): on a computer that is not yours, open a page in its browser and scan its code. The few chats you pick show there, to read or to write too, and this phone sends what you write. Nothing is linked, and Erevos leaves nothing on that computer. It closes by itself. See [Linked devices](#devices)."),
-  ],
+  forYou: [],
   underTheHood: [],
 };
 
 export const VERSIONS: WhatsNew[] = [
+  {
+    version: '3.2.4',
+    forYou: [
+      mark("**Erevos Lite 3.2.4**: with what Erevos 3.0.4 brought to its chats: your screen shown live in a call, help from someone you trust who can tap on it, the language spoken chosen by you, and an **Open** in Android's installer that opens Erevos after an update."),
+    ],
+    underTheHood: [],
+  },
+  {
+    version: '3.0.4',
+    forYou: [
+      mark("**Your phone's chats on a computer for a while** (Android): on a computer that is not yours, open a page in its browser and scan its code. The few chats you pick show there, to read or to write too, and this phone sends what you write. Nothing is linked, and Erevos leaves nothing on that computer. It closes by itself. See [Linked devices](#devices)."),
+      mark("**Show your screen in a call**: in an Erevos call, **Show screen** lets the other side see live what is on your Android phone or your computer, outside Erevos too, for help with a setting for example. They only watch. Your chats are never in the picture. On an Android phone they can point with an arrow, once you allow it. Both sides need this version."),
+      mark("**Help from someone you trust**: on Android, with a second small app, **Erevos Help**, someone you verified in person can also tap on the phone whose screen you show, to make the letters larger for example. You say yes in that call, for 15 minutes at most, and **Stop** shows over everything. Set it up from Settings, when nobody is on the phone with you. Erevos Help is at github.com/azzinder/erevos-releases."),
+      mark("**Choose the language spoken** in **In words** and **Speak to write**: Erevos still finds it by itself, and where it takes it for another, you choose it, with no other download. What you say and what others send you each keep their own choice."),
+      mark("**Open after an update** (Android 15 and later): the button in Android's installer opens Erevos, where it only closed its own window."),
+    ],
+    underTheHood: [],
+  },
   {
     version: '3.2.3',
     forYou: [

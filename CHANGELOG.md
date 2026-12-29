@@ -8,7 +8,26 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
+## 3.2.4 (2026-12-29)
+
+Erevos 3.0.4 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- **Show your screen in a call**, from an Android phone or a computer: the other side sees it live, and can point with an
+  arrow on an Android phone once you allow it (#284).
+- **Help from someone you trust** (Android): with **Erevos Help**, a second, small app on the page of Erevos 3.0.4, someone
+  you verified in person can also tap on that screen, once you say yes in that call (#285).
+- **Choose the language spoken** in **In words** and **Speak to write** (Android), for each space and its hidden chats apart.
+- **Open after an update** (Android 15 and later) opens Erevos Lite from Android's installer (#283).
+
+### Under the hood
+
+- Tor's bridges and the DNS road have a thread of their own on Android (#286).
+
+## 3.0.4 (2026-12-29)
+
+Your phone's chats on a computer for a while, your screen shown in a call, and help from someone you trust.
 
 ### For you
 
@@ -16,16 +35,16 @@ and 0.1.15 never came out.
   its own window (#283).
 - **Show your screen in a call**: **Show screen** lets the other side of an Erevos call see live what is on your Android
   phone, outside Erevos too, or on your computer. They only watch, and can point with an arrow on an Android phone once
-  you allow it. Erevos itself stays out of the picture, and it stops as the screen locks. Both sides need this version
-  (#284).
+  you allow it. Erevos itself stays out of the picture, and on a phone it stops as the screen locks. Both sides need this
+  version (#284).
 - **Choose the language spoken** in **In words** and **Speak to write** (Android): Erevos still finds it by itself, and
   where it takes it for another, as it may when little is said, you choose it among the 99 its speech model knows, with
   no other download. What you say and what others send you each keep their own choice. So does
   each space, and its hidden chats: a language chosen there shows nowhere else.
 - **Help from someone you trust** (Android): with a second, small app, **Erevos Help**, someone you verified in person can
   also tap, scroll and write on the phone whose screen you show, once you say yes in that call, for 15 minutes at most and
-  with **Stop** over everything. They can never open Erevos, install an app, or change permissions and the lock (#285).
-
+  with **Stop** over everything. They can never open Erevos, install an app, or change permissions and the lock. It is on
+  this release's page: `erevos-help-android.apk` (#285).
 - **Your phone's chats on a computer for a while** (Android, in Erevos and Erevos+, not in Erevos Lite): on a computer
   that is not yours, open the web app's page at `/pc` in its browser and scan its code from **Linked devices** → **On a
   computer for a while**. The chats you pick show there, to read or to write too, and the phone sends what you write.
