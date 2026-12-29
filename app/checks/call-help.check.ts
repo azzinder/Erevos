@@ -461,7 +461,7 @@ test('Erevos Help writes down no name of who helped', () => {
 
 // The two apps talk only when Android says their signatures are the same, and Android 17 goes by the pair:
 // an Erevos Help with the release key alone would find no Erevos there.
-test('the APK of Erevos Help is signed as every Erevos is, and goes nowhere by itself', () => {
+test('the APK of Erevos Help is signed as every Erevos is, and goes out only with a release', () => {
   const flow = read('../.github/workflows/help-apk.yml');
   const steps = flow.split(/\n {6}- /).slice(1);
   const at = (what: string) => steps.findIndex((one) => one.includes(what));
@@ -470,8 +470,24 @@ test('the APK of Erevos Help is signed as every Erevos is, and goes nowhere by i
   // The keys are there for that step alone, and only on main.
   steps.forEach((one, i) => assert.equal(/secrets\./.test(one), i === signs));
   assert.match(flow, /"\$GITHUB_REF_NAME" = main/);
-  assert.match(flow, /^on:\n {2}workflow_dispatch:\n\npermissions: \{\}$/m);
+  assert.match(flow, /^on:\n {2}workflow_dispatch:\n {2}workflow_call:\n {4}secrets:\n(?: {6}ANDROID_[A-Z0-9_]+:\n {8}required: (?:true|false)\n){6}\npermissions: \{\}$/m);
   assert.doesNotMatch(flow, /contents: write|gh release|RELEASES_TOKEN/);
   // release.yml counts the runs whose title ends in a build number; this has none.
   assert.doesNotMatch(/^run-name: (.*)$/m.exec(flow)![1], /build/);
+});
+
+// The guide sends people to the newest release for it: it must be there, listed and with its SHA-256;
+// a release goes out without it, and says so, when it could not be built.
+test('each release carries Erevos Help', () => {
+  const release = read('../.github/workflows/release.yml');
+  assert.match(release, /^ {2}help:\n {4}needs: version\n(?:.*\n)*? {4}uses: \.\/\.github\/workflows\/help-apk\.yml$/m);
+  const publish = release.slice(release.indexOf('\n  publish:\n'));
+  assert.match(publish, /^ {4}needs: \[.*\bhelp\]$/m);
+  const [takes, lists] = [publish.indexOf('name: erevos-help-android'), publish.indexOf('sha256sum erevos-*')];
+  assert.ok(takes > 0 && takes < lists);
+  assert.match(publish, /if: \$\{\{ needs\.help\.result == 'success' \}\}/);
+  assert.match(publish, /package erevos-help-android\.apk "/);
+  assert.match(publish, /\[ -f files\/erevos-help-android\.apk \] \|\| missing=/);
+  // Erevos Help alone is no release.
+  assert.match(publish, /grep -v '\/erevos-help-'/);
 });

@@ -8,7 +8,7 @@ name: release
 # the Android APK (signed with the release key, see scripts/make-release-keystore.sh) and the
 # F-Droid one (built as F-Droid builds it and signed with the same key, docs/reproducible-builds.md),
 # Linux (Arch package and AppImage), the macOS disk image, Windows (installer), the portable zip
-# for Windows and Linux on a USB stick,
+# for Windows and Linux on a USB stick, Erevos Help (help/),
 # the Sailfish OS RPM and the web app (to be signed on the release computer, deploy/web/publish.sh).
 # Each release lists every file's SHA-256 in SHA256SUMS. A package whose job fails is left out;
 # the others still go out.
@@ -95,9 +95,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
           # Builds that nothing below names: Erevos+ 7.1.0-beta.5 (67), whose run named no build; and 68,
           # kept for Erevos+'s next build (beta.5 with Messenger's start fixed) before its run names it;
-          # and 126 to 136, 168 to 171, 177 and 178, Erevos+'s test builds on azzinder/ErevosPlus (erevosgram.yml there, never
+          # and 126 to 136, 168 to 171, 177, 178 and 183 to 186, Erevos+'s test builds on azzinder/ErevosPlus (erevosgram.yml there, never
           # published), which nothing below reads;
-          EREVOS_BUILT: "67 68 126 127 128 129 130 131 132 133 134 135 136 168 169 170 171 177 178"
+          EREVOS_BUILT: "67 68 126 127 128 129 130 131 132 133 134 135 136 168 169 170 171 177 178 183 184 185 186"
           RELEASES_REPO: azzinder/erevos-releases
           LITE_RELEASES_REPO: azzinder/erevos-lite-releases
         run: |
@@ -836,8 +836,24 @@ jobs:
           done
           gh release upload "build-$EREVOS_BUILD" up/* --clobber
 
+  # Erevos Help, the small Android app beside Erevos (help/README.md), built and signed by
+  # help-apk.yml: one APK for Erevos, Erevos Lite and Erevos+.
+  help:
+    needs: version
+    if: ${{ needs.version.outputs.build == 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/help-apk.yml
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_PAIR_KEYSTORE_BASE64: ${{ secrets.ANDROID_PAIR_KEYSTORE_BASE64 }}
+      ANDROID_PAIR_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_PAIR_KEYSTORE_PASSWORD }}
+
   publish:
-    needs: [version, apk, fdroid-sign, linux, macos, windows, portable, sailfish]
+    needs: [version, apk, fdroid-sign, linux, macos, windows, portable, sailfish, help]
     if: ${{ !cancelled() && needs.version.outputs.build == 'true' }}
     runs-on: ubuntu-latest
     permissions:
@@ -852,6 +868,13 @@ jobs:
       RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
       RELEASES_REPO: azzinder/erevos-releases
     steps:
+      # Not there when its job failed: the release goes out without it, and says so.
+      - name: Take Erevos Help
+        if: ${{ needs.help.result == 'success' }}
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: erevos-help-android
+          path: files
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -859,7 +882,7 @@ jobs:
         run: |
           # What the jobs that succeeded handed over (not the web build the macOS job took).
           gh release download "build-$EREVOS_BUILD" -D files -p 'erevos-*' || true
-          if ! ls files/erevos-* > /dev/null 2>&1; then
+          if ! ls files/erevos-* 2>/dev/null | grep -v '/erevos-help-' > /dev/null; then
             echo "::error::No job made a package: nothing to publish"; exit 1
           fi
           (cd files && sha256sum erevos-* > SHA256SUMS && cat SHA256SUMS)
@@ -885,6 +908,7 @@ jobs:
           package() { if [ -f "files/$1" ]; then echo "- $2" >> packages.md; fi; }
           package erevos-android.apk "**Android** 7 or newer (64-bit): in Erevos, Updates → Check for updates → Install. Or open this page on the phone and tap erevos-android.apk."
           package erevos-android-fdroid.apk "**Android, the F-Droid build**: erevos-android-fdroid.apk, the same Erevos, signed with the same key, without Check for updates, From a phone nearby or backups to Google Drive: it installs over the other with everything kept, and from then on only F-Droid updates it. F-Droid builds it again from this release's source and hands out this signed copy when the two match."
+          package erevos-help-android.apk "**Erevos Help** (Android 8 or newer), only for a phone whose owner wants someone they trust to tap on it in a call: erevos-help-android.apk, a second, small app beside Erevos, Erevos Lite or Erevos+. Install it when nobody is on the phone with you, and see User guide → Voice and video calls. No bank and no service asks for it."
           package erevos-linux-x86_64.pacman "**Arch Linux / CachyOS** (x86_64): \`sudo pacman -U erevos-linux-x86_64.pacman\`"
           package erevos-linux-x86_64.AppImage "**Other Linux** (x86_64): make erevos-linux-x86_64.AppImage executable and run it (needs FUSE 2)."
           package erevos-macos.dmg "**macOS** 13 or newer (Apple silicon and Intel): open erevos-macos.dmg and drag Erevos to Applications. It has no paid Apple signature: the first time, and after each update, allow it under System Settings → Privacy & Security → Open Anyway."
@@ -895,6 +919,7 @@ jobs:
           missing=""
           [ -f files/erevos-android.apk ] || missing="$missing Android,"
           [ -f files/erevos-android-fdroid.apk ] || missing="$missing Android's F-Droid build,"
+          [ -f files/erevos-help-android.apk ] || missing="$missing Erevos Help,"
           [ -f files/erevos-macos.dmg ] || missing="$missing macOS,"
           [ -f files/erevos-linux-x86_64.AppImage ] || missing="$missing Linux,"
           [ -f files/erevos-windows-x64-setup.exe ] || missing="$missing Windows,"

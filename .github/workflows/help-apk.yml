@@ -5,15 +5,31 @@
 name: help-apk
 run-name: Erevos Help
 
-# The APK of Erevos Help (help/), to try on a phone, and nothing else: it goes into no release and no
-# download repository. Signed as every Erevos is, with the release key and with the pair Android 17
+# The APK of Erevos Help (help/). release.yml calls this for each release of Erevos and puts the APK
+# beside Erevos's own files; started by hand it is only to try on a phone, and goes into no release.
+# Signed as every Erevos is, with the release key and with the pair Android 17
 # goes by (scripts/apk-sign-pair.sh), since the two apps talk only when their signatures are the same
 # (help/src/app/erevos/help/Link.java): one APK serves Erevos, Erevos Lite and Erevos+. Its version is
-# the one in help/AndroidManifest.xml. Kept as the run's artifact for three days. Only by hand:
-# Actions, help-apk, Run workflow; only in Erevos's own repository, so there is one of it.
+# the one in help/AndroidManifest.xml. Kept as the run's artifact for three days, where
+# release.yml takes it from. By hand: Actions, help-apk, Run workflow. Only in Erevos's own
+# repository, so there is one of it.
 
 on:
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: true
+      ANDROID_KEYSTORE_PASSWORD:
+        required: true
+      ANDROID_KEY_ALIAS:
+        required: true
+      ANDROID_KEY_PASSWORD:
+        required: true
+      ANDROID_PAIR_KEYSTORE_BASE64:
+        required: false
+      ANDROID_PAIR_KEYSTORE_PASSWORD:
+        required: false
 
 permissions: {}
 
@@ -35,7 +51,7 @@ jobs:
 
       - name: Check the branch
         run: |
-          [ "$GITHUB_REF_NAME" = main ] || { echo "::error::Erevos Help is built only from main, not from $GITHUB_REF_NAME"; exit 1; }
+          [[ "$GITHUB_REF_NAME" = main || "$GITHUB_REF_NAME" =~ ^release/[1-9][0-9]*\.x$ ]] || { echo "::error::Erevos Help is built only from main or a release/<major>.x branch, not from $GITHUB_REF_NAME"; exit 1; }
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
