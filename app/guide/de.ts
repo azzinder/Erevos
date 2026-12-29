@@ -2038,7 +2038,10 @@ und **Auflegen**. Jeder Anruf hinterlässt eine Zeile im Chat, etwa wie lange er
   tippen, zum Beispiel um die Schrift größer zu machen. Dafür braucht es eine zweite, kleine App, **Erevos Help**, und
   ihre Berechtigung für Bedienungshilfen: Richte sie einmal ein, wenn gerade niemand mit dir telefoniert, unter
   **Einstellungen → Datenschutz und Sicherheit → Hilfe von jemandem, dem du vertraust**, und wähle dort, wer fragen
-  darf. Auswählen lassen sich nur Kontakte, die du persönlich geprüft hast, und niemand ist von selbst eingeschaltet.
+  darf.
+  Lade sie von [der Seite der stabilen {=Erevos}-Version](https://github.com/azzinder/erevos-releases/releases/latest) herunter, und nur von dort:
+  [erevos-help-android.apk](https://github.com/azzinder/erevos-releases/releases/latest/download/erevos-help-android.apk).
+  Auswählen lassen sich nur Kontakte, die du persönlich geprüft hast, und niemand ist von selbst eingeschaltet.
   In einem Anruf, in dem du deinen Bildschirm zeigst, tippt die andere Seite auf **Um Tippen bitten**, und du sagst in
   diesem Anruf Ja, für 5, 10 oder 15 Minuten. Die ganze Zeit sind über allem ein roter Rahmen und die Taste **Stopp**
   zu sehen, und wenn du den Bildschirm selbst berührst, wird gewartet. Nie möglich ist, Erevos zu öffnen, eine App zu

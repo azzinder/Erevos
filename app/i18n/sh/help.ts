@@ -12,6 +12,7 @@ export const helpText: Record<string, string> = {
   "Erevos Help is on this phone. Its permission is still missing: open it and follow its steps, not during a call.": "Erevos Help je na ovom telefonu. Još mu nedostaje dozvola: otvorite ga i slijedite njegove korake, ne tijekom poziva.",
   "An Erevos Help is on this phone, but it is not from where this Erevos is. Uninstall it.": "Na ovom telefonu postoji Erevos Help, ali nije odande odakle je ovaj Erevos. Deinstalirajte ga.",
   "It needs a second, small app: Erevos Help. Install it when nobody is on the phone with you. Without it, nobody can tap here.": "Potrebna je druga, mala aplikacija: Erevos Help. Instalirajte je kad ni s kim ne razgovarate telefonom. Bez nje ovdje nitko ne može dodirivati.",
+  "Where to get it is in the user guide, under Voice and video calls.": "Odakle je preuzeti piše u korisničkom vodiču, pod „Glasovni i video pozivi“.",
   "Only the Android app can be helped so. From here you can help others.": "Ovakvu pomoć može primiti samo Android aplikacija. Odavde možete pomoći drugima.",
   "Open Erevos Help": "Otvori Erevos Help",
   "Who can ask": "Tko može zatražiti",

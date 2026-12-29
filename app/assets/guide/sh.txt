@@ -1829,7 +1829,10 @@ mikrofon, uključiti ili isključiti zvučnik, isključiti kameru, prebacivati s
 - **Pustiti nekoga da dodiruje umjesto vas:** na Androidu osoba od povjerenja može i dodirivati telefon koji
   pokazujete, na primjer da poveća slova. Za to treba druga, mala aplikacija, **Erevos Help**, i njena dozvola za
   pristupačnost: postavite je jednom, kad ni s kim ne razgovarate telefonom, u **Postavke → Privatnost i sigurnost →
-  Pomoć osobe od povjerenja**, i tamo odaberite tko može zatražiti. Mogu se odabrati samo kontakti koje ste provjerili
+  Pomoć osobe od povjerenja**, i tamo odaberite tko može zatražiti.
+  Preuzmite je sa [stranice stabilnog izdanja {=Erevosa}](https://github.com/azzinder/erevos-releases/releases/latest), i niotkuda drugdje:
+  [erevos-help-android.apk](https://github.com/azzinder/erevos-releases/releases/latest/download/erevos-help-android.apk).
+  Mogu se odabrati samo kontakti koje ste provjerili
   uživo, i nitko nije unaprijed uključen. U pozivu u kojem pokazujete svoj ekran druga strana dodirne **Zatraži
   dodirivanje**, a vi u tom pozivu kažete da, na 5, 10 ili 15 minuta. Cijelo vrijeme se iznad svega vide crveni okvir
   i dugme **Zaustavi**, a kad sami dodirnete ekran, druga strana čeka. Nikada ne može otvoriti Erevos, instalirati

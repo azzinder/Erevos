@@ -1914,7 +1914,10 @@ una chiamata persa.
 - **Lasciare che qualcuno tocchi per te:** su Android, una persona di fiducia può anche toccare il telefono che
   mostri, per esempio per ingrandire le lettere. Serve una seconda piccola app, **Erevos Help**, e il suo permesso di
   accessibilità: preparala una volta, quando non sei al telefono con nessuno, da **Impostazioni → Privacy e sicurezza
-  → Aiuto da una persona di fiducia**, e scegli lì chi può chiederlo. Si possono scegliere solo contatti che hai
+  → Aiuto da una persona di fiducia**, e scegli lì chi può chiederlo.
+  Scaricala dalla [pagina della versione stabile di {=Erevos}](https://github.com/azzinder/erevos-releases/releases/latest), e da nessun’altra parte:
+  [erevos-help-android.apk](https://github.com/azzinder/erevos-releases/releases/latest/download/erevos-help-android.apk).
+  Si possono scegliere solo contatti che hai
   verificato di persona, e nessuno è attivo in partenza. In una chiamata in cui mostri il tuo schermo, l’altra parte
   tocca **Chiedi di toccare**, e tu dici sì in quella chiamata, per 5, 10 o 15 minuti. Per tutto il tempo si vedono
   sopra a tutto una cornice rossa e il pulsante **Ferma**, e quando tocchi tu lo schermo, aspetta. Non può mai aprire

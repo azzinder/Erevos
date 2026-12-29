@@ -72,6 +72,7 @@ export default function HelpScreen() {
       </View>
       <Card>
         <Text>{stateSays(state)}</Text>
+        {state === 'none' ? <Text tone="muted">{t('Where to get it is in the user guide, under Voice and video calls.')}</Text> : null}
         {state === 'off' || state === 'ready' ? <Button title={t('Open Erevos Help')} kind={state === 'off' ? 'primary' : 'secondary'} onPress={() => void openHelp()} /> : null}
       </Card>
       {state === 'cannot' ? null : (

@@ -1909,7 +1909,10 @@ trasera, y **Colgar**. Cada llamada deja una línea en el chat, como cuánto dur
 - **Dejar que alguien toque por ti:** en Android, alguien de confianza también puede tocar en el teléfono que
   muestras, por ejemplo para agrandar las letras. Hace falta una segunda aplicación pequeña, **Erevos Help**, y su
   permiso de accesibilidad: configúrala una vez, cuando no estés hablando con nadie por teléfono, en **Ajustes →
-  Privacidad y seguridad → Ayuda de alguien de confianza**, y elige allí quién puede pedirlo. Solo se pueden elegir
+  Privacidad y seguridad → Ayuda de alguien de confianza**, y elige allí quién puede pedirlo.
+  Descárgala de [la página de la versión estable de {=Erevos}](https://github.com/azzinder/erevos-releases/releases/latest), y de ningún otro sitio:
+  [erevos-help-android.apk](https://github.com/azzinder/erevos-releases/releases/latest/download/erevos-help-android.apk).
+  Solo se pueden elegir
   contactos que has verificado en persona, y nadie está activado de entrada. En una llamada en la que muestras tu
   pantalla, la otra parte toca **Pedir tocar**, y tú dices que sí en esa llamada, durante 5, 10 o 15 minutos. Todo ese
   tiempo se ven encima de todo un marco rojo y el botón **Parar**, y cuando tocas tú la pantalla, espera. Nunca puede
