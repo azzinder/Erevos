@@ -35,6 +35,7 @@ import { loadServiceOrder } from './service-order';
 import { NoticeCount, onReadElsewhere } from './notice-count';
 import { onPlaceGroupMessage } from './place-groups';
 import { isPicking } from './picking';
+import { onPcOn, pcOn } from './pc-on';
 import { onPlaceMessage, onPlaceRing, receivesPocket } from './place-receiver';
 import { onSpaceMoved } from './queue-move';
 import { appShown, isNews, onAppShown, onMessage, placeAppShown } from './receiver';
@@ -709,11 +710,14 @@ export function startBackground(): () => void {
     // While Erevos shows, the notice tells of messages with the receiving off too.
     telling = notices;
     if (!notices) clearMessages();
-    if (!on) {
+    // With it off, it still goes on for as long as chats show on a computer (lib/pc-on.ts).
+    if (!on && !pcOn()) {
       if (running) stop();
       return;
     }
     if (running) {
+      sleepy(await loadBatteryMode());
+      if (stopped || !running) return;
       tellHidden(notices);
       ringHidden(true);
       return;
@@ -737,7 +741,9 @@ export function startBackground(): () => void {
   // The battery mode Sleep lets the phone sleep between looks at the relay (ReceiveService.kt).
   // Light sleep does too, with the waits at the relay left open to wake it, and a slower alarm
   // (lib/sleep-look.ts); a build without what that needs keeps the phone awake, as before it.
-  const sleepy = (mode: BatteryMode) => {
+  // While chats show on a computer it stays awake in every mode: asleep, the computer would lose it.
+  const sleepy = (kept: BatteryMode) => {
+    const mode = pcOn() ? 'normal' : kept;
     try {
       const light = mode === 'light' && !!callAudio?.holdAwake && !!callAudio.lookDone && !!callAudio.setLookEvery;
       callAudio?.setLookEvery?.(light ? LIGHT_LOOK_EVERY : 60);
@@ -753,6 +759,7 @@ export function startBackground(): () => void {
   });
   void follow();
   changes.add(follow);
+  const stopPc = onPcOn(() => void follow());
   // The open space's messages that came before their time and wait for it, from before Erevos
   // started anew: their notices wait again.
   void spaceChats()
@@ -826,6 +833,7 @@ export function startBackground(): () => void {
     contactsChanged();
     if (door) void keepDoor(door.space, door.key, true).catch(() => undefined);
     changes.delete(follow);
+    stopPc();
     stopBattery();
     told.forEach((stopTelling) => stopTelling());
     places.forEach((stopPlace) => stopPlace());

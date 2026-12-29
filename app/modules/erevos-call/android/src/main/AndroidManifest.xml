@@ -85,5 +85,7 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
     </receiver>
     <!-- The alarm of the battery mode Sleep: a short look at the relay about once a minute. -->
     <receiver android:name="expo.modules.erevoscall.SleepWake" android:exported="false" />
+    <!-- «Close it» on the notice that chats show on a computer (PcNotice.kt). -->
+    <receiver android:name="expo.modules.erevoscall.PcNotice" android:exported="false" />
   </application>
 </manifest>

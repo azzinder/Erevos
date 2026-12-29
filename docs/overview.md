@@ -230,6 +230,10 @@ cryptography. Do not rely on it to protect anyone yet.
 - **Link for a website**: under **Your contact link**, a link that does not expire, to put on a web
   page such as a contact page. Its page offers Erevos to whoever has none yet, then adds you; what
   they send comes as a message request, and it gives no one a place on your relay.
+- **On a computer for a while** (Android, not in Erevos Lite): a few chats, picked each time, in the
+  browser of a computer that is not yours, at the web app's page `/pc`. Nothing is linked: the page is a
+  window onto the phone, which stays the only one that holds the chats and sends what is written there.
+  The two talk over WebRTC, on the same Wi-Fi or through the call server, for an hour at most.
 - **Share to Erevos** (Android): Erevos is in other apps' Share menu. **Send to** lists your chats,
   groups and SMS conversations, never hidden chats; words and links open in the message field, a
   photo or file goes as soon as that chat opens.

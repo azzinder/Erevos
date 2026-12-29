@@ -139,21 +139,35 @@ write(
 write('boot.js', fs.readFileSync(path.join(here, 'boot.js')));
 write('boot.css', fs.readFileSync(path.join(here, 'boot.css')));
 // The pages of their own, under the same policy: the one an invite sent by text message opens, /i/
-// (i/invite.js), and the one a contact link for a website opens, /c/ (c/contact.js, with the
-// invite page's style).
-for (const [dir, files] of [
+// (i/invite.js), the one a contact link for a website opens, /c/ (c/contact.js, with the invite
+// page's style), and the one that shows a phone's chats for a while, /pc/ (pc/pc.js, with the core
+// of the app and the QR codes the app draws). A page's own modules are named as they load each
+// other: each before the one that loads it.
+fs.mkdirSync(path.join(out, 'pc'), { recursive: true });
+write('pc/qr.js', fs.readFileSync(path.join(here, '..', 'app', 'node_modules', 'qrcode-generator', 'dist', 'qrcode.mjs')));
+for (const [dir, files, loads = []] of [
   ['i', ['i/invite.js', 'i/invite.css']],
   ['c', ['c/contact.js', 'i/invite.css']],
+  ['pc', ['pc/pc.js', 'pc/pc.css'], ['core/erevos_ffi_bg.wasm', 'core/erevos_ffi.js', 'pc/qr.js', 'pc/talk.js', 'pc/words.js']],
 ]) {
-  if (fs.existsSync(path.join(out, dir))) fail(`${from} has a ${dir}/ of its own, where a page of Erevos goes.`);
+  if (fs.existsSync(path.join(from, dir))) fail(`${from} has a ${dir}/ of its own, where a page of Erevos goes.`);
   fs.cpSync(path.join(here, dir), path.join(out, dir), { recursive: true });
   let page = fs.readFileSync(path.join(out, dir, 'index.html'), 'utf8');
   if (!page.includes('<meta charset="utf-8" />')) fail(`pwa/${dir}/index.html has lost its charset line.`);
   // Its script and style named with their hash: the server sends them with no no-cache, so a browser
   // that kept older ones from a visit before fetches these.
+  const hashOf = (name) => createHash('sha256').update(fs.readFileSync(path.join(out, name))).digest('hex').slice(0, 16);
+  if (loads.length > 0) {
+    let script = fs.readFileSync(path.join(out, files[0]), 'utf8');
+    for (const name of loads) {
+      if (!script.includes(`'/${name}'`)) fail(`pwa/${files[0]} no longer loads /${name}.`);
+      script = script.replace(`'/${name}'`, `'/${name}?${hashOf(name)}'`);
+    }
+    write(files[0], script);
+  }
   for (const name of files) {
     if (!page.includes(`"/${name}"`)) fail(`pwa/${dir}/index.html no longer loads /${name}.`);
-    const hash = createHash('sha256').update(fs.readFileSync(path.join(here, name))).digest('hex').slice(0, 16);
+    const hash = hashOf(name);
     page = page.replace(`"/${name}"`, `"/${name}?${hash}"`);
   }
   write(`${dir}/index.html`, page.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`));

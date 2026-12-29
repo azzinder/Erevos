@@ -363,6 +363,34 @@ that call, for at most 15 minutes. What it leaves open, and to whom:
 - **Whoever opens Erevos Help** on the unlocked phone sees what was opened while someone helped, and when, for 30 days. It
   has no lock, so it keeps no name of who helped: that would say who is in Erevos, or in a second space.
 
+## Chats shown on someone else's computer for a while
+
+**On a computer for a while** (Android, `app/lib/pc-session.ts`, `pwa/pc/`) shows a few chats in the
+browser of a computer the owner does not trust with an account. What it holds to, and what it cannot:
+
+- **The page gets no key and no account.** The phone sends it lines to draw, by names made for that
+  time alone, and takes from it what to send, only for the chats picked and only while each may still
+  show: one that is given a PIN, has its screenshots blocked or is deleted leaves within a second.
+  Hidden chats are not among what it can be given, and nothing says that anything was left out: a chat
+  the page asks for that it was not given gets the same answer whether it exists or not.
+- **The computer sees what it shows.** One that is infected, or a browser with an add-on that reads
+  pages, can keep every line shown and write as the owner while it is open; the phone counts what was
+  sent from there, takes at most 20 messages a minute, and says at the end which chats showed.
+- **The page comes from the web server**, unchecked, as `/i/` does. A server broken into could serve one
+  that keeps what it is shown. It still gets only the chats picked.
+- **A code sent by someone else.** Whoever sends the owner a picture of their own page's code would have
+  the chats shown to them. On the same Wi-Fi the owner sees no computer change; through the server the
+  phone asks for a number of two digits that only the page shows, and one wrong try ends it. Two digits
+  stop a code taken by mistake, not someone who talks the owner into typing the number they say.
+- **What others see.** Public Nostr servers carry one encrypted message each way, to keys made for this
+  time. The call server, where the two meet through it, sees both addresses and how much passes, not
+  what. The page gets the phone's name and password for that call server, good for up to 12 hours: they
+  let it carry traffic through it, and open nothing else. Neither side tells the other its internet
+  address; a connection that goes to one is closed. With everything through Tor it works on the same
+  Wi-Fi alone.
+- **The space.** It belongs to the space it began in and ends as that one closes, by the panic code too.
+  It goes on behind the lock, with a notice that says chats are open on a computer, not whose.
+
 ## Out of scope
 
 - **Process memory.** While a space is open, its key and the conversations' secrets are in the

@@ -31,6 +31,8 @@ object Notices {
   // What a push through the UnifiedPush app said, while no space was open (PushNotices).
   private const val PUSHED_ID = 7105
   private const val PUSHED_CALL_ID = 7106
+  // Chats of this phone show on a computer (computer).
+  private const val COMPUTER_ID = 7107
   private const val RECEIVING_CHANNEL = "erevos-receiving"
   // Started by itself as the phone turned on (BootStart): its notice shows in the status bar, so it
   // is seen to run, where the one while a space is open stays out of it.
@@ -50,6 +52,8 @@ object Notices {
   const val URGENT_CHANNEL = "erevos-messages-urgent"
   // That Erevos stopped receiving in the background, closed by Android or locked: shows, without sound.
   private const val STOPPED_CHANNEL = "erevos-stopped"
+  // That chats show on a computer, for as long as they do: shows, without sound, on the lock screen too.
+  private const val COMPUTER_CHANNEL = "erevos-computer"
 
   // The app's language, as the app last set it ("en", "el", "de", "es", "fr", "it", "pt" or
   // "sh"; English until it is set). The other modules read the same (erevos-sms SmsStore.kt).
@@ -104,6 +108,9 @@ object Notices {
     "Android froze it." to t("Android hat es eingefroren.", "Android lo congeló.", "Android l’a gelé.", "Android l’ha congelato.", "O Android o congelou.", "Android ga je zamrznuo."),
     "Which app brings the notifications?" to t("Welche App bringt die Benachrichtigungen?", "¿Qué app trae las notificaciones?", "Quelle app apporte les notifications ?", "Quale app porta le notifiche?", "Qual app traz as notificações?", "Koja aplikacija donosi obavijesti?"),
     "Missed call" to t("Verpasster Anruf", "Llamada perdida", "Appel manqué", "Chiamata persa", "Chamada perdida", "Propušten poziv"),
+    "Chats on a computer" to t("Chats auf einem Computer", "Chats en un ordenador", "Discussions sur un ordinateur", "Chat su un computer", "Conversas num computador", "Razgovori na računaru"),
+    "Chats of yours are open on a computer." to t("Chats von dir sind auf einem Computer geöffnet.", "Tienes chats abiertos en un ordenador.", "Des discussions à toi sont ouvertes sur un ordinateur.", "Alcune tue chat sono aperte su un computer.", "Há conversas suas abertas num computador.", "Neki tvoji razgovori su otvoreni na računaru."),
+    "Close it" to t("Schließen", "Cerrar", "Fermer", "Chiudi", "Fechar", "Zatvori"),
     "{0} new messages" to t("{0} neue Nachrichten", "{0} mensajes nuevos", "{0} nouveaux messages", "{0} nuovi messaggi", "{0} novas mensagens", "Nove poruke: {0}"),
   )
 
@@ -149,6 +156,7 @@ object Notices {
       manager.getNotificationChannel(IMPORTANT_CHANNEL)?.let { it.name = say(context, "Important messages", "Σημαντικά μηνύματα"); manager.createNotificationChannel(it) }
       manager.getNotificationChannel(URGENT_CHANNEL)?.let { it.name = say(context, "Urgent messages", "Επείγοντα μηνύματα"); manager.createNotificationChannel(it) }
       manager.getNotificationChannel(STOPPED_CHANNEL)?.let { it.name = say(context, "Not receiving", "Χωρίς λήψη"); manager.createNotificationChannel(it) }
+      manager.getNotificationChannel(COMPUTER_CHANNEL)?.let { it.name = say(context, "Chats on a computer", "Συνομιλίες σε υπολογιστή"); manager.createNotificationChannel(it) }
     }
     if (manager.getNotificationChannel(RECEIVING_CHANNEL) == null) {
       manager.createNotificationChannel(
@@ -235,6 +243,42 @@ object Notices {
         },
       )
     }
+  }
+
+  // Chats of this phone show on a computer (lib/pc-session.ts), for as long as they do, whatever
+  // screen shows and with the phone locked: which, and whose, it does not say. «Close it» works from
+  // the lock screen too (PcNotice). Gone by itself past the longest they may show, should Android
+  // close Erevos meanwhile.
+  fun computer(context: Context, goneAfterMs: Long) = runCatching {
+    channels(context)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager(context).getNotificationChannel(COMPUTER_CHANNEL) == null) {
+      manager(context).createNotificationChannel(
+        NotificationChannel(COMPUTER_CHANNEL, say(context, "Chats on a computer", "Συνομιλίες σε υπολογιστή"), NotificationManager.IMPORTANCE_LOW).apply {
+          setSound(null, null as AudioAttributes?)
+          enableVibration(false)
+          setShowBadge(false)
+          lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        },
+      )
+    }
+    @Suppress("DEPRECATION")
+    val notification = builder(context, COMPUTER_CHANNEL)
+      .setSmallIcon(R.drawable.erevos_call_notice)
+      .setContentTitle("Erevos")
+      .setContentText(say(context, "Chats of yours are open on a computer.", "Συνομιλίες σου είναι ανοιχτές σε υπολογιστή."))
+      .setOngoing(true)
+      .setShowWhen(false)
+      .setPriority(Notification.PRIORITY_LOW)
+      .setVisibility(Notification.VISIBILITY_PUBLIC)
+      .setContentIntent(opening(context, 7))
+      .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, say(context, "Close it", "Κλείσε το"), PcNotice.pending(context)).build())
+      .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) setTimeoutAfter(goneAfterMs) }
+      .build()
+    manager(context).notify(COMPUTER_ID, notification)
+  }
+
+  fun clearComputer(context: Context) {
+    manager(context).cancel(COMPUTER_ID)
   }
 
   // Opens Erevos where it was, or starts it.

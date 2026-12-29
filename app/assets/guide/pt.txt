@@ -5343,6 +5343,20 @@ diz, com **Tentar de novo**, e nunca as palavras do próprio erro, que poderiam 
   conectados**, para a mesma posição no computador: nunca as do espaço, e as do espaço nunca vão para ela. Cada
   dispositivo entra como ele mesmo, nunca com uma cópia das chaves do celular, que seria usada duas vezes e quebraria
   a criptografia; assim cada um pode ser desconectado sozinho, a partir dos dispositivos da conta.
+- [~] **Num computador por um tempo** (Android): algumas conversas deste celular no navegador de um computador que não
+  é seu, ou onde nada deve ficar. Nada é conectado. Em **Dispositivos conectados** toque em **Num computador por um
+  tempo**, abra no navegador do computador o endereço mostrado ali, e toque em **Escanear o código** para ler o código
+  dessa página. Depois marque as conversas que vão aparecer, ative **Só leitura** se ninguém deve escrever de lá, e
+  toque em **Mostrar 1 conversa**. A página mostra essas conversas como estão no celular, e o que você escreve lá o
+  celular envia. O celular precisa ficar ligado; pode estar bloqueado. No mesmo Wi-Fi os dois se falam diretamente;
+  senão, eles se encontram no servidor de chamadas ao lado do seu servidor, com criptografia entre os dois, e o
+  celular pede antes o número de dois dígitos que a página mostra, então continue só se esse computador estiver na sua
+  frente. A página tem então o acesso do celular a esse servidor de chamadas, que termina sozinho em até 12 horas. As
+  conversas ocultas, as conversas com PIN próprio ou com as capturas de tela bloqueadas, os pedidos de mensagem e o
+  que se vê ou se ouve uma única vez nunca aparecem lá, e as mensagens de voz e os arquivos abrem só no celular. Fecha
+  após 10 minutos sem nada feito lá, em uma hora no máximo, assim que você muda de espaço ou usa o código de pânico,
+  pela página, com **Fechar agora** no celular, ou pela notificação dele. O Erevos não deixa mensagens nem chaves no
+  computador, mas um computador infectado pode guardar o que mostrou: escolha só o que precisa.
 - [~] **SMS**: os SMS do celular podem aparecer também nos dispositivos, e ser respondidos de lá pelo celular, depois de
   ativar em **Configurações** → **Telefone e SMS** → **SMS** → **Também nos meus dispositivos conectados**, veja
   [SMS](#sms).
@@ -5673,14 +5687,6 @@ Três telas em **Configurações** → **Para testes** servem para testar as con
 - **Teste do servidor (Wi-Fi):** **Criar fila** cria uma fila num servidor e mostra dois IDs. Dê o **ID de remetente** ao
   celular que escreve para você, e guarde o **ID de destinatário** só para você. **Enviar** e **Receber** movem as
   mensagens à mão.
-- **Teste de conexão com um computador (Android):** mostra se um navegador em um computador e este celular se encontram, e
-  se continuam conectados com o celular bloqueado. Abra a página de teste no computador (feita do código-fonte com
-  `pwa/pc-trial.mjs`) e toque em **Escanear o código**. Eles se procuram no mesmo Wi-Fi; onde isso não funciona, como com
-  uma VPN do celular inteiro, eles se encontram no servidor de chamadas ao lado do seu servidor, e o que dizem fica
-  criptografado entre os dois. A tela diz qual caminho foi usado. Só números vão e voltam; para se encontrarem, uma mensagem
-  criptografada de cada lado passa por servidores Nostr públicos, e com a do celular a página toma emprestado por até
-  12 horas o acesso dele ao servidor de chamadas. Termina após 15 minutos. Enquanto a VPN do app está ligada, passa só pelo
-  servidor.
 
 > Com um só celular você ainda pode testar uma conversa pelo servidor: as suas conversas e as suas **Conversas ocultas**
 > têm cada uma a sua própria fila no servidor e as suas próprias chaves. Crie as duas filas no mesmo servidor, toque em

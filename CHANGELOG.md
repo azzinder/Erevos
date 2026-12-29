@@ -26,15 +26,18 @@ and 0.1.15 never came out.
   also tap, scroll and write on the phone whose screen you show, once you say yes in that call, for 15 minutes at most and
   with **Stop** over everything. They can never open Erevos, install an app, or change permissions and the lock (#285).
 
+- **Your phone's chats on a computer for a while** (Android, in Erevos and Erevos+, not in Erevos Lite): on a computer
+  that is not yours, open the web app's page at `/pc` in its browser and scan its code from **Linked devices** → **On a
+  computer for a while**. The chats you pick show there, to read or to write too, and the phone sends what you write.
+  Nothing is linked and Erevos leaves nothing on the computer. On the same Wi-Fi the two talk straight, else through the
+  call server beside your server, encrypted between them, once you type on the phone the number the page shows. Chats
+  with their own PIN or with screenshots blocked, hidden chats and what is seen once never show there. It closes by itself
+  after 10 minutes with nothing done there, and after an hour at most (#282).
+
 ### Under the hood
 
 - **Tor's bridges and the DNS road have a thread of their own** (Android): another library of the same kind in the app, as
   Erevos+ has for Messenger, no longer mixes with them (#286).
-- **Connection trial with a computer** (Android, Settings, For testing): shows whether a page in a computer's browser and
-  the phone find each other, and stay connected with the phone locked: on the same Wi-Fi, or else, as under a VPN of the
-  whole phone, through the call server beside the phone's server, encrypted between the two. Only numbers go over it,
-  nothing of the chats. It is a trial for reading and writing the phone's chats on someone else's computer for a while
-  (#282).
 
 ## 3.2.3 (2026-12-27)
 

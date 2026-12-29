@@ -152,6 +152,12 @@ test('Erevos Lite tells what Erevos had until it under its own number, without t
   for (const v of whatsNewFor('0.0.1', 'lite')) assert.ok(lines(v).length > 0, String(v.version));
 });
 
+test("the phone's chats on a computer are told in Erevos and Erevos+, not in Erevos Lite, which has no page for them", () => {
+  const next = { forYou: ["**Your phone's chats on a computer for a while** (Android): x", 'both'], underTheHood: [] as string[] };
+  for (const edition of ['erevos', 'plus'] as const) assert.equal(whatsNewOf([], next, '3.0.4', edition)[0].forYou.length, 2, edition);
+  assert.deepEqual(whatsNewOf([], next, '3.2.4', 'lite')[0].forYou, ['both']);
+});
+
 test("each release of Erevos Lite keeps what came before it; Erevos and Erevos+ never list Erevos Lite's", () => {
   const v = (version: string, line: string) => ({ version, forYou: [line], underTheHood: [] as string[] });
   const none = { forYou: [] as string[], underTheHood: [] as string[] };

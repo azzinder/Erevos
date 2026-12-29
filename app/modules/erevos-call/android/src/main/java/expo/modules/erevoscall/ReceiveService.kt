@@ -33,6 +33,8 @@ class ReceiveService : Service() {
       if (receiving) return START_STICKY
       // A call that rang in the closed one can no longer be answered.
       Notices.stopRinging(this)
+      // Nor do chats show on a computer from it any more.
+      Notices.clearComputer(this)
       // The watcher (WatchService) waits in its stead, where it has the open space's queues; else nothing does.
       if (!Watch.has(this)) Notices.stopped(this)
       stopSelf(startId)

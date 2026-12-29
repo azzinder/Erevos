@@ -4975,6 +4975,19 @@ again**, and never the error's own words, which could name a file or a setting.
   devices**, into the same place on the computer: never the space's, and the space's never go to it. Each device signs
   in as itself, never with a copy of the phone's keys, which would then be used twice and break the encryption; so
   either can be signed out alone, from the account's devices.
+- [~] **On a computer for a while** (Android): a few of this phone's chats in the browser of a computer that is not
+  yours, or where nothing should stay. Nothing is linked. Under **Linked devices** tap **On a computer for a while**,
+  open in the computer's browser the address shown there, and tap **Scan the code** to read the code of that page.
+  Then tick the chats to show, turn on **Read only** if nobody should write from there, and tap **Show 1 chat**. The
+  page shows those chats as they are on the phone, and what you write there the phone sends. The phone has to stay on;
+  it may be locked. On the same Wi-Fi the two talk straight; else they meet at the call server beside your server,
+  encrypted between the two, and the phone first asks for the number of two digits the page shows, so go on only if
+  that computer is in front of you. The page then has the phone's access to that call server, which ends by itself
+  within 12 hours. Hidden chats, chats with their own PIN or with screenshots blocked, message requests and what is to
+  be seen or heard once never show there, and voice messages and files open on the phone alone. It closes after 10
+  minutes with nothing done there, after an hour at most, as you change space or use the panic code, from the page,
+  with **Close it now** on the phone, or from its notice. Erevos leaves no messages and no keys on the computer, but
+  an infected one can keep what it showed: pick only what you need.
 - [~] **SMS**: the phone's SMS can show on the devices too, and be answered there through the phone, once you turn it on
   under **Settings** → **Phone and SMS** → **SMS** → **On my linked devices too**, see [SMS](#sms).
 - **Unlink**, on the phone, cuts a device off at once: nothing more goes to it, and nothing it sends is taken.
@@ -5292,13 +5305,6 @@ Three screens under **Settings** → **For testing** are there to test the conne
   chat does not show it), and the **Log** shows what happened.
 - **Server test (Wi-Fi):** **Create queue** makes a queue on a server and shows two ids. Give the **sender id** to
   the phone that writes to you, and keep the **recipient id** private. **Send** and **Receive** move messages by hand.
-- **Connection trial with a computer (Android):** shows whether a browser on a computer and this phone find each other,
-  and stay connected with the phone locked. Open the trial page on the computer (made from the source code with
-  \`pwa/pc-trial.mjs\`), then tap **Scan the code**. They look for each other on the same Wi-Fi; where that does not work,
-  as under a VPN of the whole phone, they meet at the call server beside your server, and what they say stays encrypted
-  between the two. The screen says which way it went. Only numbers go back and forth; for them to find each other, one
-  encrypted message goes each way through public Nostr servers, and the phone's one lends the page its access to the
-  call server for up to 12 hours. It ends after 15 minutes. While the VPN of the app is on it goes only through the server.
 
 > With one phone you can still try a chat through the server: your chats and your **Hidden chats** each have their
 > own server queue and their own keys. Create both queues on the same server, tap **Share my contact link** in one and

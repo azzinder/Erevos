@@ -5401,6 +5401,20 @@ un’impostazione.
   **Dispositivi collegati**, allo stesso posto sul computer: mai quelli dello spazio, e quelli dello spazio non vanno
   mai a lui. Ogni dispositivo accede come se stesso, mai con una copia delle chiavi del telefono, che verrebbe usata
   due volte e romperebbe la crittografia; così ciascuno può uscire da solo, dai dispositivi dell’account.
+- [~] **Su un computer per un po’** (Android): poche chat di questo telefono nel browser di un computer che non è tuo,
+  o dove non deve restare niente. Non si collega niente. In **Dispositivi collegati** tocca **Su un computer per un
+  po’**, apri nel browser del computer l’indirizzo mostrato lì, e tocca **Scansiona il codice** per leggere il codice
+  di quella pagina. Poi spunta le chat da mostrare, attiva **Sola lettura** se da lì nessuno deve scrivere, e tocca
+  **Mostra 1 chat**. La pagina mostra quelle chat come sono sul telefono, e ciò che scrivi lì lo invia il telefono. Il
+  telefono deve restare acceso; può essere bloccato. Sullo stesso Wi-Fi i due si parlano direttamente; altrimenti si
+  incontrano al server delle chiamate accanto al tuo server, con crittografia tra i due, e il telefono chiede prima il
+  numero di due cifre che mostra la pagina: continua quindi solo se quel computer è davanti a te. La pagina ha allora
+  l’accesso del telefono a quel server delle chiamate, che finisce da solo entro 12 ore. Le chat nascoste, le chat con
+  un PIN proprio o con gli screenshot bloccati, le richieste di messaggi e ciò che si vede o si ascolta una volta sola
+  lì non si vedono mai, e i messaggi vocali e i file si aprono solo sul telefono. Si chiude dopo 10 minuti in cui lì
+  non si fa niente, al massimo dopo un’ora, appena cambi spazio o usi il codice di panico, dalla pagina, con
+  **Chiudilo ora** sul telefono, o dalla sua notifica. Erevos non lascia messaggi né chiavi sul computer, ma uno
+  infetto può tenersi ciò che ha mostrato: scegli solo ciò che ti serve.
 - [~] **SMS**: gli SMS del telefono possono apparire anche sui dispositivi, e ricevere risposta da lì tramite il telefono,
   una volta attivato in **Impostazioni** → **Telefono e SMS** → **SMS** → **Anche sui miei dispositivi collegati**, vedi
   [SMS](#sms).
@@ -5743,13 +5757,6 @@ Tre schermate in **Impostazioni** → **Per i test** servono a provare i collega
   telefono vicino (una chat non lo mostra), e il **Registro** mostra cosa è successo.
 - **Test del server (Wi-Fi):** **Crea coda** crea una coda su un server e mostra due id. Dai l’**ID mittente** al
   telefono che ti scrive, e tieni privato l’**ID destinatario**. **Invia** e **Ricevi** spostano i messaggi a mano.
-- **Prova di connessione con un computer (Android):** mostra se un browser su un computer e questo telefono si trovano, e
-  restano connessi con il telefono bloccato. Apri la pagina di prova sul computer (fatta dal codice sorgente con
-  \`pwa/pc-trial.mjs\`), poi tocca **Scansiona il codice**. Si cercano sullo stesso Wi-Fi; dove non funziona, come con una
-  VPN di tutto il telefono, si incontrano al server delle chiamate accanto al tuo server, e ciò che dicono resta cifrato tra
-  i due. Lo schermo dice quale via ha preso. Vanno e vengono solo numeri; per trovarsi, un messaggio cifrato per parte passa
-  da server Nostr pubblici, e con quello del telefono la pagina prende in prestito per 12 ore al massimo il suo accesso al server
-  delle chiamate. Finisce dopo 15 minuti. Mentre la VPN dell’app è attiva, passa solo dal server.
 
 > Con un solo telefono puoi comunque provare una chat tramite il server: le tue chat e le tue **Chat nascoste** hanno
 > ognuna la sua coda sul server e le sue chiavi. Crea entrambe le code sullo stesso server, tocca **Condividi il mio link

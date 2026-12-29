@@ -5690,6 +5690,22 @@ nennen könnten.
   nie die des Bereichs, und die des Bereichs gehen nie an ihn. Jedes Gerät meldet sich als es selbst an, nie mit einer
   Kopie der Schlüssel des Telefons, die dann doppelt benutzt würde und die Verschlüsselung kaputtmachen würde; so
   lässt sich jedes allein abmelden, bei den Geräten des Kontos.
+- [~] **Kurz auf einem Computer** (Android): ein paar Chats dieses Telefons im Browser eines Computers, der nicht dir
+  gehört, oder auf dem nichts bleiben soll. Verknüpft wird nichts. Tippe unter **Verknüpfte Geräte** auf **Kurz auf
+  einem Computer**, öffne im Browser des Computers die Adresse, die dort steht, und tippe auf **Den Code scannen**, um
+  den Code dieser Seite zu lesen. Hake dann die Chats an, die erscheinen sollen, schalte **Nur lesen** ein, wenn von
+  dort niemand schreiben soll, und tippe auf **1 Chat zeigen**. Die Seite zeigt diese Chats, wie sie auf dem Telefon
+  sind, und was du dort schreibst, sendet das Telefon. Das Telefon muss an bleiben; es darf gesperrt sein. Im selben
+  WLAN sprechen die beiden direkt miteinander; sonst treffen sie sich am Anrufserver neben deinem Server, zwischen den
+  beiden verschlüsselt, und das Telefon fragt zuerst nach der zweistelligen Zahl, die die Seite zeigt. Mach also nur
+  weiter, wenn dieser Computer vor dir steht. Die Seite hat dann den Zugang des Telefons zu diesem Anrufserver, der
+  innerhalb von 12 Stunden von selbst endet. Versteckte Chats, Chats mit eigener PIN oder mit gesperrten
+  Bildschirmfotos, Nachrichtenanfragen und was nur einmal zu sehen oder zu hören ist, erscheinen dort nie, und
+  Sprachnachrichten und Dateien öffnen sich nur auf dem Telefon. Es schließt sich nach 10 Minuten, in denen dort
+  nichts getan wird, spätestens nach einer Stunde, sobald du den Bereich wechselst oder den Panikcode eingibst, von
+  der Seite aus, mit **Jetzt schließen** auf dem Telefon, oder aus seiner Mitteilung. Erevos lässt keine Nachrichten
+  und keine Schlüssel auf dem Computer, aber ein infizierter kann behalten, was er gezeigt hat: Wähle nur, was du
+  brauchst.
 - [~] **SMS**: Die SMS des Telefons können auch auf den Geräten erscheinen und dort über das Telefon beantwortet werden,
   sobald du es einschaltest unter **Einstellungen** → **Telefon und SMS** → **SMS** → **Auch auf meinen verknüpften
   Geräten**, siehe [SMS](#sms).
@@ -6045,14 +6061,6 @@ testen.
 - **Servertest (WLAN):** **Warteschlange anlegen** legt eine Warteschlange auf einem Server an und zeigt zwei IDs. Gib
   die **Absender-ID** dem Telefon, das dir schreibt, und behalte die **Empfänger-ID** für dich. **Senden** und
   **Empfangen** bewegen Nachrichten von Hand.
-- **Verbindungstest mit einem Computer (Android):** zeigt, ob ein Browser auf einem Computer und dieses Telefon sich
-  finden und bei gesperrtem Telefon verbunden bleiben. Öffne die Testseite auf dem Computer (aus dem Quellcode mit
-  `pwa/pc-trial.mjs` gemacht) und tippe auf **Den Code scannen**. Sie suchen sich im selben WLAN; wo das nicht geht, etwa
-  mit einem VPN für das ganze Telefon, treffen sie sich am Anrufserver neben deinem Server, und was sie sagen, bleibt
-  zwischen den beiden verschlüsselt. Der Bildschirm sagt, welchen Weg es nahm. Es gehen nur Zahlen hin und her; damit sie
-  sich finden, geht je eine verschlüsselte Nachricht über öffentliche Nostr-Server, und mit der des Telefons leiht sich die
-  Seite für bis zu 12 Stunden dessen Zugang zum Anrufserver. Er endet nach 15 Minuten. Solange das VPN der App an ist, geht
-  er nur über den Server.
 
 > Mit einem Telefon kannst du trotzdem einen Chat über den Server ausprobieren: Deine Chats und
 > **Versteckte Chats** haben jeweils ihre eigene Server-Warteschlange und ihre eigenen Schlüssel. Lege beide

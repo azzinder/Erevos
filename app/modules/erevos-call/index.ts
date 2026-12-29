@@ -96,6 +96,8 @@ type CallAudio = {
   setLookEvery?(seconds: number): void;
   /** While `on`, a quiet notice says Erevos is locked and receives nothing until it is open again. */
   setLocked?(on: boolean): void;
+  /** The notice that chats show on a computer, with «Close it» ("onPcClose"), gone by itself after `forMs`; 0 takes it away (lib/pc-session.ts). Missing in a build before it. */
+  pcNotice?(forMs: number): void;
   /** What the watcher (WatchService.kt) waits on once Android closed Erevos: the open space's queues
    *  (lib/shell-watch.ts androidWatchListOf), or nothing (null). Missing in a build before it. */
   watchGive?(list: string | null): void;
@@ -160,6 +162,8 @@ type CallAudio = {
   addListener?(name: 'onSleepLook', listener: () => void): EventSubscription;
   /** "onOutputs": during a call, a headset came or went, or the sound moved (components/call-sound.tsx). */
   addListener?(name: 'onOutputs', listener: () => void): EventSubscription;
+  /** "onPcClose": «Close it» was tapped on the notice that chats show on a computer. */
+  addListener?(name: 'onPcClose', listener: () => void): EventSubscription;
 };
 
 // The phone's side of a call on Android (sound route, screen, ringing in the background). In a page

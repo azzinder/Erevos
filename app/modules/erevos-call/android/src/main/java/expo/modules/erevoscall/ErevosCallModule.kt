@@ -143,9 +143,12 @@ class ErevosCallModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ErevosCall")
 
-    Events("onNetwork", "onSleepLook", "onOutputs")
+    Events("onNetwork", "onSleepLook", "onOutputs", "onPcClose")
 
     OnCreate {
+      PcNotice.tell = { runCatching { sendEvent("onPcClose", mapOf()) } }
+      // Of an Erevos Android closed while chats showed on a computer: they no longer do.
+      context?.let { Notices.clearComputer(it) }
       PushApp.answered = { instance, answer -> pushAnswered(instance, answer) }
       (context?.applicationContext as? Application)?.registerActivityLifecycleCallbacks(created)
       // Nothing rings yet in a new start: an "Incoming call" notice still there is from an Erevos
@@ -171,6 +174,7 @@ class ErevosCallModule : Module() {
     }
 
     OnDestroy {
+      PcNotice.tell = null
       PushApp.answered = null
       (context?.applicationContext as? Application)?.unregisterActivityLifecycleCallbacks(created)
       runCatching { context?.applicationContext?.unregisterReceiver(dreams) }
@@ -319,6 +323,13 @@ class ErevosCallModule : Module() {
 
     // The space that received closed and Erevos left the screen locked: a quiet notice says it
     // receives nothing until it is open again; gone when it shows again or receives.
+    // Chats of this phone show on a computer: the notice with «Close it», gone by itself after
+    // `forMs`; 0 takes it away. "onPcClose" once it is tapped.
+    Function("pcNotice") { forMs: Double ->
+      context?.let { if (forMs > 0) Notices.computer(it, forMs.toLong()) else Notices.clearComputer(it) }
+      null
+    }
+
     Function("setLocked") { on: Boolean ->
       PushNotices.locked = on
       context?.let { if (on) Notices.stopped(it, locked = true) else Notices.clearStopped(it) }

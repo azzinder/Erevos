@@ -32,44 +32,18 @@ export const debugLogText: Record<string, string> = {
     "Isprazniti zapis?",
   "What it noted goes. It stays on and notes again from now.":
     "Ono što je zabilježeno se briše. Ostaje uključen i bilježi ponovno od sada.",
-  "Connection trial with a computer":
-    "Proba veze s računalom",
-  "Whether a browser and this phone find each other on the Wi-Fi":
-    "Nalaze li se preglednik i ovaj telefon na Wi-Fi mreži",
-  "Stopped.":
-    "Zaustavljeno.",
-  "Stopped on the computer.":
-    "Zaustavljeno na računalu.",
   "The computer did not answer. Make a new code there and scan it again.":
     "Računalo nije odgovorilo. Napravi ondje novi kod i skeniraj ga ponovno.",
-  "The two did not find each other, neither on the Wi-Fi nor through the server.":
-    "Nisu se našli, ni na Wi-Fi mreži ni preko servera.",
   "The computer is not on this network, so it was closed.":
     "Računalo nije na ovoj mreži, pa je veza zatvorena.",
   "The connection was lost.":
     "Veza je izgubljena.",
-  "Ended after 15 minutes, the longest a trial goes on.":
-    "Završeno nakon 15 minuta, koliko proba najdulje traje.",
   "It did not work: {error}":
     "Nije uspjelo: {error}",
-  "This is not the code of the trial page.":
-    "Ovo nije kod probne stranice.",
   "Android did not let Erevos reach the local network.":
     "Android nije pustio Erevos na lokalnu mrežu.",
-  "Open the trial page on a computer, then scan the code it shows. The two look for each other on the Wi-Fi, and else through your server. Only numbers go back and forth, nothing of your chats.":
-    "Otvorite probnu stranicu na računalu i skenirajte kod koji pokazuje. Traže se na Wi-Fi mreži, a inače preko vašeg servera. Idu samo brojevi, ništa iz vaših razgovora.",
   "Looking for the computer…":
     "Tražim računalo…",
-  "Way: through the server.":
-    "Put: preko servera.",
-  "Way: straight, on the Wi-Fi.":
-    "Put: izravno, na Wi-Fi mreži.",
-  "Connected. Now lock the phone and leave it for five minutes.":
-    "Povezano. Sada zaključaj telefon i ostavi ga pet minuta.",
-  "Found in {found} s. {count} numbers came, the longest silence was {longest} s.":
-    "Nađeno za {found} s. Stiglo je {count} brojeva, najdulja tišina bila je {longest} s.",
-  "Network: {net}":
-    "Mreža: {net}",
   "Scan the code":
     "Skeniraj kod",
 };

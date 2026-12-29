@@ -32,7 +32,7 @@ export type QuickGrant = { t: 'grant'; s: string; relay: string; rk?: string; co
 export type QuickOffer = { t: 'offer'; s: string; link: string };
 export type QuickLinked = { t: 'linked'; s: string; code: string };
 export type QuickCheck = { t: 'check'; s: string };
-/** A step of the connection trial with a browser (lib/pc-trial.ts): a side's description, and from the phone the key it reads on
+/** A step of «On a computer for a while» (lib/pc-link.ts): a side's description, and from the phone the key it reads on
  *  and, when its server has one, the call server the two may meet at. */
 export type QuickPc = { t: 'pc'; s: string; sdp: string; to?: string; turn?: { urls: string[]; username: string; credential: string } };
 export type QuickMessage = QuickGrant | QuickOffer | QuickLinked | QuickCheck | QuickPc;
@@ -130,7 +130,7 @@ export function readQuick(text: string, secret: string): QuickMessage | null {
   return null;
 }
 
-// The call server a trial's wrap may name; anything not in shape is left out, and the two are on their own.
+// The call server the wrap of a computer for a while may name; anything not in shape is left out, and the two are on their own.
 function readTurn(value: unknown): NonNullable<QuickPc['turn']> | null {
   if (!value || typeof value !== 'object') return null;
   const { urls, username, credential } = value as Record<string, unknown>;

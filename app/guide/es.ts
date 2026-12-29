@@ -5385,6 +5385,21 @@ dice, con **Volver a intentarlo**, y nunca las palabras del propio error, que po
   espacio, y las del espacio nunca van a él. Cada dispositivo inicia sesión como él mismo, nunca con una copia de las
   claves del teléfono, que se usarían dos veces y romperían el cifrado; así cualquiera de los dos puede cerrarse solo,
   desde los dispositivos de la cuenta.
+- [~] **En un ordenador por un rato** (Android): unos pocos chats de este teléfono en el navegador de un ordenador que
+  no es tuyo, o donde no debe quedar nada. No se vincula nada. En **Dispositivos vinculados** toca **En un ordenador
+  por un rato**, abre en el navegador del ordenador la dirección que se ve allí, y toca **Escanear el código** para
+  leer el código de esa página. Marca después los chats que se verán, activa **Solo lectura** si nadie debe escribir
+  desde allí, y toca **Mostrar 1 chat**. La página muestra esos chats como están en el teléfono, y lo que escribes
+  allí lo envía el teléfono. El teléfono tiene que seguir encendido; puede estar bloqueado. En la misma Wi-Fi los dos
+  hablan directamente; si no, se encuentran en el servidor de llamadas junto a tu servidor, con cifrado entre los dos,
+  y el teléfono pide antes el número de dos cifras que muestra la página, así que sigue solo si tienes ese ordenador
+  delante. La página tiene entonces el acceso del teléfono a ese servidor de llamadas, que termina solo en 12 horas
+  como máximo. Los chats ocultos, los chats con su propio PIN o con las capturas bloqueadas, las solicitudes de
+  mensajes y lo que se ve u oye una sola vez nunca aparecen allí, y los mensajes de voz y los archivos se abren solo
+  en el teléfono. Se cierra tras 10 minutos sin hacer nada allí, en una hora como mucho, al cambiar de espacio o usar
+  el código de pánico, desde la página, con **Cerrarlo ahora** en el teléfono, o desde su notificación. Erevos no deja
+  mensajes ni claves en el ordenador, pero uno infectado puede quedarse con lo que mostró: elige solo lo que
+  necesites.
 - [~] **SMS**: los SMS del teléfono pueden aparecer también en los dispositivos, y responderse allí a través del teléfono,
   cuando lo activas en **Ajustes** → **Teléfono y SMS** → **SMS** → **También en mis dispositivos vinculados**, ver
   [SMS](#sms).
@@ -5727,13 +5742,6 @@ Tres pantallas en **Ajustes** → **Para pruebas** sirven para probar las conexi
   del teléfono cercano (un chat no lo muestra), y el **Registro** muestra lo que pasó.
 - **Prueba del servidor (Wi-Fi):** **Crear cola** crea una cola en un servidor y muestra dos ids. Da el **sender id** al
   teléfono que te escribe, y guarda en privado el **recipient id**. **Enviar** y **Recibir** mueven mensajes a mano.
-- **Prueba de conexión con un ordenador (Android):** muestra si un navegador en un ordenador y este teléfono se encuentran,
-  y si siguen conectados con el teléfono bloqueado. Abre la página de prueba en el ordenador (hecha del código fuente con
-  \`pwa/pc-trial.mjs\`) y toca **Escanear el código**. Se buscan en la misma Wi-Fi; donde eso no funciona, como con un VPN
-  de todo el teléfono, se encuentran en el servidor de llamadas junto a tu servidor, y lo que dicen queda cifrado entre los
-  dos. La pantalla dice qué camino tomó. Solo van y vienen números; para encontrarse, pasa un mensaje cifrado de cada lado
-  por servidores públicos de Nostr, y con el del teléfono la página toma prestado por 12 horas como máximo su acceso al servidor de
-  llamadas. Termina a los 15 minutos. Mientras el VPN de la app está activado, va solo por el servidor.
 
 > Con un solo teléfono igualmente puedes probar un chat por el servidor: tus chats y tus **Chats ocultos** tienen cada uno
 > su propia cola en el servidor y sus propias claves. Crea las dos colas en el mismo servidor, toca **Compartir mi enlace de

@@ -38,6 +38,7 @@ import { armCurtain, awayClock, awayLong, CURTAIN_END, curtainBack, curtainDown,
 import { isPicking } from '../lib/picking';
 import { cryptoReady, setupCrypto } from '../lib/crypto-setup';
 import { forgetLinks } from '../lib/devices';
+import { forgetPc } from '../lib/pc-session';
 import { directOf, setDirect } from '../lib/direct';
 import { modeChange } from '../lib/modes';
 import { endGroupCall } from '../lib/group-calls';
@@ -1593,6 +1594,8 @@ function Receiver({ space }: { space: number }) {
         // calls and the SMS come through Android itself.
         ...(chats ? [startBackground()] : []),
         followAppShown(),
+        // Chats that show on a computer stop with the space (lib/pc-session.ts).
+        () => forgetPc(),
         // The log for testing, when the space keeps one (lib/debug-log.ts).
         startDebugLog(),
         ...(erevos || moduleOn('matrix') || moduleOn('xmpp') ? [watchCalls()] : []),
@@ -1684,6 +1687,7 @@ function closeSpace(): void {
   copiedGone();
   stopCollectionServers();
   stopImmich();
+  forgetPc();
   stopSpaceRunning();
   setCurrentSpace(null);
   forgetSpaceChats();

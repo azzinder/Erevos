@@ -10,7 +10,7 @@ import { currentSpace } from '../lock/keys';
 import { useTheme } from '../theme/context';
 import { Field, Input, Text } from './ui';
 
-// Before what hands the space's chats to another device (Linked devices → Link): the password of
+// Before what hands the space's chats to another device (Linked devices → Link, On a computer for a while): the password of
 // the open space, typed again, where Erevos has a password lock. A link from outside, or a code
 // someone shows, opens that screen with the code read, and one tap on Link was then enough: now
 // whoever taps must also know the password (12-21 AI-assisted security review). A wrong one counts
@@ -18,8 +18,8 @@ import { Field, Input, Text } from './ui';
 // whoever holds it anyway. Whether there is one is read as Link is tapped too: when it cannot be
 // read, nothing is linked, and that is said.
 
-/** The field to show, null when nothing is asked, and whether what is typed in it is the open space's password. */
-export function useOwnerCheck(): { field: React.ReactNode; passes: () => Promise<boolean> } {
+/** The field to show, with its words (those of linking, when none are given), null when nothing is asked, and whether what is typed in it is the open space's password. */
+export function useOwnerCheck(words: { label: string; wrong: string } = { label: t('Your password, to link'), wrong: t('That is not the password of this space. Nothing was linked.') }): { field: React.ReactNode; passes: () => Promise<boolean> } {
   const { colors } = useTheme();
   const [locked, setLocked] = useState(false);
   const [password, setPassword] = useState('');
@@ -46,7 +46,7 @@ export function useOwnerCheck(): { field: React.ReactNode; passes: () => Promise
     return ok;
   };
   const field = locked ? (
-    <Field label={t('Your password, to link')}>
+    <Field label={words.label}>
       <Input
         value={password}
         onChangeText={(text) => {
@@ -59,7 +59,7 @@ export function useOwnerCheck(): { field: React.ReactNode; passes: () => Promise
       />
       {wrong ? (
         <Text variant="caption" color={colors.danger}>
-          {t('That is not the password of this space. Nothing was linked.')}
+          {words.wrong}
         </Text>
       ) : null}
     </Field>

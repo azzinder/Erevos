@@ -31,6 +31,7 @@ import { checkLinkCode, linkCodeLink } from '../lib/link-code';
 import { canQuickLink } from '../lib/link-nostr';
 import { checkQuick, parseQuick, type QuickCode } from '../lib/link-quick';
 import { matrixWaiting } from '../lib/linked-accounts';
+import { canShowOnPc } from '../lib/pc-session';
 import { placeChanged } from '../lib/receiver';
 import { createQueue, toHex } from '../lib/relay';
 import { relayFor } from '../lib/space-chats';
@@ -1240,6 +1241,14 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
             : t('Your chats, the same on phone and computer. The account stays on this phone.')}
       </Text>
       <Button title={ON_COMPUTER ? t('Link to my phone') : t('Link a new device')} disabled={!links} onPress={() => setLinkingView(true)} />
+      {!place && canShowOnPc && modules.has('erevos') ? (
+        <Card>
+          <MoreRow title={t('On a computer for a while')} onPress={() => router.push('/on-computer')} />
+          <Text variant="caption" tone="muted">
+            {t('Chats you pick show in its browser, and nothing stays there.')}
+          </Text>
+        </Card>
+      ) : null}
 
       {place ? null : (
         <>

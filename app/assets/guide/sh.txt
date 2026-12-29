@@ -5133,6 +5133,20 @@ Dok se čitaju **Povezani uređaji** ili podešavanja privatnosti i sigurnosti, 
   način, iz svojih vlastitih **Povezani uređaji**, na isto mjesto na računaru: nikad one prostora, a oni prostora
   nikad ne idu njemu. Svaki uređaj se prijavljuje kao on sam, nikad s kopijom ključeva telefona, koja bi se tada
   koristila dvaput i pokvarila šifriranje; tako se svaki može odjaviti sam, s uređaja računa.
+- [~] **Nakratko na računaru** (Android): nekoliko razgovora ovog telefona u pregledaču računara koji nije vaš, ili na
+  kom ništa ne treba da ostane. Ništa se ne povezuje trajno. U **Povezani uređaji** dodirnite **Nakratko na
+  računaru**, otvorite u pregledaču računara adresu koja tamo piše, i dodirnite **Skeniraj kod** da pročitate kod te
+  stranice. Zatim označite razgovore koji će se videti, uključite **Samo čitanje** ako odande niko ne treba da piše, i
+  dodirnite **Prikaži 1 razgovor**. Stranica prikazuje te razgovore onakve kakvi su na telefonu, a ono što tamo
+  napišete šalje telefon. Telefon mora da ostane uključen; može biti zaključan. Na istom Wi-Fi-ju razgovaraju
+  direktno; inače se sastaju na serveru za pozive pored vašeg servera, šifrirano između njih, a telefon prvo pita za
+  dvocifreni broj koji stranica pokazuje, pa nastavite samo ako je taj računar pred vama. Stranica tada ima pristup
+  telefona tom serveru za pozive, koji sam prestaje najkasnije za 12 sati. Skriveni razgovori, razgovori sa svojim
+  PIN-om ili sa zabranjenim snimcima ekrana, zahtevi za poruke i ono što se vidi ili čuje samo jednom tamo se nikad ne
+  vide, a glasovne poruke i fajlovi otvaraju se samo na telefonu. Zatvara se posle 10 minuta bez ičega urađenog tamo,
+  najkasnije za sat vremena, čim promenite prostor ili upotrebite kod za paniku, sa stranice, dugmetom **Zatvori
+  sada** na telefonu, ili iz njegovog obaveštenja. Erevos ne ostavlja ni poruke ni ključeve na računaru, ali zaražen
+  računar može da zadrži ono što je prikazao: izaberite samo ono što vam treba.
 - [~] **SMS**: SMS poruke telefona mogu se prikazati i na uređajima, i odgovara im se tamo preko telefona, kad se uključi
   pod **Postavke** → **Telefon i SMS** → **SMS** → **I na mojim povezanim uređajima**, vidi [SMS](#sms).
 - **Odvoji**, na telefonu, odmah isključuje uređaj: ništa mu više ne ide, i ništa što pošalje ne prima se. Kontaktima
@@ -5458,13 +5472,6 @@ Tri ekrana pod **Postavke** → **Za testiranje** služe za testiranje veza, kor
   telefona u blizini (razgovor je ne prikazuje), a **Zapisnik** pokazuje šta se desilo.
 - **Test servera (Wi-Fi):** **Napravi red** pravi red na serveru i prikazuje dva identifikatora. **ID za slanje** dajte
   telefonu koji vam piše, a **ID za primanje** čuvajte u tajnosti. **Pošalji** i **Primi** ručno prenose poruke.
-- **Proba veze s računalom (Android):** pokazuje nalaze li se preglednik na računalu i ovaj telefon i ostaju li povezani sa
-  zaključanim telefonom. Otvorite probnu stranicu na računalu (pravi se iz izvornog koda s `pwa/pc-trial.mjs`), zatim
-  dodirnite **Skeniraj kod**. Traže se na istoj Wi-Fi mreži; gdje to ne ide, kao uz VPN cijelog telefona, sastaju se na
-  serveru za pozive pokraj vašeg servera, a ono što kažu ostaje šifrirano između njih. Ekran kaže kojim je putem išlo. Idu
-  samo brojevi; da se nađu, sa svake strane prolazi jedna šifrirana poruka kroz javne Nostr servere, a s onom telefona
-  stranica na najviše 12 sati posuđuje njegov pristup serveru za pozive. Završava nakon 15 minuta. Dok je uključen VPN
-  aplikacije, ide samo preko servera.
 
 > I s jednim telefonom možete isprobati razgovor preko servera: vaši razgovori i vaši **Skriveni razgovori** imaju
 > svaki vlastiti red na serveru i vlastite ključeve. Napravite oba reda na istom serveru, u jednom dodirnite **Podijeli

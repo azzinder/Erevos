@@ -32,44 +32,18 @@ export const debugLogText: Record<string, string> = {
     "Άδειασμα της καταγραφής;",
   "What it noted goes. It stays on and notes again from now.":
     "Ό,τι έγραψε σβήνεται. Μένει ανοιχτή και γράφει ξανά από τώρα.",
-  "Connection trial with a computer":
-    "Δοκιμή σύνδεσης με υπολογιστή",
-  "Whether a browser and this phone find each other on the Wi-Fi":
-    "Αν ένας browser και αυτό το κινητό βρίσκονται μεταξύ τους στο Wi-Fi",
-  "Stopped.":
-    "Σταμάτησε.",
-  "Stopped on the computer.":
-    "Σταμάτησε από τον υπολογιστή.",
   "The computer did not answer. Make a new code there and scan it again.":
     "Ο υπολογιστής δεν απάντησε. Φτιάξε εκεί νέο κωδικό και σκάναρέ τον ξανά.",
-  "The two did not find each other, neither on the Wi-Fi nor through the server.":
-    "Δεν βρέθηκαν μεταξύ τους, ούτε στο Wi-Fi ούτε μέσα από τον server.",
   "The computer is not on this network, so it was closed.":
     "Ο υπολογιστής δεν είναι σε αυτό το δίκτυο, γι’ αυτό έκλεισε.",
   "The connection was lost.":
     "Η σύνδεση χάθηκε.",
-  "Ended after 15 minutes, the longest a trial goes on.":
-    "Τελείωσε μετά από 15 λεπτά, όσο κρατά το πολύ μια δοκιμή.",
   "It did not work: {error}":
     "Δεν δούλεψε: {error}",
-  "This is not the code of the trial page.":
-    "Αυτός δεν είναι ο κωδικός της σελίδας δοκιμής.",
   "Android did not let Erevos reach the local network.":
     "Το Android δεν άφησε το Erevos να φτάσει στο τοπικό δίκτυο.",
-  "Open the trial page on a computer, then scan the code it shows. The two look for each other on the Wi-Fi, and else through your server. Only numbers go back and forth, nothing of your chats.":
-    "Άνοιξε τη σελίδα δοκιμής σε υπολογιστή και σκάναρε τον κωδικό που δείχνει. Ψάχνουν ο ένας τον άλλον στο Wi-Fi, και αλλιώς μέσα από τον server σου. Πηγαινοέρχονται μόνο αριθμοί, τίποτα από τις συνομιλίες σου.",
   "Looking for the computer…":
     "Ψάχνω τον υπολογιστή…",
-  "Way: through the server.":
-    "Δρόμος: μέσα από τον server.",
-  "Way: straight, on the Wi-Fi.":
-    "Δρόμος: κατευθείαν, στο Wi-Fi.",
-  "Connected. Now lock the phone and leave it for five minutes.":
-    "Συνδέθηκαν. Κλείδωσε τώρα το κινητό και άφησέ το πέντε λεπτά.",
-  "Found in {found} s. {count} numbers came, the longest silence was {longest} s.":
-    "Βρέθηκαν σε {found} δευτ. Ήρθαν {count} αριθμοί, η μεγαλύτερη σιωπή ήταν {longest} δευτ.",
-  "Network: {net}":
-    "Δίκτυο: {net}",
   "Scan the code":
     "Σκάναρε τον κωδικό",
 };

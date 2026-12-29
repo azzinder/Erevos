@@ -463,6 +463,13 @@ export function onLinked(listener: (change: LinkedChange) => void, at: PlaceAt |
   };
 }
 
+/** Tells the screens of the open space's own chats that the history changed, as when a computer the
+ *  phone's chats show on wrote in one (lib/pc-session.ts). */
+export function announceSpaceChats(): void {
+  for (const { at, listener } of listeners) if (at === null) listener({ gone: [] });
+  announceReceived();
+}
+
 const isText = (v: unknown): v is string => typeof v === 'string';
 const isObject = (v: unknown): v is Json => !!v && typeof v === 'object' && !Array.isArray(v);
 const tagsOf = (v: unknown): string[] => (Array.isArray(v) ? v.filter(isTag) : []);

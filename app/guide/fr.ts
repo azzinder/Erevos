@@ -5680,6 +5680,22 @@ dit, avec **Réessayer**, et jamais les mots de l’erreur elle-même, qui pourr
   l’ordinateur : jamais ceux de l’espace, et ceux de l’espace ne vont jamais à lui. Chaque appareil se connecte en son
   propre nom, jamais avec une copie des clés du téléphone, qui serviraient alors deux fois et casseraient le
   chiffrement ; ainsi chacun peut être déconnecté seul, depuis les appareils du compte.
+- [~] **Sur un ordinateur un moment** (Android) : quelques discussions de ce téléphone dans le navigateur d’un
+  ordinateur qui n’est pas à toi, ou sur lequel rien ne doit rester. Rien n’est associé. Dans **Appareils associés**,
+  touche **Sur un ordinateur un moment**, ouvre dans le navigateur de l’ordinateur l’adresse affichée là, et touche
+  **Scanner le code** pour lire le code de cette page. Coche ensuite les discussions à montrer, active **Lecture
+  seule** si personne ne doit écrire de là-bas, et touche **Montrer 1 discussion**. La page montre ces discussions
+  comme elles sont sur le téléphone, et ce que tu y écris, le téléphone l’envoie. Le téléphone doit rester allumé ; il
+  peut être verrouillé. Sur le même Wi-Fi, les deux se parlent directement ; sinon, ils se retrouvent au serveur
+  d’appels à côté de ton serveur, avec un chiffrement entre les deux, et le téléphone demande d’abord le nombre de
+  deux chiffres que montre la page : continue donc seulement si cet ordinateur est devant toi. La page a alors l’accès
+  du téléphone à ce serveur d’appels, qui se termine tout seul en 12 heures au plus. Les discussions cachées, celles
+  qui ont leur propre code PIN ou dont les captures d’écran sont bloquées, les demandes de message et ce qui se voit
+  ou s’écoute une seule fois ne s’y affichent jamais, et les messages vocaux et les fichiers s’ouvrent seulement sur
+  le téléphone. Cela se ferme après 10 minutes sans rien faire là-bas, au bout d’une heure au plus, dès que tu changes
+  d’espace ou utilises le code de panique, depuis la page, avec **Fermer maintenant** sur le téléphone, ou depuis sa
+  notification. Erevos ne laisse ni messages ni clés sur l’ordinateur, mais un ordinateur infecté peut garder ce qu’il
+  a montré : choisis seulement ce qu’il te faut.
 - [~] **SMS** : les SMS du téléphone peuvent aussi s’afficher sur les appareils, et y recevoir une réponse par le
   téléphone, une fois que tu l’actives sous **Réglages** → **Téléphone et SMS** → **SMS** → **Aussi sur mes appareils
   associés**, voir [SMS](#sms).
@@ -6038,14 +6054,6 @@ Trois écrans sous **Réglages** → **Pour les tests** servent à tester les co
 - **Test du serveur (Wi-Fi) :** **Créer une file d’attente** crée une file d’attente sur un serveur et affiche deux
   identifiants. Donne l’**identifiant d’expéditeur** au téléphone qui t’écrit, et garde l’**identifiant de
   destinataire** pour toi. **Envoyer** et **Recevoir** déplacent des messages à la main.
-- **Essai de connexion avec un ordinateur (Android) :** montre si un navigateur sur un ordinateur et ce téléphone se
-  trouvent, et restent connectés avec le téléphone verrouillé. Ouvre la page d’essai sur l’ordinateur (faite du code source
-  avec \`pwa/pc-trial.mjs\`), puis appuie sur **Scanner le code**. Ils se cherchent sur le même Wi-Fi ; là où cela ne marche
-  pas, comme avec un VPN de tout le téléphone, ils se retrouvent au serveur d’appels à côté de ton serveur, et ce qu’ils
-  disent reste chiffré entre les deux. L’écran dit quel chemin a été pris. Seuls des nombres vont et viennent ; pour se
-  trouver, un message chiffré passe de chaque côté par des serveurs Nostr publics, et avec celui du téléphone la page
-  emprunte pour 12 heures au plus son accès au serveur d’appels. Il se termine après 15 minutes. Tant que le VPN de l’app est
-  activé, il passe seulement par le serveur.
 
 > Avec un seul téléphone, tu peux quand même essayer une discussion par le serveur : tes discussions et tes **Discussions
 > masquées** ont chacune leur propre file d’attente sur un serveur et leurs propres clés. Crée les deux files d’attente

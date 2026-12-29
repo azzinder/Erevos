@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-// The connection trial with a browser on a computer (lib/pc-trial.ts), the phone's side: what it
-// takes for a code, what it says of the phone, and how it ends when something fails.
+// The connection of «On a computer for a while» (lib/pc-link.ts), the phone's side: what it takes
+// for a code, what it says of the phone, how messages go in parts, and how it ends when something
+// fails: the page or the server silent, the connection cut midway, the same thing done twice.
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
@@ -11,7 +12,8 @@ import { afterEach, test } from 'node:test';
 import type { Connection, DataChannel, Rtc } from '../lib/call';
 import { readQuick, type QuickMessage } from '../lib/link-quick';
 import type { QuickUnsigned } from '../lib/link-nostr';
-import { parsePc, pcTrial, startPcTrial, stopPcTrial } from '../lib/pc-trial';
+import { connectPc, joiner, parsePc, partsOf, type PcDeps, type PcLink, type PcWay } from '../lib/pc-link';
+import { pageMissing } from '../lib/pc-page';
 import type { CallRelay } from '../lib/relay';
 
 const KEY = 'ab'.repeat(32);
@@ -68,9 +70,26 @@ const code = { nostr: KEY, secret: SECRET };
 const settle = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms));
 const answer = (sdp = SDP): QuickMessage => ({ t: 'pc', s: SECRET, sdp });
 
-afterEach(() => stopPcTrial());
+// What the connection told, and the messages of the page it handed on.
+let told: { stage: string; way: PcWay | null; end: string | null; error: unknown; came: Record<string, unknown>[] };
+let link: PcLink | null = null;
+function start(_: typeof code, deps: PcDeps): PcLink {
+  const mine: typeof told = (told = { stage: 'asking', way: null, end: null, error: null, came: [] });
+  link = connectPc(code, deps, {
+    finding: () => void (mine.stage = 'finding'),
+    on: (way) => void ((mine.stage = 'on'), (mine.way = way)),
+    way: (way) => void (mine.way = way),
+    came: (message) => void mine.came.push(message),
+    down: (why, error) => void ((mine.stage = 'ended'), (mine.end = why), (mine.error = error)),
+  });
+  return link;
+}
+const stop = () => link?.close();
+const fast = { settle: 1, look: 5 };
 
-test('only the trial page’s own code is taken', () => {
+afterEach(stop);
+
+test('only the page’s own code is taken', () => {
   assert.deepEqual(parsePc(` erevos://pc?n=${KEY.toUpperCase()}&s=${SECRET} `), code);
   for (const bad of [`erevos://link?n=${KEY}&s=${SECRET}`, `erevos://pc?n=${KEY}`, `erevos://pc?n=${KEY.slice(1)}&s=${SECRET}`, `erevos://pc?n=${KEY}&s=${SECRET}&x=1`, '']) assert.equal(parsePc(bad), null, bad);
 });
@@ -83,112 +102,142 @@ test('a description in a wrap is read only in shape, and with the code’s secre
   assert.equal(readQuick(JSON.stringify({ v: 1, t: 'pc', s: SECRET, sdp: SDP, to: 'nope' }), SECRET), null);
 });
 
-test('the phone asks no helper, says and tries only addresses of the local network, and sends each number back', async () => {
+test('the phone asks no helper, and says and tries only addresses of the local network', async () => {
   const p = phone();
-  startPcTrial(code, p);
+  const one = start(code, p);
   await settle();
   assert.deepEqual(p.it.config, { iceServers: [], iceTransportPolicy: 'all' });
   const said = p.wraps[0].message as { t: 'pc'; sdp: string; to?: string };
   assert.equal(p.wraps[0].to, KEY);
   assert.match(said.sdp, /192\.168\.1\.20/);
   assert.doesNotMatch(said.sdp, /203\.0\.113\.9/);
+  one.send({ t: 'early' });
   p.it.take(answer());
   await settle();
+  assert.equal(told.stage, 'finding');
   assert.match(p.it.remote, /192\.168\.1\.20/);
   assert.doesNotMatch(p.it.remote, /203\.0\.113\.9/);
   assert.equal(p.it.nostrClosed, 1);
+  // Nothing of the page's is taken before the way is known.
   p.fire('open');
+  p.fire('message', { data: '.{"t":"early"}' });
   await settle();
-  assert.equal(pcTrial()?.stage, 'on');
-  assert.equal(pcTrial()?.net, 'wifi');
-  p.fire('message', { data: '1' });
-  p.fire('message', { data: 'x'.repeat(65) });
-  p.fire('message', { data: new Uint8Array(3) });
-  assert.deepEqual(p.went, ['1']);
-  assert.equal(pcTrial()?.count, 1);
-  stopPcTrial();
-  assert.equal(pcTrial()?.end, 'stopped');
-  assert.deepEqual(p.went, ['1', 'bye']);
+  assert.equal(told.stage, 'on');
+  assert.equal(told.way, 'local');
+  p.fire('message', { data: '.{"t":"ping"}' });
+  assert.deepEqual(told.came, [{ t: 'ping' }]);
+  one.send({ t: 'pong' });
+  one.close({ t: 'bye', why: 'stopped' });
+  one.send({ t: 'late' });
+  one.close({ t: 'bye', why: 'again' });
+  assert.deepEqual(p.went, ['.{"t":"pong"}', '.{"t":"bye","why":"stopped"}']);
+  // The last word has a moment to leave.
+  assert.equal(p.it.closed, 0);
+  await settle(350);
   assert.equal(p.it.closed, 1);
+  p.fire('close');
+  assert.equal(told.end, null);
 });
 
-test('done twice: a second answer changes nothing, and a second scan ends the first trial', async () => {
-  const [first, second] = [phone(), phone()];
-  startPcTrial(code, first);
+test('done twice: a second answer changes nothing', async () => {
+  const p = phone();
+  start(code, p);
   await settle();
-  first.it.take(answer());
-  first.it.take(answer(`v=0\r\n${LAN.replace('.20', '.66')}\r\n`));
+  p.it.take(answer());
+  p.it.take(answer(`v=0\r\n${LAN.replace('.20', '.66')}\r\n`));
   await settle();
-  assert.doesNotMatch(first.it.remote, /192\.168\.1\.66/);
-  startPcTrial(code, second);
-  assert.equal(first.it.closed, 1);
-  await settle();
-  first.fire('close');
-  assert.equal(pcTrial()?.stage, 'asking');
+  assert.doesNotMatch(p.it.remote, /192\.168\.1\.66/);
+});
+
+test('a message goes whole, in parts, and one too long or cut midway is let go', () => {
+  const text = JSON.stringify({ t: 'x', w: `${'α'.repeat(999)}😀${'β'.repeat(3000)}` });
+  for (const size of [1000, 1007, 1008, 1009, 5000]) {
+    const parts = partsOf(text, size);
+    assert.ok(parts.every((part) => part.length <= size + 1 && !/[\ud800-\udbff]$/.test(part)));
+    const got: unknown[] = [];
+    const join = joiner((message) => got.push(message));
+    parts.forEach(join);
+    assert.deepEqual(got, [JSON.parse(text)]);
+  }
+  const got: unknown[] = [];
+  const join = joiner((message) => got.push(message), 50);
+  for (const part of [`+${'x'.repeat(40)}`, `+${'x'.repeat(40)}`, '.x', '.{"t":1}', 7, '', '?{"t":2}', '.[1]', '.null', '.{"t":', '+{"t"', '.:3}']) join(part);
+  assert.deepEqual(got, [{ t: 1 }, { t: 3 }]);
 });
 
 test('stopped before the introduction opened, nothing is sent', async () => {
   const p = phone();
-  startPcTrial(code, p);
-  stopPcTrial();
+  start(code, p);
+  stop();
   await settle();
   assert.equal(p.wraps.length, 0);
   assert.equal(p.it.nostrClosed, 1);
   assert.equal(p.it.closed, 1);
 });
 
-test('a page that never answers, one not found, one gone silent and the longest time each end it', async () => {
-  const waits = { answer: 30, find: 30, silent: 30, most: 5000 };
+test('a page that never answers, one not found and one gone silent each end it', async () => {
+  const waits = { ...fast, answer: 30, find: 30, silent: 30 };
   let p = phone();
-  startPcTrial(code, { ...p, waits });
+  start(code, { ...p, waits });
   await settle(60);
-  assert.equal(pcTrial()?.end, 'answer');
+  assert.equal(told.end, 'answer');
   p = phone();
-  startPcTrial(code, { ...p, waits });
+  start(code, { ...p, waits });
   await settle();
   p.it.take(answer());
   await settle(60);
-  assert.equal(pcTrial()?.end, 'find');
+  assert.equal(told.end, 'find');
   p = phone();
-  startPcTrial(code, { ...p, waits });
+  start(code, { ...p, waits });
   await settle();
   p.it.take(answer());
   p.fire('open');
   await settle(60);
-  assert.equal(pcTrial()?.end, 'cut');
-  p = phone();
-  startPcTrial(code, { ...p, waits: { most: 20 } });
-  await settle(50);
-  assert.equal(pcTrial()?.end, 'time');
+  assert.equal(told.end, 'cut');
   assert.equal(p.it.closed, 1);
+});
+
+test('a page that keeps talking is not taken for a silent one', async () => {
+  const p = phone();
+  start(code, { ...p, waits: { ...fast, silent: 80 } });
+  await settle();
+  p.it.take(answer());
+  p.fire('open');
+  for (let n = 0; n < 6; n++) {
+    await settle(25);
+    p.fire('message', { data: '.{"t":"ping"}' });
+  }
+  assert.equal(told.stage, 'on');
+  await settle(120);
+  assert.equal(told.end, 'cut');
 });
 
 test('a way that turns out to go to the internet is closed, as is one that fails', async () => {
   let p = phone({ their: '203.0.113.9' });
-  startPcTrial(code, p);
+  start(code, p);
   await settle();
   p.it.take(answer());
   p.fire('open');
   await settle();
-  assert.equal(pcTrial()?.end, 'far');
+  assert.equal(told.end, 'far');
   p = phone({ sendFails: true });
-  startPcTrial(code, p);
+  start(code, p);
   await settle();
-  assert.equal(pcTrial()?.end, 'failed');
-  assert.match(String(pcTrial()?.error), /No Nostr server took it/);
+  assert.equal(told.end, 'failed');
+  assert.match(String(told.error), /No Nostr server took it/);
   p = phone({ local: `v=0\r\n${FAR}\r\n` });
-  startPcTrial(code, p);
+  start(code, p);
   await settle();
-  assert.equal(pcTrial()?.end, 'find');
+  assert.equal(told.end, 'find');
   assert.equal(p.wraps.length, 0);
 });
 
 test('with the app’s VPN on nothing is sent, and it says why', async () => {
   const p = phone();
-  startPcTrial(code, { ...p, rtc: { connect: () => { throw new Error('Not while the VPN of the app is on.'); } } as unknown as Rtc });
+  start(code, { ...p, rtc: { connect: () => { throw new Error('Not while the VPN of the app is on.'); } } as unknown as Rtc });
   await settle();
-  assert.equal(pcTrial()?.end, 'failed');
-  assert.match(String(pcTrial()?.error), /VPN/);
+  assert.equal(told.end, 'failed');
+  assert.match(String(told.error), /VPN/);
   assert.equal(p.wraps.length, 0);
 });
 
@@ -199,7 +248,7 @@ const server = async () => ({ page: TURN, phone: TURN });
 
 test('with a call server the page gets it in the wrap, and neither side’s internet address is said', async () => {
   const p = phone({ local: BOTH });
-  startPcTrial(code, { ...p, server });
+  start(code, { ...p, server });
   await settle();
   assert.deepEqual(p.it.config, { iceServers: [TURN], iceTransportPolicy: 'all' });
   const said = p.wraps[0].message as { sdp: string; turn?: unknown };
@@ -216,46 +265,44 @@ test('with a call server the page gets it in the wrap, and neither side’s inte
 
 test('it says which way it goes, and when that changes', async () => {
   const p = phone({ local: BOTH, their: '198.51.100.7' });
-  startPcTrial(code, { ...p, server });
+  start(code, { ...p, server, waits: fast });
   await settle();
   p.it.take(answer(BOTH));
   p.fire('open');
   await settle();
-  assert.equal(pcTrial()?.stage, 'on');
-  assert.equal(pcTrial()?.way, 'server');
+  assert.equal(told.stage, 'on');
+  assert.equal(told.way, 'server');
   p.it.their = '192.168.1.30';
-  for (let n = 1; n <= 5; n++) p.fire('message', { data: String(n) });
-  await settle();
-  assert.equal(pcTrial()?.way, 'local');
+  await settle(30);
+  assert.equal(told.way, 'local');
   p.it.their = '203.0.113.9';
-  for (let n = 6; n <= 10; n++) p.fire('message', { data: String(n) });
-  await settle();
-  assert.equal(pcTrial()?.end, 'far');
+  await settle(30);
+  assert.equal(told.end, 'far');
 });
 
 test('under a VPN of the whole phone, with no address on the Wi-Fi, the call server alone is enough', async () => {
   const p = phone({ local: `v=0\r\n${FAR}\r\n${RELAYED}\r\n`, relayed: true });
-  startPcTrial(code, { ...p, server });
+  start(code, { ...p, server, waits: fast });
   await settle();
   assert.equal(p.wraps.length, 1);
   p.it.take(answer(BOTH));
   p.fire('open');
   await settle();
-  assert.equal(pcTrial()?.way, 'server');
+  assert.equal(told.way, 'server');
 });
 
 test('a server that is silent, fails, has none or gives no address leaves the Wi-Fi alone', async () => {
   const ways: (() => Promise<{ page: CallRelay; phone: CallRelay } | null>)[] = [() => new Promise(() => undefined), () => Promise.reject(new Error('no')), async () => null];
   for (const none of ways) {
     const p = phone({ local: BOTH });
-    startPcTrial(code, { ...p, server: none, waits: { server: 20 } });
+    start(code, { ...p, server: none, waits: { server: 20 } });
     await settle(50);
     assert.deepEqual(p.it.config, { iceServers: [], iceTransportPolicy: 'all' });
     assert.equal('turn' in p.wraps[0].message, false);
-    stopPcTrial();
+    stop();
   }
   const p = phone();
-  startPcTrial(code, { ...p, server });
+  start(code, { ...p, server });
   await settle();
   assert.equal('turn' in p.wraps[0].message, false);
 });
@@ -263,7 +310,7 @@ test('a server that is silent, fails, has none or gives no address leaves the Wi
 test('through the app’s VPN the page is told the server’s own address, not the port lent to this phone', async () => {
   const p = phone({ local: BOTH });
   const lent: CallRelay = { ...TURN, urls: ['turn:127.0.0.1:41000?transport=tcp'], vpn: true };
-  startPcTrial(code, { ...p, server: async () => ({ page: TURN, phone: lent }) });
+  start(code, { ...p, server: async () => ({ page: TURN, phone: lent }) });
   await settle();
   assert.deepEqual((p.it.config as { iceServers: { urls: string[] }[] }).iceServers[0].urls, lent.urls);
   assert.deepEqual((p.wraps[0].message as { turn?: unknown }).turn, TURN);
@@ -271,9 +318,9 @@ test('through the app’s VPN the page is told the server’s own address, not t
 
 test('stopped while the server is asked, no connection is made', async () => {
   const p = phone({ local: BOTH });
-  startPcTrial(code, { ...p, server: () => new Promise((resolve) => setTimeout(() => resolve({ page: TURN, phone: TURN }), 20)) });
+  start(code, { ...p, server: () => new Promise((resolve) => setTimeout(() => resolve({ page: TURN, phone: TURN }), 20)) });
   await settle();
-  stopPcTrial();
+  stop();
   await settle(40);
   assert.equal(p.it.config, null);
   assert.equal(p.wraps.length, 0);
@@ -284,4 +331,13 @@ test('a call server in a wrap is taken only in shape', () => {
   assert.deepEqual(read({ ...TURN, more: 1 }), TURN);
   assert.deepEqual(read({ ...TURN, urls: ['https://x', 7, 'turns:calls.example:443'] }), { ...TURN, urls: ['turns:calls.example:443'] });
   for (const bad of [null, 'x', [], {}, { ...TURN, urls: [] }, { ...TURN, urls: 'turn:x' }, { ...TURN, username: 1 }, { urls: TURN.urls }]) assert.equal(read(bad), undefined);
+});
+
+test('the phone says the page is not there only where its server says so', async () => {
+  const says = (status: number) => (async () => new Response(null, { status })) as typeof fetch;
+  assert.equal(await pageMissing(says(404)), true);
+  assert.equal(await pageMissing(says(200)), false);
+  assert.equal(await pageMissing(says(502)), false);
+  assert.equal(await pageMissing((async () => { throw new Error('offline'); }) as typeof fetch), false);
+  assert.equal(await pageMissing((() => new Promise(() => undefined)) as unknown as typeof fetch, 10), false);
 });

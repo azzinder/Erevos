@@ -115,7 +115,7 @@ const CONTACT = 'contact:';
 // Marks a contact's messages read as their chat does when it shows (app/chat.tsx, markMessages and
 // receipt), and keeps what was read for the next look to tell them. Says whether they were marked,
 // and whether they are to be told.
-async function readContact(chats: ReadChats, contact: { identity: string; request: boolean }, now: number): Promise<{ read: boolean; held: boolean }> {
+export async function readContact(chats: ReadChats, contact: { identity: string; request: boolean }, now: number): Promise<{ read: boolean; held: boolean }> {
   let tags: string[];
   try {
     // Theirs, those that show by now (lib/later.ts): a disappearing one starts its time.

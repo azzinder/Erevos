@@ -32,44 +32,18 @@ export const debugLogText: Record<string, string> = {
     "¿Vaciar el registro?",
   "What it noted goes. It stays on and notes again from now.":
     "Lo anotado se borra. Sigue activado y vuelve a anotar desde ahora.",
-  "Connection trial with a computer":
-    "Prueba de conexión con un ordenador",
-  "Whether a browser and this phone find each other on the Wi-Fi":
-    "Si un navegador y este teléfono se encuentran en la Wi-Fi",
-  "Stopped.":
-    "Detenida.",
-  "Stopped on the computer.":
-    "Detenida en el ordenador.",
   "The computer did not answer. Make a new code there and scan it again.":
     "El ordenador no respondió. Crea allí un código nuevo y escanéalo otra vez.",
-  "The two did not find each other, neither on the Wi-Fi nor through the server.":
-    "No se encontraron, ni en la Wi-Fi ni a través del servidor.",
   "The computer is not on this network, so it was closed.":
     "El ordenador no está en esta red, así que se cerró.",
   "The connection was lost.":
     "Se perdió la conexión.",
-  "Ended after 15 minutes, the longest a trial goes on.":
-    "Terminó tras 15 minutos, lo máximo que dura una prueba.",
   "It did not work: {error}":
     "No funcionó: {error}",
-  "This is not the code of the trial page.":
-    "Este no es el código de la página de prueba.",
   "Android did not let Erevos reach the local network.":
     "Android no dejó que Erevos llegara a la red local.",
-  "Open the trial page on a computer, then scan the code it shows. The two look for each other on the Wi-Fi, and else through your server. Only numbers go back and forth, nothing of your chats.":
-    "Abre la página de prueba en un ordenador y escanea el código que muestra. Los dos se buscan en la Wi-Fi y, si no, a través de tu servidor. Solo van y vienen números, nada de tus chats.",
   "Looking for the computer…":
     "Buscando el ordenador…",
-  "Way: through the server.":
-    "Camino: a través del servidor.",
-  "Way: straight, on the Wi-Fi.":
-    "Camino: directo, en la Wi-Fi.",
-  "Connected. Now lock the phone and leave it for five minutes.":
-    "Conectados. Ahora bloquea el teléfono y déjalo cinco minutos.",
-  "Found in {found} s. {count} numbers came, the longest silence was {longest} s.":
-    "Encontrado en {found} s. Llegaron {count} números, el silencio más largo fue de {longest} s.",
-  "Network: {net}":
-    "Red: {net}",
   "Scan the code":
     "Escanear el código",
 };

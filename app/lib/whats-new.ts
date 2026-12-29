@@ -28,6 +28,7 @@ export const NEXT: Changes = {
     mark("**Show your screen in a call**: in an Erevos call, **Show screen** lets the other side see live what is on your Android phone or your computer, outside Erevos too, for help with a setting for example. They only watch. Your chats are never in the picture. On an Android phone they can point with an arrow, once you allow it. Both sides need this version."),
     mark("**Choose the language spoken** in **In words** and **Speak to write**: Erevos still finds it by itself, and where it takes it for another, you choose it, with no other download. What you say and what others send you each keep their own choice."),
     mark("**Help from someone you trust**: on Android, with a second small app, **Erevos Help**, someone you verified in person can also tap on the phone whose screen you show, to make the letters larger for example. You say yes in that call, for 15 minutes at most, and **Stop** shows over everything. Set it up from Settings, when nobody is on the phone with you."),
+    mark("**Your phone's chats on a computer for a while** (Android): on a computer that is not yours, open a page in its browser and scan its code. The few chats you pick show there, to read or to write too, and this phone sends what you write. Nothing is linked, and Erevos leaves nothing on that computer. It closes by itself. See [Linked devices](#devices)."),
   ],
   underTheHood: [],
 };
@@ -611,7 +612,8 @@ const IN_PLUS = '**Matrix, XMPP and Nostr chats are in Erevos+**';
 export const inLite = (text: string): boolean => text.startsWith(IN_PLUS) || !PLUS_ONLY.test(text);
 
 // What Erevos Lite shows besides: not what is of the Phone, the SMS, the Collection or its camera,
-// which it has not, or of Sailfish OS alone, where it is not made.
+// which it has not, or of Sailfish OS alone, where it is not made,
+// or of the phone's chats on a computer, which need an edition with a web app.
 // Case counts: the Phone and the Collection are written with a capital, the phone you hold is not.
-const EREVOS_ONLY = /\(#(?:phone|sms|collection|modules)\)|\bSMS\b|\bMMS\b|\bPhone\b|\bCollection\b|\b[Vv]oicemails?\b|\b[Ss]peed dial\b|\*\*(?:Touch phones on|On) Sailfish OS\*\*/;
+const EREVOS_ONLY = /\(#(?:phone|sms|collection|modules)\)|\bSMS\b|\bMMS\b|\bPhone\b|\bCollection\b|\b[Vv]oicemails?\b|\b[Ss]peed dial\b|\*\*(?:Touch phones on|On) Sailfish OS\*\*|\*\*Your phone's chats on a computer for a while\*\*/;
 export const inErevosLite = (text: string): boolean => !EREVOS_ONLY.test(text);

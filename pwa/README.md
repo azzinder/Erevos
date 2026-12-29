@@ -147,6 +147,26 @@ As with `/i/`, the first time the page comes straight from the server, unchecked
 broken into could send a page that adds someone else in the link's place, under the same name; the
 chat's **Safety number**, compared with the person it was meant for, tells.
 
+## The page for a phone's chats
+
+**On a computer for a while** (Settings → Linked devices, on Android) shows a few of a phone's
+chats in the browser of any computer. `/pc/` is a page of its own in every release (`pwa/pc/`),
+signed with the rest, served as `/i/` is. It is not the web app: it makes no account, links no
+device and writes nothing in the browser. It loads the core for one key pair of this visit, shows
+it as a QR code, and waits. The phone that scans it answers through the servers that introduce
+linked devices, encrypted to that key pair, and the two connect with WebRTC: on the same Wi-Fi
+directly, else through the call server beside the phone's own server, where the phone then asks for
+a number the page shows. From there the phone sends what the page draws (`app/lib/pc-chats.ts`)
+and the page asks (`pwa/pc/talk.js`); what it had goes as the page closes.
+
+`pc.js` names the core, the QR code maker and its own two modules with their hash, as the page
+names it (`pwa/build.mjs`). The words are in `words.js`, in the app's languages.
+
+As with `/i/`, the page comes straight from the server, unchecked, unless the web app is installed
+in that browser. A server that is broken into could send a page that keeps the chats it is shown,
+as could the computer itself: the phone says to use it only on a computer you trust that far, and
+shows the chats you pick, for an hour at most.
+
 ## Opening links in the app (Android App Links)
 
 Every release also has `/.well-known/assetlinks.json` (`pwa/build.mjs`): it says that `app.erevos`
