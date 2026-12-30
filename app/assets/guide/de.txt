@@ -2848,7 +2848,7 @@ Ende-zu-Ende-verschlüsselt.
 
 - Die Server, die tragen, was du sendest, und deine Anrufe: deiner, der deines Kontakts, und einer, zu dem ein Kontakt
   dich einlädt.
-- Das Telefon deines Kontakts, in einem Anruf oder wenn eine Datei direkt geht, und die Hilfsserver, die jedem Telefon seine eigene Adresse sagen.
+- Das Telefon deines Kontakts, in einem Anruf oder wenn eine Nachricht oder Datei direkt geht, und die Hilfsserver, die jedem Telefon seine eigene Adresse sagen.
 - Ein Server, den dein Kontakt für eine Datei gewählt hat.
 - Die öffentlichen Nostr-Server, wenn sich zwei Telefone mit einem Code aus 8 Ziffern koppeln.
 - [~] Ein Radiosender oder ein TV-Sender der Sammlung, solange er läuft.
@@ -2867,6 +2867,15 @@ Keiner von ihnen sieht, was du schreibst oder sagst: Das bleibt Ende-zu-Ende-ver
 
 **Gut zu wissen:**
 
+- **Auch Nachrichten gehen direkt** (Android): Solange der Chat zu sehen ist und ihr beide {=Erevos} offen habt und
+  auf **SPEED** seid, gehen Texte, Sprachnachrichten, Reaktionen, Änderungen, Löschungen und die ✓✓ direkt von deinem
+  Telefon an das deines Kontakts, auch in versteckten Chats. Der Server sieht davon nichts, außer verschlüsselten
+  Kopien für verknüpfte Geräte, die einer von euch hat, und das Telefon deines Kontakts sieht deine Adresse. Es sagt,
+  wann es jede behalten hat; sagt es 3 Sekunden lang nichts, geht dieselbe Nachricht von selbst über den Server und
+  erscheint einmal. Halte eine Nachricht gedrückt, um ihren Weg zu sehen. Über den Server gehen sie wie immer, wenn
+  {=Erevos} dort geschlossen oder im Hintergrund ist, wenn einer von euch **Zuletzt online** ausgeschaltet hat, in
+  Gruppen, in Chats **Über Tor**, von Computern, mit **ANONYMOUS** oder **INVISIBLE** und mit eingeschaltetem VPN der
+  App.
 - **Auch Fotos und Dateien gehen direkt** (Android): Was größer als 1 MB ist, geht direkt von deinem Telefon an das
   deines Kontakts, solange ihr beide {=Erevos} offen habt und auf **SPEED** seid. Das ist der schnellste Weg, vor allem
   im selben WLAN. Die Datei geht dann über keinen Server, außer einer verschlüsselten Kopie für verknüpfte Geräte, die

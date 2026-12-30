@@ -2507,7 +2507,7 @@ their screen, which says what this section says. Messages are end-to-end encrypt
 **Who sees your internet address with SPEED:**
 
 - The servers that carry what you send and your calls: yours, your contact's, and one a contact invites you to.
-- Your contact's phone, in a call or as a file goes straight, and the helper servers, which tell each phone its own address.
+- Your contact's phone, in a call or as a message or file goes straight, and the helper servers, which tell each phone its own address.
 - A server your contact chose for a file.
 - The public Nostr servers, when two phones pair by a code of 8 digits.
 - [~] A radio station or a TV channel of the Collection, while it plays.
@@ -2526,6 +2526,14 @@ None of them sees what you write or say: that stays end-to-end encrypted.
 
 **Good to know:**
 
+- **Messages go straight too** (Android): while the chat is on the screen, and you both have {=Erevos} open and are on
+  **SPEED**, what you write, voice messages, reactions, edits, deletions and the ✓✓ go straight from your phone to
+  your contact's, in hidden chats too. The server then sees none of it, but for encrypted copies to the linked devices
+  either of you has, and your contact's phone sees your address. Their phone says when it has kept each one; with no
+  word from it for 3 seconds, the same message goes through the server by itself, and shows once. Hold a message to
+  see which way it went. They go through the server, as always, when {=Erevos} is closed or in the background there,
+  when either of you has **Last seen** off, in groups, in chats set to **Through Tor**, from computers, with
+  **ANONYMOUS** or **INVISIBLE**, and with the app's own VPN on.
 - **Photos and files go straight too** (Android): one of over 1 MB goes straight from your phone to your contact's,
   while you both have {=Erevos} open and are on **SPEED**. It is the fastest way, above all on the same Wi-Fi. The
   file then goes through no server, but for an encrypted copy to the linked devices either of you has, and your

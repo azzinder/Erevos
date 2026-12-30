@@ -2570,7 +2570,7 @@ ekran, koji kaže ono što kaže ovaj odjeljak. Poruke su šifrirane s kraja na 
 **Ko vidi vašu internet adresu sa SPEED:**
 
 - Serveri koji nose ono što šaljete i vaše pozive: vaš, vašeg kontakta i onaj na koji vas kontakt pozove.
-- Telefon vašeg kontakta, u pozivu ili kad datoteka ide direktno, i pomoćni serveri, koji svakom telefonu kažu njegovu vlastitu adresu.
+- Telefon vašeg kontakta, u pozivu ili kad poruka ili datoteka ide direktno, i pomoćni serveri, koji svakom telefonu kažu njegovu vlastitu adresu.
 - Server koji je vaš kontakt izabrao za datoteku.
 - Javni Nostr serveri, kad se dva telefona upare kodom od 8 cifara.
 - [~] Radio stanica ili TV kanal iz Zbirke, dok se pušta.
@@ -2589,6 +2589,14 @@ Nijedan od njih ne vidi šta pišete ili govorite: to ostaje šifrirano s kraja 
 
 **Dobro je znati:**
 
+- **I poruke idu direktno** (Android): dok je razgovor na ekranu, oboje imate otvoren {=Erevos} i na **SPEED** ste,
+  ono što pišete, glasovne poruke, reakcije, izmjene, brisanja i ✓✓ idu direktno s vašeg telefona na telefon vašeg
+  kontakta, i u skrivenim razgovorima. Server tada ne vidi ništa od toga, osim šifrovanih kopija za povezane uređaje
+  koje neko od vas ima, a telefon vašeg kontakta vidi vašu adresu. Njihov telefon kaže kad je svaku sačuvao; ako 3
+  sekunde ne kaže ništa, ista poruka sama ide preko servera, i prikazuje se jednom. Držite poruku da vidite kojim je
+  putem otišla. Preko servera idu kao i uvijek kad je {=Erevos} tamo zatvoren ili u pozadini, kad je neko od vas
+  isključio **Posljednji put viđen**, u grupama, u razgovorima **Preko Tora**, s računara, uz **ANONYMOUS** ili
+  **INVISIBLE**, i uz uključen VPN aplikacije.
 - **I fotografije i datoteke idu direktno** (Android): sve veće od 1 MB ide direktno s vašeg telefona na telefon vašeg
   kontakta, dok oboje imate otvoren {=Erevos} i na **SPEED** ste. To je najbrži put, naročito na istom Wi-Fi-ju. Datoteka
   tada ne ide ni preko jednog servera, osim šifrirane kopije za povezane uređaje koje neko od vas ima, a telefon vašeg

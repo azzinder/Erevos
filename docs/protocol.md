@@ -720,3 +720,25 @@ and theirs right, silence where nothing came. It is held in memory, kept encrypt
 minutes at most, and is never a file that is not encrypted. An app that dies in a call loses the piece it had not kept.
 No picture is recorded. The recording goes in no message, nor to one's own linked devices, but it is in the backups of
 whoever recorded, encrypted, as voice messages are.
+
+## 11. Messages straight between two phones (`app/lib/straight-road.ts`, `app/lib/typing-links.ts`)
+
+In SPEED, while a contact's chat shows and they show online, the two phones make a WebRTC connection with data channels
+and nothing else. Its offer and answer go in the chat's encrypted messages (`tl`), so its own encryption (DTLS) is tied to
+the contact. It carries «typing…» on channel 7. A side that takes messages over it says `m: 1` in its offer or answer; when
+both did, a second channel, 9, ordered and reliable, carries the conversation's packets, the same bytes the relay would
+have carried (§4 to §6): the connection's encryption is not relied on for what they say.
+
+- **What goes:** a line of JSON, `{"i": n, "s": [length, …]}`, then the bytes of each packet in parts of 16 KB at most.
+  1 MB and 65 packets at most in one; more, or anything out of order, closes the connection.
+- **What is said back:** `{"i": n, "k": …}`: `p` as parts come and each second while they are being kept, `y` once the
+  message is written in the encrypted history, `n` when it is not taken now.
+- **When it goes through the relay:** on `n`, on a closed connection, after 3 seconds with no word, or 20 in all. The very
+  same packets go then. One that had come opens nothing a second time, and one sealed anew after the app stopped has the
+  same tag and shows once. A text or voice message is kept as waiting before it goes.
+- **What never goes so:** a conversation's first packet, a call's signals, files, groups, a chat that goes only through
+  Tor, and what a linked device sends. A phone in the background, or with «Last seen» off, says `n`.
+- **What others see:** the relay sees the offer and the answer, and the copies for linked devices (docs/multi-device.md), at
+  once, so with a linked device on either side it still sees when something is written. Each phone sees the other's
+  internet address, and a network either is on sees that the two addresses talk, when and how much. The helper servers
+  asked for an address (STUN) see that address.

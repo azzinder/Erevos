@@ -11,6 +11,8 @@ export const closedSpaces: Record<string, string> = {
   'Came through the server.': 'Arrivé par le serveur.',
   'Went to their phone nearby.': 'Envoyé à son téléphone proche.',
   'Came from a phone nearby.': 'Arrivé d\'un téléphone proche.',
+  'Went straight to their phone, not through the server.': "Allé directement à son téléphone, sans passer par le serveur.",
+  'Came straight from their phone, not through the server.': "Arrivé directement de son téléphone, sans passer par le serveur.",
   'Went over LoRa.': 'Envoyé par LoRa.',
   'Went to the phones nearby, which carry it to their server.': 'Envoyé aux téléphones proches, qui le portent à son serveur.',
   'Went to the phones nearby, in case theirs is one of them.': 'Envoyé aux téléphones proches, au cas où le sien en serait un.',

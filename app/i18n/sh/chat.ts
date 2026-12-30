@@ -86,6 +86,8 @@ export const chat: Record<string, string> = {
   'A call needs the microphone.': 'Za poziv je potreban mikrofon.',
   'Could not call. {error}': 'Poziv nije uspio. {error}',
   '{what} nearby, end-to-end encrypted.': '{what} u blizini, šifrirano s kraja na kraj.',
+  "{what} straight to their phone, end-to-end encrypted.": "{what} direktno na njihov telefon, šifrirano s kraja na kraj.",
+  "Deleted here and on {name}'s phone.": "Obrisano ovdje i na telefonu kontakta {name}.",
   '{what} through the server, end-to-end encrypted.': '{what} preko servera, šifrirano s kraja na kraj.',
   '{what} over LoRa, end-to-end encrypted, as the server could not be reached. It comes if {name}\'s Erevos has a radio on the same mesh, within reach.': '{what} preko LoRa veze, šifrirano s kraja na kraj, jer server nije dostupan. Stiže ako Erevos kontakta {name} ima radio na istoj mesh mreži, u dometu.',
   '{what} to the Erevos phones nearby, end-to-end encrypted, as the server could not be reached. If {name}\'s is not one of them, they hand it to {name}\'s server once they reach the internet, and so does this phone.': '{what} Erevos telefonima u blizini, šifrirano s kraja na kraj, jer server nije dostupan. Ako telefon kontakta {name} nije među njima, oni poruku predaju serveru kontakta {name} kad dođu do interneta, a isto radi i ovaj telefon.',

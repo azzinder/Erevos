@@ -6,6 +6,7 @@ import { AUTO_TAKE, chunkPlan, MAX_FILE, openChunk } from './attachments';
 import { connectionConfig, describedSdp, type Connection, type DataChannel, type Rtc } from './call';
 import { fromHex, randomBytes, toHex } from './crypto';
 import { localHost } from './outing-give';
+import { bytesOf } from './straight-road';
 import type { StraightFile, StraightSignal } from './straight-signal';
 import type { ChunkStore } from './sync/chunks';
 import { lanWay, type ChunkChannel, type ChunkOffer } from './sync/lan-chunks';
@@ -61,7 +62,7 @@ const HOSTS_TRIED = 2;
 /** How far an offer's time may be from this phone's clock: past the wait for its answer, and clocks that differ. */
 const OFFER_LASTS = 60_000;
 const LABEL = 'erevos-file';
-// Both sides open the same channel by its number (lib/typing-links.ts has 7).
+// Both sides open the same channel by its number (lib/typing-links.ts has 7, lib/straight-road.ts 9).
 const CHANNEL_ID = 8;
 // A chunk goes over the connection in parts of this size, each after the chunk's number and its place in it.
 export const PART = 16 * 1024;
@@ -118,9 +119,6 @@ export function partsOf(n: number, sealed: Uint8Array): Uint8Array[] {
   }
   return parts;
 }
-
-const bytesOf = (data: unknown): Uint8Array | null =>
-  data instanceof ArrayBuffer ? new Uint8Array(data) : ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : null;
 
 /** The files that go straight, of one place's chats. */
 export class StraightFiles {

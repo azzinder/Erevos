@@ -86,6 +86,8 @@ export const chat: Record<string, string> = {
   'A call needs the microphone.': 'Un appel a besoin du micro.',
   'Could not call. {error}': 'Appel impossible. {error}',
   '{what} nearby, end-to-end encrypted.': '{what} à proximité, chiffré de bout en bout.',
+  "{what} straight to their phone, end-to-end encrypted.": "{what} directement à son téléphone, chiffré de bout en bout.",
+  "Deleted here and on {name}'s phone.": "Supprimé ici et sur le téléphone de {name}.",
   '{what} through the server, end-to-end encrypted.': '{what} par le serveur, chiffré de bout en bout.',
   '{what} over LoRa, end-to-end encrypted, as the server could not be reached. It comes if {name}\'s Erevos has a radio on the same mesh, within reach.': '{what} par LoRa, chiffré de bout en bout, car le serveur était injoignable. Il arrive si l’Erevos de {name} a une radio sur le même mesh, à portée.',
   '{what} to the Erevos phones nearby, end-to-end encrypted, as the server could not be reached. If {name}\'s is not one of them, they hand it to {name}\'s server once they reach the internet, and so does this phone.': '{what} aux téléphones Erevos à proximité, chiffré de bout en bout, car le serveur était injoignable. Si celui de {name} n’en fait pas partie, ils le remettent au serveur de {name} dès qu’ils ont internet, et ce téléphone aussi.',

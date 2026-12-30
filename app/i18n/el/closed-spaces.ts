@@ -11,6 +11,8 @@ export const closedSpaces: Record<string, string> = {
   'Came through the server.': 'Ήρθε μέσω του server.',
   'Went to their phone nearby.': 'Πήγε στο κοντινό τηλέφωνό τους.',
   'Came from a phone nearby.': 'Ήρθε από κοντινό τηλέφωνο.',
+  'Went straight to their phone, not through the server.': "Πήγε απευθείας στο τηλέφωνό τους, όχι μέσω του server.",
+  'Came straight from their phone, not through the server.': "Ήρθε απευθείας από το τηλέφωνό τους, όχι μέσω του server.",
   'Went over LoRa.': 'Πήγε μέσω LoRa.',
   'Went to the phones nearby, which carry it to their server.': 'Πήγε στα κοντινά τηλέφωνα, που το πηγαίνουν στον server τους.',
   'Went to the phones nearby, in case theirs is one of them.': 'Πήγε στα κοντινά τηλέφωνα, μήπως είναι ένα από αυτά το δικό τους.',

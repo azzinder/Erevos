@@ -5,6 +5,7 @@
 import { connectionConfig, describedSdp, type Connection, type DataChannel, type Rtc } from './call';
 import { randomBytes, toHex } from './crypto';
 import type { LinkSignal } from './link-signal';
+import { StraightRoad, type RoadWaits } from './straight-road';
 
 export { checkedLinkSignal, type LinkSignal } from './link-signal';
 
@@ -23,6 +24,10 @@ export { checkedLinkSignal, type LinkSignal } from './link-signal';
 // online to that contact and Erevos shows (LinkPlace.mayAnswer), as «typing» is said, and at most
 // once each ANSWER_EVERY: else it is let go, unanswered, so a contact cannot learn by offers alone
 // when this phone is open, nor its address, more than a message read would tell them.
+//
+// Between two phones that both take them (LinkPlace.take, said in the signals as `m`), the link has a
+// second channel, for the chat's messages and marks themselves (lib/straight-road.ts). It is made
+// whether «typing» is said or not; a link that would carry neither is not made.
 
 /** What goes over a link: typing to us, in group `g` or in our chat. */
 export type LinkSaid = { t: 1; g?: string };
@@ -30,6 +35,8 @@ export type LinkSaid = { t: 1; g?: string };
 export const LINK_IDLE = 3 * 60_000;
 export const LINK_WAIT = 20_000;
 export const TRY_AGAIN = 10 * 60_000;
+/** How long a contact is not tried again after an open link went silent or was cut: until they answer again. */
+export const AFTER_CUT = 2 * 60_000;
 /** The least time between two answers to one contact. */
 export const ANSWER_EVERY = 2 * 60_000;
 /** The most links at once: one per contact. */
@@ -66,9 +73,15 @@ export type LinkPlace = {
   send(peer: string, signal: LinkSignal): Promise<void>;
   /** What came over the link with `peer`. */
   heard(peer: string, said: LinkSaid): void;
+  /** Whether «typing» is said in these chats. Unsaid, always. */
+  typing?(): boolean;
+  /** Whether these chats take messages over their links now (take). Unsaid, never. */
+  takes?(): boolean;
+  /** Opens and keeps the packets of a message that came over the link with `peer`: true once they are kept. */
+  take?(peer: string, packets: Uint8Array[]): Promise<boolean>;
 };
 
-type Link = { id: string; ours: boolean; connection: Connection; channel: DataChannel | null; open: boolean; used: number; timer: ReturnType<typeof setTimeout> | null };
+type Link = { id: string; ours: boolean; connection: Connection; channel: DataChannel | null; road: StraightRoad | null; open: boolean; used: number; timer: ReturnType<typeof setTimeout> | null };
 
 /** The links of a place, by contact. */
 export class TypingLinks {
@@ -77,10 +90,12 @@ export class TypingLinks {
   private readonly answered = new Map<string, number>();
   private readonly place: LinkPlace;
   private readonly now: () => number;
+  private readonly waits: Partial<RoadWaits>;
 
-  constructor(place: LinkPlace, now: () => number = Date.now) {
+  constructor(place: LinkPlace, now: () => number = Date.now, waits: Partial<RoadWaits> = {}) {
     this.place = place;
     this.now = now;
+    this.waits = waits;
   }
 
   /** Whether the link with `peer` is open. */
@@ -100,7 +115,7 @@ export class TypingLinks {
       held.used = this.now();
       return;
     }
-    if (!this.place.rtc || !this.place.allowed(peer) || this.links.size >= LINKS_MOST) return;
+    if (!this.place.rtc || !this.place.allowed(peer) || this.links.size >= LINKS_MOST || (!this.takes() && !this.types())) return;
     if ((this.resting.get(peer) ?? 0) > this.now()) return;
     void this.offer(peer).catch(() => this.drop(peer, true));
   }
@@ -123,6 +138,23 @@ export class TypingLinks {
     }
   }
 
+  /** Whether a message may be given to `peer` over the link now. */
+  carries(peer: string): boolean {
+    const link = this.links.get(peer);
+    return !!link?.open && !!link.road?.isOpen() && this.place.allowed(peer);
+  }
+
+  /** Gives the packets of a message to `peer` over the link: true once their phone said it kept them; else false, and the same packets go through the server. */
+  async give(peer: string, packets: Uint8Array[]): Promise<boolean> {
+    const link = this.links.get(peer);
+    if (!link?.open || !link.road) return false;
+    if (!this.place.allowed(peer)) {
+      this.drop(peer, false);
+      return false;
+    }
+    return link.road.give(packets);
+  }
+
   /** A signal from `peer`, as it came in an encrypted message. */
   async signal(peer: string, signal: LinkSignal): Promise<void> {
     const held = this.links.get(peer);
@@ -132,6 +164,9 @@ export class TypingLinks {
     }
     if (signal.k === 'a') {
       if (!held?.ours || held.id !== signal.i || held.open) return;
+      if (signal.m && this.takes()) this.roadOf(peer, held);
+      // Neither «typing» nor messages would go over it.
+      else if (!this.types()) return this.drop(peer, true);
       await held.connection.setRemoteDescription({ type: 'answer', sdp: signal.s! }).catch(() => this.drop(peer, true));
       return;
     }
@@ -143,18 +178,20 @@ export class TypingLinks {
     // Not shown online to them now, or answered them a moment ago: let go, with no word.
     if (this.place.mayAnswer?.(peer) === false || this.now() - (this.answered.get(peer) ?? -Infinity) < ANSWER_EVERY) return;
     this.answered.set(peer, this.now());
-    if (!this.place.rtc || !this.place.allowed(peer) || this.links.size >= LINKS_MOST) {
+    const road = signal.m === 1 && this.takes();
+    if (!this.place.rtc || !this.place.allowed(peer) || this.links.size >= LINKS_MOST || (!road && !this.types())) {
       await this.place.send(peer, { i: signal.i, k: 'x' }).catch(() => undefined);
       return;
     }
     const helpers = await this.place.helpers(peer).catch(() => [] as string[]);
     const link = this.make(peer, signal.i, false, helpers);
+    if (road) this.roadOf(peer, link);
     try {
       await link.connection.setRemoteDescription({ type: 'offer', sdp: signal.s! });
       await link.connection.setLocalDescription(await link.connection.createAnswer());
       const sdp = await describedSdp(link.connection, false, true);
       if (this.links.get(peer) !== link) return;
-      await this.place.send(peer, { i: link.id, k: 'a', s: sdp });
+      await this.place.send(peer, { i: link.id, k: 'a', s: sdp, ...(link.road ? { m: 1 as const } : {}) });
     } catch {
       if (this.links.get(peer) === link) this.drop(peer, true);
     }
@@ -179,12 +216,39 @@ export class TypingLinks {
     await link.connection.setLocalDescription(await link.connection.createOffer());
     const sdp = await describedSdp(link.connection, false, true);
     if (this.links.get(peer) !== link) return;
-    await this.place.send(peer, { i: link.id, k: 'o', s: sdp });
+    await this.place.send(peer, { i: link.id, k: 'o', s: sdp, ...(this.takes() ? { m: 1 as const } : {}) });
+  }
+
+  private types(): boolean {
+    return this.place.typing?.() !== false;
+  }
+
+  private takes(): boolean {
+    return !!this.place.take && this.place.takes?.() === true;
+  }
+
+  // The link's channel for messages, on both sides once each knows the other takes them.
+  private roadOf(peer: string, link: Link): void {
+    if (this.links.get(peer) !== link || link.road) return;
+    const ours = () => this.links.get(peer) === link;
+    link.road = StraightRoad.over(
+      link.connection,
+      {
+        take: (packets) => (ours() && this.place.allowed(peer) ? this.place.take!(peer, packets) : Promise.resolve(false)),
+        used: () => {
+          link.used = this.now();
+        },
+        broke: () => {
+          if (ours()) this.drop(peer, true, AFTER_CUT);
+        },
+      },
+      this.waits,
+    );
   }
 
   private make(peer: string, id: string, ours: boolean, helpers: string[]): Link {
     const connection = this.place.rtc!.connect(connectionConfig(null, helpers));
-    const link: Link = { id, ours, connection, channel: null, open: false, used: this.now(), timer: null };
+    const link: Link = { id, ours, connection, channel: null, road: null, open: false, used: this.now(), timer: null };
     this.links.set(peer, link);
     const channel = connection.createDataChannel?.(LABEL, { negotiated: true, id: CHANNEL_ID, ordered: false, maxRetransmits: 0 }) ?? null;
     if (!channel) {
@@ -224,12 +288,13 @@ export class TypingLinks {
     link.timer = setTimeout(() => this.tick(peer, link), Math.max(1000, LINK_IDLE - idle));
   }
 
-  private drop(peer: string, rest: boolean): void {
+  private drop(peer: string, rest: boolean, lasts = TRY_AGAIN): void {
     const link = this.links.get(peer);
-    if (rest) this.resting.set(peer, this.now() + TRY_AGAIN);
+    if (rest) this.resting.set(peer, this.now() + lasts);
     if (!link) return;
     this.links.delete(peer);
     if (link.timer) clearTimeout(link.timer);
+    link.road?.close();
     try {
       link.channel?.close();
     } catch {

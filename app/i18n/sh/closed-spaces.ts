@@ -11,6 +11,8 @@ export const closedSpaces: Record<string, string> = {
   'Came through the server.': 'Stiglo preko servera.',
   'Went to their phone nearby.': 'Poslano na njihov obližnji telefon.',
   'Came from a phone nearby.': 'Stiglo s obližnjeg telefona.',
+  'Went straight to their phone, not through the server.': "Otišlo direktno na njihov telefon, ne preko servera.",
+  'Came straight from their phone, not through the server.': "Stiglo direktno s njihovog telefona, ne preko servera.",
   'Went over LoRa.': 'Poslano preko LoRa.',
   'Went to the phones nearby, which carry it to their server.': 'Poslano na obližnje telefone, koji ga nose do njihovog servera.',
   'Went to the phones nearby, in case theirs is one of them.': 'Poslano na obližnje telefone, za slučaj da je njihov jedan od njih.',

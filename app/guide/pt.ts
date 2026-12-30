@@ -2678,7 +2678,7 @@ abaixo, abre a tela delas, que diz o que esta seção diz. As mensagens são cri
 
 - Os servidores que levam o que você envia e as suas chamadas: o seu, o do seu contato, e um para o qual um contato
   convida você.
-- O celular do seu contato, numa chamada ou quando um arquivo vai direto, e os servidores auxiliares, que dizem a cada celular o seu próprio endereço.
+- O celular do seu contato, numa chamada ou quando uma mensagem ou um arquivo vai direto, e os servidores auxiliares, que dizem a cada celular o seu próprio endereço.
 - Um servidor que o seu contato escolheu para um arquivo.
 - Os servidores públicos do Nostr, quando dois celulares se emparelham com um código de 8 dígitos.
 - [~] Uma estação de rádio ou um canal de TV da Coleção, enquanto toca.
@@ -2697,6 +2697,15 @@ Nenhum deles vê o que você escreve ou diz: isso continua criptografado de pont
 
 **Bom saber:**
 
+- **As mensagens também vão direto** (Android): enquanto a conversa está na tela e vocês dois estão com o {=Erevos}
+  aberto e em **SPEED**, o que você escreve, as mensagens de voz, as reações, as edições, as exclusões e os ✓✓ vão
+  direto do seu celular para o do seu contato, também nas conversas ocultas. O servidor então não vê nada disso,
+  exceto cópias criptografadas para os dispositivos conectados que um de vocês tenha, e o celular do seu contato vê o
+  seu endereço. O celular dele diz quando guardou cada uma; se não disser nada por 3 segundos, a mesma mensagem vai
+  sozinha pelo servidor, e aparece uma vez. Segure uma mensagem para ver por onde ela foi. Elas vão pelo servidor,
+  como sempre, quando o {=Erevos} está fechado ou em segundo plano lá, quando um de vocês desligou **Visto por
+  último**, nos grupos, nas conversas **Pelo Tor**, a partir de computadores, com **ANONYMOUS** ou **INVISIBLE**, e
+  com a VPN do app ligada.
 - **As fotos e os arquivos também vão direto** (Android): o que passa de 1 MB vai direto do seu celular para o do seu
   contato, enquanto vocês dois estão com o {=Erevos} aberto e em **SPEED**. É o caminho mais rápido, sobretudo no mesmo
   Wi-Fi. O arquivo não passa então por nenhum servidor, exceto uma cópia criptografada para os dispositivos conectados

@@ -25,6 +25,7 @@ export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
   forYou: [
+    mark("**Messages straight from phone to phone** (Android), in Erevos's own chats: with the chat on your screen, and you both on SPEED with Erevos open, what you write, voice messages and reactions go straight to your contact's phone, sooner, and the server does not see them, but for copies to linked devices. Where they cannot, they go through the server by themselves. Hold a message to see how it went. Your contact needs this version too."),
     mark("**Record a call**: in an Erevos call between two, **Record call** asks the other side first, and only after their yes is the sound recorded. Both of you see it the whole time, and either can stop it. It stays in the chat, encrypted, and goes with it into your backups. Both sides need this version."),
     mark("**Erevos Help with one tap**: its link in the guide, and a button in Settings, download it in Erevos, with no web page. Erevos checks its signature, and Android asks to install it."),
     mark("**Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and Settings say why and what to do, where the option only disappeared."),

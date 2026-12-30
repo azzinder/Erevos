@@ -170,6 +170,26 @@ function wakeForTries(now: number) {
   // Never what keeps Node going, in the checks.
   (dueTimer as unknown as { unref?: () => void }).unref?.();
 }
+// Ours kept as waiting while they are on their way from the chat screen (goingNow), by tag.
+const going = new Set<string>();
+
+/**
+ * A message of ours is on its way from the chat screen, kept as waiting first, so it is not lost
+ * should Erevos stop before it went: then it goes again with its tag. Until the function this gives
+ * is called, it is not sent from here too.
+ */
+export function goingNow(tag: string): () => void {
+  going.add(tag);
+  return () => {
+    going.delete(tag);
+  };
+}
+
+/** Whether something of ours to `peer` waits that is not on its way now: what comes after it goes as it does, not before it. */
+export function waitsBefore(history: Pick<History, 'waiting'>, peer: string, now = Date.now()): boolean {
+  return history.waiting().some((m) => m.peer === peer && m.at <= now && !going.has(m.tag));
+}
+
 // What sendWaiting is doing for each chats' history: the space's, and each hidden place's that receives.
 const sending = new WeakMap<object, Promise<Went[]>>();
 // What holdAgain is doing for each chats' history.
@@ -198,7 +218,7 @@ export function sendWaiting(chats: Chats, place: SendPlace, now = Date.now()): P
  * it ended. A file cut on its way up, and what failed of itself, keep their wait. Returns those that went.
  */
 export async function goAfter(chats: Chats, place: SendPlace, peer: string): Promise<Went[]> {
-  const waits = () => chats.history.waiting().filter((message) => message.peer === peer);
+  const waits = () => chats.history.waiting().filter((message) => message.peer === peer && !going.has(message.tag));
   if (waits().length === 0) return [];
   await sending.get(chats.history)?.catch(() => undefined);
   for (const { tag } of waits()) if (tries.get(tag)?.way) tries.delete(tag);
@@ -233,7 +253,7 @@ async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): 
   const stuck = new Set<string>();
   for (const message of history.waiting()) {
     const { peer, tag } = message;
-    if (!peer.startsWith(CONTACT_PREFIX)) continue;
+    if (!peer.startsWith(CONTACT_PREFIX) || going.has(tag)) continue;
     if (stuck.has(peer)) {
       if (message.at <= now) passedOver(tag, 'behind');
       continue;

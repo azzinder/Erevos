@@ -123,6 +123,7 @@ export default function DirectScreen() {
         <Text>{t('A call or video call with a contact goes straight from phone to phone where it can, the fastest way, and through a call server where it cannot.')}</Text>
         <Text>{t('Calls and video calls work with a contact when no server is between you two, too: the call is set up through Nostr and goes straight from phone to phone.')}</Text>
         <Text tone="muted">{t('Group calls do not go straight over the internet: they go through the call server, or between phones on the same Wi-Fi.')}</Text>
+        <Text>{t("Messages, voice messages and reactions go straight from phone to phone too (Android), while the chat shows and you both have Erevos open and are on SPEED: your contact's phone then sees your address, and they go through no server, but for a copy to the linked devices either of you has. Where they cannot, they go through the server by themselves.")}</Text>
         <Text>{t("A photo or file of over 1 MB goes straight from phone to phone too (Android), while you both have Erevos open and are on SPEED: your contact's phone then sees your address, and the file goes through no server, but for a copy to the linked devices either of you has. Where it cannot, it goes through the server.")}</Text>
         <Text variant="bodyStrong">{t('Who sees your internet address then')}</Text>
         <Text tone="muted">{t("The servers that carry what you send and your calls: yours, your contact's, and one a contact invites you to.")}</Text>

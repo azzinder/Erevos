@@ -2828,7 +2828,7 @@ bout avec les trois.
 
 - Les serveurs qui portent ce que tu envoies et tes appels : le tien, celui de ton contact, et celui auquel un contact
   t’invite.
-- Le téléphone de ton contact, dans un appel ou quand un fichier va directement, et les serveurs auxiliaires, qui disent à chaque téléphone sa propre
+- Le téléphone de ton contact, dans un appel ou quand un message ou un fichier va directement, et les serveurs auxiliaires, qui disent à chaque téléphone sa propre
   adresse.
 - Un serveur que ton contact a choisi pour un fichier.
 - Les serveurs Nostr publics, quand deux téléphones s’associent par un code de 8 chiffres.
@@ -2848,6 +2848,16 @@ Aucun d’eux ne voit ce que tu écris ou dis : cela reste chiffré de bout en b
 
 **Bon à savoir :**
 
+- **Les messages vont directement aussi** (Android) : tant que la discussion est à l’écran et que vous avez tous les
+  deux {=Erevos} ouvert et êtes en **SPEED**, ce que tu écris, les messages vocaux, les réactions, les modifications,
+  les suppressions et les ✓✓ vont directement de ton téléphone à celui de ton contact, dans les discussions cachées
+  aussi. Le serveur n’en voit alors rien, sauf des copies chiffrées pour les appareils associés que l’un de vous a, et
+  le téléphone de ton contact voit ton adresse. Son téléphone dit quand il a gardé chacun ; s’il ne dit rien pendant 3
+  secondes, le même message passe de lui-même par le serveur, et s’affiche une fois. Appuie longuement sur un message
+  pour voir par où il est passé. Ils passent par le serveur, comme toujours, quand {=Erevos} est fermé ou en
+  arrière-plan là-bas, quand l’un de vous a désactivé **Vu pour la dernière fois**, dans les groupes, dans les
+  discussions **Par Tor**, depuis un ordinateur, en **ANONYMOUS** ou **INVISIBLE**, et avec le VPN de l’application
+  allumé.
 - **Les photos et les fichiers vont directement aussi** (Android) : ce qui dépasse 1 Mo va directement de ton
   téléphone à celui de ton contact, tant que vous avez tous les deux {=Erevos} ouvert et êtes en **SPEED**. C’est la voie
   la plus rapide, surtout sur le même Wi-Fi. Le fichier ne passe alors par aucun serveur, sauf une copie chiffrée pour

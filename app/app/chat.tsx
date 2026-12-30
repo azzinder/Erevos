@@ -27,7 +27,7 @@ import { MAX_SLOW, Nearby, nearby, SMS_LINK, TooLargeForSlowWayError, TooLargeFo
 import { openHeldIn, openPlaceNearby, placeNear, unopenedNearby, type PlaceOpener } from '../lib/place-nearby';
 import { fileMostFrom, tooLargeToSend, useFileMost } from '../lib/file-most';
 import { forgetWhy, tryFailed, type Step } from '../lib/waiting-why';
-import { canWait, dropHeld, goAfter, handOverHidden, heldAfter, heldFor, keepUnsent, newWay, onTriesDue, Owed, OwedError, sendWaiting, takeBack, type SendPlace, type Unsent, type Went } from '../lib/waiting';
+import { canWait, dropHeld, goAfter, goingNow, handOverHidden, heldAfter, heldFor, keepUnsent, newWay, onTriesDue, Owed, OwedError, sendWaiting, takeBack, waitsBefore, type SendPlace, type Unsent, type Went } from '../lib/waiting';
 import { currentCall, soon } from '../lib/call';
 import { currentGroupCall } from '../lib/group-call';
 import { inMatrixCall, onMatrixCallChange } from '../lib/matrix-calls';
@@ -38,7 +38,7 @@ import { inviteLine, isInviteCame, isTaped, shownLine } from '../lib/call-lines'
 import type { Taped } from '../lib/call-tape';
 import { onSpaceCallLine, spaceCalls } from '../lib/space-calls';
 import { asksStraight, cameRef, canStraight, giveStraight, hiddenStraightFor, onFileAgain, straightSignal } from '../lib/space-straight';
-import { hiddenLinks, hiddenLinksFor, linkSignal, linksFor, linksShownBy, onLinkTyping, sayTypingNow, setSayTyping, spaceLinks } from '../lib/space-typing';
+import { carriesStraight, hiddenLinks, hiddenLinksFor, linkSignal, linksFor, linksShownBy, onLinkTyping, sayStraight, sayTypingNow, setSayTyping, spaceLinks, takeStraight } from '../lib/space-typing';
 import { rtc } from '../lib/webrtc';
 import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder, type VoicePlay } from '../lib/audio';
 import { healLine } from '../lib/chat-heal';
@@ -2035,6 +2035,27 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     await sendReceipts(relayTarget());
   };
 
+  // Opens a packet that came straight from a contact's phone, in SPEED (lib/space-typing.ts): true
+  // once what it brought is written, as only then their phone takes it as gone. What says so to
+  // them goes after, not before: they wait for this.
+  const straightCame = useRef(async (_peer: string, _packet: Uint8Array) => false as boolean);
+  straightCame.current = async (_peer, packet) => {
+    if (!e2e || isGroupPacket(packet)) return false;
+    const kept = history.current;
+    let received: Awaited<ReturnType<E2E['receive']>>;
+    try {
+      received = await e2e.receive(packet);
+    } catch {
+      return false;
+    }
+    if (received.kind === 'refused' || !kept) return false;
+    if (!(await handle(received, false, 'straight'))) return false;
+    await kept.written();
+    void sendReceipts(relayTarget()).catch(() => undefined);
+    return true;
+  };
+  useEffect(() => (Platform.OS === 'android' ? takeStraight((peer, packet) => straightCame.current(peer, packet), !!hiddenKey) : undefined), []);
+
   // Hidden chats and the phones nearby (lib/place-nearby.ts): while they are open, what came on the
   // links and opened in none of the space's chats is tried here, and, as they open, what was kept
   // so. Where their contacts were heard is theirs alone (nearHeard), in memory, forgotten as they
@@ -2974,15 +2995,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
   }, [e2e, loaded]);
 
-  // What one message from the relay, or from a phone nearby, brings.
-  function handle(received: Awaited<ReturnType<E2E['receive']>>, nostr = false, route?: Route) {
-    if (!e2e) return;
+  // What one message from the relay, or from a phone nearby, brings. Gives whether what it brought
+  // is in the history, once a voice message's sound is kept too.
+  function handle(received: Awaited<ReturnType<E2E['receive']>>, nostr = false, route?: Route): Promise<boolean> {
+    let keeping = Promise.resolve(true);
+    if (!e2e) return Promise.resolve(false);
     if (received.kind === 'refused') {
       if (received.reason === 'plain') setNote(t('A message that was not end-to-end encrypted came, and was not shown.'));
-      return;
+      return Promise.resolve(false);
     }
     const peer = `${CONTACT_PREFIX}${received.identity}`;
-    if (received.kind === 'message' && (route === 'relay' || (nostr && route === undefined))) nearby.heardElsewhere(received.identity);
+    if (received.kind === 'message' && (route === 'relay' || route === 'straight' || (nostr && route === undefined))) nearby.heardElsewhere(received.identity);
     // Erevos in the background: the notice says one more came (lib/background.ts), at its time
     // for one sent for later that a relay sent too soon (lib/later.ts), and so it shows.
     const shows = showsAt(received.due);
@@ -3031,14 +3054,20 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           stopPlaying.current?.();
           stopPlaying.current = playVoice(whole.audio, () => undefined);
         }
-        saveClip(whole.audio, whole.ms)
-          .then((voice) => {
+        keeping = saveClip(whole.audio, whole.ms)
+          .then(async (voice) => {
             // Its other copy, whole meanwhile.
-            if (tag && history.current?.has(peer, tag)) return deleteClip(voice.id);
-            addMessage(peer, '', false, tag, timer, voice, undefined, 0, placed, parts);
-            if (tag) receipt(peer, 'got', [tag]);
+            if (tag && history.current?.has(peer, tag)) await deleteClip(voice.id);
+            else {
+              addMessage(peer, '', false, tag, timer, voice, undefined, 0, placed, parts);
+              if (tag) receipt(peer, 'got', [tag]);
+            }
+            return true;
           })
-          .catch((error) => setNote(t('A voice message came but could not be kept. {error}', { error: errorText(error) })));
+          .catch((error) => {
+            setNote(t('A voice message came but could not be kept. {error}', { error: errorText(error) }));
+            return false;
+          });
       }
     }
     if (received.file && !twice) {
@@ -3178,6 +3207,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     } else if (received.added) {
       setNote(t('New chat with {name}: they added your contact link. Compare the safety number with theirs.', { name }));
     }
+    return keeping;
   }
 
   // Shows a message, and keeps it on the phone when it is with a contact, for `timer` seconds once
@@ -3186,7 +3216,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // A message of ours that waits to go is marked so (`mark`, lib/waiting.ts); one sent for later
   // has the time it should go (`at`), and shows after the others until then, as does theirs sent
   // for later that came before its time, which shows only then. `more`: of ours, the relay that
-  // holds it for later, or that it waits to go without sound; of either, its Parts.
+  // holds it for later, or that it waits to go without sound; of either, its Parts. `before`: ours,
+  // kept as waiting before it went (keepBefore), which says now how it went, or waits on.
   function addMessage(
     peer: string,
     text: string,
@@ -3198,24 +3229,49 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     mark: Mark = 0,
     at = Date.now(),
     more: { held?: HeldAt; heldFor?: string; quiet?: boolean } & Parts = {},
+    before = false,
   ): string {
     const contact = peer.startsWith(CONTACT_PREFIX);
     const kept = contact ? tag || newTag() : '';
     const lasts = contact ? timer : 0;
     // Ours their phone said came, or read, before it went from here (through Nostr): shown so, as kept (History.add).
     const early = mine && contact ? (history.current?.markedEarly(peer, kept) ?? null) : null;
-    const marked = early ? withMark({ until: 0, lasts, mark }, early.mark, early.at) : { until: 0, lasts, mark };
+    // Or since it was kept, before it was said to have gone.
+    const was = before ? history.current?.messages().find((m) => m.mine && m.peer === peer && m.tag === kept) : undefined;
+    const marked =
+      was && (was.mark ?? 0) > 0 ? { until: was.until ?? 0, lasts: was.lasts ?? 0, mark: was.mark! } : early ? withMark({ until: 0, lasts, mark }, early.mark, early.at) : { until: 0, lasts, mark };
     const message = { id: nextId.current++, peer, text, mine, tag: kept, ...marked, at, voice, file, ...more };
     setMessages((list) => {
       const later = list.findIndex((m) => m.at > at);
       return later < 0 ? [...list, message] : [...list.slice(0, later), message, ...list.slice(later)];
     });
-    if (contact) {
+    if (contact && before) {
+      if (mark !== WAITING) history.current?.wentNow(peer, kept, { text, lasts, ...more }).catch(() => undefined);
+    } else if (contact) {
       history.current?.add({ peer, text, mine, at, tag: kept, lasts, mark, voice, file, ...more }).catch(() => {
         // Shown, but gone when the chat next opens.
       });
     }
     return kept;
+  }
+
+  // Keeps ours as waiting before it goes straight to their phone (lib/space-typing.ts sayStraight),
+  // so it is not lost should Erevos stop on the way: then it goes by itself, once, by its tag. When
+  // it was kept, and what is called once it went or failed; null when it does not go straight, or
+  // could not be kept, and it is kept once it went, as before.
+  async function keepBefore(message: { peer: string; text: string; tag: string; lasts: number; voice?: VoiceRef; quiet?: boolean } & Parts): Promise<{ at: number; done: () => void } | null> {
+    const kept = history.current;
+    if (!kept || !carriesStraight(message.peer.slice(CONTACT_PREFIX.length), !!hiddenKey)) return null;
+    const at = Date.now();
+    const done = goingNow(message.tag);
+    try {
+      await kept.add({ ...message, mine: true, at, mark: WAITING });
+      return { at, done };
+    } catch {
+      await kept.remove(message.peer, message.tag).catch(() => undefined);
+      done();
+      return null;
+    }
   }
 
   // Raises the mark of a chat's messages, ours or theirs: all of them, or those with `tags`. A
@@ -3278,9 +3334,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       return;
     }
     try {
-      await sendToContact(target, peer.slice(CONTACT_PREFIX.length), '', { erase });
+      const { way } = await sendToContact(target, peer.slice(CONTACT_PREFIX.length), '', { erase });
       here();
-      setNote(t("Deleted here. {name}'s phone deletes them too when it next looks at the server.", { name: label(peer, shownContacts) }));
+      if (way === 'straight') setNote(t("Deleted here and on {name}'s phone.", { name: label(peer, shownContacts) }));
+      else setNote(t("Deleted here. {name}'s phone deletes them too when it next looks at the server.", { name: label(peer, shownContacts) }));
     } catch (error) {
       setNote(t('Not deleted. {reason}', { reason: notSentReason(error) }));
     }
@@ -4053,7 +4110,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // (lib/nearby.ts alsoSlow): in small packets when the chat has their key, else with this message.
     const overLora = !!extra.got?.length && !hiddenKey && nearby.alsoSlow(identity);
     const slow = !!text || !!extra.erase || (overLora && !(await nearby.cameSmall?.(identity, extra.got ?? []).catch(() => false)));
-    const way = await handOver(e2e, target, identity, sealed, [sealed.packet], markOf(text, extra.call), !!text || !!extra.erase, waits, slow);
+    const way = await handOver(e2e, target, identity, sealed, [sealed.packet], markOf(text, extra.call), !!text || !!extra.erase, waits, slow, !extra.call && !extra.more?.tl);
     if (way === 'lora' || way === 'relay-lora') loraSent(sealed.tag, sealed.first ? [sealed.first, sealed.packet] : [sealed.packet]);
     // How it went, in the log for testing when the space keeps one (lib/debug-log.ts): the way only.
     noteLog('send', 'went', { way: String(way), words: !!text, call: !!extra.call });
@@ -4076,11 +4133,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // nearby, those phones may carry them to the contact's relay too (`carried`). Hidden chats go
   // through the relay, or Nostr with no relay between the two, and to the phones nearby with what
   // they heard themselves (nearHeard), never carried (lib/waiting.ts handOverHidden).
+  // With `straight`, a contact whose phone is linked to this one in SPEED gets them over that link
+  // alone (lib/space-typing.ts sayStraight), and the server nothing but the copies; with no word that
+  // they were kept there, the same packets go as above.
   // Once they went, the copies for the
   // endpoints of the contact's account go too (lib/e2e.ts copiesAfter), and, with `waits`, also once
   // the relay could take them only later, as what is tried again as it is goes to those endpoints
   // once: in hidden chats it then throws OwedError, owed to the contact's phone.
-  function handOver(
+  async function handOver(
     chats: E2E,
     target: Relay | null,
     identity: string,
@@ -4090,7 +4150,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     carried = false,
     waits = false,
     slow = carried,
+    straight = false,
   ): Promise<Delivery> {
+    // Not a conversation's first packet, nor what a linked device gives its phone; and what someone
+    // reads not before what waits for them still.
+    const may = straight && !sealed.first && !sealed.through && carriesStraight(identity, !!hiddenKey);
+    if (may && !(mark === 'message' && history.current && waitsBefore(history.current, `${CONTACT_PREFIX}${identity}`)) && (await sayStraight(identity, packets, !!hiddenKey))) {
+      return chats.copiesAfter(sealed.copies, Promise.resolve('straight' as const), hiddenKey ? waits && 'full' : waits);
+    }
     if (hiddenKey) return handOverHidden(chats, target, identity, { sealed: { ...sealed, spare: sealed.spare ?? null }, packets }, mark, waits, nearHeard.current);
     // Words go through Nostr when they read there (lib/nostr-chats.ts), the relay their backup; with
     // no relay between the two, all goes there, when they read there.
@@ -4275,6 +4342,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   function wayOf(m: Message): string | undefined {
     if (m.nostr && m.mine && m.route === 'relay-lora') return t('Went through Nostr and over LoRa.');
     if (m.nostr) return m.mine ? t('Went through Nostr.') : t('Came through Nostr.');
+    if (m.route === 'straight') return m.mine ? t('Went straight to their phone, not through the server.') : t('Came straight from their phone, not through the server.');
     if (m.route === 'relay') return m.mine ? t('Went through the server.') : t('Came through the server.');
     if (m.route === 'nearby') return m.mine ? t('Went to their phone nearby.') : t('Came from a phone nearby.');
     if (m.route === 'lora') return m.mine ? t('Went over LoRa.') : t('Came over LoRa.');
@@ -4287,6 +4355,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   // What the note under the messages says once something went (`what`: Sent, Voice message sent…).
   function sentNote(way: Delivery, what: string, name: string): string {
+    if (way === 'straight') return t('{what} straight to their phone, end-to-end encrypted.', { what });
     if (way === 'nearby') return t('{what} nearby, end-to-end encrypted.', { what });
     if (way === 'relay') return t('{what} through the server, end-to-end encrypted.', { what });
     if (way === 'relay-lora') return t('{what} through the server and over LoRa, end-to-end encrypted.', { what });
@@ -4374,6 +4443,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // Kept with the message should it wait, or be owed to their phone, so what of it went meanwhile is the same message.
     const sealedAs = newTag();
     const extra = { lasts, quiet, ...answer, more: carried, tag: sealedAs };
+    const before = await keepBefore({ peer: to, text, tag: sealedAs, lasts: lasts || timerOf(to), quiet, ...parts });
+    const at = before?.at ?? 0;
     // Sending slowly is noted (lib/debug-log.ts slowStep), with how it went.
     const sending = slowStep('send', 'message');
     let went = 'failed';
@@ -4386,7 +4457,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         return sendToContact(null, identity, text, { ...extra, more: withoutPreview(carried) }, true);
       });
       shown();
-      addMessage(to, text, true, tag, timer, undefined, undefined, 0, Date.now(), { ...(bare ? { ...answer, ...withoutPreview(carried) } : parts), ...wayParts(way), ...(loraLater ? { loraLater } : {}) });
+      addMessage(to, text, true, tag, timer, undefined, undefined, 0, at || Date.now(), { ...(bare ? { ...answer, ...withoutPreview(carried), ...(before ? { preview: undefined } : {}) } : parts), ...wayParts(way), ...(loraLater ? { loraLater } : {}) }, !!before);
       waitingGoes(to, way);
       const sent = sentNote(way, quiet ? t('Sent without sound') : t('Sent'), label(to, contacts));
       const said = timer ? t('{sent} It disappears from both phones {time} after it is read.', { sent, time: timerLabel(timer) }) : sent;
@@ -4397,7 +4468,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       shown();
       if (error instanceof OwedError && e2e) {
         const chats = e2e;
-        addMessage(to, text, true, sealedAs, lasts || timerOf(to), undefined, undefined, 0, Date.now(), parts);
+        addMessage(to, text, true, sealedAs, lasts || timerOf(to), undefined, undefined, 0, at || Date.now(), parts, !!before);
         owed.current.add(identity, sealedAs, async () => {
           const sealed = await chats.seal(identity, text, ownQueue?.senderHex ?? '', { ...extra, at: here() });
           return { sealed, packets: [sealed.packet] };
@@ -4407,6 +4478,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         return;
       }
       if (!canWait(error)) {
+        if (before) await history.current?.remove(to, sealedAs).catch(() => undefined);
         if (!content && !draft.text().trim()) {
           draft.set(text);
           if (answered) setReplying(answered);
@@ -4419,7 +4491,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       }
       // Nothing could take it now: it waits, and goes by itself (lib/waiting.ts).
       tryFailed(sealedAs, error);
-      addMessage(to, text, true, sealedAs, lasts || timerOf(to), undefined, undefined, WAITING, Date.now(), { quiet, ...parts });
+      addMessage(to, text, true, sealedAs, lasts || timerOf(to), undefined, undefined, WAITING, at || Date.now(), { quiet, ...parts }, !!before);
       const reason = waitingReason(error, to, t('It is too long for LoRa.'));
       setNote(
         hiddenKey
@@ -4428,6 +4500,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       );
       went = 'waits';
     } finally {
+      before?.done();
       sending({ way: went });
     }
   }
@@ -5108,11 +5181,18 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const identity = peer.slice(CONTACT_PREFIX.length);
     const parts: Parts = forwarded ? { forwarded } : answering(peer);
     const sealedAs = newTag();
+    // One that goes straight is kept first, its sound too; a walkie-talkie message is for now only.
+    const clip = !talk && carriesStraight(identity, !!hiddenKey) ? await saveClip(audio, ms).catch(() => null) : null;
+    const before = clip ? await keepBefore({ peer, text: '', tag: sealedAs, lasts: lasts || timerOf(peer), voice: clip, ...parts }) : null;
+    const at = before?.at ?? 0;
+    // Not kept so after all: its sound is kept once it went, as before.
+    if (clip && !before) await deleteClip(clip.id).catch(() => undefined);
+    const sound = async () => (before && clip) || (await saveClip(audio, ms));
     try {
       const sealed = await e2e.sealVoice(identity, audio, ms, ownQueue?.senderHex ?? '', { lasts, at: here(), talk, re: parts.re, forwarded, tag: sealedAs });
       // In hidden chats, owed to their phone should it take it only later; a walkie-talkie message is for now only.
-      const way = await handOver(e2e, relayTarget(), identity, sealed, sealed.packets, 'message', true, !!hiddenKey && !talk);
-      addMessage(peer, '', true, sealed.tag, sealed.timer, await saveClip(audio, ms), undefined, 0, Date.now(), { ...parts, ...wayParts(way) });
+      const way = await handOver(e2e, relayTarget(), identity, sealed, sealed.packets, 'message', true, !!hiddenKey && !talk, true, true);
+      addMessage(peer, '', true, sealed.tag, sealed.timer, await sound(), undefined, 0, at || Date.now(), { ...parts, ...wayParts(way) }, !!before);
       waitingGoes(peer, way);
       setReplying(null);
       // Writing to a message request accepts it.
@@ -5121,7 +5201,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     } catch (error) {
       if (error instanceof OwedError) {
         const chats = e2e;
-        addMessage(peer, '', true, sealedAs, lasts || timerOf(peer), await saveClip(audio, ms), undefined, 0, Date.now(), parts);
+        addMessage(peer, '', true, sealedAs, lasts || timerOf(peer), await sound(), undefined, 0, at || Date.now(), parts, !!before);
         setReplying(null);
         owed.current.add(identity, sealedAs, async () => {
           const sealed = await chats.sealVoice(identity, audio, ms, ownQueue?.senderHex ?? '', { lasts, at: here(), re: parts.re, forwarded, tag: sealedAs });
@@ -5130,18 +5210,24 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         setNote(owedNote(peer, error));
         return;
       }
+      // Kept before it went, and not to stay: it leaves the chat, and its sound with it.
+      const forget = async () => {
+        if (before) await history.current?.remove(peer, sealedAs).catch(() => undefined);
+      };
       // A walkie-talkie message is for now only.
       if (!canWait(error) || talk) {
+        await forget();
         setNote(notSent(error));
         return;
       }
       if (!(await askToWait('voice', waitingReason(error, peer, t('LoRa takes only text.'))))) {
+        await forget();
         setNote(t('Not sent.'));
         return;
       }
       try {
         tryFailed(sealedAs, error);
-        addMessage(peer, '', true, sealedAs, lasts || timerOf(peer), await saveClip(audio, ms), undefined, WAITING, Date.now(), parts);
+        addMessage(peer, '', true, sealedAs, lasts || timerOf(peer), await sound(), undefined, WAITING, at || Date.now(), parts, !!before);
         setReplying(null);
         setNote(
           hiddenKey
@@ -5151,6 +5237,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } catch (failed) {
         setNote(t('Not sent, and it could not wait. {error}', { error: errorText(failed) }));
       }
+    } finally {
+      before?.done();
     }
   }
 

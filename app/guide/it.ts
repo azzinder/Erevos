@@ -2704,7 +2704,7 @@ con tutte e tre.
 
 - I server che portano ciò che invii e le tue chiamate: il tuo, quello del tuo contatto, e uno a cui un contatto ti
   invita.
-- Il telefono del tuo contatto, in una chiamata o quando un file va diretto, e i server di supporto, che dicono a ogni telefono il proprio
+- Il telefono del tuo contatto, in una chiamata o quando un messaggio o un file va diretto, e i server di supporto, che dicono a ogni telefono il proprio
   indirizzo.
 - Un server scelto dal tuo contatto per un file.
 - I server Nostr pubblici, quando due telefoni si abbinano con un codice di 8 cifre.
@@ -2724,6 +2724,15 @@ Nessuno di essi vede ciò che scrivi o dici: resta crittografato end-to-end.
 
 **Da sapere:**
 
+- **Anche i messaggi vanno diretti** (Android): mentre la chat è sullo schermo e avete entrambi {=Erevos} aperto e
+  siete in **SPEED**, ciò che scrivi, i messaggi vocali, le reazioni, le modifiche, le eliminazioni e le ✓✓ vanno
+  direttamente dal tuo telefono a quello del tuo contatto, anche nelle chat nascoste. Il server allora non ne vede
+  nulla, tranne copie crittografate per i dispositivi collegati che uno di voi ha, e il telefono del tuo contatto vede
+  il tuo indirizzo. Il suo telefono dice quando ha conservato ciascuno; se non dice nulla per 3 secondi, lo stesso
+  messaggio passa da solo dal server, e si vede una volta. Tieni premuto un messaggio per vedere da dove è passato.
+  Passano dal server, come sempre, quando lì {=Erevos} è chiuso o in background, quando uno di voi ha **Ultimo
+  accesso** disattivato, nei gruppi, nelle chat **Tramite Tor**, dai computer, con **ANONYMOUS** o **INVISIBLE**, e
+  con la VPN dell’app accesa.
 - **Anche le foto e i file vanno diretti** (Android): ciò che supera 1 MB va direttamente dal tuo telefono a quello
   del tuo contatto, mentre avete entrambi {=Erevos} aperto e siete in **SPEED**. È la via più veloce, soprattutto sullo
   stesso Wi-Fi. Il file non passa allora da nessun server, tranne una copia crittografata per i dispositivi collegati

@@ -42,18 +42,18 @@ export function sayTypingNow(): boolean {
   return true;
 }
 
-/** Turns «Say when I am writing» on or off for the open space: kept, and the space's links close when off. */
+/** Turns «Say when I am writing» on or off for the open space: kept, and the space's links close when off, unless its messages go over them. */
 export async function setSayTyping(on: boolean): Promise<void> {
   const of = currentSpace();
   await updateSpaceData(of.space, of.key, { sayTyping: on });
   sayKept = { of, on };
-  if (!on) links?.closeAll();
+  if (!on && !takesNow(false)) links?.closeAll();
 }
 
 // A contact's chat may have a link: SPEED, not through Tor, not hidden from the list, not a message
-// request; in the space's chats, «typing» said at all.
-function linkAllowed(e2e: E2E, identity: string, hidden: boolean): boolean {
-  if (!linksNow() || (!hidden && !sayTypingNow()) || e2e.torChat(identity)) return false;
+// request. What for is asked apart: «typing», where these chats say it, and messages.
+function linkAllowed(e2e: E2E, identity: string): boolean {
+  if (!linksNow() || e2e.torChat(identity)) return false;
   const contact = e2e.contacts().find((c) => c.identity === identity);
   return !!contact && !contact.hide && !contact.request;
 }
@@ -95,6 +95,53 @@ export function onLinkTyping(listener: (peer: string, said: LinkSaid) => void, h
 
 const helpers = async () => callHelpers(await loadCurrentSpaceData())[0] ?? [];
 
+// Messages and marks straight, over the same links (lib/straight-road.ts): what opens and keeps
+// what comes so, in the space's chats (false) and in the hidden chats open (true). Set by the chat
+// screen, on Android alone: elsewhere no link says that it takes them, and all goes as before.
+type Taker = (peer: string, packet: Uint8Array) => Promise<boolean>;
+const takers = new Map<boolean, Taker>();
+const chatsOf = (hidden: boolean): E2E | null => (hidden ? (hiddenNow?.e2e ?? null) : chatsNow);
+
+/** The chat screen opens and keeps each packet that comes straight from a contact (`taker`), true once it is kept: of the space's chats, or of the hidden ones (`hidden`). Returns how to stop. */
+export function takeStraight(taker: Taker, hidden: boolean): () => void {
+  takers.set(hidden, taker);
+  return () => {
+    if (takers.get(hidden) === taker) takers.delete(hidden);
+  };
+}
+
+// A linked device sends through the account's phone, and has its messages from it.
+const takesNow = (hidden: boolean): boolean => takers.has(hidden) && !!chatsOf(hidden) && !chatsOf(hidden)!.throughPhone();
+
+// What came is opened only while this phone shows open to them, as an offer is answered: in the
+// background it goes through the server, which says it came with a notice, as before.
+const take = (hidden: boolean) => async (peer: string, packets: Uint8Array[]): Promise<boolean> => {
+  let kept = true;
+  for (const packet of packets) {
+    const e2e = chatsOf(hidden);
+    const taker = takers.get(hidden);
+    if (!e2e || !taker || !shownNow() || !e2e.tellsOpenNow(peer)) return false;
+    kept = (await taker(peer, packet)) && kept;
+  }
+  return kept;
+};
+
+const linksOf = (hidden: boolean): TypingLinks | null => (hidden ? hiddenLinks() : links);
+
+/** Whether a message may go straight to `peer` now: a link that takes them is open. */
+export function carriesStraight(peer: string, hidden = false): boolean {
+  return takesNow(hidden) && (linksOf(hidden)?.carries(peer) ?? false);
+}
+
+/**
+ * Gives the packets of a message to `peer` straight, in order: true once their phone kept them.
+ * False when it did not say so, and the same packets are to go through the server: those that did
+ * come open nothing the second time.
+ */
+export async function sayStraight(peer: string, packets: Uint8Array[], hidden = false): Promise<boolean> {
+  return carriesStraight(peer, hidden) && ((await linksOf(hidden)?.give(peer, packets)) ?? false);
+}
+
 let links: TypingLinks | null = null;
 let chatsNow: E2E | null = null;
 
@@ -103,7 +150,10 @@ export function spaceLinks(rtc: Rtc): TypingLinks {
   if (links) return links;
   links = new TypingLinks({
     rtc,
-    allowed: (peer) => !!chatsNow && linkAllowed(chatsNow, peer, false),
+    allowed: (peer) => !!chatsNow && linkAllowed(chatsNow, peer),
+    typing: sayTypingNow,
+    takes: () => takesNow(false),
+    take: take(false),
     mayAnswer: (peer) => mayAnswer(chatsNow, peer),
     helpers,
     async send(peer: string, signal: LinkSignal) {
@@ -142,7 +192,7 @@ export function hiddenLinksFor(rtc: Rtc, e2e: E2E | null, send?: (peer: string, 
   if (!e2e || !send) return;
   hiddenNow = {
     e2e,
-    links: new TypingLinks({ rtc, allowed: (peer) => linkAllowed(e2e, peer, true), mayAnswer: (peer) => mayAnswer(e2e, peer), helpers, send, heard: heard(true) }),
+    links: new TypingLinks({ rtc, allowed: (peer) => linkAllowed(e2e, peer), takes: () => takesNow(true), take: take(true), mayAnswer: (peer) => mayAnswer(e2e, peer), helpers, send, heard: heard(true) }),
   };
 }
 

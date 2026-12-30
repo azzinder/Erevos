@@ -63,9 +63,10 @@ import { fitsSms } from './sms-packets';
 /**
  * How a message went: to the contact's phone nearby, through the relay, or to the phones nearby,
  * not knowing whether theirs is one; carried, when they also took it to hand to the contact's relay;
- * over LoRa, when only a slow link took it; by SMS, when nothing else did.
+ * over LoRa, when only a slow link took it; by SMS, when nothing else did; straight to their phone
+ * over the internet, in SPEED, when it said it kept it (lib/space-typing.ts sayStraight).
  */
-export type Delivery = 'nearby' | 'relay' | 'relay-lora' | 'nostr' | 'spread' | 'carried' | 'lora' | 'sms';
+export type Delivery = 'straight' | 'nearby' | 'relay' | 'relay-lora' | 'nostr' | 'spread' | 'carried' | 'lora' | 'sms';
 
 /** What a packet that came by SMS is said to come on (lib/sms-way.ts), in place of a link nearby. */
 export const SMS_LINK = 'sms';

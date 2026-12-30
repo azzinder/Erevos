@@ -140,8 +140,8 @@ export function isLoraLater(value: unknown): value is LoraLater {
 }
 
 /** The way a message went or came, as the phone knew it (lib/nearby.ts Delivery): this phone only. */
-export type Route = 'relay' | 'relay-lora' | 'nearby' | 'spread' | 'carried' | 'lora' | 'sms';
-const ROUTES: readonly string[] = ['relay', 'relay-lora', 'nearby', 'spread', 'carried', 'lora', 'sms'];
+export type Route = 'straight' | 'relay' | 'relay-lora' | 'nearby' | 'spread' | 'carried' | 'lora' | 'sms';
+const ROUTES: readonly string[] = ['straight', 'relay', 'relay-lora', 'nearby', 'spread', 'carried', 'lora', 'sms'];
 export const isRoute = (v: unknown): v is Route => typeof v === 'string' && ROUTES.includes(v);
 
 /** Each chat's messages, oldest first. */
@@ -872,6 +872,31 @@ export class History {
     const changed = list.map((m) => (m[3] === tag ? pack({ ...unpack(m), mark: 0, lasts, held, heldFor, quiet: false, ...(bare ? { preview: undefined } : {}), ...(resend ? { resend } : {}) }) : m));
     await this.save({ chats: { ...this.data.chats, [peer]: changed } });
     return true;
+  }
+
+  /**
+   * Ours that was kept as waiting before it went, so that it is not lost should Erevos stop on the
+   * way (lib/waiting.ts goingNow), went: with how (`how`) and what it says now. A mark their phone gave it
+   * meanwhile stays. False if it is gone.
+   */
+  async wentNow(peer: string, tag: string, how: Partial<Omit<Message, 'peer' | 'tag' | 'mark' | 'until'>>): Promise<boolean> {
+    const list = this.data.chats[peer];
+    if (!list?.some((m) => m[3] === tag && m[1] === 1)) return false;
+    const changed = list.map((m) => {
+      if (m[3] !== tag || m[1] !== 1) return m;
+      const was = unpack(m);
+      const mark = Math.max(0, was.mark ?? 0) as Mark;
+      // Read already, its time runs: it keeps it.
+      const { lasts, ...rest } = how;
+      return pack({ ...was, quiet: false, ...rest, ...(lasts !== undefined && !was.until ? { lasts } : {}), mark });
+    });
+    await this.save({ chats: { ...this.data.chats, [peer]: changed } });
+    return true;
+  }
+
+  /** Resolves once all that was asked to be kept so far is written, and throws when the last of it could not be. */
+  written(): Promise<void> {
+    return this.writes;
   }
 
   /**

@@ -1,0 +1,418 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// Messages straight between two phones in SPEED (lib/straight-road.ts, over the links of
+// lib/typing-links.ts): what comes is said to be kept only once it is; with a phone silent, a no, or
+// the link cut before or after it was kept, the same packets go through the server, and show once;
+// one an Erevos stopped on the way is kept, and goes again. The last ones with the real core.
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { test } from 'node:test';
+
+import type { ConnectionConfig, DataChannel, Rtc } from '../lib/call';
+import { carriedOf, toCarry } from '../lib/chat-parts';
+import { setCore, type Core } from '../lib/core';
+import { randomBytes } from '../lib/crypto';
+import { E2E, toBase64Url, type Received } from '../lib/e2e';
+import { nearby } from '../lib/nearby';
+import { forgetSpaceChats, spaceChats } from '../lib/space-chats';
+import { carriesStraight, linksFor, sayStraight, takeStraight } from '../lib/space-typing';
+import { checkedLine, GIVE_MOST, type RoadWaits } from '../lib/straight-road';
+import { AFTER_CUT, TypingLinks, type LinkSignal } from '../lib/typing-links';
+import { goingNow, sendWaiting, waitsBefore, type SendPlace } from '../lib/waiting';
+import { WAITING } from '../lock/history';
+import { setCurrentSpace } from '../lock/keys';
+import { FakeConnection } from './fake-rtc';
+import { blobs, files } from './files-memory';
+
+const built = new URL('./.core/erevos_ffi.js', import.meta.url);
+const coreReady = existsSync(built);
+if (coreReady) {
+  const wasm = createRequire(import.meta.url)(built.pathname) as Record<string, (...args: never[]) => unknown>;
+  setCore(Object.fromEntries(Object.entries(wasm).map(([name, call]) => [name, async (...args: never[]) => call(...args)])) as unknown as Core);
+} else {
+  console.log('Skipping some of the straight messages checks: build the core first with node checks/build-core.mjs');
+}
+
+// A channel whose words come a turn later, in order, as a real one's; `deaf`, they are lost.
+class Channel implements DataChannel {
+  readyState = 'connecting';
+  other: Channel | null = null;
+  deaf = false;
+  said: (string | Uint8Array)[] = [];
+  private listeners: Record<string, ((event: { data?: unknown }) => void)[]> = {};
+  send(data: string | Uint8Array) {
+    if (this.readyState !== 'open') throw new Error('not open');
+    const sent = typeof data === 'string' ? data : data.slice().buffer;
+    this.said.push(data);
+    if (this.deaf) return;
+    setImmediate(() => this.other?.readyState === 'open' && this.other.emit('message', { data: sent }));
+  }
+  close() {
+    if (this.readyState === 'closed') return;
+    this.readyState = 'closed';
+    this.emit('close', {});
+    this.other?.close();
+  }
+  addEventListener(type: string, listener: (event: { data?: unknown }) => void) {
+    (this.listeners[type] ??= []).push(listener);
+  }
+  emit(type: string, event: { data?: unknown }) {
+    for (const listener of this.listeners[type] ?? []) listener(event);
+  }
+}
+
+class Joined extends FakeConnection {
+  channels = new Map<number, { channel: Channel; init: unknown }>();
+  createDataChannel(_label: string, init: { id: number }) {
+    const channel = new Channel();
+    this.channels.set(init.id, { channel, init });
+    return channel;
+  }
+}
+
+type Take = (packets: Uint8Array[]) => Promise<boolean>;
+type Side = { links: TypingLinks; made: Joined[]; sent: LinkSignal[]; take: Take | null; typing: boolean; came: Uint8Array[][]; now: number };
+
+const WAITS: RoadWaits = { silence: 80, most: 400, working: 20 };
+const later = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+async function until(true_: () => boolean) {
+  for (let i = 0; i < 400 && !true_(); i++) await later(5);
+  assert.ok(true_());
+}
+
+function pair(): { A: Side; B: Side } {
+  const sides: Record<string, Side> = {};
+  const make = (name: string, other: string) => {
+    const made: Joined[] = [];
+    const rtc: Rtc = {
+      connect(config: ConnectionConfig) {
+        const connection = new Joined(config);
+        made.push(connection);
+        return connection;
+      },
+      media: () => Promise.reject(new Error('no media')),
+    };
+    const side: Side = { made, sent: [], typing: true, came: [], now: Date.now(), take: null, links: null as unknown as TypingLinks };
+    side.take = async (packets) => {
+      side.came.push(packets);
+      return true;
+    };
+    side.links = new TypingLinks(
+      {
+        rtc,
+        allowed: () => true,
+        helpers: async () => [],
+        async send(_peer, signal) {
+          const came = carriedOf(JSON.parse(JSON.stringify(toCarry({ tl: signal }, false))) as Record<string, unknown>).tl!;
+          side.sent.push(came);
+          setTimeout(() => void sides[other].links.signal(name, came), 1);
+        },
+        heard: () => undefined,
+        typing: () => side.typing,
+        takes: () => side.take !== null,
+        take: (_peer, packets) => side.take!(packets),
+      },
+      () => side.now,
+      WAITS,
+    );
+    return side;
+  };
+  sides.A = make('A', 'B');
+  sides.B = make('B', 'A');
+  return sides as { A: Side; B: Side };
+}
+
+async function linked(A: Side, B: Side) {
+  A.links.want('B');
+  await until(() => B.sent.length > 0 && A.made.at(-1)?.remote?.type === 'answer');
+  for (const id of [7, 9]) {
+    const a = A.made.at(-1)!.channels.get(id)?.channel;
+    const b = B.made.at(-1)!.channels.get(id)?.channel;
+    if (!a || !b) continue;
+    a.other = b;
+    b.other = a;
+    for (const one of [a, b]) one.readyState = 'open';
+    for (const one of [a, b]) one.emit('open', {});
+  }
+}
+
+const road = (side: Side) => side.made.at(-1)!.channels.get(9)!.channel;
+const end = (A: Side, B: Side) => {
+  A.links.closeAll();
+  B.links.closeAll();
+};
+
+test('messages go both ways over a channel of their own, in order, and are taken as gone only once kept', async () => {
+  const { A, B } = pair();
+  await linked(A, B);
+  assert.deepEqual(A.made[0].channels.get(9)!.init, { negotiated: true, id: 9, ordered: true });
+  assert.ok(A.links.carries('B') && B.links.carries('A'));
+  let keep: () => void = () => undefined;
+  const kept = new Promise<void>((resolve) => (keep = resolve));
+  B.take = async (packets) => {
+    await kept;
+    B.came.push(packets);
+    return true;
+  };
+  let gone: boolean | null = null;
+  const going = A.links.give('B', [new Uint8Array([1, 2, 3]), new Uint8Array([4])]).then((v) => (gone = v));
+  await later(30);
+  assert.equal(gone, null);
+  keep();
+  await going;
+  assert.equal(gone, true);
+  assert.deepEqual(B.came.map((m) => m.map((p) => [...p])), [[[1, 2, 3], [4]]]);
+  // A voice message's parts, and several at once.
+  const voice = Array.from({ length: 50 }, () => randomBytes(10_400));
+  const big = randomBytes(40_000);
+  assert.deepEqual(await Promise.all([B.links.give('A', voice), B.links.give('A', [big]), A.links.give('B', [big])]), [true, true, true]);
+  assert.deepEqual(A.came, [voice, [big]]);
+  assert.deepEqual(await A.links.give('B', [new Uint8Array(GIVE_MOST + 1)]), false);
+  assert.ok(A.links.carries('B'));
+  end(A, B);
+});
+
+test('with an Erevos from before, or one that takes none, there is a link for «typing» alone', async () => {
+  const { A, B } = pair();
+  B.take = null;
+  await linked(A, B);
+  assert.equal(A.sent[0].m, 1);
+  assert.equal(B.sent[0].m, undefined);
+  assert.ok(A.links.isOpen('B'));
+  assert.equal(A.links.carries('B'), false);
+  assert.equal(await A.links.give('B', [new Uint8Array([1])]), false);
+  end(A, B);
+});
+
+test('«typing» turned off leaves the link for messages; with neither there is none', async () => {
+  const { A, B } = pair();
+  A.typing = B.typing = false;
+  await linked(A, B);
+  assert.ok(A.links.carries('B'));
+  end(A, B);
+  const old = pair();
+  old.A.typing = false;
+  old.A.take = null;
+  old.A.links.want('B');
+  await later(20);
+  assert.equal(old.A.made.length, 0);
+  // They would link for messages, which this phone does not take, nor does it say «typing»: no.
+  old.B.links.want('A');
+  await until(() => old.A.sent.length > 0);
+  assert.deepEqual(old.A.sent.map((s) => s.k), ['x']);
+  assert.equal(old.A.made.length, 0);
+  end(old.A, old.B);
+});
+
+test('a phone gone silent: it is given up within the wait, the link is let go, and tried again later', async () => {
+  const { A, B } = pair();
+  await linked(A, B);
+  road(A).deaf = true;
+  const at = Date.now();
+  assert.deepEqual(await Promise.all([A.links.give('B', [new Uint8Array([1])]), A.links.give('B', [new Uint8Array([2])])]), [false, false]);
+  assert.ok(Date.now() - at < WAITS.most);
+  assert.equal(A.links.count(), 0);
+  A.links.want('B');
+  await later(20);
+  assert.equal(A.made.length, 1);
+  A.now += AFTER_CUT + 1;
+  A.links.want('B');
+  await until(() => A.made.length === 2);
+  end(A, B);
+});
+
+test('a phone slow to keep it is waited for, but not for ever', async () => {
+  const { A, B } = pair();
+  await linked(A, B);
+  B.take = () => later(WAITS.silence * 2).then(() => true);
+  assert.equal(await A.links.give('B', [new Uint8Array([1])]), true);
+  B.take = () => new Promise(() => undefined);
+  assert.equal(await A.links.give('B', [new Uint8Array([1])]), false);
+  end(A, B);
+});
+
+test('a no, or a failure to keep it, is said at once, and the link stays', async () => {
+  const { A, B } = pair();
+  await linked(A, B);
+  B.take = async () => false;
+  assert.equal(await A.links.give('B', [new Uint8Array([1])]), false);
+  B.take = () => Promise.reject(new Error('disk full'));
+  assert.equal(await A.links.give('B', [new Uint8Array([1])]), false);
+  B.take = async () => true;
+  assert.equal(await A.links.give('B', [new Uint8Array([1])]), true);
+  end(A, B);
+});
+
+test('cut before it was kept, or after and before the word of it: not taken as gone', async () => {
+  for (const after of [false, true]) {
+    const { A, B } = pair();
+    await linked(A, B);
+    let kept = 0;
+    B.take = async () => {
+      if (after) kept++;
+      road(B).close();
+      return after;
+    };
+    assert.equal(await A.links.give('B', [new Uint8Array([1])]), false);
+    assert.equal(kept, after ? 1 : 0);
+    assert.equal(A.links.carries('B'), false);
+    end(A, B);
+  }
+});
+
+test('what is not ours on the channel lets the link go, and takes no room', async () => {
+  assert.deepEqual(checkedLine('{"i":1,"s":[3,4]}'), { i: 1, s: [3, 4] });
+  assert.deepEqual(checkedLine('{"i":7,"k":"y"}'), { i: 7, k: 'y' });
+  for (const bad of ['', '{}', '{"i":0,"k":"y"}', '{"i":1,"s":[]}', '{"i":1,"s":[-1]}', '{"i":1,"s":[1.5]}', `{"i":1,"s":[${GIVE_MOST},1]}`, `{"i":1,"s":[${'1,'.repeat(65)}1]}`, 'x'.repeat(2000)]) assert.equal(checkedLine(bad), null, bad.slice(0, 40));
+  for (const bad of ['hello', new Uint8Array([1]), new Uint8Array(0)]) {
+    const { A, B } = pair();
+    await linked(A, B);
+    road(A).send(bad);
+    await until(() => B.links.count() === 0);
+    end(A, B);
+  }
+  // More bytes than it said.
+  const { A, B } = pair();
+  await linked(A, B);
+  road(A).send('{"i":1,"s":[2]}');
+  road(A).send(new Uint8Array(3));
+  await until(() => B.links.count() === 0);
+  assert.deepEqual(B.came, []);
+  end(A, B);
+});
+
+// ---- With the real core: Bob's space open here, and Alice's phone ----
+
+const none = { relay: '', relayKey: '' };
+const nowhere: SendPlace = { sends: null, own: null, senderHex: '', here: none, ownKey: '', relayUp: false };
+
+async function phones() {
+  files.clear();
+  blobs.clear();
+  setCurrentSpace(0, randomBytes(32));
+  const bob = await spaceChats();
+  const alice = await E2E.open('space', 1, randomBytes(32));
+  const { identity: bobId } = await alice.addContact({ senderHex: '', key: toBase64Url(bob.e2e.bundle) }, '', none);
+  const hi = await alice.seal(bobId, 'hi', '', { at: none });
+  const said = (await bob.e2e.receive(hi.first!)) as Extract<Received, { kind: 'message' }>;
+  await bob.e2e.receive(hi.packet);
+  await bob.e2e.acceptRequest(said.identity);
+  await alice.firstSent(bobId);
+  const peer = `contact:${said.identity}`;
+  const done = () => {
+    forgetSpaceChats();
+    setCurrentSpace(null);
+  };
+  return { bob, alice, bobId, aliceId: said.identity, peer, done };
+}
+
+test('one that came straight and again through the server shows once, and the chat goes on', { skip: !coreReady }, async () => {
+  const { bob, alice, bobId, aliceId, peer, done } = await phones();
+  try {
+    const { A, B } = pair();
+    await linked(A, B);
+    // Kept there, and the link cut before the word of it.
+    B.take = async (packets) => {
+      for (const packet of packets) {
+        const received = await bob.e2e.receive(packet);
+        assert.equal(received.kind, 'message');
+        if (received.kind === 'message') await bob.history.add({ peer, text: received.text, mine: false, at: 1, tag: received.tag, route: 'straight' });
+      }
+      await bob.history.written();
+      road(B).close();
+      return true;
+    };
+    const one = await alice.seal(bobId, 'one', '', { at: none, tag: 'aaaaaaaaaaaa' });
+    assert.equal(await A.links.give('B', [one.packet]), false);
+    // The next goes through the server before the same packet of the first does.
+    const two = await alice.seal(bobId, 'two', '', { at: none, tag: 'bbbbbbbbbbbb' });
+    const next = await bob.e2e.receive(two.packet);
+    assert.equal(next.kind === 'message' && next.text, 'two');
+    const copy = await bob.e2e.receive(one.packet).catch(() => null);
+    assert.ok(!copy || copy.kind === 'refused' || copy.twice);
+    assert.deepEqual(bob.history.messages().map((m) => [m.text, m.route]), [['one', 'straight']]);
+    // No new conversation is started for it, and both still write to each other.
+    assert.deepEqual(bob.e2e.sendAgainDue(), []);
+    const back = await bob.e2e.seal(aliceId, 'back', '', { at: none });
+    assert.equal(back.first, null);
+    const got = await alice.receive(back.packet);
+    assert.equal(got.kind === 'message' && got.text, 'back');
+    end(A, B);
+  } finally {
+    done();
+  }
+});
+
+test('one on its way is kept as waiting: not sent twice meanwhile, and sent once more if Erevos stopped', { skip: !coreReady }, async () => {
+  const { bob, alice, aliceId, peer, done } = await phones();
+  const toAlice: Uint8Array[] = [];
+  const stop = nearby.start(() => false);
+  const { deliver } = nearby;
+  nearby.deliver = async (_identity, packets) => {
+    toAlice.push(...packets);
+    return 'nearby';
+  };
+  const isNear = nearby.isNear;
+  nearby.isNear = () => true;
+  try {
+    const tag = 'cccccccccccc';
+    const arrived = goingNow(tag);
+    await bob.history.add({ peer, text: 'on its way', mine: true, at: 5, tag, mark: WAITING });
+    assert.equal(waitsBefore(bob.history, peer), false);
+    assert.deepEqual(await sendWaiting(bob, nowhere), []);
+    // It came straight, and then Erevos stopped before it was marked so.
+    const straight = await bob.e2e.seal(aliceId, 'on its way', '', { at: none, tag });
+    const first = await alice.receive(straight.packet);
+    assert.equal(first.kind === 'message' && first.tag, tag);
+    arrived();
+    assert.equal(waitsBefore(bob.history, peer), true);
+    // Sent again as it opens: sealed anew, with its tag, by which their phone shows it once.
+    assert.deepEqual((await sendWaiting(bob, nowhere)).map((w) => w.tag), [tag]);
+    assert.equal(toAlice.length, 1);
+    const again = await alice.receive(toAlice[0]);
+    assert.equal(again.kind === 'message' && again.tag, tag);
+    assert.deepEqual(bob.history.waiting(), []);
+  } finally {
+    nearby.deliver = deliver;
+    nearby.isNear = isNear;
+    stop();
+    done();
+  }
+});
+
+test('one that went says how, and keeps the mark their phone gave it before', { skip: !coreReady }, async () => {
+  const { bob, peer, done } = await phones();
+  try {
+    const add = (tag: string, lasts = 0) => bob.history.add({ peer, text: tag, mine: true, at: 5, tag, lasts, mark: WAITING, quiet: true });
+    await add('dddddddddddd');
+    await add('eeeeeeeeeeee', 60);
+    // Read before it was marked gone: its time runs already.
+    await bob.history.mark(peer, true, 2, 1000, ['eeeeeeeeeeee']);
+    assert.equal(await bob.history.wentNow(peer, 'dddddddddddd', { lasts: 0, route: 'straight' }), true);
+    assert.equal(await bob.history.wentNow(peer, 'eeeeeeeeeeee', { lasts: 60, route: 'straight' }), true);
+    assert.equal(await bob.history.wentNow(peer, 'ffffffffffff', { route: 'straight' }), false);
+    const kept = Object.fromEntries(bob.history.messages().map((m) => [m.tag, [m.mark, m.route, m.until, m.quiet ?? false]]));
+    assert.deepEqual(kept, { dddddddddddd: [0, 'straight', 0, false], eeeeeeeeeeee: [2, 'straight', 61_000, false] });
+  } finally {
+    done();
+  }
+});
+
+test('nothing goes straight out of SPEED, or with no chat screen that takes it', { skip: !coreReady }, async () => {
+  const { bob, aliceId, done } = await phones();
+  try {
+    linksFor(bob.e2e);
+    assert.equal(carriesStraight(aliceId), false);
+    const stop = takeStraight(async () => true, false);
+    assert.equal(carriesStraight(aliceId), false);
+    assert.equal(await sayStraight(aliceId, [new Uint8Array([1])]), false);
+    stop();
+  } finally {
+    linksFor(null);
+    done();
+  }
+});

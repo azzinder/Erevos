@@ -87,6 +87,8 @@ export const chat: Record<string, string> = {
   'A call needs the microphone.': 'Η κλήση χρειάζεται το μικρόφωνο.',
   'Could not call. {error}': 'Η κλήση δεν έγινε. {error}',
   '{what} nearby, end-to-end encrypted.': '{what} από κοντά, κρυπτογραφημένο από άκρη σε άκρη.',
+  "{what} straight to their phone, end-to-end encrypted.": "{what} απευθείας στο τηλέφωνό τους, κρυπτογραφημένο από άκρη σε άκρη.",
+  "Deleted here and on {name}'s phone.": "Διαγράφηκε εδώ και στο τηλέφωνο της επαφής {name}.",
   '{what} through the server, end-to-end encrypted.': '{what} μέσω του server, κρυπτογραφημένο από άκρη σε άκρη.',
   '{what} over LoRa, end-to-end encrypted, as the server could not be reached. It comes if {name}\'s Erevos has a radio on the same mesh, within reach.': '{what} μέσω LoRa, κρυπτογραφημένο από άκρη σε άκρη, γιατί ο server δεν ήταν διαθέσιμος. Φτάνει αν το Erevos του/της {name} έχει ασύρματο στο ίδιο mesh, σε εμβέλεια.',
   '{what} to the Erevos phones nearby, end-to-end encrypted, as the server could not be reached. If {name}\'s is not one of them, they hand it to {name}\'s server once they reach the internet, and so does this phone.': '{what} στα κοντινά τηλέφωνα με Erevos, κρυπτογραφημένο από άκρη σε άκρη, γιατί ο server δεν ήταν διαθέσιμος. Αν το τηλέφωνο του/της {name} δεν είναι ανάμεσά τους, το παραδίδουν στον server του/της {name} μόλις βρουν internet, όπως κι αυτό το τηλέφωνο.',
