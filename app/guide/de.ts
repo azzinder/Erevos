@@ -2019,6 +2019,14 @@ und **Auflegen**. Jeder Anruf hinterlässt eine Zeile im Chat, etwa wie lange er
 - **Qualität:** die Taste mit diesem Namen im Anruf. **Automatisch** geht bis 720p. **Weniger Daten** macht beide Bilder
   klein (360p), wenn das {=Erevos} der anderen Seite das auch kann. **1080p** macht das Bild größer, das du sendest, nur
   solange der Anruf direkt geht; allein für das Gesendete kann es etwa 2 GB pro Stunde brauchen, und das Telefon wird warm. Beim nächsten Anruf gilt wieder Automatisch.
+- **Einen Anruf aufnehmen:** im Anruf fragt **Anruf aufnehmen** zuerst die andere Seite. Vor ihrem Ja wird nichts
+  aufgenommen, und währenddessen sagen es beide Bildschirme. Ihr könnt es beide beenden, und es endet mit dem Anruf. Nur der
+  Ton wird aufgenommen, nie das Bild; solange ein Mikrofon stumm ist, kommt von dort nichts. Die Aufnahme ist im Chat, wo du
+  sie wie eine Sprachnachricht abspielst; dauert sie über eine halbe Stunde, kommt sie in Teilen. Sie ist verschlüsselt,
+  kommt in die Backups dessen, der sie gemacht hat, nicht auf seine verknüpften Geräte, und verschwindet mit den verschwindenden Nachrichten des Chats. Beide Seiten
+  brauchen ein {=Erevos}, das so neu ist wie dieses, und einen Anruf, der **Post-Quanten-sicher** ist. Nicht in
+  Gruppenanrufen{+ und nicht in Anrufen der anderen Netze}. Niemand kann verhindern, dass die andere Seite mit einem anderen
+  Gerät aufnimmt, und in vielen Ländern ist eine Aufnahme ohne das Ja der anderen Person strafbar.
 - **Deinen Bildschirm zeigen:** im Anruf lässt **Bildschirm zeigen** die andere Seite live sehen, was auf deinem
   Telefon ist (Android), auch außerhalb von Erevos, zum Beispiel für Hilfe bei einer Einstellung. Sie sieht nur zu und
   kann nichts antippen, außer du richtest unten **Hilfe von jemandem, dem du vertraust** ein. Erevos selbst ist nie zu

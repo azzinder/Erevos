@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ListViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { callClock } from '../lib/calls';
 import { fileSize, readFile } from '../lib/attachments';
 import { playVoice } from '../lib/audio';
 import { dayKey, MEDIA_KINDS, monthKey, monthWeeks, soundEnding, type MediaItem, type MediaKind } from '../lib/chat-media';
@@ -297,6 +298,7 @@ export function ChatMedia({ visible, items: found, name, onClose, onShow, start 
     if (item.kind === 'link') return item.title || hostOf(item.url ?? '');
     if (item.kind === 'voice') {
       const ms = item.voice?.ms ?? item.ms;
+      if (item.taped) return ms !== undefined ? `${t('Call recording')} · ${callClock(ms)}` : t('Call recording');
       return ms !== undefined ? `${t('Voice message')} · ${voiceDuration(ms)}` : t('Voice message');
     }
     return item.file?.name ?? item.outside?.name ?? '';

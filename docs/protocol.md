@@ -700,3 +700,23 @@ app that is known for a bank or a wallet, or, from Android 14 on, a window that 
 and that lets its picture be taken is not recognised. While the owner touches the screen, and for a moment after, nothing
 is pressed. All of it is asked again just before the finger goes down, as another window may have come up. What was opened and when is kept in Erevos Help for 30 days and nowhere else; never who helped, as
 Erevos Help has no lock and the name could be of a hidden space.
+
+### 10.3 A call that is recorded (`app/lib/call-record.ts`, `app/lib/call-tape.ts`)
+
+Either side of a one-to-one call can record its sound, once the other side said yes on its own screen. The signals, in
+the chat's encrypted messages:
+
+- **`tap`** in an offer or an answer: this side can be asked. A call with one that did not say it is not recorded.
+- **`tape`** `{ do, n }`: `ask`, it asks; `on`, it records, said again every 20 seconds, as one word may be lost; `off`,
+  it asks or records no more. `n` counts up: one that is not newer is dropped.
+- **`tapeok`** `{ yes, of }`: the answer to the asking with that number; nothing is recorded before a yes to the last one.
+  A no while it records ends it. The screen asks for 50 seconds, takes no yes in the first one, and the one who asks waits 60, three times in a call at
+  most. An `on` to which no yes was said is answered with a no.
+
+The one who records takes the sound where the call's frames are encrypted a second time (above): each Opus packet just
+before it is sealed, or once it was opened, with when it passed. So only a call whose frame keys are set can be recorded.
+Nothing is decoded: both directions go into one Ogg Opus file as two mono streams (RFC 7845, mapping family 1), ours left
+and theirs right, silence where nothing came. It is held in memory, kept encrypted as a voice message is, in pieces of 30
+minutes at most, and is never a file that is not encrypted. An app that dies in a call loses the piece it had not kept.
+No picture is recorded. The recording goes in no message, nor to one's own linked devices, but it is in the backups of
+whoever recorded, encrypted, as voice messages are.

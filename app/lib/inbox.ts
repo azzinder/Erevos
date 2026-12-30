@@ -23,7 +23,7 @@ import { bare, nameOf, type XmppState } from './xmpp';
 import { draftPart } from './chat-writing';
 import { sameNumber } from './sms-invite';
 import { voiceDuration } from './voice';
-import { shownLine } from './call-lines';
+import { isTaped, shownLine } from './call-lines';
 import { plainWords } from './text-style';
 import { t, mark } from './i18n';
 
@@ -167,6 +167,7 @@ export function buildInbox(
 }
 
 function preview(message: Pick<InboxMessage, 'text' | 'voice' | 'file'> | undefined): string {
+  if (message && isTaped(message)) return shownLine(message.text);
   if (message?.voice) return t('Voice message, {time}', { time: voiceDuration(message.voice.ms) });
   if (message?.file?.sticker) return t('Sticker');
   if (message?.file) return message.file.kind === 'photo' ? t('Photo') : t('File: {name}', { name: message.file.name });

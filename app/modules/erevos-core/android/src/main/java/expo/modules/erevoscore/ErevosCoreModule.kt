@@ -42,6 +42,10 @@ class ErevosCoreModule : Module() {
       val context = appContext.reactContext as? ReactContext ?: return@AsyncFunction false
       CallFrames.apply(context, connection, send, receive)
     }
+    // The call's sound copied where its frames are encrypted, while it is recorded (call_tape.rs).
+    AsyncFunction("callTapeStart") { connection: Int -> ErevosCoreNative.callTapeStart(connection) }
+    AsyncFunction("callTapeTake") { connection: Int -> ErevosCoreNative.callTapeTake(connection) }
+    AsyncFunction("callTapeStop") { connection: Int -> ErevosCoreNative.callTapeStop(connection) }
   }
 
   // Accounts, conversations, pairing, coupons, voice, speech and translation.
@@ -489,8 +493,11 @@ internal object ErevosCoreNative {
   @JvmStatic external fun vpnStatus(): String
   @JvmStatic external fun vpnAgain()
   @JvmStatic external fun vpnStop()
-  @JvmStatic external fun callFramesMake(key: ByteArray, seals: Boolean): Long
+  @JvmStatic external fun callFramesMake(key: ByteArray, seals: Boolean, connection: Int): Long
   @JvmStatic external fun callFramesLetGo(crypt: Long)
+  @JvmStatic external fun callTapeStart(connection: Int): Boolean
+  @JvmStatic external fun callTapeTake(connection: Int): ByteArray?
+  @JvmStatic external fun callTapeStop(connection: Int): ByteArray?
   @JvmStatic external fun vpnSeen(ask: ByteArray): ByteArray
   @JvmStatic external fun vpnForward(ask: ByteArray): ByteArray
   @JvmStatic external fun accountNew(): ByteArray

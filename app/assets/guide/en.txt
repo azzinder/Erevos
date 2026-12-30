@@ -1758,6 +1758,13 @@ a missed call.
 - **Quality:** the button of the same name in the call. **Automatic** goes up to 720p. **Less data** makes both pictures
   small (360p), if their {=Erevos} has this too. **1080p** makes the picture you send larger, only while the call goes
   straight; it can take about 2 GB an hour for what you send alone, and warms the phone. For the next call it is Automatic again.
+- **Record a call:** in a call, **Record call** asks the other side first. Nothing is recorded before their yes, and while
+  it goes on both screens say so. Either of you can stop it, and it stops with the call. Only the sound is recorded, never
+  the picture; what a muted microphone leaves out stays out. The recording is in the chat, where you play it as a voice
+  message; one of over half an hour comes in parts. It is encrypted, goes into the backups of whoever recorded
+  it, not to their linked devices, and goes with the chat's disappearing messages. Both sides need an {=Erevos} as new as this one, and a call that is **post-quantum**.
+  Not in group calls{+, nor in calls of the other networks}. Nobody can stop the other side from recording with another
+  device, and in many countries recording without the other person's yes is a crime.
 - **Show your screen:** in a call, **Show screen** lets the other side see live what is on your phone (Android),
   outside Erevos too, for help with a setting for example. They only watch and cannot tap anything, unless you set up
   **Help from someone you trust**, below. Erevos itself is never seen: where it is, they see black. Everything else

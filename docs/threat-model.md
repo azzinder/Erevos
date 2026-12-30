@@ -363,6 +363,14 @@ that call, for at most 15 minutes. What it leaves open, and to whom:
 - **Whoever opens Erevos Help** on the unlocked phone sees what was opened while someone helped, and when, for 30 days. It
   has no lock, so it keeps no name of who helped: that would say who is in Erevos, or in a second space.
 
+## A call that is recorded
+
+Erevos records a call only after the other side's yes in that call, says so on both screens the whole time, and lets either
+side end it. That holds between two that run Erevos as it is: a changed app, or another device next to the phone, records
+without asking, and nothing in a call can tell. A recording is in the chat of the one who made it, encrypted as its voice
+messages are, and in their backups, as those are; whoever opens that chat can play it. It goes when they delete it or when the chat's disappearing messages
+are due; the other side has no message of its own there to delete on both phones.
+
 ## Chats shown on someone else's computer for a while
 
 **On a computer for a while** (Android, `app/lib/pc-session.ts`, `pwa/pc/`) shows a few chats in the

@@ -18,6 +18,7 @@ use erevos_core::conversation::{self, Account, Conversation, Kind};
 use erevos_core::pqxdh::{PrekeyBundle, Prekeys};
 
 pub mod call_frames;
+pub mod call_tape;
 pub mod file_keys;
 pub mod vault;
 pub use file_keys::*;

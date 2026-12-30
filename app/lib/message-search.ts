@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import type { GroupMessage } from '../lock/group-data';
-import { shownLine } from './call-lines';
+import { isTaped, shownLine } from './call-lines';
 import { asChatMessage } from './group-parts';
 import { t } from './i18n';
 import type { FileRef } from '../lock/attachment-files';
@@ -38,7 +38,7 @@ export type FindFilter = { kind?: FindKind; when?: FindWhen; peer?: string; by?:
 
 /** The kind a message is found as, if any: a sticker is none, a text with a web address a link. */
 export function findKind(m: Findable): FindKind | undefined {
-  if (m.voice) return 'voice';
+  if (m.voice && !isTaped(m)) return 'voice';
   if (m.file?.sticker || m.sticker) return undefined;
   if (m.file) return m.file.kind === 'photo' ? 'photo' : 'file';
   if (m.text && splitLinks(m.text).some((part) => !!part.url)) return 'link';

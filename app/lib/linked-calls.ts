@@ -116,7 +116,9 @@ export class LinkedCalls {
       case 'helpask':
       case 'helping':
       case 'act':
-        // A change of the call it has, as video is added to it, its screen recorded or shown: to the contact, as its other signals.
+      case 'tape':
+      case 'tapeok':
+        // A change of the call it has, as video is added to it, its screen recorded or shown, its sound recorded: to the contact, as its other signals.
         return call?.on === device ? [{ to: 'contact', c, signal }] : [];
       default:
         // Ringing: the phone said so to the contact itself.

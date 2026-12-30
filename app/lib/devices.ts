@@ -9,6 +9,7 @@ import { againAfter, MAX_BACK, type Blocked, type Contact, type OldFiller, type 
 import { checkedGroupData, MAX_HELD_GROUPS, type Group, type GroupMessage } from '../lock/group-data';
 import { isReactionEmoji, isTag, WAITING, type Mark, type Message } from '../lock/history';
 import type { Span } from '../lock/spans';
+import { isTaped } from './call-lines';
 import { packSaid, packTaken } from './history-gaps';
 import { currentSpace } from '../lock/keys';
 import { keepSyncFile, loadSyncData, saveSyncData } from '../lock/sync-data';
@@ -5110,7 +5111,8 @@ export class Links implements Link, TakenFiles {
     // What it answers or is beyond its words, and what was done to it: reactions, a pin, votes, a star.
     const parts = chatPartsOf(m as unknown as Json);
     if (Object.keys(parts).length > 0) entry.parts = parts;
-    if (m.voice) {
+    // A call's recording stays on the phone, and only its line goes: its sound is too long for a pack.
+    if (m.voice && !isTaped(m)) {
       const audio = await loadClip(m.voice).catch(() => null);
       return audio ? { ...entry, voice: { ms: m.voice.ms, data: toBase64(audio) } } : null;
     }

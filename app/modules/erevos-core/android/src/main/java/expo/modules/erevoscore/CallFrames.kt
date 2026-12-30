@@ -40,7 +40,7 @@ internal object CallFrames {
     }
     if (!reached) return false
     val probe = try {
-      ErevosCoreNative.callFramesMake(ByteArray(32), true)
+      ErevosCoreNative.callFramesMake(ByteArray(32), true, -1)
     } catch (_: Throwable) {
       0L
     }
@@ -63,9 +63,9 @@ internal object CallFrames {
     null
   }
 
-  // A new encryptor or decryptor set where `set` puts it; the core's own reference let go once it is.
-  private fun place(key: ByteArray, seals: Boolean, set: (Crypt) -> Unit): Boolean {
-    val pointer = ErevosCoreNative.callFramesMake(key, seals)
+  // A new encryptor or decryptor of connection `id` set where `set` puts it; the core's own reference let go once it is.
+  private fun place(id: Int, key: ByteArray, seals: Boolean, set: (Crypt) -> Unit): Boolean {
+    val pointer = ErevosCoreNative.callFramesMake(key, seals, id)
     if (pointer == 0L) return false
     try {
       set(Crypt(pointer))
@@ -86,8 +86,8 @@ internal object CallFrames {
     val done = executor.submit<Boolean> {
       val connection = connection(module, id) ?: return@submit false
       var all = true
-      for (sender in connection.senders) all = place(send, true) { sender.setFrameEncryptor(it) } && all
-      for (receiver in connection.receivers) all = place(receive, false) { receiver.setFrameDecryptor(it) } && all
+      for (sender in connection.senders) all = place(id, send, true) { sender.setFrameEncryptor(it) } && all
+      for (receiver in connection.receivers) all = place(id, receive, false) { receiver.setFrameDecryptor(it) } && all
       all
     }
     return try {

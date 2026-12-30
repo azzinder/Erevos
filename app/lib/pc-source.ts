@@ -5,7 +5,7 @@
 import type { GroupMessage } from '../lock/group-data';
 import { newTag, WAITING, type History, type Message, type Parts } from '../lock/history';
 import type { FileRef } from '../lock/attachment-files';
-import { shownLine } from './call-lines';
+import { isTaped, shownLine } from './call-lines';
 import type { E2E } from './e2e';
 import { memberName, noteText, type GroupInfo } from './groups';
 import { t } from './i18n';
@@ -56,6 +56,8 @@ export type PcSourceDeps = {
 /** What a message is, for the page, beside its words. */
 function kindOf(m: AnyMessage): Pick<PcLine, 'x' | 'h'> {
   if (m.seenOnce || isOnce(m.file)) return { x: 'once' };
+  // A call's recording stays on the phone: the page says its line.
+  if (isTaped(m)) return {};
   if (m.voice || (m.file && m.ms !== undefined)) return { x: 'voice' };
   if (m.file?.kind === 'photo') return { x: 'photo', ...(m.file.hidden ? { h: 1 as const } : {}) };
   if (m.file) return { x: 'file' };

@@ -100,36 +100,57 @@ function oggPage(packets: Uint8Array[], granule: number, serial: number, sequenc
 }
 
 /**
- * The track as an Ogg Opus file: its head and an empty comment header on pages of their own, then
- * the packets, about a second a page, each page saying how many samples have been by its end.
- * `serial` names the stream, as each file should have its own. Null when there is nothing to write.
+ * An Ogg Opus file made packet by packet: its head and an empty comment header on pages of their own,
+ * then the packets, about a second a page, each page saying how many samples have been by its end.
+ * `serial` names the stream, as each file should have its own.
  */
-export function writeOgg(track: OpusTrack, serial: number): Uint8Array | null {
-  const packets = track.packets.filter((p) => p.length > 0);
-  if (!isOpusHead(track.head) || !packets.length) return null;
-  // No vendor and no comments: nothing in the file tells what made it.
-  const tags = new Uint8Array(16);
-  tags.set([...'OpusTags'].map((c) => c.charCodeAt(0)));
-  const pages = [oggPage([track.head], 0, serial, 0, BEGINS), oggPage([tags], 0, serial, 1, 0)];
-  let group: Uint8Array[] = [];
-  let segments = 0;
-  let granule = 0;
-  let pageStart = 0;
-  for (const packet of packets) {
-    const lacing = Math.floor(packet.length / 255) + 1;
-    if (lacing > 255) return null;
-    if (group.length && (segments + lacing > 255 || granule - pageStart >= PAGE_SAMPLES)) {
-      pages.push(oggPage(group, granule, serial, pages.length, 0));
-      group = [];
-      segments = 0;
-      pageStart = granule;
-    }
-    group.push(packet);
-    segments += lacing;
-    granule += opusSamples(packet);
+export class OggMaker {
+  private readonly pages: Uint8Array[];
+  private group: Uint8Array[] = [];
+  private segments = 0;
+  private granule = 0;
+  private pageStart = 0;
+  private readonly serial: number;
+
+  constructor(head: Uint8Array, serial: number) {
+    this.serial = serial;
+    // No vendor and no comments: nothing in the file tells what made it.
+    const tags = new Uint8Array(16);
+    tags.set([...'OpusTags'].map((c) => c.charCodeAt(0)));
+    this.pages = [oggPage([head], 0, serial, 0, BEGINS), oggPage([tags], 0, serial, 1, 0)];
   }
-  pages.push(oggPage(group, granule, serial, pages.length, ENDS));
-  return concat(pages);
+
+  /** One more packet, of `samples`. False when it is too long for a page, and then the file cannot be made. */
+  add(packet: Uint8Array, samples: number): boolean {
+    const lacing = Math.floor(packet.length / 255) + 1;
+    if (lacing > 255) return false;
+    if (this.group.length && (this.segments + lacing > 255 || this.granule - this.pageStart >= PAGE_SAMPLES)) {
+      this.pages.push(oggPage(this.group, this.granule, this.serial, this.pages.length, 0));
+      this.group = [];
+      this.segments = 0;
+      this.pageStart = this.granule;
+    }
+    this.group.push(packet);
+    this.segments += lacing;
+    this.granule += samples;
+    return true;
+  }
+
+  /** The whole file: null when it holds no packet. */
+  end(): Uint8Array | null {
+    if (!this.group.length) return null;
+    this.pages.push(oggPage(this.group, this.granule, this.serial, this.pages.length, ENDS));
+    this.group = [];
+    return concat(this.pages);
+  }
+}
+
+/** The track as an Ogg Opus file (OggMaker). Null when there is nothing to write. */
+export function writeOgg(track: OpusTrack, serial: number): Uint8Array | null {
+  if (!isOpusHead(track.head)) return null;
+  const made = new OggMaker(track.head, serial);
+  for (const packet of track.packets) if (packet.length > 0 && !made.add(packet, opusSamples(packet))) return null;
+  return made.end();
 }
 
 /** The Opus track of an Ogg file (its first stream): null when it is not Ogg Opus. */
@@ -383,7 +404,8 @@ export function writeCaf(track: OpusTrack): Uint8Array | null {
     packets.push(...parts);
   }
   const frames = packets.length ? opusSamples(packets[0]) : 0;
-  if (!frames || !isOpusHead(track.head) || packets.some((p) => opusSamples(p) !== frames)) return null;
+  // One of several streams (a call's recording, lib/call-tape.ts) does not go in CAF.
+  if (!frames || !isOpusHead(track.head) || track.head[18] !== 0 || packets.some((p) => opusSamples(p) !== frames)) return null;
   // Each packet's size, seven bits a byte, the high bit set on all but the last.
   const sizes: number[] = [];
   for (const packet of packets) {

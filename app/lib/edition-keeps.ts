@@ -9,9 +9,11 @@
 // In the guide the same is marked {=Erevos} (lib/edition.ts guideNamed). checks/edition.check.ts holds
 // each to a text of the app.
 export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
+  "**Record a call**: in an Erevos call between two, **Record call** asks the other side first, and only after their yes is the sound recorded. Both of you see it the whole time, and either can stop it. It stays in the chat, encrypted, and goes with it into your backups. Both sides need this version.",
   "A photo or file of over 1 MB goes straight from phone to phone too (Android), while you both have Erevos open and are on SPEED: your contact's phone then sees your address, and the file goes through no server, but for a copy to the linked devices either of you has. Where it cannot, it goes through the server.",
   "Your screen is being recorded. Their Erevos is too old to be told.",
   "360p for your picture. Their Erevos is too old to make theirs smaller too.",
+  "The Erevos of {name} is too old to be asked, so this call cannot be recorded. Once it is updated, this works.",
   "The Erevos of {name} is too old to show your screen there. Once it is updated, this works.",
   "In Erevos now",
   "Chats are never seen. The picture comes back once Erevos is left there.",

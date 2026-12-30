@@ -232,6 +232,7 @@ Of 228 features: Erevos Lite 173, Erevos 211, Erevos+ 228.
 | Your own small picture in a video call goes where you drag it <sub>Erevos+: in Telegram, Signal and Session calls too</sub> | ✓ | ✓ | ✓ |
 | The other side is told when a call's screen is recorded <sub>Android 15 and later; groups too</sub> | ✓ | ✓ | ✓ |
 | Show your screen in a call, and point at a spot on theirs with an arrow <sub>From Android or a computer, in Erevos's own calls between two; the arrow on an Android phone; Erevos's chats are never seen</sub> | ✓ | ✓ | ✓ |
+| Record a call, once the other side says yes <sub>Erevos's own calls between two, the sound only; both screens say it the whole time, either side stops it, and it stays encrypted in the chat, and the backups, of the one who recorded</sub> | ✓ | ✓ | ✓ |
 | Help from someone you trust: they also tap on the Android phone you show, for 15 minutes at most <sub>With the separate app Erevos Help; only someone you verified in person, after your yes in that call; never Erevos, installs, permissions or the lock</sub> | ✓ | ✓ | ✓ |
 | Calls with no server in between <sub>Direct, signalled through Nostr</sub> | ✓ | ✓ | ✓ |
 | SPEED calls through the call server | ✓ | ✓ | ✓ |

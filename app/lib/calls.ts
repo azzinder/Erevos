@@ -3,11 +3,14 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { Call, currentCall, OFFER_FRESH_MS, offerMissed, offersBeyond, otherCallOn, relayToAnswer, type Rtc } from './call';
+import { TAPED } from './call-lines';
 import type { CallSignal } from './call-signal';
 import { askAnew, glanceNow } from './contact-queues';
 import { currentGroupCall } from './group-call';
 import { onTorWay, readsSoon, type CallRelay } from './relay';
+import type { Taped } from './call-tape';
 import { newTag, type Message } from '../lock/history';
+import { deleteClip, saveClip, type VoiceRef } from '../lock/voice-clips';
 import { t } from './i18n';
 import { lookNow } from './look-now';
 import type { IpKeep } from './ip-warning';
@@ -32,6 +35,9 @@ export type CallPlace = {
   callRelay(): Promise<CallRelay | null>;
   /** Keeps the call's line in the chat; `id` is the call's. */
   line(peer: string, mine: boolean, text: string, id: string): void;
+  /** Asked as a call begins: what keeps each piece of its recording in the chat, encrypted (keepTaped), in the
+   *  very chats that were open then; that rejects when it could not. Erevos's own calls alone have it. */
+  keep?(peer: string, mine: boolean): (piece: Taped) => Promise<void>;
   /** The contact's name as the chat shows it. */
   name(peer: string): string;
   /** A hidden contact's call answered with its hidden chats closed (app/chat.tsx `callOnly`): the call shows no name and no face. */
@@ -75,6 +81,18 @@ export type CallPlace = {
 
 /** A peer's identity: what comes after `contact:`, or after `xmpp:` for an XMPP address. */
 const identityOf = (peer: string) => peer.slice(peer.indexOf(':') + 1);
+
+// Calls whose recording may still be being kept.
+let taped: Call[] = [];
+
+function mayTape(call: Call) {
+  taped = [...taped.filter((c) => c.state !== 'ended' || c.recording.busy), call];
+}
+
+/** Whether the recording of a call that ended is still being kept: what would close its chats waits a moment (lib/call-record.ts KEEP_WAIT_MS). */
+export function tapeKeeping(): boolean {
+  return taped.some((call) => call.recording.busy);
+}
 
 let shown: { call: Call; place: CallPlace; vpn: number } | null = null;
 const listeners = new Set<() => void>();
@@ -145,8 +163,10 @@ export function endedLine(ended: Call, now = Date.now()): string {
   return `Missed ${kind.toLowerCase()}`;
 }
 
-function events(place: CallPlace, identity: string) {
+function events(place: CallPlace, peer: string, mine: boolean) {
+  const identity = identityOf(peer);
   return {
+    keep: place.nameless ? undefined : place.keep?.(peer, mine),
     send: (signal: CallSignal) => place.send(identity, signal),
     offer: place.offer ? () => place.offer!(identity) : undefined,
     addMedia: place.addMedia ? (id: string, sdp: string) => place.addMedia!(identity, id, sdp) : undefined,
@@ -181,8 +201,9 @@ export function startCall(place: CallPlace, peer: string, video: boolean, relay:
   if (callsOffHere(true)) throw new Error(callsOffNote());
   if (callsVpnShut(relay)) throw new Error(callsVpnNote());
   if (currentGroupCall() || elsewhere() || otherCallOn()) throw new Error(t('There is a call already.'));
-  const call = Call.start({ peer, video, relay, open, rtc, events: events(place, identityOf(peer)), frames: place.frames === true });
+  const call = Call.start({ peer, video, relay, open, rtc, events: events(place, peer, true), frames: place.frames === true });
   shown = { call, place, vpn: vpnRun() };
+  mayTape(call);
   changed();
   hearAnswers(call);
   return call;
@@ -281,9 +302,10 @@ export async function callSignal(place: CallPlace, peer: string, signal: CallSig
   const now = currentCall();
   if (now?.id === signal.id) return null;
   if (now || currentGroupCall() || elsewhere(signal.id) || otherCallOn()) return busy();
-  const ringing = Call.incoming(signal, { peer, relay, open, rtc, events: events(place, identity), frames: place.frames === true });
+  const ringing = Call.incoming(signal, { peer, relay, open, rtc, events: events(place, peer, false), frames: place.frames === true });
   if (!ringing) return null;
   shown = { call: ringing, place, vpn: vpnRun() };
+  mayTape(ringing);
   changed();
   hearAnswers(ringing);
   return null;
@@ -324,4 +346,22 @@ export function keptLineMessage(peer: string, mine: boolean, text: string, timer
 /** A call's line as the chat keeps it: no marks, and it disappears with the chat's timer. */
 export function callLineMessage(peer: string, mine: boolean, text: string, timer: number, at = Date.now()): Message {
   return keptLineMessage(peer, mine, `${CALL_LINE}${text}`, timer, at);
+}
+
+/**
+ * Keeps a piece of a call's recording: its sound sealed in a file of its own, as a voice message's is
+ * (lock/voice-clips.ts), and the line that holds its key given to `add`, which keeps it in the chat's history and shows it. When
+ * that is not kept, as the space closed meanwhile, the file goes too: nothing could open it. The chat
+ * then says there was one, where it can, as the call's screen may be gone by now; and this throws.
+ */
+export async function keepTaped(peer: string, mine: boolean, { audio, ms }: Taped, timer: number, add: (line: Message) => Promise<void>): Promise<void> {
+  let voice: VoiceRef | null = null;
+  try {
+    voice = await saveClip(audio, ms);
+    await add({ ...callLineMessage(peer, mine, `${TAPED}, ${callClock(ms)}`, timer), voice });
+  } catch (error) {
+    if (voice) await deleteClip(voice.id).catch(() => undefined);
+    await add(callLineMessage(peer, mine, `${TAPED}, not kept`, timer)).catch(() => undefined);
+    throw error;
+  }
 }

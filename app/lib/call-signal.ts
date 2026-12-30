@@ -35,9 +35,9 @@ export type CallSignal =
   // on (below); one from before says nothing of it, and is sent none.
   // `fk2`: this side's half of the frame key (lib/call-frames.ts), hex; none from a phone that cannot.
   // `rec`: it takes `recording` below; `sav`: it takes `saving`; `scr`: it takes `screen` and `point`,
-  // and a `reoffer` that adds a screen.
-  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk2?: string; rec?: true; sav?: true; scr?: true }
-  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk2?: string; rec?: true; sav?: true; scr?: true }
+  // and a `reoffer` that adds a screen; `tap`: it can be asked whether the call may be recorded (`tape`).
+  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk2?: string; rec?: true; sav?: true; scr?: true; tap?: true }
+  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk2?: string; rec?: true; sav?: true; scr?: true; tap?: true }
   // Ringing on their phone now: the caller hears it ring rather than wait in silence.
   | { id: string; kind: 'ringing' }
   // `by`: from the caller, which device of the account called answered (`taken`) or turned it down:
@@ -70,13 +70,19 @@ export type CallSignal =
   // (`blocked`), or not while the owner's finger is on it (`waits`); or they may not, and `why`.
   | { id: string; kind: 'helping'; on: boolean; n: number; left?: number; blocked?: true; waits?: true; why?: HelpEnd }
   // What the one who helps did on that screen.
-  | { id: string; kind: 'act'; n: number; at: number; act: HelpAct };
+  | { id: string; kind: 'act'; n: number; at: number; act: HelpAct }
+  // The one who says it asks whether it may record the call's sound (`ask`), records it now (`on`), or
+  // asks or records no longer (`off`): lib/call-record.ts. `n` counts these up. Said only to a phone whose
+  // offer or answer said `tap`.
+  | { id: string; kind: 'tape'; do: 'ask' | 'on' | 'off'; n: number }
+  // The other's yes or no to the asking numbered `of`; a no after a yes stops the recording.
+  | { id: string; kind: 'tapeok'; yes: boolean; of: number };
 
 /** Longest session description sent: it must fit in one message with room to spare. */
 export const MAX_SDP = 12_000;
 
-// The frame key's half, and whether it takes word of recording, of less data, and of a shared screen.
-const also = (v: Record<string, unknown>) => ({ ...(isFrameHalf(v.fk2) ? { fk2: v.fk2 } : {}), ...(v.rec === true ? { rec: true as const } : {}), ...(v.sav === true ? { sav: true as const } : {}), ...(v.scr === true ? { scr: true as const } : {}) });
+// The frame key's half, and whether it takes word of recording, of less data, of a shared screen, and of the call's own recording.
+const also = (v: Record<string, unknown>) => ({ ...(isFrameHalf(v.fk2) ? { fk2: v.fk2 } : {}), ...(v.rec === true ? { rec: true as const } : {}), ...(v.sav === true ? { sav: true as const } : {}), ...(v.scr === true ? { scr: true as const } : {}), ...(v.tap === true ? { tap: true as const } : {}) });
 
 const ENDS: CallEnd[] = ['hangup', 'decline', 'busy', 'missed', 'failed', 'taken'];
 const isBy = (v: unknown): v is string => typeof v === 'string' && (v === '' || /^[0-9a-f]{64}$/.test(v));
@@ -131,6 +137,10 @@ export function decodeCall(value: unknown): CallSignal | null {
       const act = checkedAct(v.act);
       return act && isCount(v.n) && isTime(v.at) ? { id, kind: 'act', n: v.n, at: v.at, act } : null;
     }
+    case 'tape':
+      return (v.do === 'ask' || v.do === 'on' || v.do === 'off') && isCount(v.n) ? { id, kind: 'tape', do: v.do, n: v.n } : null;
+    case 'tapeok':
+      return typeof v.yes === 'boolean' && isCount(v.of) ? { id, kind: 'tapeok', yes: v.yes, of: v.of } : null;
     case 'end':
       if (!ENDS.includes(v.reason as CallEnd)) return null;
       // One answered elsewhere says where; without it, it says nothing.

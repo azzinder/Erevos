@@ -1891,6 +1891,13 @@ durou, ou uma chamada perdida.
 - **Qualidade:** o botão com esse nome na chamada. **Automático** vai até 720p. **Menos dados** deixa as duas imagens
   pequenas (360p), se o {=Erevos} deles também tiver isso. **1080p** aumenta a imagem que você envia, só enquanto a chamada
   vai direto; só para o que você envia pode gastar cerca de 2 GB por hora, e esquenta o celular. Na próxima chamada volta a Automático.
+- **Gravar uma chamada:** na chamada, **Gravar chamada** pergunta primeiro ao outro lado. Nada é gravado antes do sim, e
+  enquanto dura as duas telas o dizem. Qualquer um de vocês pode parar, e a gravação para com a chamada. Só o som é gravado,
+  nunca a imagem; enquanto um microfone está mudo, dali nada é gravado. A gravação fica na conversa, onde você a ouve como
+  uma mensagem de voz; com mais de meia hora, vem em partes. Ela é criptografada, vai para os backups de quem gravou, não para os dispositivos vinculados, e some com
+  as mensagens temporárias da conversa. Os dois lados precisam de um {=Erevos} tão novo quanto este, e de uma chamada
+  **pós-quântica**. Não em chamadas em grupo{+, nem em chamadas das outras redes}. Ninguém pode impedir o outro lado de
+  gravar com outro aparelho, e em muitos países gravar sem o sim da outra pessoa é crime.
 - **Mostrar a sua tela:** em uma chamada, **Mostrar tela** deixa o outro lado ver ao vivo o que está no seu celular
   (Android), também fora do Erevos, por exemplo para ajudar com uma configuração. Só vê, não pode tocar em nada, a não
   ser que você prepare **Ajuda de alguém de confiança**, mais abaixo. O próprio Erevos nunca aparece: no lugar dele

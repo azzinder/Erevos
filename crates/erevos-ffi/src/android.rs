@@ -340,15 +340,16 @@ pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_callFramesM
     _class: JClass<'a>,
     key: JByteArray<'a>,
     seals: jni::sys::jboolean,
+    connection: jni::sys::jint,
 ) -> jni::sys::jlong {
     let Ok(key) = env.convert_byte_array(&key) else { return 0 };
     #[cfg(target_pointer_width = "64")]
     {
-        catch_unwind(AssertUnwindSafe(|| crate::call_frames::native::make(&key, seals != 0))).unwrap_or(0)
+        catch_unwind(AssertUnwindSafe(|| crate::call_frames::native::make(&key, seals != 0, connection))).unwrap_or(0)
     }
     #[cfg(not(target_pointer_width = "64"))]
     {
-        let _ = (key, seals);
+        let _ = (key, seals, connection);
         0
     }
 }
@@ -363,4 +364,29 @@ pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_callFramesL
     }
     #[cfg(not(target_pointer_width = "64"))]
     let _ = crypt;
+}
+
+// The sound of the call of a connection, taped while it is recorded (crate::call_tape): begins, is
+// fetched, and ends; null when it is not taped.
+#[no_mangle]
+pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_callTapeStart<'a>(_env: JNIEnv<'a>, _class: JClass<'a>, connection: jni::sys::jint) -> jni::sys::jboolean {
+    catch_unwind(|| crate::call_tape::start(connection)).unwrap_or(false).into()
+}
+
+#[no_mangle]
+pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_callTapeTake<'a>(env: JNIEnv<'a>, _class: JClass<'a>, connection: jni::sys::jint) -> jni::sys::jbyteArray {
+    taped(&env, catch_unwind(|| crate::call_tape::take(connection)).unwrap_or(None))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_callTapeStop<'a>(env: JNIEnv<'a>, _class: JClass<'a>, connection: jni::sys::jint) -> jni::sys::jbyteArray {
+    taped(&env, catch_unwind(|| crate::call_tape::stop(connection)).unwrap_or(None))
+}
+
+fn taped(env: &JNIEnv, got: Option<Vec<u8>>) -> jni::sys::jbyteArray {
+    use zeroize::Zeroize;
+    let Some(mut got) = got else { return std::ptr::null_mut() };
+    let made = env.byte_array_from_slice(&got).map(|a| a.into_raw()).unwrap_or(std::ptr::null_mut());
+    got.zeroize();
+    made
 }

@@ -7,7 +7,7 @@
 
 import { memo, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { Animated, Image, Platform, Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type TextStyle } from 'react-native';
-import { shownLine } from '../lib/call-lines';
+import { isTaped, shownLine } from '../lib/call-lines';
 import { voiceDuration } from '../lib/voice';
 import { type FileRef } from '../lock/attachment-files';
 import { Attachment, comingText } from './attachment';
@@ -307,7 +307,7 @@ function ClearWho({ message, name, colors }: { message: Message; name: string; c
 export function clearSpoken(message: Message, name: string, why = ''): string {
   const where = clearWhere(message);
   const head = [message.mine ? t('You') : name, message.at ? clock(message.at) : '', where, why].filter(Boolean).join(', ');
-  return `${head}: ${message.voice ? t('Voice message, {n} sec.', { n: Math.round(message.voice.ms / 1000) }) : messageLine(message)}`;
+  return `${head}: ${message.voice && !isTaped(message) ? t('Voice message, {n} sec.', { n: Math.round(message.voice.ms / 1000) }) : messageLine(message)}`;
 }
 
 /**
@@ -598,7 +598,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
                     </Text>
                   </View>
                   <Text variant="bodyStrong" style={{ flexShrink: 1 }}>
-                    {t('Voice message, {n} sec.', { n: Math.round(message.voice.ms / 1000) })}
+                    {isTaped(message) ? shownLine(message.text) : t('Voice message, {n} sec.', { n: Math.round(message.voice.ms / 1000) })}
                   </Text>
                 </View>
                 {words ? (
@@ -609,9 +609,11 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               </View>
             ) : message.voice ? (
               <View style={{ gap: 4 }}>
+                {isTaped(message) ? <Text style={[ink, styles.time]}>{t('Call recording')}</Text> : null}
                 <VoiceWave
                   seed={message.tag || String(message.id)}
                   from={message.mine ? undefined : name}
+                  said={isTaped(message) ? shownLine(message.text) : undefined}
                   ms={message.voice.ms}
                   played={played}
                   rate={rate}

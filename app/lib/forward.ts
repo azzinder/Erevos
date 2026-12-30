@@ -4,6 +4,7 @@
 
 import type { FileMeta, FileRef } from '../lock/attachment-files';
 import { loadClip, type VoiceRef } from '../lock/voice-clips';
+import { isTaped } from './call-lines';
 import { bytesSource, readFile, refSource, type Source } from './attachments';
 import type { Place, Poll, Preview } from './chat-parts';
 import { sendGroupFile, voiceMime } from './group-media';
@@ -78,7 +79,8 @@ export function takeForward(to: string, now = Date.now()): Forwardable | null {
 export function canForward(message: Forwardable): boolean {
   // Chats a contact shared go to no one else (lib/chat-share.ts), nor a photo to see once (lib/see-once.ts).
   if (message.file) return !message.file.from && !message.file.history && !message.file.once;
-  return !!message.voice || !!message.text;
+  // Nor a call's recording: the other said yes to its being recorded here, not to its being passed on (lib/call-record.ts).
+  return !isTaped(message) && (!!message.voice || !!message.text);
 }
 
 /**

@@ -44,7 +44,8 @@ cryptography. Do not rely on it to protect anyone yet.
   group can be made inside a hidden place too. Typing **@** names a member, who is told of the
   message even in a group they muted.
 - **Voice and video calls** with a contact, group calls (sound for up to 8 people, pictures for up
-  to 4), and a walkie-talkie in chats. Calls with people on Matrix and XMPP are below.
+  to 4), and a walkie-talkie in chats. A call between two can be recorded once the other side says
+  yes; both see it the whole time. Calls with people on Matrix and XMPP are below.
 - **Disappearing messages**, replies, reactions, pins, stars, polls, stickers, sending a place,
   forwarding, search, and exporting a chat as text.
 - **Edit a message you sent**, up to a day after sending it. Both phones show the new words with

@@ -1999,6 +1999,14 @@ appel manqué.
 - **Qualité :** le bouton de ce nom dans l’appel. **Automatique** va jusqu’à 720p. **Moins de données** rend les deux images
   petites (360p), si leur {=Erevos} le peut aussi. **1080p** agrandit l’image que tu envoies, seulement tant que l’appel
   passe directement ; rien que pour l’envoi, il peut prendre environ 2 Go par heure, et le téléphone chauffe. À l’appel suivant, c’est de nouveau Automatique.
+- **Enregistrer un appel :** dans l’appel, **Enregistrer l’appel** demande d’abord à l’autre côté. Rien n’est enregistré
+  avant son oui, et tant que cela dure les deux écrans le disent. Chacun de vous peut l’arrêter, et il s’arrête avec
+  l’appel. Seul le son est enregistré, jamais l’image ; tant qu’un micro est coupé, rien n’en est enregistré.
+  L’enregistrement est dans la discussion, où tu l’écoutes comme un message vocal ; au-delà d’une demi-heure, il vient en
+  parties. Il est chiffré, va dans les sauvegardes de qui l’a fait, pas sur ses appareils liés, et part avec les messages éphémères de la discussion. Les deux
+  côtés ont besoin d’un {=Erevos} aussi récent que celui-ci, et d’un appel **post-quantique**. Pas dans les appels de
+  groupe{+, ni dans les appels des autres réseaux}. Personne ne peut empêcher l’autre côté d’enregistrer avec un autre
+  appareil, et dans beaucoup de pays enregistrer sans le oui de l’autre personne est un délit.
 - **Montrer ton écran :** dans un appel, **Montrer l’écran** laisse l’autre côté voir en direct ce qu’il y a sur ton
   téléphone (Android), même hors d’Erevos, par exemple pour t’aider avec un réglage. Il regarde seulement et ne peut
   rien toucher, sauf si tu prépares **L’aide d’une personne de confiance**, plus bas. Erevos lui-même ne se voit

@@ -4,6 +4,7 @@
 
 import type { Connection, Rtc, Stream, Track } from './call';
 import type { FrameKeys } from './call-frames';
+import type { TapeHand } from './call-record';
 import { t } from './i18n';
 import { onComputerLock, screenShown } from './screen-sources';
 import { handheld, pageScreens, type PageMedia } from './screen-share';
@@ -67,6 +68,37 @@ function framesWorker(): Promise<Worker | null> {
   return worker;
 }
 
+// Each connection's number, by which the worker knows whose sound it copies while a call is recorded.
+const numbers = new WeakMap<object, number>();
+let lastNumber = 0;
+const numberOf = (connection: object): number => {
+  const known = numbers.get(connection);
+  if (known !== undefined) return known;
+  numbers.set(connection, ++lastNumber);
+  return lastNumber;
+};
+
+// One question to the worker about the taped sound, and its answer; null when it says none.
+let asks = 0;
+async function askTape(what: 'start' | 'take' | 'stop', call: number): Promise<Uint8Array | null> {
+  const work = await worker;
+  if (!work) return null;
+  const ask = ++asks;
+  return new Promise((resolve) => {
+    const done = (got: Uint8Array | null) => {
+      clearTimeout(timer);
+      work.removeEventListener('message', answered);
+      resolve(got);
+    };
+    const answered = (event: MessageEvent) => {
+      if (event.data?.ask === ask) done(event.data.got instanceof Uint8Array ? event.data.got : null);
+    };
+    const timer = setTimeout(() => done(null), WORKER_WAIT_MS);
+    work.addEventListener('message', answered);
+    work.postMessage({ tape: what, call, ask });
+  });
+}
+
 type Ends = { sender: { transform?: unknown }; receiver: { transform?: unknown; track: { kind: string } | null } };
 
 export const rtc: Rtc = {
@@ -96,11 +128,11 @@ export const rtc: Rtc = {
       for (const { sender, receiver } of all) {
         const kind = receiver.track?.kind === 'video' ? 'video' : 'audio';
         if (!given.has(sender)) {
-          sender.transform = new Transform(work, { side: 'seal', kind, key: keys.send.slice() });
+          sender.transform = new Transform(work, { side: 'seal', kind, call: numberOf(connection), key: keys.send.slice() });
           given.add(sender);
         }
         if (!given.has(receiver)) {
-          receiver.transform = new Transform(work, { side: 'open', kind, key: keys.receive.slice() });
+          receiver.transform = new Transform(work, { side: 'open', kind, call: numberOf(connection), key: keys.receive.slice() });
           given.add(receiver);
         }
       }
@@ -108,6 +140,16 @@ export const rtc: Rtc = {
     } catch {
       return false;
     }
+  },
+  // The worker copies it, once it encrypts this connection's frames.
+  tape(connection: Connection): TapeHand | null {
+    if (!worker || !numbers.has(connection)) return null;
+    const call = numberOf(connection);
+    return {
+      start: async () => (await askTape('start', call)) !== null,
+      take: () => askTape('take', call),
+      stop: () => askTape('stop', call),
+    };
   },
   async nextCamera(current) {
     const ids = await cameraIds();

@@ -6,6 +6,7 @@ import type { Message } from '../lock/history';
 import type { ContactAccount, ContactSave, PhoneContact, PhoneEntry, SimContact } from '../modules/erevos-contacts';
 import type { LoggedCall } from '../modules/erevos-phone';
 import type { SmsMessage } from '../modules/erevos-sms';
+import { isTaped, shownLine } from './call-lines';
 import { callKind, KIND_LABELS as CALL_LABELS } from './phone-log';
 import { lang, mark, t } from './i18n';
 import { sameNumber } from './sms-invite';
@@ -685,6 +686,7 @@ export function callsWith(calls: LoggedCall[], numbers: string[]): LoggedCall[] 
 
 /** What an Erevos message says, or what it holds. */
 function erevosText(m: Message): string {
+  if (isTaped(m)) return shownLine(m.text);
   if (m.voice) return t('Voice message');
   if (m.file) return m.file.mime.startsWith('image/') ? t('Photo') : m.file.name || t('File');
   return m.text;

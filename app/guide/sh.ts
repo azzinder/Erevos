@@ -1817,6 +1817,13 @@ mikrofon, uključiti ili isključiti zvučnik, isključiti kameru, prebacivati s
 - **Kvalitet:** dugme s tim imenom u pozivu. **Automatski** ide do 720p. **Manje podataka** smanjuje obje slike (360p), ako
   to ima i njihov {=Erevos}. **1080p** povećava sliku koju šaljete, samo dok poziv ide direktno; samo za ono što šaljete
   može potrošiti oko 2 GB na sat, i grije telefon. U sljedećem pozivu opet je Automatski.
+- **Snimiti poziv:** u pozivu, **Snimi poziv** prvo pita drugu stranu. Ništa se ne snima prije njihovog „da“, i dok traje to
+  kažu oba ekrana. Svako od vas može zaustaviti snimanje, i ono staje zajedno s pozivom. Snima se samo zvuk, nikad slika;
+  dok je mikrofon isključen, odatle se ništa ne snima. Snimak je u razgovoru, gdje ga slušate kao glasovnu poruku; ako traje
+  preko pola sata, dolazi u dijelovima. Šifrovan je, ide u rezervne kopije onoga ko ga je snimio, ne na njegove povezane uređaje, i nestaje s porukama koje nestaju u
+  tom razgovoru. Obje strane trebaju {=Erevos} nov kao ovaj, i **postkvantni** poziv. Ne u grupnim pozivima{+, ni u pozivima
+  drugih mreža}. Niko ne može spriječiti drugu stranu da snima drugim uređajem, a u mnogim zemljama je snimanje bez „da“
+  druge osobe krivično djelo.
 - **Pokazati svoj ekran:** u pozivu, **Pokaži ekran** pušta drugu stranu da uživo vidi šta je na vašem telefonu
   (Android), i izvan Erevosa, na primjer za pomoć s nekom postavkom. Samo gleda i ne može ništa dodirnuti, osim ako
   postavite **Pomoć osobe od povjerenja**, niže. Sam Erevos se nikad ne vidi: na njegovom mjestu je crno. Sve ostalo

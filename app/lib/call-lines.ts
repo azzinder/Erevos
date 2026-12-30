@@ -14,7 +14,13 @@ import { mark, t } from './i18n';
 
 const PREFIX = '📞 ';
 
-const KINDS: string[] = [mark('Voice call'), mark('Video call'), mark('Group call'), mark('Group video call')];
+const KINDS: string[] = [mark('Voice call'), mark('Video call'), mark('Group call'), mark('Group video call'), mark('Call recording')];
+
+/** What the line of a call's recording says, before how long it lasts (lib/calls.ts keepTaped). */
+export const TAPED = 'Call recording';
+
+/** Whether a message is a call's recording: a call's line with its sound, as a voice message's. */
+export const isTaped = (message: { text: string; voice?: unknown }): boolean => !!message.voice && message.text.startsWith(PREFIX + TAPED);
 const MISSED: Record<string, string> = {
   'voice call': mark('Missed voice call'),
   'video call': mark('Missed video call'),
@@ -29,6 +35,8 @@ const ENDINGS: string[] = [
   mark('they were in another call'),
   mark('not answered'),
   mark('answered on another device'),
+  // A call's recording that could not be written (lib/calls.ts keepTaped).
+  mark('not kept'),
 ];
 
 const KEY_PREFIX = '🔑 ';

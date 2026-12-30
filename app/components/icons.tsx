@@ -857,6 +857,17 @@ export function ScreenIcon({ color, size = 24 }: Props) {
   );
 }
 
+/** Recording: a dot in a ring; while it goes on, a square, as its stop. */
+export function RecordIcon({ color, size = 24, on = false }: Props & { on?: boolean }) {
+  const k = size / 24;
+  return (
+    <Grid size={size}>
+      <View style={[box(k, { x: 2.5, y: 2.5, w: 19, h: 19 }), { borderWidth: 2 * k, borderColor: color, borderRadius: 9.5 * k }]} />
+      <View style={[box(k, on ? { x: 8, y: 8, w: 8, h: 8 } : { x: 7.5, y: 7.5, w: 9, h: 9 }), { backgroundColor: color, borderRadius: (on ? 1.5 : 4.5) * k }]} />
+    </Grid>
+  );
+}
+
 /** Pointing at a place: a ring round a dot. */
 export function PointIcon({ color, size = 24 }: Props) {
   const k = size / 24;

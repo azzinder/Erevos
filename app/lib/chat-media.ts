@@ -7,6 +7,7 @@ import type { FileRef } from '../lock/attachment-files';
 import type { GroupMessage } from '../lock/group-data';
 import type { Message } from '../lock/history';
 import type { VoiceRef } from '../lock/voice-clips';
+import { isTaped } from './call-lines';
 import { splitLinks } from './links';
 
 // A chat's photos, videos, voice messages, music, files and links, each kind apart, the newest
@@ -36,6 +37,8 @@ export type MediaItem = {
   tag: string;
   file?: FileRef;
   voice?: VoiceRef;
+  /** It is a call's recording, not a voice message. */
+  taped?: true;
   /** A group's voice message is a file that lasts this long, milliseconds. */
   ms?: number;
   /** A link: where it opens, and its preview's title when the message has one for it. */
@@ -89,7 +92,7 @@ function messageMedia(message: Message): MediaItem[] {
   const items: MediaItem[] = [];
   const base = { at: message.at, mine: message.mine, sender: '', tag: message.tag };
   const key = `${message.peer}|${message.tag}`;
-  if (message.voice) items.push({ ...base, key, kind: 'voice', voice: message.voice });
+  if (message.voice) items.push({ ...base, key, kind: 'voice', voice: message.voice, ...(isTaped(message) ? { taped: true as const } : {}) });
   const kind = message.file ? fileKind(message.file) : null;
   // A photo to see once is not among the chat's photos (lib/see-once.ts).
   if (message.file && kind && !message.file.once) items.push({ ...base, key: `${key}|file`, kind, file: message.file });

@@ -26,7 +26,13 @@ const VIDEO = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720
 // A call's frames encrypted once more (lib/call-frames.ts): the core makes the C++ encryptors
 // WebRTC takes (crates/erevos-ffi/src/call_frames.rs), and sets them on the connection found by the
 // number react-native-webrtc gave it (app/modules/erevos-core/android/.../CallFrames.kt).
-type Frames = { callFramesCan?(): boolean; callFrames?(connection: number, send: Uint8Array, receive: Uint8Array): Promise<boolean> };
+type Frames = {
+  callFramesCan?(): boolean;
+  callFrames?(connection: number, send: Uint8Array, receive: Uint8Array): Promise<boolean>;
+  callTapeStart?(connection: number): Promise<boolean>;
+  callTapeTake?(connection: number): Promise<Uint8Array | null>;
+  callTapeStop?(connection: number): Promise<Uint8Array | null>;
+};
 const native = requireOptionalNativeModule<Frames>('ErevosCore');
 let can: boolean | null = null;
 
@@ -92,5 +98,12 @@ export const rtc: Rtc = {
     const id = (connection as unknown as { _pcId?: unknown })._pcId;
     if (typeof id !== 'number' || !native?.callFrames) return false;
     return native.callFrames(id, keys.send, keys.receive).catch(() => false);
+  },
+  // The core copies it where it encrypts the frames (crates/erevos-ffi/src/call_tape.rs).
+  tape(connection: Connection) {
+    const id = (connection as unknown as { _pcId?: unknown })._pcId;
+    const { callTapeStart: start, callTapeTake: take, callTapeStop: stop } = native ?? {};
+    if (typeof id !== 'number' || !start || !take || !stop) return null;
+    return { start: () => start(id), take: () => take(id), stop: () => stop(id) };
   },
 };

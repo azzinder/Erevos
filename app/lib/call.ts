@@ -5,7 +5,9 @@
 import { frameKeys, newFrameHalf, videoIsVp8, vp8Only, type FrameKeys } from './call-frames';
 import { wayIsStraight } from './call-quality';
 import { CallHelp, type HelpHand } from './call-help';
+import { CallRecording, type TapeHand } from './call-record';
 import { MAX_SDP, type CallEnd, type CallSignal } from './call-signal';
+import type { Taped } from './call-tape';
 import { randomBytes, toHex } from './crypto';
 import { forgetCallRelays, type CallRelay } from './relay';
 import { t } from './i18n';
@@ -191,6 +193,9 @@ export interface Rtc {
   recording?(told: (recorded: boolean) => void): (() => void) | null;
   /** This device's screen, shown in a call. */
   screen?: Screens;
+  /** What takes the sound of `connection` where its frames are encrypted, for the call's recording
+   *  (lib/call-record.ts); null where this phone or computer cannot. Only once `frames` was set on it. */
+  tape?(connection: Connection): TapeHand | null;
   /** Erevos Help on this phone (lib/help.ts), for one who helps on its screen while it is shown. */
   help?: HelpHand;
 }
@@ -256,6 +261,8 @@ export type CallEvents = {
   /** The contact's name, when the owner let them ask to help on this phone and checked their key in
    *  person; null when not (lib/help.ts). Without it nobody may ask. */
   helper?(): Promise<string | null>;
+  /** Keeps a piece of the call's recording in its chat, encrypted. Rejects when it could not. Without it a call is not recorded. */
+  keep?(piece: Taped): Promise<void>;
 };
 
 export type CallOptions = {
@@ -722,6 +729,8 @@ export class Call {
   // They take a shared screen (CallSignal's scr). Ours while it is shown, what sends it, and our camera
   // that waits meanwhile; what of the last one is still being put away.
   private theyTakeScreen = false;
+  // They can be asked whether the call may be recorded (CallSignal's tap).
+  private theyTakeTape = false;
   private screen: { open: OpenScreen; sender: Sender | null; camera: Track | null } | null = null;
   private screenBusy = false;
   private stopAsked: ScreenEnd | null = null;
@@ -760,6 +769,8 @@ export class Call {
 
   /** Help on the screen that is shown (lib/call-help.ts), on either side. */
   readonly help: CallHelp;
+  /** The call's recording, on either side (lib/call-record.ts). */
+  readonly recording: CallRecording;
 
   private constructor(id: string, outgoing: boolean, offer: string, options: CallOptions) {
     this.id = id;
@@ -782,6 +793,15 @@ export class Call {
       hand: options.frames ? options.rtc.help : undefined,
       ...(helper ? { helper } : {}),
     });
+    this.recording = new CallRecording({
+      id,
+      say: (signal) => this.say(signal),
+      changed: () => this.changed(),
+      live: () => this.state === 'connected',
+      takes: () => this.theyTakeTape && this.keysSet,
+      hand: () => this.tapeHand(),
+      keep: (piece) => options.events.keep?.(piece) ?? Promise.reject(new Error('Nowhere to keep it.')),
+    });
   }
 
   /** Calls a contact. Throws if a call is already in progress. */
@@ -801,6 +821,7 @@ export class Call {
     call.theyTakeRecording = signal.rec === true;
     call.theyTakeSaving = signal.sav === true;
     call.theyTakeScreen = signal.scr === true;
+    call.theyTakeTape = signal.tap === true;
     call.theirHalf = signal.fk2 ?? '';
     current = call;
     call.wait(RING_MS, 'missed', true);
@@ -962,6 +983,7 @@ export class Call {
       if (signal.rec) this.theyTakeRecording = true;
       if (signal.sav) this.theyTakeSaving = true;
       if (signal.scr) this.theyTakeScreen = true;
+      if (signal.tap) this.theyTakeTape = true;
       this.answeredAt = Date.now();
       this.set('connecting');
       this.wait(CONNECT_MS, 'failed', true);
@@ -1002,6 +1024,8 @@ export class Call {
       this.theirScreen(signal.on, signal.covered === true, signal.arrow === true, signal.help === true);
     } else if (signal.kind === 'helpask' || signal.kind === 'helping' || signal.kind === 'act') {
       if (this.theyTakeScreen && this.state === 'connected') this.help.receive(signal);
+    } else if (signal.kind === 'tape' || signal.kind === 'tapeok') {
+      if (this.options.frames) this.recording.receive(signal);
     } else if (signal.kind === 'point' && this.sharing === 'on' && signal.n > this.heardPoint) {
       this.heardPoint = signal.n;
       const screens = this.options.rtc.screen;
@@ -1454,6 +1478,8 @@ export class Call {
     this.stopWaiting();
     this.stopAsking();
     this.dropScreen();
+    // Before the connection goes: what was recorded of it is kept.
+    this.recording.drop();
     this.ended = { reason, byUs, ...(elsewhere ? { elsewhere } : {}) };
     this.state = 'ended';
     this.keys?.send.fill(0);
@@ -1521,9 +1547,9 @@ export class Call {
   }
 
   // Erevos's own calls say they take word of the other's screen being recorded, of their wish for
-  // less data, and of their screen being shown; XMPP's and Matrix's cannot.
-  private takes(): { rec?: true; sav?: true; scr?: true } {
-    return this.options.frames ? { rec: true, sav: true, scr: true } : {};
+  // less data, of their screen being shown, and of the call's own recording; XMPP's and Matrix's cannot.
+  private takes(): { rec?: true; sav?: true; scr?: true; tap?: true } {
+    return this.options.frames ? { rec: true, sav: true, scr: true, tap: true } : {};
   }
 
   // Once connected, Erevos's own call watches whether this phone's screen is being recorded, where
@@ -1552,6 +1578,16 @@ export class Call {
       if (recorded) this.recordingAgain = setInterval(say, RECORDING_AGAIN_MS);
     }
     this.changed();
+  }
+
+  // What takes this call's sound: Erevos's own, with somewhere to keep it, on a phone or computer that can.
+  private tapeHand(): TapeHand | undefined {
+    if (!this.options.frames || !this.options.events.keep || !this.connection) return undefined;
+    try {
+      return this.options.rtc.tape?.(this.connection) ?? undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   /** Whether our screen could be shown in this call: this device can, and theirs takes it. */

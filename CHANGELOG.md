@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Record a call** (Android, computer and browser): in an Erevos call between two, **Record call** asks the other side
+  first, and nothing is recorded before their yes. Both screens say it the whole time and either side can stop it. Only
+  the sound, in the chat as a voice message of its own, encrypted, and in the backups of whoever recorded. Both sides need
+  this version, and a post-quantum call (#288).
 - **Erevos Help with one tap** (Android): its link in the guide, and a button in **Help from someone you trust**, download
   it in Erevos, with no web page. Erevos checks that it is signed as itself, and Android asks to install it (#285).
 - **Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and **Lock and

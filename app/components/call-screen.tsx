@@ -19,10 +19,11 @@ import { namePointer } from '../lib/screen-share';
 import { CallVideo } from './call-video';
 import { CallChatPanel } from './call-chat';
 import { HelpAsked, HelpWrite, useHelpingSays } from './call-help';
+import { TapeEnded, tapeSays, TapeSheet } from './call-record';
 import { COVERS_ITSELF, ShareEnded, SharedScreen, ShareSheet, SharingNow } from './call-share';
 import { callChatNow } from '../lib/call-chat';
 import { router } from 'expo-router';
-import { BackIcon, CameraIcon, ChatsIcon, CloseIcon, CloserIcon, HouseIcon, MicIcon, OptionsIcon, PencilIcon, PersonIcon, PhoneIcon, PointIcon, ScreenIcon, SpeakerIcon, TapIcon, VideoIcon } from './icons';
+import { BackIcon, CameraIcon, ChatsIcon, CloseIcon, CloserIcon, HouseIcon, MicIcon, OptionsIcon, PencilIcon, PersonIcon, PhoneIcon, PointIcon, RecordIcon, ScreenIcon, SpeakerIcon, TapIcon, VideoIcon } from './icons';
 import { Halo } from './halo';
 import { Silk } from './silk';
 import { useMotion, useTheme } from '../theme/context';
@@ -220,12 +221,16 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
   const [pointing, setPointing] = useState(true);
   const [closer, setCloser] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [taping, setTaping] = useState(false);
   // We help on their screen (lib/call-help.ts): the buttons are of their phone then.
   const helping = watching && !!call.help.helping;
   const helpSays = useHelpingSays(call, now);
   const watchedTop = WATCHED_TOP + (helpSays ? HELP_LINE : 0);
   const [writing, setWriting] = useState(false);
-  const wide = useWindowDimensions().width >= WIDE;
+  const room = useWindowDimensions();
+  const wide = room.width >= WIDE;
+  // On a low screen the face is smaller, so that what is said of the call stays above the buttons.
+  const face = room.height < LOW ? LOW_FACE : FACE;
   const beside = watching && wide;
   // Under it, the buttons take one line, so it has the room; More has the others.
   const tight = watching && !wide && !call.theyCovered;
@@ -293,13 +298,13 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
           </View>
         ) : null}
         {theirs || watching || sharing ? null : nameless ? (
-          <View style={[styles.nameless, styles.face]}>
+          <View style={[styles.nameless, styles.face, { width: face, height: face }]}>
             <PersonIcon color="rgba(255,255,255,0.32)" size={56} />
           </View>
         ) : (
           <View style={styles.face}>
-            <Halo size={FACE} breathing={state !== 'ended'}>
-              <KeyFace identity={identity} name={name} size={FACE} />
+            <Halo size={face} breathing={state !== 'ended'}>
+              <KeyFace identity={identity} name={name} size={face} />
             </Halo>
           </View>
         )}
@@ -327,6 +332,8 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
           </Text>
         ) : null}
         <RecordingNotice said={recordingSays(call)} />
+        <RecordingNotice said={tapeSays(call, now)} />
+        <TapeEnded call={call} />
         {state === 'incoming' && notice ? (
           <Text variant="caption" color="rgba(255,255,255,0.8)" style={[styles.shadow, styles.notice]}>
             {notice}
@@ -346,6 +353,22 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
               <View style={styles.row}>
                 <Round title={t('Not now')} onPress={() => call.declineVideo()} />
                 <Round title={t('Turn on video')} color={ANSWER} onPress={() => withVideo(() => call.acceptVideo())} />
+              </View>
+            </View>
+          ) : null}
+          {call.recording.theirs === 'asks' && state === 'connected' ? (
+            <View style={styles.asking}>
+              <Text variant="body" color="#FFFFFF" style={[styles.shadow, { textAlign: 'center' }]} accessibilityLiveRegion="polite">
+                {t('{name} asks to record this call', { name: covering ? t('The other side') : name })}
+              </Text>
+              <Text variant="caption" color="rgba(255,255,255,0.8)" style={{ textAlign: 'center' }}>
+                {t('What you both say would be kept on their device and in their backups. You can stop it at any time.')}
+              </Text>
+              <View style={styles.row}>
+                <Round title={t('No')} onPress={() => call.recording.answer(false)} />
+                <View style={{ opacity: call.recording.seen ? 1 : 0.35 }}>
+                  <Round title={t('Yes')} color={ANSWER} onPress={() => call.recording.agree()} />
+                </View>
               </View>
             </View>
           ) : null}
@@ -393,12 +416,20 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
                 {rest && !call.video && (call.canAddVideo || call.addingVideo) ? (
                   <Round title={call.addingVideo ? t('Asking…') : t('Add video')} on={call.addingVideo} icon={(c) => <VideoIcon color={c} />} onPress={() => withVideo(() => call.addVideo())} />
                 ) : null}
+                {/* Stopping it is never behind More: whoever is recorded, or records, sees it. */}
+                {call.recording.theirs === 'on' ? <Round title={t('Stop their recording')} on icon={(c) => <RecordIcon color={c} on />} onPress={() => call.recording.answer(false)} /> : null}
+                {call.recording.ours !== 'no' ? (
+                  <Round title={call.recording.ours === 'on' ? t('Stop recording') : t('Ask no more')} on icon={(c) => <RecordIcon color={c} on={call.recording.ours === 'on'} />} onPress={() => call.recording.stop()} />
+                ) : rest && !nameless && (call.recording.canAsk || call.recording.tooOld) ? (
+                  <Round title={t('Record call')} icon={(c) => <RecordIcon color={c} />} onPress={() => setTaping(true)} />
+                ) : null}
                 {rest && (call.canShareScreen || (call.screenTooOld && !nameless)) ? <Round title={t('Show screen')} icon={(c) => <ScreenIcon color={c} />} onPress={() => setAsking(true)} /> : null}
               </View>
               <EndButton title={t('End')} onPress={() => call.hangUp()} />
               </Tight.Provider>
               <HelpAsked call={call} name={name} />
               <HelpWrite call={call} visible={writing} onClose={() => setWriting(false)} />
+              <TapeSheet call={call} name={name} visible={taping} onClose={() => setTaping(false)} />
               <ShareSheet call={call} name={name} visible={asking} onClose={() => setAsking(false)} onShare={share} />
             </>
           )}
@@ -426,6 +457,9 @@ const HELP_LINE = 48;
 const BESIDE_OWN = 160;
 // The face's size, and the colours of Answer and End (#152, as the phone's call screen).
 const FACE = 148;
+/** The height under which it is smaller, and how large it is then. */
+const LOW = 720;
+const LOW_FACE = 76;
 const ANSWER = '#22A559';
 const END = '#E5484D';
 // Clear view's Answer: a deeper green, so its white word reads at 7:1 (checks/clear-view.check.ts).

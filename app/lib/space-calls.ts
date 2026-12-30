@@ -6,7 +6,7 @@ import { loadCurrentSpaceData } from '../lock/space-data';
 import { soon } from './call';
 import { noteCame, sendNoted } from './call-notes';
 import type { CallSignal } from './call-signal';
-import { callLineMessage, CONTACT_PREFIX, type CallPlace } from './calls';
+import { callLineMessage, CONTACT_PREFIX, keepTaped, type CallPlace } from './calls';
 import { callRelay, relayKey } from './relay';
 import { callRelayThroughVpn } from './vpn';
 import { canRelaySeal } from './core';
@@ -136,6 +136,21 @@ export const spaceCalls: CallPlace = {
       .catch(() => {
         // Not kept: the call still happened.
       });
+  },
+  keep(peer, mine) {
+    // The chats open as the call began: should the space have closed since, and one opened, it is not kept there.
+    const open = spaceChats();
+    open.catch(() => undefined);
+    return async (piece) => {
+      const { e2e, history } = await open;
+      if ((await spaceChats()).history !== history) throw new Error('Its chats closed.');
+      const timer = e2e.contacts().find((contact) => `${CONTACT_PREFIX}${contact.identity}` === peer)?.timer ?? 0;
+      await keepTaped(peer, mine, piece, timer, async (line) => {
+        await history.add(line);
+        lineListeners.forEach((listener) => listener(line));
+        announceReceived();
+      });
+    };
   },
   name(peer) {
     // Filled in by the call screen from the space's contacts (see spaceCallName).

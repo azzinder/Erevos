@@ -1897,6 +1897,13 @@ trasera, y **Colgar**. Cada llamada deja una línea en el chat, como cuánto dur
 - **Calidad:** el botón con ese nombre en la llamada. **Automático** llega hasta 720p. **Menos datos** hace pequeñas las dos
   imágenes (360p), si su {=Erevos} también lo tiene. **1080p** agranda la imagen que envías, solo mientras la llamada va
   directamente; solo por lo que envías puede gastar unos 2 GB por hora, y calienta el teléfono. En la siguiente llamada vuelve a Automático.
+- **Grabar una llamada:** en la llamada, **Grabar llamada** pregunta primero a la otra parte. Nada se graba antes de su sí,
+  y mientras dura lo dicen las dos pantallas. Cualquiera de las dos partes puede detenerla, y se detiene con la llamada.
+  Solo se graba el sonido, nunca la imagen; mientras un micrófono está silenciado, de ahí no se graba nada. La grabación
+  está en el chat, donde la escuchas como un mensaje de voz; si pasa de media hora, viene en partes. Está cifrada, va a
+  las copias de seguridad de quien la grabó, no a sus dispositivos vinculados, y se va con los mensajes temporales del chat. Las dos partes necesitan un {=Erevos} tan nuevo
+  como este, y una llamada **poscuántica**. No en llamadas de grupo{+, ni en llamadas de las otras redes}. Nadie puede
+  impedir que la otra parte grabe con otro aparato, y en muchos países grabar sin el sí de la otra persona es delito.
 - **Mostrar tu pantalla:** en una llamada, **Mostrar pantalla** deja que la otra parte vea en directo lo que hay en tu
   teléfono (Android), también fuera de Erevos, por ejemplo para ayudarte con un ajuste. Solo mira, no puede tocar
   nada, salvo que configures **Ayuda de alguien de confianza**, más abajo. Erevos no se ve nunca: en su lugar hay

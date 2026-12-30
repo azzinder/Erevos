@@ -1897,6 +1897,14 @@ una chiamata persa.
 - **Qualità:** il pulsante con questo nome nella chiamata. **Automatico** arriva fino a 720p. **Meno dati** rende piccole
   tutte e due le immagini (360p), se anche il loro {=Erevos} lo ha. **1080p** ingrandisce l’immagine che invii, solo mentre
   la chiamata va diretta; solo per quello che invii può usare circa 2 GB all’ora, e scalda il telefono. Alla chiamata successiva torna Automatico.
+- **Registrare una chiamata:** nella chiamata, **Registra chiamata** chiede prima all’altra parte. Nulla viene registrato
+  prima del suo sì, e finché dura lo dicono entrambi gli schermi. Ognuno di voi può fermarla, e si ferma con la chiamata. Si
+  registra solo l’audio, mai l’immagine; finché un microfono è muto, da lì non si registra nulla. La registrazione è nella
+  chat, dove la ascolti come un messaggio vocale; oltre la mezz’ora arriva in parti. È cifrata, va nei backup di chi
+  l’ha fatta, non sui suoi dispositivi collegati, e se ne va con i messaggi effimeri della chat. Entrambe le parti hanno bisogno di un {=Erevos} nuovo quanto
+  questo, e di una chiamata **post-quantistica**. Non nelle chiamate di gruppo{+, né nelle chiamate delle altre reti}.
+  Nessuno può impedire all’altra parte di registrare con un altro apparecchio, e in molti paesi registrare senza il sì
+  dell’altra persona è reato.
 - **Mostrare il tuo schermo:** in una chiamata, **Mostra lo schermo** lascia vedere dal vivo all’altra parte ciò che
   c’è sul tuo telefono (Android), anche fuori da Erevos, per esempio per un aiuto con un’impostazione. Guarda soltanto
   e non può toccare nulla, a meno che tu prepari **Aiuto da una persona di fiducia**, più sotto. Erevos non si vede

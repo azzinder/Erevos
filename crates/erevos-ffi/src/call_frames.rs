@@ -221,6 +221,8 @@ pub mod native {
         table: *const c_void,
         refs: AtomicUsize,
         cipher: Aes256Gcm,
+        /// The number of the connection it is of, for its recording (call_tape.rs).
+        connection: i32,
     }
 
     fn media(kind: i32) -> Media {
@@ -262,7 +264,11 @@ pub mod native {
             }
             let frame = std::slice::from_raw_parts(frame.data, frame.len);
             let out = std::slice::from_raw_parts_mut(out.data, out.len);
-            seal(&(*this).cipher, media(kind), frame, out)
+            let media = media(kind);
+            if media == Media::Audio {
+                crate::call_tape::heard((*this).connection, false, frame);
+            }
+            seal(&(*this).cipher, media, frame, out)
         });
         match result {
             Ok(Some(n)) => {
@@ -277,7 +283,7 @@ pub mod native {
         size + OVERHEAD
     }
 
-    unsafe extern "C" fn decrypt(this: *mut Crypt, _kind: i32, _csrcs: *const c_void, _additional: Span, sealed: Span, out: SpanMut) -> Opened {
+    unsafe extern "C" fn decrypt(this: *mut Crypt, kind: i32, _csrcs: *const c_void, _additional: Span, sealed: Span, out: SpanMut) -> Opened {
         let result = std::panic::catch_unwind(|| {
             if sealed.data.is_null() || out.data.is_null() {
                 return None;
@@ -293,7 +299,11 @@ pub mod native {
             };
             std::ptr::copy(sealed.data, out.data, body);
             let out = std::slice::from_raw_parts_mut(out.data, out.len);
-            open_body(&(*this).cipher, out, body, &tail)
+            let n = open_body(&(*this).cipher, out, body, &tail)?;
+            if media(kind) == Media::Audio {
+                crate::call_tape::heard((*this).connection, true, &out[..n]);
+            }
+            Some(n)
         });
         match result {
             Ok(Some(n)) => Opened { status: OK, written: n },
@@ -327,18 +337,18 @@ pub mod native {
         most: most_opened,
     };
 
-    /// A new encryptor (`seals`) or decryptor with `key`, as WebRTC's C++ takes it, with one reference;
-    /// 0 when the key is not 32 bytes.
-    pub fn make(key: &[u8], seals: bool) -> i64 {
-        make_with(key, seals, RELATIVE)
+    /// A new encryptor (`seals`) or decryptor with `key` for the connection of that number, as WebRTC's C++
+    /// takes it, with one reference; 0 when the key is not 32 bytes.
+    pub fn make(key: &[u8], seals: bool, connection: i32) -> i64 {
+        make_with(key, seals, connection, RELATIVE)
     }
 
-    fn make_with(key: &[u8], seals: bool, relative: bool) -> i64 {
+    fn make_with(key: &[u8], seals: bool, connection: i32, relative: bool) -> i64 {
         let Some(cipher) = cipher(key) else { return 0 };
         let (table, short) = if seals { (&SEALS, &SEALS_RELATIVE) } else { (&OPENS, &OPENS_RELATIVE) };
         let first = if relative { short.of(table) } else { Some(&table.add_ref as *const _ as *const c_void) };
         let Some(first) = first else { return 0 };
-        let crypt = Box::new(Crypt { table: first, refs: AtomicUsize::new(1), cipher });
+        let crypt = Box::new(Crypt { table: first, refs: AtomicUsize::new(1), cipher, connection });
         Box::into_raw(crypt) as i64
     }
 
@@ -387,7 +397,7 @@ pub mod native {
         #[cfg(target_arch = "aarch64")]
         #[test]
         fn as_an_arm_phone_calls_it() {
-            let s = make(&[7u8; 32], true);
+            let s = make(&[7u8; 32], true, -1);
             unsafe {
                 let refs = || (*(s as *const Crypt)).refs.load(Ordering::SeqCst);
                 for (offset, after) in [(0usize, 2usize), (4, 1)] {
@@ -408,7 +418,7 @@ pub mod native {
 
         fn through(relative: bool) {
             let key = [7u8; 32];
-            let (s, o) = (make_with(&key, true, relative), make_with(&key, false, relative));
+            let (s, o) = (make_with(&key, true, -1, relative), make_with(&key, false, -1, relative));
             let slot = |crypt, at| unsafe { slot(crypt, at, relative) };
             unsafe {
                 let frame = [0u8, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -457,7 +467,47 @@ pub mod native {
                 assert_eq!(rel(s as *mut Crypt), DROPPED_LAST_REF);
                 let_go(o);
             }
-            assert_eq!(make(&[0u8; 16], true), 0);
+            assert_eq!(make(&[0u8; 16], true, -1), 0);
+        }
+
+        // While its connection is taped, the sound of a call is copied as it was before it was sealed and
+        // after it was opened; its picture is not, nor what does not open, nor another connection's.
+        #[test]
+        fn taped() {
+            let _turn = crate::call_tape::tests::TURN.lock().unwrap_or_else(|e| e.into_inner());
+            let key = [7u8; 32];
+            let (s, o, other) = (make(&key, true, 6), make(&key, false, 6), make(&key, true, 7));
+            let none = Span { data: std::ptr::null(), len: 0 };
+            let sound = [0x78u8, 1, 2, 3];
+            let send = |crypt: i64, kind: i32| unsafe {
+                let enc: Encrypt = std::mem::transmute(slot(crypt, 4, RELATIVE));
+                let mut out = vec![0u8; sound.len() + OVERHEAD];
+                let mut written = 0usize;
+                assert_eq!(enc(crypt as *mut Crypt, kind, 5, none, Span { data: sound.as_ptr(), len: sound.len() }, SpanMut { data: out.as_mut_ptr(), len: out.len() }, &mut written), 0);
+                out
+            };
+            let take_in = |sealed: &[u8], kind: i32| unsafe {
+                let dec: Decrypt = std::mem::transmute(slot(o, 4, RELATIVE));
+                let mut back = vec![0u8; sealed.len()];
+                dec(o as *mut Crypt, kind, std::ptr::null(), none, Span { data: sealed.as_ptr(), len: sealed.len() }, SpanMut { data: back.as_mut_ptr(), len: back.len() }).status
+            };
+            // Not taped: nothing kept.
+            send(s, 0);
+            assert!(crate::call_tape::start(6));
+            let sealed = send(s, 0);
+            send(s, 1);
+            send(other, 0);
+            assert_eq!(take_in(&sealed, 0), OK);
+            let mut bad = sealed.clone();
+            bad[2] ^= 1;
+            assert_eq!(take_in(&bad, 0), FAILED_TO_DECRYPT);
+            let got = crate::call_tape::tests::frames(&crate::call_tape::stop(6).unwrap());
+            assert_eq!(got, vec![(0, sound.to_vec()), (1, sound.to_vec())]);
+            unsafe {
+                let_go(s);
+                let_go(o);
+                let_go(other);
+            }
         }
     }
 }

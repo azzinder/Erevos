@@ -4,6 +4,8 @@
 
 // The Spanish of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/es/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Record a call**: in an Erevos call between two, **Record call** asks the other side first, and only after their yes is the sound recorded. Both of you see it the whole time, and either can stop it. It stays in the chat, encrypted, and goes with it into your backups. Both sides need this version.":
+    "**Grabar una llamada**: en una llamada de Erevos entre dos, **Grabar llamada** pregunta primero a la otra parte, y solo después de su sí se graba el sonido. Ambas partes lo ven todo el tiempo, y cualquiera puede detenerlo. Se queda en el chat, cifrado, y va con él a tus copias de seguridad. Las dos partes necesitan esta versión.",
   "**Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and Settings say why and what to do, where the option only disappeared.":
     "**Falta la huella o la cara** (Android): cuando el teléfono no la ofrece a las apps, la pantalla de bloqueo y los Ajustes dicen por qué y qué hacer; antes la opción simplemente desaparecía.",
   "**Erevos Help with one tap**: its link in the guide, and a button in Settings, download it in Erevos, with no web page. Erevos checks its signature, and Android asks to install it.":

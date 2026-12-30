@@ -33,8 +33,9 @@ import { currentGroupCall } from '../lib/group-call';
 import { inMatrixCall, onMatrixCallChange } from '../lib/matrix-calls';
 import { callPermissions } from '../lib/call-permissions';
 import { callsOffHere, callsOffNote } from '../lib/modes';
-import { callLineMessage, callSignal, endCallsOf, keptLineMessage, onCallChange, startCall as beginCall, type CallPlace } from '../lib/calls';
-import { inviteLine, isInviteCame, shownLine } from '../lib/call-lines';
+import { callLineMessage, callSignal, endCallsOf, keptLineMessage, keepTaped, onCallChange, startCall as beginCall, tapeKeeping, type CallPlace } from '../lib/calls';
+import { inviteLine, isInviteCame, isTaped, shownLine } from '../lib/call-lines';
+import type { Taped } from '../lib/call-tape';
 import { onSpaceCallLine, spaceCalls } from '../lib/space-calls';
 import { asksStraight, cameRef, canStraight, giveStraight, hiddenStraightFor, onFileAgain, straightSignal } from '../lib/space-straight';
 import { hiddenLinks, hiddenLinksFor, linkSignal, linksFor, linksShownBy, onLinkTyping, sayTypingNow, setSayTyping, spaceLinks } from '../lib/space-typing';
@@ -519,7 +520,7 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
               stopMatrixCall();
             };
           },
-          inCall: () => !!(currentCall() || currentGroupCall()) || inMatrixCall(),
+          inCall: () => !!(currentCall() || currentGroupCall()) || inMatrixCall() || tapeKeeping(),
           picking: isPicking,
         },
       ),
@@ -1154,13 +1155,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [hearingId, setHearingId] = useState<number | null>(null);
   // Where this chat's calls belong (lib/calls.ts): the space's, or these hidden chats', which
   // seal with this chat's own keys and keep their lines here. Its functions use this render's state.
-  const latest = useRef({ send: async (_identity: string, _extra: Extra) => undefined as unknown, line: (_message: Kept) => undefined as void, name: (peer: string) => peer, relay: () => Promise.resolve(null as CallRelay | null), me: (): string => '', ipKeep: (): IpKeep | undefined => undefined, chats: (): E2E | null => null });
+  const latest = useRef({ send: async (_identity: string, _extra: Extra) => undefined as unknown, line: (_message: Kept) => undefined as void, keep: (_history: History | null, _peer: string, _mine: boolean, _piece: Taped): Promise<void> => Promise.reject(new Error('Not open.')), name: (peer: string) => peer, relay: () => Promise.resolve(null as CallRelay | null), me: (): string => '', ipKeep: (): IpKeep | undefined => undefined, chats: (): E2E | null => null });
   const hiddenCalls = useRef<CallPlace>({
     send: async (identity, signal) => {
       await latest.current.send(identity, { call: signal });
     },
     callRelay: () => latest.current.relay(),
     line: (peer, mine, text) => latest.current.line(callLineMessage(peer, mine, text, 0)),
+    keep: (peer, mine) => {
+      const kept = history.current;
+      return (piece) => latest.current.keep(kept, peer, mine, piece);
+    },
     name: (peer) => latest.current.name(peer),
     me: async () => latest.current.me(),
     ipKeep: () => latest.current.ipKeep(),
@@ -1197,7 +1202,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // hidden chats close again, having shown nothing.
   useEffect(() => {
     if (!callOnly) return;
-    return watchAnswered(() => onHidden?.(), { onCallChange, inCall: () => !!currentCall() });
+    return watchAnswered(() => onHidden?.(), { onCallChange, inCall: () => !!currentCall() || tapeKeeping() });
   }, [callOnly]);
   // Erevos shows, and not behind the password screen, where the screens stay while the space goes
   // on (app/_layout.tsx, #220): there nothing is read, typed or told from a chat.
@@ -3530,7 +3535,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const said = shownLine(message.text);
       actions.push({ title: t('Translate'), onPress: () => setTranslating(said) });
     }
-    if (message.voice && canWriteOut()) {
+    // A call's recording is longer than what is written out at a time.
+    if (message.voice && canWriteOut() && !isTaped(message)) {
       const voice = message.voice;
       actions.push({
         title: t('In words'),
@@ -4102,8 +4108,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // A call's line in the chat, kept with its messages. It needs no read mark, and it disappears
   // with the chat's timer from now.
   // A call's line, kept already, shown in the thread.
-  function showCallLine({ peer, text, mine, at, tag, until = 0 }: Kept) {
-    setMessages((list) => [...list, { id: nextId.current++, peer, text, mine, tag, until, lasts: 0, mark: 2, at }]);
+  function showCallLine({ peer, text, mine, at, tag, until = 0, voice }: Kept) {
+    setMessages((list) => [...list, { id: nextId.current++, peer, text, mine, tag, until, lasts: 0, mark: 2, at, ...(voice ? { voice } : {}) }]);
   }
 
   latest.current = {
@@ -4121,6 +4127,15 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       showCallLine(kept);
       history.current?.add(kept).catch(() => {
         // Shown, but gone when the chat next opens.
+      });
+    },
+    // A call's recording: shown once it is kept, as it is nowhere else.
+    keep: async (at, peer, mine, piece) => {
+      if (!at || at !== history.current) throw new Error('Its chats closed.');
+      const timer = e2e?.contacts().find((c) => `${CONTACT_PREFIX}${c.identity}` === peer)?.timer ?? 0;
+      await keepTaped(peer, mine, piece, timer, async (line) => {
+        await at.add(line);
+        showCallLine(line);
       });
     },
     name: (peer) => label(peer, e2e?.contacts() ?? []),

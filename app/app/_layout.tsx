@@ -31,7 +31,7 @@ import { forgetBackupMaking } from '../lib/backup-making';
 import { startDebugLog } from '../lib/debug-log-run';
 import { note } from '../lib/debug-log';
 import { currentCall } from '../lib/call';
-import { endCall, onCallChange } from '../lib/calls';
+import { endCall, onCallChange, tapeKeeping } from '../lib/calls';
 import { forgetOffered } from '../lib/contact-code';
 import { closeVaults } from '../lib/core';
 import { armCurtain, awayClock, awayLong, CURTAIN_END, curtainBack, curtainDown, hasCurtain, liftCurtain, lowerCurtain, type CurtainBack } from '../lib/curtain';
@@ -898,7 +898,8 @@ export default function RootLayout() {
     const relockWhenDone = () => {
       if (answerTimer) clearTimeout(answerTimer);
       answerTimer = null;
-      if (!relockAfterCall.current || currentCall()) return;
+      // Nor before the call's recording is kept (lib/call-record.ts): that says so as it is.
+      if (!relockAfterCall.current || currentCall() || tapeKeeping()) return;
       if (hiddenRingHoldsLock()) {
         // The PIN answered a hidden call that has not come: once it no longer waits, it locks.
         const ends = hiddenAnswerEndsAt();
