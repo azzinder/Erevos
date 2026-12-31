@@ -5533,7 +5533,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     savePhotoQuality(next).catch((error) => setNote(errorText(error)));
   }
 
-  type Picked = { name: string; mime: string; source: Source; w?: number; h?: number; sticker?: true; hidden?: true; once?: true; close?: () => void };
+  type Picked = { name: string; mime: string; source: Source; w?: number; h?: number; sticker?: true; hidden?: true; once?: true; tb?: string; close?: () => void };
 
   // Sends a photo or file to the contact picked, or to `to` when it is `forwarded` there: its chunks
   // to our relay, then, end-to-end encrypted, where they are and their key. Kept here as it went.
@@ -5578,6 +5578,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       kind,
       ...(picked.w && picked.h ? { w: picked.w, h: picked.h } : {}),
       ...(picked.sticker ? { sticker: true as const } : picked.hidden ? { hidden: true as const, ...(picked.once ? { once: true as const } : {}) } : picked.once ? { once: true as const } : {}),
+      // A photo's small preview, which their chat shows blurred until the photo is there.
+      ...(picked.tb ? { tb: picked.tb } : {}),
     };
     // Picked to go later (laterFor): kept here, and handed to the relay for then.
     const later = forwarded ? null : takeLaterFor();
@@ -5750,7 +5752,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     afterSheet(() =>
       void sendAttachment('photo', async () => {
         const photo = await pickPhoto(from, quality);
-        return photo && { name: photo.name, mime: photo.mime, source: bytesSource(photo.bytes), w: photo.w, h: photo.h, ...(hidden || once ? { hidden: true as const } : {}), ...(once ? { once: true as const } : {}) };
+        return photo && { name: photo.name, mime: photo.mime, source: bytesSource(photo.bytes), w: photo.w, h: photo.h, ...(hidden || once ? { hidden: true as const } : {}), ...(once ? { once: true as const } : photo.tb && !hidden ? { tb: photo.tb } : {}) };
       }),
     );
   }

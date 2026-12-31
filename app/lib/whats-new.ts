@@ -29,6 +29,7 @@ export const NEXT: Changes = {
     mark("**Record a call**: in an Erevos call between two, **Record call** asks the other side first, and only after their yes is the sound recorded. Both of you see it the whole time, and either can stop it. It stays in the chat, encrypted, and goes with it into your backups. Both sides need this version."),
     mark("**Erevos Help with one tap**: its link in the guide, and a button in Settings, download it in Erevos, with no web page. Erevos checks its signature, and Android asks to install it."),
     mark("**Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and Settings say why and what to do, where the option only disappeared."),
+    mark("**Photos show at once, blurred, while they come**: a very small picture of the photo travels inside the encrypted message and holds its place until the photo is there. A photo is sent and taken on the connection already open, and shows as soon as it is on the phone. Not for hidden photos or photos to see once."),
   ],
   underTheHood: [
     mark("**Messages go and come faster**: Erevos keeps its connection to the server open for a few minutes, where each message opened a new one. The marks that a message arrived or was read go at once, where they could take a quarter of a minute."),

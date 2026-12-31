@@ -26,6 +26,7 @@ import {
   fitsSticker,
   isFileMeta,
   isIdList,
+  isThumb,
   newFileId,
   readChunk,
   saveChunk,
@@ -179,26 +180,29 @@ export function readOffer(value: unknown, most = MAX_FILE, straight = false): Fi
           : v.once === true && isFileMeta({ ...meta, once: true })
             ? { once: true as const }
             : {};
+  // A photo's small preview, when it says one that is well formed: one that is not is left out, and
+  // the photo comes as from an Erevos before it. None of a sticker, nor of one hidden or to see once.
+  const thumb = meta.kind === 'photo' && v.sticker !== true && v.hidden !== true && v.once !== true && isThumb(v.tb) ? { tb: v.tb } : {};
   if (v.via === 'nostr') {
     // Pieces in wraps: as many as the photo takes, each 32 KB, the last less.
     if (v.relay !== 'nostr' || meta.size > NOSTR_PHOTO_MOST || v.chunk !== NOSTR_PIECE || v.ids.length !== Math.max(1, Math.ceil(meta.size / room(NOSTR_PIECE))) * ID_HEX) return null;
-    return { ...meta, ...sticker, relay: 'nostr', ids: v.ids, key: v.key, chunk: NOSTR_PIECE, via: 'nostr' };
+    return { ...meta, ...sticker, ...thumb, relay: 'nostr', ids: v.ids, key: v.key, chunk: NOSTR_PIECE, via: 'nostr' };
   }
   if (v.via === 'blossom') {
     // One blob on a file server: its address and hash.
     if (v.relay !== 'blossom' || meta.size > NOSTR_FILE_MOST || typeof v.url !== 'string' || !/^https:\/\/\S+$/.test(v.url) || v.url.length > 2048) return null;
     if (typeof v.x !== 'string' || !/^[0-9a-f]{64}$/.test(v.x) || v.ids !== v.x.slice(0, ID_HEX) || v.chunk !== BLOB_CHUNK) return null;
-    return { ...meta, ...sticker, relay: 'blossom', ids: v.ids, key: v.key, chunk: BLOB_CHUNK, via: 'blossom', url: v.url, x: v.x };
+    return { ...meta, ...sticker, ...thumb, relay: 'blossom', ids: v.ids, key: v.key, chunk: BLOB_CHUNK, via: 'blossom', url: v.url, x: v.x };
   }
   const plan = chunkPlan(meta.size);
   const str = typeof v.str === 'string' && /^[0-9a-f]{16}$/.test(v.str) ? v.str : undefined;
   if (v.via === 'straight') {
     if (!straight || !str || v.relay !== 'straight' || v.ids !== NOWHERE || v.chunk !== plan.chunk) return null;
-    return { ...meta, ...sticker, relay: 'straight', ids: NOWHERE, key: v.key, chunk: v.chunk, via: 'straight', str };
+    return { ...meta, ...sticker, ...thumb, relay: 'straight', ids: NOWHERE, key: v.key, chunk: v.chunk, via: 'straight', str };
   }
   if (v.via !== undefined || !isRelayAddress(v.relay)) return null;
   if (v.chunk !== plan.chunk || v.ids.length !== plan.count * ID_HEX) return null;
-  return { ...meta, ...sticker, relay: v.relay, ids: v.ids, key: v.key, chunk: v.chunk, ...(str && straight ? { str } : {}) };
+  return { ...meta, ...sticker, ...thumb, relay: v.relay, ids: v.ids, key: v.key, chunk: v.chunk, ...(str && straight ? { str } : {}) };
 }
 
 /** The words a file larger than OLD_MOST goes with, all an Erevos from before 3.0.3 shows of it. */
@@ -226,13 +230,15 @@ export function readFileSaid(value: { file?: unknown; big?: unknown }, straight 
 
 // What a file to send says of itself, cleaned: a sticker only while it is small enough to be one,
 // hidden only when a photo and not a sticker, to see once only when hidden, shared chats only when a file,
-// to hear once only when a sound file.
-function shaped({ sticker, hidden, once, history, ...meta }: Omit<FileMeta, 'size'>, size: number): FileMeta {
+// to hear once only when a sound file, a small preview only of a photo that is none of those.
+function shaped({ sticker, hidden, once, history, tb, ...meta }: Omit<FileMeta, 'size'>, size: number): FileMeta {
   const clean: FileMeta = { ...meta, name: cleanFileName(meta.name), mime: cleanMime(meta.mime), size };
   if (sticker && fitsSticker(clean)) return { ...clean, sticker };
   if (history && clean.kind === 'file') return { ...clean, history };
   if (once && !hidden && isFileMeta({ ...clean, once })) return { ...clean, once };
-  return hidden && clean.kind === 'photo' ? { ...clean, hidden, ...(once ? { once } : {}) } : clean;
+  if (hidden && clean.kind === 'photo') return { ...clean, hidden, ...(once ? { once } : {}) };
+  // A photo's small preview: only of one that shows in the chat as it is.
+  return clean.kind === 'photo' && isThumb(tb) ? { ...clean, tb } : clean;
 }
 
 /** Where a file that came is, until it is taken: its chunks are still on the relay. */
@@ -409,7 +415,8 @@ export function takesItself(own: Relay | null, from: FileFrom): boolean {
  * server's limits, leaves what came: the next goes on from there, and deleting the message deletes it.
  */
 export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progress, leave?: boolean | TakenFiles, place: PiecePlace | null = null, itself = false, torChat = !!own?.torChat, goOn = false): Promise<FileRef> {
-  const { from, ...taken } = ref;
+  // Its small preview has done its part once the photo is here.
+  const { from, tb: _tb, ...taken } = ref;
   if (!from) return ref;
   // Taken by itself (`itself`), never from where its sender chose straight: see takesItself.
   if (itself && !takesItself(own, from)) throw new FileMissingError();
@@ -426,6 +433,7 @@ export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progr
   const whole = await keptPieces(ref, key);
   const kept = whole.count === ref.count && whole.size === ref.size;
   const session = await RelaySession.open(at, true);
+  let clearing = false;
   try {
     let size = whole.size;
     for (let n = whole.count; n < ref.count; n++) {
@@ -436,16 +444,41 @@ export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progr
       progress?.(n + 1, ref.count);
     }
     if (!kept && size !== ref.size) throw new FileDamagedError();
-    // Taken: the relay need not keep it. One it cannot delete expires there.
-    if (!left) for (const id of ids) await deleteChunk(session, id, via).catch(() => false);
+    // Taken: the relay need not keep it. One it cannot delete expires there. The file is here, so
+    // it shows now; the relay is told on the same connection after, which closes then (filesCleared).
+    if (!left) {
+      clearing = true;
+      clearAway(session, ids, via);
+    }
   } catch (error) {
     if (!kept && !(goOn && (isCut(error) || canTryLater(error)))) await deleteChunks(ref.id, ref.count).catch(() => undefined);
     throw error;
   } finally {
-    session.close();
+    if (!clearing) session.close();
   }
   watch?.taken(from, left);
   return taken;
+}
+
+// The files taken whose chunks are being deleted from their relay now.
+const leaving = new Set<Promise<void>>();
+
+// Deletes a taken file's chunks from the relay, one after another, then closes the connection.
+function clearAway(session: RelaySession, ids: Uint8Array[], via?: string): void {
+  const gone = (async () => {
+    try {
+      for (const id of ids) await deleteChunk(session, id, via).catch(() => false);
+    } finally {
+      session.close();
+    }
+  })();
+  leaving.add(gone);
+  void gone.finally(() => leaving.delete(gone));
+}
+
+/** Once the relays were told to let go of every file taken so far (takeFile does not wait for it). */
+export async function filesCleared(): Promise<void> {
+  while (leaving.size > 0) await Promise.all([...leaving]);
 }
 
 // How many chunks of `ref` are kept here from its first on, each one opening, and how much of the

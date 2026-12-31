@@ -1755,7 +1755,10 @@ até 200 MB. Abaixo deles, **Qualidade da foto** define como as fotos vão, e o 
   arquivo HEIC ou AVIF, ou maior, o Erevos pergunta antes, pois não consegue tirá-los dele.
 - **90%** e **75%:** uma foto nova, menor, mais rápida de enviar, que não diz nada além da imagem.
 
-As fotos e os arquivos da pessoa de até 32 MB chegam sozinhos; toque num maior para baixá-lo. Toque numa foto para
+As fotos e os arquivos da pessoa de até 32 MB chegam sozinhos; toque num maior para baixá-lo.
+Até a foto chegar, o lugar dela mostra-a pequena e desfocada: essa pequena imagem veio dentro da mensagem
+criptografada. Uma foto escondida e uma foto de visualização única não a têm, nem a de um Erevos mais antigo.
+Toque numa foto para
 vê-la na tela inteira, com o tamanho dela: dois dedos ou um toque duplo a ampliam, um dedo a move enquanto está
 ampliada, e um toque esconde ou mostra o que há em volta. Toque num arquivo para salvá-lo. O Erevos gira com o
 telefone enquanto **Girar automaticamente** estiver ativado nele, e uma foto vista sozinha gira mesmo quando está

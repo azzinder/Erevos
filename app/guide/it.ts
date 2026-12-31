@@ -1761,7 +1761,10 @@ Erevos se lo ricorda:
   per un file HEIC o AVIF, o più grande, Erevos chiede prima, perché non può toglierli.
 - **90%** e **75%:** una foto nuova, più piccola, più veloce da inviare, che non dice nient’altro che la sua immagine.
 
-Le sue foto e i suoi file fino a 32 MB arrivano da soli; tocca uno più grande per prenderlo. Tocca una foto per
+Le sue foto e i suoi file fino a 32 MB arrivano da soli; tocca uno più grande per prenderlo.
+Finché una foto non è arrivata, il suo posto la mostra piccola e sfocata: quella piccola immagine è arrivata
+dentro il messaggio cifrato. Una foto nascosta e una foto da vedere una volta non ce l'hanno, né quella di un Erevos più vecchio.
+Tocca una foto per
 vederla a tutto schermo, con le sue dimensioni: due dita o un doppio tocco la ingrandiscono, un dito la sposta mentre
 è ingrandita, e un tocco nasconde o mostra ciò che ha intorno. Tocca un file per salvarlo. Erevos ruota con il
 telefono finché la sua **Rotazione automatica** è attiva, e una foto mostrata da sola ruota anche quando è

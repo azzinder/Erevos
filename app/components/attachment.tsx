@@ -22,6 +22,11 @@ import { Button, Row, Text } from './ui';
 import { ScreenModal } from './behind-lock';
 import { plainError } from '../lib/error-text';
 
+// How much a photo's small preview is blurred as it shows in place of the photo: it is 32 pixels
+// at its longer side, so drawn this large it is soft already. On a phone the blur is counted in the
+// picture's own pixels, in a browser in those of the screen.
+const THUMB_BLUR = Platform.OS === 'web' ? 10 : 1;
+
 // Photos and files in a thread, a contact's (app/chat.tsx) or a group's (components/group-chat.tsx): each in
 // its bubble, and the one looked at on its own, to save. They are sent from the panel under the
 // message bar (components/composer.tsx). A photo is read into memory to show, never written out
@@ -131,6 +136,18 @@ export function Attachment({ file, uri, state, ink, mine }: { file: FileRef; uri
     // and the bubble's colour as a chat opens (#222).
     const quiet = withAlpha(colors.text, 0.08);
     if (!uri && beingRead && !status) return <View style={{ width, height, borderRadius: radius.md, backgroundColor: quiet }} accessibilityLabel={t('Photo')} />;
+    // Not here yet, and it came with its small preview: that shows, blurred, with how far the photo is.
+    if (!uri && file.tb)
+      return (
+        <View style={{ width, height, borderRadius: radius.md, overflow: 'hidden', backgroundColor: quiet }}>
+          <Image source={{ uri: `data:image/jpeg;base64,${file.tb}` }} style={{ width, height }} resizeMode="cover" blurRadius={THUMB_BLUR} accessibilityLabel={t('Photo')} />
+          {status ? (
+            <View style={{ ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'flex-end', padding: space.sm }}>
+              <Text style={{ color: '#FFFFFF', fontSize: 13, textAlign: 'center', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: radius.md, overflow: 'hidden', paddingHorizontal: space.sm, paddingVertical: 2 }}>{status}</Text>
+            </View>
+          ) : null}
+        </View>
+      );
     return uri ? (
       <Image source={{ uri }} style={{ width, height, borderRadius: radius.md, backgroundColor: quiet }} resizeMode="cover" resizeMethod="resize" accessibilityLabel={t('Photo')} />
     ) : (

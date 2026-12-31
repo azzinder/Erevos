@@ -25,6 +25,10 @@ and 0.1.15 never came out.
   it in Erevos, with no web page. Erevos checks that it is signed as itself, and Android asks to install it (#285).
 - **Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and **Lock and
   second password** say why and what to do, and look again when you come back; the option only disappeared (#287).
+- **Photos show at once, blurred, while they come**: a very small picture of the photo (32 pixels at its longer side)
+  travels inside the encrypted message and holds the photo's place in the chat until it is there. Not for a hidden photo
+  or one to see once, and an Erevos from before shows the photo as it did. The message that says where a photo is grows
+  to the size of a text of a few lines (#292).
 
 ### Under the hood
 
@@ -34,6 +38,9 @@ and 0.1.15 never came out.
   took 0.64 s, and 20 messages that waited show in 1.7 s where they took 6.4 s. Nothing changes on the server.
   Connections with the phone's token and those that read contacts' queues stay apart, as before
   (docs/threat-model.md) (#292).
+- **Photos and files wait less**: they go to the server and come from it on the connection already open, and one that
+  came shows as soon as it is on the phone; the server is told to let go of it after, where the phone waited for that
+  first (#292).
 - **«Delivered» and «read» marks go at once**: they waited behind the app's own wait at the server, 12 seconds in the
   middle case, and so did a message written just as one came in (#292).
 

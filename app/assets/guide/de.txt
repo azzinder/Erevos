@@ -1870,7 +1870,10 @@ Erevos merkt es sich:
   eigenen Namen; bei einer HEIC- oder AVIF-Datei, oder einer größeren, fragt Erevos erst, da es das dort nicht entfernen kann.
 - **90%** und **75%:** ein neues, kleineres Foto, schneller zu senden, das nichts außer seinem Bild sagt.
 
-Fotos und Dateien des Kontakts bis 32 MB kommen von selbst; tippe auf ein größeres, um es zu holen. Tippe auf ein
+Fotos und Dateien des Kontakts bis 32 MB kommen von selbst; tippe auf ein größeres, um es zu holen.
+Bis ein Foto da ist, zeigt sein Platz es klein und unscharf: Dieses kleine Bild kam in der verschlüsselten
+Nachricht. Ein verstecktes Foto und ein Foto zum einmaligen Ansehen haben keines, ebenso eines von einem älteren Erevos.
+Tippe auf ein
 Foto, um es auf dem ganzen Bildschirm zu sehen, mit seiner Größe: Zwei Finger oder zweimal Tippen zoomen hinein, ein
 Finger verschiebt es, solange es gezoomt ist, und einmal Tippen blendet aus oder ein, was darum ist. Tippe auf eine
 Datei, um sie zu speichern. Erevos dreht sich mit dem Telefon, solange dort **Automatisch drehen** an ist, und ein

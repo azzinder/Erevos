@@ -19,6 +19,7 @@ import {
   FileDamagedError,
   FileGoneError,
   FileMissingError,
+  filesCleared,
   keepFile,
   offerRef,
   openChunk,
@@ -287,7 +288,8 @@ test('a file goes to our relay and comes through theirs, then leaves the relay',
   assert.equal(taken.from, undefined);
   assert.deepEqual(await readFile(taken), data);
 
-  // Deleted from our relay once taken.
+  // Deleted from our relay once taken: told after the file is here, not waited for.
+  await filesCleared();
   const session = await RelaySession.open({ url: mine });
   assert.equal(await getChunk(session, Uint8Array.from(Buffer.from(offer.ids.slice(0, 48), 'hex'))), null);
   session.close();

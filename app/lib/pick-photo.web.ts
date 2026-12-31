@@ -4,6 +4,7 @@
 
 import { bitmapOf } from './bitmap.web';
 import { cleanJpeg, cleanPng, isJpeg, isPng, photoSize } from './photo';
+import { isThumb } from '../lock/attachment-files';
 import { t } from './i18n';
 
 // A photo to send, as pick-photo.ts, on a computer: from the computer's files, no camera. A new
@@ -12,7 +13,7 @@ import { t } from './i18n';
 
 export type PhotoQuality = 'original' | 90 | 75;
 
-export type PickedPhoto = { name: string; mime: string; bytes: Uint8Array; w?: number; h?: number };
+export type PickedPhoto = { name: string; mime: string; bytes: Uint8Array; w?: number; h?: number; tb?: string };
 
 export const CAN_TAKE_PHOTOS = false;
 
@@ -47,8 +48,36 @@ export async function pickPhoto(_from: 'photos' | 'camera', quality: PhotoQualit
   return photoToSend(file, quality);
 }
 
-/** A photo made ready to send at `quality`: as it is, cleaned of what it says besides its picture, or drawn anew as a JPEG. */
+// How long the longer side of a photo's small preview is, pixels.
+const THUMB_SIDE = 32;
+
+// The photo drawn anew very small, as base64 JPEG: its preview (pick-photo.ts thumbOf). None when
+// the browser cannot draw it, or it would not fit a message.
+async function thumbOf(file: Blob): Promise<string | undefined> {
+  try {
+    const image = await bitmapOf(file);
+    const scale = THUMB_SIDE / Math.max(image.width, image.height, 1);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
+    image.close();
+    const said = canvas.toDataURL('image/jpeg', 0.4);
+    const tb = said.startsWith('data:image/jpeg;base64,') ? said.slice('data:image/jpeg;base64,'.length) : '';
+    return isThumb(tb) ? tb : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** A photo made ready to send at `quality`, with its small preview: as it is, cleaned of what it says besides its picture, or drawn anew as a JPEG. */
 export async function photoToSend(file: Blob, quality: PhotoQuality): Promise<PickedPhoto> {
+  const photo = await readyPhoto(file, quality);
+  const tb = await thumbOf(file);
+  return tb ? { ...photo, tb } : photo;
+}
+
+async function readyPhoto(file: Blob, quality: PhotoQuality): Promise<PickedPhoto> {
   if (quality !== 'original') return reencode(file, quality);
   const bytes = new Uint8Array(await file.arrayBuffer());
   try {

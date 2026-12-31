@@ -1433,20 +1433,8 @@ async function onKept(key: string, bytes: Uint8Array, signal?: AbortSignal): Pro
     if (signal?.aborted) throw new Ended();
   }
   for (;;) {
-    const kept = takeKept(key);
+    const kept = await liveKept(key, signal);
     if (!kept) return null;
-    try {
-      if (Date.now() - kept.heard > FRESH_MS * answerScale) {
-        // Not heard from for a while: it says the time first, soon, or it is taken for dead.
-        lineCounts.probed++;
-        const time = await callKept(kept, Uint8Array.of(TIME), PROBE_MS * answerScale, signal);
-        if (time[0] !== OK) throw new RelayUnreachableError(t('lost the connection to the server'), 'lost');
-      }
-    } catch (error) {
-      if (error instanceof Ended) throw error;
-      // Dead, and nothing of the request went: the next one kept, or a new one.
-      continue;
-    }
     try {
       const reply = await callKept(kept, bytes, answerWithin(bytes), signal);
       lineCounts.reused++;
@@ -1457,6 +1445,25 @@ async function onKept(key: string, bytes: Uint8Array, signal?: AbortSignal): Pro
       // It read or waited, and may be asked again, or the relay closed before it did anything: on a
       // new connection, as the kept one died under it.
       return null;
+    }
+  }
+}
+
+// A free connection kept open for `key` that answers, taken (busy) for whoever asked; null when
+// there is none. One not heard from for a while says the time first, soon, or is taken for dead.
+async function liveKept(key: string, signal?: AbortSignal): Promise<Kept | null> {
+  for (;;) {
+    const kept = takeKept(key);
+    if (!kept) return null;
+    if (Date.now() - kept.heard <= FRESH_MS * answerScale) return kept;
+    try {
+      lineCounts.probed++;
+      const time = await callKept(kept, Uint8Array.of(TIME), PROBE_MS * answerScale, signal);
+      if (time[0] === OK) return kept;
+      drop(kept);
+    } catch (error) {
+      if (error instanceof Ended) throw error;
+      // Dead, and nothing of the request went: the next one kept, or a new one.
     }
   }
 }
@@ -2962,14 +2969,25 @@ export class RelaySession {
   // The channel its messages go in, when the relay's key is known (see Channels above).
   private readonly channel: Channel | null;
   private last: Promise<unknown> = Promise.resolve();
+  // The connection kept open (see Connections kept open) it borrowed, given back as it closes; or,
+  // for one it opened itself, where it is kept then for the next request (`after`).
+  private readonly kept: Kept | null;
+  private readonly after: { key: string; tor: boolean; since: number } | null;
+  // A request of it failed, or it closed: its connection is of no more use to it.
+  private failed = false;
+  private closed = false;
+  // Requests asked and not answered yet.
+  private pending = 0;
 
   /** The relay's address. */
   readonly url: string;
 
-  private constructor(url: string, line: Line, channel: Channel | null) {
+  private constructor(url: string, line: Line, channel: Channel | null, kept: Kept | null = null, after: { key: string; tor: boolean; since: number } | null = null) {
     this.url = url;
     this.line = line;
     this.channel = channel;
+    this.kept = kept;
+    this.after = after;
   }
 
   /** Opens it; `files` for the requests of files, which go through Tor only the way 'all'. */
@@ -2983,9 +3001,22 @@ export class RelaySession {
     const throughTor = torTo(relay, files);
     const pin = channelPin(relay);
     if (pin) {
+      // On the connection kept open for the phone's own requests there, when there is one free and
+      // this one would go the same way (files go through Tor only with the way Everything): a photo
+      // then does not wait for a connection to open. Its own otherwise, kept after for the next.
+      const key = throughTor === torTo(relay, false) ? keptKey(relay, pin, throughTor) : null;
+      const kept = key ? await liveKept(key) : null;
+      if (kept) {
+        lineCounts.reused++;
+        return new RelaySession(relay.url, kept.line, kept.channel, kept);
+      }
+      const since = keptSince;
       try {
         const { line, channel, reply } = await openChannel(relay, pin, throughTor, null);
-        if (reply[0] === OK) return new RelaySession(relay.url, line, channel);
+        if (reply[0] === OK) {
+          lineCounts.opened++;
+          return new RelaySession(relay.url, line, channel, null, key ? { key, tor: throughTor, since } : null);
+        }
         line.close();
         throw new RelayUnreachableError(t('cannot reach the server at {url}, or the token is wrong', { url: relay.url }));
       } catch (error) {
@@ -3006,25 +3037,51 @@ export class RelaySession {
       return Promise.reject(error);
     }
     const within = answerWithin(bytes);
+    if (this.closed) return Promise.reject(new RelayError('closed'));
+    this.pending++;
     // A reply that does not come in time ends the connection, and so every request after it; in a
     // channel, so does one it does not hold, as the counts of its messages no longer match.
     const reply = this.last.then(async () => {
       const channel = this.channel;
       if (!channel) return this.line.call(bytes, within);
       try {
-        return channel.open(await this.line.call(channel.seal(bytes), within));
+        const opened = channel.open(await this.line.call(channel.seal(bytes), within));
+        if (this.kept) this.kept.heard = Date.now();
+        return opened;
       } catch (error) {
-        this.line.close();
+        this.failed = true;
+        if (this.kept) drop(this.kept);
+        else this.line.close();
         throw error;
       }
     });
-    this.last = reply.catch(() => undefined);
+    this.last = reply.then(
+      () => void this.pending--,
+      () => void this.pending--,
+    );
     return reply;
   }
 
+  /**
+   * Done with it. A connection borrowed from those kept open goes back to them, and one it opened
+   * in a channel is kept for the next request, once what was asked on it is answered; one a request
+   * failed on, or with requests still not answered, closes, as does one with no channel.
+   */
   close(): void {
-    this.line.close();
+    if (this.closed) return;
+    this.closed = true;
+    // Whether every request asked on it was answered.
+    const idle = this.pending === 0;
+    if (this.kept) {
+      if (this.failed) return;
+      if (idle) rest(this.kept);
+      else drop(this.kept);
+      return;
+    }
+    if (idle && !this.failed && this.channel && this.after && this.after.since === keptSince && !this.line.over()) keep(this.after.key, this.line, this.channel, this.after.tor);
+    else this.line.close();
   }
+
 }
 
 /**

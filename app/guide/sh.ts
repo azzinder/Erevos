@@ -1687,7 +1687,10 @@ Erevos to pamti:
   AVIF datoteku, ili veću, Erevos prvo pita, jer to iz nje ne može ukloniti.
 - **90%** i **75%:** nova, manja fotografija, brža za slanje, koja ne govori ništa osim same slike.
 
-Fotografije i datoteke te osobe do 32 MB stižu same; dodirnite veću da je preuzmete. Dodirnite fotografiju da je
+Fotografije i datoteke te osobe do 32 MB stižu same; dodirnite veću da je preuzmete.
+Dok fotografija ne stigne, na njenom mjestu vidi se mala i mutna: ta mala slika stigla je u šifriranoj
+poruci. Skrivena fotografija i fotografija za jedno gledanje je nemaju, kao ni ona iz starijeg Erevosa.
+Dodirnite fotografiju da je
 vidite preko cijelog ekrana, s njenom veličinom: dva prsta ili dvostruki dodir je uvećavaju, jedan prst je pomjera dok
 je uvećana, a jedan dodir skriva ili prikazuje ono što je oko nje. Dodirnite datoteku da je sačuvate. Erevos se okreće
 s telefonom dok je na telefonu uključeno **Automatsko okretanje**, a fotografija prikazana sama okreće se i kad je

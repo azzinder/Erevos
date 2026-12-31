@@ -130,6 +130,17 @@ Notes:
   circuit of its bunch at that moment. A phone holds one connection more than before for a few
   minutes after it sent something; a relay that takes few connections at once
   (`EREVOS_RELAY_MAX_CONNECTIONS`) fills sooner. Not audited; not tried through Tor.
+- **A photo's small preview** (lock/attachment-files.ts `tb`, lib/attachments.ts). The message that
+  says where a photo is carries a JPEG of it 32 pixels at its longer side, 1.2 KB at most, which the
+  chat shows blurred until the photo is there. It is inside the end-to-end encrypted message, so no
+  relay reads it; the relay sees that message in the third of the four sizes (4096 bytes) where it
+  was in the second, as a text of a few lines is, and it already saw the photo's chunks put on its
+  file store by the same phone. The receiving phone draws that JPEG as the message comes, before
+  anything is tapped, with the system's own decoder, as it does a link's picture and the photos it
+  takes by itself. A photo hidden till tapped, one to see once and a sticker carry none. It is kept
+  on the phone only until the photo is there, or, on the sender's, until the message went. From an
+  Erevos before it a photo comes without one, and an Erevos before it does not read it. Photos in
+  groups do not carry one yet. Not audited.
 - **Post-quantum, and a phone taken.** A chat starts with PQXDH, whose ML-KEM-768 half holds against
   a future quantum computer only while the ML-KEM secret it used stays secret. The contact link's
   is kept for as long as the account, so whoever takes the phone (or a backup) and has such a

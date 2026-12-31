@@ -7,7 +7,9 @@
 // them. What is held: a wait ended from here ends at once, not when the relay's wait runs out; the
 // requests after the first go on the connection kept open, those with the token and those on /read
 // never on the same one; and what a connection that died costs: a server that goes silent, a
-// connection cut between two requests and under one, and a send asked twice shows once.
+// connection cut between two requests and under one, and a send asked twice shows once. A photo
+// goes and comes on the connection kept open too, shows before the relay is told to let go of it,
+// and a connection that dies under it loses nothing.
 // Skipped, with a note, when the core or the relay is not built.
 // Run with: npm run check
 /// <reference types="node" />
@@ -17,6 +19,7 @@ import { createRequire } from 'node:module';
 import { connect, createServer, type Server, type Socket } from 'node:net';
 import { after, test } from 'node:test';
 
+import { bytesSource, filesCleared, offerRef, readFile, readOffer, room, sendFile, takeFile } from '../lib/attachments';
 import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
 import { E2E, toBase64Url } from '../lib/e2e';
@@ -27,11 +30,13 @@ import {
   createQueue,
   dropKeptLines,
   forgetTaken,
+  getChunk,
   keptLineCount,
   lineCounts,
   receiveMessage,
   receiveOnRead,
   relayKey,
+  RelaySession,
   RelayUnreachableError,
   sendMessage,
   setAnswerScale,
@@ -320,4 +325,165 @@ test('a wait goes on a connection kept open, and what it found is read on the sa
   assert.equal(await waitForMessage(relay, queue.recipientId, 0), false);
   assert.equal(opened.length - before, 1);
   assert.equal(keptLineCount(), 2);
+});
+
+const fromHexBytes = (hex: string) => Uint8Array.from(Buffer.from(hex, 'hex'));
+
+test('a photo goes and comes on the connection kept open, and shows before the relay lets go of it', { skip }, async () => {
+  files.clear();
+  const { relay, opened } = await proxied();
+  const queue = await createQueue(relay);
+  await sendMessage(relay, queue.senderId, one(1));
+  await settled();
+  const before = opened.length;
+  const data = randomBytes(room(1024 * 1024) + 5000);
+  const { ref, offer } = await sendFile(relay, bytesSource(data), { name: 'p.jpg', mime: 'image/jpeg', kind: 'photo' });
+  assert.equal(opened.length - before, 0, 'the photo went on the connection the message left open');
+  assert.equal(ref.count, 2);
+  assert.equal(keptLineCount(), 1, 'and gave it back');
+  // The message that says where it is goes on it too.
+  await sendMessage(relay, queue.senderId, one(2));
+  assert.equal(opened.length - before, 0);
+  // The other side, on the same phone here: taken on the same connection.
+  const waiting = offerRef(readOffer(JSON.parse(JSON.stringify(offer)))!);
+  files.clear();
+  const taken = await takeFile(relay, waiting);
+  assert.deepEqual(await readFile(taken), data, 'here, whole');
+  assert.equal(opened.length - before, 0);
+  // It is here before the relay was told to let go of it: that follows, on the same connection.
+  await filesCleared();
+  const session = await RelaySession.open(relay);
+  assert.equal(await getChunk(session, fromHexBytes(offer.ids.slice(0, 48))), null);
+  assert.equal(await getChunk(session, fromHexBytes(offer.ids.slice(48, 96))), null);
+  session.close();
+  session.close();
+  assert.equal(opened.length - before, 0);
+  assert.equal(keptLineCount(), 1, 'given back once, though closed twice');
+  // And still good for a message.
+  await sendMessage(relay, queue.senderId, one(3));
+  assert.equal(opened.length - before, 0);
+});
+
+test('a photo while the connection kept open is busy opens its own, kept after', { skip }, async () => {
+  files.clear();
+  const { relay, opened } = await proxied();
+  const queue = await createQueue(relay);
+  const before = opened.length;
+  // A wait holds the one connection there is, the one that made the queue.
+  const waited = waitForMessage(relay, queue.recipientId, 20);
+  await pause(200);
+  const data = randomBytes(1000);
+  const { offer } = await sendFile(relay, bytesSource(data), { name: 'a.bin', mime: 'application/octet-stream', kind: 'file' });
+  assert.equal(opened.length - before, 1);
+  assert.equal(keptLineCount(), 2, 'the photo\'s own connection stays for the next request');
+  await sendMessage(relay, queue.senderId, one(1));
+  assert.equal(await waited, true);
+  assert.equal(opened.length - before, 1);
+  const taken = await takeFile(relay, offerRef(readOffer(JSON.parse(JSON.stringify(offer)))!));
+  assert.equal(taken.from, undefined);
+  await filesCleared();
+  assert.equal(opened.length - before, 1);
+});
+
+test('the server goes silent under a photo: nothing of it is kept, and it goes whole the next time', { skip }, async () => {
+  files.clear();
+  setAnswerScale(0.02);
+  try {
+    const { relay, opened, silence } = await proxied();
+    const queue = await createQueue(relay);
+    await sendMessage(relay, queue.senderId, one(1));
+    await settled();
+    const data = randomBytes(3000);
+    silence();
+    const began = Date.now();
+    await assert.rejects(sendFile(relay, bytesSource(data), { name: 'p.jpg', mime: 'image/jpeg', kind: 'photo' }), (error) => error instanceof RelayUnreachableError);
+    assert.ok(Date.now() - began < 5000, `${Date.now() - began} ms`);
+    assert.equal(files.size, 0, 'no chunk of it stays on the phone');
+    assert.equal(keptLineCount(), 0, 'the dead connection is given up');
+    // The same photo again: on a new connection, whole.
+    const before = opened.length;
+    const { ref, offer } = await sendFile(relay, bytesSource(data), { name: 'p.jpg', mime: 'image/jpeg', kind: 'photo' });
+    assert.equal(opened.length - before, 1);
+    assert.deepEqual(await readFile(ref), data);
+    files.clear();
+    assert.deepEqual(await readFile(await takeFile(relay, offerRef(readOffer(JSON.parse(JSON.stringify(offer)))!))), data);
+    await filesCleared();
+  } finally {
+    setAnswerScale(1);
+  }
+});
+
+test('a connection kept open that died while idle is found out before a photo goes on it', { skip }, async () => {
+  files.clear();
+  setAnswerScale(0.05);
+  try {
+    const { relay, opened, silence } = await proxied();
+    const queue = await createQueue(relay);
+    await sendMessage(relay, queue.senderId, one(1));
+    await settled();
+    silence();
+    ageKeptLines(60_000);
+    const before = opened.length;
+    const probed = lineCounts.probed;
+    const data = randomBytes(2000);
+    const { ref } = await sendFile(relay, bytesSource(data), { name: 'p.jpg', mime: 'image/jpeg', kind: 'photo' });
+    assert.equal(lineCounts.probed - probed, 1, 'asked the time first');
+    assert.equal(opened.length - before, 1, 'and the photo went on a new connection');
+    assert.deepEqual(await readFile(ref), data);
+  } finally {
+    setAnswerScale(1);
+  }
+});
+
+test('cut while a photo comes: what came stays to go on from, and the photo is whole after', { skip }, async () => {
+  files.clear();
+  const { relay, cut } = await proxied();
+  const data = randomBytes(room(1024 * 1024) * 2 + 77);
+  const { offer } = await sendFile(relay, bytesSource(data), { name: 'p.jpg', mime: 'image/jpeg', kind: 'photo' });
+  const waiting = offerRef(readOffer(JSON.parse(JSON.stringify(offer)))!);
+  files.clear();
+  let cutOnce = false;
+  await assert.rejects(
+    takeFile(
+      relay,
+      waiting,
+      (done) => {
+        // After its first chunk, the connection is lost.
+        if (done === 1 && !cutOnce) {
+          cutOnce = true;
+          cut();
+        }
+      },
+      undefined,
+      null,
+      false,
+      false,
+      true,
+    ),
+  );
+  assert.ok(cutOnce);
+  assert.equal(keptLineCount(), 0);
+  // Taken again: from where it stopped, on a new connection, and whole. Twice changes nothing.
+  const taken = await takeFile(relay, waiting, undefined, undefined, null, false, false, true);
+  assert.deepEqual(await readFile(taken), data);
+  await filesCleared();
+  assert.deepEqual(await readFile(await takeFile(relay, taken)), data);
+});
+
+test('the network changes while a photo goes: it finishes on its connection, which is not kept after', { skip }, async () => {
+  files.clear();
+  const { relay, open } = await proxied();
+  const queue = await createQueue(relay);
+  await sendMessage(relay, queue.senderId, one(1));
+  await settled();
+  assert.equal(keptLineCount(), 1);
+  const session = await RelaySession.open(relay, true);
+  // As the network changes (lib/network-change.ts), every kept connection is dropped; the one a file is on only let go of.
+  dropKeptLines();
+  assert.equal(keptLineCount(), 0);
+  assert.equal(await getChunk(session, new Uint8Array(24)), null, 'it still answers what it is asked');
+  session.close();
+  await pause(100);
+  assert.equal(keptLineCount(), 0);
+  assert.equal(open().length, 0, 'and closed once done');
 });

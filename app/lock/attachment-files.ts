@@ -38,8 +38,20 @@ export function readSharedMark(value: unknown): SharedMark | null {
  * sticker, whether it is hidden till tapped (`hidden`: blurred in the chat, whole once opened), whether
  * it is to see once (`once`, always hidden too: never shown in the chat, and let go of once seen,
  * lib/see-once.ts), and for a file, whether it is imported chats a contact shared (`history`).
+ * `tb`: a photo's small preview (isThumb), which the chat shows blurred until the photo is here; it
+ * goes inside the message, and is kept only until then (lock/history.ts). Never of a sticker, nor of
+ * a photo that is hidden or to see once.
  */
-export type FileMeta = { name: string; mime: string; kind: FileKind; size: number; w?: number; h?: number; sticker?: true; hidden?: true; once?: true; history?: SharedMark };
+export type FileMeta = { name: string; mime: string; kind: FileKind; size: number; w?: number; h?: number; sticker?: true; hidden?: true; once?: true; history?: SharedMark; tb?: string };
+
+/** The longest small preview of a photo (FileMeta.tb), base64 letters: with it the message of a photo of a few chunks fits the third size the core pads one to (4096). */
+export const MAX_THUMB = 1600;
+const THUMB = /^\/9j\/[A-Za-z0-9+/]+={0,2}$/;
+
+/** Whether `value` is a photo's small preview: a small JPEG, base64, as a link's picture is (lib/chat-parts.ts). */
+export function isThumb(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= MAX_THUMB && THUMB.test(value);
+}
 
 /** The largest photo that goes as a sticker. */
 export const MAX_STICKER = 100 * 1000;
@@ -149,7 +161,8 @@ export function isFileMeta(value: unknown): value is FileMeta {
     (v.sticker === undefined || (v.sticker === true && fitsSticker(v as FileMeta))) &&
     (v.hidden === undefined || (v.hidden === true && v.kind === 'photo' && !v.sticker)) &&
     (v.once === undefined || (v.once === true && (v.hidden === true || (v.kind === 'file' && SOUND.test(v.mime) && v.history === undefined)))) &&
-    (v.history === undefined || (v.kind === 'file' && readSharedMark(v.history) !== null))
+    (v.history === undefined || (v.kind === 'file' && readSharedMark(v.history) !== null)) &&
+    (v.tb === undefined || (isThumb(v.tb) && v.kind === 'photo' && !v.sticker && !v.hidden && !v.once))
   );
 }
 

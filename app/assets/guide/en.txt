@@ -1631,7 +1631,10 @@ Erevos remembers it:
   AVIF file, or a larger one, Erevos asks first, as it cannot take them out of it.
 - **90%** and **75%:** a new, smaller photo, quicker to send, that says nothing but its picture.
 
-Their photos and files up to 32 MB come by themselves; tap a bigger one to take it. Tap a photo to see it on the whole
+Their photos and files up to 32 MB come by themselves; tap a bigger one to take it.
+Until a photo is here, its place shows it small and blurred: that small picture came inside the encrypted
+message. A hidden photo and a photo to see once have none, nor does one from an older Erevos.
+Tap a photo to see it on the whole
 screen, with its size: two fingers or a double tap zoom in, one finger moves it while zoomed, and a tap hides or shows
 what is around it. Tap a file to save it. Erevos turns with the phone while the phone's **Auto-rotate** is on, and a
 photo shown on its own turns with it even when it is off. **Save** puts a copy in a folder you choose the first time,

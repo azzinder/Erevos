@@ -294,13 +294,22 @@ function partsOf(more: More | undefined): Parts {
   };
 }
 
+// A photo's small preview (FileMeta.tb) is kept only while it has a use: ours until the message
+// went, theirs until the photo is here. After that the photo itself shows, and the preview would
+// only make every opening of the space read more.
+function lean(file: FileRef, mine: boolean, mark: number): FileRef {
+  if (file.tb === undefined || (mine ? mark === WAITING : file.from !== undefined)) return file;
+  const { tb: _tb, ...rest } = file;
+  return rest;
+}
+
 function pack({ at, mine, text, tag, until = 0, lasts = 0, mark = 0, voice, file, held, heldFor, quiet, ...parts }: Fields): Kept {
   const more: More = {
     ...(held ? { h: held.id, r: held.relay, ...(heldFor ? { g: heldFor } : {}) } : {}),
     ...(quiet ? { q: 1 as const } : {}),
     ...moreOf(parts),
   };
-  const kept: Kept = [at, mine ? 1 : 0, text, tag, until, until ? 0 : lasts, mark, voice ?? 0, file ?? 0, Object.keys(more).length > 0 ? more : undefined];
+  const kept: Kept = [at, mine ? 1 : 0, text, tag, until, until ? 0 : lasts, mark, voice ?? 0, file ? lean(file, mine, mark) : 0, Object.keys(more).length > 0 ? more : undefined];
   while (kept.length > 4 && !kept[kept.length - 1]) kept.pop();
   return kept;
 }

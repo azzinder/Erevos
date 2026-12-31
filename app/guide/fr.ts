@@ -1857,7 +1857,10 @@ souvient :
   pour un fichier HEIC ou AVIF, ou plus grand, Erevos demande d’abord, car il ne peut pas les en retirer.
 - **90%** et **75% :** une nouvelle photo, plus petite, plus rapide à envoyer, qui ne dit rien d’autre que son image.
 
-Leurs photos et fichiers jusqu’à 32 Mo arrivent tout seuls ; appuie sur un plus gros pour le récupérer. Appuie sur une
+Leurs photos et fichiers jusqu’à 32 Mo arrivent tout seuls ; appuie sur un plus gros pour le récupérer.
+Tant qu’une photo n’est pas là, sa place la montre petite et floue : cette petite image est venue dans le
+message chiffré. Une photo cachée et une photo à voir une fois n’en ont pas, ni celle d’un Erevos plus ancien.
+Appuie sur une
 photo pour la voir sur tout l’écran, avec sa taille : deux doigts ou un double appui zooment, un doigt la déplace tant
 qu’elle est zoomée, et un appui cache ou montre ce qu’il y a autour. Appuie sur un fichier pour l’enregistrer. Erevos
 tourne avec le téléphone tant que sa **Rotation automatique** est activée, et une photo montrée seule tourne même

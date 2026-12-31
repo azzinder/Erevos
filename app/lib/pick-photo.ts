@@ -7,6 +7,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
 import { cleanGif, cleanJpeg, cleanPng, isGif, isJpeg, isPng, photoSize } from './photo';
+import { isThumb } from '../lock/attachment-files';
 import { t } from './i18n';
 import { whilePicking } from './picking';
 
@@ -18,7 +19,8 @@ import { whilePicking } from './picking';
 /** How a photo goes: as it was, or made smaller at 90% or 75% JPEG quality. */
 export type PhotoQuality = 'original' | 90 | 75;
 
-export type PickedPhoto = { name: string; mime: string; bytes: Uint8Array; w?: number; h?: number };
+/** `tb`: its small preview, for the chat to show blurred on the other side until the photo is there (FileMeta.tb). */
+export type PickedPhoto = { name: string; mime: string; bytes: Uint8Array; w?: number; h?: number; tb?: string };
 
 export const CAN_TAKE_PHOTOS = true;
 
@@ -41,8 +43,35 @@ async function reencode(uri: string, quality: number): Promise<PickedPhoto> {
   }
 }
 
-/** The photo at `uri` (as the picker gives one, or as another app shared it, lib/share-in.ts), made ready to send at `quality`. */
+// How long the longer side of a photo's small preview is, pixels.
+const THUMB_SIDE = 32;
+
+// The photo at `uri` drawn anew very small, as base64 JPEG: its preview. None when it cannot be
+// drawn, or would not fit a message; the photo goes without one then.
+async function thumbOf(uri: string, w?: number, h?: number): Promise<string | undefined> {
+  try {
+    const image = await ImageManipulator.manipulate(uri)
+      .resize(w && h && h > w ? { height: THUMB_SIDE } : { width: THUMB_SIDE })
+      .renderAsync();
+    const saved = await image.saveAsync({ compress: 0.4, format: SaveFormat.JPEG, base64: true });
+    const file = new File(saved.uri);
+    if (file.exists) file.delete();
+    return isThumb(saved.base64) ? saved.base64 : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The photo at `uri` (as the picker gives one, or as another app shared it, lib/share-in.ts), made ready to send at `quality`, with its small preview. */
 export async function preparePhoto(asset: Pick<ImagePicker.ImagePickerAsset, 'uri' | 'mimeType' | 'width' | 'height'>, quality: PhotoQuality): Promise<PickedPhoto> {
+  // Drawn beside the photo's own making, off this thread, so it adds little to the wait.
+  const thumb = thumbOf(asset.uri, asset.width, asset.height);
+  const photo = await readyPhoto(asset, quality);
+  const tb = await thumb;
+  return tb ? { ...photo, tb } : photo;
+}
+
+async function readyPhoto(asset: Pick<ImagePicker.ImagePickerAsset, 'uri' | 'mimeType' | 'width' | 'height'>, quality: PhotoQuality): Promise<PickedPhoto> {
   if (quality !== 'original') return reencode(asset.uri, quality);
   const bytes = await new File(asset.uri).bytes();
   try {
