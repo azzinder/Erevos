@@ -58,6 +58,33 @@ and 0.1.15 never came out.
   Both of you need Erevos open. Under the code the page says where they type it: **Add a contact** → **Paste it**. A page left while its
   code was still getting ready closes that code too (#295).
 
+- **The Agenda** in **Chat with myself**: a list by day and a week in a grid, where an event is dragged to another hour or day,
+  with **Undo**. It holds your events, the notes with a reminder and the appointments you agree in chats, encrypted, on your
+  own devices only. Hidden chats have one of their own; an appointment there can show in the open one as **Busy**, off
+  until you choose it (#297).
+- **Appointments in chats and groups**: **+** → **Appointment** proposes a time, and it goes into both Agendas once the
+  other side says yes. A new time goes to them first, and either side can cancel. An Erevos from before shows a poll (#297).
+- **Your other calendars, only read**: on Android those of the phone (Google, Samsung and others), and on every device one by its share
+  link (Proton and others), always as they are now. An event of theirs can go to a chat, with **Send its changes too**, or a whole
+  calendar can be brought in once from a .ics file, with nothing twice. Erevos asks Android for a new permission, to read
+  calendars, only when you turn them on (#297).
+- **Photos sent together show as one block**, up to 20, with words under them, looked at first in one sheet. Several can be shared to
+  Erevos at once (#297).
+- **Cover a face or a number before a photo goes**, solid black, with **Find the faces** on Android; cut it, or draw on it. A
+  video can be cut or made smaller, and a paper photographed into a PDF, on the phone alone (Android) (#297).
+- **Reply from the notice** (Android), for a chat you give a sign only you know: the notice shows the sign, never a name or
+  words (#297).
+- **Calls**: answered from a headset, a watch or the car (off at first), a video call in a small window, **Blur around
+  me** in video calls, all on Android, and **Raise hand** in group calls. The call screen says which way the call goes (#297).
+- **Apps that read the screen** (Android): Erevos shows which apps can read what you open, tells you of a new one, and can keep
+  itself from them. On Windows it can hide its window from screenshots and shared screens (#297).
+- **Tell of screenshots**: a chat can say when one of you took a screenshot of it, on Android 14 and later (#297).
+- **Voice messages play on** as you leave their chat, a recording can be paused, and one cut short waits in its chat (#297).
+- **Double tap reacts**, **Read aloud** reads a message with a voice on the device, long messages fold, search can sit by the thumb,
+  and a computer has keys for its chats (#297).
+- **Phones nearby**: looking for them rests for a while when you say so, and **Bluetooth, long range** reaches farther, off at
+  first. LoRa settings go from one radio to another as a code (#297).
+
 ### Under the hood
 
 - **Messages go and come faster**: Erevos keeps its connection to the server open for a few minutes and sends the next
@@ -75,6 +102,10 @@ and 0.1.15 never came out.
   open, and of the server's answers not how many (#292).
 - **«Delivered» and «read» marks go at once**: they waited behind the app's own wait at the server, 12 seconds in the
   middle case, and so did a message written just as one came in (#292).
+- **What went by each way**: Ways counts what was sent and received by each way, in memory only (#297).
+- **Each promise with its check**: docs/promises.md lists what Erevos promises, the code that keeps it and the check that
+  fails if it stops being kept (#297).
+- **A question asked from a chat's details in the browser** showed behind them; it now shows on top (#297).
 
 ## 3.2.4 (2026-12-29)
 

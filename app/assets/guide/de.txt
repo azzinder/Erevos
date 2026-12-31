@@ -432,6 +432,37 @@ Der Server trägt sie nur verschlüsselt.
 - [~] **Aus anderen Chats:** Eine Nachricht aus {+einem Matrix-, XMPP-, Nostr- oder }{-einer }SMS-{+Chat}{-Unterhaltung} kann auch hierher kommen, mit
   einer Erinnerung: **Erinnern** in ihrem Menü.
 
+### Die Agenda {#agenda}
+
+Der Chat mit mir selbst hat oben zwei Reiter: **Notizen**, wie oben beschrieben, und **Agenda**, die nach Tagen zeigt, was vor dir liegt.
+Sie enthält die Ereignisse, die du schreibst, die Notizen mit Erinnerung und die Termine, die du in deinen Chats vereinbarst. Alles
+bleibt verschlüsselt im Space, wie deine Notizen, und geht nur an deine eigenen verknüpften Geräte.
+
+- **Ein Ereignis:** **Neues Ereignis** nimmt einen Titel, Tag und Uhrzeit oder **Ganzer Tag**, einen Ort, wie oft es sich wiederholt und
+  wie lange vorher du erinnert wirst. Die Benachrichtigung des Telefons sagt nur, dass es eine Erinnerung gibt, nie, was darin steht.
+- **Woche:** ein Raster aus Tagen und Stunden. Halte ein Ereignis kurz gedrückt und zieh es auf eine andere Stunde oder einen anderen Tag (mit der Maus zieh es
+  einfach); **Rückgängig** stellt es zurück. Tippe auf eine leere Stelle für ein neues Ereignis dort. Ein Screenreader verschiebt es mit eigenen Aktionen.
+- **Ein Termin mit jemandem:** In einem Chat oder einer Gruppe sendet **+** → **Termin** eine Zeit zum Vereinbaren. Die andere
+  Seite antwortet **Ja**, **Nein** oder **Andere Zeit**, und erst mit einem Ja steht er in beiden Agenden. Ziehst du einen vereinbarten, geht die neue
+  Zeit zuerst an die andere Seite: Bis zu ihrem Ja gilt die alte. Absagen kann ihn jede Seite. Ein älteres Erevos
+  zeigt ihn als Umfrage.
+- **Andere Kalender** stehen auch hier, jeder in seiner eigenen Farbe, und werden **nur gelesen**: Erevos schreibt nichts hinein. Auf
+  Android die des Telefons (Google, Samsung und andere), sobald du es erlaubst, und auf jedem Gerät einer über seinen Link (Proton
+  und andere), der bei jedem Öffnen der Agenda abgefragt wird. Wer einen solchen Link hat, kann diesen Kalender lesen, und sein
+  Server sieht deine Internetadresse, außer Tor trägt es. Die Links bleiben verschlüsselt, nur auf diesem Gerät.
+- **In einem Chat senden** sendet ein Ereignis eines anderen Kalenders als Termin: Titel, Zeit und Ort, die du siehst und
+  vorher ändern kannst, nie seine Gäste, Notizen oder Links. Ist **Auch Änderungen senden** an, wie zu Beginn, geht auch eine Änderung von
+  Zeit, Titel oder Ort in den Chat, sobald du Erevos öffnest. Wird ein Ereignis dort gelöscht, fragt Erevos dich zuerst, ob es die Absage senden soll.
+- **Ereignisse einmal holen** kopiert die Ereignisse des nächsten Jahres aus einer Kalenderdatei (.ics) oder vom Telefon, zum Verschieben und
+  Ändern, wie du magst. Holst du sie erneut, kommt nichts doppelt.
+- **Versteckte Chats** haben eine eigene Agenda in ihrem eigenen Chat mit mir selbst. Bei einem Termin dort setzt
+  **Auch in meiner offenen Agenda zeigen**, zu Beginn aus, nur **Beschäftigt** oder einen Namen, den du schreibst, und die Zeit in die offene: nie,
+  mit wem, und nicht, woher es kommt. So viel sieht, wer deine Chats öffnet. Aus versteckten Chats werden spätere Änderungen eines Ereignisses aus einem anderen
+  Kalender nicht von selbst gesendet.
+
+**Warum:** Ein Kalender verrät sehr viel über einen Menschen. Was du hier vereinbarst, liegt deshalb bei keinem Kalenderdienst: nur auf deinen
+Geräten und auf denen der Menschen, mit denen du es vereinbart hast.
+
 ### Mit Wischgesten navigieren
 
 - **Zurück:** Wische irgendwo auf einem Bildschirm nach rechts, um zurückzugehen, wie es der Zurück-Pfeil tut. Links
@@ -642,6 +673,10 @@ ab Android 8 von einer Adresse, die sich mit ihr ändert. Wer erst an einem Ort 
 so nicht erkennen, dass es dasselbe Telefon ist, zumindest nicht an Erevos. Bestehende Verbindungen bleiben bestehen.
 Telefone mit einem älteren {=Erevos} finden deins, und deins sie, wie bisher.
 
+**Eine Weile ruhen:** Für 15 Minuten oder eine Stunde sucht Erevos kein Telefon in der Nähe, das schont den Akku, und sucht danach
+von selbst wieder. **Bluetooth mit großer Reichweite**, zu Beginn aus, erreicht weiter entfernte Telefone, langsamer, solange Erevos auf dem
+Bildschirm ist; beide Telefone brauchen es eingeschaltet und ein Bluetooth, das es kann.
+
 ## Über LoRa-Funk {#lora}
 
 Mit einem Meshtastic-LoRa-Funkgerät, das per Bluetooth oder USB-C-Kabel mit dem Telefon verbunden ist, erreicht Erevos ein Erevos mit
@@ -740,6 +775,11 @@ mitnehmen lassen würden.
 > ob still oder nicht. Was Erevos sendet, bleibt Ende-zu-Ende-verschlüsselt, aber jeder mit einem Funkgerät kann
 > erkennen, dass deines sendet, wann und wie viel. Mit **Allen in Reichweite gesagt** kann außerdem jeder mit einem
 > Funkgerät seinen Namen lesen und wo es ist.
+
+**Gleiche Einstellungen wie die anderen:** Zwei Funkgeräte hören sich nur mit gleichen Einstellungen. Auf der LoRa-Seite gibt **Meine zeigen** oder **Meine kopieren**
+deine als Code an die anderen, der mit EREVOS-LORA beginnt, und **Ihre hier einfügen** vergleicht ihren mit deinen und bietet an,
+dein Funkgerät gleich einzustellen. Wechselt die Region, fragt es zuerst. Geht eine Nachricht nicht über LoRa hinaus, sagt Erevos,
+warum, so wie das Funkgerät es gemeldet hat.
 
 ## Wo du bist, live {#live}
 
@@ -1674,6 +1714,12 @@ Halte eine Nachricht gedrückt, um ihr Menü zu öffnen: die Reaktionen oben, da
 
 Reaktionen, Antworten, Anheftungen und Bearbeitungen reisen innerhalb der Verschlüsselung, wie die Nachrichten.
 
+- **Doppeltippen:** Zweimal schnell auf eine Nachricht tippen sendet deine schnelle Reaktion, zu Beginn ein Herz, noch zweimal nimmt sie zurück. Wähle
+  eine andere oder keine unter **Einstellungen** → **Darstellung**.
+- **Vorlesen:** Eine Stimme des Telefons oder Computers liest die Nachricht vor. Genutzt wird nur eine Stimme auf dem Gerät, nie eine, die einen Server fragt;
+  fehlt sie, sagt Erevos, wo du sie installierst.
+- **Lange Nachrichten** stehen eingeklappt da, mit **Mehr zeigen** darunter.
+
 ### Wie Worte aussehen
 
 Zeichen, die um Worte getippt werden, ändern, wie sie erscheinen, in Chats und Gruppen, wie bei WhatsApp und Signal:
@@ -1745,6 +1791,8 @@ schon im Chat sind, bleiben.
 
 - **Nur unter Android:** {=Erevos} auf einem iPhone, auf einem Computer, im Browser oder unter Sailfish kann Bildschirmfotos nicht blockieren, und der Chat sagt es dort.
 - **Keine Garantie:** Ein Foto des Bildschirms mit einer anderen Kamera oder eine veränderte App hält ihn trotzdem fest.
+- **Bildschirmfotos melden,** an derselben Stelle, blockiert nichts: Macht einer von euch ein Bildschirmfoto des Chats, sagt es der Chat euch
+  beiden. Das kann nur Android 14 und neuer, und nur bei einem mit den Tasten des Telefons. Dass nichts gemeldet wird, ist also kein Versprechen.
 
 ### Benachrichtigungen für diesen Chat
 
@@ -1783,6 +1831,10 @@ nichts davon.
 - **Ein geschlossener Bereich, und geschlossene versteckte Chats ohne „Empfangen, wenn geschlossen“,** wissen nicht, in
   welchem Chat eine Nachricht kam, und melden sie so, wie es die Einstellungen der App sagen.
 - **Nur auf Android**, vorerst: Die Web-App meldet jeden Chat so, wie es ihre Einstellungen sagen.
+
+**Aus der Benachrichtigung antworten** (Android): Die Benachrichtigung sagt nie, wer geschrieben hat. Gib einem Chat ein Zeichen, das nur du kennst, etwa 🌻, und er
+bekommt eine zweite, stumme Benachrichtigung mit diesem Zeichen und **Antworten**; Android verlangt zuerst die Sperre des Telefons, bevor es deine Antwort annimmt. Nie für
+versteckte Chats und nicht für einen Chat mit eigener PIN.
 
 ### Sprachnachrichten
 
@@ -1860,6 +1912,10 @@ kann, sagt Erevos das.
   Wenn Erevos geschlossen wird, während es aufnimmt oder abspielt, verschwindet, was übrig blieb, wenn sich das nächste
   Mal ein Chat öffnet.
 
+**Läuft weiter:** Verlässt du den Chat, während eine Sprachnachricht läuft, spielt sie weiter, mit einer kleinen Leiste für Pause, Tempo
+und Stopp. Beim Aufnehmen hält die Pausentaste kurz an, und es geht in derselben Nachricht weiter. Eine Aufnahme, die endete, weil du den
+Chat verlassen hast, wartet dort, nur im Arbeitsspeicher, zum Anhören oder Senden. In versteckten Chats endet beides mit dem Chat.
+
 ### Fotos und Dateien
 
 Tippe im Chat eines Kontakts auf **+** neben dem Nachrichtenfeld, das sich dort öffnet, wo die Tastatur war, dann auf
@@ -1909,6 +1965,14 @@ Rest und folgen der Verschwinden-Einstellung des Chats.
   öffnen.
 - **Nur über den Server:** Dateien brauchen seinen Dateispeicher, auch wenn der Kontakt in der Nähe ist. Ein Server, der
   älter ist als diese Version, kann keine Dateien annehmen: Aktualisiere ihn.
+- **Mehrere Fotos zusammen:** Wähle bis zu 20, oder teile sie aus einer anderen App mit Erevos, und sie stehen zuerst auf einem Blatt: Schreib etwas dazu, nimm eins
+  heraus, füge eins hinzu und sende sie als einen Block mit den Worten darunter. Jedes bleibt eine eigene Nachricht.
+- **Ein Foto ändern, bevor es geht:** **Verdecken** legt ein ganz schwarzes Feld über ein Gesicht, einen Namen oder eine Nummer, und nichts
+  darunter verlässt das Telefon. **Gesichter finden**, auf Android, sucht sie auf dem Telefon selbst und kann ein abgewandtes oder kleines übersehen, sieh dir
+  also das ganze Foto an. Dazu gibt es **Zuschneiden** und **Zeichnen**.
+- **Ein Video** lässt sich auf Android vor dem Senden auf einen Teil kürzen oder verkleinern, nur auf dem Telefon.
+- **Papier scannen** (Android), unter **+**: Fotografiere eine Seite, setze die vier Ecken auf ihren Rand, falls Erevos ihn nicht fand, und
+  sende eine oder mehrere Seiten als PDF. Alles entsteht auf dem Telefon.
 
 ### Mehr unter +
 
@@ -2263,6 +2327,14 @@ Nachricht kam, oder klingeln ohne Namen, wenn du es erlaubst.
 > versiegelt wie der Rest, bis etwas darüber geschrieben wird. In der Nähe gesendete oder empfangene Nachrichten werden
 > genauso aufbewahrt.
 
+**Von Headset, Uhr oder Auto** (Android): Schalte es unter **Einstellungen** → **Anrufe** ein, und ihre Taste nimmt einen Erevos-Anruf an, beendet ihn
+und schaltet stumm. Das Telefon weiß dann, dass ein Erevos-Anruf läuft, nie mit wem. Zu Beginn aus, und nie für versteckte Chats.
+
+**In einem kleinen Fenster** (Android): Verlässt du Erevos während eines Videoanrufs, läuft das Bild in einer Ecke weiter. Nie für versteckte
+Chats. **Um mich herum unscharf** (Android) macht in einem Videoanruf unscharf, was hinter dir ist, auf dem Telefon selbst, bevor das Bild
+es verlässt. In einem Gruppenanruf sagt **Hand heben** den anderen, dass du sprechen möchtest. Der Anrufbildschirm sagt, welchen Weg der Anruf nimmt: direkt
+zwischen den Telefonen oder über einen Anrufserver, der ihn nicht hören kann.
+
 ### Warum Erevos nach Berechtigungen fragt (Android) {#permissions}
 
 **Einstellungen** → **Allgemein** → **Berechtigungen** führt alles auf, was Android Erevos tun lässt, mit dem Zweck
@@ -2483,6 +2555,9 @@ Jeder Weg ist Ende-zu-Ende-verschlüsselt: Kein Server und kein Telefon dazwisch
 [~] | **Wartet. Sie ist zu lang für SMS.** | Nichts: Sie geht, sobald der Server oder das Telefon in der Nähe sie nehmen kann. Oder schicke sie in kürzeren Teilen. |
 | **Nicht gesendet. Der Server hat die Warteschlange dieses Kontakts nicht mehr.** | Bitte den Kontakt, dir zu schreiben, oder um seinen neuen Kontaktlink. |
 | **Diese Version kann nicht verschlüsseln, deshalb sind Chats über den Server aus.** | Baue die App neu: Diese Version ist älter als ihre Verschlüsselung. |
+
+**Dein Netz,** am Ende von **Wege**, zählt, was auf jedem Weg ging und kam, seit der Space offen ist: Server, Tor, Nostr, Telefone in der Nähe und LoRa. Das
+steht nur im Arbeitsspeicher und sagt nichts darüber, für wen es war.
 
 ## Erevos auf deinen eigenen Servern {#own-servers}
 
@@ -4290,6 +4365,13 @@ Einstellung gehört dem Telefon und gilt in jedem Bereich gleich. Am Computer un
 wer das entsperrte Telefon kurz hält, sieht dort deine Chats. Die Einstellung ist in jedem Bereich gleich, damit sie
 nichts darüber verrät, welcher Bereich geöffnet wurde.
 
+**Apps, die den Bildschirm lesen** (Android), unter **Datenschutz und Sicherheit**: Eine App mit Androids Berechtigung für Bedienungshilfen
+kann lesen, was auf dem Bildschirm offen ist, in jeder App, und keine Verschlüsselung hält sie auf. Erevos zeigt, welche die Berechtigung haben, meldet dir eine neue
+und lässt sich mit **Erevos vor ihnen verbergen** nur noch von denen lesen, die angeben, Menschen mit Behinderung zu helfen.
+
+**Unter Windows** kann dieselbe Seite das Fenster von Erevos vor Bildschirmfotos, Aufnahmen und geteiltem Bildschirm verbergen. Ein Programm, das schon auf dem Computer ist,
+kann es auf anderen Wegen trotzdem lesen.
+
 ### Fingerabdruck oder Gesicht
 
 Auf Android 11 und neuer, mit einem in den Einstellungen des Telefons eingerichteten Fingerabdruck oder Gesicht, kann
@@ -5493,6 +5575,9 @@ Text immer gut lesbar ist, auch auf Glas.
   jedem Bereich.
 - **Vibration bei Berührung** (Android): ein kurzes Vibrieren, wenn du eine Taste des Wähltastenfelds, Senden, Enter oder einen Schalter antippst und wenn sich ein Menü öffnet; nie beim Scrollen. Eingeschaltet, solange du es hier nicht ausschaltest. Sie gilt für das Telefon, in jedem Bereich gleich.
 
+- **Suche unten:** setzt die Suche neben **Kontakt hinzufügen** und ihr Feld direkt über die Tastatur, für ein großes
+  Telefon in einer Hand. Zu Beginn aus.
+
 ## Auf einem Computer {#desktop}
 
 Erevos läuft auch auf einem Computer, unter Linux, macOS oder Windows, als eigene App. Es chattet über einen Server,
@@ -5549,6 +5634,8 @@ dort überraschend unversiegelt.
   Anruf angenommen wird oder endet.
 - **Bisher getestet** unter Linux. Die Mac- und Windows-Versionen werden auf den Computern von GitHub gebaut und
   geöffnet, noch nicht von einer Person.
+- **Mit der Tastatur:** Strg+K durchsucht die Chats, Alt+↓ und Alt+↑ gehen zum nächsten und vorigen, ↑ im leeren
+  Feld ändert deine letzte Nachricht, Umschalt+Enter macht eine neue Zeile, und Strg+/ zeigt die Liste. Auf dem Mac wirkt ⌘ wie Strg.
 
 ## Verknüpfte Geräte {#devices}
 
@@ -6189,6 +6276,9 @@ verschlüsselt. Die Kopien enthalten, was die Tabelle oben aufführt, so lange s
 das die andere Maschine von LPHL betreibt, auf der die täglichen Sicherungen verschlüsselt liegen; die Anmeldung von
 LPHL (Authentik), die jede Anmeldung mit LPHL sieht; und für die Web-App mit Benachrichtigungen, wenn geschlossen, der
 Push-Dienst des Browsers (Apple, Google oder Mozilla), der sieht, dass eine Benachrichtigung kam, nie was.
+
+**Jedes Versprechen und seine Prüfung:** Die Seite [Was Erevos verspricht](https://github.com/azzinder/Erevos/blob/main/docs/promises.md) (auf Englisch) nennt, was Erevos über deine Nachrichten verspricht, mit
+dem Code, der jedes Versprechen hält, und der Prüfung, die fehlschlägt, wenn es nicht mehr gehalten wird. Sie ist kein Audit.
 
 ## Lizenz {#licence}
 

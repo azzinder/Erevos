@@ -399,6 +399,27 @@ without asking, and nothing in a call can tell. A recording is in the chat of th
 messages are, and in their backups, as those are; whoever opens that chat can play it. It goes when they delete it or when the chat's disappearing messages
 are due; the other side has no message of its own there to delete on both phones.
 
+## The Agenda and calendars from elsewhere
+
+Events, reminders and agreed appointments are encrypted in the space, beside the notes. Android is told only when to wake
+Erevos, never for what. Whoever agreed an appointment has it on their phone too, and may tell anyone.
+
+Calendars from elsewhere are only read. Android's permission to read calendars (READ_CALENDAR) is asked for once they are
+turned on, and covers every calendar on the phone; Erevos asks for no permission to write in them. A calendar behind a link
+is read by its server for whoever has the link: Erevos keeps it encrypted, on that device only, and asks over HTTPS, or through Tor when
+the space's Tor setting says so. That server learns that someone reads the calendar, when, and from which internet address
+without Tor. What is read is held in memory while the Agenda is open; of an event sent in a chat with its changes to follow, what was
+last sent is kept, encrypted.
+
+An appointment of a hidden chat shown in the open Agenda tells whoever opens the space that something is on at that time. It
+says “Busy”, or what its owner wrote, and nothing of hidden chats; it is off until chosen for each.
+
+## An app that reads the screen
+
+An Android app with the Accessibility permission sees what every other app shows, once decrypted. Erevos lists those that have it and says when a new one does, and can ask
+Android to keep its screens from all but those that declare themselves a tool for people with a disability. An app can declare that falsely, and a phone that
+someone else controls whole is out of scope below.
+
 ## Chats shown on someone else's computer for a while
 
 **On a computer for a while** (Android, `app/lib/pc-session.ts`, `pwa/pc/`) shows a few chats in the

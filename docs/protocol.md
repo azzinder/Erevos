@@ -774,3 +774,19 @@ have carried (§4 to §6): the connection's encryption is not relied on for what
   once, so with a linked device on either side it still sees when something is written. Each phone sees the other's
   internet address, and a network either is on sees that the two addresses talk, when and how much. The helper servers
   asked for an address (STUN) see that address.
+
+## 12. Appointments (`app/lib/appointment.ts`, `app/lib/appointed.ts`, `app/lib/calendar-follow.ts`)
+
+An appointment proposed in a chat or a group is a poll of two answers, Yes and No, in the chat's encrypted messages, with one
+more field: `w` `{ i, t, at, l, a, d, p, o, f, u }`. `i` names it (12 hex digits), the same in every new time of it; `t` is its
+title, `at` when it starts, `l` how many minutes, `a` and `d` that it takes a whole day and which, `p` where, `o` when it was
+before. An Erevos from before reads the poll and leaves `w` out. The answers go as votes do, and either side ends it as a poll is ended.
+
+- **What holds** is the latest of its messages that got a yes, on each phone by itself. A new time moves nothing before its
+  own yes. One that was agreed and then ended by its sender takes the appointment out.
+- **`f`** says that the sender's later changes follow by themselves, and **`u`** marks such a change: it counts without a new yes,
+  only from whoever proposed it first, and only for one who said yes to it.
+- **What others see:** nothing new. It is a message as any other, of the same padded sizes.
+- **Off the phone:** an agreed appointment is kept among the owner's notes, which go to their linked devices as notes do
+  (docs/sync.md). Whether it shows in the open Agenda, from hidden chats, is kept inside them; the open Agenda then holds only
+  “Busy” or the name written there, and the time.

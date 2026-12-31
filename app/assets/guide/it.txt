@@ -410,6 +410,37 @@ dispositivi, crittografate end-to-end tra loro come le tue chat: il server le tr
 - [~] **Da altre chat:** un messaggio di una {+chat Matrix, XMPP, Nostr o SMS}{-conversazione SMS} può venire anche qui, con un promemoria:
   **Ricordamelo** nel suo menu.
 
+### L’Agenda {#agenda}
+
+La Chat con me stesso ha in alto due schede: **Note**, come sopra, e **Agenda**, che mostra giorno per giorno ciò che ti aspetta.
+Contiene gli eventi che scrivi, le note con un promemoria e gli appuntamenti concordati nelle tue chat. Tutto
+resta cifrato nello spazio, come le tue note, e va solo ai tuoi dispositivi collegati.
+
+- **Un evento:** **Nuovo evento** prende un titolo, un giorno e un’ora, o **Tutto il giorno**, un luogo, ogni quanto si ripete e
+  quanto prima vuoi il promemoria. La notifica del telefono dice solo che c’è un promemoria, mai che cosa dice.
+- **Settimana:** una griglia di giorni e ore. Tieni premuto un evento per un momento e trascinalo su un’altra ora o un altro giorno (con un mouse, trascinalo
+  e basta); **Annulla** lo rimette a posto. Tocca un punto vuoto per un nuovo evento lì. Un lettore di schermo lo sposta con le sue azioni.
+- **Un appuntamento con qualcuno:** in una chat o in un gruppo, **+** → **Appuntamento** invia un orario da concordare. L’altra
+  persona risponde **Sì**, **No** o **Un altro orario**, e solo con un sì è in entrambe le Agende. Se ne trascini uno concordato, il nuovo
+  orario va prima all’altra persona: finché non dice sì, vale il vecchio. Entrambi possono annullarlo. Un Erevos precedente
+  lo mostra come un sondaggio.
+- **Altri calendari** si vedono anche qui, ognuno con il suo colore, e vengono **solo letti**: Erevos non vi scrive nulla. Su
+  Android quelli del telefono (Google, Samsung e altri), quando lo permetti, e su ogni dispositivo uno con il suo link (Proton
+  e altri), che viene chiesto ogni volta che si apre l’Agenda. Chi ha un link così può leggere quel calendario, e il suo
+  server vede il tuo indirizzo internet, a meno che non passi da Tor. I link restano cifrati, solo su questo dispositivo.
+- **Invia in una chat** invia un evento di un altro calendario come appuntamento: titolo, orario e luogo, che vedi e
+  puoi cambiare prima, mai i suoi invitati, le note o i link. Con **Invia anche i cambiamenti** attivo, com’è all’inizio, un cambiamento di
+  orario, titolo o luogo va anche nella chat appena apri Erevos. Se l’evento viene eliminato lì, ti si chiede prima se dirlo.
+- **Porta qui eventi una volta** copia gli eventi del prossimo anno da un file di calendario (.ics) o dal telefono, da spostare e
+  cambiare come vuoi. Se li porti di nuovo, niente arriva doppio.
+- **Le chat nascoste** hanno un’Agenda propria, dentro la loro Chat con me stesso. Per un appuntamento lì,
+  **Mostra anche nella mia Agenda aperta**, all’inizio disattivato, mette in quella aperta solo **Occupato**, o un nome che scrivi, e il suo orario: mai
+  con chi, né da dove viene. Tanto vede chi apre le tue chat. Dalle chat nascoste, i cambiamenti successivi di un evento di un altro
+  calendario non vengono inviati da soli.
+
+**Perché:** un calendario racconta moltissimo di una persona, quindi ciò che concordi qui non sta su nessun servizio di calendario: solo sui tuoi
+dispositivi e su quelli delle persone con cui l’hai concordato.
+
 ### Spostarsi con gli scorrimenti
 
 - **Indietro:** scorri verso destra in qualsiasi punto di una schermata per tornare indietro, come fa la freccia
@@ -608,6 +639,10 @@ poi da un indirizzo che cambia con esso. Così chi ascolta in un posto e poi in 
 telefono, almeno da Erevos. I collegamenti aperti restano aperti. I telefoni con un {=Erevos} più vecchio trovano il tuo,
 e il tuo loro, come prima.
 
+**Riposa per un po’:** per 15 minuti o un’ora Erevos non cerca nessun telefono vicino, il che risparmia batteria, e poi cerca di nuovo
+da solo. **Bluetooth a lunga distanza**, all’inizio disattivato, raggiunge telefoni più lontani, più lentamente, mentre Erevos è sullo
+schermo; serve attivo su entrambi i telefoni, con un Bluetooth che ne sia capace.
+
 ## Con una radio LoRa {#lora}
 
 Con una radio LoRa Meshtastic collegata al telefono via Bluetooth o con un cavo USB-C, Erevos raggiunge un altro Erevos con una radio sulla
@@ -698,6 +733,11 @@ riservata ai tuoi testi, quando nient’altro può trasmetterli, mai a quello ch
 > in silenzio o no. Quello che Erevos invia resta crittografato end-to-end, ma chiunque abbia una radio può capire che
 > la tua trasmette, quando e quanto. Con **Annunciati a tutti quelli a portata**, chiunque abbia una radio può anche
 > leggere il suo nome e dove si trova.
+
+**Stesse impostazioni degli altri:** due radio si sentono solo con le stesse impostazioni. Nella schermata LoRa, **Mostra le mie** o **Copia le mie**
+dà le tue agli altri come un codice che inizia con EREVOS-LORA, e **Incolla qui le loro** lo confronta con le tue e propone di
+impostare la tua radio allo stesso modo. Chiede prima se la regione cambia. Quando un messaggio non parte via LoRa, Erevos
+dice perché, come l’ha detto la radio.
 
 ## Dove sei, dal vivo {#live}
 
@@ -1571,6 +1611,12 @@ Tieni premuto un messaggio per il suo menu: le reazioni in alto, poi quello che 
 
 Reazioni, risposte, messaggi fissati e modifiche viaggiano dentro la crittografia, come i messaggi.
 
+- **Doppio tocco:** due tocchi rapidi su un messaggio inviano la tua reazione rapida, all’inizio un cuore, e altri due la ritirano. Scegline
+  un’altra, o nessuna, in **Impostazioni** → **Aspetto**.
+- **Leggi ad alta voce:** una voce del telefono o del computer legge il messaggio. Si usa solo una voce tenuta sul dispositivo, mai una che chieda a un server;
+  se manca, Erevos dice dove installarla.
+- **I messaggi lunghi** si vedono ripiegati, con **Mostra altro** sotto.
+
 ### Come appaiono le parole
 
 I segni scritti attorno alle parole cambiano come appaiono, nelle chat e nei gruppi, come in WhatsApp e Signal:
@@ -1639,6 +1685,8 @@ Apri una chat, tocca il suo nome e poi **Blocca gli screenshot**: su Android, ne
 
 - **Solo su Android:** {=Erevos} su un iPhone, su un computer, in un browser o su Sailfish non può bloccare gli screenshot, e lì la chat lo dice.
 - **Non è una garanzia:** una foto dello schermo fatta con un’altra fotocamera, o un’app modificata, la conserva comunque.
+- **Avvisa degli screenshot,** nello stesso posto, non blocca nulla: quando uno di voi fa uno screenshot della chat, la chat lo dice a
+  entrambi. Può dirlo solo Android 14 o successivo, e solo di uno fatto con i tasti del telefono. Quindi nessun avviso non è una promessa.
 
 ### Notifiche di questa chat
 
@@ -1674,6 +1722,10 @@ niente.
 - **Uno spazio chiuso, e le chat nascoste chiuse senza «Ricevere da chiuse»,** non sanno in quale chat è arrivato un
   messaggio, quindi lo segnalano come dicono le impostazioni dell’app.
 - **Solo su Android** per ora: la web app segnala ogni chat come dicono le sue impostazioni.
+
+**Rispondi dalla notifica** (Android): la notifica non dice mai chi ha scritto. Dai a una chat un segno che conosci solo tu, per esempio 🌻, e
+avrà una seconda notifica, silenziosa, con quel segno e **Rispondi**; Android chiede il blocco del telefono prima di accettare la tua risposta. Mai per
+le chat nascoste, né per una chat bloccata con un PIN.
 
 ### Messaggi vocali
 
@@ -1745,6 +1797,10 @@ uno, Erevos lo dice.
 - **Mentre viene riprodotto** il suono è dissigillato nella cache di Erevos, ed eliminato appena si ferma. Se Erevos
   viene chiuso mentre registra o riproduce, quello che è rimasto se ne va la prossima volta che si apre una chat.
 
+**Continua a suonare:** esci dalla chat mentre un messaggio vocale suona, e continua, con una piccola barra per metterlo in pausa, cambiarne la velocità
+o fermarlo. Mentre registri, il pulsante di pausa ferma per un momento e riprende nello stesso messaggio. Una registrazione interrotta perché sei uscito
+dalla chat aspetta lì, solo in memoria, da ascoltare o da inviare. Nelle chat nascoste entrambe finiscono con la chat.
+
 ### Foto e file
 
 Nella chat di un contatto, tocca **+** accanto al campo del messaggio, che si apre dove c’era la tastiera, poi **Foto**
@@ -1791,6 +1847,14 @@ chat.
 - **Le foto e i file salvati** sono fuori da Erevos, non sigillati: chiunque abbia il telefono può aprirli.
 - **Solo tramite il server:** i file hanno bisogno del suo archivio di file, anche quando il contatto è vicino. Un server
   più vecchio di questa versione non può accettare file: aggiornalo.
+- **Più foto insieme:** scegline fino a 20, o condividile con Erevos da un’altra app, e si vedono prima in un foglio: scrivi qualcosa insieme, togline
+  una, aggiungine un’altra e inviale come un blocco, con le parole sotto. Ognuna resta un messaggio a sé.
+- **Cambia una foto prima che parta:** **Copri** mette un riquadro tutto nero su un volto, un nome o un numero, e niente
+  di ciò che sta sotto lascia il telefono. **Trova i volti**, su Android, li cerca sul telefono stesso e può perderne uno girato o piccolo, quindi
+  guarda tutta la foto. Ci sono anche **Ritaglia** e **Disegna**.
+- **Un video,** su Android, si può tagliare a una sua parte o rimpicciolire prima che parta, solo sul telefono.
+- **Scansiona un foglio** (Android), sotto **+**: fotografa una pagina, metti i quattro angoli sul suo bordo se Erevos non l’ha trovato, e
+  invia una o più pagine come PDF. Tutto è fatto sul telefono.
 
 ### Altro sotto +
 
@@ -2131,6 +2195,14 @@ nome, se lo permetti.
 > eliminati possono restare per un po’ nella memoria del telefono, sigillati come il resto, finché qualcosa non viene
 > scritto sopra di loro. I messaggi inviati o ricevuti da vicino sono conservati allo stesso modo.
 
+**Da cuffie, orologio o auto** (Android): attivalo in **Impostazioni** → **Chiamate**, e il loro pulsante risponde, chiude e
+silenzia una chiamata di Erevos. Il telefono allora sa che c’è una chiamata di Erevos, mai con chi. All’inizio disattivato, e mai per le chat nascoste.
+
+**In una piccola finestra** (Android): esci da Erevos durante una videochiamata, e l’immagine continua in un angolo. Mai per le chat
+nascoste. **Sfoca intorno a me** (Android), in una videochiamata, sfoca ciò che è dietro di te sul telefono stesso, prima che l’immagine
+lo lasci. In una chiamata di gruppo, **Alza la mano** dice agli altri che vuoi parlare. La schermata della chiamata dice da dove passa: diretta
+tra i telefoni, o tramite un server per chiamate, che non può ascoltarla.
+
 ### Perché Erevos chiede autorizzazioni (Android) {#permissions}
 
 **Impostazioni** → **Generali** → **Autorizzazioni** elenca ogni cosa che Android lascia fare a Erevos, con a che cosa
@@ -2344,6 +2416,9 @@ Ogni strada è crittografata end-to-end: nessun server e nessun telefono nel mez
 [~] | **In attesa. È troppo lungo per un SMS.** | Niente: parte appena il server o il suo telefono vicino possono prenderlo. Oppure mandalo in parti più brevi. |
 | **Non inviato. Il server non ha più la coda di questo contatto.** | Chiedigli di scriverti, o il suo nuovo link di contatto. |
 | **Questa versione non può crittografare, quindi le chat tramite il server sono disattivate.** | Ricompila l’app: questa versione è più vecchia della sua crittografia. |
+
+**La tua rete,** in fondo a **Vie**, conta ciò che è partito e arrivato per ogni via da quando lo spazio è stato aperto: il server, Tor, Nostr, i telefoni vicini e LoRa. Resta
+solo in memoria e non dice nulla di per chi fosse.
 
 ## Erevos sui tuoi server {#own-servers}
 
@@ -4063,6 +4138,13 @@ L’impostazione è del telefono, uguale in ogni spazio. Su un computer e nella 
 tiene un attimo il telefono sbloccato ci vede le tue chat. L’impostazione è uguale in ogni spazio perché non dica nulla
 di quale spazio si è aperto.
 
+**App che leggono lo schermo** (Android), sotto **Privacy e sicurezza**: un’app con l’autorizzazione Accessibilità di Android
+può leggere ciò che è aperto sullo schermo, in ogni app, e nessuna cifratura la ferma. Erevos mostra quelle che hanno l’autorizzazione, ti dice di una nuova
+e con **Tieni Erevos lontano da loro** si lascia leggere solo da quelle che dicono di aiutare persone con disabilità.
+
+**Su Windows** la stessa pagina può nascondere la finestra di Erevos a screenshot, registrazioni e a uno schermo condiviso. Un programma già sul computer può
+ancora leggerla in altri modi.
+
 ### Impronta o volto
 
 Su Android 11 e successivi, con un’impronta o un volto configurati nelle impostazioni del telefono, Erevos può aprirsi
@@ -5204,6 +5286,9 @@ perché il testo si legga sempre bene, anche sul vetro.
   pulsante; **Ordine iniziale** li rimette a posto. È del telefono, uguale in ogni spazio.
 - **Vibrazione al tocco** (Android): una breve vibrazione quando tocchi un tasto della tastiera, Invia, Invio o un interruttore, e quando si apre un menu; mai mentre scorri. Attiva, a meno che tu non la spenga qui. È del telefono, uguale in ogni spazio.
 
+- **Ricerca in basso:** mette la ricerca accanto ad **Aggiungi un contatto**, e il suo campo proprio sopra la tastiera, per un telefono
+  grande tenuto con una mano. All’inizio disattivato.
+
 ## Su un computer {#desktop}
 
 Erevos funziona anche su un computer, Linux, macOS o Windows, come app a sé. Chatta tramite un server, crittografato
@@ -5259,6 +5344,8 @@ non sigillato a tua insaputa.
   chiamata non riceve risposta o finisce.
 - **Provato finora** su Linux. Le versioni per Mac e Windows sono compilate e aperte sui computer di GitHub, non ancora
   da una persona.
+- **Dalla tastiera:** Ctrl+K cerca nelle chat, Alt+↓ e Alt+↑ vanno alla successiva e alla precedente, ↑ in un campo
+  vuoto cambia il tuo ultimo messaggio, Maiusc+Invio fa una nuova riga e Ctrl+/ mostra l’elenco. Su un Mac, ⌘ fa come Ctrl.
 
 ## Dispositivi collegati {#devices}
 
@@ -5878,6 +5965,9 @@ end-to-end. Le copie contengono quello che elenca la tabella qui sopra, per tutt
 l’altra macchina di LPHL, dove le copie giornaliere restano cifrate; l’accesso di
 LPHL (Authentik), che vede ogni accesso con LPHL; e per la web app con le notifiche ad app chiusa, il servizio push
 del browser (Apple, Google o Mozilla), che vede che è arrivata una notifica, mai che cosa.
+
+**Ogni promessa e la sua verifica:** la pagina [Che cosa promette Erevos](https://github.com/azzinder/Erevos/blob/main/docs/promises.md) (in inglese) elenca che cosa promette Erevos sui tuoi messaggi, con
+il codice che mantiene ogni promessa e la verifica che fallisce se non viene più mantenuta. Non è un audit.
 
 ## Licenza {#licence}
 
