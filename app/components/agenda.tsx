@@ -16,7 +16,7 @@ import { cancelQuietly } from '../lib/cancel-quietly';
 import { plainError } from '../lib/error-text';
 import { locale, plural, t } from '../lib/i18n';
 import { firstLater, laterDay } from '../lib/later';
-import { everyLabel, myselfPlace, type Note, type NotesAt } from '../lib/myself';
+import { everyLabel, myNotes, myselfPlace, type Note, type NotesAt } from '../lib/myself';
 import { startOf } from '../lib/note-event';
 import { foundItems, OtherCalendars, watchCalendars, type Found, type Trouble } from '../lib/other-calendars';
 import { sendQuietly } from '../lib/send-quietly';
@@ -196,27 +196,27 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
     openEvent(note);
   }, [show, notes]);
 
-  const act = async (what: () => Promise<void>) => {
-    if (busy) return;
+  // One change after the other: a name just typed is kept before the Save pressed over it.
+  const last = useRef<Promise<void>>(Promise.resolve());
+  const act = (what: () => Promise<void>) => {
     setBusy(true);
-    try {
-      await what();
-    } catch (error) {
-      onSaid(t('Not saved. {error}', { error: plainError(error) }), true);
-    } finally {
-      if (live.current) setBusy(false);
-    }
+    const mine = last.current.then(what).catch((error: unknown) => onSaid(t('Not saved. {error}', { error: plainError(error) }), true));
+    last.current = mine;
+    void mine.then(() => live.current && last.current === mine && setBusy(false));
   };
   const back = (was: Note) => () => putBack(at, was).catch((error: unknown) => onSaid(t('Not saved. {error}', { error: plainError(error) }), true));
   const save = (event: EventEdit) => {
     const note = open?.note;
     setOpen(null);
-    void act(async () => {
+    act(async () => {
       if (!note) {
         await writeEvent(at, { text: event.text, due: event.due, ...(event.every ? { every: event.every } : {}), ...(event.told ? { told: true as const } : {}), ev: event.ev });
         return;
       }
-      const was = await editEvent(at, note.id, { text: event.text, due: event.due, every: event.every, ev: event.ev, told: !!event.told });
+      // Whether it shows in the open Agenda may have changed while its sheet was open.
+      const o = (await myNotes(at)).find((one) => one.id === note.id)?.ev?.o;
+      const { o: _o, ...ev } = event.ev;
+      const was = await editEvent(at, note.id, { text: event.text, due: event.due, every: event.every, ev: { ...ev, ...(o ? { o } : {}) }, told: !!event.told });
       if (!was) onSaid(t('This event is gone.'), true);
       else offerUndo({ text: t('Changed.'), undo: back(was) });
     });
@@ -225,7 +225,7 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
     const note = notes.find((one) => one.id === item.note);
     if (!note) return;
     if (note.ev?.c) return propose(note, start, item.start);
-    void act(async () => {
+    act(async () => {
       const was = await editEvent(at, note.id, movedNote(note, item.start, start, now));
       if (was) offerUndo({ text: t('Moved to {when}.', { when: `${laterDay(start)} ${clockOf(start)}` }), undo: back(was) });
     });
@@ -242,14 +242,14 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
   };
   const remove = (note: Note) => {
     setOpen(null);
-    void act(async () => {
+    act(async () => {
       const was = await dropEvent(at, note.id);
       if (was) offerUndo({ text: t('Deleted.'), undo: back(was) });
     });
   };
   const keepForeign = (item: AgendaItem) => {
     setForeign(null);
-    void act(async () => {
+    act(async () => {
       // Only the time tapped, not all of one that comes again.
       const one = found.filter((f) => f.of === item.of && f.start === item.start).map(({ rule: _rule, ...f }) => f);
       const { added, same } = await bringEvents(place, broughtIn(one, 10, originMark, t('No title'), 0, () => null).notes);
@@ -257,7 +257,7 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
     });
   };
   const tellGone = (one: Missing, tell: boolean) => {
-    void act(async () => {
+    act(async () => {
       const there = tell ? await cancelQuietly(one.c, one.m) : true;
       await stopFollowing(place.place, one);
       setGone((was) => was.filter((other) => other !== one));
@@ -267,7 +267,7 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
   };
   const showOpen = (note: Note, name: string | null) => {
     setOpenName(name);
-    void act(async () => {
+    act(async () => {
       await showInOpen(place, notes.find((one) => one.id === note.id) ?? note, name);
     });
   };

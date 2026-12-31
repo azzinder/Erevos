@@ -39,6 +39,8 @@ export type AgendaItem = {
   from?: { name: string; color: string };
   /** The event it is there (lib/other-calendars.ts). */
   of?: string;
+  /** A copy brought in from a calendar (lib/agenda-notes.ts bringEvents). */
+  brought?: true;
 };
 
 export type AgendaNote = { id: string; text: string; due?: number; every?: Every; told?: true; ev?: NoteEvent; pin?: unknown; voice?: unknown; d?: string; file?: { name?: string } };
@@ -99,6 +101,7 @@ export function agendaOf(notes: readonly AgendaNote[], from: number, to: number,
         ...(n === 0 && !note.told && !note.ev?.q && note.due <= now ? { missed: true as const } : {}),
         ...(note.every ? { every: note.every } : {}),
         ...(note.ev?.c ? { chat: note.ev.c } : {}),
+        ...(note.ev?.i ? { brought: true as const } : {}),
       });
     }
   }
@@ -131,9 +134,10 @@ export function agendaList(items: readonly AgendaItem[], now = Date.now()): { pa
       if (once.has(item.note)) continue;
       once.add(item.note);
     }
-    // One of another calendar that comes again: every time of this week, then only its next.
-    if (item.of) {
-      const series = item.of.slice(0, item.of.lastIndexOf('|'));
+    // One of another calendar that comes again: every time of this week, then only its next. Its
+    // times brought in one by one are known by their name.
+    const series = item.of ? item.of.slice(0, item.of.lastIndexOf('|')) : item.brought ? `|${item.title}` : null;
+    if (series !== null) {
       if (item.start >= Math.max(after, nextWeek) && once.has(series)) continue;
       once.add(series);
     }
