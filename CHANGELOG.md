@@ -65,7 +65,8 @@ and 0.1.15 never came out.
 - **Appointments in chats and groups**: **+** → **Appointment** proposes a time, and it goes into both Agendas once the
   other side says yes. A new time goes to them first, and either side can cancel. An Erevos from before shows a poll (#297).
 - **Your other calendars, only read**: on Android those of the phone (Google, Samsung and others), and on every device one by its share
-  link (Proton and others), always as they are now. An event of theirs can go to a chat, with **Send its changes too**, or a whole
+  link (Proton and others), always as they are now. An event of theirs can go to a chat, with **Send its changes too** (from hidden chats,
+  Erevos asks you as they open before a change goes), or a whole
   calendar can be brought in once from a .ics file, with nothing twice. Erevos asks Android for a new permission, to read
   calendars, only when you turn them on (#297).
 - **Photos sent together show as one block**, up to 20, with words under them, looked at first in one sheet. Several can be shared to

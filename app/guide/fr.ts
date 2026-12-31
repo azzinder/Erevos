@@ -446,7 +446,7 @@ reste chiffré dans l’espace, comme tes notes, et ne va qu’à tes propres ap
   simplement glisser) ; **Annuler** le remet. Touche un endroit vide pour un nouvel événement à cet endroit. Un lecteur d’écran le déplace avec ses propres actions.
 - **Un rendez-vous avec quelqu’un :** dans une discussion ou un groupe, **+** → **Rendez-vous** envoie une heure à convenir. L’autre
   répond **Oui**, **Non** ou **Une autre heure**, et ce n’est qu’avec un oui qu’il est dans les deux Agendas. Si tu en déplaces un déjà convenu, la nouvelle
-  heure lui est d’abord envoyée : jusqu’à son oui, l’ancienne tient. Chacun peut l’annuler. Un Erevos plus ancien
+  heure lui est d’abord envoyée : jusqu’à son oui, l’ancienne tient. Chacun peut l’annuler. Un {=Erevos} plus ancien
   le montre comme un sondage.
 - **Autres calendriers** s’affichent aussi ici, chacun dans sa couleur, et sont **seulement lus** : Erevos n’y écrit rien. Sur
   Android, ceux du téléphone (Google, Samsung et d’autres), une fois que tu l’autorises, et sur tout appareil un calendrier par son lien (Proton
@@ -459,8 +459,9 @@ reste chiffré dans l’espace, comme tes notes, et ne va qu’à tes propres ap
   à changer comme tu veux. Importés à nouveau, rien ne vient en double.
 - **Les discussions masquées** ont leur propre Agenda, dans leur propre Discussion avec moi-même. Pour un rendez-vous là-bas,
   **Montrer aussi dans mon Agenda ouvert**, désactivé au départ, ne met dans l’Agenda ouvert que **Occupé**, ou un nom que tu écris, et son heure : jamais
-  avec qui, ni d’où cela vient. Quiconque ouvre tes discussions voit cela. Depuis les discussions masquées, les changements ultérieurs d’un événement d’un autre
-  calendrier ne partent pas d’eux-mêmes.
+  avec qui, ni d’où cela vient. Quiconque ouvre tes discussions voit cela. Quand un événement d’un autre
+  calendrier envoyé de là change, Erevos te demande dès que tu ouvres les discussions masquées, et n’envoie le changement que si tu touches
+  **Oui, l’envoyer**. Ce qu’il retient pour cela reste à l’intérieur.
 
 **Pourquoi :** un calendrier en dit très long sur une personne, donc ce que tu conviens ici n’est sur aucun service de calendrier : seulement sur tes
 appareils et sur ceux des personnes avec qui tu l’as convenu.

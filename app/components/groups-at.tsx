@@ -9,6 +9,7 @@ import { linkedRole } from '../lib/devices';
 import { spaceGroupsAt, type GroupsAt } from '../lib/space-groups';
 import { currentSpace } from '../lock/keys';
 import { loadCurrentSpaceData } from '../lock/space-data';
+import type { NotesPlace } from '../lock/myself-data';
 import type { StickerPlace } from '../lock/sticker-data';
 
 // Where the group screens (components/group-chat.tsx, components/new-group.tsx and what they use)
@@ -20,6 +21,8 @@ export type GroupsWhere = {
   at: GroupsAt;
   /** Where the stickers made from photos are kept: the space's, or the hidden place's. */
   stickers(): StickerPlace;
+  /** Whose Agenda follows the events sent from it (lib/calendar-changes.ts). */
+  notes(): NotesPlace;
   /** Whether links typed get a preview, as their chats' settings say. */
   previews(): Promise<boolean>;
   /** Whether those previews are fetched only through Tor (SpaceData.previewsTor). */
@@ -35,6 +38,7 @@ export type GroupsWhere = {
 export const spaceGroupsWhere: GroupsWhere = {
   at: spaceGroupsAt,
   stickers: () => ({ holder: 'space', ...currentSpace() }),
+  notes: () => ({ holder: 'space', ...currentSpace() }),
   previews: async () => (await loadCurrentSpaceData()).previews,
   previewsTor: async () => (await loadCurrentSpaceData()).previewsTor === true,
   openGroup: (id) => router.push(`/group?id=${id}`),

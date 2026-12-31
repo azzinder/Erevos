@@ -142,7 +142,9 @@ import { languageOf } from '../lib/translate-ways';
 import { whatGoes } from '../lib/ways';
 import { useWays } from '../lib/ways-read';
 import { handAppointment, onHanded, standing, takeAppointment, type Draft } from '../lib/appointment';
-import { followSent } from '../lib/calendar-changes';
+import { changesToAsk, followSent } from '../lib/calendar-changes';
+import { CalendarAsks, NO_ASKS, type Asks } from '../components/calendar-asks';
+import { moveAppointed } from '../lib/appointed';
 import type { AgendaChats } from '../lib/agenda-chats';
 import { AppointmentsHere } from '../components/appointment-card';
 import { AppointmentSheet, type Proposed } from '../components/event-sheet';
@@ -242,7 +244,7 @@ import { linkedCardNumber, type Among, type Card as ContactCard } from '../lib/c
 import { appointedIn, History, isTag, newTag, WAITING, withMark, type LoraLater, type Mark, type Message as Kept, type Parts, type Route } from '../lock/history';
 import { currentSpace } from '../lock/keys';
 import { changedRelaySettings, loadCurrentSpaceData, loadHiddenData, loadSpaceData, NO_LENDING, relaySettingsOf, updateCurrentSpaceData, updateHiddenData, updateSpaceData, watchHiddenData, watchSpaceData, type Queue, type RelaySettings, type SpaceData } from '../lock/space-data';
-import { isGroupPacket, memberName, noteText, type GroupInfo } from '../lib/groups';
+import { appointedInGroup, isGroupPacket, memberName, noteText, type GroupInfo } from '../lib/groups';
 import { groupCallSignal, onGroupCallChange } from '../lib/group-calls';
 import { spaceGroups, takeGroupPacket, takeGroupSignal } from '../lib/space-groups';
 import {
@@ -754,6 +756,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [shownGroup, setShownGroup] = useState<string | null>(null);
   const [makingGroup, setMakingGroup] = useState(false);
   const [placeGroupList, setPlaceGroupList] = useState<InboxGroup[]>([]);
+  // What changed of the events of other calendars sent from these hidden chats, asked of the owner
+  // over them as they open, and by their Agenda (components/calendar-asks.tsx): nothing goes before Yes.
+  const [asks, setAsks] = useState<Asks>(NO_ASKS);
+  const asksAt = useRef(0);
+  const hiddenEvents = useRef<Pick<NonNullable<AgendaChats['hidden']>, 'send' | 'cancel'>>({ send: () => Promise.reject(new Error(notOpen())), cancel: () => Promise.reject(new Error(notOpen())) });
   // These hidden chats' own, for an appointment proposed from their Agenda: it opens there, never outside.
   const agendaFrom = useRef({ contacts: [] as ContactInfo[], groups: [] as InboxGroup[] });
   const agendaChats = useMemo<AgendaChats>(
@@ -768,6 +775,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         if (to.startsWith('group:')) setShownGroup(to.slice('group:'.length));
         else setSelected(to);
       },
+      hidden: { send: (...what) => hiddenEvents.current.send(...what), cancel: (chat, i) => hiddenEvents.current.cancel(chat, i), asked: setAsks },
     }),
     [],
   );
@@ -3645,7 +3653,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // A message read aloud (lib/read-aloud.ts); pressed again, it stops.
-  const readable = (message: Message) => canReadAloud() && !!message.text && !message.sticker && !message.place && !message.poll && !message.shot && !isCallLine(message.text);
+  const readable = (message: Message) => canReadAloud() && !!message.text && !message.sticker && !message.place && !message.poll && !message.air && !message.shot && !isCallLine(message.text);
   function hear(message: Message) {
     readAloud(`${message.peer}|${message.tag || message.id}`, spokenOf(shownLine(message.text), t('link')), (why) => setNote(readTrouble(why)));
   }
@@ -3969,7 +3977,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // Proposes an appointment, which travels as a poll (lib/appointment.ts); one of another calendar's
-  // events is followed for its changes from then on, never from hidden chats.
+  // events is followed for its changes from then on: from hidden chats, to ask before one goes.
   function sendAppointment({ poll, follow }: Proposed) {
     const from = proposing?.draft;
     const to = selected;
@@ -3977,13 +3985,65 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (!to) return;
     void (async () => {
       await send(undefined, false, { text: pollWords(poll), poll }, to);
-      if (!follow || !from || hiddenKey) return;
+      if (!follow || !from) return;
       // Only one that went, or waits to: the owner may have said no to a question before it.
       const kept = () => !!history.current?.messages().some((m) => m.peer === to && m.mine && m.poll?.w?.i === follow.i);
       for (let n = 0; n < 20 && !kept(); n++) await new Promise((done) => setTimeout(done, 250));
-      if (kept()) await followSent(from, to, follow);
+      if (kept()) await followSent(notesAt?.place ?? { holder: 'space', ...currentSpace() }, from, to, follow);
     })().catch((error) => setNote(notSent(error)));
   }
+
+  // A hidden chat's own way for a change of an event, and for ending one, once the owner said yes. Each
+  // throws when the chat did not keep it, so it is asked again.
+  hiddenEvents.current = {
+    async send(chat, words, { poll }) {
+      if (chat.startsWith('group:')) {
+        if (!placeGroups) throw new Error(notOpen());
+        await (await placeGroups.groups()).send(chat.slice('group:'.length), words, placeGroups.transport, { poll });
+        return;
+      }
+      if (!e2e || !history.current) throw new Error(notOpen());
+      const since = Date.now();
+      await send(0, false, { text: words, poll }, chat);
+      const kept = () => !!history.current?.messages().some((m) => m.peer === chat && m.mine && m.at >= since && m.poll?.w?.i === poll.w?.i && m.poll?.w?.at === poll.w?.at);
+      for (let n = 0; n < 20 && !kept(); n++) await new Promise((done) => setTimeout(done, 250));
+      if (!kept()) throw new Error(t('It stays here until you try again.'));
+    },
+    async cancel(chat, i) {
+      if (chat.startsWith('group:')) {
+        if (!placeGroups) throw new Error(notOpen());
+        const id = chat.slice('group:'.length);
+        const groups = await placeGroups.groups();
+        const first = appointedInGroup(await groups.messages(id)).filter((m) => m.w.i === i).sort((a, b) => a.at - b.at)[0];
+        if (!first || first.from !== '' || first.closed) return false;
+        await groups.mark(id, { t: 'close', tag: first.tag }, placeGroups.transport);
+        return true;
+      }
+      if (!e2e || !history.current) throw new Error(notOpen());
+      const first = history.current.messages().filter((m) => m.peer === chat && m.poll?.w?.i === i).sort((a, b) => a.at - b.at)[0];
+      if (!first?.mine || first.closed) return false;
+      await closePoll(first);
+      return true;
+    },
+  };
+  useEffect(() => {
+    if (!notesAt || callOnly || !shown || !loaded || !e2e || !appActive || myselfShown || Date.now() - asksAt.current < 10 * 60_000) return;
+    asksAt.current = Date.now();
+    let live = true;
+    let looking = true;
+    changesToAsk(notesAt.place)
+      .then((found) => {
+        if (live) setAsks(found);
+      }, () => undefined)
+      .finally(() => {
+        looking = false;
+      });
+    return () => {
+      live = false;
+      // Cut short: looked for again at once, or as they show next.
+      if (looking) asksAt.current = 0;
+    };
+  }, [notesAt, callOnly, shown, loaded, e2e, appActive, myselfShown]);
 
   // How the shown chat's appointments stand, for their cards (components/appointment-card.tsx).
   const appointments = useMemo(
@@ -4022,12 +4082,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Ends a poll of ours, on both phones: it takes no more votes. An Erevos from before shows it still open.
   async function endPoll(message: Message) {
     if (!message.mine || !pollOpen(message)) return;
-    try {
-      await sendToContact(relayTarget(), message.peer.slice(CONTACT_PREFIX.length), '', { more: { close: { tag: message.tag } } });
-    } catch (error) {
-      setNote(notSent(error));
-      return;
-    }
+    await closePoll(message).catch((error) => setNote(notSent(error)));
+  }
+
+  async function closePoll(message: Pick<Message, 'peer' | 'tag'>) {
+    await sendToContact(relayTarget(), message.peer.slice(CONTACT_PREFIX.length), '', { more: { close: { tag: message.tag } } });
     const at = Date.now();
     setMessages((list) => list.map((m) => (m.peer === message.peer && m.tag === message.tag ? { ...m, closed: at } : m)));
     history.current?.close(message.peer, message.tag, true, at).catch(() => {
@@ -4131,6 +4190,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         ? {
             at: placeGroups,
             stickers: () => stickerPlace,
+            notes: () => ({ holder: hiddenHolder(pocket), space: currentSpace().space, key: hiddenKey }),
             previews: async () => (await loadHiddenData(currentSpace().space, pocket, hiddenKey)).previews,
             previewsTor: async () => (await loadHiddenData(currentSpace().space, pocket, hiddenKey)).previewsTor === true,
             openGroup: setShownGroup,
@@ -6399,6 +6459,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
   }
 
+  // What the Agenda here holds of a chat that moved goes along with it: nothing of it stays.
+  async function moveAgenda(peer: string, to: NotesAt['place'], there: History) {
+    const from = notesAt?.place ?? { holder: 'space' as const, ...currentSpace() };
+    await moveAppointed(from, to, peer, appointedIn(there.messages().filter((m) => m.peer === peer && m.poll?.w))).catch(() => undefined);
+  }
+
   // Moves a contact's chat into the space's hidden chats, which open with `pin` (or start with it,
   // new, when `fresh`): the contact, its messages and its look go there, sealed with their key, and
   // nothing of it stays here (lock/move-chat.ts). Their phone is told at once to write to the
@@ -6464,6 +6530,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // Its imported chats go along, into the place's own.
       const hiddenArchive = await Archive.open(hiddenHolder(pocket), space, key);
       await moveChat(identity, { e2e, history: history.current, archive }, { e2e: hiddenChats, history: hiddenHistory, archive: hiddenArchive });
+      await moveAgenda(peer, { holder: hiddenHolder(pocket), space, key }, hiddenHistory);
       await dropChat(chatListPlace, identity).catch(() => undefined);
       // #213: the groups they are in here suggest them as a contact no more, nor say they were one.
       await (placeGroups ? placeGroups.groups() : spaceGroups()).then((groups) => groups.quietEverywhere(identity)).catch(() => undefined);
@@ -6530,6 +6597,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const here = currentSpace();
       const spaceArchive = await Archive.open('space', here.space, here.key);
       await moveChat(identity, { e2e, history: history.current, archive }, { e2e: space.e2e, history: space.history, archive: spaceArchive });
+      await moveAgenda(peer, { holder: 'space', ...here }, space.history);
       await dropChat(chatListPlace, identity).catch(() => undefined);
       setMessages((list) => list.filter((m) => m.peer !== peer));
       setContacts(e2e.contacts());
@@ -6615,6 +6683,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const theirHistory = await History.open('space', other.space, other.key);
       const theirArchive = await Archive.open('space', other.space, other.key);
       await moveChat(identity, { e2e, history: history.current, archive }, { e2e: theirs, history: theirHistory, archive: theirArchive });
+      await moveAgenda(peer, { holder: 'space', space: other.space, key: other.key }, theirHistory);
       await dropChat(chatListPlace, identity).catch(() => undefined);
       setMessages((list) => list.filter((m) => m.peer !== peer));
       setContacts(e2e.contacts());
@@ -7364,7 +7433,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       gatherAlbums(threadRows(imported, lines), (row) => {
         if (row.kind !== 'line' || row.line.kind !== 'chat') return null;
         const m = row.line.message;
-        return { message: m, view: { tag: m.tag, writer: m.mine ? 'me' : '', at: m.at, al: m.file?.al, re: m.re, words: !!m.text && !m.file && !m.voice && !m.sticker && !m.place && !m.poll && !m.pay && !m.card } };
+        return { message: m, view: { tag: m.tag, writer: m.mine ? 'me' : '', at: m.at, al: m.file?.al, re: m.re, words: !!m.text && !m.file && !m.voice && !m.sticker && !m.place && !m.poll && !m.pay && !m.card && !m.air } };
       }),
     [imported, lines],
   );
@@ -9317,6 +9386,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                         <Chip label={t('Archived · {n}', { n: placeOrdered?.archived.length ?? 0 })} selected={placeArchive} onPress={() => setPlaceArchive(!placeArchive)} />
                       </Row>
                     ) : null}
+                    {notesAt && !placeArchive ? (
+                      <CalendarAsks
+                        asks={asks}
+                        place={notesAt.place}
+                        nameOf={(chat) => (chat.startsWith('group:') ? placeGroupList.find((g) => `group:${g.id}` === chat)?.name : contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === chat) ? label(chat, contacts) : undefined)}
+                        send={(...what) => hiddenEvents.current.send(...what)}
+                        cancel={(chat, i) => hiddenEvents.current.cancel(chat, i)}
+                        onAsks={setAsks}
+                        onSaid={setNote}
+                      />
+                    ) : null}
                     {placeNotes !== null && !placeArchive ? <MyselfRow notes={placeNotes} onOpen={() => setMyselfShown(true)} /> : null}
                     {((placeArchive ? placeOrdered?.archived : placeOrdered?.list) ?? []).map((row) => (
                       <ChatRow
@@ -10281,7 +10361,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         <ReminderForSheet visible={remindingThem && shown} onClose={() => setRemindingThem(false)} onSend={sendReminderFor} />
         <IcsSheet events={shown ? icsEvents : null} at={remindPlace(hiddenKey ? 'place' : 'space')} onClose={() => setIcsEvents(null)} say={setNote} />
         <PollSheet visible={polling && shown} onClose={() => setPolling(false)} onSend={sendPoll} />
-        <AppointmentSheet visible={proposing !== null && shown} draft={proposing?.draft ?? null} canFollow={!hiddenKey} onSend={sendAppointment} onClose={() => setProposing(null)} />
+        <AppointmentSheet visible={proposing !== null && shown} draft={proposing?.draft ?? null} asks={!!hiddenKey} onSend={sendAppointment} onClose={() => setProposing(null)} />
         {photosSheet.sheet}
         {paperScan.sheet}
         <SketchSheet visible={sketching && shown} onClose={() => setSketching(false)} onSend={sendSketch} />

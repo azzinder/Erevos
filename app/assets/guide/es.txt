@@ -424,7 +424,7 @@ queda cifrado en el espacio, como tus notas, y va solo a tus propios dispositivo
   sin más); **Deshacer** lo devuelve a su sitio. Toca un hueco vacío para un evento nuevo ahí. Un lector de pantalla lo mueve con sus propias acciones.
 - **Una cita con alguien:** en un chat o un grupo, **+** → **Cita** envía una hora para acordarla. La otra
   persona responde **Sí**, **No** o **Otra hora**, y solo con un sí queda en las dos Agendas. Si arrastras una ya acordada, la nueva
-  hora se le envía primero: hasta que diga que sí, vale la anterior. Cualquiera de los dos puede cancelarla. Un Erevos anterior
+  hora se le envía primero: hasta que diga que sí, vale la anterior. Cualquiera de los dos puede cancelarla. Un {=Erevos} anterior
   la muestra como una encuesta.
 - **Otros calendarios** también se ven aquí, cada uno con su color, y **solo se leen**: Erevos no escribe nada en ellos. En
   Android, los del teléfono (Google, Samsung y otros), cuando lo permites, y en cualquier dispositivo uno por su enlace (Proton
@@ -437,8 +437,9 @@ queda cifrado en el espacio, como tus notas, y va solo a tus propios dispositivo
   cambiarlos como quieras. Si los traes otra vez, nada se repite.
 - **Los chats ocultos** tienen su propia Agenda, dentro de su propio Chat conmigo. Para una cita de allí,
   **Mostrar también en mi Agenda abierta**, desactivado al principio, pone en la abierta solo **Ocupado**, o un nombre que escribas, y su hora: nunca
-  con quién es ni de dónde viene. Eso lo ve quien abra tus chats. Desde los chats ocultos, los cambios posteriores de un evento de otro
-  calendario no se envían solos.
+  con quién es ni de dónde viene. Eso lo ve quien abra tus chats. Cuando cambia un evento de otro
+  calendario que enviaste desde allí, Erevos te pregunta al abrir los chats ocultos, y envía el cambio solo si tocas
+  **Sí, enviarlo**. Lo que recuerda para esto se queda dentro de ellos.
 
 **Por qué:** un calendario cuenta muchísimo de una persona, así que lo que acuerdas aquí no está en ningún servicio de calendario: solo en tus
 dispositivos y en los de las personas con quienes lo acordaste.

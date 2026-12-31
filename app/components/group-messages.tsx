@@ -206,7 +206,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
     setProposing(null);
     send(pollWords(poll), { poll })
       // Followed only once it went, or waits to go, in the chat.
-      .then(() => (follow && from ? followSent(from, `group:${id}`, follow) : undefined))
+      .then(() => (follow && from ? followSent(where.notes(), from, `group:${id}`, follow) : undefined))
       .catch((error) => {
         if (!(error instanceof IpStop)) onNote(errorText(error));
       });
@@ -522,7 +522,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
       const said = m.text;
       actions.push({ title: t('Translate'), onPress: () => setTranslating(said) });
     }
-    if (canReadAloud() && m.text && !m.sticker && !m.place && !m.poll) actions.push({ title: t('Read aloud'), onPress: () => readAloud(`group|${m.tag}`, spokenOf(m.text, t('link')), (why) => onNote(readTrouble(why))) });
+    if (canReadAloud() && m.text && !m.sticker && !m.place && !m.poll && !m.air) actions.push({ title: t('Read aloud'), onPress: () => readAloud(`group|${m.tag}`, spokenOf(m.text, t('link')), (why) => onNote(readTrouble(why))) });
     // One to hear once is never written out: its words would be heard again, as often as asked.
     if (m.file && m.ms !== undefined && !m.file.from && !m.file.once && canWriteOut()) {
       const file = m.file;
@@ -880,7 +880,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
             sendParts(pollWords(poll), { poll });
           }}
         />
-        <AppointmentSheet visible={proposing !== null} draft={proposing?.draft ?? null} canFollow={!where.at.hidden} onSend={sendAppointment} onClose={() => setProposing(null)} />
+        <AppointmentSheet visible={proposing !== null} draft={proposing?.draft ?? null} asks={where.at.hidden} onSend={sendAppointment} onClose={() => setProposing(null)} />
         <CardSheet
           visible={sharingCard}
           onClose={() => setSharingCard(false)}

@@ -431,7 +431,7 @@ fica criptografado no espaço, como as suas notas, e vai só para os seus própr
   arrastar); **Desfazer** o põe de volta. Toque em um lugar vazio para um novo evento ali. Um leitor de tela o move com as próprias ações.
 - **Um compromisso com alguém:** em uma conversa ou grupo, **+** → **Compromisso** envia um horário para combinar. A outra
   pessoa responde **Sim**, **Não** ou **Outro horário**, e só com um sim ele fica nas duas Agendas. Se você arrastar um já combinado, o novo
-  horário vai primeiro para ela: até ela dizer sim, vale o antigo. Qualquer um dos dois pode cancelar. Um Erevos anterior
+  horário vai primeiro para ela: até ela dizer sim, vale o antigo. Qualquer um dos dois pode cancelar. Um {=Erevos} anterior
   o mostra como uma enquete.
 - **Outros calendários** também aparecem aqui, cada um na sua cor, e são **só lidos**: o Erevos não escreve nada neles. No
   Android, os do celular (Google, Samsung e outros), depois que você permite, e em qualquer aparelho um pelo link (Proton
@@ -444,8 +444,9 @@ fica criptografado no espaço, como as suas notas, e vai só para os seus própr
   mudar como quiser. Trazidos de novo, nada vem em dobro.
 - **As conversas ocultas** têm uma Agenda própria, dentro da própria Conversa comigo. Para um compromisso de lá,
   **Mostrar também na minha Agenda aberta**, desativado no começo, põe na aberta só **Ocupado**, ou um nome que você escrever, e o horário: nunca
-  com quem, nem de onde vem. Isso quem abrir suas conversas vê. Das conversas ocultas, as mudanças posteriores de um evento de outro
-  calendário não são enviadas sozinhas.
+  com quem, nem de onde vem. Isso quem abrir suas conversas vê. Quando muda um evento de outro
+  calendário que você enviou de lá, o Erevos pergunta assim que você abre as conversas ocultas, e só envia a mudança se você tocar em
+  **Sim, enviar**. O que ele guarda para isso fica dentro delas.
 
 **Por quê:** um calendário conta muita coisa sobre uma pessoa, então o que você combina aqui não está em nenhum serviço de calendário: só nos seus
 aparelhos e nos das pessoas com quem combinou.

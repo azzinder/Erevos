@@ -40,6 +40,8 @@ export function nowIn<F extends { of: string; start: number }>(one: Pick<Followe
   return !stays && near[0] && far(near[0]) <= 3 * DAY ? near[0] : undefined;
 }
 
+const alike = (a: EventSaid, b: EventSaid) => a.start === b.start && a.long === b.long && a.allDay === b.allDay && a.title === b.title && a.place === b.place;
+
 export type FollowStep =
   | { what: 'same' | 'over' | 'missing' | 'unread' }
   /** The calendar changed in what does not go to the chat: only noted here. */
@@ -48,7 +50,10 @@ export type FollowStep =
 
 /** What to do of one followed, from what its calendar says now (`now`: null when it is not in it, `answered` when the calendar was read). */
 export function followStep(one: Followed, now: EventSaid | null, answered: boolean, at: number, untitled: string): FollowStep {
-  const { said } = one;
+  const { said, no } = one;
+  // As the chat was told again: a change once not sent is asked of anew, should it come back.
+  if (now && no && alike(now, said)) return { what: 'note', said: now };
+  if (now && no && alike(now, no)) return { what: Math.max(now.start + now.long * MINUTE, said.start + said.long * MINUTE) < at - DAY ? 'over' : 'same' };
   if (!now) {
     if (said.start + said.long * MINUTE < at - DAY) return { what: 'over' };
     return { what: answered ? 'missing' : 'unread' };

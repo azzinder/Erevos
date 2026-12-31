@@ -187,9 +187,10 @@ export type Proposed = { poll: Poll; follow: { i: string; t?: string; p?: true }
 
 /**
  * An appointment to propose in a chat: from nothing (`draft` null), or one handed over, a new time
- * or an event of another calendar, seen whole before it goes. `canFollow`: its changes can go too.
+ * or an event of another calendar, seen whole before it goes. `asks`: in hidden chats, where a
+ * change of it goes only once its owner says yes.
  */
-export function AppointmentSheet({ visible, draft, canFollow, onSend, onClose }: { visible: boolean; draft: Draft | null; canFollow: boolean; onSend: (proposed: Proposed) => void; onClose: () => void }) {
+export function AppointmentSheet({ visible, draft, asks = false, onSend, onClose }: { visible: boolean; draft: Draft | null; asks?: boolean; onSend: (proposed: Proposed) => void; onClose: () => void }) {
   const tall = useTall();
   const [text, setText] = useState('');
   const [when, setWhen] = useState<When>({ at: firstLater(), long: 60, allDay: false });
@@ -203,7 +204,7 @@ export function AppointmentSheet({ visible, draft, canFollow, onSend, onClose }:
     setFollow(true);
   }, [visible, draft]);
   const again = !!draft?.i;
-  const follows = !!draft?.of && canFollow;
+  const follows = !!draft?.of;
   const about = text.replace(/\s+/g, ' ').trim();
   const place = where.replace(/\s+/g, ' ').trim();
   const end = when.at + when.long * 60_000;
@@ -234,10 +235,10 @@ export function AppointmentSheet({ visible, draft, canFollow, onSend, onClose }:
         {draft?.of ? <Text variant="caption" tone="muted">{t('Only what you see here goes. Its guests, notes and links stay in your calendar.')}</Text> : null}
         {follows ? (
           <SwitchLine
-            title={t('Send its changes too')}
+            title={asks ? t('Ask me when it changes') : t('Send its changes too')}
             on={follow}
             onPress={() => setFollow((was) => !was)}
-            note={t('When its time, title or place changes in your calendar, this phone sends the change here, once you open Erevos. A title or place you changed above stays as you left it.')}
+            note={asks ? t('When its time, title or place changes in your calendar, Erevos asks you as you open these hidden chats, and sends the change here only once you say Yes. A title or place you changed above stays as you left it.') : t('When its time, title or place changes in your calendar, this phone sends the change here, once you open Erevos. A title or place you changed above stays as you left it.')}
           />
         ) : null}
       </ScrollView>

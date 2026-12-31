@@ -17,9 +17,10 @@ export type EventSaid = { start: number; long: number; allDay: boolean; title: s
 /**
  * An event of another calendar sent to a chat, its changes to follow: `of`, the event there; `c`
  * and `m`, the chat and the tag of the message that proposed it. `t` and `p`: the title went as the
- * owner changed it, and the place was left out, so neither ever goes with a change.
+ * owner changed it, and the place was left out, so neither ever goes with a change. `no`: what its
+ * calendar said when the owner, asked in hidden chats, chose not to send it: not asked of again.
  */
-export type Followed = { of: string; c: string; m: string; said: EventSaid; t?: string; p?: true };
+export type Followed = { of: string; c: string; m: string; said: EventSaid; t?: string; p?: true; no?: EventSaid };
 
 export type Calendars = { phone: string[]; links: CalendarLink[]; followed: Followed[] };
 
@@ -48,17 +49,24 @@ export function linkName(url: string): string {
 const text = (v: unknown, most: number): v is string => typeof v === 'string' && v.length <= most;
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
+function checkedSaid(value: unknown): EventSaid | null {
+  const s = value as Partial<EventSaid> | null | undefined;
+  return s && num(s.start) && num(s.long) && text(s.title, 400) && text(s.place, 400) ? { start: s.start, long: s.long, allDay: s.allDay === true, title: s.title, place: s.place } : null;
+}
+
 function checkedFollowed(value: unknown): Followed | null {
   const v = value as Partial<Followed> | null;
-  const s = v?.said as Partial<EventSaid> | undefined;
-  if (!v || !text(v.of, 600) || !text(v.c, 200) || !text(v.m, 64) || !s || !num(s.start) || !num(s.long) || !text(s.title, 400) || !text(s.place, 400)) return null;
+  const said = checkedSaid(v?.said);
+  if (!v || !text(v.of, 600) || !text(v.c, 200) || !text(v.m, 64) || !said) return null;
+  const no = checkedSaid(v.no);
   return {
     of: v.of,
     c: v.c,
     m: v.m,
-    said: { start: s.start, long: s.long, allDay: s.allDay === true, title: s.title, place: s.place },
+    said,
     ...(text(v.t, 400) ? { t: v.t } : {}),
     ...(v.p === true ? { p: true as const } : {}),
+    ...(no ? { no } : {}),
   };
 }
 

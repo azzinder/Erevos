@@ -411,7 +411,7 @@ ostaje šifrovano u prostoru, kao i bilješke, i ide samo na tvoje povezane ure�
   prevuci); **Poništi** ga vraća. Dodirni prazno mjesto za novi događaj tu. Čitač ekrana ga pomjera svojim radnjama.
 - **Dogovor s nekim:** u razgovoru ili grupi, **+** → **Dogovor** šalje vrijeme za dogovor. Druga
   strana odgovara **Da**, **Ne** ili **Drugo vrijeme**, i tek kad kaže da, dogovor je u obje Agende. Ako prevučeš već dogovoren, novo
-  vrijeme prvo ide drugoj strani: dok ne kaže da, važi staro. Otkazati ga može bilo ko od vas dvoje. Stariji Erevos
+  vrijeme prvo ide drugoj strani: dok ne kaže da, važi staro. Otkazati ga može bilo ko od vas dvoje. Stariji {=Erevos}
   ga prikazuje kao anketu.
 - **Drugi kalendari** se također vide ovdje, svaki u svojoj boji, i **samo se čitaju**: Erevos u njih ništa ne upisuje. Na
   Androidu oni s telefona (Google, Samsung i drugi), kad to dozvoliš, a na svakom uređaju jedan preko linka (Proton
@@ -424,8 +424,9 @@ ostaje šifrovano u prostoru, kao i bilješke, i ide samo na tvoje povezane ure�
   mijenjaš kako želiš. Ako ih doneseš ponovo, ništa ne dolazi dvaput.
 - **Skriveni razgovori** imaju svoju Agendu, u svom vlastitom Razgovor sa sobom. Za dogovor odatle,
   **Prikaži i u mojoj otvorenoj Agendi**, na početku isključeno, u otvorenu stavlja samo **Zauzeto**, ili ime koje upišeš, i vrijeme: nikad
-  s kim, ni odakle je. Toliko vidi ko otvori tvoje razgovore. Iz skrivenih razgovora kasnije promjene događaja iz drugog
-  kalendara ne šalju se same.
+  s kim, ni odakle je. Toliko vidi ko otvori tvoje razgovore. Kad se promijeni događaj iz drugog
+  kalendara koji si odande poslao, Erevos te pita čim otvoriš skrivene razgovore, i šalje promjenu samo ako dodirneš
+  **Da, pošalji**. Ono što za to pamti ostaje u njima.
 
 **Zašto:** kalendar govori jako mnogo o čovjeku, zato ono što ovdje dogovoriš nije ni na jednom kalendarskom servisu: samo na tvojim
 uređajima i na uređajima ljudi s kojima si to dogovorio.

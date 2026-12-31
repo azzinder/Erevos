@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { loadCalendars, loadNotes, putNote, removeNote, type NotesPlace } from '../lock/myself-data';
+import { changeCalendars, loadCalendars, loadNotes, putNote, removeNote, type NotesPlace } from '../lock/myself-data';
+import { currentSpace } from '../lock/keys';
 import { device } from '../modules/erevos-device';
-import { appointedId, putBack, ringFor } from './agenda-notes';
-import { agreedOf, appointedNote, onAppointed, type Told } from './appointment';
+import { appointedId, dropEvent, putBack, ringFor } from './agenda-notes';
+import { agreedOf, appointedNote, onAppointed, type Appointed, type Told } from './appointment';
 import { notesMoved } from './myself';
 
 // An appointment agreed in a chat goes into the Agenda of the place the chat is in, open or hidden
@@ -14,14 +15,13 @@ import { notesMoved } from './myself';
 // An event of another calendar sent with its changes to follow (lib/calendar-follow.ts) shows in
 // its sender's Agenda from there already, and makes no second one.
 
-export async function keepAppointed({ place, chat, messages }: Told<NotesPlace>, now = Date.now()): Promise<void> {
+export async function keepAppointed({ place, chat, messages }: Told<NotesPlace>, now = Date.now(), arm = place.holder === 'space'): Promise<void> {
   const i = messages[0]?.w.i;
   if (!i) return;
   const id = appointedId(chat, i);
   const kept = (await loadNotes(place)).find((note) => note.id === id) ?? null;
   // In a group anyone could say a change of what is no longer in the chat: only in a contact's.
   const holds = agreedOf(messages, !!kept && chat.startsWith('contact:'));
-  const arm = place.holder === 'space';
   if (!holds) {
     if (!kept) return;
     device?.forgetReminder?.(id);
@@ -39,6 +39,28 @@ export async function keepAppointed({ place, chat, messages }: Told<NotesPlace>,
   // One shown in the open Agenda moves there too.
   if (note.ev?.o) await putBack({ place, arm }, note);
   else ringFor(note, id, arm);
+  notesMoved();
+}
+
+/**
+ * A contact's chat moved from `from` to `to`, as into hidden chats: what the Agenda of `from` holds
+ * of it goes along, with the name and reminder given to it, and nothing of it stays there. The
+ * calendars an event was sent from are the other place's own: its changes go no more.
+ */
+export async function moveAppointed(from: NotesPlace, to: NotesPlace, chat: string, messages: readonly Appointed[]): Promise<void> {
+  // Another space tells its own reminders once it opens.
+  const arm = to.holder === 'space' && currentSpace().space === to.space;
+  const going = (await loadNotes(from)).filter((note) => note.ev?.c === chat);
+  for (const note of going) {
+    const { id, at: _at, v: _v, o: _o, folder: _folder, ev, ...rest } = note;
+    const { o: _open, ...kept } = ev!;
+    // Put in first and taken out after, as the chat itself is (lock/move-chat.ts).
+    const put = await putNote(to, id, () => ({ ...rest, ev: kept })).catch(() => null);
+    await dropEvent({ place: from, arm: true }, id);
+    if (put) ringFor(put, id, arm);
+  }
+  await changeCalendars(from, (c) => (c.followed.some((one) => one.c === chat) ? { ...c, followed: c.followed.filter((one) => one.c !== chat) } : c));
+  for (const i of new Set(messages.map((m) => m.w.i))) await keepAppointed({ place: to, chat, messages: messages.filter((m) => m.w.i === i) }, Date.now(), arm);
   notesMoved();
 }
 

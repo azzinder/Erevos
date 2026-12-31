@@ -11,7 +11,7 @@ import { bringEvents, dropEvent, editEvent, nameInOpen, originMark, putBack, sho
 import { clockOf, whenWords } from '../lib/appointment-words';
 import type { Draft } from '../lib/appointment';
 import { broughtIn } from '../lib/calendar-found';
-import { followChanges, stopFollowing, type Missing } from '../lib/calendar-changes';
+import { changesToAsk, followChanges } from '../lib/calendar-changes';
 import { cancelQuietly } from '../lib/cancel-quietly';
 import { plainError } from '../lib/error-text';
 import { locale, plural, t } from '../lib/i18n';
@@ -23,6 +23,7 @@ import { sendQuietly } from '../lib/send-quietly';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { AgendaWeek } from './agenda-week';
+import { CalendarAsks, NO_ASKS, type Asks } from './calendar-asks';
 import { CalendarsSheet } from './calendars-sheet';
 import { SwitchLine } from './chat-rules';
 import { IconButton } from './composer';
@@ -110,7 +111,12 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
   const [troubles, setTroubles] = useState<Trouble[]>([]);
   const [any, setAny] = useState(false);
   const [reading, setReading] = useState(false);
-  const [gone, setGone] = useState<Missing[]>([]);
+  // Asked of the owner: events gone from their calendar, and, in hidden chats, those that changed.
+  const [asks, setAsks] = useState<Asks>(NO_ASKS);
+  const asked = chats.hidden?.asked;
+  useEffect(() => {
+    if (asks !== NO_ASKS) asked?.(asks);
+  }, [asks, asked]);
   const today = dayOf(now);
   const from = Math.min(week, today);
   const to = Math.max(dayOf(week, 7), dayOf(today, LIST_DAYS));
@@ -137,11 +143,9 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
     try {
       await calendars.refresh(() => void draw());
       await draw();
-      // Only the open space's chats are told of changes by themselves: nothing of a hidden place's is.
-      if (place.place.holder === 'space') {
-        const list = await followChanges(place.place, calendars, sendQuietly);
-        if (live.current) setGone(list);
-      }
+      // Only the open space's chats are told of changes by themselves: of a hidden place's the owner is asked.
+      const list = place.place.holder === 'space' ? { changed: [], missing: await followChanges(place.place, calendars, sendQuietly) } : await changesToAsk(place.place, calendars);
+      if (live.current) setAsks(list);
     } catch (error) {
       if (live.current) onSaid(plainError(error), true);
     } finally {
@@ -256,15 +260,6 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
       onSaid(added > 0 ? t('In your Agenda now, to change as you like.') : same > 0 ? t('It is in your Agenda already.') : t('Changed.'));
     });
   };
-  const tellGone = (one: Missing, tell: boolean) => {
-    act(async () => {
-      const there = tell ? await cancelQuietly(one.c, one.m) : true;
-      await stopFollowing(place.place, one);
-      setGone((was) => was.filter((other) => other !== one));
-      if (!there) onSaid(t('It is no longer in the chat, so nothing was sent. Write to them yourself.'), true);
-      else if (tell) onSaid(t('They were told that it is cancelled.'));
-    });
-  };
   const showOpen = (note: Note, name: string | null) => {
     setOpenName(name);
     act(async () => {
@@ -291,18 +286,11 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
           <PlusIcon color={colors.accentText} size={24} />
         </IconButton>
       </View>
-      {gone.map((one) => (
-        <View key={`${one.of}|${one.c}|${one.m}`} style={{ paddingHorizontal: space.lg, paddingBottom: space.sm }}>
-          <Card>
-            <Text variant="bodyStrong">{t('“{title}” is no longer in your calendar', { title: one.t ?? (one.said.title || t('No title')) })}</Text>
-            <Text tone="muted">{t('You sent it to {name}. Tell them that it is cancelled?', { name: nameOf(one.c) ?? t('a chat') })}</Text>
-            <Row wrap>
-              <Button title={t('Tell them')} compact loading={busy} onPress={() => tellGone(one, true)} />
-              <Button title={t('Do not tell')} kind="secondary" compact onPress={() => tellGone(one, false)} />
-            </Row>
-          </Card>
-        </View>
-      ))}
+      {asks.changed.length + asks.missing.length > 0 ? (
+        <ScrollView style={{ flexGrow: 0, maxHeight: '45%' }} contentContainerStyle={{ paddingHorizontal: space.lg }}>
+          <CalendarAsks asks={asks} place={place.place} nameOf={nameOf} send={chats.hidden?.send ?? sendQuietly} cancel={chats.hidden?.cancel ?? cancelQuietly} onAsks={setAsks} onSaid={onSaid} />
+        </ScrollView>
+      ) : null}
       {troubles.length > 0 ? (
         <View style={{ paddingHorizontal: space.lg, paddingBottom: space.sm, gap: 4 }}>
           {troubles.map((one) => (

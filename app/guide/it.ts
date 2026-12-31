@@ -427,7 +427,7 @@ resta cifrato nello spazio, come le tue note, e va solo ai tuoi dispositivi coll
   e basta); **Annulla** lo rimette a posto. Tocca un punto vuoto per un nuovo evento lì. Un lettore di schermo lo sposta con le sue azioni.
 - **Un appuntamento con qualcuno:** in una chat o in un gruppo, **+** → **Appuntamento** invia un orario da concordare. L’altra
   persona risponde **Sì**, **No** o **Un altro orario**, e solo con un sì è in entrambe le Agende. Se ne trascini uno concordato, il nuovo
-  orario va prima all’altra persona: finché non dice sì, vale il vecchio. Entrambi possono annullarlo. Un Erevos precedente
+  orario va prima all’altra persona: finché non dice sì, vale il vecchio. Entrambi possono annullarlo. Un {=Erevos} precedente
   lo mostra come un sondaggio.
 - **Altri calendari** si vedono anche qui, ognuno con il suo colore, e vengono **solo letti**: Erevos non vi scrive nulla. Su
   Android quelli del telefono (Google, Samsung e altri), quando lo permetti, e su ogni dispositivo uno con il suo link (Proton
@@ -440,8 +440,9 @@ resta cifrato nello spazio, come le tue note, e va solo ai tuoi dispositivi coll
   cambiare come vuoi. Se li porti di nuovo, niente arriva doppio.
 - **Le chat nascoste** hanno un’Agenda propria, dentro la loro Chat con me stesso. Per un appuntamento lì,
   **Mostra anche nella mia Agenda aperta**, all’inizio disattivato, mette in quella aperta solo **Occupato**, o un nome che scrivi, e il suo orario: mai
-  con chi, né da dove viene. Tanto vede chi apre le tue chat. Dalle chat nascoste, i cambiamenti successivi di un evento di un altro
-  calendario non vengono inviati da soli.
+  con chi, né da dove viene. Tanto vede chi apre le tue chat. Quando cambia un evento di un altro
+  calendario che hai inviato da lì, Erevos te lo chiede appena apri le chat nascoste, e invia il cambiamento solo se tocchi
+  **Sì, invia**. Ciò che ricorda per questo resta dentro di esse.
 
 **Perché:** un calendario racconta moltissimo di una persona, quindi ciò che concordi qui non sta su nessun servizio di calendario: solo sui tuoi
 dispositivi e su quelli delle persone con cui l’hai concordato.

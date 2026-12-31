@@ -537,7 +537,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   // how many are members', for «↓ N new» (#145 Ι).
   // Photos sent together are one row, with the words they went with (lib/albums.ts).
   const { rows, home: albumHome } = useMemo(
-    () => gatherAlbums(groupRows(lines), ({ message: m }) => (m.note || !m.tag ? null : { message: m, view: { tag: m.tag, writer: m.from, at: m.at, al: m.file?.al, re: m.re, words: !!m.text && !m.file && !m.sticker && !m.place && !m.poll && !m.card } })),
+    () => gatherAlbums(groupRows(lines), ({ message: m }) => (m.note || !m.tag ? null : { message: m, view: { tag: m.tag, writer: m.from, at: m.at, al: m.file?.al, re: m.re, words: !!m.text && !m.file && !m.sticker && !m.place && !m.poll && !m.card && !m.air } })),
     [lines],
   );
   parts.albumHome.current = albumHome;

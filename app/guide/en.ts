@@ -402,7 +402,7 @@ stays encrypted in the space, as your notes do, and goes only to your own linked
   it); **Undo** puts it back. Tap an empty place for a new event there. A screen reader moves it with its own actions.
 - **An appointment with someone:** in a chat or a group, **+** → **Appointment** sends a time to agree on. The other
   side answers **Yes**, **No** or **Another time**, and only with a yes is it in both Agendas. Drag an agreed one, and the new
-  time goes to them first: until they say yes, the old one holds. Either of you can cancel it. An Erevos from before this
+  time goes to them first: until they say yes, the old one holds. Either of you can cancel it. An {=Erevos} from before this
   shows it as a poll.
 - **Other calendars** show here too, each in its own colour, and are **only read**: Erevos writes nothing in them. On
   Android those of the phone (Google, Samsung and others), once you allow it, and on any device one by its link (Proton
@@ -415,8 +415,9 @@ stays encrypted in the space, as your notes do, and goes only to your own linked
   change as you like. Brought in again, nothing comes twice.
 - **Hidden chats** have an Agenda of their own, inside their own Chat with myself. For an appointment there,
   **Show in my open Agenda too**, off at first, puts only **Busy**, or a name you write, and its time in the open one: never
-  with whom, nor where it is from. Whoever opens your chats sees that much. From hidden chats, later changes of an event of another
-  calendar are not sent by themselves.
+  with whom, nor where it is from. Whoever opens your chats sees that much. When an event of another
+  calendar that you sent from there changes, Erevos asks you as you open the hidden chats, and sends the change only once you say
+  **Yes, send it**. What it remembers for this stays inside them.
 
 **Why:** a calendar tells a great deal about a person, so what you agree here is on no calendar service: only on your
 devices and on those of the people you agreed it with.

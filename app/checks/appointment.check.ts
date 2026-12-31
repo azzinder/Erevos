@@ -18,8 +18,8 @@ import { files } from './files-memory';
 import { dropEvent, editEvent, nameInOpen, putBack, showInOpen, writeEvent } from '../lib/agenda-notes';
 import { agreedOf, appointedNote, checkedAppointment, saidAppointment, standing, type Appointed, type Appointment } from '../lib/appointment';
 import { appointmentPoll } from '../lib/appointment-words';
-import { keepAppointed, appointedSettled, startAppointed } from '../lib/appointed';
-import { followChanges, startFollowing } from '../lib/calendar-changes';
+import { keepAppointed, appointedSettled, moveAppointed, startAppointed } from '../lib/appointed';
+import { changesToAsk, followChanges, leaveChange, sendChange, startFollowing } from '../lib/calendar-changes';
 import { nowIn } from '../lib/calendar-follow';
 import { checkedPoll, pollWords, type Poll } from '../lib/chat-parts';
 import { randomBytes, utf8Encode } from '../lib/crypto';
@@ -202,6 +202,85 @@ test('changes of an event sent go once; tried again when the chat could not take
   answer = () => ({ status: 200, bytes: calendar({ uid: 'y', start: at, title: 'Other' }) });
   assert.equal((await look()).length, 1);
   assert.equal(sent.length, 1);
+});
+
+test('from hidden chats a change is only asked of: sent once after a Yes, not asked again after a No, a later one is', async () => {
+  files.clear();
+  const spaceKey = randomBytes(32);
+  setCurrentSpace(0, spaceKey);
+  const secret = place('hidden');
+  let start = at;
+  let gone = false;
+  const http: Http = async () => ({ status: 200, bytes: gone ? calendar({ uid: 'y', start: at, title: 'Other' }) : calendar({ uid: 'x', start, title: 'Dentist', place: '' }) });
+  await addCalendarLink(secret, 'https://calendar.example.org/share/abc', http);
+  const [link] = (await loadCalendars(secret)).links;
+  await startFollowing(secret, { of: `link|${link.id}|x|`, c: chat, m: 'd'.repeat(12), said: { start: at, long: 60, allDay: false, title: 'Dentist', place: '' } });
+  const sent: Poll[] = [];
+  let fails = true;
+  const send = async (_chat: string, _words: string, { poll }: { poll: Poll }) => {
+    if (fails) throw new Error('no');
+    sent.push(poll);
+  };
+  const look = async () => {
+    const calendars = new OtherCalendars(secret, http);
+    await calendars.refresh();
+    return changesToAsk(secret, calendars);
+  };
+  assert.deepEqual(await look(), { changed: [], missing: [] });
+  start = at + HOUR;
+  let [change] = (await look()).changed;
+  assert.equal((await look()).changed.length, 1);
+  assert.equal(sent.length, 0);
+  // A Yes the chat could not take: asked again, never lost.
+  await assert.rejects(sendChange(secret, change, send));
+  assert.equal((await look()).changed.length, 1);
+  fails = false;
+  [change] = (await look()).changed;
+  await sendChange(secret, change, send);
+  assert.deepEqual(sent.map((p) => p.w), [{ i: 'd'.repeat(12), t: 'Dentist', at: at + HOUR, l: 60, o: at, f: true, u: true }]);
+  assert.equal((await look()).changed.length, 0);
+  // A No: that one is not asked of again, also after Erevos starts anew; a later one says what the chat knows.
+  start = at + 2 * HOUR;
+  await leaveChange(secret, (await look()).changed[0]);
+  assert.equal((await look()).changed.length, 0);
+  assert.ok((await loadCalendars(secret)).followed[0].no);
+  start = at + 3 * HOUR;
+  assert.equal((await look()).changed[0].w.o, at + HOUR);
+  // Back to what the chat knows, then changed as before: asked of once more.
+  start = at + HOUR;
+  assert.equal((await look()).changed.length, 0);
+  start = at + 2 * HOUR;
+  assert.equal((await look()).changed.length, 1);
+  gone = true;
+  assert.equal((await look()).missing.length, 1);
+  assert.equal(sent.length, 1);
+  // Nothing of it outside the hidden place.
+  assert.deepEqual((await loadCalendars(place('space', spaceKey))).followed, []);
+});
+
+test('a chat moved into hidden chats takes its appointments along: the Agenda it leaves keeps nothing of them', async () => {
+  files.clear();
+  reminders.clear();
+  const spaceKey = randomBytes(32);
+  setCurrentSpace(0, spaceKey);
+  const open = place('space', spaceKey);
+  const secret = place('hidden');
+  const yes = msg('them', { mine: [0] });
+  const sentOne = msg('', { theirs: [[0]] }, { i: 'c'.repeat(12), t: 'Dentist', f: true });
+  await keepAppointed({ place: open, chat, messages: [yes] });
+  await writeEvent({ place: open, arm: true }, { text: 'Mine', due: at, ev: { b: 0 } });
+  await editEvent({ place: open, arm: true }, (await loadNotes(open)).find((one) => one.ev?.c)!.id, { text: 'With M.' });
+  await startFollowing(open, { of: 'link|0|x|', c: chat, m: 'c'.repeat(12), said: { start: at, long: 60, allDay: false, title: 'Dentist', place: '' } });
+  await moveAppointed(open, secret, chat, [yes, sentOne]);
+  assert.deepEqual((await loadNotes(open)).map((one) => one.text), ['Mine']);
+  assert.ok(!JSON.stringify([await loadNotes(open), await loadCalendars(open)]).includes('b'.repeat(64)));
+  assert.equal(reminders.size, 1);
+  assert.deepEqual((await loadNotes(secret)).map((one) => one.text).sort(), ['Dentist', 'With M.']);
+  // Back again, with one that showed in the open Agenda as busy: once there, not twice.
+  await showInOpen({ place: secret, arm: false }, (await loadNotes(secret)).find((one) => one.text === 'With M.')!, '');
+  await moveAppointed(secret, open, chat, [yes, sentOne]);
+  assert.equal((await loadNotes(secret)).length, 0);
+  assert.deepEqual((await loadNotes(open)).map((one) => one.text).sort(), ['Dentist', 'Mine', 'With M.']);
 });
 
 test('a calendar that stops answering keeps showing what it said, and says so; http is refused', async () => {

@@ -716,7 +716,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
             ) : null}
             <CaptionLine message={slowest} waits={waits} style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]} />
             {why ? <Text style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{why}</Text> : null}
-            {clear && !choosing && canReadAloud() && !message.voice && !message.file && !message.place && !message.poll && !message.sticker && !message.shot && message.text ? <ReadButton id={`${message.peer}|${message.tag || message.id}`} onPress={() => acts.hear(message)} /> : null}
+            {clear && !choosing && canReadAloud() && !message.voice && !message.file && !message.place && !message.poll && !message.air && !message.sticker && !message.shot && message.text ? <ReadButton id={`${message.peer}|${message.tag || message.id}`} onPress={() => acts.hear(message)} /> : null}
             {clear && message.until ? <ClearVanish until={message.until} lasts={message.lasts} colors={colors} /> : null}
             {thread && message.until ? <ThreadVanish until={message.until} lasts={message.lasts} /> : null}
           </Pressable>

@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import ts from 'typescript';
 
 // Guards whose answer is the same for the whole life of the app.
 const FIXED = [/^  if \(!CAN_BACK_UP\)/, /^  if \(Platform\.OS !== 'android' \|\| !phoneReady\(\)\)/];
@@ -58,6 +59,53 @@ test('no component calls a hook after it may have returned early', () => {
   });
   assert.ok(files.length > 50, 'the screens are read');
   assert.deepEqual(files.flatMap(hooksAfterReturn), []);
+});
+
+// What useMemo and useState are given runs at once, as the component draws: a const of the component
+// named there before its own line stops the app («Cannot access … before initialization»), and the
+// type check does not say so (#297). A function made inside, called later, may name it.
+function namedTooSoon(file: string): string[] {
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const found: string[] = [];
+  const names = (name: ts.BindingName): string[] => (ts.isIdentifier(name) ? [name.text] : name.elements.flatMap((e) => (ts.isOmittedExpression(e) ? [] : names(e.name))));
+  const inFunction = (body: ts.Block) => {
+    const made = new Map<string, number>();
+    for (const line of body.statements) {
+      if (ts.isVariableStatement(line) && line.declarationList.flags & ts.NodeFlags.BlockScoped) for (const d of line.declarationList.declarations) for (const n of names(d.name)) made.set(n, d.end);
+    }
+    const runs = (node: ts.Node, own: ReadonlySet<string>): void => {
+      if (ts.isFunctionLike(node)) return;
+      if (ts.isIdentifier(node)) {
+        const parent = node.parent;
+        const only = (ts.isPropertyAccessExpression(parent) && parent.name === node) || (ts.isPropertyAssignment(parent) && parent.name === node) || ts.isTypeNode(parent) || ts.isBindingElement(parent) || ts.isVariableDeclaration(parent) && parent.name === node;
+        if (!only && !own.has(node.text) && (made.get(node.text) ?? 0) > node.end) found.push(`${file}:${source.getLineAndCharacterOfPosition(node.pos).line + 1} ${node.text}`);
+      }
+      ts.forEachChild(node, (child) => runs(child, own));
+    };
+    const calls = (node: ts.Node): void => {
+      if (ts.isFunctionLike(node)) return;
+      if (ts.isCallExpression(node) && /^use(Memo|State)$/.test(node.expression.getText(source))) {
+        const given = node.arguments[0];
+        if (given && ts.isArrowFunction(given)) {
+          const own = new Set<string>();
+          const mine = (n: ts.Node): void => {
+            if (ts.isVariableDeclaration(n) || ts.isParameter(n)) names(n.name).forEach((one) => own.add(one));
+            ts.forEachChild(n, mine);
+          };
+          mine(given);
+          runs(given.body, own);
+        }
+      }
+      ts.forEachChild(node, calls);
+    };
+    for (const line of body.statements) calls(line);
+  };
+  for (const line of source.statements) if (ts.isFunctionDeclaration(line) && line.body) inFunction(line.body);
+  return found;
+}
+
+test('nothing a component works out as it draws names what it makes only further down', () => {
+  assert.deepEqual(['app', 'components', 'lock', 'theme', 'lib'].flatMap(tsxUnder).flatMap(namedTooSoon), []);
 });
 
 test('the group screen makes its thread\'s rows and follows what it writes before it may return for a group not known yet', () => {

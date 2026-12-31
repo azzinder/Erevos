@@ -409,7 +409,12 @@ turned on, and covers every calendar on the phone; Erevos asks for no permission
 is read by its server for whoever has the link: Erevos keeps it encrypted, on that device only, and asks over HTTPS, or through Tor when
 the space's Tor setting says so. That server learns that someone reads the calendar, when, and from which internet address
 without Tor. What is read is held in memory while the Agenda is open; of an event sent in a chat with its changes to follow, what was
-last sent is kept, encrypted.
+last sent is kept, encrypted. A change goes by itself only in the open space's chats. Of one sent from a hidden chat, its owner is
+asked as the hidden chats open, and nothing goes before they say yes: whoever can change their calendar cannot make a hidden chat send.
+What was sent there, and to whom, is kept only inside the hidden chats. For a calendar behind a link, its server is asked then, as when
+their Agenda opens.
+
+A chat moved into hidden chats, or out of them, takes its appointments along: the Agenda it leaves keeps nothing of them.
 
 An appointment of a hidden chat shown in the open Agenda tells whoever opens the space that something is on at that time. It
 says “Busy”, or what its owner wrote, and nothing of hidden chats; it is off until chosen for each.

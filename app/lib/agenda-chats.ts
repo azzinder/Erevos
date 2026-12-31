@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import type { Draft } from './appointment';
+import type { Change, Missing, SendChange } from './calendar-changes';
 import { CONTACT_PREFIX } from './calls';
 import { canGroup, hasCore } from './core';
 import { shownName } from './inbox';
@@ -15,8 +16,16 @@ import { spaceGroups } from './space-groups';
 /** `to`: `contact:…` or `group:…`, as an event keeps the chat it was agreed in. */
 export type AgendaChat = { to: string; name: string };
 
-/** A place's chats, and how one opens with an appointment to look at before it goes. */
-export type AgendaChats = { list: () => Promise<AgendaChat[]>; propose: (to: string, draft: Draft) => void };
+/**
+ * A place's chats, and how one opens with an appointment to look at before it goes. A hidden place's
+ * also send a change of an event, and cancel one, once the owner said yes, and take what its Agenda
+ * found to ask, shown over them too (components/calendar-asks.tsx).
+ */
+export type AgendaChats = {
+  list: () => Promise<AgendaChat[]>;
+  propose: (to: string, draft: Draft) => void;
+  hidden?: { send: SendChange; cancel: (chat: string, i: string) => Promise<boolean>; asked: (asks: { changed: Change[]; missing: Missing[] }) => void };
+};
 
 const byName = (a: AgendaChat, b: AgendaChat) => a.name.localeCompare(b.name);
 
