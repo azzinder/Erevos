@@ -75,7 +75,7 @@ const TILE_SIDE = 52;
 const TILE_ROUND = 17;
 
 /** The icons the panel's tiles and rows, and the send arrow's menu, are drawn with. */
-export type ComposerIcon = 'photo' | 'video' | 'camera' | 'file' | 'sticker' | 'place' | 'poll' | 'timer' | 'talkie' | 'later' | 'sms' | 'quiet' | 'collection' | 'contact' | 'sketch' | 'nudge';
+export type ComposerIcon = 'photo' | 'video' | 'camera' | 'file' | 'sticker' | 'place' | 'poll' | 'timer' | 'talkie' | 'later' | 'sms' | 'quiet' | 'collection' | 'contact' | 'sketch' | 'nudge' | 'appointment';
 
 const ICONS: Record<ComposerIcon, ComponentType<{ color: string; size?: number }>> = {
   photo: PhotoIcon,
@@ -85,6 +85,7 @@ const ICONS: Record<ComposerIcon, ComponentType<{ color: string; size?: number }
   sticker: SmileIcon,
   place: PlaceIcon,
   poll: PollIcon,
+  appointment: LaterIcon,
   timer: StopwatchIcon,
   talkie: TalkieIcon,
   later: LaterIcon,

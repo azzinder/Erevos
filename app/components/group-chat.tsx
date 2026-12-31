@@ -23,6 +23,7 @@ import { GlassUnder, useGlassGround } from './glass-blur';
 import { GroupLiveCard } from './group-live-card';
 import { useGroupMedia } from './group-media';
 import { GROW_ASK, GrowingCard } from './group-growing';
+import { AppointmentsHere } from './appointment-card';
 import { useGroupMessages } from './group-messages';
 import { useGroupsWhere } from './groups-at';
 import { BackIcon, MoreIcon, ShieldIcon } from './icons';
@@ -816,6 +817,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
         {/* The one message list (components/message-list.tsx), as in a contact's chat: only what is
             near the screen drawn, from the newest up; the staircase, the arrows and the jumps to a
             message are its own. */}
+        <AppointmentsHere.Provider value={parts.appointments}>
         <MessageList
           // Each opening, of the group or of a thread of it, is a list of its own: at its end, nothing kept.
           key={opening}
@@ -833,6 +835,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           // Few messages stay at the top, as they were (the list is drawn from its end up).
           contentStyle={[styles.list, FROM_TOP]}
         />
+        </AppointmentsHere.Provider>
       </View>
       {note ? (
         <Text variant="caption" color={colors.danger} style={styles.noteText}>

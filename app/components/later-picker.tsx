@@ -13,7 +13,7 @@ import { Button, Chip, Row, Text } from './ui';
 // myself reminds (lib/myself.ts): a time at a tap, or the day, the hour and the minutes, each a step
 // at a time. Drawn without the phone's own pickers, so the same on every platform.
 
-function Stepper({ label, value, onStep }: { label: string; value: string; onStep: (by: number) => void }) {
+export function Stepper({ label, value, onStep }: { label: string; value: string; onStep: (by: number) => void }) {
   return (
     <View style={{ gap: 4 }}>
       <Text variant="caption" tone="muted">

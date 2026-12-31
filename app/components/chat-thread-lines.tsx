@@ -21,6 +21,7 @@ import { PlaceCard, PreviewCard, Quote, Reactions } from './message-parts';
 import { PhotoSticker, StickerView } from './stickers';
 import { EDITION } from '../lib/edition';
 import { PayCard } from './pay-card';
+import { AppointmentCard } from './appointment-card';
 import { PollCard } from './poll';
 import { AirCard, airHere } from './air-card';
 import { CardBubble } from './card-share';
@@ -207,6 +208,8 @@ export type RowActs = {
   hear: (message: Message) => void;
   goTo: (peer: string, tag: string) => void;
   vote: (message: Message, option: number) => void;
+  /** Ends an appointment of ours. */
+  endAppointment: (message: Message) => void;
   paid: (message: Message) => void;
   fasouli: (message: Message) => void;
   placed: (message: Message, y: number) => void;
@@ -246,6 +249,7 @@ export function steadyActs(latest: RefObject<RowActs | null>): RowActs {
     hear: (message) => now().hear(message),
     goTo: (peer, tag) => now().goTo(peer, tag),
     vote: (message, option) => now().vote(message, option),
+    endAppointment: (message) => now().endAppointment(message),
     paid: (message) => now().paid(message),
     fasouli: (message) => now().fasouli(message),
     placed: (message, y) => now().placed(message, y),
@@ -603,6 +607,18 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
                 paid={message.paid}
                 onPaid={canAnswer ? () => acts.paid(message) : undefined}
                 onFasouli={message.pay.r ? () => acts.fasouli(message) : undefined}
+                ink={ink}
+              />
+            ) : message.poll?.w ? (
+              <AppointmentCard
+                w={message.poll.w}
+                tag={message.tag}
+                mine={message.mine}
+                voters={[{ name, chose: message.theirVote ?? [] }]}
+                chose={message.myVote ?? []}
+                closed={!!message.closed}
+                onChoose={canAnswer ? (option) => acts.vote(message, option) : undefined}
+                onEnd={canAnswer && message.mine ? () => acts.endAppointment(message) : undefined}
                 ink={ink}
               />
             ) : message.poll ? (

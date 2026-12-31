@@ -38,7 +38,12 @@ import { useStyles, useTheme } from '../theme/context';
 import type { ChatLook } from '../theme/chat-theme';
 import type { Look } from '../theme/look';
 
+import { spaceAgendaChats, type AgendaChats } from '../lib/agenda-chats';
+import { handAppointment } from '../lib/appointment';
+import { CONTACT_PREFIX } from '../lib/calls';
+import { Agenda } from './agenda';
 import { ChatLookSheet } from './chat-look';
+import { Segments } from './segments';
 import { DayMark, InThread } from './chat-thread-lines';
 import { MessageList, type MessageListHandle } from './message-list';
 import { oursCame } from '../lib/message-list';
@@ -75,6 +80,16 @@ import { plainError } from '../lib/error-text';
 // the home screen's search finds them too, and opens the chat at the one tapped (`show`).
 
 // A note's id, its row's key, and one just written, for the one message list (components/message-list.tsx).
+// The open space's chats, for an appointment proposed from the Agenda: its chat opens with it.
+const OPEN_CHATS: AgendaChats = {
+  list: spaceAgendaChats,
+  propose(to, draft) {
+    handAppointment(to, draft);
+    router.push(to.startsWith('group:') ? `/group?id=${to.slice('group:'.length)}` : `/chat?contact=${to.slice(CONTACT_PREFIX.length)}`);
+  },
+};
+const NONE_MISSED: ReadonlySet<string> = new Set();
+const NO_NOTES: Note[] = [];
 const noteId = (note: Note) => note.id;
 const keyOfRow = (row: { key: string }) => row.key;
 const freshRow = (row: NetworkRow<Note>) => justSent(true, row.message.at, Date.now());
@@ -123,7 +138,7 @@ type Picked = { name: string; mime: string; source: Source; w?: number; h?: numb
  * (app/chat.tsx), which goes back with `onBack` and is already clear of the keyboard. Its own look,
  * and how to keep a new one, goes to `onLook`, for the screen that draws the chat in it.
  */
-export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?: () => void; onLook: (chat: ChatLook | null) => void; show?: string }) {
+export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS }: { at?: NotesAt; onBack?: () => void; onLook: (chat: ChatLook | null) => void; show?: string; chats?: AgendaChats }) {
   const styles = useStyles(makeStyles);
   const where = useRef(at);
   where.current = at;
@@ -137,6 +152,13 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   const [notes, setNotes] = useState<Note[] | null>(null);
+  // The notes, or the Agenda (components/agenda.tsx), where those that are events show; the notes of
+  // which it tells as missed: what came unseen before this opened, which marks it as seen.
+  const [part, setPart] = useState<'notes' | 'agenda'>('notes');
+  const [missed, setMissed] = useState<ReadonlySet<string>>(NONE_MISSED);
+  const [show, setShow] = useState(asked);
+  useEffect(() => setShow(asked), [asked]);
+  const partChosen = useRef(false);
   // The chat's own look (theme/look.ts), and whether its choices show.
   const [ownLook, setOwnLook] = useState<Look | null>(null);
   const [styling, setStyling] = useState(false);
@@ -210,6 +232,13 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       myNotes(where.current).then(
         (list) => {
           if (!live) return;
+          const came = list.filter((note) => isDue(note));
+          if (came.length > 0) setMissed((was) => new Set([...was, ...came.map((note) => note.id)]));
+          // Opened for a reminder of an event, or at one the search found: the Agenda.
+          if (!partChosen.current) {
+            partChosen.current = true;
+            if (asked ? list.some((note) => note.id === asked && note.ev) : came.length > 0 && came.every((note) => note.ev)) setPart('agenda');
+          }
           setNotes(list);
           if (where.current?.arm !== false) armReminders(list);
         },
@@ -274,7 +303,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   // A note the home screen's search found: All shown, the chat at it, lit for a few seconds.
   const shownOnce = useRef<string | null>(null);
   useEffect(() => {
-    if (!show || !notes || shownOnce.current === show || !notes.some((note) => note.id === show)) return;
+    if (!show || !notes || shownOnce.current === show || !notes.some((note) => note.id === show && !note.ev)) return;
     shownOnce.current = show;
     setFolder(null);
     setSearching(false);
@@ -889,7 +918,8 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   const finding = searching && query.trim() !== '';
   const allShown = folder === null || finding;
   const list = useMemo(
-    () => (finding ? (notes ?? []).filter((note) => noteHas(note, query)) : folder === null ? (notes ?? []) : (notes ?? []).filter((note) => note.folder === folder)),
+    // An event is in the Agenda, and here only when it is looked for.
+    () => (finding ? (notes ?? []).filter((note) => noteHas(note, query)) : (notes ?? []).filter((note) => !note.ev && (folder === null || note.folder === folder))),
     [notes, folder, finding, query],
   );
   // As the notes, or a folder of them, open, what shows rises as a staircase, as in every chat (#222).
@@ -907,6 +937,13 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
     noteWas.current = now;
     if (came) listRef.current?.toNewest(true);
   }, [newestNote, list.length]);
+  // An event found by its words opens in the Agenda.
+  const openEvent = (id: string) => {
+    setSearching(false);
+    setQuery('');
+    setShow(id);
+    setPart('agenda');
+  };
   // A note's row (components/message-list.tsx), by its place among the rows, the oldest first.
   const drawRow = (row: NetworkRow<Note>, i: number) => {
     const note = row.message;
@@ -932,7 +969,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
             setMenuTurn((n) => n + 1);
             setMenuFor(note);
           }}
-          onPress={() => (note.pin ? setAsking({ note, off: false }) : note.voice ? void play(note) : note.d ? drawAgain(note) : note.file && !note.file.from ? setViewing(note.file) : undefined)}
+          onPress={() => (note.ev ? openEvent(note.id) : note.pin ? setAsking({ note, off: false }) : note.voice ? void play(note) : note.d ? drawAgain(note) : note.file && !note.file.from ? setViewing(note.file) : undefined)}
           accessibilityHint={t('Hold for more')}
           style={[styles.bubble, b.mine, photo && styles.photoBubble, thread && THREAD_FLAT, (isDue(note, now) || lit === note.id) && styles.lit]}
         >
@@ -989,7 +1026,9 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
           <IconButton
             label={searching ? t('Close the search') : t('Search notes')}
             onPress={() => {
+              // Looked for from the Agenda too: what is found shows among the notes.
               setSearching((was) => !was);
+              setPart('notes');
               setQuery('');
             }}
           >
@@ -1005,12 +1044,17 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
             <ContrastIcon color={colors.text} size={22} />
           </IconButton>
         </View>
+        {searching ? null : (
+          <View style={styles.search}>
+            <Segments items={[{ key: 'notes', label: t('Notes') }, { key: 'agenda', label: t('Agenda'), ...(missed.size > 0 && part === 'notes' && (notes ?? []).some((note) => note.ev && missed.has(note.id)) ? { dot: t('Missed') } : {}) }]} current={part} onPick={setPart} />
+          </View>
+        )}
         {searching ? (
           <View style={styles.search}>
             <Input value={query} onChangeText={setQuery} placeholder={t('Search notes')} accessibilityLabel={t('Search notes')} autoFocus returnKeyType="search" style={{ minHeight: 44, paddingVertical: 8 }} />
           </View>
         ) : null}
-        {folders.length > 0 && !finding ? (
+        {folders.length > 0 && !finding && part === 'notes' ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.strip} contentContainerStyle={styles.folders}>
             <Chip label={t('All notes')} selected={folder === null} onPress={() => setFolder(null)} />
             {folders.map((name) => (
@@ -1032,6 +1076,22 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
           </View>
         ) : null}
       </View>
+      {part === 'agenda' ? (
+        <Agenda
+          at={at}
+          notes={notes ?? NO_NOTES}
+          missed={missed}
+          chats={chats}
+          onSaid={say}
+          show={show}
+          onNote={(id) => {
+            shownOnce.current = null;
+            setPart('notes');
+            setShow(id);
+          }}
+        />
+      ) : null}
+      {part === 'notes' ? (
       <View style={{ flex: 1 }}>
         {/* The one message list (components/message-list.tsx), as in every chat: only what is near the
             screen drawn, from the newest up; the staircase and the arrows are its own. */}
@@ -1079,11 +1139,13 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
           contentStyle={[styles.list, FROM_TOP]}
         />
       </View>
+      ) : null}
       {said ? (
         <Text variant="caption" color={failed ? colors.danger : undefined} tone={failed ? undefined : 'muted'} style={styles.said}>
           {said}
         </Text>
       ) : null}
+      {part === 'notes' ? (
       <DraftComposer
         draft={draft}
         placeholder={folder !== null ? t('A note in “{folder}”', { folder }) : t('Write a note to yourself')}
@@ -1099,6 +1161,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
           if (!open) setChoosing(false);
         }}
       />
+      ) : null}
       <MessageMenu key={`menu-${menuTurn}`} visible={menuFor !== null} onClose={() => setMenuFor(null)} line={menuFor ? noteLine(menuFor) : ''} mine actions={menuFor ? actionsOf(menuFor) : []} />
       <ChatLookSheet visible={styling} onClose={() => setStyling(false)} name={t('Chat with myself')} chat={lookChat} />
       <Sheet visible={filing} onClose={() => setFiling(false)} title={t('Joplin and Markdown')}>

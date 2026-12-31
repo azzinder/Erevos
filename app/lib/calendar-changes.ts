@@ -7,6 +7,8 @@ import { appointmentPoll } from './appointment-words';
 import { followStep, saidOf } from './calendar-follow';
 import type { Followed } from './calendar-links';
 import { pollWords } from './chat-parts';
+import { currentSpace } from '../lock/keys';
+import type { Draft } from './appointment';
 import { t } from './i18n';
 import { OtherCalendars } from './other-calendars';
 
@@ -52,6 +54,12 @@ export function followChanges(place: NotesPlace, read: OtherCalendars | undefine
   };
   running = running.catch(() => []).then(run);
   return running;
+}
+
+/** An event of another calendar went to `chat` from the open space, its changes to follow (components/event-sheet.tsx). */
+export function followSent(from: Draft, chat: string, { i, t: title, p }: { i: string; t?: string; p?: true }): Promise<unknown> {
+  const said = { start: from.at, long: from.l, allDay: !!from.a, title: from.t === t('No title') ? '' : from.t, place: from.p ?? '' };
+  return from.of ? startFollowing({ holder: 'space', ...currentSpace() }, { of: from.of, c: chat, m: i, said, ...(title ? { t: title } : {}), ...(p ? { p } : {}) }) : Promise.resolve();
 }
 
 /** Its changes go no more. */

@@ -74,6 +74,7 @@ import { accentTint } from '../lib/tile-tint';
 import { greetedName } from '../lib/greet-name';
 import { myNameAt } from '../lib/my-name';
 import { spaceGroupsAt } from '../lib/space-groups';
+import { followNow } from '../lib/calendar-now';
 import { armReminders, myNotes, onNotesChanged, writeNote, type Note } from '../lib/myself';
 import { CURRENT_BUILD } from '../lib/release-look';
 import { loadNotice, onNotice, shownRelease, type Told } from '../lib/release-notice';
@@ -581,6 +582,7 @@ function Home() {
           if (!live) return;
           setNotes(list);
           armReminders(list);
+          followNow();
         },
         () => undefined,
       );

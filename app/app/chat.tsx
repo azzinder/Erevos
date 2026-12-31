@@ -141,6 +141,11 @@ import { canTranslate } from '../lib/translate';
 import { languageOf } from '../lib/translate-ways';
 import { whatGoes } from '../lib/ways';
 import { useWays } from '../lib/ways-read';
+import { handAppointment, onHanded, standing, takeAppointment, type Draft } from '../lib/appointment';
+import { followSent } from '../lib/calendar-changes';
+import type { AgendaChats } from '../lib/agenda-chats';
+import { AppointmentsHere } from '../components/appointment-card';
+import { AppointmentSheet, type Proposed } from '../components/event-sheet';
 import { acts, checkedChoices, choose as chooseOption, contentOf, editableWords, joinedText, placeWords, pollWords, pollOpen, previewAfterEdit, stillEditable, threadRoots, threadSizes, threadWriters, withoutPreview, type Carried, type Content, type Place, type Poll } from '../lib/chat-parts';
 import { cardWords } from '../lib/card-share';
 import { wordsToSend } from '../lib/link-clean';
@@ -189,7 +194,7 @@ import { MyselfChat } from '../components/myself-chat';
 import { GroupChat } from '../components/group-chat';
 import { GroupsWhereProvider, type GroupsWhere } from '../components/groups-at';
 import { NewGroupForm } from '../components/new-group';
-import { armPlaceReminders, myNotes, onNotesChanged, type Note, type NotesAt } from '../lib/myself';
+import { armPlaceReminders, armReminders, myNotes, onNotesChanged, type Note, type NotesAt } from '../lib/myself';
 import { dropChat, mutedNotify, type ChatListPlace } from '../lib/chat-list';
 import { buildInbox, groupRows, matrixInboxRows, mergeRows, nostrInboxRows, xmppInboxRows, type InboxGroup, type InboxRow } from '../lib/inbox';
 import { matrixNow, onMatrixChange } from '../lib/matrix-store';
@@ -234,7 +239,7 @@ import { setOpenHiddenPlace, useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { giveLinkedName } from '../lib/linked-name';
 import { linkCard, onSealedChange, type Place as SealedPlace } from '../lib/sealed-contacts';
 import { linkedCardNumber, type Among, type Card as ContactCard } from '../lib/contact-book';
-import { History, isTag, newTag, WAITING, withMark, type LoraLater, type Mark, type Message as Kept, type Parts, type Route } from '../lock/history';
+import { appointedIn, History, isTag, newTag, WAITING, withMark, type LoraLater, type Mark, type Message as Kept, type Parts, type Route } from '../lock/history';
 import { currentSpace } from '../lock/keys';
 import { changedRelaySettings, loadCurrentSpaceData, loadHiddenData, loadSpaceData, NO_LENDING, relaySettingsOf, updateCurrentSpaceData, updateHiddenData, updateSpaceData, watchHiddenData, watchSpaceData, type Queue, type RelaySettings, type SpaceData } from '../lock/space-data';
 import { isGroupPacket, memberName, noteText, type GroupInfo } from '../lib/groups';
@@ -749,10 +754,33 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [shownGroup, setShownGroup] = useState<string | null>(null);
   const [makingGroup, setMakingGroup] = useState(false);
   const [placeGroupList, setPlaceGroupList] = useState<InboxGroup[]>([]);
+  // These hidden chats' own, for an appointment proposed from their Agenda: it opens there, never outside.
+  const agendaFrom = useRef({ contacts: [] as ContactInfo[], groups: [] as InboxGroup[] });
+  const agendaChats = useMemo<AgendaChats>(
+    () => ({
+      list: async () => [
+        ...agendaFrom.current.contacts.filter((c) => !c.request).map((c) => ({ to: `${CONTACT_PREFIX}${c.identity}`, name: label(`${CONTACT_PREFIX}${c.identity}`, agendaFrom.current.contacts) })).sort((a, b) => a.name.localeCompare(b.name)),
+        ...agendaFrom.current.groups.filter((g) => g.status === 'in').map((g) => ({ to: `group:${g.id}`, name: g.name })),
+      ],
+      propose(to, draft) {
+        handAppointment(to, draft);
+        setMyselfShown(false);
+        if (to.startsWith('group:')) setShownGroup(to.slice('group:'.length));
+        else setSelected(to);
+      },
+    }),
+    [],
+  );
   useEffect(() => {
     if (!notesAt) return;
     let live = true;
-    const load = () => myNotes(notesAt).then((list) => live && setPlaceNotes(list), () => undefined);
+    const load = () =>
+      myNotes(notesAt).then((list) => {
+        if (!live) return;
+        setPlaceNotes(list);
+        // An appointment agreed meanwhile rings too, where the place's reminders do.
+        if (notesAt.arm) armReminders(list);
+      }, () => undefined);
     void load();
     const off = onNotesChanged(() => void load());
     return () => {
@@ -775,6 +803,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [directOn, setDirectOn] = useState(!SAMSUNG);
   const [awareOn, setAwareOn] = useState(!SAMSUNG);
   const [contacts, setContacts] = useState<ContactInfo[]>([]);
+  agendaFrom.current = { contacts, groups: placeGroupList };
   // Android asks whether Erevos may show notices once there is someone to hear from, so a first
   // message that comes in the background shows (FABLE! ο2; lib/background.ts wantNotices).
   const anyContact = contacts.length > 0;
@@ -1295,6 +1324,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Where the phone was found, to send once it is looked at.
   const [placing, setPlacing] = useState(false);
   const [polling, setPolling] = useState(false);
+  // An appointment being proposed in the chat shown: a new one, or one handed over from the Agenda or its own card.
+  const [proposing, setProposing] = useState<{ draft: Draft | null } | null>(null);
   const [sketching, setSketching] = useState(false);
   // A contact's card being chosen to send (components/card-share.tsx).
   const [sharingCard, setSharingCard] = useState(false);
@@ -3660,7 +3691,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             .catch(() => setIcsEvents([])),
       });
     }
-    if (message.mine && pollOpen(message) && theyHave(message)) actions.push({ title: t('End poll'), onPress: () => void endPoll(message) });
+    if (message.mine && pollOpen(message) && theyHave(message)) actions.push({ title: message.poll?.w ? t('Cancel the appointment') : t('End poll'), onPress: () => void endPoll(message) });
     if (message.file?.sticker && !message.file.from) actions.push({ title: t('Add to my stickers'), onPress: () => void addToStickers(message.file!) });
     // A photo or file that is here goes into this chat's own Collection too: the space's, or these hidden chats'.
     if (message.file && !message.file.sticker && !message.file.history && !message.file.once && !message.file.from && CAN_COLLECT && modules.has('collection')) actions.push({ title: t('Save to the Collection'), onPress: () => void saveToCollection(message.file!) });
@@ -3936,6 +3967,41 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     setPolling(false);
     void send(undefined, false, { text: pollWords(poll), poll });
   }
+
+  // Proposes an appointment, which travels as a poll (lib/appointment.ts); one of another calendar's
+  // events is followed for its changes from then on, never from hidden chats.
+  function sendAppointment({ poll, follow }: Proposed) {
+    const from = proposing?.draft;
+    const to = selected;
+    setProposing(null);
+    if (!to) return;
+    void (async () => {
+      await send(undefined, false, { text: pollWords(poll), poll }, to);
+      if (!follow || !from || hiddenKey) return;
+      // Only one that went, or waits to: the owner may have said no to a question before it.
+      const kept = () => !!history.current?.messages().some((m) => m.peer === to && m.mine && m.poll?.w?.i === follow.i);
+      for (let n = 0; n < 20 && !kept(); n++) await new Promise((done) => setTimeout(done, 250));
+      if (kept()) await followSent(from, to, follow);
+    })().catch((error) => setNote(notSent(error)));
+  }
+
+  // How the shown chat's appointments stand, for their cards (components/appointment-card.tsx).
+  const appointments = useMemo(
+    () => ({ standing: standing(appointedIn(messages.filter((m) => m.peer === selected && m.poll?.w) as Kept[])), propose: (draft: Draft) => setProposing({ draft }) }),
+    [messages, selected],
+  );
+
+  // One handed over from the Agenda shows here before it goes.
+  useEffect(() => {
+    if (!e2e || !selected?.startsWith(CONTACT_PREFIX)) return;
+    const peer = selected;
+    const take = () => {
+      const draft = takeAppointment(peer);
+      if (draft) setProposing({ draft });
+    };
+    take();
+    return onHanded(take);
+  }, [e2e, selected]);
 
   // Chooses an option of a poll, or takes the choice back, on both phones, as a reaction goes.
   async function vote(message: Message, option: number) {
@@ -7074,6 +7140,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     hear: (message) => hear(message),
     goTo,
     vote: (message, option) => history.current && void vote(message, option),
+    endAppointment: (message) => history.current && void endPoll(message),
     paid: (message) => history.current && void markPaid(message),
     fasouli: toFasouli,
     // The list finds its messages by itself (components/message-list.tsx): no line says where it is.
@@ -7730,6 +7797,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   );
   if (selectedContact) tiles.push({ key: 'nudge', title: t('Nudge'), icon: 'nudge', onPress: () => afterSheet(sendNudge) });
   if (CAN_PLACE) tiles.push({ key: 'place', title: t('Location'), icon: 'place', onPress: () => afterSheet(() => setPlacing(true)) });
+  if (selectedContact) tiles.push({ key: 'appointment', title: t('Appointment'), icon: 'appointment', onPress: () => afterSheet(() => setProposing({ draft: null })) });
   tiles.push({ key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => afterSheet(() => setPolling(true)) });
   tiles.push({ key: 'card', title: t('Contact card'), icon: 'contact', onPress: () => afterSheet(() => setSharingCard(true)) });
   if (selectedContact) tiles.push({ key: 'reminder', title: t('Reminder'), icon: 'later', onPress: () => afterSheet(() => setRemindingThem(true)) });
@@ -7741,6 +7809,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     ? [
         ...(CAN_PLACE ? [{ key: 'place', word: t('location'), title: t('Location'), run: () => setPlacing(true) }] : []),
         { key: 'reminder', word: t('reminder'), title: t('Reminder'), run: () => setRemindingThem(true) },
+        { key: 'appointment', word: t('appointment'), title: t('Appointment'), run: () => setProposing({ draft: null }) },
         { key: 'poll', word: t('poll'), title: t('Poll'), run: () => setPolling(true) },
         ...(hiddenKey ? [] : [{ key: 'outing', word: t('outing'), title: t('New outing'), run: () => router.push('/outing?new=1') }]),
         { key: 'vanish', word: t('disappear'), title: t('Disappearing message'), run: () => setVanishing(true) },
@@ -7962,7 +8031,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   if (myselfShown && notesAt) {
     return (
       <SwipeBack onBack={() => setMyselfShown(false)}>
-        <MyselfChat at={notesAt} onBack={() => setMyselfShown(false)} onLook={onLook} />
+        <MyselfChat at={notesAt} onBack={() => setMyselfShown(false)} onLook={onLook} chats={agendaChats} />
       </SwipeBack>
     );
   }
@@ -9964,6 +10033,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           ) : (
             // The one message list (components/message-list.tsx): only what is near the screen drawn,
             // from the newest up; the staircase, the arrows and the jumps to a message are its own.
+            <AppointmentsHere.Provider value={appointments}>
             <MessageList
               // Each opening is a list of its own: at its end, drawn to it, nothing kept from the one before.
               key={openKey}
@@ -9990,6 +10060,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               // Few messages stay at the top, as they were (the list is drawn from its end up).
               contentStyle={[styles.threadContent, FROM_TOP]}
             />
+            </AppointmentsHere.Provider>
           )}
         </View>
         {note ? <Text variant="caption" style={styles.note}>{note}</Text> : null}
@@ -10210,6 +10281,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         <ReminderForSheet visible={remindingThem && shown} onClose={() => setRemindingThem(false)} onSend={sendReminderFor} />
         <IcsSheet events={shown ? icsEvents : null} at={remindPlace(hiddenKey ? 'place' : 'space')} onClose={() => setIcsEvents(null)} say={setNote} />
         <PollSheet visible={polling && shown} onClose={() => setPolling(false)} onSend={sendPoll} />
+        <AppointmentSheet visible={proposing !== null && shown} draft={proposing?.draft ?? null} canFollow={!hiddenKey} onSend={sendAppointment} onClose={() => setProposing(null)} />
         {photosSheet.sheet}
         {paperScan.sheet}
         <SketchSheet visible={sketching && shown} onClose={() => setSketching(false)} onSend={sendSketch} />
