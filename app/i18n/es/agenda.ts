@@ -280,4 +280,6 @@ export const agendaText: Record<string, string> = {
   "Search, the next chat, your last message, from the keyboard": "Buscar, el chat siguiente, tu último mensaje, desde el teclado",
   "From a headset or the car, and the small window": "Desde unos auriculares o el coche, y la ventana pequeña",
   "Which apps on this phone can see what you open": "Qué apps de este teléfono ven lo que abres",
+  "in {n} minute": "en {n} minuto",
+  "in {n} minutes": "en {n} minutos",
 };

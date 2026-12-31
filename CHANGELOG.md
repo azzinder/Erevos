@@ -106,6 +106,8 @@ and 0.1.15 never came out.
 - **Each promise with its check**: docs/promises.md lists what Erevos promises, the code that keeps it and the check that
   fails if it stops being kept (#297).
 - **A question asked from a chat's details in the browser** showed behind them; it now shows on top (#297).
+- **The verified label in a chat's top bar** ran under the call buttons in longer languages; it now says the part that
+  matters and stays clear of them (#297).
 
 ## 3.2.4 (2026-12-29)
 

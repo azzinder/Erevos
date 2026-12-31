@@ -454,7 +454,8 @@ function ItemRow({ item, first, dated, now, chat, onPress }: { item: AgendaItem;
   const color = item.from?.color ?? (item.missed ? colors.warning : colors.primary);
   const whole = isWhole(item);
   const clock = whole ? t('Whole day') : clockOf(item.start);
-  const soon = !whole && item.start > now && item.start - now <= 60 * 60_000 ? plural(Math.max(1, Math.round((item.start - now) / 60_000)), 'in {n} minute', 'in {n} minutes') : '';
+  const left = Math.max(1, Math.round((item.start - now) / 60_000));
+  const soon = !whole && item.start > now && item.start - now <= 60 * 60_000 ? plural(left, 'in {n} minute', 'in {n} minutes') : '';
   const under = [soon, !whole && item.long > 0 ? longWords(item.long) : '', item.place ?? '', chat ? t('with {name}', { name: chat }) : '', item.every ? everyLabel(item.every) : '', item.from?.name ?? ''].filter(Boolean).join(' · ');
   return (
     <Pressable

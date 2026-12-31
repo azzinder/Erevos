@@ -16,6 +16,9 @@ import { Button, Sheet, Text } from './ui';
 // a colour; tapped, what it keeps from whom and what it does not, with Verify contact where a chat
 // can be checked.
 
+// The most letters of it that fit beside the call buttons on a phone.
+const MOST_LETTERS = 24;
+
 export function ProtectionLabel({ level, name, short = false, onVerify, devicesAt = 0, pq }: {
   level: Protection;
   /** Fewer words, beside a status; the sheet says it all. */
@@ -44,7 +47,9 @@ export function ProtectionLabel({ level, name, short = false, onVerify, devicesA
   told.bad.push(...quantum.bad);
   // Post-quantum now: said in two letters beside it, and read out in words.
   const pqMark = pq === true && !changed && level !== 'server' && level !== 'none';
-  const label = changed ? (short ? t('New device') : t('Encrypted · New device')) : protectionLabel(level, short);
+  // A longer language says the part that matters, whether it was verified, rather than be cut before it.
+  const fewer = short || protectionLabel(level).length > MOST_LETTERS;
+  const label = changed ? (fewer ? t('New device') : t('Encrypted · New device')) : protectionLabel(level, fewer);
   return (
     <>
       <Pressable
@@ -57,6 +62,9 @@ export function ProtectionLabel({ level, name, short = false, onVerify, devicesA
           flexDirection: 'row',
           alignItems: 'center',
           alignSelf: 'flex-start',
+          // In a longer language it is cut short, never drawn under the call buttons beside it.
+          flexShrink: 1,
+          maxWidth: '100%',
           gap: 4,
           paddingHorizontal: 7,
           paddingVertical: 2,
@@ -66,7 +74,7 @@ export function ProtectionLabel({ level, name, short = false, onVerify, devicesA
         })}
       >
         {level === 'server' || level === 'none' ? <LockIcon color={color} size={11} /> : <ShieldIcon color={color} size={11} />}
-        <Text variant="caption" numberOfLines={1} color={color} style={{ fontWeight: '700' }}>
+        <Text variant="caption" numberOfLines={1} color={color} style={{ fontWeight: '700', flexShrink: 1 }}>
           {label}
         </Text>
         {pqMark ? (
