@@ -6,7 +6,7 @@ import { changeCalendars, loadCalendars, loadNotes, putNote, removeNote, type No
 import { currentSpace } from '../lock/keys';
 import { device } from '../modules/erevos-device';
 import { appointedId, dropEvent, putBack, ringFor } from './agenda-notes';
-import { agreedOf, appointedNote, onAppointed, type Appointed, type Told } from './appointment';
+import { agreedOf, appointedNote, knownOf, onAppointed, type Appointed, type Told } from './appointment';
 import { notesMoved } from './myself';
 
 // An appointment agreed in a chat goes into the Agenda of the place the chat is in, open or hidden
@@ -20,8 +20,9 @@ export async function keepAppointed({ place, chat, messages }: Told<NotesPlace>,
   if (!i) return;
   const id = appointedId(chat, i);
   const kept = (await loadNotes(place)).find((note) => note.id === id) ?? null;
-  // In a group anyone could say a change of what is no longer in the chat: only in a contact's.
-  const holds = agreedOf(messages, !!kept && chat.startsWith('contact:'));
+  const holds = agreedOf(messages, kept?.ev);
+  // What is left in the chat says nothing of it.
+  if (holds === undefined) return;
   if (!holds) {
     if (!kept) return;
     device?.forgetReminder?.(id);
@@ -31,8 +32,8 @@ export async function keepAppointed({ place, chat, messages }: Told<NotesPlace>,
   }
   if (holds.from === '' && (await loadCalendars(place)).followed.some((one) => one.m === i && one.c === chat)) return;
   const note = await putNote(place, id, (was) => {
-    const next = appointedNote(chat, holds.w, was, now);
-    const same = was && was.text === next.text && (was.due ?? 0) + (was.ev?.b ?? 0) * 60_000 === next.due + next.ev.b * 60_000 && was.ev?.l === next.ev.l && was.ev?.p === next.ev.p;
+    const next = appointedNote(chat, holds.w, was, now, knownOf(messages, holds, was?.ev));
+    const same = was && was.text === next.text && (was.due ?? 0) + (was.ev?.b ?? 0) * 60_000 === next.due + next.ev.b * 60_000 && was.ev?.l === next.ev.l && was.ev?.p === next.ev.p && was.ev?.h === next.ev.h;
     return same ? null : { ...(was?.folder ? { folder: was.folder } : {}), ...next };
   });
   if (!note) return;
@@ -55,7 +56,7 @@ export async function moveAppointed(from: NotesPlace, to: NotesPlace, chat: stri
     const { id, at: _at, v: _v, o: _o, folder: _folder, ev, ...rest } = note;
     const { o: _open, ...kept } = ev!;
     // Put in first and taken out after, as the chat itself is (lock/move-chat.ts).
-    const put = await putNote(to, id, () => ({ ...rest, ev: kept })).catch(() => null);
+    const put = await putNote(to, id, () => ({ ...rest, ev: kept }));
     await dropEvent({ place: from, arm: true }, id);
     if (put) ringFor(put, id, arm);
   }

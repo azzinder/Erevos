@@ -7,7 +7,8 @@
 // where it is. Its reminder's time (`due`) is what every Erevos knows of it, so on a device from
 // before the Agenda it is still a note that reminds. `i`: what it was brought in from, so the same
 // calendar brought in again makes no second one. `c` and `m`: the chat it was agreed in, and the
-// tag of the message that first proposed it. `o`, in a hidden place only: the note that shows it
+// mark all of its messages carry. `h`, `w`, `f`: the message it holds by, who proposed it first and
+// whether their changes follow, as the messages can disappear before it. `o`, in a hidden place only: the note that shows it
 // in the open Agenda, as busy or under a name of the owner's own. `q`: it does not remind.
 // Self-contained on purpose, so it can run under plain Node for checks.
 
@@ -24,8 +25,14 @@ export type NoteEvent = {
   i?: string;
   /** The chat it was agreed in, as history knows it (`contact:…`, `group:…`). */
   c?: string;
-  /** The tag of the message that first proposed it. */
+  /** Which appointment: the mark all of its messages carry. */
   m?: string;
+  /** The tag of the message it holds by. */
+  h?: string;
+  /** Who proposed it first, as the chat names them; '' for this side. */
+  w?: string;
+  /** The changes of who proposed it follow by themselves. */
+  f?: true;
   /** In a hidden place: the open space's note that shows it there. */
   o?: string;
   /** It does not remind. */
@@ -64,6 +71,9 @@ export function checkedEvent(value: unknown): NoteEvent | null {
     ...(text(v.i, MOST_FROM) ? { i: v.i } : {}),
     ...(text(v.c, 200) ? { c: v.c } : {}),
     ...(text(v.m, 64) ? { m: v.m } : {}),
+    ...(text(v.h, 64) ? { h: v.h } : {}),
+    ...(typeof v.w === 'string' && v.w.length <= 200 ? { w: v.w } : {}),
+    ...(v.f === true ? { f: true as const } : {}),
     ...(typeof v.o === 'string' && /^[0-9a-f]{16}$/.test(v.o) ? { o: v.o } : {}),
     ...(v.q === true ? { q: true as const } : {}),
   };

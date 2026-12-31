@@ -234,6 +234,7 @@ export const chat: Record<string, string> = {
   "The space's chats have no server queue yet: create it under Server there first.":
     'Razgovori prostora još nemaju red na serveru: prvo ga tamo napravite pod „Server“.',
   'Moved back to your chats.': 'Vraćeno u vaše razgovore.',
+  'The chat moved, but its appointments stay in the Agenda here: delete them there.': 'Razgovor je premešten, ali njegovi termini ostaju u Agendi ovde: obrišite ih tamo.',
   'Moved back to your chats. Their phone learns where to write when you next write to them from there.':
     'Vraćeno u vaše razgovore. Telefon te osobe saznaje novu adresu kad joj sljedeći put napišete poruku odande.',
   'The chat leaves the hidden chats with its messages, name, picture and look, and shows again among the chats of this space, which anyone who opens Erevos with its password sees. The safety number stays the same.':

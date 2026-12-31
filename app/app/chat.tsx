@@ -6460,9 +6460,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // What the Agenda here holds of a chat that moved goes along with it: nothing of it stays.
-  async function moveAgenda(peer: string, to: NotesAt['place'], there: History) {
+  // False when it could not, tried twice: its owner is told, as it would show in an Agenda it should not.
+  async function moveAgenda(peer: string, to: NotesAt['place'], there: History): Promise<boolean> {
     const from = notesAt?.place ?? { holder: 'space' as const, ...currentSpace() };
-    await moveAppointed(from, to, peer, appointedIn(there.messages().filter((m) => m.peer === peer && m.poll?.w))).catch(() => undefined);
+    const go = () => moveAppointed(from, to, peer, appointedIn(there.messages().filter((m) => m.peer === peer && m.poll?.w)));
+    return go().catch(go).then(() => true, () => false);
   }
 
   // Moves a contact's chat into the space's hidden chats, which open with `pin` (or start with it,
@@ -6530,7 +6532,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // Its imported chats go along, into the place's own.
       const hiddenArchive = await Archive.open(hiddenHolder(pocket), space, key);
       await moveChat(identity, { e2e, history: history.current, archive }, { e2e: hiddenChats, history: hiddenHistory, archive: hiddenArchive });
-      await moveAgenda(peer, { holder: hiddenHolder(pocket), space, key }, hiddenHistory);
+      const along = await moveAgenda(peer, { holder: hiddenHolder(pocket), space, key }, hiddenHistory);
       await dropChat(chatListPlace, identity).catch(() => undefined);
       // #213: the groups they are in here suggest them as a contact no more, nor say they were one.
       await (placeGroups ? placeGroups.groups() : spaceGroups()).then((groups) => groups.quietEverywhere(identity)).catch(() => undefined);
@@ -6551,6 +6553,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } catch {
         setNote(t('Moved to the hidden chats. Their phone learns where to write when you next write to them from there.'));
       }
+      if (!along) setNote(t('The chat moved, but its appointments stay in the Agenda here: delete them there.'));
       if (initial) leaveChat();
     } catch (error) {
       setMoveNote(
@@ -6597,7 +6600,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const here = currentSpace();
       const spaceArchive = await Archive.open('space', here.space, here.key);
       await moveChat(identity, { e2e, history: history.current, archive }, { e2e: space.e2e, history: space.history, archive: spaceArchive });
-      await moveAgenda(peer, { holder: 'space', ...here }, space.history);
+      const along = await moveAgenda(peer, { holder: 'space', ...here }, space.history);
       await dropChat(chatListPlace, identity).catch(() => undefined);
       setMessages((list) => list.filter((m) => m.peer !== peer));
       setContacts(e2e.contacts());
@@ -6613,6 +6616,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } catch {
         setNote(t('Moved back to your chats. Their phone learns where to write when you next write to them from there.'));
       }
+      if (!along) setNote(t('The chat moved, but its appointments stay in the Agenda here: delete them there.'));
     } catch (error) {
       setMoveNote(t('Not moved. {error}', { error: errorText(error) }));
     } finally {
@@ -6683,7 +6687,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const theirHistory = await History.open('space', other.space, other.key);
       const theirArchive = await Archive.open('space', other.space, other.key);
       await moveChat(identity, { e2e, history: history.current, archive }, { e2e: theirs, history: theirHistory, archive: theirArchive });
-      await moveAgenda(peer, { holder: 'space', space: other.space, key: other.key }, theirHistory);
+      const along = await moveAgenda(peer, { holder: 'space', space: other.space, key: other.key }, theirHistory);
       await dropChat(chatListPlace, identity).catch(() => undefined);
       setMessages((list) => list.filter((m) => m.peer !== peer));
       setContacts(e2e.contacts());
@@ -6701,6 +6705,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } catch {
         setNote(t('Moved to the other space. Their phone learns where to write when you next write to them from there.'));
       }
+      if (!along) setNote(t('The chat moved, but its appointments stay in the Agenda here: delete them there.'));
       if (initial) leaveChat();
     } catch (error) {
       setMoveNote(t('Not moved. {error}', { error: errorText(error) }));

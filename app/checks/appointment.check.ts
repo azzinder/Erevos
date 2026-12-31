@@ -11,6 +11,7 @@
 /// <reference types="node" />
 process.env.TZ = 'Europe/Athens';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { reminders } from './device-memory';
@@ -32,6 +33,7 @@ import { History } from '../lock/history';
 import { setCurrentSpace } from '../lock/keys';
 import { loadCalendars, loadNotes, type NotesPlace } from '../lock/myself-data';
 
+const source = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const HOUR = 3_600_000;
 const NOW = Date.now();
 const at = Math.ceil((NOW + 48 * HOUR) / HOUR) * HOUR;
@@ -84,7 +86,40 @@ test('a change that follows counts by itself only from who sent it first, said s
   assert.equal(agreedOf([first, { ...change, mine: [1] }]), null);
   // The first gone from a chat whose messages disappear: only what is in the Agenda already moves.
   assert.equal(agreedOf([change]), null);
-  assert.equal(agreedOf([change], true), change);
+  assert.equal(agreedOf([change], { h: first.tag, w: 'them', f: true }), change);
+});
+
+test('once its messages are gone, only a change of who proposed it moves it: nobody else’s, and nothing left there takes it out', async () => {
+  for (const chat of [`contact:${'b'.repeat(64)}`, 'group:g']) {
+    for (const [first, moves] of [
+      [msg('', { theirs: [[0]] }), false],
+      [msg('', { theirs: [[0]] }, { f: true }), false],
+      [msg('them', { mine: [0] }), false],
+      [msg('third', { mine: [0] }, { f: true }), false],
+      [msg('them', { mine: [0] }, { f: true }), true],
+    ] as const) {
+      files.clear();
+      const mine = place();
+      const look = async (...messages: Appointed[]) => {
+        await keepAppointed({ place: mine, chat, messages });
+        return (await loadNotes(mine)).map((one) => [one.text, startOf(one), one.ev!.p]);
+      };
+      const was = [['Dinner', at, undefined]];
+      assert.deepEqual(await look(first), was);
+      const change = msg('them', {}, { f: true, u: true, at: at + HOUR, t: 'Other', p: 'Elsewhere' });
+      // A new time that waits for its answer, got a No, or was ended by who sent it: the Agenda stays.
+      const asked = msg('them', {}, { f: true, at: at + 3 * HOUR });
+      if (first.from !== 'them') assert.deepEqual(await look({ ...asked, closed: 5 }), was);
+      assert.deepEqual(await look(asked), was);
+      assert.deepEqual(await look({ ...asked, mine: [1] }), was);
+      assert.deepEqual(await look(asked, change), moves ? [['Other', at + HOUR, 'Elsewhere']] : was, `${chat} ${first.from} ${first.w.f}`);
+      // Its own Yes still moves it, and the change after it is not let in by that either.
+      const agreed = { ...asked, mine: [0] };
+      assert.equal((await look(agreed))[0][1], at + 3 * HOUR);
+      if (!moves) assert.equal((await look(agreed, change))[0][1], at + 3 * HOUR);
+      assert.deepEqual(await look({ ...agreed, closed: 9 }), []);
+    }
+  }
 });
 
 test('told twice it is one event; a No takes it out; a new reminder time is kept as it moves', async () => {
@@ -98,10 +133,11 @@ test('told twice it is one event; a No takes it out; a new reminder time is kept
   assert.equal(startOf(notes[0]), at);
   assert.equal(reminders.get(notes[0].id), at - HOUR);
   await editEvent({ place: mine, arm: true }, notes[0].id, { ev: { ...notes[0].ev!, b: 10 }, due: at - 10 * 60_000, text: 'With M.' });
-  await keepAppointed({ place: mine, chat, messages: [yes, msg('', { theirs: [[0]] }, { at: at + 2 * HOUR })] });
+  const moved = msg('', { theirs: [[0]] }, { at: at + 2 * HOUR });
+  await keepAppointed({ place: mine, chat, messages: [yes, moved] });
   notes = await loadNotes(mine);
   assert.deepEqual([notes.length, startOf(notes[0]), notes[0].text, notes[0].ev!.b], [1, at + 2 * HOUR, 'With M.', 10]);
-  await keepAppointed({ place: mine, chat, messages: [{ ...yes, mine: [1] }] });
+  await keepAppointed({ place: mine, chat, messages: [{ ...yes, mine: [1] }, { ...moved, theirs: [[1]] }] });
   assert.equal((await loadNotes(mine)).length, 0);
   assert.equal(reminders.size, 0);
   // One agreed for a time gone by is kept, and is not told as missed.
@@ -281,6 +317,41 @@ test('a chat moved into hidden chats takes its appointments along: the Agenda it
   await moveAppointed(secret, open, chat, [yes, sentOne]);
   assert.equal((await loadNotes(secret)).length, 0);
   assert.deepEqual((await loadNotes(open)).map((one) => one.text).sort(), ['Dentist', 'Mine', 'With M.']);
+});
+
+test('a chat moved while the other place cannot be written: said so, nothing lost, and done once tried again', async () => {
+  files.clear();
+  const spaceKey = randomBytes(32);
+  setCurrentSpace(0, spaceKey);
+  const open = place('space', spaceKey);
+  const secret = place('hidden');
+  await writeEvent({ place: open, arm: true }, { text: 'With M.', due: at, ev: { b: 0, c: chat } });
+  const set = files.set.bind(files);
+  files.set = () => {
+    throw new Error('The disk is full.');
+  };
+  try {
+    await assert.rejects(moveAppointed(open, secret, chat, []));
+  } finally {
+    files.set = set;
+  }
+  assert.deepEqual((await loadNotes(open)).map((one) => one.text), ['With M.']);
+  await moveAppointed(open, secret, chat, []);
+  assert.equal((await loadNotes(open)).length, 0);
+  assert.deepEqual((await loadNotes(secret)).map((one) => one.text), ['With M.']);
+  // The chat's screen tries again, and tells its owner when that fails too, at each of the three moves.
+  const screen = source('app/chat.tsx');
+  assert.match(screen, /go\(\)\.catch\(go\)\.then\(\(\) => true, \(\) => false\)/);
+  assert.equal(screen.match(/const along = await moveAgenda\(/g)!.length, 3);
+  assert.equal(screen.match(/if \(!along\) setNote\(/g)!.length, 3);
+});
+
+test('nothing is sent by itself from hidden chats, nor to a contact with a new device before the owner is asked', () => {
+  assert.match(source('components/agenda.tsx'), /place\.place\.holder === 'space' \? \{ changed: \[\], missing: await followChanges\([^:]*: await changesToAsk\(/);
+  assert.equal(source('components/agenda.tsx').match(/followChanges\(/g)!.length, 1);
+  const send = source('lib/send-quietly.ts');
+  const asks = send.indexOf("if (chats.e2e.devicesNew(identity)) throw new Error('The chat asks first.');");
+  assert.ok(asks > 0 && asks < send.indexOf('chats.history.add('));
 });
 
 test('a calendar that stops answering keeps showing what it said, and says so; http is refused', async () => {

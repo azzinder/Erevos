@@ -53,3 +53,16 @@ test('with Erevos gone, an answer not known, or one that fails, the notice says 
   // Its notices go with the space's own, so none stays to answer from once it closed.
   assert.match(source('lib/background.ts'), /function clearMessages\(\) \{\s*signedGone\(\);/);
 });
+
+test('one left from an Erevos that Android closed goes as it starts and as it opens, and an answer nobody listens for is said not sent', () => {
+  const module = kotlin('ErevosCallModule');
+  assert.match(module.slice(module.indexOf('OnCreate {'), module.indexOf('OnUserLeavesActivity')), /Notices\.clearSigned\(it\)/);
+  // Given to the app only while it listens, else SignedNotice says so itself.
+  assert.match(module, /OnStartObserving\("onSigned"\) \{\s*SignedNotice\.tell = \{/);
+  assert.match(module, /OnStopObserving\("onSigned"\) \{\s*SignedNotice\.tell = null/);
+  assert.equal(module.match(/SignedNotice\.tell = \{/g)!.length, 1);
+  // Listens from the start, not from the first notice of this run.
+  assert.match(source('app/_layout.tsx'), /^startReplies\(\);/m);
+  // Opened with none known of in this run: those that show go all the same.
+  assert.match(source('lib/notice-reply.ts'), /if \(state !== 'active'\) return;\s*signedGone\(\);\s*try \{\s*callAudio\?\.clearSigned\?\.\(\);/);
+});

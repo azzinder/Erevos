@@ -8,6 +8,7 @@ import { BehindLock } from '../components/behind-lock';
 import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { startAppointed } from '../lib/appointed';
+import { startReplies } from '../lib/notice-reply';
 import { followNow } from '../lib/calendar-now';
 import { AppState, Linking, Platform, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -185,6 +186,8 @@ void headsetCalls.load();
 void smallCalls.load();
 // What is agreed in a chat goes into its place's Agenda (lib/appointed.ts).
 startAppointed();
+// Answers from a chat's own notice (lib/notice-reply.ts).
+startReplies();
 void aroundBlur.load();
 void searchByThumb.load();
 void shutReaders.load();

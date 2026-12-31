@@ -115,6 +115,8 @@ type CallAudio = {
   tellSigned?(id: string, sign: string, count: number): void;
   /** It goes (`ok`), or says that the answer was not sent. */
   signedDone?(id: string, ok: boolean): void;
+  /** All of them go, also those that say an answer was not sent, or left from an Erevos that Android closed. */
+  clearSigned?(): void;
   /** Some were read in Erevos: the notice, if it shows, says `count` without sound. */
   recountMessages?(count: number): void;
   clearMessages?(): void;

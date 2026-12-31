@@ -45,7 +45,6 @@ export function signedCame(chat: string, times: number): void {
   if (!canSign()) return;
   const sign = chatNotify(chat)?.sign;
   if (!sign || !answers(chat)) return;
-  listen();
   let one = signed.find((c) => c.chat === chat);
   if (!one) signed.push((one = { id: fresh(), chat, n: 0 }));
   one.n += times;
@@ -77,7 +76,8 @@ async function answer(chat: string, text: string): Promise<void> {
   await sendQuietly(chat.startsWith('chat:') ? `${CONTACT_PREFIX}${chat.slice('chat:'.length)}` : chat, words);
 }
 
-function listen(): void {
+/** From the start of Erevos: an answer that comes before any notice of this run is said not sent, and the ones left go as it opens. */
+export function startReplies(): void {
   if (listening) return;
   listening = true;
   callAudio?.addListener?.('onSigned', ({ id, text }) => {
@@ -91,6 +91,12 @@ function listen(): void {
     );
   });
   AppState.addEventListener('change', (state) => {
-    if (state === 'active') signedGone();
+    if (state !== 'active') return;
+    signedGone();
+    try {
+      callAudio?.clearSigned?.();
+    } catch {
+      // As above.
+    }
   });
 }

@@ -785,7 +785,9 @@ before. An Erevos from before reads the poll and leaves `w` out. The answers go 
 - **What holds** is the latest of its messages that got a yes, on each phone by itself. A new time moves nothing before its
   own yes. One that was agreed and then ended by its sender takes the appointment out.
 - **`f`** says that the sender's later changes follow by themselves, and **`u`** marks such a change: it counts without a new yes,
-  only from whoever proposed it first, and only for one who said yes to it.
+  only from whoever proposed it first, and only for one who said yes to it. The note of an agreed appointment keeps who that
+  was and which message it holds by, so once the messages are gone from the chat nobody else's change counts, and what is left
+  there does not take the appointment out.
 - **What others see:** nothing new. It is a message as any other, of the same padded sizes.
 - **Off the phone:** an agreed appointment is kept among the owner's notes, which go to their linked devices as notes do
   (docs/sync.md). Whether it shows in the open Agenda, from hidden chats, is kept inside them; the open Agenda then holds only

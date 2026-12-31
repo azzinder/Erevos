@@ -78,22 +78,31 @@ export type Appointed = { tag: string; at: number; from: string; w: Appointment;
 const yes = (chose: number[] | undefined) => !!chose?.includes(YES);
 const no = (chose: number[] | undefined) => !!chose?.includes(NO);
 
+/** What the note of an appointment remembers of its messages (NoteEvent, `h`, `w` and `f`), as they can disappear from the chat before it. */
+type Known = Pick<NoteEvent, 'h' | 'w' | 'f'>;
+
 /**
  * Which of an appointment's messages holds now for this side, from all of its messages: the latest
  * that got a Yes, ours to theirs or anyone's to ours; null when none does, or its first sender
  * ended it. One that had its Yes and was then ended by its sender takes the whole out, not only the
- * new time: nobody comes to the time before it either. A change that follows counts only from who proposed it first, while a Yes of ours holds. `had`: it is in this
- * side's Agenda already, so a change counts also once the first messages disappeared from the chat.
+ * new time: nobody comes to the time before it either. A change that follows counts only from who
+ * proposed it first, while a Yes of ours holds. `kept`: it is in this side's Agenda already. Once the
+ * message it holds by is gone from the chat, what is left there is not all: it stays as it is
+ * (undefined) until a message says otherwise, and who proposed it is what the note says, never the
+ * first of those left.
  */
-export const agreedOf = (messages: readonly Appointed[], had = false): Appointed | null => lastWord(messages, had).holds;
+export const agreedOf = (messages: readonly Appointed[], kept?: Known | null): Appointed | null | undefined => lastWord(messages, kept).holds;
 
 /** `since`: when the message was written that holds, or took the whole out; the times before it are past. */
-function lastWord(messages: readonly Appointed[], had: boolean): { holds: Appointed | null; since: number } {
+function lastWord(messages: readonly Appointed[], kept?: Known | null): { holds: Appointed | null | undefined; since: number } {
   const all = [...messages].sort((a, b) => a.at - b.at);
   const first = all[0];
-  if (!first || first.closed) return { holds: null, since: first ? Infinity : 0 };
+  if (!first) return { holds: null, since: 0 };
+  const by = kept ? kept.w : first.from;
+  const follows = kept ? kept.f : first.w.f;
+  if (first.closed && first.from === by) return { holds: null, since: Infinity };
   let since = 0;
-  let holds: Appointed | null = had && first.w.u && first.w.f && !no(first.mine) ? first : null;
+  let holds: Appointed | null | undefined = kept?.h && !all.some((m) => m.tag === kept.h) ? undefined : null;
   for (const m of all) {
     const agreed = m.from === '' ? m.theirs.some(yes) : yes(m.mine);
     if (m.closed) {
@@ -101,7 +110,7 @@ function lastWord(messages: readonly Appointed[], had: boolean): { holds: Appoin
       continue;
     }
     if (agreed) holds = m;
-    else if (m.w.u && first.w.f && m.from === first.from && holds) {
+    else if (m.w.u && follows && m.from === by && holds !== null) {
       if (m.from === '') holds = m;
       // A No to the change takes the whole out: what it changed no longer holds either.
       else holds = no(m.mine) ? null : m;
@@ -111,13 +120,20 @@ function lastWord(messages: readonly Appointed[], had: boolean): { holds: Appoin
   return { holds, since };
 }
 
+/** What a new note keeps of who proposed it: from then on only that counts. */
+export function knownOf(messages: readonly Appointed[], holds: Appointed, kept?: Known | null): Known {
+  if (kept) return { h: holds.tag, ...(kept.w === undefined ? {} : { w: kept.w }), ...(kept.f ? { f: true as const } : {}) };
+  const first = [...messages].sort((a, b) => a.at - b.at)[0];
+  return { h: holds.tag, w: first.from, ...(first.w.f ? { f: true as const } : {}) };
+}
+
 /** How each message of a chat's appointments stands: `now`, it holds; `old`, a later one took its place; `open`, it waits for an answer or got a No. */
 export function standing(messages: readonly Appointed[]): Map<string, 'now' | 'old' | 'open'> {
   const chains = new Map<string, Appointed[]>();
   for (const m of messages) chains.set(m.w.i, [...(chains.get(m.w.i) ?? []), m]);
   const out = new Map<string, 'now' | 'old' | 'open'>();
   for (const chain of chains.values()) {
-    const { holds, since } = lastWord(chain, false);
+    const { holds, since } = lastWord(chain);
     for (const m of chain) out.set(m.tag, holds?.tag === m.tag ? 'now' : m.at < since ? 'old' : 'open');
   }
   return out;
@@ -127,7 +143,7 @@ export function standing(messages: readonly Appointed[]): Map<string, 'now' | 'o
 export const REMINDS_BEFORE = 60;
 
 /** The note an appointment agreed in `chat` makes, or changes `kept` to: a reminder chosen since, and a name of the owner's own, stay. */
-export function appointedNote(chat: string, w: Appointment, kept?: { text: string; ev?: NoteEvent } | null, now = Date.now()): { text: string; due: number; told?: true; ev: NoteEvent } {
+export function appointedNote(chat: string, w: Appointment, kept?: { text: string; ev?: NoteEvent } | null, now = Date.now(), known: Known = {}): { text: string; due: number; told?: true; ev: NoteEvent } {
   const b = kept?.ev && !!kept.ev.a === !!w.a ? kept.ev.b : w.a ? -MORNING : REMINDS_BEFORE;
   // Agreed less than that before it: it reminds when it starts.
   const before = b > 0 && w.at - b * 60_000 <= now && w.at > now ? 0 : b;
@@ -138,6 +154,7 @@ export function appointedNote(chat: string, w: Appointment, kept?: { text: strin
     ...(w.p ? { p: w.p } : {}),
     c: chat,
     m: w.i,
+    ...known,
     ...(kept?.ev?.o ? { o: kept.ev.o } : {}),
     ...(kept?.ev?.q ? { q: true as const } : {}),
   };

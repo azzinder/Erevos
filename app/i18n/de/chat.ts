@@ -233,6 +233,7 @@ export const chat: Record<string, string> = {
   "The space's chats have no server queue yet: create it under Server there first.":
     'Die Chats des Bereichs haben noch keine Server-Warteschlange: Lege sie dort zuerst unter Server an.',
   'Moved back to your chats.': 'Zurück in deine Chats verschoben.',
+  'The chat moved, but its appointments stay in the Agenda here: delete them there.': 'Der Chat wurde verschoben, aber seine Termine bleiben in der Agenda hier: Lösche sie dort.',
   'Moved back to your chats. Their phone learns where to write when you next write to them from there.':
     'Zurück in deine Chats verschoben. Das andere Telefon erfährt, wohin es schreiben soll, wenn du deinem Kontakt das nächste Mal von dort schreibst.',
   'The chat leaves the hidden chats with its messages, name, picture and look, and shows again among the chats of this space, which anyone who opens Erevos with its password sees. The safety number stays the same.':

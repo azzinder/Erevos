@@ -154,8 +154,16 @@ class ErevosCallModule : Module() {
 
     Events("onNetwork", "onSleepLook", "onOutputs", "onPcClose", "onSigned", "onSystemCall", "onSmallCall")
 
-    OnCreate {
+    // An answer goes to the app only once it listens for it; until then the notice says it was not sent.
+    OnStartObserving("onSigned") {
       SignedNotice.tell = { id, text -> runCatching { sendEvent("onSigned", mapOf("id" to id, "text" to text)) } }
+    }
+
+    OnStopObserving("onSigned") {
+      SignedNotice.tell = null
+    }
+
+    OnCreate {
       PcNotice.tell = { runCatching { sendEvent("onPcClose", mapOf()) } }
       SystemCall.tell = { what ->
         // The ring stops at once; the rest is the call screen's to do.
@@ -171,6 +179,8 @@ class ErevosCallModule : Module() {
       // Nothing rings yet in a new start: an "Incoming call" notice still there is from an Erevos
       // Android closed while it rang.
       context?.let { runCatching { Notices.stopRinging(it) } }
+      // Nor can a chat's own notice left from it be answered: whose it was is known no more.
+      context?.let { runCatching { Notices.clearSigned(it) } }
       runCatching {
         val filter = IntentFilter().apply {
           addAction(Intent.ACTION_DREAMING_STARTED)
@@ -617,6 +627,11 @@ class ErevosCallModule : Module() {
 
     Function("signedDone") { id: String, ok: Boolean ->
       context?.let { Notices.signedDone(it, id, ok) }
+      null
+    }
+
+    Function("clearSigned") {
+      context?.let { Notices.clearSigned(it) }
       null
     }
 

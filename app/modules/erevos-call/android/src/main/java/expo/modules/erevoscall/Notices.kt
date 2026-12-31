@@ -688,9 +688,13 @@ object Notices {
     manager(context).notify(SignedNotice.tag(id), SIGNED_ID, notification)
   }
 
-  fun clearMessages(context: Context) {
-    // Those left from before Android closed Erevos too: nobody would take their answers.
+  // Every chat's own notice, those that say an answer was not sent too.
+  fun clearSigned(context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) manager(context).activeNotifications.filter { SignedNotice.isOne(it) }.forEach { manager(context).cancel(it.tag, it.id) }
+  }
+
+  fun clearMessages(context: Context) {
+    clearSigned(context)
     on = null
     stopChime()
     manager(context).cancel(MESSAGES_ID)
