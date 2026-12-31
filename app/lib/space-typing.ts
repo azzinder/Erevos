@@ -59,8 +59,8 @@ function linkAllowed(e2e: E2E, identity: string): boolean {
 }
 
 // What came over a link, for the space's chats (false) or the hidden chats open (true).
-// An offer is answered as «typing» is said (app/chat.tsx typed): while they show online, as they
-// see this phone, and Erevos shows.
+// A link is offered, and an offer answered, as «typing» is said (app/chat.tsx typed): while they
+// show online, as they see this phone, and Erevos shows.
 // Whether Erevos shows is told by the chat screen (lib/receiver.ts appShown, which takes this file
 // through the groups, so it cannot be taken here).
 let shownNow: () => boolean = () => false;
@@ -128,9 +128,9 @@ const take = (hidden: boolean) => async (peer: string, packets: Uint8Array[]): P
 
 const linksOf = (hidden: boolean): TypingLinks | null => (hidden ? hiddenLinks() : links);
 
-/** Whether a message may go straight to `peer` now: a link that takes them is open. */
+/** Whether a message may go straight to `peer` now: a link that takes them is open, and this chat tells them it is open («Last seen» on). */
 export function carriesStraight(peer: string, hidden = false): boolean {
-  return takesNow(hidden) && (linksOf(hidden)?.carries(peer) ?? false);
+  return takesNow(hidden) && !!chatsOf(hidden)?.tellsOpenNow(peer) && (linksOf(hidden)?.carries(peer) ?? false);
 }
 
 /**

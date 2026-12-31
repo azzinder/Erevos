@@ -1468,8 +1468,11 @@ En **SPEED**, tant que la discussion d’un contact (ou un groupe où il est) es
 petit lien à part va directement entre les deux téléphones, comme un appel, et **écrit…** passe par lui : le serveur ne
 voit donc jamais quand tu écris ; chaque téléphone voit l’adresse internet de l’autre, comme pendant un appel. Tant qu’il
 n’est pas ouvert, et en ANONYMOUS et INVISIBLE, cela passe comme avant chiffré de bout en bout par le serveur.
-**Dire quand j’écris**, sous **Vu pour la dernière fois** dans les détails d’une discussion, le coupe pour toutes les
-discussions et tous les groupes de l’espace. Les discussions masquées, et leurs groupes, le disent comme celles-ci,
+**Dire quand j’écris**, sous **Vu pour la dernière fois** dans les détails d’une discussion, n’arrête que le mot
+**écrit…**, pour toutes les discussions et tous les groupes de l’espace. Sur Android, le lien s’ouvre quand même, pour
+[tes messages](#direct) : le téléphone de ton contact voit donc toujours ton adresse internet. Aucun lien ne s’ouvre avec
+**Vu pour la dernière fois** désactivé, dans une discussion **Par Tor** ou avec **Apparaître hors ligne**, ni en
+ANONYMOUS ou INVISIBLE. Les discussions masquées, et leurs groupes, le disent comme celles-ci,
 directement aussi en **SPEED**, quoi que dise l’interrupteur.
 
 **Pourquoi :** être en ligne n’est dit qu’entre toi et un contact dont la discussion est ouverte, à l’intérieur du
@@ -2850,7 +2853,7 @@ Aucun d’eux ne voit ce que tu écris ou dis : cela reste chiffré de bout en b
 
 - **Les messages vont directement aussi** (Android) : tant que la discussion est à l’écran et que vous avez tous les
   deux {=Erevos} ouvert et êtes en **SPEED**, ce que tu écris, les messages vocaux, les réactions, les modifications,
-  les suppressions et les ✓✓ vont directement de ton téléphone à celui de ton contact, dans les discussions cachées
+  les suppressions et les ✓✓ vont directement de ton téléphone à celui de ton contact, dans les discussions masquées
   aussi. Le serveur n’en voit alors rien, sauf des copies chiffrées pour les appareils associés que l’un de vous a, et
   le téléphone de ton contact voit ton adresse. Son téléphone dit quand il a gardé chacun ; s’il ne dit rien pendant 3
   secondes, le même message passe de lui-même par le serveur, et s’affiche une fois. Appuie longuement sur un message

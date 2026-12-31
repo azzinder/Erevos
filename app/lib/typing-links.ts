@@ -20,7 +20,7 @@ export { checkedLinkSignal, type LinkSignal } from './link-signal';
 // a message request, never makes one and answers an offer with no (`x`), so its address is never in an answer. With no link, or one not
 // open yet, «typing» goes through the server as before (app/chat.tsx typed, lib/groups.ts typing).
 // A link unused for LINK_IDLE closes; one that does not open within LINK_WAIT, or is refused, is not
-// tried again with that contact for TRY_AGAIN. An offer is answered only while this phone shows
+// tried again with that contact for TRY_AGAIN. One is offered, and an offer answered, only while this phone shows
 // online to that contact and Erevos shows (LinkPlace.mayAnswer), as «typing» is said, and at most
 // once each ANSWER_EVERY: else it is let go, unanswered, so a contact cannot learn by offers alone
 // when this phone is open, nor its address, more than a message read would tell them.
@@ -65,7 +65,7 @@ export type LinkPlace = {
   rtc: Rtc | null;
   /** Whether a link with `peer` may be made or answered now: SPEED, a contact of these chats, not through Tor, not hidden from the list, not a request. */
   allowed(peer: string): boolean;
-  /** Whether an offer from `peer` is answered now: this phone shows online to them, and Erevos shows. Unsaid, always. */
+  /** Whether a link with `peer` is offered, or their offer answered, now: this phone shows online to them, as they do, and Erevos shows. Unsaid, always. */
   mayAnswer?(peer: string): boolean;
   /** The helper servers asked for this phone's internet address (lib/direct.ts callHelpers). */
   helpers(peer: string): Promise<string[]>;
@@ -116,6 +116,8 @@ export class TypingLinks {
       return;
     }
     if (!this.place.rtc || !this.place.allowed(peer) || this.links.size >= LINKS_MOST || (!this.takes() && !this.types())) return;
+    // An offer tells this phone's address, so none goes to someone it says nothing else to.
+    if (this.place.mayAnswer?.(peer) === false) return;
     if ((this.resting.get(peer) ?? 0) > this.now()) return;
     void this.offer(peer).catch(() => this.drop(peer, true));
   }

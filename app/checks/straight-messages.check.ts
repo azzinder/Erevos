@@ -8,7 +8,7 @@
 // one an Erevos stopped on the way is kept, and goes again. The last ones with the real core.
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
@@ -16,10 +16,12 @@ import type { ConnectionConfig, DataChannel, Rtc } from '../lib/call';
 import { carriedOf, toCarry } from '../lib/chat-parts';
 import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
+import { setDirect } from '../lib/direct';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
+import { spaceShown } from '../lib/last-seen';
 import { nearby } from '../lib/nearby';
-import { forgetSpaceChats, spaceChats } from '../lib/space-chats';
-import { carriesStraight, linksFor, sayStraight, takeStraight } from '../lib/space-typing';
+import { forgetSpaceChats, setLastSeen, spaceChats } from '../lib/space-chats';
+import { carriesStraight, linksFor, linkSignal, linksShownBy, sayStraight, spaceLinks, takeStraight } from '../lib/space-typing';
 import { checkedLine, GIVE_MOST, type RoadWaits } from '../lib/straight-road';
 import { AFTER_CUT, TypingLinks, type LinkSignal } from '../lib/typing-links';
 import { goingNow, sendWaiting, waitsBefore, type SendPlace } from '../lib/waiting';
@@ -78,6 +80,8 @@ type Take = (packets: Uint8Array[]) => Promise<boolean>;
 type Side = { links: TypingLinks; made: Joined[]; sent: LinkSignal[]; take: Take | null; typing: boolean; came: Uint8Array[][]; now: number };
 
 const WAITS: RoadWaits = { silence: 80, most: 400, working: 20 };
+// A wait that never ends is a failure, not a check that hangs.
+const LONGEST = 20_000;
 const later = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 async function until(true_: () => boolean) {
   for (let i = 0; i < 400 && !true_(); i++) await later(5);
@@ -146,7 +150,7 @@ const end = (A: Side, B: Side) => {
   B.links.closeAll();
 };
 
-test('messages go both ways over a channel of their own, in order, and are taken as gone only once kept', async () => {
+test('messages go both ways over a channel of their own, in order, and are taken as gone only once kept', { timeout: LONGEST }, async () => {
   const { A, B } = pair();
   await linked(A, B);
   assert.deepEqual(A.made[0].channels.get(9)!.init, { negotiated: true, id: 9, ordered: true });
@@ -176,7 +180,7 @@ test('messages go both ways over a channel of their own, in order, and are taken
   end(A, B);
 });
 
-test('with an Erevos from before, or one that takes none, there is a link for «typing» alone', async () => {
+test('with an Erevos from before, or one that takes none, there is a link for «typing» alone', { timeout: LONGEST }, async () => {
   const { A, B } = pair();
   B.take = null;
   await linked(A, B);
@@ -188,7 +192,7 @@ test('with an Erevos from before, or one that takes none, there is a link for «
   end(A, B);
 });
 
-test('«typing» turned off leaves the link for messages; with neither there is none', async () => {
+test('«typing» turned off leaves the link for messages; with neither there is none', { timeout: LONGEST }, async () => {
   const { A, B } = pair();
   A.typing = B.typing = false;
   await linked(A, B);
@@ -208,7 +212,7 @@ test('«typing» turned off leaves the link for messages; with neither there is 
   end(old.A, old.B);
 });
 
-test('a phone gone silent: it is given up within the wait, the link is let go, and tried again later', async () => {
+test('a phone gone silent: it is given up within the wait, the link is let go, and tried again later', { timeout: LONGEST }, async () => {
   const { A, B } = pair();
   await linked(A, B);
   road(A).deaf = true;
@@ -225,7 +229,7 @@ test('a phone gone silent: it is given up within the wait, the link is let go, a
   end(A, B);
 });
 
-test('a phone slow to keep it is waited for, but not for ever', async () => {
+test('a phone slow to keep it is waited for, but not for ever', { timeout: LONGEST }, async () => {
   const { A, B } = pair();
   await linked(A, B);
   B.take = () => later(WAITS.silence * 2).then(() => true);
@@ -235,7 +239,7 @@ test('a phone slow to keep it is waited for, but not for ever', async () => {
   end(A, B);
 });
 
-test('a no, or a failure to keep it, is said at once, and the link stays', async () => {
+test('a no, or a failure to keep it, is said at once, and the link stays', { timeout: LONGEST }, async () => {
   const { A, B } = pair();
   await linked(A, B);
   B.take = async () => false;
@@ -247,7 +251,7 @@ test('a no, or a failure to keep it, is said at once, and the link stays', async
   end(A, B);
 });
 
-test('cut before it was kept, or after and before the word of it: not taken as gone', async () => {
+test('cut before it was kept, or after and before the word of it: not taken as gone', { timeout: LONGEST }, async () => {
   for (const after of [false, true]) {
     const { A, B } = pair();
     await linked(A, B);
@@ -264,7 +268,7 @@ test('cut before it was kept, or after and before the word of it: not taken as g
   }
 });
 
-test('what is not ours on the channel lets the link go, and takes no room', async () => {
+test('what is not ours on the channel lets the link go, and takes no room', { timeout: LONGEST }, async () => {
   assert.deepEqual(checkedLine('{"i":1,"s":[3,4]}'), { i: 1, s: [3, 4] });
   assert.deepEqual(checkedLine('{"i":7,"k":"y"}'), { i: 7, k: 'y' });
   for (const bad of ['', '{}', '{"i":0,"k":"y"}', '{"i":1,"s":[]}', '{"i":1,"s":[-1]}', '{"i":1,"s":[1.5]}', `{"i":1,"s":[${GIVE_MOST},1]}`, `{"i":1,"s":[${'1,'.repeat(65)}1]}`, 'x'.repeat(2000)]) assert.equal(checkedLine(bad), null, bad.slice(0, 40));
@@ -310,7 +314,7 @@ async function phones() {
   return { bob, alice, bobId, aliceId: said.identity, peer, done };
 }
 
-test('one that came straight and again through the server shows once, and the chat goes on', { skip: !coreReady }, async () => {
+test('one that came straight and again through the server shows once, and the chat goes on', { skip: !coreReady, timeout: LONGEST }, async () => {
   const { bob, alice, bobId, aliceId, peer, done } = await phones();
   try {
     const { A, B } = pair();
@@ -347,7 +351,7 @@ test('one that came straight and again through the server shows once, and the ch
   }
 });
 
-test('one on its way is kept as waiting: not sent twice meanwhile, and sent once more if Erevos stopped', { skip: !coreReady }, async () => {
+test('one on its way is kept as waiting: not sent twice meanwhile, and sent once more if Erevos stopped', { skip: !coreReady, timeout: LONGEST }, async () => {
   const { bob, alice, aliceId, peer, done } = await phones();
   const toAlice: Uint8Array[] = [];
   const stop = nearby.start(() => false);
@@ -384,7 +388,7 @@ test('one on its way is kept as waiting: not sent twice meanwhile, and sent once
   }
 });
 
-test('one that went says how, and keeps the mark their phone gave it before', { skip: !coreReady }, async () => {
+test('one that went says how, and keeps the mark their phone gave it before', { skip: !coreReady, timeout: LONGEST }, async () => {
   const { bob, peer, done } = await phones();
   try {
     const add = (tag: string, lasts = 0) => bob.history.add({ peer, text: tag, mine: true, at: 5, tag, lasts, mark: WAITING, quiet: true });
@@ -402,7 +406,7 @@ test('one that went says how, and keeps the mark their phone gave it before', { 
   }
 });
 
-test('nothing goes straight out of SPEED, or with no chat screen that takes it', { skip: !coreReady }, async () => {
+test('nothing goes straight out of SPEED, or with no chat screen that takes it', { skip: !coreReady, timeout: LONGEST }, async () => {
   const { bob, aliceId, done } = await phones();
   try {
     linksFor(bob.e2e);
@@ -415,4 +419,103 @@ test('nothing goes straight out of SPEED, or with no chat screen that takes it',
     linksFor(null);
     done();
   }
+});
+
+// Bob's space as the app has it, its links and all, and Alice's phone a link of its own.
+test('the space takes and gives straight only while it shows open to them; with «Last seen» off no address goes', { skip: !coreReady, timeout: LONGEST }, async () => {
+  const { bob, alice, aliceId, done } = await phones();
+  const { A, B } = pair();
+  B.links.closeAll();
+  const bobs: Joined[] = [];
+  const rtc: Rtc = {
+    connect(config) {
+      const connection = new Joined(config);
+      bobs.push(connection);
+      return connection;
+    },
+    media: () => Promise.reject(new Error('no media')),
+  };
+  const links = spaceLinks(rtc);
+  const said: LinkSignal[] = [];
+  const { deliver } = nearby;
+  nearby.deliver = async (_identity, packets) => {
+    for (const packet of packets) {
+      const got = await alice.receive(packet);
+      const signal = got.kind === 'message' ? got.more.tl : undefined;
+      if (signal) {
+        said.push(signal);
+        void A.links.signal('B', signal);
+      }
+    }
+    return 'nearby';
+  };
+  (A.links as unknown as { place: { send: (peer: string, signal: LinkSignal) => Promise<void> } }).place.send = async (_peer, signal) => linkSignal(rtc, aliceId, signal);
+  let shows = true;
+  const came: Uint8Array[] = [];
+  const stop = takeStraight(async (_peer, packet) => came.push(packet) > 0, false);
+  try {
+    setDirect(true);
+    linksShownBy(() => shows);
+    spaceShown(0);
+    linksFor(bob.e2e);
+    (bob.e2e as unknown as { online: Map<string, number> }).online.set(aliceId, Date.now() + 60_000);
+
+    // «Last seen» off: asked or asking, no offer and no answer goes, so no address does.
+    await setLastSeen(false);
+    links.want(aliceId);
+    A.links.want('B');
+    await later(60);
+    assert.deepEqual(said, []);
+    assert.equal(bobs.length, 0);
+    A.links.closeAll();
+
+    await setLastSeen(true);
+    links.want(aliceId);
+    await until(() => bobs.at(-1)?.remote?.type === 'answer' && A.made.length > 0);
+    assert.deepEqual((said as LinkSignal[]).map((s) => [s.k, s.m]), [['o', 1]]);
+    for (const id of [7, 9]) {
+      const a = A.made.at(-1)!.channels.get(id)!.channel;
+      const b = bobs.at(-1)!.channels.get(id)!.channel;
+      a.other = b;
+      b.other = a;
+      a.readyState = b.readyState = 'open';
+      a.emit('open', {});
+      b.emit('open', {});
+    }
+    assert.ok(carriesStraight(aliceId));
+    assert.equal(await sayStraight(aliceId, [new Uint8Array([1])]), true);
+    assert.equal(await A.links.give('B', [new Uint8Array([2])]), true);
+    assert.equal(came.length, 1);
+
+    // Erevos in the background: not taken, and it comes through the server with its notice.
+    shows = false;
+    assert.equal(await A.links.give('B', [new Uint8Array([3])]), false);
+    shows = true;
+    // «Last seen» turned off with the link still open: neither way.
+    await setLastSeen(false);
+    assert.equal(await A.links.give('B', [new Uint8Array([4])]), false);
+    assert.equal(carriesStraight(aliceId), false);
+    assert.equal(came.length, 1);
+    await setLastSeen(true);
+    // Out of SPEED it closes.
+    setDirect(false);
+    assert.equal(links.count(), 0);
+  } finally {
+    stop();
+    nearby.deliver = deliver;
+    linksFor(null);
+    A.links.closeAll();
+    setDirect(false);
+    linksShownBy(() => false);
+    spaceShown(null);
+    done();
+  }
+});
+
+test('the chat screen says a message is kept only once it is written, and never gives a first packet, a call or a linked device\'s straight', () => {
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  const came = chat.slice(chat.indexOf('straightCame.current = '), chat.indexOf('takeStraight((peer'));
+  assert.match(came, /if \(!\(await handle\(received, false, 'straight'\)\)\) return false;\s+await kept\.written\(\);[^]*return true;/);
+  assert.match(chat, /const may = straight && !sealed\.first && !sealed\.through && carriesStraight\(/);
+  assert.match(chat, /!extra\.call && !extra\.more\?\.tl/);
 });

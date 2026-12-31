@@ -723,7 +723,7 @@ whoever recorded, encrypted, as voice messages are.
 
 ## 11. Messages straight between two phones (`app/lib/straight-road.ts`, `app/lib/typing-links.ts`)
 
-In SPEED, while a contact's chat shows and they show online, the two phones make a WebRTC connection with data channels
+In SPEED, while a contact's chat shows, they show online and this phone does to them («Last seen» on), the two phones make a WebRTC connection with data channels
 and nothing else. Its offer and answer go in the chat's encrypted messages (`tl`), so its own encryption (DTLS) is tied to
 the contact. It carries «typing…» on channel 7. A side that takes messages over it says `m: 1` in its offer or answer; when
 both did, a second channel, 9, ordered and reliable, carries the conversation's packets, the same bytes the relay would

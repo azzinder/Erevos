@@ -1297,7 +1297,9 @@ In **SPEED**, while a contact's chat (or a group they are in) is open and they s
 straight between the two phones, as a call does, and **typing…** goes over it, so the server never sees when you write;
 each phone sees the other's internet address, as in a call. Until it is open, and in ANONYMOUS and INVISIBLE, it goes
 end-to-end encrypted through the server as before. **Say when I am writing**, under **Last seen** in a chat's details,
-turns it off for all the space's chats and groups. Hidden chats, and their groups, say it as these do, straight in
+stops only the word **typing…**, for all the space's chats and groups. On Android the link still opens, for
+[your messages](#direct), so your contact's phone still sees your internet address. No link opens with **Last seen** off,
+in a chat **Through Tor** or with **Appear offline**, nor in ANONYMOUS or INVISIBLE. Hidden chats, and their groups, say it as these do, straight in
 **SPEED** too, whatever the switch says.
 
 **Why:** being online is said only between you and a contact whose chat is open, inside the encryption, so the server

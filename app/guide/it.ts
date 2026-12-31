@@ -1391,7 +1391,10 @@ In **SPEED**, mentre la chat di un contatto (o un gruppo in cui è) è aperta e 
 sé va direttamente tra i due telefoni, come una chiamata, e **sta scrivendo…** passa da lì, quindi il server non vede mai
 quando scrivi; ogni telefono vede l’indirizzo internet dell’altro, come in una chiamata. Finché non è aperto, e in
 ANONYMOUS e INVISIBLE, passa come prima crittografato end-to-end attraverso il server. **Dire quando scrivo**, sotto
-**Ultimo accesso** nei dettagli di una chat, lo spegne per tutte le chat e i gruppi dello spazio. Le chat nascoste, e i loro gruppi, lo dicono come
+**Ultimo accesso** nei dettagli di una chat, toglie solo le parole **sta scrivendo…**, per tutte le chat e i gruppi dello
+spazio. Su Android il collegamento si apre comunque, per [i tuoi messaggi](#direct), quindi il telefono del tuo contatto
+vede ancora il tuo indirizzo internet. Nessun collegamento si apre con **Ultimo accesso** disattivato, in una chat
+**Tramite Tor** o con **Mostrati offline**, né in ANONYMOUS o INVISIBLE. Le chat nascoste, e i loro gruppi, lo dicono come
 queste, direttamente anche in **SPEED**, qualunque cosa dica l’interruttore.
 
 **Perché:** essere online viene detto solo tra te e un contatto la cui chat è aperta, dentro la crittografia, quindi

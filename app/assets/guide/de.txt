@@ -1473,8 +1473,11 @@ In **SPEED** geht, solange der Chat eines Kontakts (oder eine Gruppe, in der er 
 eine kleine eigene Verbindung direkt zwischen den beiden Telefonen, wie bei einem Anruf, und **schreibt…** geht darüber,
 sodass der Server nie sieht, wann du schreibst; jedes Telefon sieht die Internetadresse des anderen, wie bei einem Anruf.
 Bis sie offen ist, und in ANONYMOUS und INVISIBLE, geht es wie bisher Ende-zu-Ende-verschlüsselt über den Server.
-**Sagen, wenn ich schreibe**, unter **Zuletzt online** in den Details eines Chats, schaltet es für alle Chats und Gruppen
-des Bereichs aus. Versteckte Chats und ihre Gruppen sagen es wie diese, in **SPEED** auch direkt, was auch immer
+**Sagen, wenn ich schreibe**, unter **Zuletzt online** in den Details eines Chats, schaltet nur das Wort **schreibt…** aus,
+für alle Chats und Gruppen des Bereichs. Auf Android geht die Verbindung trotzdem auf, für
+[deine Nachrichten](#direct), das Telefon deines Kontakts sieht deine Internetadresse also weiterhin. Keine Verbindung geht
+auf, wenn **Zuletzt online** aus ist, in einem Chat **Über Tor** oder mit **Offline erscheinen**, und auch nicht in
+ANONYMOUS oder INVISIBLE. Versteckte Chats und ihre Gruppen sagen es wie diese, in **SPEED** auch direkt, was auch immer
 der Schalter sagt.
 
 **Warum:** Online-Sein wird nur zwischen dir und einem Kontakt gesagt, dessen Chat offen ist, innerhalb der
