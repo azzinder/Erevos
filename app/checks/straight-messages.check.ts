@@ -84,7 +84,9 @@ type TakeFile = (peer: string, packets: Uint8Array[]) => Promise<boolean>;
 type Take = (packets: Uint8Array[]) => Promise<boolean>;
 type Side = { links: TypingLinks; made: Joined[]; sent: LinkSignal[]; take: Take | null; typing: boolean; came: Uint8Array[][]; now: number };
 
-const WAITS: RoadWaits = { silence: 80, most: 400, file: 900, working: 20 };
+// For the checks of a phone gone silent or slow alone: the others have the app's own waits, as both
+// phones run here in turn, and on a busy machine one's work would pass for the other's silence.
+const SHORT: RoadWaits = { silence: 400, most: 2000, file: 3000, working: 50 };
 // A wait that never ends is a failure, not a check that hangs.
 const LONGEST = 20_000;
 const later = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -97,7 +99,7 @@ async function until(true_: () => boolean) {
 const made: Side[] = [];
 afterEach(() => made.splice(0).forEach(({ links }) => links.closeAll()));
 
-function pair(): { A: Side; B: Side } {
+function pair(waits: Partial<RoadWaits> = {}): { A: Side; B: Side } {
   const sides: Record<string, Side> = {};
   const make = (name: string, other: string) => {
     const made: Joined[] = [];
@@ -130,7 +132,7 @@ function pair(): { A: Side; B: Side } {
         take: (_peer, packets) => side.take!(packets),
       },
       () => side.now,
-      WAITS,
+      waits,
     );
     return side;
   };
@@ -223,12 +225,12 @@ test('«typing» turned off leaves the link for messages; with neither there is 
 });
 
 test('a phone gone silent: it is given up within the wait, the link is let go, and tried again later', { timeout: LONGEST }, async () => {
-  const { A, B } = pair();
+  const { A, B } = pair(SHORT);
   await linked(A, B);
   road(A).deaf = true;
   const at = Date.now();
   assert.deepEqual(await Promise.all([A.links.give('B', [new Uint8Array([1])]), A.links.give('B', [new Uint8Array([2])])]), [false, false]);
-  assert.ok(Date.now() - at < WAITS.most);
+  assert.ok(Date.now() - at < SHORT.most);
   assert.equal(A.links.count(), 0);
   A.links.want('B');
   await later(20);
@@ -240,9 +242,9 @@ test('a phone gone silent: it is given up within the wait, the link is let go, a
 });
 
 test('a phone slow to keep it is waited for, but not for ever', { timeout: LONGEST }, async () => {
-  const { A, B } = pair();
+  const { A, B } = pair(SHORT);
   await linked(A, B);
-  B.take = () => later(WAITS.silence * 2).then(() => true);
+  B.take = () => later(SHORT.silence * 2).then(() => true);
   assert.equal(await A.links.give('B', [new Uint8Array([1])]), true);
   B.take = () => new Promise(() => undefined);
   assert.equal(await A.links.give('B', [new Uint8Array([1])]), false);
@@ -649,5 +651,10 @@ test('the chat screen says a message is kept only once it is written, and never 
   assert.match(came, /if \(!\(await handle\(received, false, 'straight'\)\)\) return false;\s+await kept\.written\(\);[^]*return true;/);
   assert.match(chat, /const may = straight && !sealed\.first && !sealed\.through && carriesStraight\(/);
   assert.match(chat, /'message', false, !!hiddenKey, false, wentStraight\)/);
+  // A photo to see once never goes so, nor a small file before a conversation's first packet or from a linked device.
+  assert.match(chat, /else if \(!meta\.once && canStraight\(/);
+  assert.equal(chat.match(/canStraight\(/g)?.length, 1);
+  const small = readFileSync(new URL('../lib/space-straight.ts', import.meta.url), 'utf8');
+  assert.match(small, /if \(sealed\.first \|\| sealed\.through \|\| !\(await sayStraight\(/);
   assert.match(chat, /!extra\.call && !extra\.more\?\.tl/);
 });
