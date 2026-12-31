@@ -326,3 +326,28 @@ test('a video call is joined with the camera, or with voice only, which opens no
   assert.equal((now as FakeTrack).deviceId, 'cam-1');
   assert.equal(connections[0].getSenders().find((s) => s.track?.kind === 'video')?.track, now);
 });
+
+test('a hand up is said at once and with each word of being in the call; those who left hold none up; only in our own groups', async () => {
+  const { calls } = place();
+  const { rtc } = fakeRtc();
+  const id = '3333333333333333';
+  await groupCallSignal(calls, GROUP, BOB, { id, kind: 'start', at: Date.now(), video: false }, rtc);
+  const call = shownGroupCall()!.call;
+  call.raiseHand(true);
+  assert.equal(call.handUp, false, 'not in it yet');
+  await call.answer(false);
+  for (const from of [BOB, CAROL]) await groupCallSignal(calls, GROUP, from, { id, kind: 'offer', to: ME, sdp: SDP }, rtc);
+  await settle();
+  // Carol first, then Bob; Bob's second word changes nothing.
+  for (const from of [CAROL, BOB, BOB]) call.receive(from, { id, kind: 'here', video: false, hand: true });
+  assert.deepEqual(call.raised(), [CAROL, BOB]);
+  call.receive(CAROL, { id, kind: 'here', video: false });
+  assert.deepEqual(call.raised(), [BOB]);
+  call.receive(BOB, { id, kind: 'leave' });
+  assert.deepEqual(call.raised(), []);
+  assert.deepEqual(decodeGroupCall({ id, kind: 'here', hand: 'yes' }), { id, kind: 'here', video: false });
+  call.raiseHand(true);
+  assert.equal(call.handUp, call.canRaise);
+  call.hangUp();
+  closeGroupCall(call);
+});

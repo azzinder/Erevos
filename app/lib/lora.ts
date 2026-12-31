@@ -4,7 +4,7 @@
 
 import { note } from './debug-log';
 import { isSmall } from './small-packet';
-import { channelWithoutPlace, CONFIG_ONLY, GPS_NOT_PRESENT, loraWith, MAX_PAYLOAD, noChannel, outingChannel, POSITION_APP, positionBytes, PRIVATE_APP, quieted, readFromRadio, readPosition, restored, TEXT_APP, toRadioAdmin, toRadioPacket, toRadioTo, wantConfig, type Admin, type LoraChange } from './meshtastic';
+import { airOf, channelWithoutPlace, CONFIG_ONLY, GPS_NOT_PRESENT, loraWith, MAX_PAYLOAD, noChannel, outingChannel, POSITION_APP, positionBytes, PRIVATE_APP, quieted, readFromRadio, readPosition, restored, TEXT_APP, toRadioAdmin, toRadioPacket, toRadioTo, wantConfig, type Admin, type LoraAir, type LoraChange } from './meshtastic';
 import { framesOf, SLOW_PREFIX } from './nearby';
 import { fromBase64, randomBytes, toBase64, utf8Decode, utf8Encode } from './crypto';
 import { recover, sparesOf } from './fec';
@@ -168,7 +168,7 @@ export type LoraSent = 'waiting' | 'sent' | 'passed' | 'unheard' | 'dropped';
 
 // What became of each packet sent, by packetKey: its pieces, how many it needs to be put together,
 // how many wait for the radio, how many it took, and what it said of them. Kept an hour, at most 200.
-type Track = { need: number; queued: number; taken: number; passed: number; unheard: number; at: number };
+type Track = { need: number; queued: number; taken: number; passed: number; unheard: number; at: number; error?: number };
 const MAX_TRACKS = 200;
 const TRACK_FOR = 3600_000;
 // The radio's ids of the pieces it took, with whose packet they are, to read what it says of them.
@@ -572,6 +572,13 @@ export class Lora {
     return this.applySettings([{ lora: loraWith(this.loraSettings, change) }]);
   }
 
+  /** What others' radios must have as this one has it, to hear it, with its hops and its first channel's name (lib/lora-share.ts); null while the radio has not said. */
+  settingsForOthers(): { air: LoraAir; hops: number; channel: string } | null {
+    const first = this.channels.get(0);
+    if (!this.loraSettings || !this.region || !first) return null;
+    return { air: airOf(this.loraSettings), hops: this.hopLimit || 3, channel: first.name };
+  }
+
   /** Says whether the radio kept the settings that keep it quiet (keepRadio), for the LoRa screen. */
   setNotQuiet(on: boolean): void {
     if (this.notQuiet === on) return;
@@ -912,6 +919,7 @@ export class Lora {
       track.taken++;
       if (error === 0) track.passed++;
       else track.unheard++;
+      if (error !== 0 && error !== MAX_RETRANSMIT) track.error = error;
       // Heard by none, the radio sent it twice more.
       if (error === MAX_RETRANSMIT) this.air.push({ at: Date.now(), s: 2 * airtimeOf(item.piece.length) });
     }
@@ -927,6 +935,11 @@ export class Lora {
     this.tracks.delete(key);
     this.tracks.set(key, was ? { ...was, queued: was.queued + pieces.length, at } : { need, queued: pieces.length, taken: 0, passed: 0, unheard: 0, at });
     while (this.tracks.size > MAX_TRACKS) this.tracks.delete(this.tracks.keys().next().value as string);
+  }
+
+  /** Why the radio said it could not send this packet (Routing.Error), or 0. */
+  sentError(key: string): number {
+    return this.tracks.get(key)?.error ?? 0;
   }
 
   /** What became of a packet sent over LoRa (by packetKey), as its radio told; null if this phone did not send it lately. */

@@ -73,6 +73,25 @@ export function lastSign(facts: TakesFacts): number {
   return facts.shows ? Math.max(facts.gotAt, facts.seenAt) : 0;
 }
 
+/** How long with no sign of them before the chat says so by itself; as long as the server keeps what waits. */
+export const QUIET_DAYS = 14;
+const DAY = 24 * 3600_000;
+
+/**
+ * For how many whole days there was no sign of them, once QUIET_DAYS have passed; 0 before that, and
+ * where "last seen" does not show between the two, as no time of theirs is said there. Only a line in
+ * the chat, never a notice: it says what this phone knows, not that something is wrong.
+ */
+export function quietDays(facts: TakesFacts | null, now = Date.now()): number {
+  const sign = facts ? lastSign(facts) : 0;
+  if (sign <= 0 || sign > now) return 0;
+  const days = Math.floor((now - sign) / DAY);
+  return days >= QUIET_DAYS ? days : 0;
+}
+
+/** Ours waited past what the server keeps: it has let go of the oldest, which must be sent again. */
+export const letGo = (facts: TakesFacts, now = Date.now()): boolean => facts.unheard > 0 && facts.unheard <= now - QUIET_DAYS * DAY;
+
 /** What a chat's details say of their phone in the background. */
 export function takes(facts: TakesFacts | null, now = Date.now()): Takes {
   if (!facts || !facts.shows) return { kind: 'hidden' };
@@ -107,6 +126,7 @@ export function takesValue(state: Takes, now = Date.now()): string {
  * phone gave no sign, where "last seen" shows between the two; with it off either way, no time.
  */
 export function waitingSays(facts: TakesFacts, now = Date.now()): string {
+  if (letGo(facts, now)) return t('The server keeps them {n} days at most: those sent before that must be sent again.', { n: QUIET_DAYS });
   if (!facts.shows) return t('Tap to see why.');
   const sign = lastSign(facts);
   return sign > 0 ? t('No sign from it since {when}. See why.', { when: whenText(sign, now) }) : t('No sign from it yet. See why.');

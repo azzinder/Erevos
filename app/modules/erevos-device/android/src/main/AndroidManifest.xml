@@ -21,6 +21,8 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   <!-- Whether the screen is being recorded during a call (ScreenRecording.kt, Android 15 and later):
        given as Erevos is installed, asked of no one. -->
   <uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
+  <!-- Whether a screenshot was taken of a chat that tells of them (Shots.kt, Android 14 and later): the same. -->
+  <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
   <!-- The phone's screen shown in a call (ScreenShare.kt): the service Android wants running meanwhile,
        react-native-webrtc's own, and the arrow of the one who helps, over other apps, which the owner
        lets it show in Android's settings, or not. -->

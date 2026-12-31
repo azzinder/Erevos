@@ -70,10 +70,13 @@ class BleLink(
       val now = System.currentTimeMillis()
       lastPresence.entries.removeAll { now - it.value > FORGET_MS }
       lastDialAt.entries.removeAll { now - it.value > FORGET_MS }
+      heardNear.entries.removeAll { now - it.value > FORGET_MS }
+      farDialed.entries.removeAll { !pipes.containsKey(linkId(it.value)) && !dialing.containsKey(it.value) }
       beacon?.let {
         it.stop()
         it.start(ownNonce, quiet)
       }
+      followFar()
       main.postDelayed(this, nextRotation())
     }
   }
@@ -88,6 +91,13 @@ class BleLink(
   private val mtus = HashMap<String, Int>()
   private var beacon: BleBeacon? = null
   private var quiet = false
+  // Long range (BleFar), when the person turned it on; and by which phone's nonce a link of it is up,
+  // so the same phone, come nearer and heard the ordinary way too, is not dialed a second time.
+  private var farWanted = false
+  private var far: BleFar? = null
+  private val farDialed = HashMap<Int, String>()
+  // When each nonce was last heard the ordinary way: such a phone needs no long range.
+  private val heardNear = HashMap<Int, Long>()
   // Since when a phone has been seen whose nonce says it dials this one, with no BLE link up and no
   // phone connecting: 0 while none waits (awaitDial).
   private var waitingSince = 0L
@@ -111,7 +121,38 @@ class BleLink(
       val running = beacon ?: return@post
       running.stop()
       running.start(ownNonce, on)
+      followFar()
     }
+  }
+
+  /** Looks at long range too, while Erevos is on the screen, or no longer. Links stay up. */
+  fun setFar(on: Boolean) {
+    main.post {
+      if (farWanted == on) return@post
+      farWanted = on
+      followFar()
+    }
+  }
+
+  // Started again with the nonce of now, or stopped.
+  private fun followFar() {
+    far?.stop()
+    far = null
+    if (!farWanted || quiet || beacon == null) return
+    far = BleFar(
+      context,
+      onScan = { device, nonce -> main.post { onFar(device, nonce) } },
+      onLog = { text -> main.post { onLog(text) } },
+    ).also { it.start(ownNonce) }
+  }
+
+  // The same phone says the same nonce both ways, under addresses that may differ.
+  private fun onFar(device: BluetoothDevice, nonce: Int) {
+    val now = System.currentTimeMillis()
+    if (now - (heardNear[nonce] ?: 0L) < NEAR_MS) return
+    if (ownNonce.toUInt() >= nonce.toUInt()) return
+    farDialed[nonce] = device.address
+    dial(device, far = true)
   }
 
   /** Sends one payload over a link. Returns false if the link is unknown or the payload is too big. */
@@ -154,6 +195,9 @@ class BleLink(
     main.removeCallbacks(rotate)
     beacon?.stop()
     beacon = null
+    followFar()
+    farDialed.clear()
+    heardNear.clear()
     pipes.values.toList().forEach { drop(it) }
     dialing.values.forEach { gatt -> runCatching { gatt.disconnect() }; runCatching { gatt.close() } }
     dialing.clear()
@@ -199,6 +243,7 @@ class BleLink(
       onScan = { device, nonce -> main.post { onScanned(device, nonce) } },
       onLog = { text -> main.post { onLog(text) } },
     ).also { it.start(ownNonce, quiet) }
+    followFar()
     main.removeCallbacks(rotate)
     main.postDelayed(rotate, nextRotation())
   }
@@ -210,6 +255,11 @@ class BleLink(
     if (last == null || now - last >= PRESENCE_INTERVAL_MS) {
       lastPresence[address] = now
       onPresence(address)
+    }
+    if (nonce != null) {
+      heardNear[nonce] = now
+      val linked = farDialed[nonce]
+      if (linked != null && (pipes.containsKey(linkId(linked)) || dialing.containsKey(linked))) return
     }
     // The lower nonce dials, so each pair opens exactly one link.
     if (nonce != null && ownNonce.toUInt() < nonce.toUInt()) dial(device) else if (nonce != null) awaitDial(now)
@@ -234,7 +284,7 @@ class BleLink(
     rotate.run()
   }
 
-  private fun dial(device: BluetoothDevice) {
+  private fun dial(device: BluetoothDevice, far: Boolean = false) {
     val address = device.address
     val now = System.currentTimeMillis()
     if (dialing.containsKey(address) || pipes.containsKey(linkId(address))) return
@@ -242,7 +292,11 @@ class BleLink(
     lastDialAt[address] = now
     onLog("BLE dialing $address")
     try {
-      dialing[address] = device.connectGatt(context, false, clientCallback, BluetoothDevice.TRANSPORT_LE)
+      dialing[address] =
+        // Heard at long range only, it is reached that way too: Android dials the ordinary way unless told.
+        if (far && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+          device.connectGatt(context, false, clientCallback, BluetoothDevice.TRANSPORT_LE, BluetoothDevice.PHY_LE_CODED_MASK)
+        else device.connectGatt(context, false, clientCallback, BluetoothDevice.TRANSPORT_LE)
     } catch (e: SecurityException) {
       onLog("BLE connect needs a Bluetooth permission: ${e.message}")
     }
@@ -524,6 +578,9 @@ class BleLink(
     // more than a dial takes to fail (about 30 seconds), and once in 30 seconds at most, as Android
     // refuses a sixth scan started within 30.
     private const val UNANSWERED_MS = 40_000L
+    // A phone heard the ordinary way within this needs no long range.
+    private const val NEAR_MS = 30_000L
+
     private const val FORGET_MS = 30 * 60_000L
     private val random = SecureRandom()
 

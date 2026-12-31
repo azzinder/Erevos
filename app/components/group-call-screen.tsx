@@ -41,6 +41,12 @@ export function groupRecordingSays(call: GroupCall, name: (identity: string) => 
   return said;
 }
 
+/** Whose hand is up, the first to raise it first, and ours. */
+export function handsSay(call: GroupCall, name: (identity: string) => string): string {
+  const up = [...call.raised().map(name), ...(call.handUp ? [t('You')] : [])];
+  return up.length > 0 ? t('✋ Hand up: {names}', { names: up.join(', ') }) : '';
+}
+
 export function GroupCallScreen({ call, groupName, postQuantum, name, speaker, onSpeaker, onAnswer, onClose }: {
   call: GroupCall;
   groupName: string;
@@ -59,6 +65,8 @@ export function GroupCallScreen({ call, groupName, postQuantum, name, speaker, o
   const { state } = call;
   const pq = call.postQuantumIn(postQuantum);
   const peers = call.peers();
+  const raised = call.raised();
+  const hands = handsSay(call, name);
   const pictures = call.video && !call.videoPaused && state === 'in';
   const camera = call.local?.getVideoTracks()[0];
   // A camera facing away is not mirrored.
@@ -104,7 +112,7 @@ export function GroupCallScreen({ call, groupName, postQuantum, name, speaker, o
                   <KeyFace identity={tile.own ? '' : tile.key} name={tile.label} size={64} />
                 )}
                 <Text variant="caption" color="#FFFFFF" style={styles.label} numberOfLines={1}>
-                  {tile.label}
+                  {(tile.own ? call.handUp : raised.includes(tile.key)) ? `✋ ${tile.label}` : tile.label}
                 </Text>
               </View>
             ),
@@ -142,6 +150,11 @@ export function GroupCallScreen({ call, groupName, postQuantum, name, speaker, o
                         : t('Group voice call · end-to-end encrypted')}
               </Text>
             ) : null}
+            {state === 'in' && hands ? (
+              <Text variant="bodyStrong" color="#FFFFFF" accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
+                {hands}
+              </Text>
+            ) : null}
             {state === 'in' ? <RecordingNotice said={groupRecordingSays(call, name)} /> : null}
           </View>
           {state === 'in' && peers.length > 0 ? (
@@ -174,6 +187,7 @@ export function GroupCallScreen({ call, groupName, postQuantum, name, speaker, o
         ) : state === 'ended' ? null : (
           <>
             <Round title={call.muted ? t('Unmute') : t('Mute')} on={call.muted} onPress={() => call.setMuted(!call.muted)} />
+            {call.canRaise ? <Round title={call.handUp ? t('Lower hand') : t('Raise hand')} on={call.handUp} onPress={() => call.raiseHand(!call.handUp)} /> : null}
             <CallSound speaker={speaker} onSpeaker={onSpeaker} />
             {pictures && camera ? <Round title={call.cameraOff ? t('Camera on') : t('Camera off')} on={call.cameraOff} onPress={() => call.setCameraOff(!call.cameraOff)} /> : null}
             {pictures && camera && !call.cameraOff && call.cameras !== 1 ? <Round title={t('Flip')} onPress={() => call.switchCamera()} /> : null}

@@ -50,7 +50,7 @@ class ErevosDeviceModule : Module() {
     // Where the phone was found, once findPlace started looking: lat, lon, how near, metres (-1
     // when the phone does not say) and how long ago, seconds; or `error` "timeout" when nothing
     // came in time.
-    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare", "onHelp", "onInstall")
+    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare", "onHelp", "onInstall", "onShot")
 
     // Puts the text on the clipboard, on the main thread, as Android's clipboard wants. False when
     // there is no app context to reach it from.
@@ -107,6 +107,14 @@ class ErevosDeviceModule : Module() {
     Function("screenRecordingStop") {
       ScreenRecording.stop()
     }
+
+    // Whether this phone tells of screenshots (Shots.kt, Android 14 and later), and told of each as
+    // onShot from shotWatch until shotStop.
+    Function("shotCan") { Shots.can }
+
+    Function("shotWatch") { Shots.watch(appContext.currentActivity) }
+
+    Function("shotStop") { Shots.stop() }
 
     // The screen shown in a call (ScreenShare.kt, lib/screen-share.ts). Before Android asks the owner:
     // the channel of its notice, named `channel`, and what stops it, told as onScreenShare. False with no app context.
@@ -207,6 +215,7 @@ class ErevosDeviceModule : Module() {
       ScreenShare.listener = { why -> sendEvent("onScreenShare", mapOf("why" to why)) }
       Help.listener = { how -> sendEvent("onHelp", how) }
       Installs.listener = { why -> sendEvent("onInstall", mapOf("why" to why)) }
+      Shots.listener = { sendEvent("onShot", emptyMap<String, Any>()) }
       ScreenRecording.listener = { recorded -> sendEvent("onScreenRecording", mapOf("recorded" to recorded)) }
     }
 
@@ -214,6 +223,8 @@ class ErevosDeviceModule : Module() {
       LivePlace.listener = null
       NfcTouch.listener = null
       NfcTouch.stop()
+      Shots.listener = null
+      Shots.stop()
       ScreenRecording.listener = null
       ScreenRecording.stop()
       ScreenShare.listener = null

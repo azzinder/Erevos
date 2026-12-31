@@ -131,6 +131,10 @@ export class GroupCall {
   // The members whose screen is being recorded, as their phones said; and what stops watching ours.
   private readonly recording = new Set<string>();
   private stopWatching: (() => void) | null = null;
+  /** Our hand is up (raiseHand). */
+  handUp = false;
+  // The members whose hand is up, in the order they raised it as heard here.
+  private readonly hands = new Set<string>();
 
   private constructor(id: string, startedBy: string, state: GroupCallState, options: GroupCallOptions) {
     this.id = id;
@@ -176,6 +180,24 @@ export class GroupCall {
   /** The members in the call whose screen is being recorded now, as their phones said (lib/screen-recording.ts). */
   recorders(): string[] {
     return [...this.recording].filter((identity) => this.peerMap.has(identity));
+  }
+
+  /** The members in the call whose hand is up, the first to raise it first. */
+  raised(): string[] {
+    return [...this.hands].filter((identity) => this.peerMap.has(identity));
+  }
+
+  /** Whether a hand can be raised: in Erevos's own groups, whose signals carry it. */
+  get canRaise(): boolean {
+    return this.options.frames === true;
+  }
+
+  /** Raises our hand, or lowers it: said to the group at once, inside its encryption, and it changes nothing else of the call. */
+  raiseHand(up: boolean): void {
+    if (this.state !== 'in' || !this.canRaise || up === this.handUp) return;
+    this.handUp = up;
+    this.sayHere();
+    this.changed();
   }
 
   /** Whether every connection of the call has its frames encrypted once more: false with any that has not, null with none yet. */
@@ -304,12 +326,18 @@ export class GroupCall {
       }
       case 'leave':
         this.recording.delete(from);
+        this.hands.delete(from);
         this.drop(from);
         break;
       case 'here':
         if ((signal.rec === true) !== this.recording.has(from)) {
           if (signal.rec) this.recording.add(from);
           else this.recording.delete(from);
+          this.changed();
+        }
+        if ((signal.hand === true) !== this.hands.has(from)) {
+          if (signal.hand) this.hands.add(from);
+          else this.hands.delete(from);
           this.changed();
         }
         break;
@@ -320,7 +348,7 @@ export class GroupCall {
 
   // Still in the call, said to the group; with `rec` while our screen is being recorded.
   private sayHere() {
-    this.say({ id: this.id, kind: 'here', video: this.video, ...(this.weRecord ? { rec: true as const } : {}) });
+    this.say({ id: this.id, kind: 'here', video: this.video, ...(this.weRecord ? { rec: true as const } : {}), ...(this.handUp ? { hand: true as const } : {}) });
   }
 
   // In Erevos's own group, whether this phone's screen is being recorded is watched while in the

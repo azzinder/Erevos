@@ -27,6 +27,8 @@ export type RadioEvents = {
   onText: (event: { peer: string; text: string }) => void;
   onMesh: (event: MeshEvent) => void;
   onDfu: (event: DfuEvent) => void;
+  /** Android's Battery Saver, turned on or off. */
+  onSaver: (event: { on: boolean }) => void;
 };
 
 /** How a radio's firmware update goes (RadioDfu.kt). */
@@ -46,6 +48,10 @@ type NativeRadio = {
   startLan?(): void;
   stopLan?(): void;
   setQuiet?(on: boolean): void;
+  /** Missing in a build before them. */
+  saverOn?(): boolean;
+  hasFar?(): boolean;
+  setFar?(on: boolean): void;
   startDirect?(): boolean;
   stopDirect?(): void;
   meshScan?(): void;
@@ -102,6 +108,24 @@ export function stopDirect(): void {
 /** Bluetooth at low power, found with the screen off too, and the same Wi-Fi said less often, as while Erevos is in the background; or as before. */
 export function setRadioQuiet(on: boolean): void {
   native?.setQuiet?.(on);
+}
+
+/** Whether Android's Battery Saver is on now; false in a build that cannot tell. */
+export const saverOn = (): boolean => native?.saverOn?.() ?? false;
+
+/** Told as Battery Saver goes on or off. Returns how to stop. */
+export function onSaver(listener: (on: boolean) => void): () => void {
+  if (!native?.saverOn) return () => undefined;
+  const heard = native.addListener('onSaver', ({ on }) => listener(on));
+  return () => heard.remove();
+}
+
+/** Whether this phone's Bluetooth has the long range (LE Coded PHY). Off, Bluetooth says no. */
+export const hasFar = (): boolean => native?.hasFar?.() ?? false;
+
+/** Looks at Bluetooth's long range too, beside the ordinary one, or no longer. */
+export function setFar(on: boolean): void {
+  native?.setFar?.(on);
 }
 
 /** Whether this build can link to a Meshtastic radio. */

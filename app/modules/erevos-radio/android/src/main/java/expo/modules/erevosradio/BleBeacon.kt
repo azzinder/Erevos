@@ -136,7 +136,7 @@ class BleBeacon(
     val SERVICE_UUID: UUID = UUID.fromString("6e8f0c1a-3b5d-4f2e-9a7c-5d1e0b2f8a41")
 
     // The Bluetooth company id set aside for tests, which belongs to no one.
-    private const val TEST_COMPANY = 0xFFFF
+    const val TEST_COMPANY = 0xFFFF
 
     // ScanCallback.SCAN_FAILED_SCANNING_TOO_FREQUENTLY, which older SDKs do not name.
     private const val SCANNING_TOO_FREQUENTLY = 6

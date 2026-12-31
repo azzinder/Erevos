@@ -4,6 +4,8 @@
 
 import { device } from '../modules/erevos-device';
 import { secureGet, secureSet } from './secure';
+import { windowPrivate } from './screen-sources';
+import { onWindows } from './shell';
 
 // Keeping Erevos's screen out of screenshots, screen recordings and the recent apps preview
 // (Android's FLAG_SECURE, modules/erevos-device). Without it, the last screen shown stays as a
@@ -16,12 +18,15 @@ import { secureGet, secureSet } from './secure';
 // call's screen too (SecureScreens.kt).
 // While the phone's screen is shown in a call (`sharing`, lib/screen-share.ts), all of Erevos is kept
 // out of it, whatever the setting.
+// Erevos for Windows keeps its window out the same way (desktop/main.js, setContentProtection):
+// Windows leaves it out of screenshots, recordings and a screen shared by another app, but not out
+// of the pictures of the windows open (Alt+Tab), nor from a program that reads the computer's memory.
 // Other platforms have no such switch, and nothing happens there.
 
 const KEY = 'erevos.screen-private';
 
 /** Whether this phone can keep Erevos out of screenshots. */
-export const CAN_KEEP_PRIVATE = typeof device?.setSecure === 'function';
+export const CAN_KEEP_PRIVATE = typeof device?.setSecure === 'function' || onWindows();
 
 // How many ask for each reason: screens lie over one another (a locked chat under a locked group it
 // forwards to), and the one under stays private while the one over goes. The lock is a setting,
@@ -35,7 +40,9 @@ export function keepPrivate(why: 'lock' | 'hidden' | 'chat' | 'collection' | 'sh
   const now = why === 'lock' ? (on ? 1 : 0) : Math.max(0, was + (on ? 1 : -1));
   if (now) reasons.set(why, now);
   else reasons.delete(why);
-  device?.setSecure?.(reasons.size > 0);
+  if (device?.setSecure) device.setSecure(reasons.size > 0);
+  // `sharing` has a word of its own there (screenShown).
+  else if (CAN_KEEP_PRIVATE) windowPrivate([...reasons.keys()].some((reason) => reason !== 'sharing'));
 }
 
 /**

@@ -22,6 +22,9 @@ class ErevosRadioModule : Module() {
   private var lan: LanLink? = null
   private var direct: WifiDirectLink? = null
   private var quiet = false
+  private var far = false
+  // Android's Battery Saver, turned on or off while Erevos runs.
+  private var saver: android.content.BroadcastReceiver? = null
   private var mesh: MeshtasticLink? = null
   private var usbMesh: UsbMeshLink? = null
   // Which of the two the radio is on: a cable (`usb:` address) or Bluetooth.
@@ -32,13 +35,45 @@ class ErevosRadioModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("ErevosRadio")
-    Events("onStatus", "onPeer", "onText", "onMesh", "onDfu")
+    Events("onStatus", "onPeer", "onText", "onMesh", "onDfu", "onSaver")
 
     // A T114 radio's firmware, made new over Bluetooth (RadioDfu.kt): how it goes, said as it goes.
     Function("startDfu") { address: String, zip: String, name: String ->
       val context = appContext.reactContext ?: throw IllegalStateException("No app context")
       RadioDfu.listener = { what -> sendEvent("onDfu", what) }
       RadioDfu.start(context, address, zip, name)
+    }
+
+    // Whether Android's Battery Saver is on now; from the first time asked, each change comes as onSaver.
+    Function("saverOn") {
+      val context = appContext.reactContext?.applicationContext ?: return@Function false
+      val power = context.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager
+      if (saver == null) {
+        val heard = object : android.content.BroadcastReceiver() {
+          override fun onReceive(from: android.content.Context, intent: android.content.Intent) {
+            main.post { sendEvent("onSaver", mapOf("on" to (power?.isPowerSaveMode == true))) }
+          }
+        }
+        androidx.core.content.ContextCompat.registerReceiver(
+          context,
+          heard,
+          android.content.IntentFilter(android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+          androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        saver = heard
+      }
+      power?.isPowerSaveMode == true
+    }
+
+    // Bluetooth's long range (BleFar): whether this phone has it, and on or off.
+    Function("hasFar") {
+      val context = appContext.reactContext
+      context != null && BleFar.isAvailable(context)
+    }
+
+    Function("setFar") { on: Boolean ->
+      far = on
+      ble?.setFar(on)
     }
 
     Function("status") {
@@ -76,6 +111,7 @@ class ErevosRadioModule : Module() {
       ).also {
         it.start()
         it.setQuiet(quiet)
+        it.setFar(far)
       }
       if (aware == false) return@Function
       link = WifiAwareLink(
@@ -236,6 +272,8 @@ class ErevosRadioModule : Module() {
     }
 
     OnDestroy {
+      saver?.let { heard -> runCatching { appContext.reactContext?.applicationContext?.unregisterReceiver(heard) } }
+      saver = null
       stopRadio()
       direct?.stop()
       direct = null

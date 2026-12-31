@@ -6,13 +6,17 @@ import { AppState, PermissionsAndroid, Platform } from 'react-native';
 
 import {
   hasDirect,
+  hasFar,
   hasMesh,
   meshConnect,
   meshDisconnect,
   meshScan,
   meshSend,
   onRadioEvent,
+  onSaver,
+  saverOn,
   sendText,
+  setFar,
   setRadioQuiet,
   startDirect,
   startLan,
@@ -49,7 +53,7 @@ export const HAS_LINKS = HAS_RADIO || SHELL !== null;
 
 /** The phone's Meshtastic LoRa radio, off unless one is set (app/lora.tsx). */
 export const lora = new Lora({ connect: meshConnect, disconnect: meshDisconnect, write: (bytes) => meshSend(toBase64(bytes)) });
-loraSentFrom((key) => lora.sentState(key));
+loraSentFrom((key) => lora.sentState(key), (key) => lora.sentError(key));
 
 export type { SavedRadio };
 
@@ -358,6 +362,16 @@ export function stopLinks(): void {
   started = false;
   asked = false;
   followDirect();
+}
+
+/** Whether Android's Battery Saver is on, and told as it changes (lib/nearby-links.ts). */
+export const linksSaver = (): boolean => HAS_RADIO && saverOn();
+export const onLinksSaver = (listener: () => void): (() => void) => (HAS_RADIO ? onSaver(listener) : () => undefined);
+
+/** Whether this phone's Bluetooth can look at long range, and looking so or no longer. */
+export const canFar = (): boolean => HAS_RADIO && hasFar();
+export function setFarLinks(on: boolean): void {
+  if (HAS_RADIO) setFar(on);
 }
 
 /** Keeps the links quieter while Erevos is in the background, on Android: Bluetooth at low power, the same Wi-Fi said less often. */

@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { setLang } from '../lib/i18n';
-import { lastSign, saysWaiting, takes, takesValue, TAKES_AFTER, waitingSays, waitsSince, whenText, type TakesFacts } from '../lib/phone-takes';
+import { lastSign, letGo, QUIET_DAYS, quietDays, saysWaiting, takes, takesValue, TAKES_AFTER, waitingSays, waitsSince, whenText, type TakesFacts } from '../lib/phone-takes';
 
 // A Monday evening, in the phone's own time.
 const NOW = new Date(2026, 11, 14, 21, 30).getTime();
@@ -134,4 +134,20 @@ test('a copy that goes again never leaves ours waiting for ever', () => {
   assert.match(chat, /if \(twice && received\.tag && \(received\.text \|\| received\.file\) && history\.current\?\.has\(peer, received\.tag\)\) receipt\(peer, 'got', \[received\.tag\]\);/);
   const receiver = read('../lib/receiver.ts');
   assert.match(receiver, /if \(twice\) \{\n\s+if \(tag && !received\.request && history\.has\(peer, tag\)\) \{/);
+});
+
+test('no sign for fourteen days: said in the chat as whole days, never where last seen does not show, and never sooner', () => {
+  const DAY = 24 * 60 * MIN;
+  assert.equal(QUIET_DAYS, 14);
+  assert.equal(quietDays(null, NOW), 0);
+  assert.equal(quietDays(facts({ seenAt: NOW - 30 * DAY }), NOW), 0, 'last seen off: no time of theirs');
+  assert.equal(quietDays(facts({ shows: true }), NOW), 0, 'never seen: nothing to count from');
+  assert.equal(quietDays(facts({ shows: true, seenAt: NOW - 14 * DAY + 1 }), NOW), 0);
+  assert.equal(quietDays(facts({ shows: true, seenAt: NOW - 14 * DAY }), NOW), 14);
+  assert.equal(quietDays(facts({ shows: true, seenAt: NOW - 40 * DAY, gotAt: NOW - 20.5 * DAY }), NOW), 20, 'the later of the two');
+  assert.equal(quietDays(facts({ shows: true, seenAt: NOW + DAY }), NOW), 0, 'a clock set wrong says nothing');
+  // The server lets go of what waited that long: said so, also with last seen off.
+  assert.equal(letGo(facts({ unheard: NOW - 14 * DAY + 1 }), NOW), false);
+  assert.match(waitingSays(facts({ unheard: NOW - 15 * DAY }), NOW), /sent again/);
+  assert.doesNotMatch(waitingSays(facts({ unheard: NOW - 2 * DAY }), NOW), /sent again/);
 });

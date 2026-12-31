@@ -392,7 +392,21 @@ export function readPosition(bytes: Uint8Array): { lat: number; lon: number; alt
 }
 
 /** What can be changed of the radio's LoRa settings here. */
-export type LoraChange = { region?: number; hopLimit?: number; txPower?: number; transmits?: boolean };
+export type LoraChange = { region?: number; hopLimit?: number; txPower?: number; transmits?: boolean; air?: LoraAir };
+
+/**
+ * What two radios must have alike to hear each other at all (LoRaConfig): the region, and how the
+ * bytes are put on the air: a preset (`preset` 1, `modem` which), or its own bandwidth, spreading
+ * factor and coding rate; and the frequency slot, 0 for the one the first channel's name gives.
+ */
+export type LoraAir = { region: number; preset: number; modem: number; bandwidth: number; spread: number; coding: number; slot: number };
+
+/** What of a radio's LoRa settings (Config.lora, as it sent them) others must have alike. */
+export function airOf(lora: Uint8Array): LoraAir {
+  const set = fields(lora);
+  const v = (field: number) => first(set, field)?.value ?? 0;
+  return { region: v(7), preset: v(1), modem: v(2), bandwidth: v(3), spread: v(4), coding: v(5), slot: v(11) };
+}
 
 /**
  * The radio's LoRa settings (Config.lora, as it sent them) with these changed, the rest as it was.
@@ -403,6 +417,10 @@ export function loraWith(lora: Uint8Array, change: LoraChange): Uint8Array {
   let out = lora;
   if (change.region !== undefined) {
     out = withVarint(withVarint(withVarint(out, 7, change.region), 10, 0), 9, 1);
+  }
+  if (change.air) {
+    const { preset, modem, bandwidth, spread, coding, slot } = change.air;
+    for (const [field, value] of [[1, preset], [2, modem], [3, bandwidth], [4, spread], [5, coding], [11, slot]] as const) out = withVarint(out, field, value);
   }
   if (change.hopLimit !== undefined) out = withVarint(out, 8, Math.min(7, Math.max(1, change.hopLimit)));
   if (change.txPower !== undefined) out = withVarint(out, 10, Math.min(30, Math.max(0, change.txPower)));

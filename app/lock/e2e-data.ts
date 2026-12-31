@@ -57,6 +57,8 @@ export type Contact = {
    *  timer. Missing while neither ever set it, or off. */
   shots?: true;
   shotsAt?: number;
+  /** Not blocked, but told of in the chat (lib/shot-told.ts), agreed the same way. */
+  shotsTell?: true;
   /** What goes to them and comes from them goes only through Tor, on circuits of this chat's own,
    *  whatever the space's Tor way (lib/tor-chats.ts): never straight, so it waits while Tor starts.
    *  Calls do not: their sound goes as every call's does. The account's linked devices keep it alike
@@ -937,7 +939,7 @@ function checkedContact(value: unknown): Contact | null {
     name: isText(v.name) ? cleanName(v.name) : '',
     timer: isTimer(v.timer) ? v.timer : 0,
     timerAt: isTime(v.timerAt) ? v.timerAt : 0,
-    ...(isTime(v.shotsAt) && v.shotsAt > 0 ? { shotsAt: v.shotsAt, ...(v.shots === true ? { shots: true as const } : {}) } : {}),
+    ...(isTime(v.shotsAt) && v.shotsAt > 0 ? { shotsAt: v.shotsAt, ...(v.shots === true ? { shots: true as const } : v.shotsTell === true ? { shotsTell: true as const } : {}) } : {}),
     request: v.request === true,
     look: v.look && typeof v.look === 'object' ? checkedLook(v.look) : null,
     avatar: checkedAvatar(v.avatar),

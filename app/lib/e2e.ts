@@ -440,12 +440,13 @@ export function smallIn(contact: Contact, message: Pick<Message, 'sk' | 'skh'>):
 }
 
 /** A chat's screenshot setting as a message says it (Message.sh). */
-type Shots = { on: boolean; at: number };
+type Shots = { on: boolean; at: number; tell?: true };
 
 function checkedShots(value: unknown): Shots | null {
   const v = value as { on?: unknown; at?: unknown } | null;
   if (!v || typeof v !== 'object' || typeof v.on !== 'boolean' || typeof v.at !== 'number' || !Number.isFinite(v.at) || v.at <= 0) return null;
-  return { on: v.on, at: notFarAhead(v.at) };
+  // `tell`: not blocked, but told of (lib/shot-told.ts). An Erevos before reads the rest of it.
+  return { on: v.on, at: notFarAhead(v.at), ...((v as { tell?: unknown }).tell === true && !v.on ? { tell: true as const } : {}) };
 }
 
 /** How far ahead of this phone's clock a time a contact says may be: a clock set wrong, not more. */
@@ -459,7 +460,7 @@ function notFarAhead(at: number, now = Date.now()): number {
 }
 
 /** What a message says of a contact's screenshot setting: nothing until either phone set it. */
-const shotsSaid = (contact: Contact): { sh?: Shots } => (contact.shotsAt ? { sh: { on: contact.shots === true, at: contact.shotsAt } } : {});
+const shotsSaid = (contact: Contact): { sh?: Shots } => (contact.shotsAt ? { sh: { on: contact.shots === true, at: contact.shotsAt, ...(contact.shotsTell ? { tell: true as const } : {}) } } : {});
 /** How often a contact is told, unasked, that the app opened, at most (E2E.openDue). */
 export const OPEN_EVERY = 15 * 60_000;
 /** Only contacts who said their own "last seen" within this long are told so. */
@@ -828,21 +829,22 @@ function timerOf(message: Message, contact: Contact | undefined) {
   const now = later ? { timer: message.timer!, timerAt: message.timerAt } : kept;
   const lasts = message.lasts || (message.timer ?? now.timer);
   const keptShots = contact?.shots === true;
+  const keptTell = contact?.shotsTell === true;
   const shotsLater = !!message.sh && message.sh.at > (contact?.shotsAt ?? 0);
-  const shots: Shots | null = shotsLater ? message.sh! : contact?.shotsAt ? { on: keptShots, at: contact.shotsAt } : null;
+  const shots: Shots | null = shotsLater ? message.sh! : contact?.shotsAt ? { on: keptShots, at: contact.shotsAt, ...(keptTell ? { tell: true as const } : {}) } : null;
   return {
     ...now,
     shots,
-    received: { timer: lasts, timerChanged: later && now.timer !== kept.timer, noShots: shots?.on === true, shotsChanged: shotsLater && shots!.on !== keptShots },
+    received: { timer: lasts, timerChanged: later && now.timer !== kept.timer, noShots: shots?.on === true, shotsChanged: shotsLater && shots!.on !== keptShots, tellShots: shots?.tell === true, tellShotsChanged: shotsLater && (shots!.tell === true) !== keptTell },
   };
 }
 
 /** How a contact keeps the screenshot setting timerOf says (Contact.shots and shotsAt). */
-const shotsKept = (shots: Shots | null): Pick<Contact, 'shots' | 'shotsAt'> => (shots ? { shotsAt: shots.at, ...(shots.on ? { shots: true as const } : {}) } : {});
+const shotsKept = (shots: Shots | null): Pick<Contact, 'shots' | 'shotsAt' | 'shotsTell'> => (shots ? { shotsAt: shots.at, ...(shots.on ? { shots: true as const } : {}), ...(shots.tell ? { shotsTell: true as const } : {}) } : {});
 
 /** A contact with the screenshot setting `shots`, or none. */
 function withShots<C extends Contact>(contact: C, shots: Shots | null): C {
-  const { shots: _on, shotsAt: _at, ...rest } = contact;
+  const { shots: _on, shotsAt: _at, shotsTell: _tell, ...rest } = contact;
   return { ...rest, ...shotsKept(shots) } as C;
 }
 
@@ -869,6 +871,8 @@ export type ContactInfo = {
   timer: number;
   /** Screenshots of this chat are kept out on both phones (Contact.shots). */
   shots: boolean;
+  /** A screenshot of this chat is told of in it, on both phones (Contact.shotsTell, lib/shot-told.ts). */
+  shotsTell?: boolean;
   request: boolean;
   look: Look | null;
   avatar: Avatar | null;
@@ -902,6 +906,9 @@ export type Received =
       // The chat keeps screenshots out (Contact.shots), and the other phone changed that now.
       noShots: boolean;
       shotsChanged: boolean;
+      // Screenshots are told of (Contact.shotsTell), and the other phone changed that now.
+      tellShots: boolean;
+      tellShotsChanged: boolean;
       got: string[];
       read: string[];
       // One part of a voice message, whose tag is `tag`.
@@ -2616,7 +2623,7 @@ export class E2E {
   }
 
   contacts(): ContactInfo[] {
-    return this.data.contacts.map(({ identity, sender, name, said, phone, phoneHeard, phoneNo, timer, shots, request, look, avatar, hide, tor, pin, notify, voice, lora }) => ({
+    return this.data.contacts.map(({ identity, sender, name, said, phone, phoneHeard, phoneNo, timer, shots, shotsTell, request, look, avatar, hide, tor, pin, notify, voice, lora }) => ({
       identity,
       sender,
       // The name this chat gives them, or else the one they go by.
@@ -2627,6 +2634,7 @@ export class E2E {
       ...(phoneOffered({ phone, phoneHeard, phoneNo, request }) ? { phoneOffer: phoneHeard!.n } : {}),
       timer,
       shots: shots === true,
+      shotsTell: shotsTell === true,
       request,
       look,
       avatar,
@@ -3169,6 +3177,15 @@ export class E2E {
       const contact = this.find(identity);
       if (!contact) throw new Error(t('No such contact.'));
       await this.save(this.withContact(withShots(contact, { on, at: Math.max(Date.now(), (contact.shotsAt ?? 0) + 1) })));
+    });
+  }
+
+  /** Sets whether a screenshot of a chat is told of in it, on both phones, as setShots; on, it is not blocked any more. */
+  setShotsTell(identity: string, tell: boolean): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (!contact) throw new Error(t('No such contact.'));
+      await this.save(this.withContact(withShots(contact, { on: false, at: Math.max(Date.now(), (contact.shotsAt ?? 0) + 1), ...(tell ? { tell: true as const } : {}) })));
     });
   }
 
@@ -5591,7 +5608,7 @@ export class E2E {
   }
 
   // A contact's message, as the chat takes it: `twice` when it was taken before.
-  private receivedOf(contact: Contact, message: Message, timing: { timer: number; timerChanged: boolean; noShots: boolean; shotsChanged: boolean }, added: boolean, from: string, twice = false): Received {
+  private receivedOf(contact: Contact, message: Message, timing: { timer: number; timerChanged: boolean; noShots: boolean; shotsChanged: boolean; tellShots: boolean; tellShotsChanged: boolean }, added: boolean, from: string, twice = false): Received {
     const { identity, request } = contact;
     const { text, tag, erase, got, read, voice, file, ask, call, group } = message;
     const online = this.heard(identity, message);

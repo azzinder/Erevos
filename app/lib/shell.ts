@@ -36,6 +36,9 @@ const SYSTEM_KEY = 'erevos-shell-system';
 let token = '';
 let system = '';
 
+/** Erevos on a Windows computer, the portable one too. */
+export const onWindows = (): boolean => SHELL === 'electron' && typeof navigator !== 'undefined' && /Windows/.test(navigator.userAgent ?? '');
+
 /** Takes the shell's token, and the package it says it is, from the page's address, before anything asks the shell. */
 export function setupShell(): void {
   if (!SHELL || typeof window === 'undefined') return;

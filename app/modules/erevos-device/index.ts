@@ -13,6 +13,8 @@ export type DeviceEvents = {
   onNfcTouch: (event: { got?: string; gave?: boolean }) => void;
   /** Whether the screen is being recorded now (screenRecordingWatch, Android 15 and later). Missing in a build before it. */
   onScreenRecording: (event: { recorded: boolean }) => void;
+  /** A screenshot was taken of Erevos's screen, between shotWatch and shotStop. */
+  onShot: () => void;
   /** The screen shown in a call must stop: Stop on its notice (`outside`), or the phone's screen went off (`locked`). Missing in a build before it. */
   onScreenShare: (event: { why: 'outside' | 'locked' }) => void;
   /** How a help through Erevos Help goes (helpBegin): `state`, with `left` ms, whether they may not tap there (`blocked`), whether it waits for the owner's finger (`waits`); or that it `ended` (`why`), could not begin (`refused`), or Erevos Help is `gone`. Missing in a build before it. */
@@ -91,6 +93,10 @@ type Device = {
   sosAlarmChannel?(name: string): void;
   /** Keeps the app's screens, every activity's, out of screenshots and the recent apps preview while on. False with no screen showing. Missing in a build before it. */
   setSecure?(on: boolean): boolean;
+  /** Whether this phone tells of screenshots (Android 14 and later, Shots.kt), and telling of each as onShot from shotWatch until shotStop. Missing in a build before them. */
+  shotCan?(): boolean;
+  shotWatch?(): boolean;
+  shotStop?(): void;
   /** Watches whether the screen is being recorded, told as onScreenRecording at once and as it changes, until screenRecordingStop. False where Android cannot tell (before 15). Missing in a build before it. */
   screenRecordingWatch?(): boolean;
   screenRecordingStop?(): void;

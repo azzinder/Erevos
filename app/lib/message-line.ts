@@ -19,6 +19,7 @@ export type LineOf = {
   sticker?: string;
   /** The bell sticker sent as a nudge (#192). */
   ping?: boolean;
+  shot?: boolean;
   place?: object;
   poll?: { q: string };
 };
@@ -29,6 +30,7 @@ export function messageLine(message: LineOf): string {
   if (message.voice) return t('Voice message, {time}', { time: voiceDuration(message.voice.ms) });
   if (message.file?.sticker) return t('Sticker');
   if (message.file) return message.file.kind === 'photo' ? t('Photo') : t('File: {name}', { name: message.file.name });
+  if (message.shot) return t('Screenshot taken 📸');
   if (message.sticker && message.ping) return t('Nudge 🔔');
   if (message.sticker) {
     const sticker = stickerOf(message.sticker);

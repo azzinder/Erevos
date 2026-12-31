@@ -1395,7 +1395,10 @@ const screens = new Screens({
   own: () => window?.getMediaSourceId() ?? '',
 });
 
-/** GET lists what can be shown; PUT ?pick=<id> gives it to the page's next question; ?on=1 while one is shown, ?on=0 after. */
+// Why the window is kept out of screenshots now (screenRequest).
+const keptOut = { sharing: false, private: false };
+
+/** GET lists what can be shown; PUT ?pick=<id> gives it to the page's next question; ?on=1 while one is shown, ?on=0 after; ?private=1 and 0 for the setting. */
 async function screenRequest(request, url) {
   if (request.method === 'GET') return Response.json(await screens.list());
   if (request.method !== 'PUT') return new Response('', { status: 405 });
@@ -1403,7 +1406,11 @@ async function screenRequest(request, url) {
   if (pick !== null) return new Response(null, { status: screens.choose(pick) ? 204 : 404 });
   // The window itself is kept out where the system can (Windows, a Mac before its newer capture); the
   // page covers what is in it all the same (components/call-share.tsx).
-  window?.setContentProtection(url.searchParams.get('on') === '1');
+  // `private`: kept out for the person's own sake (lib/screen-privacy.ts), asked for apart, so the
+  // end of a call does not show again what a setting hides.
+  if (url.searchParams.has('on')) keptOut.sharing = url.searchParams.get('on') === '1';
+  if (url.searchParams.has('private')) keptOut.private = url.searchParams.get('private') === '1';
+  window?.setContentProtection(keptOut.sharing || keptOut.private);
   return new Response(null, { status: 204 });
 }
 

@@ -87,7 +87,7 @@ export type Kept = [
  * lib/card-share.ts; its text says it); `P` 1 when its sticker, the bell, came or went as a nudge (#192);
  * `A`, the radio station or TV channel it is (lib/air.ts; its text is its name and link).
  */
-type More = { h?: string; r?: string; g?: string; q?: 1; p?: string; y?: string; o?: string; n?: number; f?: 1; s?: string; l?: Place; k?: Poll; a?: number[]; b?: number[]; w?: Preview; d?: 1; t?: 1; e?: number; v?: Route; z?: number; c?: Resend; m?: Pay; u?: number; x?: number; j?: string; i?: number; O?: 1; L?: LoraLater; P?: 1; S?: 1; A?: Air };
+type More = { h?: string; r?: string; g?: string; q?: 1; p?: string; y?: string; o?: string; n?: number; f?: 1; s?: string; l?: Place; k?: Poll; a?: number[]; b?: number[]; w?: Preview; d?: 1; t?: 1; e?: number; v?: Route; z?: number; c?: Resend; m?: Pay; u?: number; x?: number; j?: string; i?: number; O?: 1; L?: LoraLater; P?: 1; S?: 1; C?: 1; A?: Air };
 
 /**
  * A safety message as sealed once (lib/safety.ts): the packets and where they go (the contact's
@@ -188,6 +188,8 @@ export type Parts = {
   ping?: boolean;
   /** An SOS (lib/sos.ts), whose words sound as an alarm on their phone. */
   sos?: boolean;
+  /** Says a screenshot was taken of the chat (lib/shot-told.ts). */
+  shot?: boolean;
   /** The place it is, sent once (lib/chat-parts.ts). */
   place?: Place;
   /** The poll it is, and the options we chose on it, and they did; and when its sender ended it (milliseconds, this phone's clock). */
@@ -237,7 +239,7 @@ function letGoOnce<M extends Fields>(m: M, now: number): M {
 export const onceSound = (file: Pick<FileRef, 'kind' | 'mime'>): boolean => file.kind === 'file' && /^audio\//.test(file.mime);
 
 // A message's Parts as kept in More, and back.
-function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, ping, sos, place, poll, myVote, theirVote, closed, card, air, preview, forwarded, nostr, route, edited, safety, resend, pay, paid, seenOnce, onceVoice, loraLater }: Parts): More {
+function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, ping, sos, shot, place, poll, myVote, theirVote, closed, card, air, preview, forwarded, nostr, route, edited, safety, resend, pay, paid, seenOnce, onceVoice, loraLater }: Parts): More {
   return {
     ...(re ? { p: re } : {}),
     ...(myReaction ? { y: myReaction } : {}),
@@ -247,6 +249,7 @@ function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, ping,
     ...(sticker ? { s: sticker } : {}),
     ...(sticker === PING_STICKER && ping ? { P: 1 as const } : {}),
     ...(sos ? { S: 1 as const } : {}),
+    ...(shot ? { C: 1 as const } : {}),
     ...(place ? { l: place } : {}),
     ...(poll ? { k: poll } : {}),
     ...(poll && myVote?.length ? { a: myVote } : {}),
@@ -278,6 +281,7 @@ function partsOf(more: More | undefined): Parts {
     ...(more?.s ? { sticker: more.s } : {}),
     ...(more?.s === PING_STICKER && more.P ? { ping: true } : {}),
     ...(more?.S ? { sos: true } : {}),
+    ...(more?.C ? { shot: true } : {}),
     ...(more?.l ? { place: more.l } : {}),
     ...(more?.k ? { poll: more.k } : {}),
     ...(more?.a ? { myVote: more.a } : {}),
@@ -341,7 +345,7 @@ const QUEUE_ID = /^[0-9a-f]{48}$/;
 
 // What is said of ours only is kept of ours only.
 function checkedMore(value: unknown, mine: boolean): More | undefined {
-  const v = value as { h?: unknown; r?: unknown; g?: unknown; q?: unknown; p?: unknown; y?: unknown; o?: unknown; n?: unknown; f?: unknown; s?: unknown; l?: unknown; k?: unknown; a?: unknown; b?: unknown; w?: unknown; d?: unknown; t?: unknown; e?: unknown; v?: unknown; z?: unknown; c?: unknown ; m?: unknown; u?: unknown; x?: unknown; j?: unknown; i?: unknown; O?: unknown; L?: unknown; P?: unknown; S?: unknown; A?: unknown } | null;
+  const v = value as { h?: unknown; r?: unknown; g?: unknown; q?: unknown; p?: unknown; y?: unknown; o?: unknown; n?: unknown; f?: unknown; s?: unknown; l?: unknown; k?: unknown; a?: unknown; b?: unknown; w?: unknown; d?: unknown; t?: unknown; e?: unknown; v?: unknown; z?: unknown; c?: unknown ; m?: unknown; u?: unknown; x?: unknown; j?: unknown; i?: unknown; O?: unknown; L?: unknown; P?: unknown; S?: unknown; C?: unknown; A?: unknown } | null;
   if (!v || typeof v !== 'object') return undefined;
   const place = checkedPlace(v.l);
   const poll = checkedPoll(v.k);
@@ -363,6 +367,7 @@ function checkedMore(value: unknown, mine: boolean): More | undefined {
     ...(isStickerName(v.s) ? { s: v.s } : {}),
     ...(v.s === PING_STICKER && v.P === 1 ? { P: 1 as const } : {}),
     ...(v.S === 1 ? { S: 1 as const } : {}),
+    ...(v.C === 1 ? { C: 1 as const } : {}),
     ...(place ? { l: place } : {}),
     ...(poll ? { k: poll } : {}),
     ...(ours?.length ? { a: ours } : {}),

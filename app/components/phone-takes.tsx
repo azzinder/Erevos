@@ -7,7 +7,7 @@ import { Pressable, View } from 'react-native';
 
 import { tap } from '../lib/haptics';
 import { t } from '../lib/i18n';
-import { lastSign, saysWaiting, takes, takesValue, TAKES_AFTER, waitingSays, whenText, type TakesFacts } from '../lib/phone-takes';
+import { lastSign, quietDays, saysWaiting, takes, takesValue, TAKES_AFTER, waitingSays, whenText, type TakesFacts } from '../lib/phone-takes';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { CloseIcon, TimerIcon } from './icons';
@@ -42,7 +42,17 @@ function useNowAt(wake: number): number {
 export function TakesLine({ facts, put = 0, onPress, onClose }: { facts: TakesFacts | null; put?: number; onPress: () => void; onClose: () => void }) {
   const colors = useColors();
   const now = useNowAt(facts && facts.unheard > 0 ? facts.unheard + TAKES_AFTER : 0);
-  if (!facts || !saysWaiting(facts, now, put)) return null;
+  if (!facts) return null;
+  if (!saysWaiting(facts, now, put)) {
+    // Nothing of ours waits, and still no sign of them for a long time: said once, quietly.
+    const days = facts.unheard > 0 ? 0 : quietDays(facts, now);
+    if (!days) return null;
+    return (
+      <Text variant="caption" tone="muted" style={{ textAlign: 'center', paddingHorizontal: space.md, paddingBottom: space.sm }}>
+        {t('Not seen for {n} days', { n: days })}
+      </Text>
+    );
+  }
   return (
     <View
       style={{

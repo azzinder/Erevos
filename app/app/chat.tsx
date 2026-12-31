@@ -14,7 +14,7 @@ import { takeCall, takeNumber } from '../lib/call-handoff';
 import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacy } from '../lib/screen-privacy';
 import { hearOnceFile, isHearOnce, notYoursToSee } from '../lib/see-once';
 import { CAN_DIRECT, canLora, HAS_LINKS, HAS_RADIO, lora, SAMSUNG } from '../lib/radio';
-import { loraSent, loraSentState } from '../lib/lora-sent';
+import { loraSent, loraSentState, loraWhy } from '../lib/lora-sent';
 import { loraLaterOf, loraLaterSend, sendLoraLater } from '../lib/lora-later';
 import { hiddenLive, live, liveGroupOf } from '../lib/live-place';
 import { followGroupMap, tellGroup } from '../lib/group-live';
@@ -91,6 +91,7 @@ import { WelcomeInvite } from '../components/welcome-invite';
 import { ConnectStatus, MyQrCard, QrTile, WayCard } from '../components/connect-cards';
 import { Doors, Joined, Rest, type Door } from '../components/new-chat-doors';
 import { NearMe } from '../components/near-me';
+import { NearbyRest } from '../components/nearby-rest';
 import { TouchFlow } from '../components/touch-phones';
 import { FarCode } from '../components/shown-code';
 import { canPairWithCode, TheirCode } from '../components/their-code';
@@ -206,6 +207,7 @@ import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/stic
 import { makeChatPin, opensChat, RELOCK_MS } from '../lock/chat-pin';
 import { MAX_SMS_WAY } from '../lock/sms-data';
 import { mutedNow, type ChatNotify } from '../lock/chat-notify';
+import { CAN_TELL_SHOTS, shotContent, watchShots } from '../lib/shot-told';
 import { mayNudge, nudgeCame, nudgeContent, nudgeFresh } from '../lib/nudge';
 import { checkMove, moveChat } from '../lock/move-chat';
 import { ownSpaceKey, SamePasswordError } from '../lock/config';
@@ -3217,6 +3219,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (received.shotsChanged) {
       setNote(received.noShots ? t('{name} blocked screenshots of this chat, on both phones.', { name }) : t('{name} allowed screenshots of this chat again.', { name }));
     }
+    if (received.tellShotsChanged) setNote(received.tellShots ? t('{name} turned on telling of screenshots in this chat, on both phones.', { name }) : t('{name} turned off telling of screenshots in this chat.', { name }));
     // Once gone, the notice no longer counts it (lib/background.ts).
     const gone = (tag: string | null) => () => void messageGone(screenOfChat(received.identity), tag, !hiddenKey).catch(() => undefined);
     if (received.erase && 'all' in received.erase) {
@@ -4361,6 +4364,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   // What the radio said of a message of ours that went over LoRa lately (lib/lora-sent.ts).
   function loraLine(tag: string): string | undefined {
+    const says = loraSays(tag);
+    const why = says ? loraWhy(tag, lora.state()) : '';
+    return why ? `${says} ${why}` : says;
+  }
+
+  function loraSays(tag: string): string | undefined {
     const state = loraSentState(tag);
     if (state === 'waiting') return t('It waits on your radio, which sends only so much each hour.');
     if (state === 'sent') return t('Your radio sent it; no other radio has said yet that it heard it.');
@@ -6565,17 +6574,18 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // Blocks screenshots of a chat on both phones, or allows them again: told to them as the timer is.
-  async function changeShots(peer: string, on: boolean) {
+  // `tell`: not blocked, but told of in the chat (lib/shot-told.ts), or no longer.
+  async function changeShots(peer: string, on: boolean, tell?: boolean) {
     if (!e2e) return;
     const identity = peer.slice(CONTACT_PREFIX.length);
     try {
-      await e2e.setShots(identity, on);
+      await (tell === undefined ? e2e.setShots(identity, on) : e2e.setShotsTell(identity, tell));
       setContacts(e2e.contacts());
     } catch (error) {
       setNote(errorText(error));
       return;
     }
-    const set = on ? t('Screenshots of this chat are now blocked on both phones.') : t('Screenshots of this chat are allowed again.');
+    const set = tell !== undefined ? (tell ? t('A screenshot of this chat is told of in it from now on.') : t('Screenshots of this chat are no longer told of.')) : on ? t('Screenshots of this chat are now blocked on both phones.') : t('Screenshots of this chat are allowed again.');
     const target = relayTarget();
     try {
       if (!target) throw new Error(t('Type the server address in Server first.'));
@@ -7473,6 +7483,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const talkie = selectedContact ? talkies.has(selectedContact) : false;
   listening.current = shown && appActive && !gated ? selectedContact : null;
   const selectedTimer = contacts.find((c) => c.identity === selectedIdentity)?.timer ?? 0;
+  const selectedShotsTell = contacts.find((c) => c.identity === selectedIdentity)?.shotsTell ?? false;
   const selectedShots = contacts.find((c) => c.identity === selectedIdentity)?.shots ?? false;
   // Under the note that it was added, while its chat shows and it has no name: given one in its details (Rename), it goes.
   const connectShown = shown && !!connecting && selected === `${CONTACT_PREFIX}${connecting}` && canConnect && !contacts.find((c) => c.identity === connecting)?.name;
@@ -7873,6 +7884,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     keepPrivate('shots', true);
     return () => keepPrivate('shots', false);
   }, [shotsBlocked]);
+  // One that tells of screenshots says so, as the phone tells of one while it shows (lib/shot-told.ts).
+  const shotTaken = useRef(() => undefined as void);
+  shotTaken.current = () => void send(0, false, shotContent());
+  const shotsTold = shown && !!selectedContact && selectedShotsTell && !contacts.find((c) => c.identity === selectedIdentity)?.request;
+  useEffect(() => (shotsTold ? watchShots(() => shotTaken.current()) : undefined), [shotsTold, selectedContact]);
   const selectedAvatar = contacts.find((c) => c.identity === selectedIdentity)?.avatar ?? null;
   const said = contacts.find((c) => c.identity === selectedIdentity)?.said ?? '';
   // Muted for good or for now, from the details' round button as from the list (lib/chat-list.ts).
@@ -8265,6 +8281,15 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               {t('Screenshots and screen recordings of this chat are blocked on both phones, on Android. Either of you can turn it on or off. Erevos on an iPhone, on a computer, in a browser or on Sailfish cannot block them, and nothing stops a photo of the screen taken with another camera.')}
               {selectedShots && !CAN_KEEP_PRIVATE ? ` ${t('Erevos here cannot block them.')}` : ''}
             </Text>
+            {selectedShots ? null : (
+              <>
+                <DetailRow title={t('Tell of screenshots')} checked={selectedShotsTell} onPress={() => void changeShots(selectedContact, false, !selectedShotsTell)} />
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {t('A screenshot taken of this chat is said in it, to both of you. Only an Android 14 phone or later can tell, and only of one taken with the phone’s buttons: not of a recording, an older phone, a computer or another camera. So no word of one is no promise.')}
+                  {selectedShotsTell && !CAN_TELL_SHOTS ? ` ${t('This phone cannot tell of yours.')}` : ''}
+                </Text>
+              </>
+            )}
             {canNotifyChats ? (
               <>
                 <View style={styles.rule} />
@@ -9670,6 +9695,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                               ? t('Erevos phones near this one find each other and talk with no internet, over Bluetooth and the ways below.')
                               : t('Off: Erevos looks for no phone nearby, and everything goes through the server. Turn it on to chat and call with no internet, beside each other or on the same Wi-Fi.')}
                           </Text>
+                          {nearbyOn ? <NearbyRest /> : null}
                           {nearbyOn && HAS_RADIO ? (
                             <>
                               <DetailRow title={t('Look with Wi-Fi Aware')} checked={awareOn} onPress={() => changeAware(!awareOn)} />

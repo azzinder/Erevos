@@ -572,7 +572,10 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
                 onPress={() => acts.goTo(message.peer, message.re!)}
               />
             ) : null}
-            {message.sticker ? (
+            {message.shot ? (
+              // Said in place of its words, as the line of a nudge is (lib/shot-told.ts).
+              <Text style={[ink, { fontStyle: 'italic' }]}>{message.mine ? t('📸 You took a screenshot of this chat') : t('📸 {name} took a screenshot of this chat', { name })}</Text>
+            ) : message.sticker ? (
               <>
                 <StickerView name={message.sticker} fallback={message.text} play={plays} tap onLongPress={() => acts.menu(message)} />
                 {/* The bell sent as a nudge (#192): said under it, who nudged whom. */}

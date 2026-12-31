@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { LoraShareCard } from '../components/lora-share';
 import { Button, Card, Chip, Page, Row, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { mark, plural, t } from '../lib/i18n';
@@ -381,6 +382,7 @@ export default function LoraScreen() {
           </Text>
         </Card>
       ) : null}
+      {radio && status === 'up' ? <LoraShareCard lora={lora} change={change} /> : null}
       {radio ? <FirmwareCard /> : null}
       {note ? <Text tone="muted">{note}</Text> : null}
     </Page>

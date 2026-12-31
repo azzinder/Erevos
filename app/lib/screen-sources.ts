@@ -41,6 +41,11 @@ export function screenShown(on: boolean): void {
   if (SHELL === 'electron') void shellFetch(`/__screen?on=${on ? 1 : 0}`, { method: 'PUT' }).catch(() => undefined);
 }
 
+/** Erevos's window kept out of screenshots, or no longer (lib/screen-privacy.ts), apart from a screen shown in a call. */
+export function windowPrivate(on: boolean): void {
+  if (SHELL === 'electron') void shellFetch(`/__screen?private=${on ? 1 : 0}`, { method: 'PUT' }).catch(() => undefined);
+}
+
 /** Tells of the computer being locked, where the shell hears of it (Windows and Mac). */
 export function onComputerLock(told: () => void): () => void {
   if (typeof window === 'undefined' || SHELL !== 'electron') return () => undefined;

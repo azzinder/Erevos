@@ -162,7 +162,7 @@ export function checkedRounds(value: unknown): Rounds | null {
  */
 export type Taking = { tag: string; f?: true };
 
-export type Carried = { ping?: true; sos?: true; sticker?: string; place?: Place; poll?: Poll; preview?: Preview; forwarded?: true; pin?: Pin; vote?: Vote; edit?: Edit; typing?: true; ri?: RelayOffer; intro?: IntroSignal; piece?: string; pay?: Pay; settled?: Paid; card?: string; air?: Air; close?: Close; rounds?: Rounds; taking?: Taking; live?: Live; outing?: OutingSignal; tl?: LinkSignal; df?: StraightSignal };
+export type Carried = { ping?: true; sos?: true; shot?: true; sticker?: string; place?: Place; poll?: Poll; preview?: Preview; forwarded?: true; pin?: Pin; vote?: Vote; edit?: Edit; typing?: true; ri?: RelayOffer; intro?: IntroSignal; piece?: string; pay?: Pay; settled?: Paid; card?: string; air?: Air; close?: Close; rounds?: Rounds; taking?: Taking; live?: Live; outing?: OutingSignal; tl?: LinkSignal; df?: StraightSignal };
 
 /**
  * A nudge (#192, an idea from Wire's ping): the bell sticker, with `ping` beside its name. An Erevos
@@ -175,7 +175,7 @@ export const PING_STICKER = 'bell';
 export const isPieceText = (v: unknown): v is string => typeof v === 'string' && /^erevos-piece:[A-Za-z0-9_-]{447}$/.test(v);
 
 /** What of a message's parts is carried with its words, as lock/history.ts keeps them, to seal it again (lib/waiting.ts). */
-export type Content = Pick<Carried, 'sticker' | 'place' | 'poll' | 'preview' | 'pay' | 'card' | 'air'> & { forwarded?: boolean; ping?: boolean; sos?: boolean };
+export type Content = Pick<Carried, 'sticker' | 'place' | 'poll' | 'preview' | 'pay' | 'card' | 'air'> & { forwarded?: boolean; ping?: boolean; sos?: boolean; shot?: boolean };
 
 export const MAX_QUESTION = 300;
 export const MAX_OPTION = 100;
@@ -240,6 +240,8 @@ export function carriedOf(value: Record<string, unknown>): Carried {
     ...(value.forwarded === true ? { forwarded: true as const } : {}),
     // An SOS (lib/sos.ts): its words sound as an alarm on their phone, through Do Not Disturb where allowed.
     ...(value.sos === true ? { sos: true as const } : {}),
+    // A screenshot was taken of the chat (lib/shot-told.ts): said in place of its words.
+    ...(value.shot === true ? { shot: true as const } : {}),
     ...(value.typing === true ? { typing: true as const } : {}),
     ...(invite ? { ri: { r: invite.relayUrl, c: invite.code } } : {}),
     ...(intro ? { intro } : {}),
@@ -255,15 +257,15 @@ export function carriedOf(value: Record<string, unknown>): Carried {
 }
 
 /** What a kept message carries with its words, as it goes again. */
-export function contentOf({ sticker, place, poll, preview, pay, forwarded, card, air, ping, sos }: Content): Carried {
-  return carriedOf({ sticker, place, poll, preview, pay, forwarded, card, air, ping, sos });
+export function contentOf({ sticker, place, poll, preview, pay, forwarded, card, air, ping, sos, shot }: Content): Carried {
+  return carriedOf({ sticker, place, poll, preview, pay, forwarded, card, air, ping, sos, shot });
 }
 
 /** What a message may carry, as sealed: with words (`words`), what goes with them; with none, a signal only. */
 export function toCarry(carried: Carried, words: boolean): Carried {
-  const { ping, sos, sticker, place, poll, preview, forwarded, pin, vote, edit, typing, ri, intro, piece, pay, settled, card, air, close, rounds, taking, live, outing, tl, df } = carriedOf(carried);
+  const { ping, sos, shot, sticker, place, poll, preview, forwarded, pin, vote, edit, typing, ri, intro, piece, pay, settled, card, air, close, rounds, taking, live, outing, tl, df } = carriedOf(carried);
   const asks = intro?.s === 'ask';
-  if (words) return { ...(ping ? { ping } : {}), ...(sos ? { sos } : {}), ...(sticker ? { sticker } : {}), ...(place ? { place } : {}), ...(poll ? { poll } : {}), ...(pay ? { pay } : {}), ...(card ? { card } : {}), ...(air ? { air } : {}), ...(preview ? { preview } : {}), ...(forwarded ? { forwarded } : {}), ...(asks ? { intro } : {}), ...(piece ? { piece } : {}) };
+  if (words) return { ...(ping ? { ping } : {}), ...(sos ? { sos } : {}), ...(shot ? { shot } : {}), ...(sticker ? { sticker } : {}), ...(place ? { place } : {}), ...(poll ? { poll } : {}), ...(pay ? { pay } : {}), ...(card ? { card } : {}), ...(air ? { air } : {}), ...(preview ? { preview } : {}), ...(forwarded ? { forwarded } : {}), ...(asks ? { intro } : {}), ...(piece ? { piece } : {}) };
   return { ...(pin ? { pin } : {}), ...(vote ? { vote } : {}), ...(close ? { close } : {}), ...(settled ? { settled } : {}), ...(edit ? { edit } : {}), ...(typing ? { typing } : {}), ...(ri ? { ri } : {}), ...(intro && !asks ? { intro } : {}), ...(rounds ? { rounds } : {}), ...(taking ? { taking } : {}), ...(live ? { live } : {}), ...(outing ? { outing } : {}), ...(tl ? { tl } : {}), ...(df ? { df } : {}) };
 }
 
