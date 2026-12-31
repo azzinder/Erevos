@@ -616,6 +616,24 @@ class ErevosDeviceModule : Module() {
       context?.applicationContext?.let { PhotoMarks.draw(it, uri, marks) }
     }
 
+    // What is around the owner blurred in a video call (AroundBlur.kt): the effect's name, for the
+    // camera's track to take, and whether it blurs now.
+    Function("aroundReady") {
+      AroundBlur.ready()
+      AroundBlur.NAME
+    }
+
+    Function("aroundBlur") { on: Boolean -> AroundBlur.on = on }
+
+    // A paper in a photo (PaperPage.kt): its corners, and the page between them drawn straight.
+    AsyncFunction("paperCorners") { uri: String ->
+      context?.applicationContext?.let { PaperPage.corners(it, uri) }
+    }
+
+    AsyncFunction("paperPage") { uri: String, corners: List<Double>, w: Int, h: Int, look: String ->
+      context?.applicationContext?.let { PaperPage.draw(it, uri, corners, w, h, look) }
+    }
+
     AsyncFunction("findFaces") { uri: String ->
       context?.applicationContext?.let { PhotoMarks.faces(it, uri) }
     }

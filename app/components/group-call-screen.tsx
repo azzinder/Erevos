@@ -11,6 +11,7 @@ import { MAX_VIDEO, type GroupCall } from '../lib/group-call';
 import { t } from '../lib/i18n';
 import { CallVideo } from './call-video';
 import { CallSound, ENDED_SHOWN, RecordingNotice, RING, Round } from './call-screen';
+import { BlurButton } from './around-blur';
 import { KeyFace } from './key-face';
 import { Text } from './ui';
 
@@ -191,6 +192,7 @@ export function GroupCallScreen({ call, groupName, postQuantum, name, speaker, o
             <CallSound speaker={speaker} onSpeaker={onSpeaker} />
             {pictures && camera ? <Round title={call.cameraOff ? t('Camera on') : t('Camera off')} on={call.cameraOff} onPress={() => call.setCameraOff(!call.cameraOff)} /> : null}
             {pictures && camera && !call.cameraOff && call.cameras !== 1 ? <Round title={t('Flip')} onPress={() => call.switchCamera()} /> : null}
+            {pictures && camera && !call.cameraOff ? <BlurButton round={({ icon: _icon, ...props }) => <Round {...props} />} /> : null}
             <Round title={t('Leave')} color="#C62828" onPress={() => call.hangUp()} />
           </>
         )}

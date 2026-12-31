@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { blurCamera } from './around-blur';
 import type { Connection, Rtc, Stream, Track } from './call';
 import type { FrameKeys } from './call-frames';
 import type { TapeHand } from './call-record';
@@ -108,8 +109,11 @@ export const rtc: Rtc = {
     if (vpnOn()) throw new Error(t('Not while the VPN of the app is on.'));
     return new RTCPeerConnection(config) as unknown as Connection;
   },
-  media: async ({ audio, video }) =>
-    (await navigator.mediaDevices.getUserMedia({ audio, video: video ? { facingMode: 'user', ...SIZE } : false })) as unknown as Stream,
+  media: async ({ audio, video }) => {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio, video: video ? { facingMode: 'user', ...SIZE } : false });
+    await blurCamera(stream.getVideoTracks()[0]);
+    return stream as unknown as Stream;
+  },
   cameras: async () => (await cameraIds()).length,
   // A computer's screen shown in a call (lib/screen-share.ts).
   screen: pageScreens(
@@ -158,12 +162,16 @@ export const rtc: Rtc = {
     const next = ids[(ids.indexOf(now) + 1) % ids.length];
     if (!next || next === now) return null;
     try {
-      return await open(next);
+      const opened = await open(next);
+      await blurCamera(opened as never);
+      return opened;
     } catch {
       // A phone's browser opens one camera at a time: the one in use is let go first, and opened
       // again should the next not open.
       current.stop();
-      return open(next).catch(() => (now ? open(now).catch(() => null) : null));
+      const opened = await open(next).catch(() => (now ? open(now).catch(() => null) : null));
+      await blurCamera((opened ?? undefined) as never);
+      return opened;
     }
   },
 };

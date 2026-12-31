@@ -29,6 +29,7 @@ import { Silk } from './silk';
 import { useScreenReader } from './people-map';
 import { useMotion, useTheme } from '../theme/context';
 import { useSmallCall } from '../lib/small-call';
+import { BlurButton } from './around-blur';
 import { withAlpha } from '../theme/colors';
 import { KeyFace } from './key-face';
 import { OwnPicture } from './own-picture';
@@ -444,6 +445,7 @@ export function CallScreen({ call, identity, name, nameless = false, hidden = fa
                   <Round title={t('Camera on')} on icon={(c) => <VideoIcon color={c} />} onPress={() => withVideo(() => call.turnCameraOn())} />
                 ) : null}
                 {!sharing && !watching && call.hasCamera && !call.cameraOff && call.cameras !== 1 ? <Round title={t('Flip')} icon={(c) => <CameraIcon color={c} />} onPress={() => call.switchCamera()} /> : null}
+                {rest && !sharing && call.hasCamera && !call.cameraOff ? <BlurButton round={(props) => <Round {...props} />} /> : null}
                 {canChat && rest ? <Round title={t('Chat')} on={chatting} icon={(c) => <ChatsIcon color={c} />} onPress={() => (chatting ? setChatting(false) : openChat())} /> : null}
                 {rest && (call.video || sharing || watching) && state === 'connected' && (sharing || (call.hasCamera && !call.cameraOff) || call.lowBothWays) ? <PictureChoice call={call} /> : null}
                 {rest && !call.video && (call.canAddVideo || call.addingVideo) ? (

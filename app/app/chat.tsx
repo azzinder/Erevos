@@ -69,6 +69,8 @@ import { measured as measuredLog, measuredSince, note as noteLog, notePlace, slo
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
 import { useGoesShown } from '../components/goes-banner';
 import { usePhotosSheet } from '../components/photos-sheet';
+import { usePaperScan } from '../components/paper-scan';
+import { CAN_SCAN } from '../lib/paper-scan';
 import { clearChosen } from '../lib/photo-edit';
 import { VoiceBar } from '../components/voice-bar';
 import { useVpnNow } from '../components/vpn-banner';
@@ -1132,6 +1134,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // devices, tried again for it while they stay open (lib/waiting.ts Owed).
   const owed = useRef(new Owed());
   const photosSheet = usePhotosSheet();
+  const paperScan = usePaperScan();
   const recorder = useVoiceRecorder();
   // Walkie-talkie (Talkie): smaller recordings that play as they come where the chat is open.
   const talkRecorder = useVoiceRecorder(true);
@@ -5945,6 +5948,19 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const sendPhotosNow = useRef(sendPhotos);
   sendPhotosNow.current = sendPhotos;
 
+  // Papers photographed, as one PDF (components/paper-scan.tsx).
+  function sendScan() {
+    const to = selectedContact;
+    afterSheet(() =>
+      void paperScan
+        .ask(selectedName)
+        .then((made) => made && sendAttachmentNow.current('file', async () => ({ name: made.name, mime: 'application/pdf', source: bytesSource(made.bytes) }), to))
+        .catch((error) => setNote(error instanceof NoCameraError ? error.message : t('Cannot open it. {error}', { error: errorText(error) }))),
+    );
+  }
+  const sendAttachmentNow = useRef(sendAttachment);
+  sendAttachmentNow.current = sendAttachment;
+
   function sendPickedFile() {
     afterSheet(() =>
       void sendAttachment('file', async (most) => {
@@ -7701,6 +7717,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     },
     ...(CAN_TAKE_PHOTOS ? [{ key: 'once-camera', title: t('Camera, to see once'), icon: 'camera' as const, onPress: () => sendPhoto('camera', true, true) }] : []),
     { key: 'file', title: t('File'), icon: 'file', onPress: sendPickedFile },
+    ...(CAN_SCAN ? [{ key: 'scan', title: t('Scan a paper'), icon: 'file' as const, onPress: sendScan }] : []),
   );
   // From the Collection: the photos and files kept encrypted in this space, or in these hidden chats.
   if (CAN_COLLECT && modules.has('collection') && selectedContact) {
@@ -10194,6 +10211,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         <IcsSheet events={shown ? icsEvents : null} at={remindPlace(hiddenKey ? 'place' : 'space')} onClose={() => setIcsEvents(null)} say={setNote} />
         <PollSheet visible={polling && shown} onClose={() => setPolling(false)} onSend={sendPoll} />
         {photosSheet.sheet}
+        {paperScan.sheet}
         <SketchSheet visible={sketching && shown} onClose={() => setSketching(false)} onSend={sendSketch} />
         {air.screens}
         <CardSheet visible={sharingCard && shown} onClose={() => setSharingCard(false)} onSend={sendCard} among={among} />

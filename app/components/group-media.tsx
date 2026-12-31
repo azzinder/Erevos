@@ -31,6 +31,8 @@ import { groupIpGate } from './ip-warning';
 import { SketchSheet } from './sketch-sheet';
 import { AlbumGrid } from './album-grid';
 import { usePhotosSheet } from './photos-sheet';
+import { usePaperScan } from './paper-scan';
+import { CAN_SCAN } from '../lib/paper-scan';
 import { PhotoSticker } from './stickers';
 import { Text } from './ui';
 import { playRun, stopVoice, useVoiceNow, voiceRun } from '../lib/voice-now';
@@ -82,6 +84,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   // Files already tried, so one that failed is taken again only when tapped.
   const tried = useRef(new Set<string>());
   const photosSheet = usePhotosSheet();
+  const paperScan = usePaperScan();
   const recorder = useVoiceRecorder();
   // While the microphone is held, and the recording it started.
   const [talking, setTalking] = useState(false);
@@ -282,6 +285,16 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   function sendSketch(png: Uint8Array) {
     setSketching(false);
     void sendPicked('photo', async () => ({ name: sketchName(new Date()), mime: 'image/png', source: bytesSource(png), w: SKETCH_PICTURE, h: SKETCH_PICTURE }));
+  }
+
+  // Papers photographed, as one PDF (components/paper-scan.tsx).
+  function sendScan() {
+    afterSheet(() =>
+      void paperScan
+        .ask(groupName)
+        .then((made) => made && sendPicked('file', async () => ({ name: made.name, mime: 'application/pdf', source: bytesSource(made.bytes) })))
+        .catch((error) => onError(error instanceof NoCameraError ? error.message : t('Cannot open it. {error}', { error: errorText(error) }))),
+    );
   }
 
   function sendPickedFile() {
@@ -502,6 +515,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
         }),
     },
     { key: 'file', title: t('File'), icon: 'file', onPress: sendPickedFile },
+    ...(CAN_SCAN ? [{ key: 'scan', title: t('Scan a paper'), icon: 'file' as const, onPress: sendScan }] : []),
     { key: 'sketch', title: t('Sketch'), icon: 'sketch', onPress: () => afterSheet(() => setSketching(true)) },
     ...(more?.(afterSheet) ?? []),
   );
@@ -517,6 +531,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     <>
       <FileViewer file={viewing} uri={viewing ? photos[viewing.id] : undefined} onSave={(choose) => void saveViewed(choose)} onOpen={viewing ? () => openRefWith(viewing) : undefined} onClose={closeViewing} once={!!viewing?.once} />
       {photosSheet.sheet}
+      {paperScan.sheet}
       <SketchSheet visible={sketching} onClose={() => setSketching(false)} onSend={sendSketch} />
     </>
   );

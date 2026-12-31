@@ -127,7 +127,7 @@ internal object PhotoMarks {
   }
 
   // The photo turned as it shows, of at most `most` pixels.
-  private fun upright(context: Context, uri: String, most: Long): Bitmap? {
+  internal fun upright(context: Context, uri: String, most: Long): Bitmap? {
     val at = Uri.parse(uri)
     val open = { context.contentResolver.openInputStream(at) as InputStream }
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -153,7 +153,7 @@ internal object PhotoMarks {
     return drawn
   }
 
-  private fun name(): String {
+  internal fun name(): String {
     val bytes = ByteArray(8)
     SecureRandom().nextBytes(bytes)
     return bytes.joinToString("") { "%02x".format(it) }

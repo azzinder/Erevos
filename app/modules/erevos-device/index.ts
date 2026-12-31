@@ -222,6 +222,14 @@ type Device = {
   cancelNearbyApp?(): void;
   /** The photo at `uri` cut, drawn on and covered as `marks` say (lib/photo-marks.ts, JSON), as a new JPEG in the cache; null when it cannot be read (PhotoMarks.kt). Missing in a build before it. */
   markPhoto?(uri: string, marks: string): Promise<{ uri: string; w: number; h: number } | null>;
+  /** Makes the blur of what is around the owner ready (AroundBlur.kt): the name of the effect a camera's track takes. Missing in a build before it, as aroundBlur. */
+  aroundReady?(): string;
+  /** Whether it blurs, from the very next picture on. */
+  aroundBlur?(on: boolean): void;
+  /** The corners of the paper in the photo at `uri`, x and y from 0 to 1, from the top left on clockwise, or null (PaperPage.kt). Missing in a build before it, as paperPage. */
+  paperCorners?(uri: string): Promise<number[] | null>;
+  /** The paper between those corners drawn as a page `w` by `h`: a new JPEG in the cache, or null. */
+  paperPage?(uri: string, corners: number[], w: number, h: number, look: string): Promise<{ uri: string; w: number; h: number } | null>;
   /** The faces that look at the camera in the photo at `uri`, found by Android on the phone: the middle of the eyes and how far apart they are, in points of a picture `w` by `h`. Missing in a build before it. */
   findFaces?(uri: string): Promise<{ w: number; h: number; faces: { x: number; y: number; eyes: number }[] } | null>;
   /** Starts recording a voice message as Ogg/Opus, smaller with `talk` (Voice.kt): its file's uri, or null before Android 10 or when it could not start. Missing in a build before it. */

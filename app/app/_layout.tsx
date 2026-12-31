@@ -154,6 +154,7 @@ import { loadQuickReaction } from '../lib/quick-reaction';
 import { shutReaders } from '../lib/screen-readers';
 import { searchByThumb } from '../lib/search-place';
 import { smallCalls } from '../lib/small-call';
+import { aroundBlur } from '../lib/around-blur';
 import { headsetCalls } from '../lib/system-call';
 import { loadRelockAfter, RELOCK_DEFAULT, relockAfter } from '../lib/relock-after';
 import { PhoneView } from './phone';
@@ -180,6 +181,7 @@ void loadCleansLinks();
 void loadQuickReaction();
 void headsetCalls.load();
 void smallCalls.load();
+void aroundBlur.load();
 void searchByThumb.load();
 void shutReaders.load();
 // The time as it counts now: «At once» waits as 30 seconds did while Erevos itself opened the

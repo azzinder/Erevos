@@ -8,6 +8,7 @@ import { mediaDevices, RTCPeerConnection } from 'react-native-webrtc';
 
 import { device } from '../modules/erevos-device';
 import type { Connection, Rtc, Stream, Track } from './call';
+import { blurCamera } from './around-blur';
 import type { FrameKeys } from './call-frames';
 import { helpHand } from './help';
 import { t } from './i18n';
@@ -78,7 +79,11 @@ export const rtc: Rtc = {
     if (vpnOn() && !(vpnCallsCan() && through)) throw new Error(t('Not while the VPN of the app is on.'));
     return new RTCPeerConnection(config) as unknown as Connection;
   },
-  media: async ({ audio, video }) => (await mediaDevices.getUserMedia({ audio, video: video ? VIDEO : false })) as unknown as Stream,
+  media: async ({ audio, video }) => {
+    const stream = await mediaDevices.getUserMedia({ audio, video: video ? VIDEO : false });
+    blurCamera(stream.getVideoTracks()[0]);
+    return stream as unknown as Stream;
+  },
   cameras: async () => ((await mediaDevices.enumerateDevices()) as { kind?: string }[]).filter((device) => device.kind === 'videoinput').length,
   framesCan() {
     if (can === null) {
