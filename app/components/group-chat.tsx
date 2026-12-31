@@ -943,6 +943,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
         title={t('Notifications for {name}', { name: info.name || t('Group') })}
         notify={info.notify ?? null}
         hidden={hidden}
+        answers={!info.locked}
         onChange={async (next) => (await groupsAt.groups()).setNotify(id, next)}
       />
       <ChatLookSheet visible={styling} onClose={() => setStyling(false)} name={info.name || t('Group')} chat={lookChat} />

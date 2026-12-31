@@ -10278,6 +10278,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           title={t('Notifications for {name}', { name: selectedName })}
           notify={selectedNotify}
           hidden={!!hiddenKey}
+          answers={!!selectedContact && !contacts.find((c) => c.identity === selectedIdentity)?.locked}
           onChange={changeNotify}
         />
         <PasswordSheet

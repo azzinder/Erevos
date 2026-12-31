@@ -18,6 +18,7 @@ import { currentCall, RING_MS } from './call';
 import { CONTACT_PREFIX } from './calls';
 import { callTone } from './call-tone';
 import { chatNotify } from './chat-notices';
+import { signedCame, signedGone } from './notice-reply';
 import { cryptoReady, setupCrypto } from './crypto-setup';
 import { followDoor, keepDoor, startClosedNotices } from './closed-notices';
 import { movedOut } from './move-state';
@@ -186,6 +187,8 @@ export function messageCame(quiet = false, where = '', chat = where, times = 1, 
   }
   // Another chat is open: a strip over it says who wrote, with Reply (components/in-app-notice.tsx).
   if (inAppWanted(appShown(), where, chat, onScreen)) noticeInApp(chat);
+  // One with a sign of its own has a notice of its own too, with Reply (lib/notice-reply.ts).
+  if (pocket === undefined && where === chat && !appShown()) signedCame(chat, times);
   count.came(where, chat, times, tag);
   // Urgent and important come down over the screen, on channels of their own (a build before them as usual),
   // with those channels' sound rather than the chat's own: only they come down, and urgent through Do
@@ -315,6 +318,7 @@ function dropDue() {
 }
 
 function clearMessages() {
+  signedGone();
   if (!count.clear()) return;
   try {
     callAudio?.clearMessages?.();
@@ -348,6 +352,7 @@ export async function messageGone(chat: string, tag: string | null, space: boole
     due.delete(id);
   }
   if (!telling) return;
+  if (space) signedGone([chat]);
   let changed = count.gone(chat, tag);
   if (space && count.counts([chat])) {
     const notRead = await spaceUnreadAt();
@@ -359,6 +364,7 @@ export async function messageGone(chat: string, tag: string | null, space: boole
 // The space's chats or groups `where` (screenOfChat, screenOfGroup) were read elsewhere, or lost a
 // message not read yet: each counts no more than it has not read now.
 async function heldToUnread(where: string[]) {
+  signedGone(where);
   if (!telling || !count.counts(where)) return;
   const notRead = await spaceUnreadAt();
   if (notRead && telling && count.readNow(where, notRead)) recount();

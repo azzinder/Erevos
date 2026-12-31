@@ -152,9 +152,10 @@ class ErevosCallModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ErevosCall")
 
-    Events("onNetwork", "onSleepLook", "onOutputs", "onPcClose", "onSystemCall", "onSmallCall")
+    Events("onNetwork", "onSleepLook", "onOutputs", "onPcClose", "onSigned", "onSystemCall", "onSmallCall")
 
     OnCreate {
+      SignedNotice.tell = { id, text -> runCatching { sendEvent("onSigned", mapOf("id" to id, "text" to text)) } }
       PcNotice.tell = { runCatching { sendEvent("onPcClose", mapOf()) } }
       SystemCall.tell = { what ->
         // The ring stops at once; the rest is the call screen's to do.
@@ -195,6 +196,7 @@ class ErevosCallModule : Module() {
 
     OnDestroy {
       PcNotice.tell = null
+      SignedNotice.tell = null
       SystemCall.tell = null
       SystemCall.routed = null
       SmallCall.tell = null
@@ -604,6 +606,17 @@ class ErevosCallModule : Module() {
     // The app's language (app/lib/i18n.ts), kept for the notices, which show while the app is closed.
     Function("setLanguage") { lang: String ->
       context?.let { Notices.setLanguage(it, lang) }
+      null
+    }
+
+    // A chat's own notice, with the owner's sign for it and Reply (SignedNotice.kt).
+    Function("tellSigned") { id: String, sign: String, count: Int ->
+      context?.let { Notices.signed(it, id, sign, count) }
+      null
+    }
+
+    Function("signedDone") { id: String, ok: Boolean ->
+      context?.let { Notices.signedDone(it, id, ok) }
       null
     }
 

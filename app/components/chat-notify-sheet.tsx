@@ -8,9 +8,10 @@ import { Platform, View } from 'react-native';
 import { plural, t } from '../lib/i18n';
 import { confirm } from '../lib/alert';
 import { whilePicking } from '../lib/picking';
-import { ALWAYS, CHAT_LEVELS, chatLevel, mutedNow, soundsOf, withChatLevel, withSounds, type ChatLevel, type ChatNotify } from '../lock/chat-notify';
+import { ALWAYS, CHAT_LEVELS, chatLevel, checkedSign, MAX_SIGN, mutedNow, soundsOf, withChatLevel, withSign, withSounds, type ChatLevel, type ChatNotify } from '../lock/chat-notify';
 import { callAudio } from '../modules/erevos-call';
-import { Chip, Row, Sheet, Text } from './ui';
+import { canSign } from '../lib/notice-reply';
+import { Button, Chip, Input, Row, Sheet, Text, TextButton } from './ui';
 import { plainError } from '../lib/error-text';
 
 // A chat's or a group's own notifications (lock/chat-notify.ts), from its details: muted for 8
@@ -67,7 +68,7 @@ export function notifyValue(notify: ChatNotify | null | undefined, hidden: boole
   return '';
 }
 
-export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls = true, onChange }: {
+export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls = true, answers = false, onChange }: {
   visible: boolean;
   onClose: () => void;
   title: string;
@@ -76,11 +77,14 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
   hidden: boolean;
   /** Whether the chat can ring, for a ringtone of its own: not on Nostr. */
   calls?: boolean;
+  /** Whether it can have a notice with Reply (lib/notice-reply.ts): an Erevos chat or group, not locked with a PIN. */
+  answers?: boolean;
   /** Keeps what was chosen; null for the app's own settings again. */
   onChange: (next: ChatNotify | null) => Promise<void>;
 }) {
   const [names, setNames] = useState({ sound: '', ring: '', video: '' });
   const [note, setNote] = useState('');
+  const [sign, setSign] = useState('');
   // The chat's notifications as they show, and the ones chosen last while they are being kept: the
   // chips show those at once, and a tap made meanwhile, or a sound picked after, builds on them,
   // not on what showed when it was tapped.
@@ -105,6 +109,7 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
 
   useEffect(() => {
     if (visible) setNote('');
+    if (visible) setSign(shown.current?.sign ?? '');
   }, [visible]);
 
   // Keeps `value` as the chat's notifications: the chips show it at once.
@@ -132,6 +137,11 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
 
   // `patch`: the sounds that change; one given as undefined is as the app has it again.
   const change = (patch: Sounds) => keep(withSounds(saving.current ? latest.current : shown.current, patch, hidden));
+
+  const keepSign = (text: string) => {
+    setSign(checkedSign(text));
+    keep(withSign(saving.current ? latest.current : shown.current, text));
+  };
 
   // In a hidden chat with no sound of its own yet: whether the owner goes on, warned of what one tells.
   const warned = async (): Promise<boolean> =>
@@ -249,6 +259,22 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
               {t('While these hidden chats are closed, its sounds play only with “Receive while closed” on. Without it Erevos does not know which chat it is, and sounds as for the others.')}
             </Text>
           ) : null}
+        </>
+      ) : null}
+      {answers && !hidden && canSign() ? (
+        <>
+          <View style={{ height: 4 }} />
+          <Text variant="overline" tone="muted">
+            {t('Reply from the notice')}
+          </Text>
+          <Text variant="caption" tone="muted">
+            {t('Erevos’s notice never says who wrote. Give this chat a sign that only you know, a flower or a word, and it gets a second notice with that sign and Reply. Whoever sees your screen sees the sign, never the name or the message.')}
+          </Text>
+          <Row>
+            <Input value={sign} onChangeText={setSign} placeholder={t('Its sign, such as 🌻')} maxLength={MAX_SIGN} autoCorrect={false} style={{ flex: 1 }} />
+            {checkedSign(sign) !== (current?.sign ?? '') ? <Button title={t('Save')} compact onPress={() => keepSign(sign)} /> : null}
+          </Row>
+          {current?.sign ? <TextButton title={t('Turn it off')} onPress={() => keepSign('')} /> : null}
         </>
       ) : null}
       {note ? <Text tone="muted">{note}</Text> : null}

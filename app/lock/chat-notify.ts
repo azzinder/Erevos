@@ -17,9 +17,10 @@
  *  a hidden chat, after the warning (components/chat-notify-sheet.tsx). `named` false: a
  *  muted group tells nothing even of a message that names this phone with @ (#145 Λ). `level`
  *  (#145 Ο): urgent and important come down over the screen, urgent asks to pass Do Not Disturb
- *  too, and both sound in the quiet hours; quiet shows without sound. What is missing is as the
- *  app has it. */
-export type ChatNotify = { until?: number; sound?: string; ring?: string; video?: string; hidden?: true; named?: false; level?: 'urgent' | 'important' | 'quiet' };
+ *  too, and both sound in the quiet hours; quiet shows without sound. `sign`: its messages have a
+ *  notice of their own too, with this sign the owner chose and Reply (lib/notice-reply.ts); never
+ *  in hidden chats. What is missing is as the app has it. */
+export type ChatNotify = { until?: number; sound?: string; ring?: string; video?: string; hidden?: true; named?: false; level?: 'urgent' | 'important' | 'quiet'; sign?: string };
 
 /** Whether a message tells through the chat's mute: never while muted, but one that names this phone, unless `named` is off too. */
 export const tellsThrough = (notify: ChatNotify | null | undefined, named: boolean, now = Date.now()): boolean => !mutedNow(notify, now) || (named && notify?.named !== false);
@@ -60,7 +61,22 @@ export function checkedChatNotify(value: unknown): ChatNotify | null {
     ...(v.named === false ? { named: false as const } : {}),
     ...(v.level === 'urgent' || v.level === 'important' || v.level === 'quiet' ? { level: v.level } : {}),
   };
+  if (typeof v.sign === 'string' && checkedSign(v.sign)) notify.sign = checkedSign(v.sign);
   return Object.keys(notify).length ? notify : null;
+}
+
+/** The longest sign a chat's own notice shows. */
+export const MAX_SIGN = 16;
+
+/** A sign as it is kept: one line, short; empty for none. */
+export const checkedSign = (text: string): string => Array.from(text.replace(/[\u0000-\u001f\u007f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, ' ').trim()).slice(0, MAX_SIGN).join('').trim();
+
+/** The notifications with its sign changed; empty takes the notice with Reply off. Null when nothing of its own is left. */
+export function withSign(notify: ChatNotify | null | undefined, text: string): ChatNotify | null {
+  const { sign: _sign, ...rest } = notify ?? {};
+  const sign = checkedSign(text);
+  const next: ChatNotify = { ...rest, ...(sign ? { sign } : {}) };
+  return Object.keys(next).length ? next : null;
 }
 
 /** A chat's sounds as they count where it is: in hidden chats (`hidden`), only those chosen there after the warning. */

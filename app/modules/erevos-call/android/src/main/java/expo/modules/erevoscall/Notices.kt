@@ -27,6 +27,7 @@ object Notices {
   const val RECEIVING_ID = 7101
   const val RINGING_ID = 7102
   const val MESSAGES_ID = 7103
+  private const val SIGNED_ID = 7108
   private const val STOPPED_ID = 7104
   // What a push through the UnifiedPush app said, while no space was open (PushNotices).
   private const val PUSHED_ID = 7105
@@ -110,6 +111,8 @@ object Notices {
     "Missed call" to t("Verpasster Anruf", "Llamada perdida", "Appel manqué", "Chiamata persa", "Chamada perdida", "Propušten poziv"),
     "Chats on a computer" to t("Chats auf einem Computer", "Chats en un ordenador", "Discussions sur un ordinateur", "Chat su un computer", "Conversas num computador", "Razgovori na računaru"),
     "Chats of yours are open on a computer." to t("Chats von dir sind auf einem Computer geöffnet.", "Tienes chats abiertos en un ordenador.", "Des discussions à toi sont ouvertes sur un ordinateur.", "Alcune tue chat sono aperte su un computer.", "Há conversas suas abertas num computador.", "Neki tvoji razgovori su otvoreni na računaru."),
+    "Reply" to t("Antworten", "Responder", "Répondre", "Rispondi", "Responder", "Odgovori"),
+    "Not sent. Open Erevos to answer." to t("Nicht gesendet. Öffne Erevos, um zu antworten.", "No enviado. Abre Erevos para responder.", "Non envoyé. Ouvre Erevos pour répondre.", "Non inviato. Apri Erevos per rispondere.", "Não enviado. Abre o Erevos para responder.", "Nije poslato. Otvori Erevos da odgovoriš."),
     "Close it" to t("Schließen", "Cerrar", "Fermer", "Chiudi", "Fechar", "Zatvori"),
     "{0} new messages" to t("{0} neue Nachrichten", "{0} mensajes nuevos", "{0} nouveaux messages", "{0} nuovi messaggi", "{0} novas mensagens", "Nove poruke: {0}"),
   )
@@ -643,7 +646,51 @@ object Notices {
     }
   }
 
+  // A chat's own notice, beside the usual one and with no sound of its own (SignedNotice): the sign
+  // its owner chose for it, how many messages came there, and Reply. Never a name nor words; on a
+  // locked phone that hides what is private, only "Erevos".
+  fun signed(context: Context, id: String, sign: String, count: Int) {
+    val text = if (count <= 1) say(context, "New message", "Νέο μήνυμα") else say(context, "{0} new messages", "{0} νέα μηνύματα", count.toString())
+    signedShow(context, id, sign, text, true)
+  }
+
+  // The answer went, or the chat was read: it goes. Not sent: it says so, with no Reply left.
+  fun signedDone(context: Context, id: String, ok: Boolean) {
+    val manager = manager(context)
+    val shown = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) manager.activeNotifications.firstOrNull { it.tag == SignedNotice.tag(id) } else null
+    manager.cancel(SignedNotice.tag(id), SIGNED_ID)
+    if (ok) return
+    val sign = shown?.notification?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: "Erevos"
+    signedShow(context, id, sign, say(context, "Not sent. Open Erevos to answer.", "Δεν στάλθηκε. Άνοιξε το Erevos για να απαντήσεις."), false)
+  }
+
+  private fun signedShow(context: Context, id: String, sign: String, text: String, answers: Boolean) {
+    channels(context)
+    @Suppress("DEPRECATION")
+    val locked = builder(context, QUIET_CHANNEL).setSmallIcon(R.drawable.erevos_call_notice).setContentTitle("Erevos").setShowWhen(false).build()
+    @Suppress("DEPRECATION")
+    val notification = builder(context, QUIET_CHANNEL)
+      .setSmallIcon(R.drawable.erevos_call_notice)
+      .setContentTitle(sign)
+      .setContentText(text)
+      .setCategory(Notification.CATEGORY_MESSAGE)
+      .setVisibility(Notification.VISIBILITY_PRIVATE)
+      .setPublicVersion(locked)
+      .setOnlyAlertOnce(true)
+      .setAutoCancel(true)
+      .setContentIntent(opening(context, 3))
+      .apply {
+        if (answers) addAction(SignedNotice.reply(context, id, say(context, "Reply", "Απάντηση")))
+        // The number on the icon is the usual notice's.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) setBadgeIconType(Notification.BADGE_ICON_NONE)
+      }
+      .build()
+    manager(context).notify(SignedNotice.tag(id), SIGNED_ID, notification)
+  }
+
   fun clearMessages(context: Context) {
+    // Those left from before Android closed Erevos too: nobody would take their answers.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) manager(context).activeNotifications.filter { SignedNotice.isOne(it) }.forEach { manager(context).cancel(it.tag, it.id) }
     on = null
     stopChime()
     manager(context).cancel(MESSAGES_ID)
