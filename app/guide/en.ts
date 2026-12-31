@@ -5340,7 +5340,7 @@ Three screens under **Settings** → **For testing** are there to test the conne
 never what a message or a file says, nor names, numbers, addresses or keys. It stays only on this phone, encrypted in
 the space where you turned it on, for 24 hours, and it notes only while that space is open, nothing while hidden chats
 are open; turned off, all of it is deleted. **Share** sends it, as text, to the app you pick, such as a chat with
-whoever looks into the fault. It also notes each time Erevos, in front, is held up for half a second or more, and after what, so a slow screen can be found. And how smooth the chats are: how long a chat took to show its messages, and for each scroll with a finger its frames a second, its slowest frame and how many were slow, with how many messages the chat has, never which chat.
+whoever looks into the fault. It also notes each time Erevos, in front, is held up for half a second or more, and after what, so a slow screen can be found. And how smooth the chats are: how long a chat took to show its messages, and for each scroll with a finger its frames a second, its slowest frame and how many were slow, with how many messages the chat has, never which chat. And how fast things go: once a minute, for what ran in it, how many times and how long it took (a message sent, its way to this phone, the word that yours arrived, a photo sent or taken, the server's answer, a chat opening), never for whom.
 
 ## What is protected today {#privacy}
 

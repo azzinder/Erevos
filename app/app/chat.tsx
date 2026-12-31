@@ -50,7 +50,7 @@ import { RemindSheet, remindPlace, type RemindOf } from '../components/chat-writ
 import { IcsSheet, ReminderForSheet } from '../components/ics-sheet';
 import { randomBytes } from '../lib/crypto';
 import { ICS_BYTES, isIcs, readIcs, writeIcs, type IcsEvent } from '../lib/ics';
-import { AUTO_TAKE, FileGoneError, fileSize, keepFile, OLD_MOST, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, uploadFile, bytesSource, refSource, type FileOffer, type Source } from '../lib/attachments';
+import { AUTO_TAKE, FileGoneError, fileSize, keepFile, OLD_MOST, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, uploadFile, bytesSource, refSource, sizeKind, type FileOffer, type Source } from '../lib/attachments';
 import { canRingInBackground, loadMessageNotices, loadRingInBackground, messageCameAt, messageGone, screenOfChat, screenOfHidden, showOnScreen, wantNotices } from '../lib/background';
 import { cleanFileName, cleanMime, deleteChunks, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
@@ -64,7 +64,7 @@ import { isPicking } from '../lib/picking';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { saveFile, saveText } from '../lib/save-file';
 import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-export';
-import { note as noteLog, slowStep } from '../lib/debug-log';
+import { measured as measuredLog, measuredSince, note as noteLog, notePlace, slowStep } from '../lib/debug-log';
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
 import { useGoesShown } from '../components/goes-banner';
 import { useVpnNow } from '../components/vpn-banner';
@@ -3091,7 +3091,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // started to wait on it anew, as it went again, and without this word it waits for ever.
     if (twice && received.tag && (received.text || received.file) && history.current?.has(peer, received.tag)) receipt(peer, 'got', [received.tag]);
     // Marked on the screen at once. A mark the history could not keep is the old one when the chat next opens.
-    if (received.got.length > 0) markMessages(peer, true, 1, received.got).catch(() => undefined);
+    if (received.got.length > 0) {
+      // How long each took from written to their phone's word, for the log for testing (lib/debug-log.ts measuredSince).
+      const written = received.got.map((got) => history.current?.writtenAt(peer, got) ?? null);
+      const gotAt = Date.now();
+      markMessages(peer, true, 1, received.got)
+        .then((came) => received.got.forEach((got, i) => (came.includes(got) ? measuredSince('msg', 'got-back', written[i], gotAt) : undefined)))
+        .catch(() => undefined);
+    }
+    // And theirs from their phone to this one, by their clock.
+    if (!twice && (received.text || received.file)) measuredSince('msg', 'way', received.sent);
     if (received.read.length > 0) markMessages(peer, true, 2, received.read).catch(() => undefined);
     // Their reaction to one of the chat's messages, or none any more.
     if (received.react) {
@@ -5324,11 +5333,15 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     takingNow.current.add(key);
     tried.current.add(key);
     setTaking((now) => ({ ...now, [key]: '0%' }));
+    // How long it takes to come, for the log for testing (lib/debug-log.ts measured).
+    const comingSince = Date.now();
+    const comingPlace = notePlace();
     try {
       // What hidden chats take stays on the relay only while their own devices still take it (lib/devices.ts),
       // which the space's never hear of; with none, it goes from the relay at once.
       // A photo that came in pieces through Nostr is taken from those this place keeps (lib/nostr-pieces.ts).
       const taken = await takeFile(own, ref, (done, count) => setTaking((now) => ({ ...now, [key]: `${Math.floor((done / count) * 100)}%` })), hiddenKey ? (placeLinked() ?? false) : undefined, contactsPlace, itself, isTorChat(peer), true);
+      if (onRelay(ref.from)) measuredLog('file', `down-${sizeKind(ref)}`, Date.now() - comingSince, comingPlace);
       setMessages((list) => list.map((m) => (m.peer === peer && m.tag === tag ? { ...m, file: taken } : m)));
       // Deleted while it came: its chunks go too.
       if (history.current && !(await history.current.setFile(peer, tag, taken))) await deleteChunks(taken.id, taken.count);
@@ -5627,6 +5640,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       };
       let sent: { ref: FileRef; offer: FileOffer };
       let wentStraight = false;
+      const goingSince = Date.now();
+      const goingPlace = notePlace();
       if (toNostr) {
         const torChat = isTorChat(peer);
         if (!nostrReady(torChat)) throw new RelayUnreachableError(t('Tor is not ready.'), 'tor');
@@ -5663,6 +5678,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } else sent = await sendFile(torOwn(own!, to), picked.source, meta, progress);
       kept = sent.ref;
       offer = sent.offer;
+      // How long it took to be on the server, or on their phone, for the log for testing.
+      if (!toNostr) measuredLog('file', `up-${wentStraight ? 'straight' : sizeKind(sent.ref)}`, Date.now() - goingSince, goingPlace);
       delete step.file;
       const sealed = await e2e.sealFile(identity, sent.offer, ownQueue?.senderHex ?? '', { lasts, at: here(), re: parts.re, forwarded, tag: sealedAs });
       // In hidden chats, owed to their phone should it take it only later.

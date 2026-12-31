@@ -1251,6 +1251,30 @@ export function onRelayHeard(listener: () => void): () => void {
   return () => heardListeners.delete(listener);
 }
 
+// How long the relay took, for the log for testing (lib/debug-log-events.ts): a request answered on a
+// connection kept open ('ask', one round trip), and a connection opened with its first request
+// answered ('open'). With the relay's home address, which stays with whoever listens.
+const timeListeners = new Set<(what: 'ask' | 'open', ms: number, home: string) => void>();
+
+/** Has `listener` called with how long a request to a relay took ('ask'), or a connection to open with its first ('open'). Returns how to stop. */
+export function onRelayTime(listener: (what: 'ask' | 'open', ms: number, home: string) => void): () => void {
+  timeListeners.add(listener);
+  return () => timeListeners.delete(listener);
+}
+
+function tookAt(what: 'ask' | 'open', since: number, relay: Relay): void {
+  if (timeListeners.size === 0) return;
+  const ms = Date.now() - since;
+  const home = relayHome(relay.url);
+  timeListeners.forEach((listener) => {
+    try {
+      listener(what, ms, home);
+    } catch {
+      // Whoever listens never stands in the way of the request.
+    }
+  });
+}
+
 // Connections kept open. A request used to open a connection of its own: TCP, TLS, the WebSocket and
 // the channel's hello, four round trips before its own, so a message took about ten to cross (five
 // to go, five for the other phone to take it). A connection in a channel that answered a request is
@@ -1481,14 +1505,22 @@ async function requestOnce(relay: Relay, bytes: Uint8Array, signal?: AbortSignal
   if (!pin) return plainRequest(relay, bytes, signal, way);
   const tor = torTo(relay, false);
   const key = keptKey(relay, pin, tor, way);
+  // One that waits at the relay says nothing of how long the relay takes.
+  const quick = !waitsThere(bytes);
   if (key) {
+    const asked = Date.now();
     const reply = await onKept(key, bytes, signal);
-    if (reply) return reply;
+    if (reply) {
+      if (quick) tookAt('ask', asked, relay);
+      return reply;
+    }
   }
   const since = keptSince;
+  const began = Date.now();
   try {
     const { line, channel, reply } = await openChannel(relay, pin, tor, bytes, signal, way);
     lineCounts.opened++;
+    if (quick) tookAt('open', began, relay);
     if (key && !signal?.aborted && since === keptSince) keep(key, line, channel, tor);
     else line.close();
     return reply;

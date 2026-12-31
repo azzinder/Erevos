@@ -73,3 +73,12 @@ test('only the space\'s own servers and calls are noted, never a hidden place\'s
   // The end is read from the call shown, which stays a moment after it ends, not from currentCall().
   assert.doesNotMatch(source, /currentCall\(/);
 });
+
+test('how fast a server answers is measured for the space\'s own servers only, and never how many times', () => {
+  const source = readFileSync(new URL('../lib/debug-log-events.ts', import.meta.url), 'utf8');
+  // A hidden place on the same server asks it too: its requests may be among the times, never counted.
+  assert.match(source, /if \(own\.has\(home\)\) measured\('net', what, ms, undefined, false\);/);
+  // Of the connections, a share only: how many were opened would count what other places opened.
+  assert.match(source, /\{ kept: Math\.round\(\(100 \* reused\) \/ \(opened \+ reused\)\) \}/);
+  assert.doesNotMatch(source, /measured\('net'[^)]*true\)/);
+});

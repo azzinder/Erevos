@@ -33,6 +33,7 @@ import {
   getChunk,
   keptLineCount,
   lineCounts,
+  onRelayTime,
   receiveMessage,
   receiveOnRead,
   relayKey,
@@ -486,4 +487,37 @@ test('the network changes while a photo goes: it finishes on its connection, whi
   await pause(100);
   assert.equal(keptLineCount(), 0);
   assert.equal(open().length, 0, 'and closed once done');
+});
+
+test('how long the relay took is told: a request on a connection kept open, a connection opened, never a wait', { skip }, async () => {
+  const { relay } = await proxied();
+  const told: string[] = [];
+  const stop = onRelayTime((what, ms, home) => {
+    assert.ok(ms >= 0 && ms < 5000);
+    assert.equal(home, relay.url);
+    told.push(what);
+  });
+  try {
+    const queue = await createQueue(relay);
+    await sendMessage(relay, queue.senderId, one(1));
+    await settled();
+    assert.deepEqual(told.slice(0, 2), ['open', 'ask']);
+    told.length = 0;
+    // A wait that finds something says nothing of how long the relay takes; what reads it does.
+    assert.equal(await waitForMessage(relay, queue.recipientId, 20), true);
+    assert.deepEqual(told, []);
+    assert.deepEqual(await receiveMessage(relay, queue.recipientId, false), one(1));
+    assert.deepEqual(told, ['ask']);
+    // Whoever listens and throws stands in no request's way.
+    const bad = onRelayTime(() => {
+      throw new Error('listener');
+    });
+    await sendMessage(relay, queue.senderId, one(2));
+    bad();
+  } finally {
+    stop();
+  }
+  const before = told.length;
+  await sendMessage(relay, (await createQueue(relay)).senderId, one(3));
+  assert.equal(told.length, before, 'no longer told once stopped');
 });

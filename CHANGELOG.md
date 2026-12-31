@@ -41,6 +41,10 @@ and 0.1.15 never came out.
 - **Photos and files wait less**: they go to the server and come from it on the connection already open, and one that
   came shows as soon as it is on the phone; the server is told to let go of it after, where the phone waited for that
   first (#292).
+- **The log for testing says how fast things go**: once a minute, for what ran in it, how many times and how long it
+  took: a message sent, its way from the other phone, the word that yours arrived, a photo sent or taken, the server's
+  answer on a connection kept open and on a new one, and a chat opening. Never for whom, nothing while hidden chats are
+  open, and of the server's answers not how many (#292).
 - **«Delivered» and «read» marks go at once**: they waited behind the app's own wait at the server, 12 seconds in the
   middle case, and so did a message written just as one came in (#292).
 

@@ -1026,6 +1026,12 @@ export class History {
     return true;
   }
 
+  /** When our message `tag` to `peer` was written (ms), or null when it is not here or not ours: for the log for testing to say how long its word of having come took (lib/debug-log.ts measuredSince). */
+  writtenAt(peer: string, tag: string): number | null {
+    const kept = this.data.chats[peer]?.find((m) => m[3] === tag && m[1] === 1);
+    return kept ? kept[0] : null;
+  }
+
   /** Changes where a message's file is, once it is taken from the relay. False if the message is gone. */
   async setFile(peer: string, tag: string, file: FileRef): Promise<boolean> {
     const list = this.data.chats[peer];

@@ -413,6 +413,8 @@ export function slowStep(area: string, step: string, noted?: boolean): (more?: L
     const ms = Date.now() - started;
     if (ended) return ms;
     ended = true;
+    // Slow or not, it is counted for the minute's note of how fast things go (measured).
+    measured(area, more?.kind && typeof more.kind === 'string' ? `${step}-${more.kind}` : step, ms, place);
     if (ms < SLOW_STEP_MS || !place.noted || !place.of || current() !== place.of) return ms;
     // A network trying again and again, slow each time, is one line a minute (`again`: how many
     // between), counted in the same space only: one not noted counts nowhere.
@@ -441,6 +443,87 @@ export async function timedStep<T>(area: string, step: string, run: () => Promis
   } catch (error) {
     end({ outcome: 'failed' });
     throw error;
+  }
+}
+
+/** How often what was measured is noted: once in this long, for what ran in it. */
+export const SPEED_EVERY_MS = 60_000;
+// The most times kept of one thing between two notes: what is beyond is counted, not kept.
+const SPEED_MOST = 500;
+// What was measured since the last note, in the space it was measured in: the times of each thing,
+// and whether its note says how many there were (`counted`).
+let speed: { place: NotePlace; times: Map<string, { ms: number[]; n: number; counted: boolean }>; timer: ReturnType<typeof setTimeout> | null } | null = null;
+// What else is said with the minute's notes (the relay's connections, lib/relay.ts): asked as they are written.
+let speedExtra: (() => LogMore | null) | null = null;
+
+/** Has `extra` asked with each minute's notes of how fast things go, and noted as `speed lines` when it says something. */
+export function setSpeedExtra(extra: (() => LogMore | null) | null): void {
+  speedExtra = extra;
+}
+
+/**
+ * Counts that `step` in `area` took `ms` (a message sent, a photo taken, the server's answer), for
+ * the log to say how fast Erevos is on this phone and network and not only where it was slow:
+ * once every SPEED_EVERY_MS, for each thing that ran, one note `speed <area>-<step>` with how many
+ * times (`n`), the middle time (`mid`), the least and the most, milliseconds. Never which chat or
+ * whose, and with `counted` false not how many either, for what other spaces' or hidden chats'
+ * queues may add to. Only while the log is on, in the space open now (`place`, notePlace), and not
+ * while hidden chats are open; what was measured in a space is never noted in another. Never throws.
+ */
+export function measured(area: string, step: string, ms: number, place: NotePlace = notePlace(), counted = true): void {
+  try {
+    if (!place.noted || !place.of || current() !== place.of || !debugLogOn() || !Number.isFinite(ms) || ms < 0) return;
+    const what = `${area}-${step}`.slice(0, 40);
+    if (!WORD.test(what)) return;
+    if (speed && speed.place.of !== place.of) {
+      if (speed.timer) clearTimeout(speed.timer);
+      speed = null;
+    }
+    if (!speed) speed = { place: { of: place.of, noted: true }, times: new Map(), timer: null };
+    let held = speed.times.get(what);
+    if (!held) speed.times.set(what, (held = { ms: [], n: 0, counted }));
+    held.n += 1;
+    if (held.ms.length < SPEED_MOST) held.ms.push(ms);
+    if (!speed.timer) {
+      speed.timer = setTimeout(speedNotesNow, SPEED_EVERY_MS);
+      // It keeps no check or command line waiting for it.
+      (speed.timer as { unref?: () => void }).unref?.();
+    }
+  } catch {
+    // The log never stands in the way of what it notes.
+  }
+}
+
+/** How old a time may be and still be measured from: a message that waited longer waited for a phone, not for the network. */
+export const MEASURED_WITHIN_MS = 60_000;
+
+/**
+ * Counts how long it has been since `from` (ms), as measured does, when that is a time, not ahead of
+ * this clock and within MEASURED_WITHIN_MS: a message's way from their phone to this one, by its
+ * sender's clock ('way', so the two clocks' difference is in it), and ours from written to their
+ * phone's word that it came ('got-back').
+ */
+export function measuredSince(area: string, step: string, from: number | null | undefined, now = Date.now(), place?: NotePlace): void {
+  if (typeof from !== 'number' || !(from > 0)) return;
+  const ms = now - from;
+  if (ms >= 0 && ms < MEASURED_WITHIN_MS) measured(area, step, ms, place);
+}
+
+/** Notes now what was measured since the last time (measured): as the minute ends, as Erevos goes behind, and as the log is shown or shared. */
+export function speedNotesNow(): void {
+  const it = speed;
+  speed = null;
+  if (!it) return;
+  if (it.timer) clearTimeout(it.timer);
+  try {
+    for (const [what, { ms, n, counted }] of it.times) {
+      const sorted = [...ms].sort((a, b) => a - b);
+      noteAt(it.place, 'speed', what, { ...(counted ? { n } : {}), mid: Math.round(sorted[Math.floor(sorted.length / 2)]), least: Math.round(sorted[0]), most: Math.round(sorted[sorted.length - 1]) });
+    }
+    const extra = speedExtra?.();
+    if (extra) noteAt(it.place, 'speed', 'lines', extra);
+  } catch {
+    // As above.
   }
 }
 
@@ -494,12 +577,14 @@ export async function clearDebugLog(): Promise<void> {
 
 /** The log as text to send: one note a line, its time in UTC. */
 export function debugLogText(header: string): string {
+  speedNotesNow();
   const lines = debugLogEntries().map(([at, area, what, more]) => `${new Date(at).toISOString()} ${area} ${what}${more ? ` ${more}` : ''}`);
   return [header, ...lines].join('\n');
 }
 
 /** Writes the open space's log now, when it keeps one (Erevos going behind, or ending). */
 export function writeDebugLogNow(): void {
+  speedNotesNow();
   const state = open;
   if (state?.on && state.ready) void write(state);
 }
@@ -508,6 +593,7 @@ export function writeDebugLogNow(): void {
 export function openDebugLog(): () => void {
   opened();
   return () => {
+    speedNotesNow();
     const state = open;
     if (state?.ready) void write(state);
     open = null;

@@ -4,13 +4,13 @@
 
 import { loadCurrentSpaceData, type SpaceData } from '../lock/space-data';
 import { type CallPlace, onCallChange as onCallCalls, shownCall } from './calls';
-import { note, noteError } from './debug-log';
+import { measured, note, noteError, setSpeedExtra } from './debug-log';
 import { onLinked } from './devices';
 import { matrixNow, onMatrixChange } from './matrix-store';
 import { matrixVoip } from './matrix-voip';
 import { onNetworkChange } from './network-change';
 import { nostrDmNow, onNostrDmChange } from './nostr-dm-store';
-import { onRelayHeard, onTorReady, onTorWay, relayHome, relaysHeard, throughTor } from './relay';
+import { lineCounts, onRelayHeard, onRelayTime, onTorReady, onTorWay, relayHome, relaysHeard, throughTor } from './relay';
 import { spaceCalls } from './space-calls';
 import { onSpaceGatedChange, spaceGated } from './space-running';
 import { autoState, onAutoState } from './tor';
@@ -94,6 +94,23 @@ export function watchAppEvents(): () => void {
   };
   readOwn();
   watch(onRelayHeard(heard));
+
+  // How fast the space's own servers answer (lib/debug-log.ts measured): a request on a connection
+  // kept open, one round trip, and a new connection with its first request. Not how many: a hidden
+  // place on the same server asks too. And of all requests, the share that found a connection open.
+  watch(
+    onRelayTime((what, ms, home) => {
+      if (own.has(home)) measured('net', what, ms, undefined, false);
+    }),
+  );
+  let linesWas = { ...lineCounts };
+  setSpeedExtra(() => {
+    const opened = lineCounts.opened - linesWas.opened;
+    const reused = lineCounts.reused - linesWas.reused;
+    linesWas = { ...lineCounts };
+    return opened + reused > 0 ? { kept: Math.round((100 * reused) / (opened + reused)) } : null;
+  });
+  watch(() => setSpeedExtra(null));
 
   // Calls: each change of state, with whether it is video and, as it ends, how. Only the space's
   // own calls (its contacts, its XMPP and Matrix accounts, and those added by spaceCallsNoted): a

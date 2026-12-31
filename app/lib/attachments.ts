@@ -119,6 +119,9 @@ export class FileGoneError extends Error {
   }
 }
 
+/** A file's size as the log for testing says it: 'small' in one chunk of less than 1 MiB, 'one' in one of 1 MiB, 'many' in more. */
+export const sizeKind = (file: Pick<FileRef, 'chunk' | 'count'>): 'small' | 'one' | 'many' => (file.count > 1 ? 'many' : file.chunk < BLOB_CHUNK ? 'small' : 'one');
+
 /** Seals the `index`th piece of a file into a chunk of `chunk` bytes. */
 export function sealChunk(key: Uint8Array, index: number, data: Uint8Array, chunk: number): Uint8Array {
   if (data.length > room(chunk)) throw new Error('too much for one chunk');

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { note, noteAt, noteError, notePlace, type NotePlace } from './debug-log';
+import { measuredSince, note, noteAt, noteError, notePlace, type NotePlace } from './debug-log';
 import { loraLaterSend, sendLoraLater } from './lora-later';
 import { newTag, type Message, type Route } from '../lock/history';
 import type { QueueKind, QueuesData } from '../lock/queues-data';
@@ -1053,7 +1053,15 @@ async function keep(chats: SpaceChats, received: Received, state: State, nostr =
   if (received.text && received.more.sos && !twice && !received.request && !hidden && !ofPlace && sosSounds(shows, at)) {
     sosCame(identity, e2e.contacts().find((contact) => contact.identity === identity)?.name || identity.slice(0, 8), received.text);
   }
-  if (received.got.length > 0 && (await history.mark(peer, true, 1, at, received.got)).length > 0) changed = true;
+  // How long each of ours took from written to their phone's word, for the log for testing; never a hidden chat's.
+  const written = hidden || ofPlace ? [] : received.got.map((got) => history.writtenAt(peer, got));
+  const came = received.got.length > 0 ? await history.mark(peer, true, 1, at, received.got) : [];
+  if (came.length > 0) changed = true;
+  received.got.forEach((got, i) => {
+    if (came.includes(got)) measuredSince('msg', 'got-back', written[i], at);
+  });
+  // And theirs from their phone to this one, by their clock.
+  if (!hidden && !ofPlace && !twice && (received.text || received.file)) measuredSince('msg', 'way', received.sent, at);
   // Where they are, as they share it live: shown in the chat's live card, never as a message.
   // Anything from them: they read their queue, so live places go to them each minute again.
   live.answered(identity);
