@@ -68,6 +68,18 @@ test('closed, locked or failed, no photo of the paper stays; nothing goes twice,
   assert.match(source('modules/erevos-device/android/src/main/java/expo/modules/erevosdevice/PaperPage.kt'), /"erevos-marked-\$\{PhotoMarks\.name\(\)\}\.jpg"/);
 });
 
+test('an edited photo or a cut video left by an Erevos closed in the middle goes as Erevos starts, before anything is unlocked, and none while it runs', () => {
+  const swept = /if \(entry instanceof File && \/(.+?)\/\.test\(entry\.name\)\) entry\.delete\(\)/.exec(source('lib/photo-edit.ts'))![1];
+  const made = [
+    ['modules/erevos-device/android/src/main/java/expo/modules/erevosdevice/PhotoMarks.kt', /cacheDir, "([^"$]+)/],
+    ['modules/erevos-device/android/src/main/java/expo/modules/erevosdevice/PaperPage.kt', /cacheDir, "([^"$]+)/],
+    ['modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/VideoCut.kt', /cacheDir, "([^"$]+)/],
+  ] as const;
+  for (const [path, name] of made) assert.match(name.exec(source(path))![1], new RegExp(swept), path);
+  assert.match(source('app/_layout.tsx'), /^clearChosen\(\);/m);
+  assert.doesNotMatch(source('app/chat.tsx'), /clearChosen/);
+});
+
 function has(program: string): boolean {
   try {
     execFileSync('which', [program]);

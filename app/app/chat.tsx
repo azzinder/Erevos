@@ -71,7 +71,6 @@ import { useGoesShown } from '../components/goes-banner';
 import { usePhotosSheet } from '../components/photos-sheet';
 import { usePaperScan } from '../components/paper-scan';
 import { CAN_SCAN } from '../lib/paper-scan';
-import { clearChosen } from '../lib/photo-edit';
 import { VoiceBar } from '../components/voice-bar';
 import { useVpnNow } from '../components/vpn-banner';
 import { CLEAR_BAR_WRAP, ClearActions } from '../components/clear-word';
@@ -6238,7 +6237,6 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // when it opens.
   useEffect(() => {
     clearLeftovers();
-    clearChosen();
     return () => {
       stopPlaying.current?.();
       holding.current = false;

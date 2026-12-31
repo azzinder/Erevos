@@ -32,10 +32,10 @@ export async function findFaces(photo: ChosenPhoto): Promise<Box[]> {
   return found ? found.faces.map((face) => coverOfFace(face, found.w, found.h)) : [];
 }
 
-// Edited photos and the picker's copies left by an Erevos that closed before they went.
+/** Edited photos and cut videos left by an Erevos that closed before they went: once, as it starts, locked or not, so none under way now is taken. */
 export function clearChosen(): void {
   try {
-    for (const entry of Paths.cache.list()) if (entry instanceof File && entry.name.startsWith('erevos-marked-')) entry.delete();
+    for (const entry of Paths.cache.list()) if (entry instanceof File && /^erevos-(marked|cut)-/.test(entry.name)) entry.delete();
   } catch {
     // Being cleared by the system.
   }

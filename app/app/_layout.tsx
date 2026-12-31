@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { startAppointed } from '../lib/appointed';
 import { startReplies } from '../lib/notice-reply';
+import { clearChosen } from '../lib/photo-edit';
 import { followNow } from '../lib/calendar-now';
 import { AppState, Linking, Platform, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -188,6 +189,8 @@ void smallCalls.load();
 startAppointed();
 // Answers from a chat's own notice (lib/notice-reply.ts).
 startReplies();
+// An edited photo or a cut video that an Erevos closed in the middle left in the cache.
+clearChosen();
 void aroundBlur.load();
 void searchByThumb.load();
 void shutReaders.load();
