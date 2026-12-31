@@ -46,6 +46,12 @@ and 0.1.15 never came out.
   nothing typed, keeps the time for the next message, words too, and the bar says so. What was scheduled stays no more
   in the field while the server is asked, where a second press sent it. With **Safety message** open the arrow sends
   nothing. What your phone sends later shows on your linked computer as scheduled, where it showed as sent (#294).
+- **A station or channel in a chat, played with one tap**: **Send to a chat** in the Collection's **Radio** and **TV** sends
+  it to an Erevos chat or group, hidden ones too, as a card, where it was only a name and a link. A tap plays a station in
+  the chat and a channel on the whole screen. Nothing plays by itself, and nothing is fetched before the tap. Its server
+  sees the internet address of who plays it; whoever sent it chose that server, so except in SPEED Erevos says so once for
+  each chat. In a chat set to go only through Tor it plays only through Tor. An Erevos from before and Erevos Lite show its
+  name and link (#296).
 
 - **A code of 8 digits for someone far away**: **Add a contact** → **They are far away** now has **On a call with them
   now?**, where **Show a code of 8 digits** gives a code to say on the call; it was only under **They are beside me**.

@@ -112,6 +112,7 @@ export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
   "It goes as a calendar file. It reminds them only if they add it, in Erevos or in their calendar.",
   "Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.",
   "The pieces wait in your chats with them and go as soon as they can. Each friend needs an Erevos from this version on to keep theirs.",
+  "**A station or channel in a chat, played with one tap**: **Send to a chat** in the Collection now sends a radio station or TV channel as a card. The other side taps it and it plays there, a station in the chat and a channel on the whole screen. Nothing plays by itself. An Erevos from before shows its name and link.",
   "Phones with an Erevos from before this rule do not follow it: photos and videos they send anyway are not shown on the others.",
   "For one phone, until {when}. Let their phone scan it with its camera and open the link in Erevos: it then uses this server with a token of its own, typing nothing. Whoever takes it first has it, so show it to them only.",
   "Scan it with the other phone's camera and open the link in Erevos. If the camera only shows the text, copy it and paste it under Add a contact, on New chat, on that phone.",

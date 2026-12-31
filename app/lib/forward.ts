@@ -6,7 +6,7 @@ import type { FileMeta, FileRef } from '../lock/attachment-files';
 import { loadClip, type VoiceRef } from '../lock/voice-clips';
 import { isTaped } from './call-lines';
 import { bytesSource, readFile, refSource, type Source } from './attachments';
-import type { Place, Poll, Preview } from './chat-parts';
+import type { Air, Place, Poll, Preview } from './chat-parts';
 import { sendGroupFile, voiceMime } from './group-media';
 import { t } from './i18n';
 import { spaceGroupsAt, type GroupsAt } from './space-groups';
@@ -51,7 +51,7 @@ export function forwardedTo(to: string, same: (a: string, b: string) => boolean 
  * What a message to forward is made of, in a contact's chat (lock/history.ts) or a group's
  * (lock/group-data.ts), where a voice message is a file with how long it lasts (`ms`).
  */
-export type Forwardable = { text: string; voice?: VoiceRef; file?: FileRef; ms?: number; sticker?: string; place?: Place; poll?: Poll; preview?: Preview; card?: string };
+export type Forwardable = { text: string; voice?: VoiceRef; file?: FileRef; ms?: number; sticker?: string; place?: Place; poll?: Poll; preview?: Preview; card?: string; air?: Air };
 
 // Messages forwarded from a group to a contact, handed to their chat in memory as it opens: several
 // chosen together go one after the other.
@@ -119,6 +119,6 @@ export async function forwardToGroup(id: string, message: Forwardable, at: Group
     await sendGroupFile(groups, id, await at.relay(), source, meta, undefined, at.transport, undefined, forwarded);
     return;
   }
-  const { sticker, place, poll, preview, card } = message;
-  await groups.send(id, message.text, at.transport, { sticker, place, poll, preview, ...(card ? { card } : {}), ...forwarded });
+  const { sticker, place, poll, preview, card, air } = message;
+  await groups.send(id, message.text, at.transport, { sticker, place, poll, preview, ...(card ? { card } : {}), ...(air ? { air } : {}), ...forwarded });
 }

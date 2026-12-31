@@ -7,13 +7,15 @@ import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { confirm } from '../lib/alert';
+import { airFor, airWords } from '../lib/air';
 import { cloudRequest } from '../lib/backup-http';
+import type { Air } from '../lib/chat-parts';
 import { canPlayThroughTor, playStation, playsThroughTor } from '../lib/collection-play';
 import { foundStations, linkStations, MOST_COUNTRY, MOST_COUNTRY_BYTES, MOST_FOUND_BYTES, radioCountryUrl, MOST_LIST_BYTES, nameFromLink, playableStations, playlistStations, RADIO_AGENT, radioSearchUrl, type FoundStation, type StationLink } from '../lib/collection-radio';
 import { utf8Decode } from '../lib/crypto';
 import { countryName, homeCountry, IPTV_ORG_COUNTRIES, safeLocale } from '../lib/collection-tv';
 import { lang, locale, plural, t } from '../lib/i18n';
-import { type IpFix } from '../lib/ip-warning';
+import { playWarning, type IpFix } from '../lib/ip-warning';
 import { throughTorNow } from '../lib/net-http';
 import { pickFile, TooLargeError } from '../lib/pick-file';
 import { addStation, addStations, deleteStation, renameStation, setCollectionOption, type CollectionPlace, type CollectionStation } from '../lock/collection-data';
@@ -31,7 +33,7 @@ import { plainError } from '../lib/error-text';
 // Radio Browser by the words typed, sent only when Search is pressed. A playlist that names several
 // stations (by its link, or a .m3u or .pls file from this device) adds each of them. What the
 // station learns is said where it is added and where it plays: this device's IP address. Its menu
-// also sends its name and link to a chat (sendLinkToChat), as text. With the place's Tor switch for
+// also sends it to a chat (sendToChat), to play there at a tap. With the place's Tor switch for
 // its radio and TV lists on (`tor`, Collection.listsTor), Radio Browser and the playlists are asked
 // only through Tor, and do not see that address. The stations play only through Tor with its Play
 // through Tor on (`playTor`, Collection.playTor) or the space sending everything through Tor;
@@ -47,8 +49,10 @@ type Options = { showTitle: boolean; stopOnLock: boolean; tor: boolean };
  * for the place's Radio, or TV (lib/ip-warning.ts), kept with the hidden chats for theirs
  * (`hidden`); with Play through Tor to turn on instead (`turnOn`) where this device plays through
  * Tor. Whether it goes through Tor; null to play nothing.
+ * One that came in a chat or group (`sentIn`, components/air-card.tsx) is on a server its sender
+ * chose, so it has a warning of its own, said once for that chat.
  */
-export async function liveTor(act: 'station' | 'channel', hidden: boolean, tor: boolean, turnOn: (() => Promise<void>) | null): Promise<boolean | null> {
+export async function liveTor(act: 'station' | 'channel', hidden: boolean, tor: boolean, turnOn: (() => Promise<void>) | null, sentIn = ''): Promise<boolean | null> {
   if (playsThroughTor(tor)) return tor;
   let turned = false;
   const fix: IpFix | undefined =
@@ -61,7 +65,7 @@ export async function liveTor(act: 'station' | 'channel', hidden: boolean, tor: 
           },
         }
       : undefined;
-  const go = await ipGate({ network: 'Erevos', act, of: 'collection', ...(hidden ? { keep: hiddenKeep() } : {}) }, fix);
+  const go = await ipGate({ ...playWarning(act, sentIn), ...(hidden ? { keep: hiddenKeep() } : {}) }, fix);
   return go ? turned : null;
 }
 
@@ -84,12 +88,14 @@ export const playLine = (tor: boolean): string =>
   playsThroughTor(tor) ? t('Stations and channels play through Tor, so they do not see this device’s IP address.') : t('Stations and channels see this device’s IP address while they play.');
 
 /**
- * Sends a station's or a channel's name and link to a chat, as a message's text: through Send to
+ * Sends a station or a channel to a chat, to play there at a tap (lib/air.ts): through Send to
  * (app/share.tsx), or from a hidden place's Collection (`hidden`) through its own picker (app/
- * collection-send.tsx), which lists only that hidden place's chats.
+ * collection-send.tsx), which lists only that hidden place's chats. Its words are its name and
+ * link, all that an SMS or a chat of another network gets.
  */
-export function sendLinkToChat(name: string, url: string, hidden: boolean): void {
-  router.push(`${hidden ? '/collection-send' : '/share'}?text=${encodeURIComponent(`${name}\n${url}`)}`);
+export function sendToChat(kind: Air['k'], { name, url, mime }: { name: string; url: string; mime: string }, hidden: boolean): void {
+  const { h } = airFor(kind, mime);
+  router.push(`${hidden ? '/collection-send' : '/share'}?text=${encodeURIComponent(airWords(kind, name, url))}&air=${kind}${h ? '&hls=1' : ''}`);
 }
 
 export function StationsList({
@@ -208,7 +214,7 @@ export function StationsList({
           onPress={() => {
             const s = menu;
             setMenu(null);
-            if (s) sendLinkToChat(s.name, s.url, hidden);
+            if (s) sendToChat('radio', s, hidden);
           }}
           colors={colors}
         />

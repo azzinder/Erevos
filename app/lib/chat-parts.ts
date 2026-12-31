@@ -44,6 +44,19 @@ export type Place = { lat: number; lon: number; acc?: number };
 /** A link's preview, made by the sender's phone: the page, its title and description, and a small picture (base64 JPEG). */
 export type Preview = { url: string; title: string; text: string; image?: string };
 
+/**
+ * A radio station or a TV channel (#296): `k`, which of the two, and `h` when it is an HLS stream
+ * whose link does not say so. Its name and link are the message's words (lib/air.ts airShown).
+ */
+export type Air = { k: 'radio' | 'tv'; h?: true };
+
+/** What says a message is a station or a channel, as it may come, or null. */
+export function checkedAir(value: unknown): Air | null {
+  const v = value as { k?: unknown; h?: unknown } | null;
+  if (!v || typeof v !== 'object' || (v.k !== 'radio' && v.k !== 'tv')) return null;
+  return { k: v.k, ...(v.h === true ? { h: true as const } : {}) };
+}
+
 /** A message pinned to the top of the chat, by its tag, or (`on` false) taken down. */
 export type Pin = { tag: string; on: boolean };
 
@@ -129,7 +142,8 @@ export function checkedRounds(value: unknown): Rounds | null {
  * words are where it is, or a poll, whose words are its question and options; and the preview of
  * a link in the words, which show as they are. With words, a voice message or a photo or file: that
  * it was forwarded from another chat (`forwarded`). With words too, a contact card (`card`, a vCard),
- * whose words are its name, numbers and emails. With no words: a pin, a vote, the end of one of the
+ * whose words are its name, numbers and emails, or a radio station or TV channel (`air`), whose
+ * words are its name and link. With no words: a pin, a vote, the end of one of the
  * sender's own polls (`close`), new words for one
  * of the sender's own messages (`edit`), that they are typing to us now (`typing`), a signal of a
  * link for that straight between the two phones (`tl`, lib/typing-links.ts), a step of a
@@ -148,7 +162,7 @@ export function checkedRounds(value: unknown): Rounds | null {
  */
 export type Taking = { tag: string; f?: true };
 
-export type Carried = { ping?: true; sos?: true; sticker?: string; place?: Place; poll?: Poll; preview?: Preview; forwarded?: true; pin?: Pin; vote?: Vote; edit?: Edit; typing?: true; ri?: RelayOffer; intro?: IntroSignal; piece?: string; pay?: Pay; settled?: Paid; card?: string; close?: Close; rounds?: Rounds; taking?: Taking; live?: Live; outing?: OutingSignal; tl?: LinkSignal; df?: StraightSignal };
+export type Carried = { ping?: true; sos?: true; sticker?: string; place?: Place; poll?: Poll; preview?: Preview; forwarded?: true; pin?: Pin; vote?: Vote; edit?: Edit; typing?: true; ri?: RelayOffer; intro?: IntroSignal; piece?: string; pay?: Pay; settled?: Paid; card?: string; air?: Air; close?: Close; rounds?: Rounds; taking?: Taking; live?: Live; outing?: OutingSignal; tl?: LinkSignal; df?: StraightSignal };
 
 /**
  * A nudge (#192, an idea from Wire's ping): the bell sticker, with `ping` beside its name. An Erevos
@@ -161,7 +175,7 @@ export const PING_STICKER = 'bell';
 export const isPieceText = (v: unknown): v is string => typeof v === 'string' && /^erevos-piece:[A-Za-z0-9_-]{447}$/.test(v);
 
 /** What of a message's parts is carried with its words, as lock/history.ts keeps them, to seal it again (lib/waiting.ts). */
-export type Content = Pick<Carried, 'sticker' | 'place' | 'poll' | 'preview' | 'pay' | 'card'> & { forwarded?: boolean; ping?: boolean; sos?: boolean };
+export type Content = Pick<Carried, 'sticker' | 'place' | 'poll' | 'preview' | 'pay' | 'card' | 'air'> & { forwarded?: boolean; ping?: boolean; sos?: boolean };
 
 export const MAX_QUESTION = 300;
 export const MAX_OPTION = 100;
@@ -201,6 +215,7 @@ export function carriedOf(value: Record<string, unknown>): Carried {
   const pay = checkedPay(value.pay);
   const settled = checkedPaid(value.settled);
   const card = checkedCard(value.card);
+  const air = checkedAir(value.air);
   const close = value.close as { tag?: unknown } | null | undefined;
   const rounds = checkedRounds(value.rounds);
   const taking = value.taking as { tag?: unknown; f?: unknown } | null | undefined;
@@ -232,6 +247,7 @@ export function carriedOf(value: Record<string, unknown>): Carried {
     ...(pay ? { pay } : {}),
     ...(settled ? { settled } : {}),
     ...(card ? { card } : {}),
+    ...(air ? { air } : {}),
     ...(isTag(close?.tag) ? { close: { tag: close.tag } } : {}),
     ...(rounds ? { rounds } : {}),
     ...(taking && typeof taking === 'object' && isTag(taking.tag) ? { taking: { tag: taking.tag, ...(taking.f === true ? { f: true as const } : {}) } } : {}),
@@ -239,15 +255,15 @@ export function carriedOf(value: Record<string, unknown>): Carried {
 }
 
 /** What a kept message carries with its words, as it goes again. */
-export function contentOf({ sticker, place, poll, preview, pay, forwarded, card, ping, sos }: Content): Carried {
-  return carriedOf({ sticker, place, poll, preview, pay, forwarded, card, ping, sos });
+export function contentOf({ sticker, place, poll, preview, pay, forwarded, card, air, ping, sos }: Content): Carried {
+  return carriedOf({ sticker, place, poll, preview, pay, forwarded, card, air, ping, sos });
 }
 
 /** What a message may carry, as sealed: with words (`words`), what goes with them; with none, a signal only. */
 export function toCarry(carried: Carried, words: boolean): Carried {
-  const { ping, sos, sticker, place, poll, preview, forwarded, pin, vote, edit, typing, ri, intro, piece, pay, settled, card, close, rounds, taking, live, outing, tl, df } = carriedOf(carried);
+  const { ping, sos, sticker, place, poll, preview, forwarded, pin, vote, edit, typing, ri, intro, piece, pay, settled, card, air, close, rounds, taking, live, outing, tl, df } = carriedOf(carried);
   const asks = intro?.s === 'ask';
-  if (words) return { ...(ping ? { ping } : {}), ...(sos ? { sos } : {}), ...(sticker ? { sticker } : {}), ...(place ? { place } : {}), ...(poll ? { poll } : {}), ...(pay ? { pay } : {}), ...(card ? { card } : {}), ...(preview ? { preview } : {}), ...(forwarded ? { forwarded } : {}), ...(asks ? { intro } : {}), ...(piece ? { piece } : {}) };
+  if (words) return { ...(ping ? { ping } : {}), ...(sos ? { sos } : {}), ...(sticker ? { sticker } : {}), ...(place ? { place } : {}), ...(poll ? { poll } : {}), ...(pay ? { pay } : {}), ...(card ? { card } : {}), ...(air ? { air } : {}), ...(preview ? { preview } : {}), ...(forwarded ? { forwarded } : {}), ...(asks ? { intro } : {}), ...(piece ? { piece } : {}) };
   return { ...(pin ? { pin } : {}), ...(vote ? { vote } : {}), ...(close ? { close } : {}), ...(settled ? { settled } : {}), ...(edit ? { edit } : {}), ...(typing ? { typing } : {}), ...(ri ? { ri } : {}), ...(intro && !asks ? { intro } : {}), ...(rounds ? { rounds } : {}), ...(taking ? { taking } : {}), ...(live ? { live } : {}), ...(outing ? { outing } : {}), ...(tl ? { tl } : {}), ...(df ? { df } : {}) };
 }
 
@@ -278,8 +294,8 @@ export function checkedEdit(value: unknown): Edit | null {
  * place's or a poll's, which are what they are, nor words forwarded from another chat, which are
  * someone else's.
  */
-export function editableWords(m: { text: string; sticker?: string; place?: Place; poll?: Poll; pay?: Pay; card?: string; forwarded?: boolean; voice?: unknown; file?: unknown }): boolean {
-  return !!m.text && !m.sticker && !m.place && !m.poll && !m.pay && !m.card && !m.forwarded && !m.voice && !m.file;
+export function editableWords(m: { text: string; sticker?: string; place?: Place; poll?: Poll; pay?: Pay; card?: string; air?: Air; forwarded?: boolean; voice?: unknown; file?: unknown }): boolean {
+  return !!m.text && !m.sticker && !m.place && !m.poll && !m.pay && !m.card && !m.air && !m.forwarded && !m.voice && !m.file;
 }
 
 /** Whether ours sent at `at` can still be edited `now` (EDIT_FOR). */

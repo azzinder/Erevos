@@ -18,6 +18,7 @@ import { PhotoSticker, StickerView } from './stickers';
 import { EDITION } from '../lib/edition';
 import { PayCard } from './pay-card';
 import { PollCard } from './poll';
+import { AirCard, airHere } from './air-card';
 import { CardBubble } from './card-share';
 import { chosenStyle } from './select-bar';
 import { smsFailed, smsLineId, smsMark } from '../lib/sms-chat';
@@ -211,6 +212,9 @@ export type RowActs = {
   choose: (message: Message) => void;
   /** Opens a new contact filled with a contact card's (components/card-share.tsx). */
   saveCard: (card: string) => void;
+  /** Plays the radio station or TV channel a message is (components/air-card.tsx), and opens the player's screen on it. */
+  air: (message: Message) => void;
+  airOpen: () => void;
   /** Shows a thread alone, by the tag of its first message. */
   thread: (tag: string) => void;
   /** Takes back the place the contact came onto this phone's relay with (lib/invite-place.ts). */
@@ -243,6 +247,8 @@ export function steadyActs(latest: RefObject<RowActs | null>): RowActs {
     importedPlay: (file) => now().importedPlay(file),
     choose: (message) => now().choose(message),
     saveCard: (card) => now().saveCard(card),
+    air: (message) => now().air(message),
+    airOpen: () => now().airOpen(),
     thread: (tag) => now().thread(tag),
     takeBack: (message) => now().takeBack(message),
     seek: (message, part) => now().seek(message, part),
@@ -584,6 +590,8 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               />
             ) : message.card ? (
               <CardBubble card={message.card} ink={ink} onSave={() => acts.saveCard(message.card!)} />
+            ) : airHere(message) ? (
+              <AirCard message={message} ink={ink} onPlay={() => acts.air(message)} onOpen={acts.airOpen} onLongPress={() => acts.menu(message)} />
             ) : message.seenOnce && !message.file ? (
               <Text style={[ink, { fontStyle: 'italic' }]}>{onceLine(message.mine, true, !!message.onceVoice)}</Text>
             ) : message.file ? (

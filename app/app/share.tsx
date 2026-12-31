@@ -12,6 +12,8 @@ import { IcsSheet } from '../components/ics-sheet';
 import { BellIcon, FolderIcon, LockIcon } from '../components/icons';
 import { Button, Input, Page, Sheet, Text } from '../components/ui';
 import { CAN_COLLECT, importShared } from '../lib/collection-import';
+import { airShown, handAir } from '../lib/air';
+import { checkedAir } from '../lib/chat-parts';
 import { copyToSend } from '../lib/collection-out';
 import { spaceCollection } from '../lib/collection-place';
 import { canGroup, hasCore } from '../lib/core';
@@ -85,11 +87,15 @@ export default function ShareScreen() {
  * (app/pay.tsx, lib/pay.ts): then only Erevos chats, and the chat picked asks before it sends.
  */
 export function SendTo({ pay }: { pay?: Pay | null }) {
-  const params = useLocalSearchParams<{ text?: string; file?: string; sealed?: string; name?: string; mime?: string; large?: string; collection?: string }>();
+  const params = useLocalSearchParams<{ text?: string; file?: string; sealed?: string; name?: string; mime?: string; large?: string; collection?: string; air?: string; hls?: string }>();
   const asked = pay !== undefined;
   const colors = useColors();
   const modules = useModules();
   const text = (params.text ?? '').trim();
+  // A radio station or TV channel of the Collection (components/collection-radio.tsx sendToChat): an
+  // Erevos chat or group sends it as it opens, to play there at a tap; others get its name and link.
+  const said = checkedAir({ k: params.air, h: params.hls === '1' });
+  const air = said && airShown(text, said) ? said : null;
   const file = useMemo(() => (asked ? null : sharedFileOf(params)), [asked, params.file, params.sealed, params.name, params.mime]);
   const large = params.large === '1';
   const [targets, setTargets] = useState<Target[] | null>(null);
@@ -208,7 +214,8 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
       setNote(tooLargeFor(network).message);
       return;
     }
-    if (text) forwardTo(target.to, { text, photo: null });
+    if (air && (target.kind === 'chat' || target.kind === 'group')) handAir(target.to, text, air);
+    else if (text) forwardTo(target.to, { text, photo: null });
     if (file) {
       handed.current = true;
       handShared(target.to, file);
@@ -377,7 +384,9 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
                 ? t('The chat you pick asks before the request goes. Only Erevos chats, never hidden chats.')
                 : withFile
                 ? t('The photo or file goes as soon as the chat or group you pick opens. Never to hidden chats, nor as an SMS.')
-                : t('It opens in the chat, group or SMS conversation you pick, in the message field, to read and send there. Never in hidden chats.')}
+                : air
+                  ? t('It goes as soon as the chat or group you pick opens, to play there at a tap. An SMS conversation or a chat of another network gets its name and link in the message field. Never to hidden chats.')
+                  : t('It opens in the chat, group or SMS conversation you pick, in the message field, to read and send there. Never in hidden chats.')}
             </Text>
             </>
           )}

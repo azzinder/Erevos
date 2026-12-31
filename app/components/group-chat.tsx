@@ -38,6 +38,7 @@ import { PhoneSign, ShortcutTile, VideoSign } from './shortcut-tile';
 import { Button, Card, Chip, Field, Input, Row, Sheet, Text, TextButton } from './ui';
 import { choose, confirm } from '../lib/alert';
 import { screenOfGroup, showOnScreen } from '../lib/background';
+import { takeAir } from '../lib/air';
 import { forwardedTo } from '../lib/forward';
 import { groupKey, groupRows, type GroupRow } from '../lib/group-rows';
 import { oursCame } from '../lib/message-list';
@@ -237,8 +238,11 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   // Photos, files and voice messages: the panel under the bar, the microphone, sheets, and their place in the bubbles.
   const media = useGroupMedia(id, shown, setNote, parts.attachMore, parts.thread);
 
-  // A photo or file shared from another app goes as the group opens (lib/share-in.ts).
+  // A photo or file shared from another app goes as the group opens (lib/share-in.ts), and a station
+  // or channel picked in the Collection for it.
   useEffect(() => {
+    const air = takeAir(`group:${id}`);
+    if (air) parts.sendAir(air);
     let sending = Promise.resolve();
     for (let shared = takeShared(`group:${id}`); shared; shared = takeShared(`group:${id}`)) {
       const one = shared;

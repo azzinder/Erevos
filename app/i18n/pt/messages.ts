@@ -782,6 +782,7 @@ export const messages: Record<string, string> = {
   'A file: {name}': 'Um arquivo: {name}',
   'Nothing came to send.': 'Não chegou nada para enviar.',
   'The photo or file goes as soon as the chat or group you pick opens. Never to hidden chats, nor as an SMS.': 'A foto ou o arquivo vai assim que abrir a conversa ou o grupo que você escolher. Nunca para conversas ocultas, nem como SMS.',
+  'It goes as soon as the chat or group you pick opens, to play there at a tap. An SMS conversation or a chat of another network gets its name and link in the message field. Never to hidden chats.': 'Vai assim que abrir a conversa ou o grupo que você escolher, e toca lá com um toque. Uma conversa SMS ou de outra rede recebe o nome e o link no campo da mensagem. Nunca para conversas ocultas.',
   'It opens in the chat, group or SMS conversation you pick, in the message field, to read and send there. Never in hidden chats.': 'Abre na conversa, no grupo ou na conversa SMS que você escolher, no campo da mensagem, para você ler e enviar lá. Nunca em conversas ocultas.',
   'No chat matches.': 'Nenhum chat corresponde.',
   'Erevos chat': 'Chat Erevos',

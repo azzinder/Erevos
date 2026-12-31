@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { checkedCard, checkedChoices, checkedPlace, checkedPoll, checkedPreview, isStickerName, type Place, type Poll, type Preview } from '../lib/chat-parts';
+import { checkedAir, checkedCard, checkedChoices, checkedPlace, checkedPoll, checkedPreview, isStickerName, type Air, type Place, type Poll, type Preview } from '../lib/chat-parts';
 import { isGroupId, isPiece } from '../lib/group-signal';
 import type { Mark } from '../lib/relay';
 import { isFileRef, isIdList, type FileRef } from './attachment-files';
@@ -45,7 +45,7 @@ export type GroupMessage = { at: number; from: string; text: string; tag: string
  *  lib/card-share.ts), a link's preview, or that it was forwarded, and the members its words name
  *  with @ (`named`, lib/mentions.ts). A sticker's, a place's, a poll's or a card's words are its
  *  text, for an Erevos from before. */
-export type GroupParts = { re?: string; sticker?: string; place?: Place; poll?: Poll; card?: string; preview?: Preview; forwarded?: true; named?: string[] };
+export type GroupParts = { re?: string; sticker?: string; place?: Place; poll?: Poll; card?: string; air?: Air; preview?: Preview; forwarded?: true; named?: string[] };
 
 /** What was done to a message since: each member's reaction and vote, by identity ('' for this
  *  phone's), when it was pinned for everyone, when its sender last edited its words or ended its
@@ -309,6 +309,7 @@ function checkedParts(v: Record<string, unknown>, mine: boolean): GroupParts & G
   const poll = checkedPoll(v.poll);
   const preview = checkedPreview(v.preview);
   const card = checkedCard(v.card);
+  const air = checkedAir(v.air);
   const reactions = byMember(v.reactions, (emoji) => (isReactionEmoji(emoji) ? emoji : null));
   // Only for a reaction still there.
   const reactedAt = reactions ? byMember(v.reactedAt, (at) => (isTime(at) && at > 0 ? at : null)) : undefined;
@@ -320,6 +321,7 @@ function checkedParts(v: Record<string, unknown>, mine: boolean): GroupParts & G
     ...(place ? { place } : {}),
     ...(poll ? { poll } : {}),
     ...(card ? { card } : {}),
+    ...(air ? { air } : {}),
     ...(preview ? { preview } : {}),
     ...(v.forwarded === true ? { forwarded: true as const } : {}),
     ...(reactions ? { reactions } : {}),

@@ -4,7 +4,10 @@
 
 // The Collection's TV (components/collection-tv.tsx), and sending a station or channel to a chat.
 export const collectionTv: Record<string, string> = {
-  "The name and link go to the chat or group you pick: a chat sends them as it opens, a group has them ready to send. Only the chats of this hidden place are listed.": "O nome e o link vão para a conversa ou o grupo que você escolher: uma conversa os envia assim que abre, um grupo os deixa prontos para enviar. Só aparecem as conversas deste lugar oculto.",
+  "It goes as soon as the chat or group you pick opens. Only the chats of this hidden place are listed.": "É enviado assim que a conversa ou o grupo que você escolher abrir. Só aparecem as conversas deste lugar oculto.",
+  "Paused": "Pausado",
+  "Play {name}": "Reproduzir {name}",
+  "It does not play now.": "Não toca agora.",
   "Show channel logos": "Mostrar os logotipos dos canais",
   "In TV, each channel’s logo is fetched from its server, which then sees this device’s IP address. Otherwise a TV icon shows.": "Em TV, o logotipo de cada canal é buscado no servidor dele, que então vê o endereço IP deste aparelho. Senão, aparece um ícone de TV.",
   TV: "TV",

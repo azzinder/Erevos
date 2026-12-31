@@ -35,7 +35,7 @@ import { pickFile, TooLargeError } from '../lib/pick-file';
 import { addChannel, addChannels, deleteChannel, deleteChannelGroup, renameChannel, type CollectionChannel, type CollectionPlace } from '../lock/collection-data';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useColors } from '../theme/context';
-import { liveTor, playLine, sendLinkToChat, turnOnPlayTor } from './collection-radio';
+import { liveTor, playLine, sendToChat, turnOnPlayTor } from './collection-radio';
 import { VideoScreen } from './collection-player';
 import { MoreIcon, PencilIcon, SendIcon, TrashIcon, TvIcon } from './icons';
 import { Button, Input, Sheet, Text } from './ui';
@@ -45,8 +45,8 @@ import { plainError } from '../lib/error-text';
 // https link, kept sealed in the place's catalogue (lock/collection-data.ts channels), from IPTV
 // lists (lib/collection-tv.ts) or one at a time. Grouped as the list groups them, a row of groups
 // to show one, and a search by name. A tap plays one over the whole screen (lib/collection-play.ts
-// playChannel, components/collection-player.tsx VideoScreen); its menu renames it, sends its name
-// and link to a chat, deletes it or its whole group. + adds a list by its link, iptv-org's by
+// playChannel, components/collection-player.tsx VideoScreen); its menu renames it, sends it to a
+// chat, to play there at a tap (lib/air.ts), deletes it or its whole group. + adds a list by its link, iptv-org's by
 // country or whole, a list file from this device, or one channel by its link. There is no
 // programme guide. What the channel learns is said where it is added and where it plays: this
 // device's IP address. Logos are fetched, as the lists are, only when the place's Show channel
@@ -212,7 +212,7 @@ export function ChannelsList({
           onPress={() => {
             const c = menu;
             setMenu(null);
-            if (c) sendLinkToChat(c.name, c.url, hidden);
+            if (c) sendToChat('tv', c, hidden);
           }}
           colors={colors}
         />

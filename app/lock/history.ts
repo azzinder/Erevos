@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { checkedCard, checkedChoices, checkedPlace, checkedPoll, checkedPreview, editableWords, isStickerName, PING_STICKER, previewAfterEdit, type Place, type Poll, type Preview } from '../lib/chat-parts';
+import { checkedAir, checkedCard, checkedChoices, checkedPlace, checkedPoll, checkedPreview, editableWords, isStickerName, PING_STICKER, previewAfterEdit, type Air, type Place, type Poll, type Preview } from '../lib/chat-parts';
 import { decryptBytes, encryptBytes, randomBytes, toHex, utf8Decode, utf8Encode } from '../lib/crypto';
 import { readBytes, writeBytes } from '../lib/files';
 import { checkedPay, type Pay } from '../lib/pay';
@@ -84,9 +84,10 @@ export type Kept = [
  * last edited (this phone's clock); `v`, the way it went or came, where that was not Nostr; `m`, the
  * payment request it is (lib/pay.ts; its text says it), with `u`, when it was marked paid; `x`,
  * when its sender ended the poll it is (this phone's clock); `j`, the contact card it is (a vCard,
- * lib/card-share.ts; its text says it); `P` 1 when its sticker, the bell, came or went as a nudge (#192).
+ * lib/card-share.ts; its text says it); `P` 1 when its sticker, the bell, came or went as a nudge (#192);
+ * `A`, the radio station or TV channel it is (lib/air.ts; its text is its name and link).
  */
-type More = { h?: string; r?: string; g?: string; q?: 1; p?: string; y?: string; o?: string; n?: number; f?: 1; s?: string; l?: Place; k?: Poll; a?: number[]; b?: number[]; w?: Preview; d?: 1; t?: 1; e?: number; v?: Route; z?: number; c?: Resend; m?: Pay; u?: number; x?: number; j?: string; i?: number; O?: 1; L?: LoraLater; P?: 1; S?: 1 };
+type More = { h?: string; r?: string; g?: string; q?: 1; p?: string; y?: string; o?: string; n?: number; f?: 1; s?: string; l?: Place; k?: Poll; a?: number[]; b?: number[]; w?: Preview; d?: 1; t?: 1; e?: number; v?: Route; z?: number; c?: Resend; m?: Pay; u?: number; x?: number; j?: string; i?: number; O?: 1; L?: LoraLater; P?: 1; S?: 1; A?: Air };
 
 /**
  * A safety message as sealed once (lib/safety.ts): the packets and where they go (the contact's
@@ -196,6 +197,8 @@ export type Parts = {
   closed?: number;
   /** The contact card it is: a vCard of a name, its numbers and emails (lib/card-share.ts). */
   card?: string;
+  /** The radio station or TV channel it is, its words its name and link (lib/air.ts). */
+  air?: Air;
   /** The preview of the link in its words, made by the phone that sent it (lib/link-preview.ts). */
   preview?: Preview;
   /** Forwarded from another chat: its sender's, or this phone's. */
@@ -234,7 +237,7 @@ function letGoOnce<M extends Fields>(m: M, now: number): M {
 export const onceSound = (file: Pick<FileRef, 'kind' | 'mime'>): boolean => file.kind === 'file' && /^audio\//.test(file.mime);
 
 // A message's Parts as kept in More, and back.
-function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, ping, sos, place, poll, myVote, theirVote, closed, card, preview, forwarded, nostr, route, edited, safety, resend, pay, paid, seenOnce, onceVoice, loraLater }: Parts): More {
+function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, ping, sos, place, poll, myVote, theirVote, closed, card, air, preview, forwarded, nostr, route, edited, safety, resend, pay, paid, seenOnce, onceVoice, loraLater }: Parts): More {
   return {
     ...(re ? { p: re } : {}),
     ...(myReaction ? { y: myReaction } : {}),
@@ -250,6 +253,7 @@ function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, ping,
     ...(poll && theirVote?.length ? { b: theirVote } : {}),
     ...(poll && closed ? { x: closed } : {}),
     ...(card ? { j: card } : {}),
+    ...(air ? { A: air } : {}),
     ...(preview ? { w: preview } : {}),
     ...(forwarded ? { d: 1 as const } : {}),
     ...(nostr ? { t: 1 as const } : {}),
@@ -280,6 +284,7 @@ function partsOf(more: More | undefined): Parts {
     ...(more?.b ? { theirVote: more.b } : {}),
     ...(more?.k && more.x ? { closed: more.x } : {}),
     ...(more?.j ? { card: more.j } : {}),
+    ...(more?.A ? { air: more.A } : {}),
     ...(more?.w ? { preview: more.w } : {}),
     ...(more?.d ? { forwarded: true } : {}),
     ...(more?.t ? { nostr: true } : {}),
@@ -336,13 +341,14 @@ const QUEUE_ID = /^[0-9a-f]{48}$/;
 
 // What is said of ours only is kept of ours only.
 function checkedMore(value: unknown, mine: boolean): More | undefined {
-  const v = value as { h?: unknown; r?: unknown; g?: unknown; q?: unknown; p?: unknown; y?: unknown; o?: unknown; n?: unknown; f?: unknown; s?: unknown; l?: unknown; k?: unknown; a?: unknown; b?: unknown; w?: unknown; d?: unknown; t?: unknown; e?: unknown; v?: unknown; z?: unknown; c?: unknown ; m?: unknown; u?: unknown; x?: unknown; j?: unknown; i?: unknown; O?: unknown; L?: unknown; P?: unknown; S?: unknown } | null;
+  const v = value as { h?: unknown; r?: unknown; g?: unknown; q?: unknown; p?: unknown; y?: unknown; o?: unknown; n?: unknown; f?: unknown; s?: unknown; l?: unknown; k?: unknown; a?: unknown; b?: unknown; w?: unknown; d?: unknown; t?: unknown; e?: unknown; v?: unknown; z?: unknown; c?: unknown ; m?: unknown; u?: unknown; x?: unknown; j?: unknown; i?: unknown; O?: unknown; L?: unknown; P?: unknown; S?: unknown; A?: unknown } | null;
   if (!v || typeof v !== 'object') return undefined;
   const place = checkedPlace(v.l);
   const poll = checkedPoll(v.k);
   const preview = checkedPreview(v.w);
   const pay = checkedPay(v.m);
   const card = checkedCard(v.j);
+  const air = checkedAir(v.A);
   const votes = (chose: unknown) => (poll ? checkedChoices(chose, poll.o.length, !!poll.m) : null);
   const [ours, theirs] = [votes(v.a), votes(v.b)];
   const held = mine && typeof v.h === 'string' && HELD_ID.test(v.h) && typeof v.r === 'string' && isRelayAddress(v.r);
@@ -363,6 +369,7 @@ function checkedMore(value: unknown, mine: boolean): More | undefined {
     ...(theirs?.length ? { b: theirs } : {}),
     ...(poll && count(v.x) ? { x: count(v.x) } : {}),
     ...(card ? { j: card } : {}),
+    ...(air ? { A: air } : {}),
     ...(preview ? { w: preview } : {}),
     ...(v.d === 1 ? { d: 1 as const } : {}),
     ...(v.t === 1 ? { t: 1 as const } : {}),

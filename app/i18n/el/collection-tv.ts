@@ -4,7 +4,10 @@
 
 // The Collection's TV (components/collection-tv.tsx), and sending a station or channel to a chat.
 export const collectionTv: Record<string, string> = {
-  "The name and link go to the chat or group you pick: a chat sends them as it opens, a group has them ready to send. Only the chats of this hidden place are listed.": "Το όνομα και ο σύνδεσμος πηγαίνουν στη συνομιλία ή την ομάδα που διαλέγεις: μια συνομιλία τα στέλνει μόλις ανοίξει, μια ομάδα τα έχει έτοιμα για αποστολή. Φαίνονται μόνο οι συνομιλίες αυτού του κρυφού χώρου.",
+  "It goes as soon as the chat or group you pick opens. Only the chats of this hidden place are listed.": "Φεύγει μόλις ανοίξει η συνομιλία ή η ομάδα που διαλέγεις. Φαίνονται μόνο οι συνομιλίες αυτού του κρυφού χώρου.",
+  "Paused": "Σε παύση",
+  "Play {name}": "Αναπαραγωγή: {name}",
+  "It does not play now.": "Δεν παίζει τώρα.",
   "Show channel logos": "Εμφάνιση λογότυπων καναλιών",
   "In TV, each channel’s logo is fetched from its server, which then sees this device’s IP address. Otherwise a TV icon shows.": "Στην Τηλεόραση, το λογότυπο κάθε καναλιού φέρνεται από τον διακομιστή του, που τότε βλέπει τη διεύθυνση IP αυτής της συσκευής. Αλλιώς φαίνεται ένα εικονίδιο τηλεόρασης.",
   TV: "Τηλεόραση",

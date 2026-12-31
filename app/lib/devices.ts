@@ -588,8 +588,8 @@ function notesBatches({ notes, gone, versions }: NotesChanges): { notes: Note[];
 
 /** What one of this account's messages answers, and what it is beyond its words (lib/chat-parts.ts), as another device told it. */
 function ownParts(m: Json): ChatParts {
-  const { sticker, place, poll, preview, forwarded, pay, card } = carriedOf(m);
-  return { ...(isTag(m.re) ? { re: m.re } : {}), ...(sticker ? { sticker } : {}), ...(place ? { place } : {}), ...(poll ? { poll } : {}), ...(pay ? { pay } : {}), ...(card ? { card } : {}), ...(preview ? { preview } : {}), ...(forwarded ? { forwarded } : {}) };
+  const { sticker, place, poll, preview, forwarded, pay, card, air } = carriedOf(m);
+  return { ...(isTag(m.re) ? { re: m.re } : {}), ...(sticker ? { sticker } : {}), ...(place ? { place } : {}), ...(poll ? { poll } : {}), ...(pay ? { pay } : {}), ...(card ? { card } : {}), ...(air ? { air } : {}), ...(preview ? { preview } : {}), ...(forwarded ? { forwarded } : {}) };
 }
 
 /** The links of one space's chat to the account's other devices. */

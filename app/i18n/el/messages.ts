@@ -782,6 +782,7 @@ export const messages: Record<string, string> = {
   'A file: {name}': 'Ένα αρχείο: {name}',
   'Nothing came to send.': 'Δεν ήρθε τίποτα για αποστολή.',
   'The photo or file goes as soon as the chat or group you pick opens. Never to hidden chats, nor as an SMS.': 'Η φωτογραφία ή το αρχείο φεύγει μόλις ανοίξει η συνομιλία ή η ομάδα που θα διαλέξεις. Ποτέ σε κρυφές συνομιλίες, ούτε ως SMS.',
+  'It goes as soon as the chat or group you pick opens, to play there at a tap. An SMS conversation or a chat of another network gets its name and link in the message field. Never to hidden chats.': 'Φεύγει μόλις ανοίξει η συνομιλία ή η ομάδα που διαλέγεις, και παίζει εκεί με ένα πάτημα. Μια συνομιλία SMS ή άλλου δικτύου παίρνει το όνομα και τον σύνδεσμό του στο πεδίο μηνύματος. Ποτέ σε κρυφές συνομιλίες.',
   'It opens in the chat, group or SMS conversation you pick, in the message field, to read and send there. Never in hidden chats.': 'Ανοίγει στη συνομιλία, την ομάδα ή τη συνομιλία SMS που θα διαλέξεις, στο πεδίο μηνύματος, για να το διαβάσεις και να το στείλεις εκεί. Ποτέ σε κρυφές συνομιλίες.',
   'No chat matches.': 'Καμία συνομιλία δεν ταιριάζει.',
   'Erevos chat': 'Συνομιλία Erevos',

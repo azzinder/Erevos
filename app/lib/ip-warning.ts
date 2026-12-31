@@ -23,11 +23,11 @@ import type { StoreKey } from './store-key';
  * (`send`), a call (`call`), a file fetched from a server someone else chose (`file`), a web page
  * opened (`link`) or fetched for its preview (`preview`), a group or room joined through a server
  * (`join`), a place taken on a contact's relay from their invite (`relay`), or a radio station (`station`) or TV channel (`channel`) of the Collection played
- * straight, without its Play through Tor, or two phones paired by a code meeting on public Nostr
+ * straight, without its Play through Tor, or one that someone sent in a chat (`air`), or two phones paired by a code meeting on public Nostr
  * relays (`pair`), or the messages of a phone beside this one brought from a relay this phone does not
  * use itself (`bridge`, lib/nearby.ts; the network is that relay's address).
  */
-export type IpAct = 'send' | 'call' | 'file' | 'link' | 'preview' | 'join' | 'relay' | 'station' | 'channel' | 'pair' | 'bridge';
+export type IpAct = 'send' | 'call' | 'file' | 'link' | 'preview' | 'join' | 'relay' | 'station' | 'channel' | 'air' | 'pair' | 'bridge';
 
 /**
  * Where a warning that was said is kept: in the open space's data when none is given; in a hidden
@@ -73,6 +73,13 @@ export function ipKey(warning: IpWarning): string {
   return `${warning.network.trim().toLowerCase()}|${warning.act}|${of}`.slice(0, 200);
 }
 
+/**
+ * The warning of a station or a channel that plays straight: the Collection's own, or, of one that
+ * came in a chat or group (`sentIn`), that chat's, as whoever sent it chose its server: going on
+ * from the Collection's says nothing of it.
+ */
+export const playWarning = (act: 'station' | 'channel', sentIn: string): IpWarning => (sentIn ? { network: 'Erevos', act: 'air', of: sentIn } : { network: 'Erevos', act, of: 'collection' });
+
 /** A warning's title and words, for the network it names. */
 export function ipWarningText(warning: IpWarning): { title: string; message: string } {
   const network = warning.network.trim();
@@ -96,6 +103,8 @@ export function ipWarningText(warning: IpWarning): { title: string; message: str
       return { title, message: t("A contact invited this phone to a place on their server. Taken without Tor, that server sees this phone's internet address (IP address), though not what you send. Not taken, the invite is let go.") };
     case 'station':
       return { title, message: t("A station plays straight from its server, which then sees this phone's internet address (IP address) for as long as it plays, as any site does.") };
+    case 'air':
+      return { title, message: t("This plays from a server that whoever sent it chose. Played without Tor, that server sees this phone's internet address (IP address) for as long as it plays, as any site does.") };
     case 'pair':
       return { title, message: t("To pair by a code, the two phones meet on public Nostr servers. Without Tor, those servers see this phone's internet address (IP address), though not the code or your contact links, which go encrypted.") };
     case 'bridge':

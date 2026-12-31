@@ -113,7 +113,7 @@ test('with no space open nothing is direct; open, it is as the space says, and n
 });
 
 test('on, it says nothing of what it covers; a web link, a bridge, hidden chats and Tor chats are still asked; off, everything is', () => {
-  const covered: [string, IpAct][] = [['Erevos', 'send'], ['Erevos', 'call'], ['Erevos', 'file'], ['Erevos', 'relay'], ['Erevos', 'station'], ['Erevos', 'channel'], ['Nostr', 'pair'], [' erevos ', 'send']];
+  const covered: [string, IpAct][] = [['Erevos', 'send'], ['Erevos', 'call'], ['Erevos', 'file'], ['Erevos', 'relay'], ['Erevos', 'station'], ['Erevos', 'channel'], ['Erevos', 'air'], ['Nostr', 'pair'], [' erevos ', 'send']];
   const always: [string, IpAct][] = [['Erevos', 'link'], ['Erevos', 'preview'], ['Erevos', 'join'], ['wss://other.example', 'bridge'], ['Matrix', 'send'], ['XMPP', 'call'], ['Nostr', 'send'], ['Signal', 'send']];
   // Off: all of them are said.
   for (const [network, act] of [...covered, ...always]) assert.equal(directSaysNothing({ network, act }), false, `${network} ${act}, off`);

@@ -6,12 +6,13 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { BackHandler, Platform, Pressable, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
+import { airSentIn } from '../lib/air';
 import { ask } from '../lib/alert';
 import { bytesSource, readFile, takeOffRelay } from '../lib/attachments';
 import { cardWords } from '../lib/card-share';
 import { chatText, exportAsked, exportName } from '../lib/chat-export';
 import { AnswersPill } from './face-stack';
-import { choose as chooseOption, editableWords, joinedText, placeWords, pollOpen, pollWords, stillEditable, threadRoots, threadSizes, threadWriters, type Place, type Poll } from '../lib/chat-parts';
+import { choose as chooseOption, editableWords, joinedText, placeWords, pollOpen, pollWords, stillEditable, threadRoots, threadSizes, threadWriters, type Air, type Place, type Poll } from '../lib/chat-parts';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import type { Among } from '../lib/contact-book';
 import { canForward, forwardToGroup, handForward, type Forwardable } from '../lib/forward';
@@ -46,6 +47,7 @@ import { groupWord } from '../lib/protection';
 import { firstUp } from '../lib/chat-screen';
 import { threadOn } from './thread-row';
 
+import { AirCard, airHere, useAir } from './air-card';
 import { CardBubble, CardSheet, saveCard } from './card-share';
 import type { Answering, ComposerTile, DraftBox, Editing } from './composer';
 import { useGroupsWhere } from './groups-at';
@@ -162,6 +164,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
   const [thread, setThread] = useState<string | null>(null);
   // The messages chosen to copy, forward or delete together, by tag.
   const selection = useSelection<string>();
+  // Plays the radio stations and TV channels sent in the group, at a tap (components/air-card.tsx).
+  const air = useAir(groupsAt.hidden === true, onNote);
   const [placing, setPlacing] = useState(false);
   const [pinShown, setPinShown] = useState(0);
   const [previews, setPreviews] = useState(false);
@@ -422,8 +426,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
   }
 
   const forwardable = (m: GroupMessage): Forwardable => {
-    const { text, file, ms, sticker, place, poll, preview, card } = m;
-    return { text, file, ms, sticker, place, poll, preview, card };
+    const { text, file, ms, sticker, place, poll, preview, card, air } = m;
+    return { text, file, ms, sticker, place, poll, preview, card, air };
   };
 
   // Asks where messages go (one, or those chosen, in the order they were sent): to a contact's chat,
@@ -643,7 +647,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
       const quoted = byTag(m.re);
       return <Quote name={quoted ? who(quoted) : ''} line={quoted ? lineOf(quoted) : ''} ink={ink} onPress={() => goTo(m.re!)} />;
     },
-    /** A sticker, a place, a poll or a contact card, in place of the words; null for others. */
+    /** A sticker, a place, a poll, a contact card, or a station or channel, in place of the words; null for others. */
     body: (m: GroupMessage, ink: StyleProp<TextStyle>): ReactNode => {
       if (m.sticker) return <StickerView name={m.sticker} fallback={m.text} play={playing.has(m.tag)} tap onLongPress={() => setMenuFor(m)} />;
       if (m.place) return <PlaceCard place={m.place} ink={ink} />;
@@ -652,6 +656,9 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
         return <PollCard poll={m.poll} voters={voters} mine={m.votes?.[''] ?? []} onChoose={out ? undefined : (option) => vote(m, option)} ink={ink} ended={!!m.closed} />;
       }
       if (m.card) return <CardBubble card={m.card} ink={ink} onSave={() => saveCard(m.card!, where.at.hidden)} />;
+      if (airHere(m)) {
+        return <AirCard message={m} ink={ink} onPlay={() => void air.play(m, { sentIn: airSentIn(!m.from, !!m.forwarded, `group ${id.slice(0, 48)}`) })} onOpen={air.open} onLongPress={() => setMenuFor(m)} />;
+      }
       return null;
     },
     /** Under a message answered, outside a thread: how many answers its thread has, to show it. */
@@ -751,8 +758,11 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
       { key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => afterPanel(() => setPolling(true)) },
       { key: 'card', title: t('Contact card'), icon: 'contact', onPress: () => afterPanel(() => setSharingCard(true)) },
     ],
+    /** Sends a radio station or TV channel picked in the Collection for this group (lib/air.ts). */
+    sendAir: (one: { text: string; air: Air }) => sendParts(one.text, { air: one.air }),
     sheets: (
       <>
+        {air.screens}
         <ReactionsSheet
           visible={reactionsFor !== null}
           list={Object.entries(messages.find((m) => m.tag === reactionsFor?.tag)?.reactions ?? {}).map(([who, emoji]) => ({

@@ -7,6 +7,8 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { FoundRow } from '../components/found-row';
 import { Button, Input, Page, Text } from '../components/ui';
+import { airShown, handAir } from '../lib/air';
+import { checkedAir } from '../lib/chat-parts';
 import { copyToSend } from '../lib/collection-out';
 import { forwardTo } from '../lib/forward';
 import { hiddenCollection } from '../lib/collection-place';
@@ -25,16 +27,17 @@ import { plainError } from '../lib/error-text';
 // here, and the space's Send to never reads a hidden place's Collection. A file other than a photo
 // is handed as a source read from its encrypted chunks (lib/collection-out.ts); the chat or group
 // picked opens in the hidden chats and sends it, as a photo or file picked there would. A radio
-// station's or TV channel's name and link (`text`, components/collection-radio.tsx sendLinkToChat)
-// go the same way, to the same chats only: a contact's chat sends it as a message once it opens,
-// a group's has it ready to send.
+// station or TV channel (its name and link, `text`, components/collection-radio.tsx sendToChat) goes
+// the same way, to the same chats only: the chat or group sends it once it opens, to play there.
 
 /** The most of a text sent from here: a name and a link. */
 const MOST_TEXT = 2200;
 
 export default function CollectionSendScreen() {
-  const params = useLocalSearchParams<{ collection?: string; text?: string }>();
+  const params = useLocalSearchParams<{ collection?: string; text?: string; air?: string; hls?: string }>();
   const text = String(params.text ?? '').trim().slice(0, MOST_TEXT);
+  const said = checkedAir({ k: params.air, h: params.hls === '1' });
+  const air = said && airShown(text, said) ? said : null;
   const colors = useColors();
   const open = useOpenHiddenPlace();
   const [sending, setSending] = useState<CollectionItem[] | null>(null);
@@ -75,7 +78,8 @@ export default function CollectionSendScreen() {
   async function choose(target: HiddenTarget) {
     if (!open || busy) return;
     if (text) {
-      forwardTo(target.to, { text, photo: null });
+      if (air) handAir(target.to, text, air);
+      else forwardTo(target.to, { text, photo: null });
       if (target.kind === 'group') open.openGroup?.(target.to.slice('group:'.length));
       else open.open(target.to.slice('contact:'.length));
       router.dismiss(hiddenScreens());
@@ -127,7 +131,7 @@ export default function CollectionSendScreen() {
           <Input value={query} onChangeText={setQuery} placeholder={t('Search chats')} accessibilityLabel={t('Search chats')} />
           <Text variant="caption" tone="muted">
             {text
-              ? t('The name and link go to the chat or group you pick: a chat sends them as it opens, a group has them ready to send. Only the chats of this hidden place are listed.')
+              ? t('It goes as soon as the chat or group you pick opens. Only the chats of this hidden place are listed.')
               : t('The files go as soon as the chat or group you pick opens. Only the chats of this hidden place are listed.')}
           </Text>
           {targets.length === 0 ? <Text tone="muted">{t('No chat matches.')}</Text> : null}

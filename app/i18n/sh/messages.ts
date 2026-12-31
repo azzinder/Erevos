@@ -782,6 +782,7 @@ export const messages: Record<string, string> = {
   'A file: {name}': 'Datoteka: {name}',
   'Nothing came to send.': 'Ništa nije stiglo za slanje.',
   'The photo or file goes as soon as the chat or group you pick opens. Never to hidden chats, nor as an SMS.': 'Fotografija ili datoteka ide čim se otvori razgovor ili grupa koju izabereš. Nikad u skrivene razgovore, ni kao SMS.',
+  'It goes as soon as the chat or group you pick opens, to play there at a tap. An SMS conversation or a chat of another network gets its name and link in the message field. Never to hidden chats.': 'Ide čim se otvori razgovor ili grupa koju izabereš, i tamo se pušta jednim dodirom. SMS razgovor ili razgovor druge mreže dobija ime i link u polju za poruku. Nikad u skrivene razgovore.',
   'It opens in the chat, group or SMS conversation you pick, in the message field, to read and send there. Never in hidden chats.': 'Otvara se u razgovoru, grupi ili SMS razgovoru koji izabereš, u polju za poruku, da ga tamo pročitaš i pošalješ. Nikad u skrivenim razgovorima.',
   'No chat matches.': 'Nijedan razgovor ne odgovara.',
   'Erevos chat': 'Erevos razgovor',

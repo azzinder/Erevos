@@ -83,17 +83,18 @@ export function seenMark(m: Pick<GroupMessage, 'got' | 'read'>, members: string[
 
 /**
  * What a member's message carries beyond itself, from its fields as they came, each checked or
- * left out: with words (`words`), a sticker, a place, a poll, a contact card, a preview or the
+ * left out: with words (`words`), a sticker, a place, a poll, a contact card, a station or channel, a preview or the
  * members named; with either, the message it answers and that it was forwarded.
  */
 export function groupPartsOf(value: Record<string, unknown>, words: boolean): GroupParts {
-  const { sticker, place, poll, preview, card } = words ? carriedOf(value) : {};
+  const { sticker, place, poll, preview, card, air } = words ? carriedOf(value) : {};
   return {
     ...(isTag(value.re) ? { re: value.re } : {}),
     ...(sticker ? { sticker } : {}),
     ...(place ? { place } : {}),
     ...(poll ? { poll } : {}),
     ...(card ? { card } : {}),
+    ...(air ? { air } : {}),
     ...(preview ? { preview } : {}),
     ...(value.forwarded === true ? { forwarded: true as const } : {}),
     ...(words && isMentions(value.named) ? { named: value.named } : {}),

@@ -115,6 +115,7 @@ import { PLAYS_LAST, StickerPicker } from '../components/stickers';
 import { LiveCard } from '../components/live-card';
 import { PlaceSheet } from '../components/place-sheet';
 import { CardSheet, saveCard } from '../components/card-share';
+import { useAir } from '../components/air-card';
 import { ProtectionLabel } from '../components/protection-label';
 import { ClearOffline } from '../components/clear-offline';
 import { TakesDetails, TakesLine, TakesSheet } from '../components/phone-takes';
@@ -150,6 +151,7 @@ import { cameAt, canPick, laterLabel, sendsAt, showsAt } from '../lib/later';
 import { inTurn, SAFETY_HOURS, safetyDue, stopSafety } from '../lib/safety';
 import { devicesTold, whereNow, whereSaysWay, type Protection } from '../lib/protection';
 import { ask, choose, confirm, ownPhotoOfCode } from '../lib/alert';
+import { airSentIn, takeAir } from '../lib/air';
 import { fasouliPaidLink, payAmount, takePay, type Pay } from '../lib/pay';
 import { contactLink, contactLinkName, offerFor, onContactOffered, parseContact, type ContactCode, type NostrCode, type Offer } from '../lib/contact-code';
 import { onInviteOffered, parseInvite, type Invite } from '../lib/relay-invite';
@@ -2565,6 +2567,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // one is. A chat that appears offline asks nothing, so it does not learn it either. It asks
   // again when a phone links nearby: the answer says whether it is theirs (lib/nearby.ts).
   const selectedHidden = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && c.hide);
+  // Plays the radio stations and TV channels sent in the chat, at a tap (components/air-card.tsx).
+  const air = useAir(!!hiddenKey, setNote);
   const selectedTor = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && c.tor === true);
   const selectedVoice = contacts.find((c) => `${CONTACT_PREFIX}${c.identity}` === selected)?.voice;
   const selectedLora = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && c.lora === true);
@@ -3860,7 +3864,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     const pay = takePay(initial);
     if (pay) void sendPay(pay, initial);
+    // A radio station or TV channel picked in the Collection for this chat (lib/air.ts).
+    const air = takeAir(initial);
     let sending = Promise.resolve();
+    if (air) sending = sending.then(() => send(undefined, false, air, initial));
     for (let shared = takeShared(initial); shared; shared = takeShared(initial)) {
       const one = shared;
       sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), initial));
@@ -3868,13 +3875,15 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }, [e2e]);
 
   // Files of these hidden chats' Collection handed over for a contact's chat (lib/hidden-send.ts), sent one after the other once the chat shows;
-  // and a radio station's or TV channel's name and link (app/collection-send.tsx), sent as a message's text.
+  // and a radio station or TV channel (app/collection-send.tsx), sent to play there at a tap.
   useEffect(() => {
     if (!hiddenKey || !e2e || !selected?.startsWith(CONTACT_PREFIX)) return;
     const peer = selected;
     let sending = Promise.resolve();
     const said = forwardedTo(peer)?.text;
     if (said) sending = sending.then(() => send(undefined, false, { text: said }, peer));
+    const air = takeAir(peer);
+    if (air) sending = sending.then(() => send(undefined, false, air, peer));
     for (let shared = takeShared(peer); shared; shared = takeShared(peer)) {
       const one = shared;
       sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), peer));
@@ -4536,10 +4545,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     return sendsAt({ choosing: choosingLater, picked: laterShown.current, kept: laterFor });
   }
 
-  // Whether what send() sends goes at that time: words typed, a sticker, a place, a poll or a card.
+  // Whether what send() sends goes at that time: words typed, a sticker, a place, a poll, a card, or a station or channel.
   // Not words forwarded, a nudge, or a payment request, just said yes to.
   function goesLater(content?: Content): boolean {
-    return !content || (!content.forwarded && !!(content.sticker || content.place || content.poll || content.card));
+    return !content || (!content.forwarded && !!(content.sticker || content.place || content.poll || content.card || content.air));
   }
 
   // Schedules words for the chat shown, with what they carry (`content`), and takes the time chosen.
@@ -6952,6 +6961,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     importedPlay: (file) => void playImported(file),
     choose: (message) => !message.sending && selection.toggle(message.id),
     saveCard: (card) => saveCard(card, !!hiddenKey),
+    air: (message) => {
+      stopPlaying.current?.();
+      void air.play(message, { sentIn: airSentIn(message.mine, !!message.forwarded, circuitOf(message.peer.slice(CONTACT_PREFIX.length))), tor: selectedTor });
+    },
+    airOpen: air.open,
     thread: openThread,
     takeBack: () => void takeBackPlace(),
     seek: (message, part) => {
@@ -10020,6 +10034,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         <IcsSheet events={shown ? icsEvents : null} at={remindPlace(hiddenKey ? 'place' : 'space')} onClose={() => setIcsEvents(null)} say={setNote} />
         <PollSheet visible={polling && shown} onClose={() => setPolling(false)} onSend={sendPoll} />
         <SketchSheet visible={sketching && shown} onClose={() => setSketching(false)} onSend={sendSketch} />
+        {air.screens}
         <CardSheet visible={sharingCard && shown} onClose={() => setSharingCard(false)} onSend={sendCard} among={among} />
         <PlaceSheet
           visible={placing && shown}

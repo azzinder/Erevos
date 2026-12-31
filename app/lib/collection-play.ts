@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { itemsWhole, keepPositions, loadCollection, placeIsOpen, positionOf, type CollectionChannel, type CollectionItem, type CollectionPlace, type CollectionStation } from '../lock/collection-data';
 import type { FileRef } from '../lock/attachment-files';
@@ -126,6 +126,7 @@ function rememberList(place: CollectionPlace | null, list: CollectionItem[]): vo
   videos = list.map((i) => playKind(i) === 'video');
   listPlace = place;
   station = false;
+  liveChanged();
 }
 
 // The files of the list that plays, and the link of the station or channel that plays, for a TV.
@@ -149,6 +150,26 @@ export function castableAt(index: number): Castable | null {
 
 // Whether what plays is a station: nothing of it is kept, and it has no length.
 let station = false;
+
+// Whoever shows whether a station or channel of theirs is the one playing (useLive).
+const liveListeners = new Set<() => void>();
+const liveChanged = () => liveListeners.forEach((listener) => listener());
+const onLiveChange = (listener: () => void) => {
+  liveListeners.add(listener);
+  return () => void liveListeners.delete(listener);
+};
+
+/** The id of the station or channel that was played last and not let go of since, or null: whether it plays now, the player says (usePlayer). */
+export const liveId = (): string | null => (station ? (ids[0] ?? null) : null);
+
+/** Whether the station or channel `id` is that one, for what shows it: a card in a chat (components/air-card.tsx). */
+export function useLive(id: string): boolean {
+  return useSyncExternalStore(
+    onLiveChange,
+    () => liveId() === id,
+    () => false,
+  );
+}
 
 /** Whether what plays now is an internet radio station. */
 export const stationPlaying = (): boolean => station;
@@ -233,6 +254,7 @@ function rememberLive(live: { id: string; name: string }, video: boolean, viaTor
   pendingPlace = null;
   station = true;
   stationTor = viaTor;
+  liveChanged();
 }
 
 /** The name of the file at `index` in the list playing, and its id in the Collection. */
@@ -314,6 +336,7 @@ export async function stopPlaying(): Promise<void> {
   listPlace = null;
   pendingPlace = null;
   station = false;
+  liveChanged();
 }
 
 /** The place's Stop playing when the space locks changed while its list plays. */
@@ -445,6 +468,7 @@ export function collectionPanic(): void {
   station = false;
   listItems = [];
   liveLink = null;
+  liveChanged();
   if (DESK) {
     deskLockCancel();
     dropCollectionMemory();

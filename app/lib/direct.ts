@@ -86,9 +86,10 @@ export function onDirect(listener: () => void): () => void {
 
 // The warnings (lib/ip-warning.ts) the switch covers, by network and act: Erevos's own before what
 // is sent in a chat or a group, a call, a file on a server a contact chose, a place on a contact's
-// relay taken from their invite, a station or a channel of the Collection played straight; and the
+// relay taken from their invite, a station or a channel of the Collection, or one sent in a chat,
+// played straight; and the
 // code of 8 digits that pairs two phones on public Nostr relays. Another network's are its own to say.
-const QUIET: readonly string[] = ['erevos|send', 'erevos|call', 'erevos|file', 'erevos|relay', 'erevos|station', 'erevos|channel', 'nostr|pair'];
+const QUIET: readonly string[] = ['erevos|send', 'erevos|call', 'erevos|file', 'erevos|relay', 'erevos|station', 'erevos|channel', 'erevos|air', 'nostr|pair'];
 
 /**
  * Whether `warning` is not said, as direct connections are on and cover it: of hidden chats
