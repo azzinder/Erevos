@@ -390,6 +390,37 @@ carries them only sealed.
 - [~] **From other chats:** a message of {+a Matrix, XMPP, Nostr or }{-an }SMS {+chat}{-conversation} can come here too, with a reminder: **Remind
   me** in its menu.
 
+### The Agenda {#agenda}
+
+Chat with myself has two tabs at the top: **Notes**, as above, and **Agenda**, which shows what is ahead of you by day.
+It holds the events you write, the notes that have a reminder, and the appointments you agree in your chats. All of it
+stays encrypted in the space, as your notes do, and goes only to your own linked devices.
+
+- **An event:** **New event** takes a title, a day and an hour, or **Whole day**, a place, how often it comes again, and
+  how long before you are reminded. The phone's notice says only that there is a reminder, never what it says.
+- **Week:** a grid of days and hours. Hold an event for a moment and drag it to another hour or day (with a mouse, just drag
+  it); **Undo** puts it back. Tap an empty place for a new event there. A screen reader moves it with its own actions.
+- **An appointment with someone:** in a chat or a group, **+** → **Appointment** sends a time to agree on. The other
+  side answers **Yes**, **No** or **Another time**, and only with a yes is it in both Agendas. Drag an agreed one, and the new
+  time goes to them first: until they say yes, the old one holds. Either of you can cancel it. An Erevos from before this
+  shows it as a poll.
+- **Other calendars** show here too, each in its own colour, and are **only read**: Erevos writes nothing in them. On
+  Android those of the phone (Google, Samsung and others), once you allow it, and on any device one by its link (Proton
+  and others), which is asked for each time the Agenda opens. Whoever has such a link can read that calendar, and its
+  server sees your internet address, unless Tor carries it. The links are kept encrypted, on this device only.
+- **Send in a chat** sends an event of another calendar as an appointment: its title, time and place, which you see and
+  can change first, never its guests, notes or links. With **Send its changes too** on, as it is at first, a change of its
+  time, title or place goes to the chat too, once you open Erevos. An event deleted there asks you first whether to tell them.
+- **Bring events in once** copies the events of the next year from a calendar file (.ics) or from the phone, to move and
+  change as you like. Brought in again, nothing comes twice.
+- **Hidden chats** have an Agenda of their own, inside their own Chat with myself. For an appointment there,
+  **Show in my open Agenda too**, off at first, puts only **Busy**, or a name you write, and its time in the open one: never
+  with whom, nor where it is from. Whoever opens your chats sees that much. From hidden chats, later changes of an event of another
+  calendar are not sent by themselves.
+
+**Why:** a calendar tells a great deal about a person, so what you agree here is on no calendar service: only on your
+devices and on those of the people you agreed it with.
+
 ### Moving around with swipes
 
 - **Back:** swipe to the right anywhere on a screen to go back, as the back arrow does. A round arrow comes out at
@@ -575,6 +606,10 @@ and later from an address that changes with it. So someone listening in one plac
 that it is the same phone, from Erevos at least. Links that are up stay up. Phones with an older {=Erevos} find yours,
 and yours them, as before.
 
+**Rest for a while:** for 15 minutes or an hour Erevos looks for no phone nearby, which spares the battery, and then looks again
+by itself. **Bluetooth, long range**, off at first, reaches phones farther off, more slowly, while Erevos is on the
+screen; both phones need it on and a Bluetooth that can do it.
+
 ## Over a LoRa radio {#lora}
 
 With a Meshtastic LoRa radio linked to the phone by Bluetooth or a USB-C cable, Erevos reaches Erevos with a radio on the same mesh,
@@ -660,6 +695,11 @@ never for what other phones would have it carry.
 > A LoRa radio is heard kilometres away, and its signal can be traced to where it is, quiet or not. What Erevos sends
 > stays end-to-end encrypted, but anyone with a radio can tell that yours sends, when and how much. With
 > **Said to all in reach**, anyone with a radio can also read its name and where it is.
+
+**Same settings as the others:** two radios hear each other only with the same settings. On the LoRa screen, **Show mine** or **Copy mine**
+gives yours to the others as a code that starts with EREVOS-LORA, and **Paste theirs here** compares it with yours and offers to
+set your radio the same. It asks first when the region changes. When a message does not go out over LoRa, Erevos
+says why, as the radio said it.
 
 ## Where you are, live {#live}
 
@@ -1464,6 +1504,12 @@ Press and hold a message for its menu: the reactions at the top, then what you c
 
 Reactions, replies, pins and edits travel inside the encryption, like the messages.
 
+- **Double tap:** two quick taps on a message send your quick reaction, a heart at first, and two more take it back. Choose
+  another, or none, in **Settings** → **Appearance**.
+- **Read aloud:** a voice of the phone or computer reads the message. Only a voice kept on the device is used, never one that asks a server;
+  without one, Erevos says where to install it.
+- **Long messages** show folded, with **Show more** under them.
+
 ### How words look
 
 Marks typed around words change how they show, in chats and groups, as in WhatsApp and Signal: \`*bold*\`,
@@ -1524,6 +1570,8 @@ Open a chat, tap its name and then **Block screenshots**: on Android, neither ph
 
 - **Android only:** {=Erevos} on an iPhone, on a computer, in a browser or on Sailfish cannot block screenshots, and the chat says so there.
 - **Not a guarantee:** a photo of the screen taken with another camera, or a changed app, still keeps it.
+- **Tell of screenshots,** in the same place, blocks nothing: when one of you takes a screenshot of the chat, the chat says so to
+  both. Only Android 14 and later can tell, and only of one taken with the phone's buttons. So no word of one is no promise.
 
 ### Notifications for this chat
 
@@ -1557,6 +1605,10 @@ own: a linked device keeps its own, and the other phone learns nothing of them.
 - **A closed space, and hidden chats while closed without Receive while closed,** do not know which chat a message came
   in, so they tell of it as the app's settings say.
 - **Only on Android** for now: the web app tells of every chat as its settings say.
+
+**Reply from the notice** (Android): the notice never says who wrote. Give a chat a sign only you know, 🌻 say, and it
+gets a second, silent notice with that sign and **Reply**; Android asks for the phone's own lock before it takes your answer. Never for
+hidden chats, nor for a chat locked with a PIN.
 
 ### Voice messages
 
@@ -1626,6 +1678,10 @@ repacks it for it, and where a browser cannot play one, Erevos says so.
 - **While it plays** the sound is unsealed in Erevos's cache, and deleted once it stops. If Erevos is closed while it
   records or plays, what was left goes the next time a chat opens.
 
+**Plays on:** leave the chat while a voice message plays, and it goes on, with a small bar to pause it, change its speed
+or stop it. While you record, the pause button stops for a moment and goes on in the same message. A recording cut short because you left
+the chat waits there, in memory only, to hear or to send. In hidden chats both end with the chat.
+
 ### Photos and files
 
 In a contact's chat, tap **+** beside the message field, which opens where the keyboard was, then **Photo** to pick one
@@ -1669,6 +1725,14 @@ disappearing setting.
 - **Saved** photos and files are outside Erevos, not sealed: anyone with the phone can open them.
 - **Through the server only:** files need its file store, even when the contact is nearby. A server older than this
   version cannot take files: update it.
+- **Several photos together:** pick up to 20, or share them to Erevos from another app, and they show first in one sheet: put words with them, take one
+  out, add another, and send them as one block, with the words under it. Each is still a message of its own.
+- **Change a photo before it goes:** **Cover** puts a solid black box over a face, a name or a number, and nothing
+  under it leaves the phone. **Find the faces**, on Android, looks for them on the phone itself and can miss one turned aside or small, so
+  look at the whole photo. **Cut** and **Draw** do what they say.
+- **A video,** on Android, can be cut to a part of it or made smaller before it goes, on the phone alone.
+- **Scan a paper** (Android), under **+**: photograph a page, put the four corners on its edge if Erevos did not find it, and
+  send one or more pages as a PDF. All of it is made on the phone.
 
 ### More under +
 
@@ -1972,6 +2036,14 @@ space, otherwise only say that a message came, or ring with no name, if you let 
 > messages can stay for a while in the phone's storage, sealed like the rest, until something is written over them.
 > Messages sent or received nearby are kept the same way.
 
+**From a headset, a watch or the car** (Android): turn it on in **Settings** → **Calls**, and their button answers, ends and
+mutes an Erevos call. The phone then knows that an Erevos call is on, never with whom. Off at first, and never for hidden chats.
+
+**In a small window** (Android): leave Erevos during a video call, and the picture goes on in a corner. Never for hidden
+chats. **Blur around me** (Android), in a video call, blurs what is behind you on the phone itself, before the picture leaves
+it. In a group call, **Raise hand** tells the others that you want to speak. The call screen says which way the call goes: straight
+between the phones, or through a call server, which cannot hear it.
+
 ### Why Erevos asks for permissions (Android) {#permissions}
 
 **Settings** → **General** → **Permissions** lists each thing Android lets Erevos do, with what it is for and a button
@@ -2165,6 +2237,9 @@ Every path is end-to-end encrypted: no server and no phone in between can read w
 [~] | **Waiting. It is too long for SMS.** | Nothing: it goes once the server or their phone nearby can take it. Or send it in shorter parts. |
 | **Not sent. The server does not have this contact's queue any more.** | Ask them to write to you, or for their new contact link. |
 | **This build cannot encrypt, so chats through the server are off.** | Build the app again: this build is older than its encryption. |
+
+**Your network,** at the foot of **Ways**, counts what went and came by each way since the space opened: the server, Tor, Nostr, phones nearby and LoRa. It is
+kept in memory only and says nothing of whom it was for.
 
 ## Erevos on your own servers {#own-servers}
 
@@ -3761,6 +3836,13 @@ On a computer and in the web app it does not exist.
 whoever holds the unlocked phone a moment sees your chats in it. The setting is the same in every space so that it
 tells nothing of which space opened.
 
+**Apps that read the screen** (Android), under **Privacy and security**: an app with Android's Accessibility permission
+can read what is open on the screen, in every app, and no encryption stops it. Erevos lists those that have the permission, tells you of a new one,
+and with **Keep Erevos from them** lets only those that say they help people with a disability read it.
+
+**On Windows** the same page can hide Erevos's window from screenshots, recordings and a shared screen. A program already on the computer can
+still read it in other ways.
+
 ### Fingerprint or face
 
 On Android 11 and later, with a fingerprint or face set up in the phone's settings, Erevos can open with it too. It
@@ -4807,6 +4889,9 @@ always reads well, on glass too.
   to move a button; **First order** puts them back. It is the phone's, the same in every space.
 - **Vibrate on touch** (Android): a short buzz when you tap a key of the keypad, Send, Enter or a switch, and when a menu opens; never while you scroll. On unless turned off here. It is the phone's, the same in every space.
 
+- **Search at the bottom:** puts the search beside **Add a contact**, and its field right over the keyboard, for a large
+  phone held in one hand. Off at first.
+
 ## On a computer {#desktop}
 
 Erevos also runs on a computer, Linux, macOS or Windows, as an app of its own. It chats through a server, end-to-end
@@ -4856,6 +4941,8 @@ there unless you choose it with \`--plain-secrets\`: no password slot lies there
   answered or ends.
 - **Tested so far** on Linux. The Mac and Windows versions are built and opened on GitHub's computers, not yet by a
   person.
+- **From the keyboard:** Ctrl+K searches the chats, Alt+↓ and Alt+↑ go to the next and the one before, ↑ in an empty
+  field changes your last message, Shift+Enter makes a new line, and Ctrl+/ shows the list. On a Mac, ⌘ works as Ctrl does.
 
 ## Linked devices {#devices}
 
@@ -5427,6 +5514,9 @@ hold what the table above lists, for as long as they are kept.
 holds LPHL's other machine, where the daily copies are kept, encrypted; LPHL's sign-in
 (Authentik), which sees each sign-in with LPHL; and for the web app with notices while closed, the push service of the
 browser (Apple, Google or Mozilla), which sees that a notice came, never what.
+
+**Each promise and its check:** the page [What Erevos promises](https://github.com/azzinder/Erevos/blob/main/docs/promises.md) lists what Erevos promises about your messages, with the
+code that keeps each promise and the check that fails if it stops being kept. It is no audit.
 
 ## Licence {#licence}
 

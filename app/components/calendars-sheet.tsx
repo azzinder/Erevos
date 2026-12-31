@@ -89,7 +89,7 @@ export function CalendarsSheet({ visible, at, calendars, onChanged, onClose, say
       added > 0 ? plural(added, '{n} event brought in.', '{n} events brought in.') : '',
       changed > 0 ? plural(changed, '{n} that was here changed.', '{n} that were here changed.') : '',
       added === 0 && changed === 0 ? (same > 0 ? t('Nothing new: all of it is here already.') : t('Nothing from now on was found in it.')) : '',
-      full + more > 0 ? plural(full + more, '{n} did not fit.', '{n} did not fit.') : '',
+      full + more > 0 ? t('{n} did not fit.', { n: full + more }) : '',
     ]
       .filter(Boolean)
       .join(' ');

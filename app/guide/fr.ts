@@ -434,6 +434,37 @@ appareils, chiffrées de bout en bout entre eux comme tes discussions : le serve
 - [~] **Depuis d’autres discussions :** un message d’une {+discussion Matrix, XMPP, Nostr ou }{-conversation }SMS peut aussi venir ici, avec
   un rappel : **Me rappeler** dans son menu.
 
+### L’Agenda {#agenda}
+
+La Discussion avec moi-même a deux onglets en haut : **Notes**, comme ci-dessus, et **Agenda**, qui montre jour par jour ce qui t’attend.
+Il contient les événements que tu écris, les notes avec un rappel et les rendez-vous convenus dans tes discussions. Tout
+reste chiffré dans l’espace, comme tes notes, et ne va qu’à tes propres appareils liés.
+
+- **Un événement :** **Nouvel événement** prend un titre, un jour et une heure, ou **Toute la journée**, un lieu, à quel rythme il revient et
+  combien de temps avant le rappel vient. La notification du téléphone dit seulement qu’il y a un rappel, jamais ce qu’il dit.
+- **Semaine :** une grille de jours et d’heures. Garde le doigt un instant sur un événement et fais-le glisser vers une autre heure ou un autre jour (avec une souris, fais-le
+  simplement glisser) ; **Annuler** le remet. Touche un endroit vide pour un nouvel événement à cet endroit. Un lecteur d’écran le déplace avec ses propres actions.
+- **Un rendez-vous avec quelqu’un :** dans une discussion ou un groupe, **+** → **Rendez-vous** envoie une heure à convenir. L’autre
+  répond **Oui**, **Non** ou **Une autre heure**, et ce n’est qu’avec un oui qu’il est dans les deux Agendas. Si tu en déplaces un déjà convenu, la nouvelle
+  heure lui est d’abord envoyée : jusqu’à son oui, l’ancienne tient. Chacun peut l’annuler. Un Erevos plus ancien
+  le montre comme un sondage.
+- **Autres calendriers** s’affichent aussi ici, chacun dans sa couleur, et sont **seulement lus** : Erevos n’y écrit rien. Sur
+  Android, ceux du téléphone (Google, Samsung et d’autres), une fois que tu l’autorises, et sur tout appareil un calendrier par son lien (Proton
+  et d’autres), consulté à chaque ouverture de l’Agenda. Quiconque a un tel lien peut lire ce calendrier, et son
+  serveur voit ton adresse internet, sauf si Tor la porte. Les liens sont gardés chiffrés, sur cet appareil seulement.
+- **Envoyer dans une discussion** envoie un événement d’un autre calendrier comme un rendez-vous : son titre, son heure et son lieu, que tu vois et
+  peux changer avant, jamais ses invités, ses notes ou ses liens. Avec **Envoyer aussi ses changements** activé, comme au départ, un changement
+  d’heure, de titre ou de lieu va aussi dans la discussion dès que tu ouvres Erevos. Si l’événement y est supprimé, on te demande d’abord s’il faut l’annoncer.
+- **Importer des événements une fois** copie les événements de l’année à venir depuis un fichier de calendrier (.ics) ou depuis le téléphone, à déplacer et
+  à changer comme tu veux. Importés à nouveau, rien ne vient en double.
+- **Les discussions masquées** ont leur propre Agenda, dans leur propre Discussion avec moi-même. Pour un rendez-vous là-bas,
+  **Montrer aussi dans mon Agenda ouvert**, désactivé au départ, ne met dans l’Agenda ouvert que **Occupé**, ou un nom que tu écris, et son heure : jamais
+  avec qui, ni d’où cela vient. Quiconque ouvre tes discussions voit cela. Depuis les discussions masquées, les changements ultérieurs d’un événement d’un autre
+  calendrier ne partent pas d’eux-mêmes.
+
+**Pourquoi :** un calendrier en dit très long sur une personne, donc ce que tu conviens ici n’est sur aucun service de calendrier : seulement sur tes
+appareils et sur ceux des personnes avec qui tu l’as convenu.
+
 ### Se déplacer par balayage
 
 - **Retour :** balaie vers la droite n’importe où sur un écran pour revenir en arrière, comme le fait la flèche de
@@ -644,6 +675,10 @@ et sous Android 8 et plus depuis une adresse qui change avec lui. Quelqu’un qu
 peut donc pas savoir que c’est le même téléphone, du moins par Erevos. Les liaisons établies le restent. Les téléphones
 avec un {=Erevos} plus ancien trouvent le vôtre, et le vôtre les trouve, comme avant.
 
+**Se reposer un moment :** pendant 15 minutes ou une heure, Erevos ne cherche aucun téléphone proche, ce qui épargne la batterie, puis cherche à nouveau
+de lui-même. **Bluetooth longue portée**, désactivé au départ, atteint des téléphones plus éloignés, plus lentement, tant qu’Erevos est à
+l’écran ; les deux téléphones doivent l’avoir activé, avec un Bluetooth qui en est capable.
+
 ## Par une radio LoRa {#lora}
 
 Avec une radio LoRa Meshtastic connectée au téléphone en Bluetooth ou par un câble USB-C, Erevos joint un autre Erevos qui a une radio sur le
@@ -736,6 +771,11 @@ d’autre ne peut les prendre, jamais à ce que d’autres téléphones voudraie
 > Une radio LoRa s’entend à des kilomètres, et son signal peut être localisé, qu’elle se taise ou non. Ce qu’Erevos
 > envoie reste chiffré de bout en bout, mais quiconque a une radio peut savoir que la tienne émet, quand et combien.
 > Avec **Annoncés à tous à portée**, quiconque a une radio peut aussi lire son nom et sa position.
+
+**Mêmes réglages que les autres :** deux radios ne s’entendent qu’avec les mêmes réglages. Sur l’écran LoRa, **Montrer les miens** ou **Copier les miens**
+donne les tiens aux autres sous forme d’un code qui commence par EREVOS-LORA, et **Colle les leurs ici** le compare aux tiens et propose de
+régler ta radio pareil. Il demande d’abord si la région change. Quand un message ne part pas par LoRa, Erevos
+dit pourquoi, comme la radio l’a dit.
 
 ## Où tu es, en direct {#live}
 
@@ -1663,6 +1703,12 @@ Appuie longuement sur un message pour ouvrir son menu : les réactions en haut, 
 
 Les réactions, réponses, épingles et modifications voyagent à l’intérieur du chiffrement, comme les messages.
 
+- **Double appui :** deux appuis rapides sur un message envoient ta réaction rapide, un cœur au départ, et deux autres la retirent. Choisis-en
+  une autre, ou aucune, dans **Réglages** → **Apparence**.
+- **Lire à voix haute :** une voix du téléphone ou de l’ordinateur lit le message. Seule une voix gardée sur l’appareil sert, jamais une qui interroge un serveur ;
+  s’il n’y en a pas, Erevos dit où l’installer.
+- **Les longs messages** s’affichent repliés, avec **Voir plus** dessous.
+
 ### Comment les mots s’affichent
 
 Les marques tapées autour des mots changent leur aspect, dans les discussions et les groupes, comme dans WhatsApp et
@@ -1735,6 +1781,8 @@ Ouvre une discussion, touche son nom puis **Bloquer les captures d’écran** : 
 
 - **Seulement sous Android :** {=Erevos} sur un iPhone, sur un ordinateur, dans un navigateur ou sous Sailfish ne peut pas bloquer les captures d’écran, et la discussion le dit là.
 - **Pas une garantie :** une photo de l’écran prise avec un autre appareil, ou une appli modifiée, la garde quand même.
+- **Signaler les captures d’écran,** au même endroit, ne bloque rien : quand l’un de vous fait une capture de la discussion, la discussion vous le dit à tous
+  les deux. Seul Android 14 ou plus récent peut le dire, et seulement pour une capture faite avec les boutons du téléphone. L’absence de signalement ne promet donc rien.
 
 ### Notifications de cette discussion
 
@@ -1772,6 +1820,10 @@ téléphone n’en sait rien.
 - **Un espace fermé, et les discussions masquées fermées sans « Recevoir une fois fermées »,** ne savent pas dans quelle
   discussion un message est arrivé, et le signalent donc comme le disent les réglages de l’app.
 - **Seulement sur Android** pour l’instant : l’app web signale chaque discussion comme le disent ses réglages.
+
+**Répondre depuis la notification** (Android) : la notification ne dit jamais qui a écrit. Donne à une discussion un signe que toi seul connais, 🌻 par exemple, et elle
+a une seconde notification, silencieuse, avec ce signe et **Répondre** ; Android demande le verrou du téléphone avant d’accepter ta réponse. Jamais pour
+les discussions masquées, ni pour une discussion verrouillée par un PIN.
 
 ### Messages vocaux
 
@@ -1847,6 +1899,10 @@ ne peut pas en lire un, Erevos le dit.
 - **Pendant la lecture**, le son est descellé dans le cache d’Erevos, et supprimé dès qu’il s’arrête. Si Erevos est
   fermé pendant qu’il enregistre ou joue, ce qui restait s’en va à la prochaine ouverture d’une discussion.
 
+**Continue de jouer :** quitte la discussion pendant qu’un message vocal joue, et il continue, avec une petite barre pour le mettre en pause, changer sa vitesse
+ou l’arrêter. Pendant l’enregistrement, le bouton pause arrête un moment et reprend dans le même message. Un enregistrement coupé parce que tu as quitté
+la discussion y attend, en mémoire seulement, d’être écouté ou envoyé. Dans les discussions masquées, les deux s’arrêtent avec la discussion.
+
 ### Photos et fichiers
 
 Dans la discussion d’un contact, appuie sur **+** à côté du champ de message, qui s’ouvre là où était le clavier, puis
@@ -1894,6 +1950,14 @@ le réglage éphémère de la discussion.
 - **Enregistrés**, les photos et fichiers sont hors d’Erevos, non scellés : quiconque a le téléphone peut les ouvrir.
 - **Par le serveur seulement :** les fichiers ont besoin de son stockage de fichiers, même quand le contact est proche.
   Un serveur plus ancien que cette version ne peut pas prendre de fichiers : mets-le à jour.
+- **Plusieurs photos ensemble :** choisis-en jusqu’à 20, ou partage-les vers Erevos depuis une autre application, et elles s’affichent d’abord sur une feuille : écris quelque chose avec, retires-en
+  une, ajoutes-en une autre, et envoie-les en un bloc, avec les mots dessous. Chacune reste un message à part.
+- **Changer une photo avant qu’elle parte :** **Cacher** pose un cadre tout noir sur un visage, un nom ou un numéro, et rien
+  de ce qui est dessous ne quitte le téléphone. **Trouver les visages**, sur Android, les cherche sur le téléphone même et peut en manquer un tourné ou petit,
+  regarde donc toute la photo. Il y a aussi **Rogner** et **Dessiner**.
+- **Une vidéo,** sur Android, peut être coupée à une partie ou réduite avant de partir, sur le téléphone seul.
+- **Numériser un papier** (Android), sous **+** : photographie une page, place les quatre coins sur son bord si Erevos ne l’a pas trouvé, et
+  envoie une ou plusieurs pages en PDF. Tout est fait sur le téléphone.
 
 ### Plus sous +
 
@@ -2246,6 +2310,14 @@ message est arrivé, ou sonnent sans nom, si tu le leur permets.
 > elles. Les messages supprimés peuvent rester un moment dans le stockage du téléphone, scellés comme le reste, jusqu’à
 > ce que quelque chose soit écrit par-dessus. Les messages envoyés ou reçus à proximité sont gardés de la même façon.
 
+**Depuis un casque, une montre ou la voiture** (Android) : active-le dans **Réglages** → **Appels**, et leur bouton répond, raccroche et
+coupe le micro d’un appel Erevos. Le téléphone sait alors qu’un appel Erevos est en cours, jamais avec qui. Désactivé au départ, et jamais pour les discussions masquées.
+
+**Dans une petite fenêtre** (Android) : quitte Erevos pendant un appel vidéo, et l’image continue dans un coin. Jamais pour les discussions
+masquées. **Flouter autour de moi** (Android), dans un appel vidéo, floute ce qui est derrière toi sur le téléphone même, avant que l’image
+le quitte. Dans un appel de groupe, **Lever la main** dit aux autres que tu veux parler. L’écran d’appel dit par où passe l’appel : directement
+entre les téléphones, ou par un serveur d’appels, qui ne peut pas l’entendre.
+
 ### Pourquoi Erevos demande des autorisations (Android) {#permissions}
 
 **Réglages** → **Général** → **Autorisations** liste chaque chose qu’Android laisse faire à Erevos, avec ce à quoi
@@ -2468,6 +2540,9 @@ envoies.
 [~] | **En attente. Il est trop long pour un SMS.** | Rien : il part dès que le serveur ou son téléphone à proximité peut le prendre. Ou envoie-le en parties plus courtes. |
 | **Non envoyé. Le serveur n’a plus la file d’attente de ce contact.** | Demande-lui de t’écrire, ou son nouveau lien de contact. |
 | **Cette version ne peut pas chiffrer, donc les discussions par le serveur sont désactivées.** | Recompile l’app : cette version est plus ancienne que son chiffrement. |
+
+**Ton réseau,** en bas de **Voies**, compte ce qui est parti et arrivé par chaque voie depuis l’ouverture de l’espace : le serveur, Tor, Nostr, les téléphones proches et LoRa. C’est
+gardé en mémoire seulement et ne dit rien de pour qui c’était.
 
 ## Erevos sur tes propres serveurs {#own-servers}
 
@@ -4261,6 +4336,13 @@ réglage est celui du téléphone, le même dans chaque espace. Sur un ordinateu
 s’ouvre à nouveau, et qui tient un instant le téléphone déverrouillé y voit tes discussions. Le réglage est le même
 dans chaque espace pour ne rien dire de l’espace qui s’est ouvert.
 
+**Applications qui lisent l’écran** (Android), sous **Confidentialité et sécurité** : une application ayant l’autorisation d’Accessibilité d’Android
+peut lire ce qui est ouvert à l’écran, dans toute application, et aucun chiffrement ne l’arrête. Erevos montre celles qui ont l’autorisation, te signale une nouvelle,
+et avec **Tenir Erevos à l’écart** ne se laisse lire que par celles qui disent aider les personnes handicapées.
+
+**Sous Windows,** la même page peut cacher la fenêtre d’Erevos aux captures, aux enregistrements et à un écran partagé. Un programme déjà présent sur l’ordinateur peut
+encore la lire autrement.
+
 ### Empreinte digitale ou visage
 
 Sur Android 11 et plus récent, avec une empreinte digitale ou un visage configuré dans les réglages du téléphone, Erevos
@@ -5485,6 +5567,9 @@ pour que le texte se lise toujours bien, sur le verre aussi.
   déplacer un bouton ; **Ordre initial** les remet en place. Il est au téléphone, le même dans chaque espace.
 - **Vibrer au toucher** (Android) : une brève vibration quand tu touches une touche du clavier, Envoyer, Entrée ou un interrupteur, et quand un menu s’ouvre ; jamais pendant le défilement. Activée, sauf si tu l’éteins ici. Elle est celle du téléphone, la même dans chaque espace.
 
+- **Recherche en bas :** met la recherche à côté de **Ajouter un contact**, et son champ juste au-dessus du clavier, pour un grand
+  téléphone tenu d’une main. Désactivé au départ.
+
 ## Sur un ordinateur {#desktop}
 
 Erevos fonctionne aussi sur un ordinateur, sous Linux, macOS ou Windows, comme une appli à part entière. Il discute par
@@ -5542,6 +5627,8 @@ reste non scellé par surprise.
   jusqu’à ce que l’appel soit décroché ou se termine.
 - **Testé jusqu’ici** sous Linux. Les versions Mac et Windows sont compilées et ouvertes sur les ordinateurs de GitHub,
   pas encore par une personne.
+- **Au clavier :** Ctrl+K cherche dans les discussions, Alt+↓ et Alt+↑ vont à la suivante et à la précédente, ↑ dans un champ
+  vide change ton dernier message, Maj+Entrée fait une nouvelle ligne et Ctrl+/ montre la liste. Sur un Mac, ⌘ fait comme Ctrl.
 
 ## Appareils associés {#devices}
 
@@ -6183,6 +6270,9 @@ l’autre machine de LPHL, où les copies quotidiennes sont gardées chiffrées 
 connexion de LPHL (Authentik), qui voit chaque connexion avec LPHL ; et pour l’app web avec les notifications quand elle
 est fermée, le service push du navigateur (Apple, Google ou Mozilla), qui voit qu’une notification est arrivée, jamais
 quoi.
+
+**Chaque promesse et sa vérification :** la page [Ce que promet Erevos](https://github.com/azzinder/Erevos/blob/main/docs/promises.md) (en anglais) dit ce qu’Erevos promet sur tes messages, avec
+le code qui tient chaque promesse et la vérification qui échoue si elle n’est plus tenue. Ce n’est pas un audit.
 
 ## Licence {#licence}
 

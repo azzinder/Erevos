@@ -404,6 +404,37 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
 - [~] **Iz drugih razgovora:** poruka iz {+razgovora na Matrixu, XMPP-u, Nostru ili SMS-a}{-SMS razgovora} može doći i ovdje, s podsjetnikom:
   **Podsjeti me** u njenom meniju.
 
+### Agenda {#agenda}
+
+Razgovor sa sobom ima gore dvije kartice: **Bilješke**, kao iznad, i **Agenda**, koja po danima pokazuje šta te čeka.
+U njoj su događaji koje upišeš, bilješke s podsjetnikom i dogovori iz tvojih razgovora. Sve
+ostaje šifrovano u prostoru, kao i bilješke, i ide samo na tvoje povezane uređaje.
+
+- **Događaj:** **Novi događaj** ima naslov, dan i sat ili **Cijeli dan**, mjesto, koliko se često ponavlja i
+  koliko prije želiš podsjetnik. Obavijest telefona kaže samo da podsjetnik postoji, nikad šta u njemu piše.
+- **Sedmica:** mreža dana i sati. Zadrži događaj na trenutak i prevuci ga na drugi sat ili dan (mišem ga samo
+  prevuci); **Poništi** ga vraća. Dodirni prazno mjesto za novi događaj tu. Čitač ekrana ga pomjera svojim radnjama.
+- **Dogovor s nekim:** u razgovoru ili grupi, **+** → **Dogovor** šalje vrijeme za dogovor. Druga
+  strana odgovara **Da**, **Ne** ili **Drugo vrijeme**, i tek kad kaže da, dogovor je u obje Agende. Ako prevučeš već dogovoren, novo
+  vrijeme prvo ide drugoj strani: dok ne kaže da, važi staro. Otkazati ga može bilo ko od vas dvoje. Stariji Erevos
+  ga prikazuje kao anketu.
+- **Drugi kalendari** se također vide ovdje, svaki u svojoj boji, i **samo se čitaju**: Erevos u njih ništa ne upisuje. Na
+  Androidu oni s telefona (Google, Samsung i drugi), kad to dozvoliš, a na svakom uređaju jedan preko linka (Proton
+  i drugi), koji se pita svaki put kad se otvori Agenda. Ko ima takav link može čitati taj kalendar, a njegov
+  server vidi tvoju internet adresu, osim ako ide kroz Tor. Linkovi se čuvaju šifrovani, samo na ovom uređaju.
+- **Pošalji u razgovor** šalje događaj iz drugog kalendara kao dogovor: naslov, vrijeme i mjesto, koje vidiš i
+  možeš prvo promijeniti, nikad njegove goste, bilješke ili linkove. Uz uključeno **Šalji i promjene**, kako je na početku, i promjena
+  vremena, naslova ili mjesta ide u razgovor čim otvoriš Erevos. Ako se događaj tamo obriše, prvo te pita da li da to javi.
+- **Donesi događaje jednom** kopira događaje za narednu godinu iz datoteke kalendara (.ics) ili s telefona, da ih pomjeraš i
+  mijenjaš kako želiš. Ako ih doneseš ponovo, ništa ne dolazi dvaput.
+- **Skriveni razgovori** imaju svoju Agendu, u svom vlastitom Razgovor sa sobom. Za dogovor odatle,
+  **Prikaži i u mojoj otvorenoj Agendi**, na početku isključeno, u otvorenu stavlja samo **Zauzeto**, ili ime koje upišeš, i vrijeme: nikad
+  s kim, ni odakle je. Toliko vidi ko otvori tvoje razgovore. Iz skrivenih razgovora kasnije promjene događaja iz drugog
+  kalendara ne šalju se same.
+
+**Zašto:** kalendar govori jako mnogo o čovjeku, zato ono što ovdje dogovoriš nije ni na jednom kalendarskom servisu: samo na tvojim
+uređajima i na uređajima ljudi s kojima si to dogovorio.
+
 ### Kretanje prevlačenjem
 
 - **Nazad:** prevucite udesno bilo gdje na ekranu da se vratite nazad, kao što to radi strelica nazad. Okrugla strelica
@@ -595,6 +626,10 @@ i novijem s adrese koja se mijenja s njim. Tako neko ko sluša na jednom mjestu 
 telefon, barem ne po Erevosu. Otvorene veze ostaju otvorene. Telefoni sa starijim Erevosom nalaze vaš, a vaš njih, kao
 i prije.
 
+**Odmori neko vrijeme:** 15 minuta ili sat vremena Erevos ne traži nijedan telefon u blizini, što štedi bateriju, a onda sam traži
+ponovo. **Bluetooth velikog dometa**, na početku isključeno, doseže udaljenije telefone, sporije, dok je Erevos na
+ekranu; treba biti uključeno na oba telefona, uz Bluetooth koji to može.
+
 ## Preko LoRa radija {#lora}
 
 S Meshtastic LoRa radiom povezanim s telefonom preko Bluetootha ili USB-C kabla, Erevos dopire do Erevosa s radiom na istoj mesh
@@ -680,6 +715,11 @@ ništa drugo ne može prenijeti, nikad za ono što bi drugi telefoni htjeli da p
 > LoRa radio se čuje kilometrima daleko, a njegov signal može se pratiti do mjesta gdje se nalazi, skriven ili ne. Ono
 > što Erevos šalje ostaje šifrirano s kraja na kraj, ali svako s radiom može saznati da vaš radio šalje, kada i koliko.
 > S postavkom **Javlja se svima u dometu**, svako s radiom može pročitati i njegovo ime i lokaciju.
+
+**Iste postavke kao drugi:** dva radija se čuju samo s istim postavkama. Na LoRa ekranu, **Pokaži moje** ili **Kopiraj moje**
+daje tvoje drugima kao kod koji počinje s EREVOS-LORA, a **Zalijepi njihove ovdje** ga poredi s tvojima i nudi da
+tvoj radio podesi isto. Prvo pita kad se mijenja regija. Kad poruka ne ode preko LoRa, Erevos
+kaže zašto, onako kako je radio javio.
 
 ## Gdje ste, uživo {#live}
 
@@ -1513,6 +1553,12 @@ Zadržite prst na poruci za njen meni: reakcije na vrhu, a zatim ono što s njom
 
 Reakcije, odgovori, prikvačene poruke i izmjene putuju unutar šifriranja, kao i poruke.
 
+- **Dvostruki dodir:** dva brza dodira na poruci šalju tvoju brzu reakciju, na početku srce, a još dva je povlače. Izaberi
+  drugu, ili nijednu, u **Postavke** → **Izgled**.
+- **Pročitaj naglas:** glas telefona ili računara čita poruku. Koristi se samo glas koji je na uređaju, nikad onaj koji pita server;
+  ako ga nema, Erevos kaže gdje da ga instaliraš.
+- **Duge poruke** se vide presavijene, s **Prikaži više** ispod.
+
 ### Kako riječi izgledaju
 
 Znakovi upisani oko riječi mijenjaju kako se prikazuju, u razgovorima i grupama, kao u WhatsAppu i Signalu:
@@ -1576,6 +1622,8 @@ Otvorite razgovor, dodirnite njegovo ime, pa **Blokiraj snimke ekrana**: na Andr
 
 - **Samo na Androidu:** {=Erevos} na iPhoneu, na računaru, u pregledniku ili na Sailfishu ne može blokirati snimke ekrana, i razgovor to tamo kaže.
 - **Nije garancija:** fotografija ekrana napravljena drugom kamerom, ili izmijenjena aplikacija, i dalje ga čuva.
+- **Javljaj snimke ekrana,** na istom mjestu, ništa ne blokira: kad neko od vas dvoje napravi snimak ekrana razgovora, razgovor to kaže
+  oboma. To može samo Android 14 ili noviji, i samo za snimak napravljen dugmadima telefona. Zato to što ništa ne piše nije obećanje.
 
 ### Obavijesti za ovaj razgovor
 
@@ -1609,6 +1657,10 @@ jer svaki telefon ima svoje zvukove: povezani uređaj čuva svoje, a drugi telef
 - **Zatvoren prostor, i zatvoreni skriveni razgovori bez „Primanje dok su zatvoreni“,** ne znaju u kojem je razgovoru
   stigla poruka, pa o njoj javljaju kako kažu postavke aplikacije.
 - **Samo na Androidu** zasad: web-aplikacija javlja o svakom razgovoru kako kažu njene postavke.
+
+**Odgovor iz obavijesti** (Android): obavijest nikad ne kaže ko je pisao. Daj razgovoru znak koji samo ti znaš, npr. 🌻, i
+dobiće drugu, tihu obavijest s tim znakom i **Odgovori**; Android traži zaključavanje telefona prije nego što primi tvoj odgovor. Nikad za
+skrivene razgovore, ni za razgovor zaključan PIN-om.
 
 ### Glasovne poruke
 
@@ -1677,6 +1729,10 @@ ponovo upakuje za njega, a gdje preglednik ne može pustiti neki, Erevos to kaž
 - **Dok se pušta**, zvuk je otpečaćen u Erevosovom kešu i briše se čim se zaustavi. Ako se Erevos zatvori dok snima ili
   pušta, ono što je ostalo briše se sljedeći put kad se otvori neki razgovor.
 
+**Svira dalje:** izađi iz razgovora dok glasovna poruka svira, i ona se nastavlja, s malom trakom za pauzu, brzinu
+ili kraj. Dok snimaš, dugme za pauzu zastane na trenutak i nastavlja u istoj poruci. Snimak prekinut zato što si izašao
+iz razgovora čeka tamo, samo u memoriji, da ga preslušaš ili pošalješ. U skrivenim razgovorima oboje završava s razgovorom.
+
 ### Fotografije i datoteke
 
 U razgovoru s kontaktom dodirnite **+** pored polja za poruku, koje se otvara tamo gdje je bila tastatura, a zatim
@@ -1721,6 +1777,14 @@ Fotografije i datoteke imaju iste oznake kao i ostale i prate postavku nestajanj
 - **Sačuvane** fotografije i datoteke su izvan Erevosa, nezapečaćene: svako ko ima telefon može ih otvoriti.
 - **Samo preko servera:** za datoteke je potrebna njegova pohrana datoteka, čak i kad je kontakt u blizini. Server
   stariji od ove verzije ne može primati datoteke: ažurirajte ga.
+- **Više fotografija zajedno:** izaberi do 20, ili ih podijeli Erevosu iz druge aplikacije, i prvo se vide na jednom listu: napiši nešto uz njih, izbaci
+  jednu, dodaj drugu i pošalji ih kao jedan blok, s riječima ispod. Svaka ostaje zasebna poruka.
+- **Promijeni fotografiju prije slanja:** **Prekrij** stavlja potpuno crn okvir preko lica, imena ili broja, i ništa
+  ispod njega ne napušta telefon. **Nađi lica**, na Androidu, traži ih na samom telefonu i može propustiti okrenuto ili malo, zato
+  pogledaj cijelu fotografiju. Tu su i **Izreži** i **Crtaj**.
+- **Video** se na Androidu može skratiti na jedan dio ili smanjiti prije slanja, samo na telefonu.
+- **Skeniraj papir** (Android), pod **+**: fotografiši stranicu, stavi četiri ugla na njen rub ako ga Erevos nije našao, i
+  pošalji jednu ili više stranica kao PDF. Sve se radi na telefonu.
 
 ### Još pod +
 
@@ -2039,6 +2103,14 @@ to dozvolite.
 > zapečaćene kao i ostalo, dok se preko njih nešto ne upiše. Poruke poslane ili primljene u blizini čuvaju se na isti
 > način.
 
+**Sa slušalica, sata ili iz auta** (Android): uključi to u **Postavke** → **Pozivi**, i njihovo dugme se javlja, prekida i
+utišava poziv u Erevosu. Telefon tada zna da je poziv u Erevosu u toku, nikad s kim. Na početku isključeno, i nikad za skrivene razgovore.
+
+**U malom prozoru** (Android): izađi iz Erevosa tokom videopoziva, i slika se nastavlja u uglu. Nikad za skrivene
+razgovore. **Zamuti oko mene** (Android), u videopozivu, zamućuje ono što je iza tebe na samom telefonu, prije nego što ga slika
+napusti. U grupnom pozivu, **Podigni ruku** kaže drugima da želiš govoriti. Ekran poziva kaže kojim putem poziv ide: direktno
+između telefona, ili preko servera za pozive, koji ga ne može čuti.
+
 ### Zašto Erevos traži dozvole (Android) {#permissions}
 
 **Postavke** → **Općenito** → **Dozvole** navodi sve što Android dopušta Erevosu, s onim čemu služi i dugmetom koje
@@ -2236,6 +2308,9 @@ Svaki put je šifriran s kraja na kraj: nijedan server ni telefon između ne mo�
 [~] | **Na čekanju. Preduga je za SMS.** | Ništa: ide čim je server ili njihov telefon u blizini može prenijeti. Ili je pošaljite u kraćim dijelovima. |
 | **Nije poslano. Server više nema red ovog kontakta.** | Zamolite tu osobu da vam piše ili da vam da svoj novi link za kontakt. |
 | **Ova verzija ne može šifrirati, pa su razgovori preko servera isključeni.** | Ponovo izgradite aplikaciju: ova verzija je starija od svog šifriranja. |
+
+**Tvoja mreža,** na dnu stranice **Putevi**, broji šta je otišlo i stiglo svakim putem otkad je prostor otvoren: server, Tor, Nostr, telefoni u blizini i LoRa. Čuva se
+samo u memoriji i ne kaže ništa o tome za koga je bilo.
 
 ## Erevos na vlastitim serverima {#own-servers}
 
@@ -3865,6 +3940,13 @@ prostoru. Na računaru i u web aplikaciji ne postoji.
 pa ko na trenutak drži otključan telefon tamo vidi tvoje razgovore. Podešavanje je isto u svakom prostoru da ne bi
 odalo koji se prostor otvorio.
 
+**Aplikacije koje čitaju ekran** (Android), pod **Privatnost i sigurnost**: aplikacija s Androidovom dozvolom Pristupačnosti
+može čitati ono što je otvoreno na ekranu, u svakoj aplikaciji, i nikakvo šifrovanje je ne zaustavlja. Erevos pokazuje koje imaju dozvolu, javlja ti za novu,
+i uz **Drži Erevos dalje od njih** dopušta da ga čitaju samo one koje kažu da pomažu osobama s invaliditetom.
+
+**Na Windowsu** ista stranica može sakriti prozor Erevosa od snimaka ekrana, snimanja i dijeljenog ekrana. Program koji je već na računaru
+i dalje ga može pročitati na druge načine.
+
 ### Otisak prsta ili lice
 
 Na Androidu 11 i novijem, s otiskom prsta ili licem podešenim u postavkama telefona, Erevos se može otvarati i njime.
@@ -4962,6 +5044,9 @@ tekst uvijek bio dobro čitljiv, i na staklu.
   prostoru.
 - **Vibracija na dodir** (Android): kratka vibracija kad dodirneš tipku na tastaturi, Pošalji, Enter ili prekidač, i kad se otvori meni; nikad dok skroluješ. Uključena je, osim ako je ovdje ne isključiš. Pripada telefonu, ista u svakom prostoru.
 
+- **Pretraga na dnu:** stavlja pretragu pored **Dodaj kontakt**, a njeno polje tačno iznad tastature, za veliki
+  telefon koji držiš jednom rukom. Na početku isključeno.
+
 ## Na računaru {#desktop}
 
 Erevos radi i na računaru, s Linuxom, macOS-om ili Windowsom, kao zasebna aplikacija. Razgovara preko servera,
@@ -5013,6 +5098,8 @@ ne leži nezapečaćeno iznenada.
   završi.
 - **Dosad testirano** na Linuxu. Verzije za Mac i Windows grade se i otvaraju na GitHubovim računarima, još ne od
   strane neke osobe.
+- **S tastature:** Ctrl+K pretražuje razgovore, Alt+↓ i Alt+↑ idu na sljedeći i prethodni, ↑ u praznom
+  polju mijenja tvoju posljednju poruku, Shift+Enter pravi novi red, a Ctrl+/ pokazuje spisak. Na Macu ⌘ radi isto što i Ctrl.
 
 ## Povezani uređaji {#devices}
 
@@ -5598,6 +5685,9 @@ ono što navodi tabela iznad, onoliko dugo koliko se čuvaju.
 drugu mašinu LPHL-a, gdje se dnevne kopije čuvaju šifrovane; LPHL-ova prijava (Authentik),
 koja vidi svaku prijavu preko LPHL-a; a za web-aplikaciju s obavijestima dok je zatvorena, push usluga preglednika
 (Apple, Google ili Mozilla), koja vidi da je obavijest stigla, nikad šta.
+
+**Svako obećanje i njegova provjera:** stranica [Šta Erevos obećava](https://github.com/azzinder/Erevos/blob/main/docs/promises.md) (na engleskom) navodi šta Erevos obećava o tvojim porukama, s
+kodom koji drži svako obećanje i provjerom koja padne ako se ono prestane držati. To nije revizija.
 
 ## Licenca {#licence}
 
