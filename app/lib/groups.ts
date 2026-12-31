@@ -48,6 +48,7 @@ import { checkedLive, type Live } from './chat-parts';
 import { decodeGroupCall, type GroupCallSignal } from './group-call-signal';
 import type { GroupContacts } from './group-contacts';
 import { laterRules, ruledOut } from './group-rules';
+import { tellAppointed, type Appointed } from './appointment';
 import { groupPartsOf, markedOf, MAX_SEEN_TAGS, seenOf, withMarked, withSeen, type Marked, type Seen } from './group-parts';
 import { cleanGroupName, isGroupId, isPiece, MOST_SIGNAL, piecesOf, whole, type GroupSignal } from './group-signal';
 import { t, mark } from './i18n';
@@ -458,6 +459,14 @@ function decodePiece(bytes: Uint8Array): { id: string; n: number; of: number; da
 /** The most members, besides this phone, a group may have for its group map: each place goes to each of them, each minute. */
 export const GROUP_LIVE_MOST = 30;
 
+/** A group's messages that propose an appointment, as lib/appointment.ts weighs them. */
+export const appointedInGroup = (messages: readonly GroupMessage[]): Appointed[] =>
+  messages.flatMap((m) =>
+    m.poll?.w && !m.note
+      ? [{ tag: m.tag, at: m.at, from: m.from, w: m.poll.w, mine: m.votes?.[''], theirs: Object.entries(m.votes ?? {}).flatMap(([who, chose]) => (who ? [chose] : [])), closed: m.closed }]
+      : [],
+  );
+
 export class Groups {
   protected data: GroupData;
   private readonly store: (data: GroupData) => Promise<void>;
@@ -481,6 +490,8 @@ export class Groups {
   /** Whether a slow send is noted in the debug log (lib/space-groups.ts sets it on the open
    *  space's groups): never for the groups of a space kept open while it is closed (lib/place-groups.ts). */
   slowNoted = false;
+  /** Whose groups: the place whose Agenda takes what is agreed in them (lib/appointed.ts); set as they open. */
+  agenda: unknown = null;
 
   // How group messages last left this phone, for telling what was read where none is given.
   private lastTransport: GroupTransport | null = null;
@@ -1179,9 +1190,18 @@ export class Groups {
       const now = this.find(id)!;
       const messages = withMarked(now.messages, '', marked, Date.now());
       if (messages) await this.save(this.withGroup({ ...now, messages }));
+      if (messages && (marked.t === 'vote' || marked.t === 'close')) this.appointed(id, messages, marked.tag);
       this.changed();
       return before;
     });
+  }
+
+  // Once an answer to an appointment, its end or a change of it is kept, tells the Agenda of these
+  // groups' place (lib/appointed.ts), with all of that appointment's messages.
+  private appointed(id: string, messages: readonly GroupMessage[], tag: string): void {
+    const w = messages.find((m) => !m.note && m.tag === tag)?.poll?.w;
+    if (!w || !this.agenda) return;
+    tellAppointed({ place: this.agenda, chat: `group:${id}`, messages: appointedInGroup(messages).filter((m) => m.w.i === w.i) });
   }
 
   /** Stars a message, or takes the star off, on this phone only. */
@@ -2578,6 +2598,7 @@ export class Groups {
         const messages = withMarked(now.messages, from, said, Date.now());
         if (!messages) return;
         await this.save(this.withGroup({ ...now, messages }));
+        if (said.t === 'vote' || said.t === 'close') this.appointed(id, messages, said.tag);
         const unread = (list: GroupMessage[]) => list.filter((m) => m.from && !m.note && m.at > now.readAt).length;
         if (said.t === 'erase' && unread(messages) < unread(now.messages)) this.goneListeners.forEach((listener) => listener(id));
         this.changed();
@@ -2600,6 +2621,8 @@ export class Groups {
       } else {
         const parts = groupPartsOf(said, true);
         await this.save(this.withGroup({ ...now, messages: this.trimmed([...now.messages, { at: Date.now(), from, text: said.text, tag: said.tag, ...parts }]) }));
+        // A change of an appointment that follows by itself: the Agenda takes it.
+        if (parts.poll?.w?.u) this.appointed(id, this.find(id)!.messages, said.tag);
         this.gotLater(id, from, said.tag, transport);
         // Named only where the words name someone with @: a list alone tells through no mute.
         const named = said.text.includes('@') && !!parts.named?.includes((await this.me()).id);

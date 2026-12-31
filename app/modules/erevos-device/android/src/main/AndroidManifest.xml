@@ -28,6 +28,9 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
        lets it show in Android's settings, or not. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <!-- The phone's own calendars shown in the Agenda (PhoneCalendars.kt), only read: asked for when
+       the owner chooses to show or bring in one, never before. There is no WRITE_CALENDAR. -->
+  <uses-permission android:name="android.permission.READ_CALENDAR" />
   <!-- An invite or a contact link given by touching phones (NfcShare.kt), on phones that can. -->
   <uses-permission android:name="android.permission.NFC" />
   <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />

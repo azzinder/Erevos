@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import type { NotesPlace } from '../lock/myself-data';
 import { loadGroupData, saveGroupData, type GroupData } from '../lock/group-data';
 import { currentSpace } from '../lock/keys';
 import { loadPublicGroupData, savePublicGroupData, type PublicData } from '../lock/public-group-data';
@@ -116,13 +117,15 @@ async function settings() {
 }
 
 /** Groups kept as `data` and `pub` (saved by `save` and `savePub`), of the chats `chats` gives, going by `settings`. */
-export function openGroups({ data, save, pub, savePub, settings, chats }: {
+export function openGroups({ data, save, pub, savePub, settings, chats, agenda }: {
   data: GroupData;
   save: (next: GroupData) => Promise<void>;
   pub: PublicData;
   savePub: (next: PublicData) => Promise<void>;
   settings: () => Promise<GroupSettings>;
   chats: () => Promise<SpaceChats>;
+  /** Whose Agenda takes what is agreed in them (lib/appointed.ts). */
+  agenda: NotesPlace;
 }): PublicGroups {
   const meAt = (kind: 'groupHex' | 'publicHex') => async () => {
     const [{ e2e }, place] = await Promise.all([chats(), settings()]);
@@ -133,6 +136,7 @@ export function openGroups({ data, save, pub, savePub, settings, chats }: {
     return { id: e2e.own()?.identity || toHex(e2e.identity), sender: place[kind], relay: place.own.url, relayKey: place.relayKey, ...(name ? { name } : {}) };
   };
   const made = new PublicGroups(data, save, meAt('groupHex'), pub, savePub, relayDoors(settings), meAt('publicHex'));
+  made.agenda = agenda;
   // The MLS state, kept sealed in the vault of the chats' place (docs/vault.md).
   void made.keepInVault(async () => (await chats()).e2e.vaultName()).catch(() => undefined);
   return made;
@@ -151,6 +155,7 @@ export function spaceGroups(): Promise<PublicGroups> {
         savePub: (next) => savePublicGroupData(current.space, current.key, next),
         settings,
         chats: spaceChats,
+        agenda: { holder: 'space', ...current },
       });
       // Only these note slow sends (lib/groups.ts slowNoted): a closed space's kept open never do.
       made.slowNoted = true;

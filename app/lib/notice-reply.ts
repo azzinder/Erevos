@@ -4,16 +4,13 @@
 
 import { AppState } from 'react-native';
 
-import { newTag, WAITING } from '../lock/history';
-import { currentSpace } from '../lock/keys';
 import { callAudio } from '../modules/erevos-call';
 import { CONTACT_PREFIX } from './calls';
 import { chatNotify } from './chat-notices';
-import { announceSpaceChats } from './devices';
 import { wordsToSend } from './link-clean';
-import { waitingSender } from './receiver';
+import { sendQuietly } from './send-quietly';
 import { spaceChatsNow } from './space-chats';
-import { spaceGroupsAt, spaceGroupsNow } from './space-groups';
+import { spaceGroupsNow } from './space-groups';
 
 // Reply from the notice, for the chats the owner chose (lock/chat-notify.ts `sign`). Erevos's notice
 // says how many messages came, never from whom, so nobody could answer from it knowing whom they
@@ -31,15 +28,6 @@ type Came = { id: string; chat: string; n: number };
 
 let signed: Came[] = [];
 let listening = false;
-
-// The space open now, or none (currentSpace throws then).
-const openSpace = () => {
-  try {
-    return currentSpace();
-  } catch {
-    return null;
-  }
-};
 
 const fresh = () => Array.from(globalThis.crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -86,26 +74,7 @@ async function answer(chat: string, text: string): Promise<void> {
   const words = wordsToSend(text.trim());
   if (!words) return;
   if (!chatNotify(chat)?.sign || !answers(chat)) throw new Error('Not a chat that answers from its notice.');
-  if (chat.startsWith('group:')) {
-    await spaceGroupsNow()!.send(chat.slice('group:'.length), words, spaceGroupsAt.transport, {});
-    return;
-  }
-  const chats = spaceChatsNow()!;
-  const of = currentSpace();
-  const identity = chat.slice('chat:'.length);
-  // Their account has a new device, which the phone asks about before it sends (app/chat.tsx).
-  if (chats.e2e.devicesNew(identity)) throw new Error('The chat asks first.');
-  await chats.history.add({ peer: `${CONTACT_PREFIX}${identity}`, text: words, mine: true, tag: newTag(), lasts: 0, mark: WAITING, at: Date.now() });
-  announceSpaceChats();
-  // One already under way may have passed the message by: once more then.
-  void (async () => {
-    for (let n = 0; n < 2 && openSpace() === of; n++) {
-      await waitingSender(chats, true)();
-      if (!chats.history.messages().some((m) => m.mine && m.mark === WAITING && m.at <= Date.now())) break;
-    }
-  })()
-    .catch(() => undefined)
-    .then(announceSpaceChats);
+  await sendQuietly(chat.startsWith('chat:') ? `${CONTACT_PREFIX}${chat.slice('chat:'.length)}` : chat, words);
 }
 
 function listen(): void {

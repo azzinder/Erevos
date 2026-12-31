@@ -14,10 +14,11 @@ import { checkedLinkSignal, type LinkSignal } from './link-signal';
 import { checkedStraight, type StraightSignal } from './straight-signal';
 import { checkedPaid, checkedPay, type Paid, type Pay } from './pay';
 import { checkInvite } from './relay-invite';
+import { checkedAppointment, saidAppointment, type Appointment } from './appointment';
 import { checkedOuting, type OutingSignal } from './outing';
 
-/** A poll: its question, its options, and whether more than one can be chosen. */
-export type Poll = { q: string; o: string[]; m?: boolean };
+/** A poll: its question, its options, and whether more than one can be chosen. `w`: it proposes an appointment (lib/appointment.ts), and its two options are Yes and No. */
+export type Poll = { q: string; o: string[]; m?: boolean; w?: Appointment };
 
 /**
  * Where the sender is now, while they share it live (lib/live-place.ts): the place, its height
@@ -310,12 +311,14 @@ export function previewAfterEdit(preview: Preview | undefined, text: string): Pr
 
 /** A poll as it may come, or null. */
 export function checkedPoll(value: unknown): Poll | null {
-  const v = value as { q?: unknown; o?: unknown; m?: unknown } | null;
+  const v = value as { q?: unknown; o?: unknown; m?: unknown; w?: unknown } | null;
   if (!v || typeof v !== 'object' || !Array.isArray(v.o)) return null;
   const q = plainText(v.q, MAX_QUESTION);
   const o = v.o.slice(0, MAX_OPTIONS).map((option) => plainText(option, MAX_OPTION));
   if (!q || o.length < MIN_OPTIONS || o.some((option) => option === null)) return null;
-  return { q, o: o as string[], ...(v.m === true ? { m: true } : {}) };
+  const w = o.length === 2 && v.m !== true ? checkedAppointment(v.w) : null;
+  // Kept and sent with a whole day's date (saidAppointment), so read in another time zone it stays that day.
+  return { q, o: o as string[], ...(v.m === true ? { m: true } : {}), ...(w ? { w: saidAppointment(w) } : {}) };
 }
 
 /** A poll typed here: its question and the options filled in, or null while it is not one yet. */
@@ -335,7 +338,8 @@ export function checkedChoices(value: unknown, count = MAX_OPTIONS, multiple = t
 }
 
 /** A poll's words, for an Erevos from before: its question, then its options, numbered. */
-export function pollWords({ q, o }: Poll): string {
+export function pollWords({ q, o, w }: Poll): string {
+  if (w) return [q, ...o.map((option, i) => `${i + 1}. ${option}`)].join('\n');
   return [`📊 ${q}`, ...o.map((option, i) => `${i + 1}. ${option}`)].join('\n');
 }
 

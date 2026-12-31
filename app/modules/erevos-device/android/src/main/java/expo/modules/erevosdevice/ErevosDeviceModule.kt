@@ -50,7 +50,7 @@ class ErevosDeviceModule : Module() {
     // Where the phone was found, once findPlace started looking: lat, lon, how near, metres (-1
     // when the phone does not say) and how long ago, seconds; or `error` "timeout" when nothing
     // came in time.
-    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare", "onHelp", "onInstall", "onShot", "onRead")
+    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare", "onHelp", "onInstall", "onShot", "onRead", "onCalendars")
 
     // Puts the text on the clipboard, on the main thread, as Android's clipboard wants. False when
     // there is no app context to reach it from.
@@ -124,6 +124,27 @@ class ErevosDeviceModule : Module() {
     }
 
     Function("readStop") { ReadAloud.stop() }
+
+    // The phone's calendars, read only (PhoneCalendars.kt): which there are, their events' times, and
+    // told as onCalendars when something of them changed, from calendarsWatch until calendarsStop.
+    AsyncFunction("calendars") {
+      PhoneCalendars.list(context ?: throw IllegalStateException("no context"))
+    }
+
+    AsyncFunction("calendarTimes") { ids: List<String>, from: Double, to: Double ->
+      PhoneCalendars.times(context ?: throw IllegalStateException("no context"), ids, from.toLong(), to.toLong())
+    }
+
+    Function("calendarsWatch") {
+      val app = context
+      if (app == null || !PhoneCalendars.allowed(app)) false
+      else {
+        PhoneCalendars.watch(app) { sendEvent("onCalendars", emptyMap<String, Any>()) }
+        true
+      }
+    }
+
+    Function("calendarsStop") { PhoneCalendars.stop() }
 
     // The screen shown in a call (ScreenShare.kt, lib/screen-share.ts). Before Android asks the owner:
     // the channel of its notice, named `channel`, and what stops it, told as onScreenShare. False with no app context.
@@ -235,6 +256,7 @@ class ErevosDeviceModule : Module() {
       Shots.listener = null
       Shots.stop()
       ReadAloud.stop()
+      PhoneCalendars.stop()
       ScreenRecording.listener = null
       ScreenRecording.stop()
       ScreenShare.listener = null

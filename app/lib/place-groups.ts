@@ -86,6 +86,7 @@ export function placeGroupsAt(space: number, pocket: number, key: StoreKey): Pla
         savePub: (next) => savePublicGroupData(space, kept, next, holder),
         settings,
         chats,
+        agenda: { holder, space, key: kept },
       });
       place.onCall((group, from, signal) => {
         const take = callTakers.get(at(space, pocket));

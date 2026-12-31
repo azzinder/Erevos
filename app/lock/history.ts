@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { tellAppointed, type Appointed } from '../lib/appointment';
 import { checkedAir, checkedCard, checkedChoices, checkedPlace, checkedPoll, checkedPreview, editableWords, isStickerName, PING_STICKER, previewAfterEdit, type Air, type Place, type Poll, type Preview } from '../lib/chat-parts';
 import { decryptBytes, encryptBytes, randomBytes, toHex, utf8Decode, utf8Encode } from '../lib/crypto';
 import { readBytes, writeBytes } from '../lib/files';
@@ -567,6 +568,10 @@ export const ERASED_EARLY_LASTS = 24 * 60 * 60_000;
 const ERASED_EARLY_MOST = 2000;
 
 /** One chat's history, kept as messages come and go. */
+/** A chat's messages that propose an appointment, as lib/appointment.ts weighs them. */
+export const appointedIn = (messages: readonly Message[]): Appointed[] =>
+  messages.flatMap((m) => (m.poll?.w ? [{ tag: m.tag, at: m.at, from: m.mine ? '' : 'them', w: m.poll.w, mine: m.myVote, theirs: [m.theirVote], closed: m.closed }] : []));
+
 export class History {
   private data: HistoryData = { chats: {} };
   // Marks that came for messages of ours not kept yet, by chat and tag, with when: a chat keeps what
@@ -819,7 +824,9 @@ export class History {
     if (early) this.early.delete(`${peer} ${message.tag}`);
     const kept = letGoOnce(early ? withMark(message, early.mark, early.at) : message, Date.now());
     const list = [...(this.data.chats[peer] ?? []), pack(kept)];
-    await this.save({ chats: { ...this.data.chats, [peer]: list } });
+    const saved = this.save({ chats: { ...this.data.chats, [peer]: list } });
+    // A change of an appointment that follows by itself: the Agenda takes it.
+    await (kept.poll?.w?.u ? this.appointed(peer, kept, saved) : saved);
     // A photo to see once that reached them before it was kept here: never kept with its file, so
     // its chunks, written as it went, are deleted here (save deletes only those of files it held).
     const file = message.file;
@@ -983,7 +990,7 @@ export class History {
     const poll = m?.poll;
     const checked = poll && !m.closed ? checkedChoices(chose, poll.o.length, !!poll.m) : null;
     if (!checked) return Promise.resolve(false);
-    return this.change(peer, tag, ours ? { myVote: checked } : { theirVote: checked });
+    return this.appointed(peer, m!, this.change(peer, tag, ours ? { myVote: checked } : { theirVote: checked }));
   }
 
   /**
@@ -995,7 +1002,19 @@ export class History {
     const kept = this.data.chats[peer]?.find((m) => m[3] === tag);
     const m = kept ? unpack(kept) : null;
     if (!m?.poll || m.mine !== ours || m.closed || !(at > 0)) return Promise.resolve(false);
-    return this.change(peer, tag, { closed: Math.round(at) });
+    return this.appointed(peer, m, this.change(peer, tag, { closed: Math.round(at) }));
+  }
+
+  // Once an answer to an appointment, its end or a change of it is kept, tells the Agenda of this
+  // place (lib/appointed.ts), with all of that appointment's messages.
+  private async appointed<T>(peer: string, m: Pick<Message, 'poll'>, kept: Promise<T>): Promise<T> {
+    const done = await kept;
+    const w = m.poll?.w;
+    if (w) {
+      const chain = this.messages().filter((one) => one.peer === peer && one.poll?.w?.i === w.i);
+      tellAppointed({ place: { holder: this.holder, space: this.space, key: this.key }, chat: peer, messages: appointedIn(chain) });
+    }
+    return done;
   }
 
   /**

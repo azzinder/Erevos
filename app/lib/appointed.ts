@@ -1,0 +1,53 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { loadCalendars, loadNotes, putNote, removeNote, type NotesPlace } from '../lock/myself-data';
+import { device } from '../modules/erevos-device';
+import { appointedId, putBack, ringFor } from './agenda-notes';
+import { agreedOf, appointedNote, onAppointed, type Told } from './appointment';
+import { notesMoved } from './myself';
+
+// An appointment agreed in a chat goes into the Agenda of the place the chat is in, open or hidden
+// (his word of 12-31), and out of it once it no longer holds: worked out each time from all of its
+// messages, so an answer told twice, late, or by another of the account's devices ends the same.
+// An event of another calendar sent with its changes to follow (lib/calendar-follow.ts) shows in
+// its sender's Agenda from there already, and makes no second one.
+
+export async function keepAppointed({ place, chat, messages }: Told<NotesPlace>, now = Date.now()): Promise<void> {
+  const i = messages[0]?.w.i;
+  if (!i) return;
+  const id = appointedId(chat, i);
+  const kept = (await loadNotes(place)).find((note) => note.id === id) ?? null;
+  // In a group anyone could say a change of what is no longer in the chat: only in a contact's.
+  const holds = agreedOf(messages, !!kept && chat.startsWith('contact:'));
+  const arm = place.holder === 'space';
+  if (!holds) {
+    if (!kept) return;
+    device?.forgetReminder?.(id);
+    await removeNote(place, id);
+    notesMoved();
+    return;
+  }
+  if (holds.from === '' && (await loadCalendars(place)).followed.some((one) => one.m === i && one.c === chat)) return;
+  const note = await putNote(place, id, (was) => {
+    const next = appointedNote(chat, holds.w, was, now);
+    const same = was && was.text === next.text && (was.due ?? 0) + (was.ev?.b ?? 0) * 60_000 === next.due + next.ev.b * 60_000 && was.ev?.l === next.ev.l && was.ev?.p === next.ev.p;
+    return same ? null : { ...(was?.folder ? { folder: was.folder } : {}), ...next };
+  });
+  if (!note) return;
+  // One shown in the open Agenda moves there too.
+  if (note.ev?.o) await putBack({ place, arm }, note);
+  else ringFor(note, id, arm);
+  notesMoved();
+}
+
+let running: Promise<unknown> = Promise.resolve();
+/** From the start of Erevos: each told after the other. */
+export function startAppointed(): void {
+  onAppointed<NotesPlace>((told) => {
+    running = running.then(() => keepAppointed(told)).catch(() => undefined);
+  });
+}
+/** Once all told is kept, for checks. */
+export const appointedSettled = (): Promise<unknown> => running;

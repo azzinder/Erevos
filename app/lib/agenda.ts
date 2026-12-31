@@ -36,7 +36,9 @@ export type AgendaItem = {
   chat?: string;
   /** The first time of its note, which is what a change changes. */
   first?: true;
-  from?: { name: string; hue: number };
+  from?: { name: string; color: string };
+  /** The event it is there (lib/other-calendars.ts). */
+  of?: string;
 };
 
 export type AgendaNote = { id: string; text: string; due?: number; every?: Every; told?: true; ev?: NoteEvent; pin?: unknown; voice?: unknown; d?: string; file?: { name?: string } };

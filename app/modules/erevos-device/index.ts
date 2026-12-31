@@ -15,6 +15,8 @@ export type DeviceEvents = {
   onScreenRecording: (event: { recorded: boolean }) => void;
   /** How the message read aloud goes (readAloud). */
   onRead: (event: { what: 'reading' | 'done' | 'voice' | 'failed' }) => void;
+  /** Something of the phone's calendars changed (calendarsWatch). */
+  onCalendars: () => void;
   /** A screenshot was taken of Erevos's screen, between shotWatch and shotStop. */
   onShot: () => void;
   /** The screen shown in a call must stop: Stop on its notice (`outside`), or the phone's screen went off (`locked`). Missing in a build before it. */
@@ -48,6 +50,12 @@ export type PanicState = {
   pending: string;
   pendingLabel: string;
 };
+
+/** A calendar on the phone, as PhoneCalendars.kt gives it: `shown`, whether the phone's own calendar app shows it. */
+export type PhoneCalendar = { id: string; name: string; account: string; color: string; shown: boolean };
+
+/** One time of an event there: `series`, the event it is or is a changed time of; `was`, the time a changed one had. A whole day's times are UTC midnights. */
+export type PhoneTime = { series: string; calendar: string; title: string; place: string; begin: number; end: number; allDay: boolean; rule: string | null; was: number | null };
 
 /** One kind of Erevos's own files: the start of their names (erevos-file-), or a folder (files/tor/), its bytes and how many files. */
 export type AppSpaceRow = { kind: string; bytes: number; files: number };
@@ -102,6 +110,11 @@ type Device = {
   /** Reads words aloud with a voice that is on the phone (ReadAloud.kt), told as onRead, and stops it. Missing in a build before them. */
   readAloud?(text: string, language: string): boolean;
   readStop?(): void;
+  /** The phone's calendars, read only (PhoneCalendars.kt), once READ_CALENDAR is allowed: which there are, and their events' times. Missing in a build before them. */
+  calendars?(): Promise<PhoneCalendar[]>;
+  calendarTimes?(ids: string[], from: number, to: number): Promise<PhoneTime[]>;
+  calendarsWatch?(): boolean;
+  calendarsStop?(): void;
   /** Watches whether the screen is being recorded, told as onScreenRecording at once and as it changes, until screenRecordingStop. False where Android cannot tell (before 15). Missing in a build before it. */
   screenRecordingWatch?(): boolean;
   screenRecordingStop?(): void;

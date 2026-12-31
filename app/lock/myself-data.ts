@@ -7,6 +7,7 @@ import { t } from '../lib/i18n';
 import { baseOf, mergeLines } from '../lib/note-merge';
 import { isPacked } from '../lib/drawing';
 import { checkedNotePin, type NotePin } from '../lib/note-pin';
+import { checkedCalendars, type Calendars } from '../lib/calendar-links';
 import { checkedEvent, type NoteEvent } from '../lib/note-event';
 import { isEvery, nextDue, type Every } from '../lib/note-repeat';
 
@@ -94,9 +95,10 @@ type Gone = { v: number; o?: true };
 // `look`: the chat's own look here (theme/look.ts), on this device only; missing while it takes the space's.
 // `folders`: the folders made here, in their order, empty ones too; a note's folder that is not
 // among them (one that came from another device) shows after them.
+// `calendars`: the other calendars the Agenda shows here (lib/other-calendars.ts), on this device only.
 // `history`: the earlier versions of the notes' words, by note, on this device only, the latest last;
 // never of a note locked with a PIN.
-type NotesData = { notes: Note[]; gone?: Record<string, Gone>; last?: number; look?: Look; folders?: string[]; history?: Record<string, NoteVersion[]> };
+type NotesData = { notes: Note[]; gone?: Record<string, Gone>; last?: number; look?: Look; folders?: string[]; history?: Record<string, NoteVersion[]>; calendars?: Calendars };
 
 export const FILE = 'erevos-myself';
 const BLOCK = 16 * 1024;
@@ -285,7 +287,7 @@ function latestGone(gone: Record<string, Gone>): Record<string, Gone> {
 }
 
 function checked(value: unknown): NotesData {
-  const v = value as { notes?: unknown; gone?: unknown; last?: unknown; look?: unknown; folders?: unknown; history?: unknown } | null;
+  const v = value as { notes?: unknown; gone?: unknown; last?: unknown; look?: unknown; folders?: unknown; history?: unknown; calendars?: unknown } | null;
   const notes = Array.isArray(v?.notes) ? v.notes.filter(isNote) : [];
   const gone = checkedGone(v?.gone);
   const look = v?.look && typeof v.look === 'object' && !Array.isArray(v.look) ? checkedLook(v.look) : null;
@@ -299,6 +301,7 @@ function checked(value: unknown): NotesData {
     ...(time(v?.last) ? { last: v.last } : {}),
     ...(look ? { look } : {}),
     ...(folders.length > 0 ? { folders } : {}),
+    ...(v?.calendars ? { calendars: checkedCalendars(v.calendars) } : {}),
   };
 }
 
@@ -352,6 +355,22 @@ export function saveNotesLook(place: NotesPlace, look: Look | null): Promise<voi
   });
 }
 
+/** The other calendars the Agenda shows in a place. */
+export async function loadCalendars({ holder, space, key }: NotesPlace): Promise<Calendars> {
+  return (await store.load(holder, space, key)).calendars ?? checkedCalendars(null);
+}
+
+/** Changes them, on this device only: `edit` gets them as they are now. */
+export function changeCalendars(place: NotesPlace, edit: (now: Calendars) => Calendars): Promise<Calendars> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    const calendars = checkedCalendars(edit(data.calendars ?? checkedCalendars(null)));
+    await store.save(holder, space, key, { ...data, calendars });
+    return calendars;
+  });
+}
+
 /** Keeps a new note, last. Throws TooManyNotesError when the place has its most. */
 export function addNote(place: NotesPlace, note: Note): Promise<Note> {
   return change(place, async () => {
@@ -399,6 +418,28 @@ export function addNotes(place: NotesPlace, came: readonly Note[]): Promise<numb
     await store.save(holder, space, key, { ...data, notes, last: v, folders });
     written(place);
     return kept;
+  });
+}
+
+/**
+ * Keeps a note under an id of its own making (lib/agenda-notes.ts): the one kept under it changed to
+ * it, or it is made. `edit` gets the note as it is, null for none, and gives what it becomes; null
+ * leaves all as it is. So the same thing told twice, or by two of the account's devices, is one note.
+ */
+export function putNote(place: NotesPlace, id: string, edit: (now: Note | null) => Omit<Note, 'id' | 'at' | 'v' | 'o'> | null): Promise<Note | null> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    const at = data.notes.findIndex((note) => note.id === id);
+    const kept = at < 0 ? null : data.notes[at];
+    const next = edit(kept);
+    if (!next) return null;
+    if (!kept && data.notes.length >= MAX_NOTES) throw new TooManyNotesError();
+    const v = stampNow(data);
+    const note = clean({ ...next, text: next.text.slice(0, MAX_NOTE_TEXT), ...(kept && kept.text !== next.text ? { a: ancestry([baseOf(kept.text)], kept.a) } : {}), id, at: kept?.at ?? Date.now(), v, o: true });
+    await store.save(holder, space, key, { ...data, notes: kept ? data.notes.map((one) => (one === kept ? note : one)) : [...data.notes, note], last: v });
+    written(place);
+    return note;
   });
 }
 
@@ -906,6 +947,7 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       ...(Object.keys(kept).length > 0 ? { gone: kept } : {}),
       last,
       ...(data.look ? { look: data.look } : {}),
+      ...(data.calendars ? { calendars: data.calendars } : {}),
       ...(folders.length > 0 ? { folders } : {}),
       ...(versions ? { history: versions } : {}),
     });

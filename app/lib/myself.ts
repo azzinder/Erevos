@@ -42,6 +42,9 @@ export function onNotesChanged(listener: () => void): () => void {
   return () => void listeners.delete(listener);
 }
 
+/** Tells the screens that notes changed: said by the Agenda (lib/agenda-notes.ts), which changes them itself. */
+export const notesMoved = (): void => changed();
+
 function changed(): void {
   for (const listener of [...listeners]) listener();
 }
