@@ -30,7 +30,9 @@ export const NEXT: Changes = {
     mark("**Erevos Help with one tap**: its link in the guide, and a button in Settings, download it in Erevos, with no web page. Erevos checks its signature, and Android asks to install it."),
     mark("**Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and Settings say why and what to do, where the option only disappeared."),
   ],
-  underTheHood: [],
+  underTheHood: [
+    mark("**Messages go and come faster**: Erevos keeps its connection to the server open for a few minutes, where each message opened a new one. The marks that a message arrived or was read go at once, where they could take a quarter of a minute."),
+  ],
 };
 
 export const VERSIONS: WhatsNew[] = [

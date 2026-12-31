@@ -352,6 +352,34 @@ that answered post-quantum before in the same run (in memory only, so a relay ta
 older version is reached after the app restarts). The phone's own connections through Tor offer
 it too (`crates/erevos-tor`).
 
+**Connections kept open** (`app/lib/relay.ts`). A request used to open a connection of its own, so
+each one paid for TCP, TLS, the WebSocket and the channel before it went. The app now leaves the
+connection open after the reply and sends the next request that belongs with it on the same
+channel, each sealed with the next nonce; the relay already answered requests one after another on
+one connection, so nothing changes on it, and an app from before works as it did.
+
+- What goes together: requests to the same relay and key with the same token on the home path, and
+  the reads of one bunch of queues on `/read` (the `way` that names their Tor circuits, §7.2).
+  Requests with a token never share a connection with tokenless reads, nor two bunches with each
+  other, nor a space with another. A tokenless request with no bunch, and everything on `/sealed`,
+  `/files` and `/join`, keeps a connection of its own.
+- At most two connections are kept for each such set; a request that finds both busy opens one more
+  and closes it after the reply.
+- A kept connection closes when nothing went on it for three to four minutes (the relay closes it
+  at five), at once when the network changes, when the way out changes (Tor, the VPN), when the
+  space closes or its relay's key is forgotten, and, through Tor, eight to twelve minutes after it
+  opened whatever goes on it, so that a circuit is not used longer than Tor would use it.
+- One that carried nothing for 30 seconds is asked the time first (`TIME`, two seconds to answer):
+  mobile networks drop a quiet connection without telling either end. No answer, and the request
+  goes on a new connection.
+- A request that fails under way on a kept connection is asked again on a new one only when asking
+  twice changes nothing (`RECEIVE` with `HOLD`, `ACK`, the waits, `TIME`, the keys), or when the
+  relay closed the connection for its token before doing it (WebSocket close 1008). A `SEND` that
+  got no reply fails as it did on its own connection, and whoever sent it sends the same packet
+  again; a packet that arrived twice is taken once (§7.2).
+- A wait that the app ends (it has something to send, or Erevos came to the screen) ends at once
+  on the phone; the relay's side of it ends with the connection.
+
 ### 7.2 Queues (`crates/erevos-relay/src/queue.rs`, `server.rs`)
 
 Each queue is one-way, as in SimpleX SMP. It has a **sender id** and a separate **recipient id**

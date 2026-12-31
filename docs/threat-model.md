@@ -113,6 +113,23 @@ Notes:
   X25519MLKEM768 first (crates/erevos-tls); the phone's own TLS (Android, browsers) offers it where
   the platform does, and the servers take it once their TLS proxy (OpenSSL 3.5 or newer) does.
   Not audited.
+- **Connections to the relay that stay open** (lib/relay.ts, protocol.md §7.1). The app keeps a
+  connection for a few minutes and sends its next requests on it, where each request opened one of
+  its own. The relay learns nothing about which requests are one phone's that it did not see: those
+  with the token already carried it, each of them, and the reads of a bunch of contacts' queues were
+  already named together in one wait; requests with the token and reads without it stay on
+  connections apart, as do two bunches and two spaces, so one connection never ties what the paths
+  keep apart. What is new: the relay, and whoever watches the network, sees a connection end where
+  it saw requests stop, so the moment the network changed, the space closed or Android ended the app
+  shows to within seconds; before, the waits that follow one another while a space is open showed
+  nearly the same. A connection left with nothing to send closes three to four minutes later, at a
+  time drawn at random, so that its end does not say when the last message went. One channel now
+  seals many requests, so its keys, held in memory while it is open, open all that went on it since
+  it opened, where each request had keys of its own; they are gone when it closes. Through Tor a
+  connection stays on one circuit for at most eight to twelve minutes, where each request took the
+  circuit of its bunch at that moment. A phone holds one connection more than before for a few
+  minutes after it sent something; a relay that takes few connections at once
+  (`EREVOS_RELAY_MAX_CONNECTIONS`) fills sooner. Not audited; not tried through Tor.
 - **Post-quantum, and a phone taken.** A chat starts with PQXDH, whose ML-KEM-768 half holds against
   a future quantum computer only while the ML-KEM secret it used stays secret. The contact link's
   is kept for as long as the account, so whoever takes the phone (or a backup) and has such a

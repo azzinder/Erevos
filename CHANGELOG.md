@@ -26,6 +26,17 @@ and 0.1.15 never came out.
 - **Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and **Lock and
   second password** say why and what to do, and look again when you come back; the option only disappeared (#287).
 
+### Under the hood
+
+- **Messages go and come faster**: Erevos keeps its connection to the server open for a few minutes and sends the next
+  message on it, where each message, and each look for new ones, opened a connection of its own. Measured with the
+  app's own code against a real server on a line with 60 ms of delay: a message is on the other phone in 0.14 s where it
+  took 0.64 s, and 20 messages that waited show in 1.7 s where they took 6.4 s. Nothing changes on the server.
+  Connections with the phone's token and those that read contacts' queues stay apart, as before
+  (docs/threat-model.md) (#292).
+- **«Delivered» and «read» marks go at once**: they waited behind the app's own wait at the server, 12 seconds in the
+  middle case, and so did a message written just as one came in (#292).
+
 ## 3.2.4 (2026-12-29)
 
 Erevos 3.0.4 for Erevos's own chats and calls, with what is below.
