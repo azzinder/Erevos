@@ -54,13 +54,15 @@ type Made = { link: string; hi: string; line: string; code: string | null; until
 // The invite last made while Erevos runs, by space and contact link: never kept anywhere else.
 let lastMade: { key: string; made: Made; name: string } | null = null;
 
-export function WelcomeInvite({ visible, inline = false, onPlain, e2e, relay, onOwnLine, contactLink, onNote }: {
+export function WelcomeInvite({ visible, inline = false, onPlain, code, e2e, relay, onOwnLine, contactLink, onNote }: {
   visible: boolean;
   /** On Near me: the invite's QR code and a new one, with nothing around it. */
   inline?: boolean;
   /** With `inline`, when no invite can be made (no internet, say): told, so the contact link's QR
    *  code shows instead, which needs none. */
   onPlain?: () => void;
+  /** On Far away: the code said on a call (components/shown-code.tsx), under the invite. */
+  code?: ReactNode;
   e2e: E2E | null;
   /** This phone's relay, with its token of its own; null when it has none to invite with. */
   relay: Relay | null;
@@ -359,6 +361,7 @@ export function WelcomeInvite({ visible, inline = false, onPlain, e2e, relay, on
         {tile(t('Its QR code'), <QrSign color={colors.accentText} size={22} />, () => setQrShown(true))}
       </View>
       <Button title={Platform.OS === 'web' ? t('Copy the invite') : t('Send invite')} style={styles.wide} onPress={() => void share(made.link)} />
+      {code}
       {/* Its QR code, large, for a camera: in a sheet, so the page stays as it was. */}
       <Sheet visible={qrShown && visible} onClose={() => setQrShown(false)} title={t('QR code')}>
         <QrCode text={made.link} size={260} />
@@ -413,6 +416,7 @@ export function WelcomeInvite({ visible, inline = false, onPlain, e2e, relay, on
         {back && !busy ? <Button title={t('New invite')} compact onPress={another} /> : null}
         {failed && !busy ? <Button title={t('Try again')} compact onPress={() => void make(as)} /> : null}
       </View>
+      {code}
     </View>
   );
 }

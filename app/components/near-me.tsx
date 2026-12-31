@@ -5,20 +5,17 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { ipGate } from './ip-warning';
+import { CodeShown, useShownCode } from './shown-code';
 import { useReduceMotion } from '../lib/reduce-motion';
 import { Button, Row, Text, TextButton } from './ui';
 import { t } from '../lib/i18n';
 import { nearby } from '../lib/nearby';
 import { holdNearbyLinks } from '../lib/nearby-links';
 import { NearPair, type NearEnd, type NearFound } from '../lib/near-pair';
-import { nostrChatsThroughTor } from '../lib/nostr-dm-net';
-import { newPairCode, PAIR_LASTS, showCode, showPairCode, type PairEnd, type Pairing } from '../lib/pair-code';
 import { onLinkEvent, sendLink } from '../lib/radio';
 import { sasEmoji } from '../lib/sas-emoji';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
-import { plainError } from '../lib/error-text';
 
 // Near me, a page of New chat (app/chat.tsx): for someone beside you. The two phones find each
 // other by themselves on the links to phones nearby and show six pictures to compare, and two
@@ -30,7 +27,6 @@ import { plainError } from '../lib/error-text';
 // a tile that shows large when tapped (components/connect-cards.tsx QrTile), with what it is said
 // in the sheet it opens, and the other's code two buttons side by side at the foot.
 
-const errorText = (error: unknown) => plainError(error);
 // A phone newly shown takes no yes for this long: a tap meant for the one before it says nothing of this one.
 const SETTLE = 1200;
 // Looking with no phone found for this long says so, with what to do next (#134).
@@ -114,21 +110,6 @@ function Looking({ color, on }: { color: string; on: string }) {
         </View>
       </View>
     </View>
-  );
-}
-
-// The time a code shown still lasts, as minutes and seconds.
-function Lasts({ until }: { until: number }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  const left = Math.max(0, Math.round((until - now) / 1000));
-  return (
-    <Text variant="caption" tone="muted" style={styles.center}>
-      {t('On their phone: Add a contact, then I have their code. It lasts {time} more.', { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` })}
-    </Text>
   );
 }
 
@@ -250,51 +231,8 @@ export function NearMe({ shown, search, held, own, onJoined, qr, ownLink, canCod
     return () => clearTimeout(timer);
   }, [nothing, lookedFrom]);
 
-  // The code of 8 digits, shown only once asked for: the phones meet on public Nostr relays for it.
-  const [code, setCode] = useState('');
-  const [until, setUntil] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [codeNote, setCodeNote] = useState('');
-  const pairing = useRef<Pairing | null>(null);
-  const stopCode = () => {
-    pairing.current?.stop();
-    pairing.current = null;
-  };
-  useEffect(() => {
-    if (shown) return;
-    stopCode();
-    setCode('');
-    setBusy(false);
-    setCodeNote('');
-  }, [shown]);
-  useEffect(() => stopCode, []);
-
-  async function showMine() {
-    if (!ownLink) return;
-    // Straight, unless the space's Tor carries Nostr, those relays see this phone's internet address: said first.
-    if (!nostrChatsThroughTor() && !(await ipGate({ network: 'Nostr', act: 'pair', of: 'pair code' }))) return;
-    stopCode();
-    const made = newPairCode();
-    setCode(made);
-    setUntil(Date.now() + PAIR_LASTS);
-    setCodeNote('');
-    setBusy(true);
-    let end: PairEnd;
-    try {
-      const under = await showCode(made, ownLink);
-      pairing.current = under;
-      end = await under.done;
-      if (pairing.current !== under) return;
-      pairing.current = null;
-    } catch (error) {
-      end = { error: errorText(error) };
-    }
-    setBusy(false);
-    if ('link' in end) {
-      setCode('');
-      onCodeLink(end.link);
-    } else if (end.error) setCodeNote(end.error);
-  }
+  // The code of 8 digits, shown only once asked for: the phones meet on public Nostr relays for it (components/shown-code.tsx).
+  const code = useShownCode(shown, ownLink, onCodeLink);
 
   const card = [styles.card, { borderRadius: radius.lg, backgroundColor: colors.surface, borderColor: colors.border }];
   return (
@@ -402,19 +340,7 @@ export function NearMe({ shown, search, held, own, onJoined, qr, ownLink, canCod
             ) : null}
           </View>
         </View>
-        {canCode && ownLink ? (
-          code ? (
-            <>
-              <Text variant="display" selectable accessibilityLabel={code.split('').join(' ')} style={styles.center}>
-                {showPairCode(code)}
-              </Text>
-              {busy ? <Lasts until={until} /> : <Text variant="caption" tone="muted" style={styles.center}>{codeNote || t('This code is closed.')}</Text>}
-              {!busy ? <Button title={t('New code')} kind="secondary" compact onPress={() => void showMine()} /> : null}
-            </>
-          ) : (
-            <Button title={t('Show a code of 8 digits')} kind="secondary" compact style={styles.wide} onPress={() => void showMine()} />
-          )
-        ) : null}
+        {canCode && ownLink ? <CodeShown code={code} /> : null}
       </View>
       {onGive ? (
         <Pressable
@@ -505,9 +431,6 @@ const styles = StyleSheet.create({
   said: {
     flex: 1,
     gap: 4,
-  },
-  wide: {
-    alignSelf: 'stretch',
   },
   theirs: {
     flexDirection: 'row',

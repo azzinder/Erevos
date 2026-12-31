@@ -871,9 +871,11 @@ e-mail da bi vas dosegao: ko god ima vaš link za kontakt može pisati u vaš re
    telefon ne može napraviti pozivnicu, još bez servera, u skrivenim razgovorima ili na povezanom računaru, stranica
    umjesto toga daje vaš link za kontakt za slanje: ta osoba ga otvori u Erevosu, ili ga zalijepi pod **Imam njegov
    kod**. Na stranici se link u poruci prikazuje skraćeno, bez sredine; ono što se šalje, kopira ili prikazuje kao QR
-   kod uvijek je cijeli link.
+   kod uvijek je cijeli link. Ispod toga, **Razgovarate li upravo telefonom?** ima **Pokaži kod od 8 cifara**: izgovorite
+   cifre u pozivu, druga osoba ih ukuca kao u tački 6, i odmah ste kontakti, bez slanja pozivnice. Oboje trebate otvoren {=Erevos}
+   i internet, a vi ostajete na ovoj stranici dok ih ne ukuca.
 6. **Imam njegov kod**, za ono što vam je druga osoba dala. Ukucajte 8 cifara koje njen telefon prikazuje pod **Uz
-   mene je** → **Pokaži kod od 8 cifara**, pored vas ili izgovorenih u pozivu: tada svaki telefon ima drugi kao kontakt.
+   mene je** ili **Daleko je** → **Pokaži kod od 8 cifara**, pored vas ili izgovorenih u pozivu: tada svaki telefon ima drugi kao kontakt.
    Sam kod nikad ne napušta telefone: dokazuju jedan drugom da ga znaju, a njihovi linkovi za kontakt idu šifrirani
    ključem koji daje samo isti kod. Sastaju se na javnim Nostr serverima, koji ne vide ni kod ni linkove, a ko pogađa
    ima 3 pokušaja prije nego što se kod zatvori. Kod važi 10 minuta. Ispod cifara zalijepite njen link za kontakt ili
@@ -2632,7 +2634,7 @@ pokazuje šta pišete. Ko se spoji na vaš telefon, vidi je, osim ako veza ne id
   Tora** pod **Postavke** → **Server i mreže** → **Nostr**, ili **Preko Tora** za jedan razgovor. Na
   računaru, u web-aplikaciji i na Sailfish OS-u nema Tora: tamo je krije od njih samo **Tekstovi preko Nostra** na
   **Isključeno**. Vidi [Preko Nostra](#nostr).
-- **Kod od 8 cifara**, pod **Uz mene je** i **Imam njegov kod**: dva telefona se sreću na tim istim javnim Nostr
+- **Kod od 8 cifara**, pod **Uz mene je**, **Daleko je** i **Imam njegov kod**: dva telefona se sreću na tim istim javnim Nostr
   serverima, pa bez Nostra preko Tora oni vide adresu, ali ne i kod ni linkove za kontakt. Erevos to kaže prije prvog
   puta.
 

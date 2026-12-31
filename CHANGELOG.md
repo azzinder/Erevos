@@ -47,6 +47,11 @@ and 0.1.15 never came out.
   in the field while the server is asked, where a second press sent it. With **Safety message** open the arrow sends
   nothing. What your phone sends later shows on your linked computer as scheduled, where it showed as sent (#294).
 
+- **A code of 8 digits for someone far away**: **Add a contact** → **They are far away** now has **On a call with them
+  now?**, where **Show a code of 8 digits** gives a code to say on the call; it was only under **They are beside me**.
+  Both of you need Erevos open. Under the code the page says where they type it: **Add a contact** → **Paste it**. A page left while its
+  code was still getting ready closes that code too (#295).
+
 ### Under the hood
 
 - **Messages go and come faster**: Erevos keeps its connection to the server open for a few minutes and sends the next

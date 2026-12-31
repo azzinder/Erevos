@@ -14,9 +14,9 @@ import { useColors } from '../theme/context';
 
 // Add a contact (app/chat.tsx, with no chat open) asks one thing, how to connect with someone, and
 // each answer is a page of its own: beside me (components/near-me.tsx) and far from me (an invite to
-// send, components/welcome-invite.tsx); a code or link already given has a small line under them
-// (components/their-code.tsx). All three end
-// on the same page, You are connected. The rest of New chat, this phone's own link, who is blocked
+// send, components/welcome-invite.tsx, or a code said on a call, components/shown-code.tsx); a code
+// or link already given has a small line under them (components/their-code.tsx). All three end on
+// the same page, You are connected. The rest of New chat, this phone's own link, who is blocked
 // and what is for advanced users, waits behind three small buttons under them.
 //
 // The answers are what the page is: two large doors, the first
@@ -99,9 +99,9 @@ function DoorCard({ lit = false, sign, title, line, onPress }: {
 /**
  * How to connect with someone (#134): two doors, beside me and far from me, a line that the way is
  * chosen by itself, and a small one for a code or link already given. `invites`: whether far sends
- * an invite, or only this phone's contact link.
+ * an invite, or only this phone's contact link; `code`: whether it has a code to say on a call too.
  */
-export function Doors({ invites, touch = false, onOpen }: { invites: boolean; touch?: boolean; onOpen: (door: 'touch' | 'near' | 'far' | 'code') => void }) {
+export function Doors({ invites, code = false, touch = false, onOpen }: { invites: boolean; code?: boolean; touch?: boolean; onOpen: (door: 'touch' | 'near' | 'far' | 'code') => void }) {
   const colors = useColors();
   return (
     <View style={styles.doors}>
@@ -133,7 +133,15 @@ export function Doors({ invites, touch = false, onOpen }: { invites: boolean; to
       <DoorCard
         sign={(color) => <GlobeIcon color={color} size={26} />}
         title={t('They are far away')}
-        line={invites ? t('Send an invite with any app.') : t('Send your contact link with any app: they add you with it.')}
+        line={
+          code
+            ? invites
+              ? t('Send an invite with any app, or tell them a code on a call.')
+              : t('Send your contact link with any app, or tell them a code on a call.')
+            : invites
+              ? t('Send an invite with any app.')
+              : t('Send your contact link with any app: they add you with it.')
+        }
         onPress={() => onOpen('far')}
       />
       <Text variant="caption" tone="muted" style={styles.question}>

@@ -846,8 +846,10 @@ email to reach you: whoever has your contact link can write to your queue, and o
    joined, they show in your chats. More about invites is in Inviting someone new, below. Where this phone can make no
    invite, with no server yet, in hidden chats or on a linked computer, the page gives your contact link to send
    instead: they open it in {=Erevos}, or paste it under **I have their code**. On the page the link in the message shows
-   short, its middle left out; what is sent, copied or shown as a QR code is always the whole link.
-6. **I have their code**, for what they gave you. Type the 8 digits their phone shows under **They are beside me** → **Show a
+   short, its middle left out; what is sent, copied or shown as a QR code is always the whole link. **On a call with them now?**, under it, has **Show a code of 8 digits**: say
+   the digits on the call, they type them as in 6, and you are each other's contacts at once, with no invite sent. You both need {=Erevos} open and internet,
+   and you stay on this page until they have typed them.
+6. **I have their code**, for what they gave you. Type the 8 digits their phone shows under **They are beside me** or **They are far away** → **Show a
    code of 8 digits**, beside you or said on a call: each phone then has the other as a contact. The code itself never
    leaves the phones: they prove to each other that they know it, and their contact links go encrypted with a key only
    the same code makes. They meet on public Nostr servers, which see neither the code nor the links, and whoever
@@ -2569,7 +2571,7 @@ show what you write. Whoever your phone connects to sees it, unless the connecti
   **Nostr through Tor** under **Settings** → **Server and networks** → **Nostr**, or **Through Tor** for one chat. On a
   computer, in the web app and on Sailfish OS there is no Tor: there only **Texts through Nostr** turned **Off** hides
   it from them. See [Through Nostr](#nostr).
-- **A code of 8 digits**, under **They are beside me** and **I have their code**: the two phones meet on those same public Nostr
+- **A code of 8 digits**, under **They are beside me**, **They are far away** and **I have their code**: the two phones meet on those same public Nostr
   servers, so without Nostr through Tor they see the address, though not the code or the contact links. Erevos says so
   before the first one.
 

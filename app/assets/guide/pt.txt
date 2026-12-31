@@ -904,9 +904,11 @@ a lê.
    mais abaixo. Onde este celular não pode criar um convite, ainda sem servidor, nas conversas ocultas ou num computador
    vinculado, a página dá no lugar o seu link de contato para enviar: a pessoa o abre no {=Erevos}, ou o cola em **Tenho
    o código dele**. Na página, o link na mensagem aparece curto, sem o meio; o que é enviado, copiado ou mostrado como
-   código QR é sempre o link inteiro.
+   código QR é sempre o link inteiro. Abaixo, **Vocês estão em uma chamada agora?** tem **Mostrar um código de 8
+   dígitos**: diga os dígitos na chamada, a pessoa os digita como no item 6, e vocês viram contatos na hora, sem enviar
+   convite. Os dois precisam do {=Erevos} aberto e de internet, e você fica nesta página até a pessoa digitar os dígitos.
 6. **Tenho o código dele**, para o que a outra pessoa deu a você. Digite os 8 dígitos que o celular dela mostra em
-   **Está do meu lado** → **Mostrar um código de 8 dígitos**, ao seu lado ou ditos numa ligação: então cada celular tem o
+   **Está do meu lado** ou em **Está longe** → **Mostrar um código de 8 dígitos**, ao seu lado ou ditos numa ligação: então cada celular tem o
    outro como contato. O código em si nunca sai dos celulares: eles provam um ao outro que o conhecem, e os links de
    contato vão criptografados com uma chave que só o mesmo código dá. Eles se encontram em servidores públicos do Nostr,
    que não veem nem o código nem os links, e quem tenta adivinhar tem 3 tentativas antes de o código fechar. Um código
@@ -2744,7 +2746,7 @@ usa. Não mostra o que você escreve. Quem se conecta ao seu celular o vê, a me
   Ative **Nostr pelo Tor** em **Configurações** → **Servidor e redes** → **Nostr**, ou **Pelo Tor** para uma conversa.
   Num computador, no app web e no Sailfish OS não há Tor: ali só **Textos pelo Nostr** em **Desativado** o esconde
   deles. Veja [Pelo Nostr](#nostr).
-- **Um código de 8 dígitos**, em **Está do meu lado** e **Tenho o código dele**: os dois celulares se encontram nesses
+- **Um código de 8 dígitos**, em **Está do meu lado**, **Está longe** e **Tenho o código dele**: os dois celulares se encontram nesses
   mesmos servidores públicos do Nostr, então sem Nostr pelo Tor eles veem o endereço, mas não o código nem os links de
   contato. O Erevos avisa antes da primeira vez.
 

@@ -956,9 +956,12 @@ personne n’a besoin de ton numéro de téléphone ou de ton e-mail pour te joi
    téléphone ne peut pas créer d’invitation, encore sans serveur, dans les discussions masquées ou sur un ordinateur
    associé, la page donne à la place ton lien de contact à envoyer : la personne l’ouvre dans {=Erevos}, ou le colle sous
    **J’ai son code**. Sur la page, le lien du message s’affiche en court, sans son milieu ; ce qui est envoyé, copié
-   ou montré en code QR est toujours le lien entier.
+   ou montré en code QR est toujours le lien entier. Dessous, **Vous êtes en appel en ce moment ?** a **Montrer un
+   code à 8 chiffres** : dis les chiffres pendant l’appel, la personne les tape comme au point 6, et vous êtes contacts
+   aussitôt, sans envoyer d’invitation. Il vous faut à tous les deux {=Erevos} ouvert et internet, et tu restes sur cette page jusqu’à ce qu’ils
+   soient tapés.
 6. **J’ai son code**, pour ce que l’autre personne t’a donné. Tape les 8 chiffres que son téléphone montre sous **La
-   personne est à côté de moi** → **Montrer un code à 8 chiffres**, près de toi ou dits au téléphone : chaque téléphone a alors
+   personne est à côté de moi** ou **La personne est loin** → **Montrer un code à 8 chiffres**, près de toi ou dits au téléphone : chaque téléphone a alors
    l’autre pour contact. Le code lui-même ne quitte jamais les téléphones : ils se prouvent l’un à l’autre qu’ils le
    connaissent, et leurs liens de contact partent chiffrés avec une clé que seul le même code donne. Ils se retrouvent
    sur des serveurs Nostr publics, qui ne voient ni le code ni les liens, et qui devine a 3 essais avant que le code ne
@@ -2904,7 +2907,7 @@ ne montre pas ce que tu écris. Qui se connecte à ton téléphone la voit, sauf
   Active **Nostr par Tor** sous **Réglages** → **Serveur et réseaux** → **Nostr**, ou **Par Tor** pour une discussion.
   Sur un ordinateur, dans l’app web et sur Sailfish OS, il n’y a pas Tor : là, seul le réglage **Les textes par Nostr** sur
   **Désactivé** la leur cache. Voir [Par Nostr](#nostr).
-- **Un code à 8 chiffres**, sous **La personne est à côté de moi** et **J’ai son code** : les deux téléphones se retrouvent sur ces
+- **Un code à 8 chiffres**, sous **La personne est à côté de moi**, **La personne est loin** et **J’ai son code** : les deux téléphones se retrouvent sur ces
   mêmes serveurs Nostr publics, donc sans Nostr via Tor ils voient l’adresse, mais pas le code ni les liens de contact.
   Erevos le dit avant la première fois.
 

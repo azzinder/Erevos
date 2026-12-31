@@ -88,6 +88,7 @@ import { ConnectStatus, MyQrCard, QrTile, WayCard } from '../components/connect-
 import { Doors, Joined, Rest, type Door } from '../components/new-chat-doors';
 import { NearMe } from '../components/near-me';
 import { TouchFlow } from '../components/touch-phones';
+import { FarCode } from '../components/shown-code';
 import { canPairWithCode, TheirCode } from '../components/their-code';
 import { RelayKeyNote, useRelayCheck } from '../components/relay-key-note';
 import { erevosPeopleOf } from '../lib/contacts';
@@ -9237,7 +9238,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 {/* Where is the other person (#45): one question, and each answer a page of its own. */}
                 {loaded ? (
                   <>
-                    <Doors invites={canWelcome} touch={!!ownLink && canTouch()} onOpen={openDoor} />
+                    <Doors invites={canWelcome} code={!!ownLink && canPairWithCode()} touch={!!ownLink && canTouch()} onOpen={openDoor} />
                     <Rest
                       rows={[
                         // A phone with no relay yet and no invite: its other ways in, by a name that says so.
@@ -9324,34 +9325,41 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 />
               </View>
             ) : door === 'far' ? (
-              canWelcome ? (
-                <WelcomeInvite
-                  visible={shown}
-                  e2e={linkE2E}
-                  relay={relayUrl.trim() && relayToken.trim() && !isLentToken(relayToken) ? { url: relayUrl.trim(), token: relayToken.trim() } : null}
-                  onOwnLine={(relay) => ownLine(relay.url, relay.token ?? '')}
-                  contactLink={ownLink}
-                  onNote={setNote}
-                />
-              ) : !loaded ? null : ownLink ? (
-                // No invite to make here (no relay yet, hidden chats, a linked device): this phone's contact link goes instead.
-                <View style={styles.section}>
-                  <Text tone="muted">{t('Send them your contact link with any app. They open it in Erevos, or paste it under I have their code, and you are each other’s contacts.')}</Text>
-                  <Button title={Platform.OS === 'web' ? t('Copy my contact link') : t('Share my contact link')} onPress={() => void shareMine(ownLink)} />
-                  <Text variant="caption" tone="muted">
-                    {t('Whoever has it can write to you, so give it to whom you mean to: they add you with it.')}
-                  </Text>
-                  {newcomer ? (
-                    <Text variant="caption" tone="muted">
-                      {linkNostr
-                        ? t('If they have a server, an invite to it comes to this phone by itself, and photos, voice messages and calls work too.')
-                        : t('With no server, messages go through Nostr, or nearby.')}
-                    </Text>
-                  ) : null}
-                </View>
-              ) : (
-                <Text tone="muted">{t('Getting it ready…')}</Text>
-              )
+              // An invite or this phone's link to send, and a code for whoever is on a call with them now (#295).
+              <FarCode shown={shown} ownLink={ownLink} canCode={canPairWithCode()} onLink={(link) => void addPaired(link)}>
+                {(code) =>
+                  canWelcome ? (
+                    <WelcomeInvite
+                      visible={shown}
+                      e2e={linkE2E}
+                      relay={relayUrl.trim() && relayToken.trim() && !isLentToken(relayToken) ? { url: relayUrl.trim(), token: relayToken.trim() } : null}
+                      onOwnLine={(relay) => ownLine(relay.url, relay.token ?? '')}
+                      contactLink={ownLink}
+                      onNote={setNote}
+                      code={code}
+                    />
+                  ) : !loaded ? null : ownLink ? (
+                    // No invite to make here (no relay yet, hidden chats, a linked device): this phone's contact link goes instead.
+                    <View style={styles.section}>
+                      <Text tone="muted">{t('Send them your contact link with any app. They open it in Erevos, or paste it under I have their code, and you are each other’s contacts.')}</Text>
+                      <Button title={Platform.OS === 'web' ? t('Copy my contact link') : t('Share my contact link')} onPress={() => void shareMine(ownLink)} />
+                      {code}
+                      <Text variant="caption" tone="muted">
+                        {t('Whoever has it can write to you, so give it to whom you mean to: they add you with it.')}
+                      </Text>
+                      {newcomer ? (
+                        <Text variant="caption" tone="muted">
+                          {linkNostr
+                            ? t('If they have a server, an invite to it comes to this phone by itself, and photos, voice messages and calls work too.')
+                            : t('With no server, messages go through Nostr, or nearby.')}
+                        </Text>
+                      ) : null}
+                    </View>
+                  ) : (
+                    <Text tone="muted">{t('Getting it ready…')}</Text>
+                  )
+                }
+              </FarCode>
             ) : door === 'done' ? (
               joined ? (
                 <Joined

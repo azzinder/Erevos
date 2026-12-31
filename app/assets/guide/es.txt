@@ -905,9 +905,12 @@ de teléfono ni tu email para contactarte: quien tenga tu enlace de contacto pue
    nuevo, más abajo. Donde este teléfono no puede crear una invitación, aún sin servidor, en los chats ocultos o en un
    ordenador vinculado, la página da en su lugar tu enlace de contacto para enviar: la otra persona lo abre en {=Erevos},
    o lo pega en **Tengo su código**. En la página, el enlace del mensaje se ve corto, sin su parte central; lo que se
-   envía, se copia o se muestra como código QR es siempre el enlace entero.
+   envía, se copia o se muestra como código QR es siempre el enlace entero. Debajo, **¿Estáis hablando ahora?** tiene
+   **Mostrar un código de 8 dígitos**: di los dígitos en la llamada, la otra persona los escribe como en 6, y sois contactos
+   al momento, sin enviar ninguna invitación. Los dos necesitáis {=Erevos} abierto e internet, y te quedas en esta página hasta que los haya
+   escrito.
 6. **Tengo su código**, para lo que te ha dado la otra persona. Escribe los 8 dígitos que su teléfono muestra en **Está
-   a mi lado** → **Mostrar un código de 8 dígitos**, a tu lado o dichos en una llamada: entonces cada teléfono tiene al
+   a mi lado** o en **Está lejos** → **Mostrar un código de 8 dígitos**, a tu lado o dichos en una llamada: entonces cada teléfono tiene al
    otro como contacto. El código nunca sale de los teléfonos: se demuestran el uno al otro que lo conocen, y sus
    enlaces de contacto van cifrados con una clave que solo el mismo código da. Se encuentran en servidores públicos de
    Nostr, que no ven ni el código ni los enlaces, y quien adivina tiene 3 intentos antes de que el código se cierre.
@@ -2761,7 +2764,7 @@ muestra lo que escribes. Quien se conecta con tu teléfono la ve, salvo que la c
   Activa **Nostr por Tor** en **Ajustes** → **Servidor y redes** → **Nostr**, o **Por Tor** para un chat. En un
   ordenador, en la app web y en Sailfish OS no hay Tor: ahí solo **Textos por Nostr** en **Desactivado** se la oculta.
   Mira [A través de Nostr](#nostr).
-- **Un código de 8 dígitos**, en **Está a mi lado** y **Tengo su código**: los dos teléfonos se encuentran en esos mismos
+- **Un código de 8 dígitos**, en **Está a mi lado**, **Está lejos** y **Tengo su código**: los dos teléfonos se encuentran en esos mismos
   servidores públicos de Nostr, así que sin Nostr a través de Tor ven la dirección, pero no el código ni los enlaces de
   contacto. Erevos lo avisa antes de la primera vez.
 

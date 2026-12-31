@@ -12,6 +12,7 @@ export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
   "**Record a call**: in an Erevos call between two, **Record call** asks the other side first, and only after their yes is the sound recorded. Both of you see it the whole time, and either can stop it. It stays in the chat, encrypted, and goes with it into your backups. Both sides need this version.",
   "Messages, voice messages and reactions go straight from phone to phone too (Android), while the chat shows and you both have Erevos open and are on SPEED: your contact's phone then sees your address, and they go through no server, but for a copy to the linked devices either of you has. Where they cannot, they go through the server by themselves.",
   "A photo or file goes straight from phone to phone too (Android), while you both have Erevos open and are on SPEED, and one of under 1 MB while the chat shows: your contact's phone then sees your address, and the file goes through no server, but for a copy to the linked devices either of you has. Where it cannot, it goes through the server.",
+  "Show a code and tell them its 8 digits: you are each other’s contacts at once. You both need Erevos open and internet. Stay on this page until they have typed it.",
   "Your screen is being recorded. Their Erevos is too old to be told.",
   "360p for your picture. Their Erevos is too old to make theirs smaller too.",
   "The Erevos of {name} is too old to be asked, so this call cannot be recorded. Once it is updated, this works.",
