@@ -5664,7 +5664,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       delete step.file;
       const sealed = await e2e.sealFile(identity, sent.offer, ownQueue?.senderHex ?? '', { lasts, at: here(), re: parts.re, forwarded, tag: sealedAs });
       // In hidden chats, owed to their phone should it take it only later.
-      const way = await handOver(e2e, target, identity, sealed, [sealed.packet], 'message', false, !!hiddenKey);
+      // One that went straight is named straight too, where a link carries messages.
+      const way = await handOver(e2e, target, identity, sealed, [sealed.packet], 'message', false, !!hiddenKey, false, wentStraight);
       addMessage(peer, '', true, sealed.tag, sealed.timer, undefined, sent.ref, 0, Date.now(), { ...parts, ...wayParts(way) });
       waitingGoes(peer, way);
       setReplying(null);
@@ -5673,7 +5674,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setContacts(e2e.contacts());
       setNote(
         wentStraight
-          ? what === 'photo' ? t('Photo sent straight to their phone, end-to-end encrypted.') : t('File sent straight to their phone, end-to-end encrypted.')
+          ? picked.sticker ? t('Sticker sent straight to their phone, end-to-end encrypted.') : what === 'photo' ? t('Photo sent straight to their phone, end-to-end encrypted.') : t('File sent straight to their phone, end-to-end encrypted.')
           : picked.sticker
           ? toNostr ? t('Sticker sent through Nostr, end-to-end encrypted.') : t('Sticker sent through the server, end-to-end encrypted.')
           : kind === 'photo'

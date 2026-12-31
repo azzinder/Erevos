@@ -486,3 +486,60 @@ test("a linked computer's packs still to take are kept over a restart, all of th
   await saveDevicesData(7, key, { ...EMPTY_DEVICES, packs: [pack(0), pack(1), pack(2)] });
   assert.deepEqual((await loadDevicesData(7, key)).packs, [pack(0), pack(1), pack(2)]);
 });
+
+test('a small file over the link of the messages: told of, then its chunk, opened before it is kept', async () => {
+  const { A, B } = pair();
+  const file = fileOn(A, 300_000);
+  const chunk = A.chunks.get(`${file.id}-0`)!;
+  const i = '0123456789abcdef';
+  const tell = (f: StraightFile = file, at = i) => B.files.signal('A', { i: at, k: 'b', f });
+  // Not told of, or told by another contact.
+  assert.equal(await B.files.took('A', [chunk]), false);
+  await tell();
+  assert.equal(await B.files.took('C', [chunk]), false);
+  assert.equal(await B.files.took('A', [chunk]), true);
+  assert.deepEqual([...B.held], [ownName(B)]);
+  assert.notEqual(ownName(B), file.id);
+  // The same transfer again, as its first word of it was lost: no, and what is here stays.
+  await tell();
+  assert.equal(await B.files.took('A', [chunk]), false);
+  assert.deepEqual(B.files.came('A', i, { ...file, via: 'straight' }), { id: ownName(B), count: 1, whole: true });
+  assert.equal(B.held.size, 0);
+  B.chunks.clear();
+
+  // Another key's bytes, another size than said, a chunk too many, one that is not small: nothing is kept.
+  const other = { ...file, key: toHex(randomBytes(32)) };
+  const large = fileOn(A, 1_000_000);
+  for (const [f, chunks] of [[other, [chunk]], [{ ...file, size: 20_000 }, [chunk]], [file, [chunk, chunk]], [file, []], [large, [A.chunks.get(`${large.id}-0`)!]]] as [StraightFile, Uint8Array[]][]) {
+    await tell(f);
+    assert.equal(await B.files.took('A', chunks), false);
+  }
+  // Not shown open to them, or not in SPEED.
+  B.answers = false;
+  await tell();
+  assert.equal(await B.files.took('A', [chunk]), false);
+  B.answers = true;
+  B.allowed = false;
+  await tell();
+  assert.equal(await B.files.took('A', [chunk]), false);
+  B.allowed = true;
+  // No room here: no, with nothing left of it, and the next is taken.
+  const { set } = B.chunks;
+  B.chunks.set = () => {
+    throw new Error('disk full');
+  };
+  await tell();
+  assert.equal(await B.files.took('A', [chunk]), false);
+  B.chunks.set = set;
+  assert.equal(B.chunks.size, 0);
+  assert.equal(B.held.size, 0);
+  // Three may wait for their message, and closed chats keep none of them.
+  for (let n = 0; n < 4; n++) {
+    await tell(file, `${n}`.padStart(16, '0'));
+    assert.equal(await B.files.took('A', [chunk]), n < 3);
+  }
+  B.files.end();
+  await later(20);
+  assert.equal(B.chunks.size, 0);
+  assert.equal(B.held.size, 0);
+});

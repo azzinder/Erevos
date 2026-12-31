@@ -731,12 +731,16 @@ have carried (§4 to §6): the connection's encryption is not relied on for what
 
 - **What goes:** a line of JSON, `{"i": n, "s": [length, …]}`, then the bytes of each packet in parts of 16 KB at most.
   1 MB and 65 packets at most in one; more, or anything out of order, closes the connection.
+- **A photo or file of under 1 MB:** `"f": 1` in the line. The first packet is one of the conversation's and names the
+  file, its key and a transfer (`df`, `b`); the rest are its chunks, encrypted and padded as for the relay (1 MB and 64 KB
+  at most in all). The other phone opens each chunk before it says `y`. The message that shows it goes after, naming the
+  transfer. On anything but `y` the file goes to the relay. A larger one has a connection of its own.
 - **What is said back:** `{"i": n, "k": …}`: `p` as parts come and each second while they are being kept, `y` once the
   message is written in the encrypted history, `n` when it is not taken now.
-- **When it goes through the relay:** on `n`, on a closed connection, after 3 seconds with no word, or 20 in all. The very
+- **When it goes through the relay:** on `n`, on a closed connection, after 3 seconds with no word, or 20 in all (60 for a file). The very
   same packets go then. One that had come opens nothing a second time, and one sealed anew after the app stopped has the
   same tag and shows once. A text or voice message is kept as waiting before it goes.
-- **What never goes so:** a conversation's first packet, a call's signals, files, groups, a chat that goes only through
+- **What never goes so:** a conversation's first packet, a call's signals, photos to see once, groups, a chat that goes only through
   Tor, and what a linked device sends. A phone in the background, or with «Last seen» off, says `n`.
 - **What others see:** the relay sees the offer and the answer, and the copies for linked devices (docs/multi-device.md), at
   once, so with a linked device on either side it still sees when something is written. Each phone sees the other's

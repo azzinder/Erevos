@@ -126,6 +126,19 @@ const take = (hidden: boolean) => async (peer: string, packets: Uint8Array[]): P
   return kept;
 };
 
+// A small file that came over a link: its first packet is taken as any message's, which tells the
+// file (StraightSignal `b`) to what keeps the other files that go straight (lib/space-straight.ts,
+// which sets this), and then that has its chunks.
+type FileTaker = (peer: string, chunks: Uint8Array[], hidden: boolean) => Promise<boolean>;
+let fileTaker: FileTaker | null = null;
+const takeFile = (hidden: boolean) => async (peer: string, [told, ...chunks]: Uint8Array[]): Promise<boolean> =>
+  !!fileTaker && (await take(hidden)(peer, [told])) && fileTaker(peer, chunks, hidden);
+
+/** What opens and keeps the chunks of a small file that came over a link, true once they are kept. */
+export function takeFilesStraight(taker: FileTaker): void {
+  fileTaker = taker;
+}
+
 const linksOf = (hidden: boolean): TypingLinks | null => (hidden ? hiddenLinks() : links);
 
 /** Whether a message may go straight to `peer` now: a link that takes them is open, and this chat tells them it is open («Last seen» on). */
@@ -136,10 +149,10 @@ export function carriesStraight(peer: string, hidden = false): boolean {
 /**
  * Gives the packets of a message to `peer` straight, in order: true once their phone kept them.
  * False when it did not say so, and the same packets are to go through the server: those that did
- * come open nothing the second time.
+ * come open nothing the second time. `file`: the first tells a small file, and the rest are its chunks.
  */
-export async function sayStraight(peer: string, packets: Uint8Array[], hidden = false): Promise<boolean> {
-  return carriesStraight(peer, hidden) && ((await linksOf(hidden)?.give(peer, packets)) ?? false);
+export async function sayStraight(peer: string, packets: Uint8Array[], hidden = false, file = false): Promise<boolean> {
+  return carriesStraight(peer, hidden) && ((await linksOf(hidden)?.give(peer, packets, file)) ?? false);
 }
 
 let links: TypingLinks | null = null;
@@ -154,6 +167,7 @@ export function spaceLinks(rtc: Rtc): TypingLinks {
     typing: sayTypingNow,
     takes: () => takesNow(false),
     take: take(false),
+    takeFile: takeFile(false),
     mayAnswer: (peer) => mayAnswer(chatsNow, peer),
     helpers,
     async send(peer: string, signal: LinkSignal) {
@@ -192,7 +206,7 @@ export function hiddenLinksFor(rtc: Rtc, e2e: E2E | null, send?: (peer: string, 
   if (!e2e || !send) return;
   hiddenNow = {
     e2e,
-    links: new TypingLinks({ rtc, allowed: (peer) => linkAllowed(e2e, peer), takes: () => takesNow(true), take: take(true), mayAnswer: (peer) => mayAnswer(e2e, peer), helpers, send, heard: heard(true) }),
+    links: new TypingLinks({ rtc, allowed: (peer) => linkAllowed(e2e, peer), takes: () => takesNow(true), take: take(true), takeFile: takeFile(true), mayAnswer: (peer) => mayAnswer(e2e, peer), helpers, send, heard: heard(true) }),
   };
 }
 

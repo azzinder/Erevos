@@ -274,7 +274,7 @@ Of 228 features: Erevos Lite 173, Erevos 211, Erevos+ 228.
 | «My network is watched» and «Check my connection» | ✓ | ✓ | ✓ |
 | In SPEED, «typing…» goes straight from phone to phone <sub>The server never sees when you write</sub> | ✓ | ✓ | ✓ |
 | In SPEED, messages, voice messages and reactions go straight from phone to phone <sub>Android, with the chat on the screen and Erevos open on both; linked devices get a copy through the server; where it cannot, all goes through the server</sub> | ✓ | ✓ | ✓ |
-| In SPEED, photos and files go straight from phone to phone too <sub>Android, over 1 MB, with Erevos open on both; the other phone then sees your address, as in a call; where it cannot, through the server</sub> | ✓ | ✓ | ✓ |
+| In SPEED, photos and files go straight from phone to phone too <sub>Android, with Erevos open on both, and for one of under 1 MB the chat on the screen; the other phone then sees your address, as in a call; where it cannot, through the server</sub> | ✓ | ✓ | ✓ |
 | One chat through Tor only | ✓ | ✓ | ✓ |
 | A VPN for Erevos alone: WireGuard from your provider's .conf or QR code, or a SOCKS5, HTTPS or Shadowsocks 2022 proxy, also from a QR code, with «Never without the VPN» and a backup proxy <sub>Leaves the phone's own VPN free; calls and Tor go through it on a phone; Shadowsocks on Android; on a computer the proxy, with no calls; Erevos+: its other networks and Signal calls too; not in the web app</sub> | ✓ | ✓ | ✓ |
 | A WireGuard file and a proxy stay saved side by side, and you tap the one Erevos uses <sub>On Android; the backup proxy can be Shadowsocks too, as the one of an Erevos server is</sub> | ✓ | ✓ | ✓ |

@@ -13,10 +13,10 @@ and 0.1.15 never came out.
 ### For you
 
 - **Messages straight from phone to phone** (Android): in SPEED, with the chat on the screen and Erevos open on both
-  phones, what you write, voice messages, reactions and the ✓✓ go straight to your contact's phone, hidden chats' too. The
+  phones, what you write, voice messages, photos and files of under 1 MB, reactions and the ✓✓ go straight to your contact's phone, hidden chats' too. The
   server sees only the encrypted copies for linked devices. Where they cannot go so, they go through the server by
   themselves. Your contact's phone then sees your internet address, even with **Say when I am writing** off; with
-  **Last seen** off no link is offered or answered. Both sides need this version (#289).
+  **Last seen** off no link is offered or answered. Both sides need this version (#289, #291).
 - **Record a call** (Android, computer and browser): in an Erevos call between two, **Record call** asks the other side
   first, and nothing is recorded before their yes. Both screens say it the whole time and either side can stop it. Only
   the sound, in the chat as a voice message of its own, encrypted, and in the backups of whoever recorded. Both sides need

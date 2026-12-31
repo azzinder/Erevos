@@ -79,6 +79,8 @@ export type LinkPlace = {
   takes?(): boolean;
   /** Opens and keeps the packets of a message that came over the link with `peer`: true once they are kept. */
   take?(peer: string, packets: Uint8Array[]): Promise<boolean>;
+  /** The same for a small file: the packet that tells it, and its chunks. Unsaid, none is taken. */
+  takeFile?(peer: string, packets: Uint8Array[]): Promise<boolean>;
 };
 
 type Link = { id: string; ours: boolean; connection: Connection; channel: DataChannel | null; road: StraightRoad | null; open: boolean; used: number; timer: ReturnType<typeof setTimeout> | null };
@@ -146,15 +148,15 @@ export class TypingLinks {
     return !!link?.open && !!link.road?.isOpen() && this.place.allowed(peer);
   }
 
-  /** Gives the packets of a message to `peer` over the link: true once their phone said it kept them; else false, and the same packets go through the server. */
-  async give(peer: string, packets: Uint8Array[]): Promise<boolean> {
+  /** Gives the packets of a message to `peer` over the link: true once their phone said it kept them; else false, and the same packets go through the server. `file`: the first tells a small file, and the rest are its chunks. */
+  async give(peer: string, packets: Uint8Array[], file = false): Promise<boolean> {
     const link = this.links.get(peer);
     if (!link?.open || !link.road) return false;
     if (!this.place.allowed(peer)) {
       this.drop(peer, false);
       return false;
     }
-    return link.road.give(packets);
+    return link.road.give(packets, file);
   }
 
   /** A signal from `peer`, as it came in an encrypted message. */
@@ -237,6 +239,7 @@ export class TypingLinks {
       link.connection,
       {
         take: (packets) => (ours() && this.place.allowed(peer) ? this.place.take!(peer, packets) : Promise.resolve(false)),
+        takeFile: async (packets) => ours() && this.place.allowed(peer) && !!this.place.takeFile && this.place.takeFile(peer, packets),
         used: () => {
           link.used = this.now();
         },

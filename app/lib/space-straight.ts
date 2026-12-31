@@ -6,12 +6,14 @@ import { deleteChunks, readChunk, saveChunk, type FileRef } from '../lock/attach
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { offerRef, straightOffer, type FileOffer } from './attachments';
 import type { Rtc } from './call';
+import { randomBytes, toHex } from './crypto';
 import { callHelpers, linksNow, onDirect } from './direct';
 import type { E2E } from './e2e';
 import { nearby } from './nearby';
 import { holdChunks, releaseChunks } from './pending-chunks';
 import { relayFor, sendSealed, spaceChats, spaceChatsNow } from './space-chats';
-import { StraightFiles } from './straight-files';
+import { carriesStraight, sayStraight, takeFilesStraight } from './space-typing';
+import { STRAIGHT_LEAST, StraightFiles } from './straight-files';
 import type { StraightFile, StraightSignal } from './straight-signal';
 import type { ChunkChannel } from './sync/lan-chunks';
 
@@ -89,7 +91,7 @@ export function onFileAgain(told: Again): () => void {
   };
 }
 
-const spaceFiles = filesOf(() => {
+const spaceNow = (): Chats | null => {
   const now = spaceChatsNow();
   if (!now) return null;
   return {
@@ -100,7 +102,8 @@ const spaceFiles = filesOf(() => {
       if (await now.history.fileAgain(`contact:${peer}`, tag)) toldAgain?.(peer, tag);
     },
   };
-}, false);
+};
+const spaceFiles = filesOf(spaceNow, false);
 
 let hiddenNow: Chats | null = null;
 let hiddenFiles: StraightFiles | null = null;
@@ -140,9 +143,38 @@ export function straightSignal(peer: string, signal: StraightSignal, hidden = fa
   void filesFor(hidden)?.signal(peer, signal).catch(() => undefined);
 }
 
-/** Whether a file of `size` bytes may go straight to `peer` now. */
+// A small photo or file comes and goes over the link the chat's messages have, open already, with no
+// connection of its own: a packet sealed as a message's says what it is and its key (StraightSignal
+// `b`), and its encrypted chunks follow as they are. The message that names it goes after, as for
+// any file that went straight.
+const chatsOf = (hidden: boolean) => (hidden ? hiddenNow : spaceNow());
+
+takeFilesStraight(async (peer, chunks, hidden) => (await filesFor(hidden)?.took(peer, chunks)) ?? false);
+
+async function giveSmall(peer: string, ref: FileRef, hidden: boolean): Promise<{ offer: FileOffer | null; str: string }> {
+  const here = chatsOf(hidden);
+  const { id, key, size, chunk, count, name } = ref;
+  const chunks: Uint8Array[] = [];
+  for (let n = 0; n < count; n++) {
+    const sealed = await readChunk(id, n);
+    if (sealed) chunks.push(sealed);
+  }
+  if (!here || chunks.length !== count) return { offer: null, str: '' };
+  const i = toHex(randomBytes(8));
+  const sealed = await here.e2e.seal(peer, '', '', { more: { df: { i, k: 'b', f: { id, key, size, chunk, count, name } } } });
+  // Not before a conversation's first packet, nor through the account's phone. What else the packet
+  // said (marks that waited) is said again by the next, when it did not go.
+  const going = async () => {
+    if (sealed.first || sealed.through || !(await sayStraight(peer, [sealed.packet, ...chunks], hidden, true))) throw new Error('not gone');
+    return true;
+  };
+  const done = await here.e2e.copiesAfter(sealed.copies, going()).catch(() => false);
+  return { offer: done ? straightOffer(ref, i) : null, str: i };
+}
+
+/** Whether a file of `size` bytes may go straight to `peer` now: a small one over the link their messages have, if one is open. */
 export function canStraight(peer: string, size: number, hidden = false): boolean {
-  return filesFor(hidden)?.can(peer, size) ?? false;
+  return size < STRAIGHT_LEAST ? carriesStraight(peer, hidden) : (filesFor(hidden)?.can(peer, size) ?? false);
 }
 
 /**
@@ -150,6 +182,7 @@ export function canStraight(peer: string, size: number, hidden = false): boolean
  * null, with the transfer to name in the message of the file through the server (`str`).
  */
 export async function giveStraight(peer: string, ref: FileRef, progress: (done: number, count: number) => void, hidden = false): Promise<{ offer: FileOffer | null; str: string }> {
+  if (ref.size < STRAIGHT_LEAST) return giveSmall(peer, ref, hidden).catch(() => ({ offer: null, str: '' }));
   const files = filesFor(hidden);
   if (!files) return { offer: null, str: '' };
   const { id, key, size, chunk, count, name } = ref;

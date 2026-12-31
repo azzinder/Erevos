@@ -17,10 +17,12 @@ export type StraightFile = { id: string; key: string; size: number; chunk: numbe
  * same Wi-Fi (`at`) and its description for a way over the internet (`s`), and when, by its clock (`u`, milliseconds). From the one taking: `w`,
  * its owner is asked first; `t`, it takes on the same Wi-Fi, `n` chunks so far; `a`, its description
  * for the way over the internet; `d`, all of it came; `m`, the message with the tag `t` told of a
- * file that is not here, so it is to go through the server. From either: `x`, no, or no more.
+ * file that is not here, so it is to go through the server. `b`, the file's own bytes come right
+ * behind this one, over the link that carries the chat's messages (lib/straight-road.ts). From either: `x`, no, or no more.
  */
 export type StraightSignal =
   | { i: string; k: 'o'; u: number; f: StraightFile; at?: ChunkOffer; s?: string }
+  | { i: string; k: 'b'; f: StraightFile }
   | { i: string; k: 'a'; s: string }
   | { i: string; k: 't'; n: number }
   | { i: string; k: 'm'; t: string }
@@ -53,6 +55,10 @@ export function checkedStraight(value: unknown): StraightSignal | null {
     case 'd':
     case 'x':
       return { i, k: v.k };
+    case 'b': {
+      const f = checkedFile(v.f);
+      return f ? { i, k: 'b', f } : null;
+    }
     case 'a':
       return isSdp(v.s) ? { i, k: 'a', s: v.s } : null;
     case 't':

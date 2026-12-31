@@ -677,6 +677,7 @@ export const messages: Record<string, string> = {
     'Gli sticker che crei qui restano solo in queste chat nascoste, sigillati, e vengono inviati crittografati end-to-end come le foto. Tienine premuto uno per eliminarlo.',
   "This sticker's picture is gone.": 'L’immagine di questo sticker non c’è più.',
   'Sending the sticker…': 'Invio dello sticker…',
+  'Sticker sent straight to their phone, end-to-end encrypted.': 'Sticker inviato direttamente al suo telefono, crittografato end-to-end.',
   'Sticker sent through the server, end-to-end encrypted.': 'Sticker inviato tramite il server, crittografato end-to-end.',
   'Add to my stickers': 'Aggiungi ai miei sticker',
   'Added to your stickers.': 'Aggiunto ai tuoi sticker.',

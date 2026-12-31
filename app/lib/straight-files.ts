@@ -36,7 +36,7 @@ import { lanWay, type ChunkChannel, type ChunkOffer } from './sync/lan-chunks';
 // message comes, so whatever stops Erevos in between, the next start deletes them; the message then
 // finds none, and asks for the file through the server (`m`).
 
-/** The smallest file worth it: a smaller one is through the server sooner than two phones connect. */
+/** The smallest file worth a connection of its own: a smaller one is through the server sooner than two phones connect, or goes over the link their messages have already (StraightFiles.took). */
 export const STRAIGHT_LEAST = 1000 * 1000;
 /** How long things are waited for, milliseconds. */
 export type Waits = {
@@ -126,6 +126,8 @@ export class StraightFiles {
   private readonly gives = new Map<string, Give>();
   private readonly takes = new Map<string, Take>();
   private readonly resting = new Map<string, number>();
+  // The small file each contact told of last, whose bytes come right behind (took).
+  private readonly told = new Map<string, { i: string; file: StraightFile }>();
   private ended = false;
   private readonly waits: Waits;
 
@@ -175,6 +177,7 @@ export class StraightFiles {
   /** A step from `peer`, as it came in an encrypted message. */
   async signal(peer: string, signal: StraightSignal): Promise<void> {
     if (signal.k === 'o') return this.offered(peer, signal);
+    if (signal.k === 'b') return void this.told.set(peer, { i: signal.i, file: signal.f });
     if (signal.k === 'm') return this.place.again(peer, signal.t);
     const give = this.gives.get(signal.i);
     if (give?.peer === peer) return this.stepped(give, signal);
@@ -199,6 +202,42 @@ export class StraightFiles {
     return { id: take.id, count: take.file.count, whole: take.whole };
   }
 
+  /**
+   * The chunks of the small file `peer` told of last (`b`), come whole over the link the chat's
+   * messages have (lib/straight-road.ts), each opened with the file's key before it is kept: true
+   * once all are, and wait for their message as those of any other do.
+   */
+  async took(peer: string, chunks: readonly Uint8Array[]): Promise<boolean> {
+    const told = this.told.get(peer);
+    this.told.delete(peer);
+    if (!told) return false;
+    const { i, file } = told;
+    const plan = chunkPlan(file.size);
+    if (this.ended || !this.place.allowed(peer) || !this.place.mayAnswer(peer) || this.takes.has(i)) return false;
+    if (file.size >= STRAIGHT_LEAST || plan.chunk !== file.chunk || plan.count !== file.count || chunks.length !== file.count) return false;
+    if ([...this.takes.values()].filter((take) => take.peer === peer).length >= WAITING_MOST) return false;
+    const take: Take = { i, peer, id: toHex(randomBytes(16)), file, have: 0, stopped: false, whole: false, running: true, connection: null, stop: () => undefined, expires: null };
+    take.stop = () => {
+      take.stopped = true;
+    };
+    this.takes.set(i, take);
+    let held = false;
+    try {
+      const key = fromHex(file.key);
+      chunks.forEach((sealed, n) => openChunk(key, n, sealed, file.chunk));
+      held = true;
+      await this.place.hold(take.id, file.count);
+      for (const sealed of chunks) await this.place.store.save(take.id, take.have++, sealed);
+      take.whole = !take.stopped && !this.ended;
+    } catch {
+      // Not its bytes, or no room: it goes through the server.
+    }
+    take.running = false;
+    if (take.whole) this.waitsForMessage(take);
+    else await this.drop(take, held);
+    return take.whole;
+  }
+
   /** Says to `peer` that the file of their message `tag` is not here, so it goes through the server. */
   missing(peer: string, i: string, tag: string): Promise<void> {
     return this.place.send(peer, { i, k: 'm', t: tag });
@@ -207,6 +246,7 @@ export class StraightFiles {
   /** The chats close: every transfer ends, and what came and waits for its message is deleted, its key forgotten. */
   end(): void {
     this.ended = true;
+    this.told.clear();
     this.closeAll();
     for (const take of [...this.takes.values()]) if (!take.running) void this.drop(take, true);
   }
@@ -352,12 +392,14 @@ export class StraightFiles {
         if (held) await this.place.release(take.id).catch(() => undefined);
       } else {
         if (!held || take.have === 0 || this.ended) await this.drop(take, held);
-        else {
-          take.expires = setTimeout(() => void this.drop(take, true), this.waits.kept);
-          (take.expires as unknown as { unref?: () => void }).unref?.();
-        }
+        else this.waitsForMessage(take);
       }
     }
+  }
+
+  private waitsForMessage(take: Take): void {
+    take.expires = setTimeout(() => void this.drop(take, true), this.waits.kept);
+    (take.expires as unknown as { unref?: () => void }).unref?.();
   }
 
   private async drop(take: Take, held: boolean): Promise<void> {

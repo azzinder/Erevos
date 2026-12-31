@@ -10,21 +10,25 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import { afterEach, test } from 'node:test';
 
+import { bytesSource, keepFile, openChunk, straightOffer } from '../lib/attachments';
 import type { ConnectionConfig, DataChannel, Rtc } from '../lib/call';
 import { carriedOf, toCarry } from '../lib/chat-parts';
 import { setCore, type Core } from '../lib/core';
-import { randomBytes } from '../lib/crypto';
+import { fromHex, randomBytes } from '../lib/crypto';
 import { setDirect } from '../lib/direct';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
 import { spaceShown } from '../lib/last-seen';
 import { nearby } from '../lib/nearby';
 import { forgetSpaceChats, setLastSeen, spaceChats } from '../lib/space-chats';
 import { carriesStraight, linksFor, linkSignal, linksShownBy, sayStraight, spaceLinks, takeStraight } from '../lib/space-typing';
-import { checkedLine, GIVE_MOST, type RoadWaits } from '../lib/straight-road';
+import { cameRef, canStraight, giveStraight, startStraight, straightSignal } from '../lib/space-straight';
+import { checkedLine, FILE_GIVE_MOST, GIVE_MOST, type RoadWaits } from '../lib/straight-road';
+import type { StraightFile } from '../lib/straight-signal';
 import { AFTER_CUT, TypingLinks, type LinkSignal } from '../lib/typing-links';
 import { goingNow, sendWaiting, waitsBefore, type SendPlace } from '../lib/waiting';
+import { readChunk } from '../lock/attachment-files';
 import { WAITING } from '../lock/history';
 import { setCurrentSpace } from '../lock/keys';
 import { FakeConnection } from './fake-rtc';
@@ -76,10 +80,11 @@ class Joined extends FakeConnection {
   }
 }
 
+type TakeFile = (peer: string, packets: Uint8Array[]) => Promise<boolean>;
 type Take = (packets: Uint8Array[]) => Promise<boolean>;
 type Side = { links: TypingLinks; made: Joined[]; sent: LinkSignal[]; take: Take | null; typing: boolean; came: Uint8Array[][]; now: number };
 
-const WAITS: RoadWaits = { silence: 80, most: 400, working: 20 };
+const WAITS: RoadWaits = { silence: 80, most: 400, file: 900, working: 20 };
 // A wait that never ends is a failure, not a check that hangs.
 const LONGEST = 20_000;
 const later = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -87,6 +92,10 @@ async function until(true_: () => boolean) {
   for (let i = 0; i < 400 && !true_(); i++) await later(5);
   assert.ok(true_());
 }
+
+// A check that failed midway leaves no link open, whose timers would keep the run from ending.
+const made: Side[] = [];
+afterEach(() => made.splice(0).forEach(({ links }) => links.closeAll()));
 
 function pair(): { A: Side; B: Side } {
   const sides: Record<string, Side> = {};
@@ -127,6 +136,7 @@ function pair(): { A: Side; B: Side } {
   };
   sides.A = make('A', 'B');
   sides.B = make('B', 'A');
+  made.push(sides.A, sides.B);
   return sides as { A: Side; B: Side };
 }
 
@@ -422,19 +432,22 @@ test('nothing goes straight out of SPEED, or with no chat screen that takes it',
 });
 
 // Bob's space as the app has it, its links and all, and Alice's phone a link of its own.
-test('the space takes and gives straight only while it shows open to them; with «Last seen» off no address goes', { skip: !coreReady, timeout: LONGEST }, async () => {
-  const { bob, alice, aliceId, done } = await phones();
+// The space's links are made once, with the first `rtc` they are given.
+const bobs: Joined[] = [];
+const rtc: Rtc = {
+  connect(config) {
+    const connection = new Joined(config);
+    bobs.push(connection);
+    return connection;
+  },
+  media: () => Promise.reject(new Error('no media')),
+};
+async function withSpace(check: (at: Awaited<ReturnType<typeof phones>> & { A: Side; links: TypingLinks; said: LinkSignal[]; shows: (on: boolean) => void; link: () => Promise<void>; dead: () => void }) => Promise<void>) {
+  const space = await phones();
+  const { bob, alice, aliceId, done } = space;
   const { A, B } = pair();
   B.links.closeAll();
-  const bobs: Joined[] = [];
-  const rtc: Rtc = {
-    connect(config) {
-      const connection = new Joined(config);
-      bobs.push(connection);
-      return connection;
-    },
-    media: () => Promise.reject(new Error('no media')),
-  };
+  bobs.length = 0;
   const links = spaceLinks(rtc);
   const said: LinkSignal[] = [];
   const { deliver } = nearby;
@@ -450,58 +463,34 @@ test('the space takes and gives straight only while it shows open to them; with 
     return 'nearby';
   };
   (A.links as unknown as { place: { send: (peer: string, signal: LinkSignal) => Promise<void> } }).place.send = async (_peer, signal) => linkSignal(rtc, aliceId, signal);
-  let shows = true;
-  const came: Uint8Array[] = [];
-  const stop = takeStraight(async (_peer, packet) => came.push(packet) > 0, false);
+  let shown = true;
+  const channels = () => [7, 9].map((id) => [A.made.at(-1)!.channels.get(id)!.channel, bobs.at(-1)!.channels.get(id)!.channel] as const);
   try {
     setDirect(true);
-    linksShownBy(() => shows);
+    linksShownBy(() => shown);
     spaceShown(0);
     linksFor(bob.e2e);
     (bob.e2e as unknown as { online: Map<string, number> }).online.set(aliceId, Date.now() + 60_000);
-
-    // «Last seen» off: asked or asking, no offer and no answer goes, so no address does.
-    await setLastSeen(false);
-    links.want(aliceId);
-    A.links.want('B');
-    await later(60);
-    assert.deepEqual(said, []);
-    assert.equal(bobs.length, 0);
-    A.links.closeAll();
-
-    await setLastSeen(true);
-    links.want(aliceId);
-    await until(() => bobs.at(-1)?.remote?.type === 'answer' && A.made.length > 0);
-    assert.deepEqual((said as LinkSignal[]).map((s) => [s.k, s.m]), [['o', 1]]);
-    for (const id of [7, 9]) {
-      const a = A.made.at(-1)!.channels.get(id)!.channel;
-      const b = bobs.at(-1)!.channels.get(id)!.channel;
-      a.other = b;
-      b.other = a;
-      a.readyState = b.readyState = 'open';
-      a.emit('open', {});
-      b.emit('open', {});
-    }
-    assert.ok(carriesStraight(aliceId));
-    assert.equal(await sayStraight(aliceId, [new Uint8Array([1])]), true);
-    assert.equal(await A.links.give('B', [new Uint8Array([2])]), true);
-    assert.equal(came.length, 1);
-
-    // Erevos in the background: not taken, and it comes through the server with its notice.
-    shows = false;
-    assert.equal(await A.links.give('B', [new Uint8Array([3])]), false);
-    shows = true;
-    // «Last seen» turned off with the link still open: neither way.
-    await setLastSeen(false);
-    assert.equal(await A.links.give('B', [new Uint8Array([4])]), false);
-    assert.equal(carriesStraight(aliceId), false);
-    assert.equal(came.length, 1);
-    await setLastSeen(true);
-    // Out of SPEED it closes.
-    setDirect(false);
-    assert.equal(links.count(), 0);
+    await check({
+      ...space,
+      A,
+      links,
+      said,
+      shows: (on) => (shown = on),
+      async link() {
+        links.want(aliceId);
+        await until(() => bobs.at(-1)?.remote?.type === 'answer' && A.made.length > 0);
+        for (const [a, b] of channels()) {
+          a.other = b;
+          b.other = a;
+          a.readyState = b.readyState = 'open';
+          a.emit('open', {});
+          b.emit('open', {});
+        }
+      },
+      dead: () => channels().forEach(([a]) => a.close()),
+    });
   } finally {
-    stop();
     nearby.deliver = deliver;
     linksFor(null);
     A.links.closeAll();
@@ -510,6 +499,148 @@ test('the space takes and gives straight only while it shows open to them; with 
     spaceShown(null);
     done();
   }
+}
+
+test('the space takes and gives straight only while it shows open to them; with «Last seen» off no address goes', { skip: !coreReady, timeout: LONGEST }, () =>
+  withSpace(async ({ A, aliceId, links, said, shows, link }) => {
+    const came: Uint8Array[] = [];
+    const stop = takeStraight(async (_peer, packet) => came.push(packet) > 0, false);
+    try {
+      // «Last seen» off: asked or asking, no offer and no answer goes, so no address does.
+      await setLastSeen(false);
+      links.want(aliceId);
+      A.links.want('B');
+      await later(60);
+      assert.equal(said.length, 0);
+      assert.equal(bobs.length, 0);
+      A.links.closeAll();
+
+      await setLastSeen(true);
+      await link();
+      assert.deepEqual(said.map((s) => [s.k, s.m]), [['o', 1]]);
+      assert.ok(carriesStraight(aliceId));
+      assert.equal(await sayStraight(aliceId, [new Uint8Array([1])]), true);
+      assert.equal(await A.links.give('B', [new Uint8Array([2])]), true);
+      assert.equal(came.length, 1);
+
+      // Erevos in the background: not taken, and it comes through the server with its notice.
+      shows(false);
+      assert.equal(await A.links.give('B', [new Uint8Array([3])]), false);
+      assert.equal(await A.links.give('B', [new Uint8Array([3]), new Uint8Array([3])], true), false);
+      shows(true);
+      // «Last seen» turned off with the link still open: neither way.
+      await setLastSeen(false);
+      assert.equal(await A.links.give('B', [new Uint8Array([4])]), false);
+      assert.equal(carriesStraight(aliceId), false);
+      assert.equal(came.length, 1);
+      await setLastSeen(true);
+      // Out of SPEED it closes.
+      setDirect(false);
+      assert.equal(links.count(), 0);
+    } finally {
+      stop();
+    }
+  }),
+);
+
+test('a small photo goes and comes over the link the messages have, and its message finds it here', { skip: !coreReady, timeout: LONGEST }, () =>
+  withSpace(async ({ bob, alice, bobId, aliceId, A, link, dead }) => {
+    // As the chat screen takes what comes (app/chat.tsx straightCame, handle).
+    const stop = takeStraight(async (peer, packet) => {
+      const got = await bob.e2e.receive(packet);
+      if (got.kind !== 'message' || got.identity !== peer) return false;
+      if (got.more.df) straightSignal(peer, got.more.df);
+      return true;
+    }, false);
+    const end = startStraight({ rtc, channel: () => null, shown: () => true });
+    const photo = randomBytes(200_000);
+    const meta = { name: 'photo.jpg', mime: 'image/jpeg', kind: 'photo' as const };
+    try {
+      assert.equal(canStraight(aliceId, photo.length), false);
+      await setLastSeen(true);
+      await link();
+      assert.equal(canStraight(aliceId, photo.length), true);
+
+      // To Alice: told in a packet of the chat, never its key in the open, then its one chunk.
+      const mine = await keepFile(bytesSource(photo), meta);
+      const chunk = await readChunk(mine.id, 0);
+      let took: StraightFile | null = null;
+      (A.links as unknown as { place: { takeFile: TakeFile } }).place.takeFile = async (_peer, [told, ...chunks]) => {
+        const got = await alice.receive(told);
+        const df = got.kind === 'message' ? got.more.df : undefined;
+        assert.equal(df?.k, 'b');
+        if (df?.k === 'b') took = df.f;
+        assert.deepEqual(chunks, [chunk]);
+        return true;
+      };
+      const gone = await giveStraight(aliceId, mine, () => undefined);
+      assert.equal(gone.offer?.via, 'straight');
+      assert.equal((took as StraightFile | null)?.key, mine.key);
+
+      // From Alice, and the message after it.
+      const give = async (i: string, chunks: Uint8Array[], file: StraightFile) => {
+        const told = await alice.seal(bobId, '', '', { at: none, more: { df: { i, k: 'b', f: file } } });
+        return A.links.give('B', [told.packet, ...chunks], true);
+      };
+      const { id, key, size, chunk: length, count, name } = mine;
+      const file = { id, key, size, chunk: length, count, name };
+      const i = '00112233445566aa';
+      assert.equal(await give(i, [chunk!], file), true);
+      const sealed = await alice.sealFile(bobId, straightOffer(mine, i), '', { at: none });
+      const message = await bob.e2e.receive(sealed.packet);
+      const here = message.kind === 'message' && message.file ? cameRef(aliceId, message.file, message.tag) : null;
+      assert.ok(here && here.id !== mine.id);
+      assert.deepEqual(await openChunk(fromHex(key), 0, (await readChunk(here.id, 0))!, length), photo);
+
+      // Bytes that are not the file told of, or none told of: no, and nothing stays.
+      const before = blobs.size + files.size;
+      assert.equal(await give('00112233445566ab', [randomBytes(length)], file), false);
+      const plain = await alice.seal(bobId, 'words', '', { at: none });
+      assert.equal(await A.links.give('B', [plain.packet, chunk!], true), false);
+      assert.equal(blobs.size + files.size, before);
+
+      // Their phone says no, or the link is cut on the way: through the server, naming the transfer.
+      (A.links as unknown as { place: { takeFile: TakeFile } }).place.takeFile = async () => false;
+      const no = await giveStraight(aliceId, mine, () => undefined);
+      assert.equal(no.offer, null);
+      assert.match(no.str, /^[0-9a-f]{16}$/);
+      (A.links as unknown as { place: { takeFile: TakeFile } }).place.takeFile = async () => {
+        dead();
+        return true;
+      };
+      assert.equal((await giveStraight(aliceId, mine, () => undefined)).offer, null);
+      assert.equal(canStraight(aliceId, photo.length), false);
+      // The chat goes on after all of it.
+      const words = await bob.e2e.seal(aliceId, 'after', '', { at: none });
+      const read = await alice.receive(words.packet);
+      assert.equal(read.kind === 'message' && read.text, 'after');
+    } finally {
+      stop();
+      end();
+    }
+  }),
+);
+
+test('a file goes over the channel with its line saying so, up to one chunk of the largest size', { timeout: LONGEST }, async () => {
+  assert.deepEqual(checkedLine('{"i":1,"s":[3,4],"f":1}'), { i: 1, s: [3, 4], f: 1 });
+  for (const bad of ['{"i":1,"s":[3],"f":1}', '{"i":1,"s":[3,4],"f":2}', `{"i":1,"s":[1,${FILE_GIVE_MOST}],"f":1}`, `{"i":1,"s":[9,${1024 * 1024}]}`]) assert.equal(checkedLine(bad), null, bad);
+  const { A, B } = pair();
+  await linked(A, B);
+  const told = randomBytes(700);
+  const chunk = randomBytes(1024 * 1024);
+  // An Erevos that takes messages only: a no, at once, and the link stays.
+  assert.equal(await A.links.give('B', [told, chunk], true), false);
+  const came: Uint8Array[][] = [];
+  (B.links as unknown as { place: { takeFile: TakeFile } }).place.takeFile = async (_peer, packets) => came.push(packets) > 0;
+  // Words written meanwhile come after it, and both are kept.
+  assert.deepEqual(await Promise.all([A.links.give('B', [told, chunk], true), A.links.give('B', [told])]), [true, true]);
+  assert.deepEqual(came, [[told, chunk]]);
+  assert.deepEqual(B.came, [[told]]);
+  assert.equal(await A.links.give('B', [chunk]), false);
+  // Gone silent midway: given up within the wait.
+  road(A).deaf = true;
+  assert.equal(await A.links.give('B', [told, chunk], true), false);
+  end(A, B);
 });
 
 test('the chat screen says a message is kept only once it is written, and never gives a first packet, a call or a linked device\'s straight', () => {
@@ -517,5 +648,6 @@ test('the chat screen says a message is kept only once it is written, and never 
   const came = chat.slice(chat.indexOf('straightCame.current = '), chat.indexOf('takeStraight((peer'));
   assert.match(came, /if \(!\(await handle\(received, false, 'straight'\)\)\) return false;\s+await kept\.written\(\);[^]*return true;/);
   assert.match(chat, /const may = straight && !sealed\.first && !sealed\.through && carriesStraight\(/);
+  assert.match(chat, /'message', false, !!hiddenKey, false, wentStraight\)/);
   assert.match(chat, /!extra\.call && !extra\.more\?\.tl/);
 });
