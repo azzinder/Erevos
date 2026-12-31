@@ -28,6 +28,11 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   <a href="docs/overview.md">Full overview</a>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/light-and-dark.png" alt="One chat, half light and half dark" width="250"><br>
+  <sub>One chat, light and dark, with an appointment both said yes to</sub>
+</p>
+
 <table align="center">
   <tr>
     <td><img src="docs/screenshots/qr.png" alt="Add by QR" width="170"></td>

@@ -24,11 +24,14 @@ export function AlertHost() {
     chosen?.onPress?.();
   }
 
+  // Put up anew for each question, not kept there unseen: in a browser the layer put up last is the
+  // one on top, and one kept from the start would ask behind a page opened after it (a chat's Details).
+  if (!question) return null;
   return (
-    <Sheet visible={question !== null} onClose={() => answer(null)} title={question?.title}>
-      <Text tone="muted">{question?.message}</Text>
+    <Sheet visible onClose={() => answer(null)} title={question.title}>
+      <Text tone="muted">{question.message}</Text>
       <Row wrap>
-        {(question?.buttons ?? []).map((button, i) => (
+        {question.buttons.map((button, i) => (
           <Button
             key={`${i}-${button.text}`}
             title={button.text ?? 'OK'}
