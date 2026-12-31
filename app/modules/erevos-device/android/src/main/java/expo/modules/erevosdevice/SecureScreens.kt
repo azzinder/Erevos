@@ -41,6 +41,10 @@ internal object SecureScreens : Application.ActivityLifecycleCallbacks {
   /** Where `always` is kept; CallActivity reads it by these names too (it has no link to this module). */
   const val PREFS = "erevos-secure-screens"
   const val ALWAYS = "always"
+  // Every window kept from the apps that read the screen and do not say they are a help
+  // (Readers.kt, lib/screen-readers.ts): Android 14 and later.
+  private const val SHUT = "readers-shut"
+  @Volatile private var shut = false
 
   private val main = Handler(Looper.getMainLooper())
   private var registered = false
@@ -53,6 +57,7 @@ internal object SecureScreens : Application.ActivityLifecycleCallbacks {
     if (app == null || registered) return
     registered = true
     always = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(ALWAYS, false)
+    shut = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(SHUT, false)
     app.registerActivityLifecycleCallbacks(this)
   }
 
@@ -75,6 +80,25 @@ internal object SecureScreens : Application.ActivityLifecycleCallbacks {
     always = on
     context?.applicationContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putBoolean(ALWAYS, on)?.apply()
     main.post { applyAll(null) }
+  }
+
+  /** Kept from the apps that read the screen, or no longer: kept on the phone, and said to every window now. */
+  fun setShut(context: Context?, on: Boolean) {
+    shut = on
+    context?.applicationContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putBoolean(SHUT, on)?.apply()
+    main.post { applyAll(null) }
+  }
+
+  // What is under the window's first view is as it is. A window over the activity (React Native's
+  // Modal) opens with no word to this: the activity's own loses the focus then, and all are looked at.
+  private val focus = WeakHashMap<View, Boolean>()
+
+  private fun shutOut(view: View) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
+    val wants = if (shut) View.ACCESSIBILITY_DATA_SENSITIVE_YES else View.ACCESSIBILITY_DATA_SENSITIVE_AUTO
+    view.setAccessibilityDataSensitive(wants)
+    if (!shut || focus.put(view, true) != null) return
+    view.viewTreeObserver.addOnWindowFocusChangeListener { if (shut) main.post { windows().forEach(::shutOut) } }
   }
 
   private fun wanted(): Boolean = asked || always == true
@@ -100,6 +124,7 @@ internal object SecureScreens : Application.ActivityLifecycleCallbacks {
     // What shows over other apps is no screen of Erevos's: the arrow, which they are to see.
     @Suppress("DEPRECATION")
     if (params.type == WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY || params.type == WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY) return
+    shutOut(view)
     val secure = WindowManager.LayoutParams.FLAG_SECURE
     val flags = if (wanted()) params.flags or secure else params.flags and secure.inv()
     if (flags == params.flags) return
@@ -110,6 +135,7 @@ internal object SecureScreens : Application.ActivityLifecycleCallbacks {
   private fun apply(activity: Activity) {
     if (activity.isFinishing || activity.isDestroyed) return
     val window = activity.window ?: return
+    if (shut) shutOut(window.decorView)
     if (wanted()) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
   }

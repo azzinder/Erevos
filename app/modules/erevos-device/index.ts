@@ -124,6 +124,13 @@ type Device = {
   /** What they do: `tap`, `hold`, `swipe`, `back`, `home` or `type`, at places 0 to 1 across and down the screen. */
   helpAct?(kind: string, x: number, y: number, toX: number, toY: number, ms: number, text: string): void;
   helpEnd?(): void;
+  /** The apps on this phone that may read the screen, by package (Readers.kt, lib/screen-readers.ts). Missing in a build before it, as the three below. */
+  screenReaders?(): { id: string; name: string; reads: boolean; system: boolean; tool: boolean }[];
+  /** Android's own list of them. */
+  openReaders?(): boolean;
+  /** Whether Erevos's windows can be kept from those that do not say they are a help (Android 14 and later). */
+  shutReadersCan?(): boolean;
+  shutReaders?(on: boolean): void;
   /** Screenshots set to Always, kept on the phone so screens that open before the app's code runs (a call's) are kept out too (SecureScreens.kt). Missing in a build before it. */
   setSecureAlways?(on: boolean): boolean;
   /** The curtain over a space with a password lock (Curtain.kt, lib/curtain.ts): from now on the phone covers the screens as they go out of sight, in the colour `ground` (Android's own number for it), and keeps them covered when they come back after more than `after` ms; under 0, no longer. Missing in a build before it, as the four below. */

@@ -181,6 +181,12 @@ class ErevosDeviceModule : Module() {
       Unit
     }
 
+    // The apps that read the screen (Readers.kt, lib/screen-readers.ts), and Erevos kept from them.
+    Function("screenReaders") { context?.let { Readers.list(it) } ?: emptyList<Map<String, Any>>() }
+    Function("openReaders") { context?.let { Readers.open(it) } ?: false }
+    Function("shutReadersCan") { android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE }
+    Function("shutReaders") { on: Boolean -> SecureScreens.setShut(context, on) }
+
     // Screenshots set to Always (lib/screen-privacy.ts): kept on the phone, so a screen that opens
     // before the app's code runs, as the phone's call screen does, is kept out too.
     Function("setSecureAlways") { on: Boolean ->

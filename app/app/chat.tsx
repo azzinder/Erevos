@@ -58,6 +58,7 @@ import { readQrPhoto } from '../lib/read-qr';
 import { answerIntro, introduce, introsAsked, introsMade, takeIntro, type IntroSend } from '../lib/intros';
 import { keepPieceFrom } from '../lib/pieces-kept';
 import { sendsWithPlace } from '../lib/photo-place';
+import { askVideo, mayCut } from '../lib/video-cut';
 import { pickSource, TooLargeError } from '../lib/pick-file';
 import { watchHiddenAway } from '../lib/hidden-away';
 import { isPicking } from '../lib/picking';
@@ -5929,7 +5930,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   function sendPickedFile() {
     afterSheet(() =>
       void sendAttachment('file', async (most) => {
-        const picked = await pickSource(most, true);
+        const picked = await pickSource(most, true, mayCut() ? askVideo : undefined);
         if (!picked) return null;
         if (!(await sendsWithPlace(picked))) return null;
         const name = cleanFileName(picked.name);

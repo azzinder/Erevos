@@ -424,6 +424,16 @@ class ErevosCollectionModule : Module() {
       val ticket = CastConvert.ticket()
       Cast.startLink(link, mime, video, id) { CastConvert.stillWanted(ticket) }
     }
+    // A video cut or made smaller before it is sent (VideoCut.kt), each on a thread of its own.
+    AsyncFunction("videoLook") { link: String, count: Int, promise: Promise ->
+      Thread({ try { promise.resolve(VideoCut.look(context ?: throw IllegalStateException("No app"), link, count)) } catch (e: Throwable) { promise.reject("ERR_VIDEO", e.message ?: "", e) } }, "erevos-video-look").start()
+    }
+    AsyncFunction("videoCut") { link: String, from: Double, to: Double, side: Int, promise: Promise ->
+      Thread({ try { promise.resolve(VideoCut.make(context ?: throw IllegalStateException("No app"), link, from.toLong(), to.toLong(), side)) } catch (e: Throwable) { promise.reject("ERR_VIDEO", e.message ?: "", e) } }, "erevos-video-make").start()
+    }
+    Function("videoCutProgress") { VideoCut.progress() }
+    Function("videoCutCancel") { VideoCut.cancel() }
+
     AsyncFunction("castPause") { Cast.pause() }
     AsyncFunction("castResume") { Cast.resume() }
     AsyncFunction("castStop") { Cast.stop() }

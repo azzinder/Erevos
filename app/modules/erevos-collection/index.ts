@@ -162,6 +162,13 @@ type Native = {
    * Not in builds before it.
    */
   sharedFile?(id: string): (SealedRef & { w: number; h: number; thumb: string; review?: boolean; name?: string; mime?: string }) | null;
+  /** A video in Erevos's cache: how long, its size, and `count` small pictures along it (VideoCut.kt). Not in builds before it, as the three below. */
+  videoLook?(uri: string, count: number): Promise<{ ms: number; w: number; h: number; size: number; shots: string[] }>;
+  /** The part from `from` to `to`, ms, its shorter side at most `side` (0 as it is): a new file in the cache; null when cancelled. */
+  videoCut?(uri: string, from: number, to: number, side: number): Promise<string | null>;
+  /** How far it is, 0-100, -1 when none is made. */
+  videoCutProgress?(): number;
+  videoCutCancel?(): void;
   /** The Collection takes the shared file's chunks as its own: its key goes from Android's memory. */
   sharedKeep?(id: string): void;
   /** The shared file was sent or left: its chunks and key go. */

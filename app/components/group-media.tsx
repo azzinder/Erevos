@@ -15,6 +15,7 @@ import { newTag } from '../lock/history';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { isSharedPhoto, readShared, type SharedFile } from '../lib/share-in';
 import { sendsWithPlace } from '../lib/photo-place';
+import { askVideo, mayCut } from '../lib/video-cut';
 import { pickSource, TooLargeError } from '../lib/pick-file';
 import { CAN_TAKE_PHOTOS, NoCameraError, readyChosen, type ChosenPhoto, type PhotoQuality } from '../lib/pick-photo';
 import type { Relay } from '../lib/relay';
@@ -286,7 +287,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   function sendPickedFile() {
     afterSheet(() =>
       void sendPicked('file', async (most) => {
-        const picked = await pickSource(most, true);
+        const picked = await pickSource(most, true, mayCut() ? askVideo : undefined);
         if (!picked) return null;
         if (!(await sendsWithPlace(picked))) return null;
         const name = cleanFileName(picked.name);

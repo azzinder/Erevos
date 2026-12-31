@@ -9,6 +9,8 @@ import { AppState, View } from 'react-native';
 
 import { DesktopBackground } from '../components/desktop-background';
 import { IntegrityCard } from '../components/integrity-card';
+import { ReadersCard } from '../components/readers';
+import { canListReaders } from '../lib/screen-readers';
 import { PasswordSheet } from '../components/PasswordSheet';
 import { PushAppCard } from '../components/push-app-card';
 import { Button, Card, Chip, Field, Input, MoreText, Page, Row, SectionTitle, Text } from '../components/ui';
@@ -74,6 +76,7 @@ const PARTS = {
   lastseen: mark('Last seen'),
   links: mark('Tracking in links'),
   adminlabel: mark("How the server's operator sees me"),
+  readers: mark('Apps that read the screen'),
   background: mark('In the background'),
   web: mark('This web app'),
   push: mark('Notifications while closed'),
@@ -456,6 +459,13 @@ export default function Security() {
               {t('A chat set to keep screenshots out, and a photo seen once, stay out of them whatever this says.')}
             </Text>
           </Card>
+        </>
+      ) : null}
+
+      {canListReaders() && shows('readers') ? (
+        <>
+          {part ? null : <SectionTitle title={t('Apps that read the screen')} />}
+          <ReadersCard />
         </>
       ) : null}
 

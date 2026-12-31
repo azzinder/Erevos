@@ -35,6 +35,7 @@ import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.jstasks.HeadlessJsTaskConfig
 import com.facebook.react.jstasks.HeadlessJsTaskContext
 import expo.modules.kotlin.Promise
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
@@ -132,6 +133,14 @@ class ErevosCallModule : Module() {
     }
   }
 
+  // The ringtone stops, and the call goes on ringing without it.
+  private fun quietRing() {
+    keepRinging?.let(ringLoop::removeCallbacks)
+    keepRinging = null
+    ringtone?.stop()
+    ringtone = null
+  }
+
   private fun pushMap(address: PushApp.Address) = mapOf("endpoint" to address.endpoint, "p256dh" to address.p256dh, "auth" to address.auth)
 
   // Where a call's sound goes, and its changes told to the screen.
@@ -143,10 +152,17 @@ class ErevosCallModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ErevosCall")
 
-    Events("onNetwork", "onSleepLook", "onOutputs", "onPcClose")
+    Events("onNetwork", "onSleepLook", "onOutputs", "onPcClose", "onSystemCall", "onSmallCall")
 
     OnCreate {
       PcNotice.tell = { runCatching { sendEvent("onPcClose", mapOf()) } }
+      SystemCall.tell = { what ->
+        // The ring stops at once; the rest is the call screen's to do.
+        if (what == "silence") runCatching { quietRing() }
+        runCatching { sendEvent("onSystemCall", mapOf("what" to what)) }
+      }
+      SystemCall.routed = { kind -> outputs.moved(kind) }
+      SmallCall.tell = { on -> runCatching { sendEvent("onSmallCall", mapOf("on" to on)) } }
       // Of an Erevos Android closed while chats showed on a computer: they no longer do.
       context?.let { Notices.clearComputer(it) }
       PushApp.answered = { instance, answer -> pushAnswered(instance, answer) }
@@ -173,8 +189,16 @@ class ErevosCallModule : Module() {
       }
     }
 
+    OnUserLeavesActivity {
+      SmallCall.left(appContext.currentActivity)
+    }
+
     OnDestroy {
       PcNotice.tell = null
+      SystemCall.tell = null
+      SystemCall.routed = null
+      SmallCall.tell = null
+      SystemCall.end()
       PushApp.answered = null
       (context?.applicationContext as? Application)?.unregisterActivityLifecycleCallbacks(created)
       runCatching { context?.applicationContext?.unregisterReceiver(dreams) }
@@ -484,11 +508,24 @@ class ErevosCallModule : Module() {
       if (through) wakeForRing(context)
     }
 
+    // Calls told to Android, so a headset, a watch or a car answers and ends them (SystemCall.kt).
+    Function("systemCallCan") { context?.let { SystemCall.can(it) } ?: false }
+    Function("systemCallBegin") { outgoing: Boolean, video: Boolean -> context?.let { SystemCall.begin(it, outgoing, video) } ?: false }
+    Function("systemCallActive") {
+      SystemCall.active()
+      audio?.let { outputs.handed(it) }
+    }
+    Function("systemCallEnd") { SystemCall.end() }
+    Function("systemCallForget") { context?.let { SystemCall.forget(it) } }
+
+    // A video call in a small window over other apps (SmallCall.kt).
+    Function("smallCallCan") { SmallCall.can(appContext.currentActivity) }
+    AsyncFunction("smallCallWant") { on: Boolean, width: Int, height: Int ->
+      SmallCall.want(appContext.currentActivity, on, width, height)
+    }.runOnQueue(Queues.MAIN)
+
     Function("stopRinging") {
-      keepRinging?.let(ringLoop::removeCallbacks)
-      keepRinging = null
-      ringtone?.stop()
-      ringtone = null
+      quietRing()
       ringWake?.let { if (it.isHeld) it.release() }
       ringWake = null
       context?.let { Notices.stopRinging(it) }

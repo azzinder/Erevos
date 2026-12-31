@@ -9,6 +9,7 @@ import { randomBytes, toHex } from './crypto';
 import { fileName } from './imports';
 import { CLEAN_MOST, cleanImage, isPhotoHead } from './photo';
 import { whilePicking } from './picking';
+import { MOST_TO_CUT, type VideoAsk } from './video-cut';
 
 // A file the owner picks to open (a backup, a chat export), read whole into memory, or to send,
 // read a piece at a time. On the phone, with the system's file picker; on a computer, in the
@@ -75,15 +76,17 @@ export async function pickLinks(most: number, types: string[] = ['*/*']): Promis
  * A file to send, or null if the owner went back. Throws TooLargeError above `most` bytes. With
  * `clean`, a photo sent as a file (JPEG, PNG, GIF, WebP, up to CLEAN_MOST) goes without what it says
  * besides its picture, as a photo does (lib/photo.ts cleanImage); one that cannot be cleaned (HEIC,
- * AVIF, or larger) says so (`keepsPlace`), as it may still say where and when it was taken.
+ * AVIF, or larger) says so (`keepsPlace`), as it may still say where and when it was taken. `video`
+ * is asked about a video before it goes: it may be cut, or made smaller, first (lib/video-cut.ts).
  */
-export async function pickSource(most: number, clean = false): Promise<PickedSource | null> {
+export async function pickSource(most: number, clean = false, video?: VideoAsk): Promise<PickedSource | null> {
   const picked = await whilePicking(() => File.pickFileAsync({ mimeTypes: ['*/*'] }));
   if (picked.canceled) return null;
   const file = picked.result;
-  if (file.size > most) throw new TooLargeError();
+  const asks = video && file.type.startsWith('video/') ? video : null;
+  if (file.size > (asks ? MOST_TO_CUT : most)) throw new TooLargeError();
   clearLeftovers();
-  const copy = new File(Paths.cache, `${SENDING}${toHex(randomBytes(8))}`);
+  let copy = new File(Paths.cache, `${SENDING}${toHex(randomBytes(8))}`);
   reading.add(copy.uri);
   const done = () => {
     reading.delete(copy.uri);
@@ -91,8 +94,23 @@ export async function pickSource(most: number, clean = false): Promise<PickedSou
   };
   let handle: ReturnType<File['open']>;
   let keepsPlace = false;
+  let made = false;
   try {
     await file.copy(copy);
+    if (asks) {
+      const goes = await asks(copy.uri, copy.size, most);
+      if (!goes) {
+        done();
+        return null;
+      }
+      if (goes !== copy.uri) {
+        // Only what was made of it goes: the copy as it was filmed is deleted now.
+        done();
+        copy = new File(goes);
+        reading.add(copy.uri);
+        made = true;
+      }
+    }
     if (copy.size > most) throw new TooLargeError();
     if (clean && copy.size <= CLEAN_MOST) {
       const cleaned = cleanImage(await copy.bytes());
@@ -116,7 +134,7 @@ export async function pickSource(most: number, clean = false): Promise<PickedSou
     handle.close();
     done();
   };
-  return { name: fileName(file.uri), mime: file.type, source: { size: copy.size, read }, close, uri: file.uri, ...(keepsPlace ? { keepsPlace: true as const } : {}) };
+  return { name: made ? fileName(file.uri).replace(/\.[^.]*$/, '') + '.mp4' : fileName(file.uri), mime: made ? 'video/mp4' : file.type, source: { size: copy.size, read }, close, uri: file.uri, ...(keepsPlace ? { keepsPlace: true as const } : {}) };
 }
 
 /** The file's name and bytes, or null if the owner went back. Throws TooLargeError above `most` bytes. */

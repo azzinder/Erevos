@@ -8,6 +8,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { cleanVideo, videoNamed } from './message-carry';
 import { TooLargeError } from './pick-file';
 import { whilePicking } from './picking';
+import { askVideo, lookAtVideo, mayCut } from './video-cut';
 
 // A video from the phone's gallery to send in a chat of Matrix, XMPP or Nostr: as it was filmed,
 // without what its file says besides its picture and sound (lib/message-carry.ts cleanVideo), named
@@ -23,7 +24,21 @@ export async function pickVideo(most: number): Promise<PickedVideo | null> {
   if (!asset) return null;
   const copy = new File(asset.uri);
   try {
-    if ((asset.fileSize ?? 0) > most) throw new TooLargeError();
+    if (!mayCut() && (asset.fileSize ?? 0) > most) throw new TooLargeError();
+    // Cut or made smaller first, where the owner wants it (components/video-sheet.tsx).
+    const goes = await askVideo(asset.uri, asset.fileSize ?? copy.size, most);
+    if (!goes) return null;
+    if (goes !== asset.uri) {
+      const made = new File(goes);
+      try {
+        if (made.size > most) throw new TooLargeError();
+        const look = await lookAtVideo(goes).catch(() => null);
+        return { ...videoNamed('video/mp4'), bytes: cleanVideo(await made.bytes()), ...(look ? { w: look.w, h: look.h, ms: Math.round(look.ms) } : {}) };
+      } finally {
+        if (made.exists) made.delete();
+      }
+    }
+    if (copy.size > most) throw new TooLargeError();
     const bytes = await copy.bytes();
     if (bytes.length > most) throw new TooLargeError();
     const ms = asset.duration && asset.duration > 0 ? Math.round(asset.duration) : undefined;

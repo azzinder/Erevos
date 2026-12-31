@@ -105,6 +105,7 @@ class CallOutputs(private val tell: () -> Unit, private val atEar: (Boolean) -> 
   /** The one the sound goes to now. */
   fun current(manager: AudioManager): Output? {
     val outputs = list(manager)
+    if (SystemCall.routes) SystemCall.kind?.let { kind -> outputs.firstOrNull { it.kind == kind }?.let { return it } }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       val device = manager.communicationDevice ?: return outputs.firstOrNull { it.kind == EARPIECE }
       return outputs.firstOrNull { it.id == device.id.toString() } ?: kindOf(device.type)?.let { kind -> outputs.firstOrNull { it.kind == kind } }
@@ -112,8 +113,25 @@ class CallOutputs(private val tell: () -> Unit, private val atEar: (Boolean) -> 
     return outputs.firstOrNull { it.kind == chosen } ?: outputs.firstOrNull()
   }
 
+  // Android has the call now (SystemCall.kt): it is asked for the way the sound went until then.
+  fun handed(manager: AudioManager) {
+    val kind = chosen ?: return
+    if (!inCall || !SystemCall.routes) return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) manager.clearCommunicationDevice()
+    SystemCall.route(kind)
+  }
+
+  // Android moved the sound of a call it was told of (SystemCall.kt), as from a watch or a car.
+  fun moved(kind: String) {
+    if (!inCall || !SystemCall.routes) return
+    chosen = kind
+    atEar(kind == EARPIECE)
+    tell()
+  }
+
   private fun use(manager: AudioManager, output: Output) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    // A call Android was told of has its sound moved by Android: two that move it would fight.
+    if (SystemCall.routes) SystemCall.route(output.kind) else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       val device = output.device
       if (device == null || !manager.setCommunicationDevice(device)) manager.clearCommunicationDevice()
     } else {

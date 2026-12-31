@@ -12,6 +12,7 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+const COLLECTION = new URL('./collection-memory.ts', import.meta.url).href;
 const MEMORY = new URL('./secure-memory.ts', import.meta.url).href;
 const FILES = new URL('./files-memory.ts', import.meta.url).href;
 const SMS = new URL('./sms-none.ts', import.meta.url).href;
@@ -34,6 +35,7 @@ export async function resolve(specifier, context, next) {
   if (specifier.endsWith('/lib/secure') || (inLib && specifier === './secure') || inLibAt('secure')) return { url: MEMORY, shortCircuit: true };
   if (specifier.endsWith('/lib/files') || (inLib && specifier === './files') || inLibAt('files')) return { url: FILES, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-sms')) return { url: SMS, shortCircuit: true };
+  if (specifier.endsWith('/modules/erevos-collection')) return { url: COLLECTION, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-device')) return { url: DEVICE, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-phone')) return { url: PHONE, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-call')) return { url: CALL_AUDIO, shortCircuit: true };

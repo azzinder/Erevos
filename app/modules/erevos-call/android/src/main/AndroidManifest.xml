@@ -11,6 +11,9 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   <!-- Android 14 and later: the screen wakes for a call that rings (ErevosCallModule wakeForRing). -->
   <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
   <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+  <!-- An Erevos call told to Android, with no name, so a headset, a watch or a car answers it
+       (SystemCall.kt); only while the owner has it on. -->
+  <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
   <!-- Ringing while Erevos is in the background: a service that keeps it running, the call shown
        over the lock screen, and asking to be left out of battery saving. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -50,6 +53,15 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
       <property
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
         android:value="Keeps a private messenger with no push service connected to the user's own relay and to phones nearby, so calls ring and messages arrive while it is in the background." />
+    </service>
+    <!-- What Android asks for a call it was told of (SystemCall.kt). Only Android can bind it. -->
+    <service
+      android:name="expo.modules.erevoscall.SystemCallService"
+      android:exported="true"
+      android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
+      <intent-filter>
+        <action android:name="android.telecom.ConnectionService" />
+      </intent-filter>
     </service>
     <!-- The watcher (WatchService.kt), in a process of its own: once Android closed Erevos, it asks
          the open space's relays what came, and says only how many messages, or that a call rings. -->

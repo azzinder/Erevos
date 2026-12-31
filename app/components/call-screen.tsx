@@ -27,6 +27,7 @@ import { BackIcon, CameraIcon, ChatsIcon, CloseIcon, CloserIcon, HouseIcon, MicI
 import { Halo } from './halo';
 import { Silk } from './silk';
 import { useMotion, useTheme } from '../theme/context';
+import { useSmallCall } from '../lib/small-call';
 import { withAlpha } from '../theme/colors';
 import { KeyFace } from './key-face';
 import { OwnPicture } from './own-picture';
@@ -131,10 +132,12 @@ export function RecordingNotice({ said }: { said: string[] }) {
   );
 }
 
-export function CallScreen({ call, identity, name, nameless = false, encryption, notice, speaker, onSpeaker, onAnswer, onClose }: {
+export function CallScreen({ call, identity, name, nameless = false, hidden = false, encryption, notice, speaker, onSpeaker, onAnswer, onClose }: {
   call: Call;
   /** A hidden contact's call answered without the PIN: no name, and a plain face in place of theirs. */
   nameless?: boolean;
+  /** A hidden chat's call: never in a small window over other apps. */
+  hidden?: boolean;
   /** The contact's identity key, hex, for their face. */
   identity: string;
   name: string;
@@ -240,6 +243,9 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
   // Their picture, once one comes: none from a video call they answered with voice only.
   const theirs = call.video && !watching && !covering && call.remote && theirVideos > 0 && state === 'connected';
   const ours = call.video && !sharing && call.local && camera && !call.cameraOff && state !== 'ended';
+  // Erevos left during a video call: it goes on in a small window, their picture alone in it, or ours
+  // until theirs comes (lib/small-call.ts). Never while a screen is shown in it.
+  const small = useSmallCall(!hidden && !sharing && !watching && !!(theirs || (ours && state === 'connected')), room.width > room.height);
   // A camera facing away is not mirrored.
   const mirror = camera?.getSettings?.().facingMode !== 'environment';
   const withVideo = (turnOn: () => Promise<void>) =>
@@ -275,7 +281,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
           log, 2026-11-20), so each side saw only the other. */}
       {call.remote && !(watching && !call.theyCovered) ? <CallVideo key={`theirs-${theirVideos}-${theirs ? 'whole' : 'unseen'}`} stream={call.remote} style={theirs ? StyleSheet.absoluteFill : styles.unseen} /> : null}
       {ours && !theirs && !watching ? <CallVideo key={`ours-${camera?.id ?? 1}-whole`} stream={call.local!} own mirror={mirror} style={styles.ownWhole} /> : null}
-      {ours && (theirs || watching) ? (
+      {ours && (theirs || watching) && !small ? (
         <OwnPicture spot={ownSpot} top={insets.top + (beside ? BESIDE_OWN : watching ? watchedTop : 0)} bottom={insets.bottom + 16 + trayHigh}>
           <CallVideo key={`ours-${camera?.id ?? 1}-corner`} stream={call.local!} own mirror={mirror} style={styles.own} />
         </OwnPicture>
@@ -289,6 +295,8 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
       ) : null}
       {sharing ? <View pointerEvents="none" style={styles.redFrame} /> : null}
       <View style={[styles.top, { paddingTop: insets.top + 12 }, beside ? styles.topBeside : null, sharing ? [styles.topAbove, { bottom: insets.bottom + 16 + trayHigh + 8 }] : null]} pointerEvents={sharing ? 'box-none' : 'none'}>
+        {small ? null : (
+        <>
         {secured && !theirs && !watching && !(sharing && call.help.given) ? (
           <View style={styles.pill}>
             <View style={[styles.dot, { backgroundColor: state === 'connected' ? '#3DD68C' : '#F5B83D' }]} />
@@ -339,10 +347,12 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
             {notice}
           </Text>
         ) : null}
+        </>
+        )}
       </View>
-      {details ? <CallDetails call={call} quality={quality} gaps={gaps} top={insets.top + 16} onClose={() => setDetails(false)} /> : null}
-      {chatting && canChat ? <CallChatPanel peer={call.peer} top={insets.top} bottom={insets.bottom + 16 + trayHigh + 8} onClose={() => setChatting(false)} /> : null}
-      {state === 'ended' && !call.askingVideo ? null : (
+      {details && !small ? <CallDetails call={call} quality={quality} gaps={gaps} top={insets.top + 16} onClose={() => setDetails(false)} /> : null}
+      {chatting && canChat && !small ? <CallChatPanel peer={call.peer} top={insets.top} bottom={insets.bottom + 16 + trayHigh + 8} onClose={() => setChatting(false)} /> : null}
+      {small || (state === 'ended' && !call.askingVideo) ? null : (
         <View style={[styles.trayPlace, beside ? styles.trayBeside : null, { paddingBottom: insets.bottom + 16 }]} pointerEvents="box-none">
         <View style={[styles.tray, theirs ? styles.trayOverVideo : null, tight ? { paddingHorizontal: 2 } : null]} onLayout={(e) => setTrayHigh(e.nativeEvent.layout.height)}>
           {call.askingVideo ? (

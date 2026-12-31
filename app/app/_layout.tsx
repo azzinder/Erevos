@@ -18,6 +18,8 @@ import { CAN_PLACE, findPlace, stopPlace } from '../lib/place';
 import { AlertHost } from '../components/alert-host';
 import { ScanHost } from '../components/qr-scan';
 import { CallHost, watchCalls } from '../components/call-host';
+import { ReadersWatch } from '../components/readers';
+import { VideoSheetHost } from '../components/video-sheet';
 import { ErevosCamera } from '../components/erevos-camera';
 import { FocusRing } from '../components/focus-ring';
 import { HiddenRingHost } from '../components/hidden-ring-screen';
@@ -149,6 +151,9 @@ import { collectionServerOpened, stopCollectionServers } from '../lib/collection
 import { sweepPendingChunks } from '../lib/pending-chunks';
 import { loadCleansLinks } from '../lib/link-clean';
 import { loadQuickReaction } from '../lib/quick-reaction';
+import { shutReaders } from '../lib/screen-readers';
+import { smallCalls } from '../lib/small-call';
+import { headsetCalls } from '../lib/system-call';
 import { loadRelockAfter, RELOCK_DEFAULT, relockAfter } from '../lib/relock-after';
 import { PhoneView } from './phone';
 import { copyKey, sameKey, type StoreKey } from '../lib/store-key';
@@ -172,6 +177,9 @@ callAudio?.noCookies?.();
 void loadRelockAfter();
 void loadCleansLinks();
 void loadQuickReaction();
+void headsetCalls.load();
+void smallCalls.load();
+void shutReaders.load();
 // The time as it counts now: «At once» waits as 30 seconds did while Erevos itself opened the
 // phone's photos, camera or files (lib/picking.ts), or left for them, so attaching never asks the password.
 // Whether Erevos went to the background while it picked: a pick may end (its promise settled, as
@@ -1260,6 +1268,8 @@ function Shell({ lang, phase, error, lockState, onUnlock, onHidden, onGone, onRe
       )}
       {/* A call to the space shows over all, over the password screen too, a hidden one too. */}
       <CallHost key={`call-${space}`} />
+      <ReadersWatch />
+      <VideoSheetHost />
       <HiddenRingHost key={`ring-${space}`} locked={!!locked || lockState.only === 'hidden'} />
       <AlertHost />
       {bar}

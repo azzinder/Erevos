@@ -24,6 +24,7 @@ import { memberName } from '../lib/groups';
 import { sha256Bytes, toHex, utf8Encode } from '../lib/crypto';
 import { learnSpaceNames, spaceCalls } from '../lib/space-calls';
 import { onSpaceGroupCall, spaceGroupCalls } from '../lib/space-groups';
+import { askAnswer, headsetCalls, onAskAnswer, systemCallKeeper, takeAnswer } from '../lib/system-call';
 import { rtc } from '../lib/webrtc';
 import { matrixVoip, watchMatrixVoip } from '../lib/matrix-voip';
 import { takeHeldXmppCall, watchXmppCalls, xmppCalls, xmppPlaceCalls, XMPP_PREFIX } from '../lib/xmpp-calls';
@@ -82,6 +83,37 @@ export function watchCalls(): () => void {
     },
     { ringing: () => !!hiddenRinging(), end: () => setHiddenRinging(null) },
   );
+  // The call told to Android too, where the owner has it on (lib/system-call.ts): one of a contact or
+  // of a group, never a hidden chat's.
+  const system = systemCallKeeper(
+    {
+      begin: (outgoing, video) => {
+        try {
+          return callAudio?.systemCallBegin?.(outgoing, video) === true;
+        } catch {
+          return false;
+        }
+      },
+      active: () => audio(() => callAudio?.systemCallActive?.()),
+      end: () => audio(() => callAudio?.systemCallEnd?.()),
+    },
+    headsetCalls.on,
+  );
+  const tellSystem = () => {
+    const one = shownCall() ?? shownGroupCall();
+    system.follow(one?.call ?? null, !!one && (!!one.place.pocket || !!(one.place as { nameless?: boolean }).nameless));
+  };
+  const heardSystem = callAudio?.addListener?.('onSystemCall', ({ what }) => {
+    const call = (shownCall() ?? shownGroupCall())?.call;
+    if (!call || call !== system.told() || call.state === 'ended') return;
+    if (what === 'answer') {
+      if (call.state === 'incoming') askAnswer(call);
+    } else if (what === 'decline') call.decline();
+    else if (what === 'end') {
+      if (call.state === 'incoming') call.decline();
+      else call.hangUp();
+    } else if (what === 'mute' || what === 'unmute') call.setMuted(what === 'mute');
+  });
   setReceiverPace(() => (currentCall() || currentGroupCall() ? LOOK_IN_CALL : LOOK_EVERY));
   const stopGroupChange = onGroupCallChange(() => {
     const shown = shownGroupCall();
@@ -90,6 +122,7 @@ export function watchCalls(): () => void {
     const xmpp = shown?.place === xmppGroupCalls || shown?.place === xmppPlaceGroupCalls;
     const from = shown ? inPlace(shown.place, `${xmpp ? 'xmpp' : 'group'}:${shown.call.group}`) : { chat: '' };
     keeper.group(call, from.chat, !!currentCall(), from.pocket);
+    tellSystem();
   });
   const stopGroupSignals = onSpaceGroupCall((group, from, signal) => void groupCallSignal(spaceGroupCalls, group, from, signal, rtc).catch(() => undefined));
   const stopChange = onCallChange(() => {
@@ -98,6 +131,7 @@ export function watchCalls(): () => void {
     // An XMPP or a Matrix call rings as its chat says too.
     const from = shown ? chatOfCall(shown.place, shown.call.peer) : { chat: '' };
     keeper.contact(call, from.chat, from.pocket);
+    tellSystem();
   });
   const stopMessages = onMessage((received) => {
     if (!received.call) return;
@@ -151,6 +185,8 @@ export function watchCalls(): () => void {
     stopXmpp();
     forgetPublicMedia();
     stopVoip();
+    heardSystem?.remove();
+    system.end();
     audio(() => callAudio?.stopRinging?.());
     audio(() => callAudio?.stop());
     audio(() => callAudio?.showOverLock?.(false));
@@ -255,6 +291,29 @@ export function CallHost() {
     };
   }, []);
 
+  // Answered from a headset, a watch or a car (lib/system-call.ts): with voice only, as the answer
+  // buttons do it, once Erevos shows, since Android gives the microphone only then.
+  const answers = useRef<{ call: object; answer: () => void } | null>(null);
+  answers.current = null;
+  useEffect(() => {
+    const look = () => {
+      const one = answers.current;
+      if (one && AppState.currentState === 'active' && takeAnswer(one.call)) one.answer();
+    };
+    look();
+    const stop = onAskAnswer(look);
+    const shows = AppState.addEventListener('change', look);
+    return () => {
+      stop();
+      shows.remove();
+    };
+  }, []);
+  // A call that began to show since: its answer may have come before its screen.
+  useEffect(() => {
+    const one = answers.current;
+    if (one && AppState.currentState === 'active' && takeAnswer(one.call)) one.answer();
+  });
+
   const group = shownGroupCall();
   if (group) {
     const { call } = group;
@@ -272,6 +331,7 @@ export function CallHost() {
         void call.answer(camera);
       });
     };
+    if (call.state === 'incoming') answers.current = { call, answer: () => joinCall(false) };
     return (
       <Modal visible animationType="fade" statusBarTranslucent onRequestClose={() => undefined}>
         <GroupCallScreen
@@ -346,6 +406,8 @@ export function CallHost() {
     });
   }
 
+  if (call.state === 'incoming') answers.current = { call, answer: () => answer(false) };
+
   function changeSpeaker(on: boolean) {
     setSpeaker(on);
     callAudio?.setSpeaker(on);
@@ -358,6 +420,7 @@ export function CallHost() {
         identity={call.peer.startsWith(XMPP_PREFIX) ? toHex(sha256Bytes(utf8Encode(call.peer))) : call.peer.slice(CONTACT_PREFIX.length)}
         name={place.nameless ? '' : place.name(call.peer)}
         nameless={!!place.nameless}
+        hidden={!!place.pocket || !!place.nameless}
         encryption={call.peer.startsWith(XMPP_PREFIX) ? t('Encrypted, but its key passes through the XMPP servers') : undefined}
         notice={warned ? ipWarningText(warned).message : undefined}
         speaker={speaker}
