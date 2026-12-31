@@ -3,10 +3,11 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { Directory, File, FileMode, Paths } from 'expo-file-system';
-import { startActivityAsync } from 'expo-intent-launcher';
 import { Platform } from 'react-native';
 
+import { installPackage } from './android-installer';
 import { FDROID } from './distribution';
+import type { AskedBy } from './install-way';
 import { sha256Stream } from './sha256-stream';
 import { DOWNLOAD_TRIES, stalled, type Release } from './updates';
 import { t } from './i18n';
@@ -16,10 +17,6 @@ import { t } from './i18n';
 
 export const canInstall = Platform.OS === 'android' && !FDROID;
 
-const FLAG_GRANT_READ_URI_PERMISSION = 1;
-// Android's installer in a task of its own, not inside Erevos's: installing the new Erevos closes
-// Erevos's task, and an installer left in it opened nothing with its last Open (#221).
-const FLAG_ACTIVITY_NEW_TASK = 0x10000000;
 const folder = () => new Directory(Paths.cache, 'updates');
 // The package is read in pieces of this size while its SHA-256 is computed.
 const PIECE = 1 << 20;
@@ -49,7 +46,8 @@ export function clearDownloads(): void {
 
 /**
  * Downloads the release's APK, checks it is the one the release published (its size and its
- * SHA-256) and opens Android's installer with it. Android asks once to allow installing apps from
+ * SHA-256) and gives it to Android to install (lib/android-installer.ts), saying who asks the owner,
+ * or null when it was only downloaded. Android asks once to allow installing apps from
  * Erevos, and installs over the current version, keeping everything. Throws if the download is
  * cut short or the package is not the published one.
  */
@@ -59,7 +57,7 @@ export async function downloadAndInstall(
   signal: AbortSignal,
   // Only downloaded and checked, not installed yet: a move gets the package first (app/updates.tsx).
   onlyDownload = false,
-): Promise<void> {
+): Promise<AskedBy | null> {
   const apk = release.apk;
   if (FDROID) throw new Error(t('This Erevos comes from F-Droid, which updates it: a new version shows in F-Droid, under Updates.'));
   if (!apk) throw new Error(t('This release has no Android package.'));
@@ -94,10 +92,5 @@ export async function downloadAndInstall(
     target.delete();
     throw new Error(t('The downloaded package is not the one the release published. Nothing was installed.'));
   }
-  if (onlyDownload) return;
-  await startActivityAsync('android.intent.action.VIEW', {
-    data: target.contentUri,
-    type: 'application/vnd.android.package-archive',
-    flags: FLAG_GRANT_READ_URI_PERMISSION | FLAG_ACTIVITY_NEW_TASK,
-  });
+  return onlyDownload ? null : installPackage(target);
 }

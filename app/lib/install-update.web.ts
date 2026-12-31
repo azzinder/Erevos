@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import type { AskedBy } from './install-way';
 import type { Release } from './updates';
 import { t } from './i18n';
 
@@ -16,6 +17,6 @@ export async function downloadAndInstall(
   _onProgress: (received: number, total: number) => void,
   _signal: AbortSignal,
   _onlyDownload = false,
-): Promise<void> {
+): Promise<AskedBy | null> {
   throw new Error(t('This version installs from the download page.'));
 }

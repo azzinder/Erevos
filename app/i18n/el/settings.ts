@@ -161,6 +161,8 @@ export const settings: Record<string, string> = {
   'Yes, see you at eight.': 'Ναι, τα λέμε στις οκτώ.',
   'Each space keeps its own look. The password screen shows the look of the first space.': "Κάθε χώρος κρατά τη δική του εμφάνιση. Η οθόνη του κωδικού δείχνει την εμφάνιση του πρώτου χώρου.",
   'Text color on colored areas': 'Χρώμα γραμμάτων σε χρωματιστές επιφάνειες',
+  'Android asks whether to install it: say yes. Erevos closes, and a notice says when the new version is in. Open Erevos again then, with everything kept.': 'Το Android ρωτά αν θα το εγκαταστήσει: πες ναι. Το Erevos κλείνει, και μια ειδοποίηση λέει πότε μπήκε η νέα έκδοση. Άνοιξε τότε ξανά το Erevos, με όλα κρατημένα.',
+  'Android did not install it ({why}). Nothing changed here.': 'Το Android δεν το εγκατέστησε ({why}). Εδώ δεν άλλαξε τίποτα.',
   'Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.': 'Το Android δείχνει το πρόγραμμα εγκατάστασης: πάτησε «Εγκατάσταση». Το Erevos κλείνει και ανοίγει ως η νέα έκδοση, με όλα κρατημένα.',
   'Everything in this space goes through Tor, and this check would go to GitHub without it, showing your internet address. Choose Messages under Tor for a moment to check, or open the releases page in Tor Browser.': 'Σε αυτόν τον χώρο όλα περνούν από Tor, και αυτός ο έλεγχος θα πήγαινε στο GitHub χωρίς αυτό, δείχνοντας τη διεύθυνσή σου στο internet. Διάλεξε για λίγο «Μηνύματα» στο Tor για να ελέγξεις, ή άνοιξε τη σελίδα εκδόσεων στο Tor Browser.',
   'GitHub could not be reached. Check the internet connection and try again.': 'Δεν ήταν δυνατή η σύνδεση με το GitHub. Έλεγξε τη σύνδεση στο internet και δοκίμασε ξανά.',

@@ -30,6 +30,7 @@ export const NEXT: Changes = {
     mark("**Erevos Help with one tap**: its link in the guide, and a button in Settings, download it in Erevos, with no web page. Erevos checks its signature, and Android asks to install it."),
     mark("**Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and Settings say why and what to do, where the option only disappeared."),
     mark("**Photos show at once, blurred, while they come**: a very small picture of the photo travels inside the encrypted message and holds its place until the photo is there. A photo is sent and taken on the connection already open, and shows as soon as it is on the phone. Not for hidden photos or photos to see once."),
+    mark("**Calls over the lock screen stay on after an update** (Android 14 and later): Android turned them off each time Erevos updated itself. Turn them on once more after this update, and later ones leave them on. Android now only asks whether to install, and a notice says when the new version is in."),
   ],
   underTheHood: [
     mark("**Messages go and come faster**: Erevos keeps its connection to the server open for a few minutes, where each message opened a new one. The marks that a message arrived or was read go at once, where they could take a quarter of a minute."),

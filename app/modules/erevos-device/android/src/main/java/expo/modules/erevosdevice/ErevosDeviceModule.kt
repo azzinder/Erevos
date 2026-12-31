@@ -27,6 +27,7 @@ import expo.modules.kotlin.Promise
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.io.File
 import java.util.Locale
 
 // What a chat asks of the phone itself and React Native does not give: the clipboard, for Copy in
@@ -49,7 +50,7 @@ class ErevosDeviceModule : Module() {
     // Where the phone was found, once findPlace started looking: lat, lon, how near, metres (-1
     // when the phone does not say) and how long ago, seconds; or `error` "timeout" when nothing
     // came in time.
-    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare", "onHelp")
+    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare", "onHelp", "onInstall")
 
     // Puts the text on the clipboard, on the main thread, as Android's clipboard wants. False when
     // there is no app context to reach it from.
@@ -198,6 +199,7 @@ class ErevosDeviceModule : Module() {
       NfcTouch.listener = { what -> sendEvent("onNfcTouch", what) }
       ScreenShare.listener = { why -> sendEvent("onScreenShare", mapOf("why" to why)) }
       Help.listener = { how -> sendEvent("onHelp", how) }
+      Installs.listener = { why -> sendEvent("onInstall", mapOf("why" to why)) }
       ScreenRecording.listener = { recorded -> sendEvent("onScreenRecording", mapOf("recorded" to recorded)) }
     }
 
@@ -209,6 +211,7 @@ class ErevosDeviceModule : Module() {
       ScreenRecording.stop()
       ScreenShare.listener = null
       Help.listener = null
+      Installs.listener = null
       Help.end()
       context?.applicationContext?.let { ScreenShare.stop(it) }
       context?.applicationContext?.let { LivePlace.stop(it) }
@@ -562,6 +565,14 @@ class ErevosDeviceModule : Module() {
     // Whether a package Erevos downloaded is `pkg` signed as this Erevos is: null, or why not (lib/help-apk.ts).
     AsyncFunction("packageTrouble") { path: String, pkg: String ->
       context?.let { NearbyApk.signedAsThis(it, path, pkg) ?: "" } ?: "not-apk"
+    }
+
+    // Gives Android a package to install by a session of Erevos's own (Installs.kt, #290): true once
+    // Android asks the owner, false when it does not, and its installer's screen opens instead
+    // (lib/android-installer.ts). On a thread of its own, as it reads the whole package.
+    AsyncFunction("installPackage") { path: String, promise: Promise ->
+      val app = context?.applicationContext ?: return@AsyncFunction promise.resolve(false)
+      Thread { Installs.begin(app, File(path)) { asked -> promise.resolve(asked) } }.start()
     }
 
     Function("nearbyAppProgress") {

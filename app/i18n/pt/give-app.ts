@@ -35,7 +35,7 @@ export const giveApp: Record<string, string> = {
   "The other phone has an older Erevos than this one.": "O outro telefone tem um Erevos mais antigo que este.",
   "The other phone has this same version of Erevos.": "O outro telefone tem esta mesma versão do Erevos.",
   "This build of Erevos cannot take itself from a phone nearby. Update Erevos for it.": "Esta versão do Erevos não pode se pegar de um telefone próximo. Atualize o Erevos para isso.",
-  "Erevos {version} came whole and is signed as this one is. Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.": "O Erevos {version} chegou inteiro e está assinado como este. O Android mostra o instalador dele: toque em Instalar. O Erevos fecha e abre como a nova versão, com tudo mantido.",
+  "Erevos {version} came whole and is signed as this one is.": "O Erevos {version} chegou inteiro e está assinado como este.",
   "From a phone nearby": "De um telefone próximo",
   "This is the Erevos from F-Droid: only the F-Droid app updates it. Once this phone has internet, install F-Droid on it too.": "Este é o Erevos do F-Droid: só o app F-Droid o atualiza. Assim que este telefone tiver internet, instale também o F-Droid nele.",
   "Erevos from F-Droid": "Erevos do F-Droid",

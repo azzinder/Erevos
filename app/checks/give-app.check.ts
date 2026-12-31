@@ -120,7 +120,7 @@ test("F-Droid's build, signed with the same key, says it is F-Droid's, and an Er
   const take = lib.slice(lib.indexOf('export async function takeFromNearby('));
   const ask = take.indexOf('if (taken.fdroid && !FDROID && !(await askTakeFdroid())) {');
   assert.ok(ask > 0);
-  assert.ok(ask < take.indexOf("startActivityAsync('android.intent.action.VIEW'"));
+  assert.ok(ask < take.indexOf('installPackage(apk)'));
   assert.match(take.slice(ask), /^[^]*?apk\.delete\(\);[^]*?throw new Error\(t\('Nothing was installed\.'\)\);/);
   assert.match(lib, /t\('Cancel'\),\n\s+t\('Install'\),/);
   // The giving side says it, on its screen and on the page, only in F-Droid's build; the page's words are escaped.

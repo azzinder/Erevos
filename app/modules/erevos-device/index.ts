@@ -17,6 +17,8 @@ export type DeviceEvents = {
   onScreenShare: (event: { why: 'outside' | 'locked' }) => void;
   /** How a help through Erevos Help goes (helpBegin): `state`, with `left` ms, whether they may not tap there (`blocked`), whether it waits for the owner's finger (`waits`); or that it `ended` (`why`), could not begin (`refused`), or Erevos Help is `gone`. Missing in a build before it. */
   onHelp: (event: { what: string; left?: number; blocked?: boolean; waits?: boolean; why?: string }) => void;
+  /** An install Android asked about (installPackage) did not happen: `no` when the owner said no, else Android's reason. Missing in a build before it. */
+  onInstall: (event: { why: string }) => void;
 };
 
 /**
@@ -112,6 +114,8 @@ type Device = {
   helpOpen?(): boolean;
   /** Whether the APK at `path` is the app `pkg`, signed as this one is: '' when it is, else `not-apk`, `other-app` or `other-signer` (NearbyApk.kt). */
   packageTrouble?(path: string, pkg: string): Promise<string>;
+  /** Gives Android the APK at `path` to install, by a session of this app's own, which leaves "Full screen notifications" as it is (Installs.kt, #290): true once Android asks the owner; false, with nothing begun, before Android 14 or when it cannot. Missing in a build before it. */
+  installPackage?(path: string): Promise<boolean>;
   /** Says over the app in front that `who` asks to help. */
   helpAsks?(who: string): void;
   helpAsksNoMore?(): void;

@@ -162,6 +162,8 @@ export const settings: Record<string, string> = {
   'Yes, see you at eight.': 'Oui, à huit heures.',
   'Each space keeps its own look. The password screen shows the look of the first space.': "Chaque espace garde son apparence. L’écran du mot de passe montre l’apparence du premier espace.",
   'Text color on colored areas': 'Couleur du texte sur les zones colorées',
+  'Android asks whether to install it: say yes. Erevos closes, and a notice says when the new version is in. Open Erevos again then, with everything kept.': 'Android demande s’il faut l’installer : dis oui. Erevos se ferme, et une notification dit quand la nouvelle version est là. Rouvre alors Erevos, tout est gardé.',
+  'Android did not install it ({why}). Nothing changed here.': 'Android ne l’a pas installé ({why}). Rien n’a changé ici.',
   'Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.': 'Android affiche son installateur : appuie sur « Installer ». Erevos se ferme et se rouvre dans la nouvelle version, sans rien perdre.',
   'Everything in this space goes through Tor, and this check would go to GitHub without it, showing your internet address. Choose Messages under Tor for a moment to check, or open the releases page in Tor Browser.': 'Dans cet espace, tout passe par Tor, et cette vérification irait vers GitHub sans lui, en montrant ton adresse internet. Choisis Messages sous Tor un instant pour vérifier, ou ouvre la page des versions dans Tor Browser.',
   'GitHub could not be reached. Check the internet connection and try again.': 'GitHub est injoignable. Vérifie la connexion internet et réessaie.',

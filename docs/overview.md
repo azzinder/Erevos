@@ -549,8 +549,10 @@ an app such as AppVerifier:
 Each release also goes to the public repository `azzinder/erevos-releases` when the Actions secret
 `RELEASES_TOKEN` (a token that may write releases there) is set, with a `version.json` that
 **Updates → Check for updates** in the app reads. The app never asks GitHub by itself. On Android
-it downloads the APK, checks its size and SHA-256 and opens Android's installer, but only once the
+it downloads the APK, checks its size and SHA-256 and gives it to Android to install, but only once the
 release computer has signed that build (`android-update.json`, written by `deploy/web/publish.sh`);
+from Android 14 by an install session of its own (`Installs.kt`), as Android's installer screen turns
+calls over the lock screen (`USE_FULL_SCREEN_INTENT`) off with every file it installs;
 elsewhere it opens the release page. Apart from that, on Android a space on LPHL's relay that does
 not send everything through Tor asks that server once a day whether a new version is out (off with
 **Tell me when a new version is out**; not in the F-Droid build), and it counts only once the

@@ -218,7 +218,7 @@ test('a download whose connection stalls or breaks is tried again; one that cann
 });
 
 test("Android's installer opens in a task of its own, so its last Open opens the new Erevos (#221)", () => {
-  const install = readFileSync(join(import.meta.dirname, '../lib/install-update.ts'), 'utf8');
+  const install = readFileSync(join(import.meta.dirname, '../lib/android-installer.ts'), 'utf8');
   assert.match(install, /const FLAG_ACTIVITY_NEW_TASK = 0x10000000;/);
   assert.match(install, /type: 'application\/vnd\.android\.package-archive',\s*flags: FLAG_GRANT_READ_URI_PERMISSION \| FLAG_ACTIVITY_NEW_TASK,/);
 });

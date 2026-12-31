@@ -35,7 +35,7 @@ export const giveApp: Record<string, string> = {
   "The other phone has an older Erevos than this one.": "Το άλλο τηλέφωνο έχει παλιότερο Erevos από αυτό.",
   "The other phone has this same version of Erevos.": "Το άλλο τηλέφωνο έχει την ίδια έκδοση του Erevos.",
   "This build of Erevos cannot take itself from a phone nearby. Update Erevos for it.": "Αυτή η έκδοση του Erevos δεν μπορεί να παρθεί από κοντινό τηλέφωνο. Ενημέρωσε το Erevos γι' αυτό.",
-  "Erevos {version} came whole and is signed as this one is. Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.": "Το Erevos {version} ήρθε ολόκληρο και είναι υπογεγραμμένο όπως αυτό. Το Android δείχνει τον εγκαταστάτη του: πάτα Εγκατάσταση. Το Erevos κλείνει και ανοίγει ως η νέα έκδοση, με όλα κρατημένα.",
+  "Erevos {version} came whole and is signed as this one is.": "Το Erevos {version} ήρθε ολόκληρο και είναι υπογεγραμμένο όπως αυτό.",
   "From a phone nearby": "Από κοντινό τηλέφωνο",
   "This is the Erevos from F-Droid: only the F-Droid app updates it. Once this phone has internet, install F-Droid on it too.": "Αυτό είναι το Erevos του F-Droid: το ενημερώνει μόνο η εφαρμογή F-Droid. Μόλις αυτό το τηλέφωνο έχει internet, εγκατάστησε σε αυτό και το F-Droid.",
   "Erevos from F-Droid": "Erevos του F-Droid",

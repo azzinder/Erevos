@@ -10,12 +10,14 @@ import { Linking, Platform, Pressable, View } from 'react-native';
 import { TorSwitch } from '../components/tor-switch';
 import { Button, Card, Chip, Page, Row, Text, Toggle } from '../components/ui';
 import { ask } from '../lib/alert';
+import { onNotInstalled } from '../lib/android-installer';
 import { tap } from '../lib/haptics';
 import { EDITION, editionName, type Edition } from '../lib/edition';
 import { t, tFor } from '../lib/i18n';
 import { FDROID } from '../lib/distribution';
 import { CAN_GIVE, CAN_TAKE, takeFromNearby } from '../lib/give-app';
 import { canInstall, clearDownloads, downloadAndInstall } from '../lib/install-update';
+import type { AskedBy } from '../lib/install-way';
 import { readNearbyLink } from '../lib/nearby-link';
 import { applyStick, dropStick, isPortable, prepareStick } from '../lib/portable-update';
 import { readQrPhoto } from '../lib/read-qr';
@@ -115,14 +117,17 @@ export default function UpdatesScreen() {
     return () => abort.current?.abort();
   }, []);
 
+  // What Android was asked to install did not go in: the owner said no, or Android would not.
+  useEffect(() => onNotInstalled(setNote), []);
+
   // Whether Android's installer was opened with it.
   async function install(release: Release, onlyDownload = false): Promise<boolean> {
     const controller = new AbortController();
     abort.current = controller;
     setProgress({ received: 0, total: release.apk?.size ?? 0 });
     try {
-      await downloadAndInstall(release, (received, total) => setProgress({ received, total }), controller.signal, onlyDownload);
-      if (!onlyDownload) setNote(t('Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.'));
+      const by = await downloadAndInstall(release, (received, total) => setProgress({ received, total }), controller.signal, onlyDownload);
+      if (by) setNote(howItGoes(by));
       return true;
     } catch (error) {
       if (!controller.signal.aborted) setNote(plainError(error));
@@ -211,8 +216,8 @@ export default function UpdatesScreen() {
     abort.current = controller;
     setProgress({ received: 0, total: 0 });
     try {
-      const version = await takeFromNearby(link, (received, total) => setProgress({ received, total }), controller.signal);
-      setNote(t('Erevos {version} came whole and is signed as this one is. Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.', { version }));
+      const { version, by } = await takeFromNearby(link, (received, total) => setProgress({ received, total }), controller.signal);
+      setNote(`${t('Erevos {version} came whole and is signed as this one is.', { version })} ${howItGoes(by)}`);
     } catch (error) {
       if (!controller.signal.aborted) setNote(plainError(error));
     } finally {
@@ -520,6 +525,13 @@ export default function UpdatesScreen() {
       <Button title={t('How updating works')} kind="secondary" onPress={() => router.push({ pathname: '/guide/[id]', params: { id: 'updates' } })} />
     </Page>
   );
+}
+
+/** What comes next, once Android asks (lib/install-way.ts). */
+function howItGoes(by: AskedBy): string {
+  return by === 'session'
+    ? t('Android asks whether to install it: say yes. Erevos closes, and a notice says when the new version is in. Open Erevos again then, with everything kept.')
+    : t('Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.');
 }
 
 /** The edition whose release a channel brings (lib/update-channel.ts): Erevos+ says the plain Erevos's

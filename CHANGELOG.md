@@ -29,6 +29,11 @@ and 0.1.15 never came out.
   travels inside the encrypted message and holds the photo's place in the chat until it is there. Not for a hidden photo
   or one to see once, and an Erevos from before shows the photo as it did. The message that says where a photo is grows
   to the size of a text of a few lines (#292).
+- **Calls over the lock screen stay on after an update** (Android 14 and later): Android's installer screen turned the
+  permission off each time Erevos updated itself. Erevos now gives Android the package by a session of its own, which
+  leaves it as you set it; Android still asks before it installs, and a notice says when the new version is in. Turn it
+  on once more after this update, as the older Erevos still installs it the old way. An APK opened by hand, from Files
+  or a browser, still turns it off (#290).
 
 ### Under the hood
 

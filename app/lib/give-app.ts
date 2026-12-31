@@ -3,14 +3,15 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { File, Paths } from 'expo-file-system';
-import { startActivityAsync } from 'expo-intent-launcher';
 import { Platform } from 'react-native';
 
 import { device, type GivingApp } from '../modules/erevos-device';
 import { choose } from './alert';
+import { installPackage } from './android-installer';
 import { FDROID } from './distribution';
 import { lang, t } from './i18n';
 import { canInstall } from './install-update';
+import type { AskedBy } from './install-way';
 import type { NearbyLink } from './nearby-link';
 
 export type { GivingApp };
@@ -32,7 +33,6 @@ export const CAN_GIVE = Platform.OS === 'android' && !!device?.giveAppStart;
 /** Whether this phone can take Erevos from one nearby: an Erevos that may install packages. */
 export const CAN_TAKE = canInstall && !!device?.takeNearbyApp;
 
-const FLAG_GRANT_READ_URI_PERMISSION = 1;
 
 /** Starts giving it. Throws, in words, when it cannot. */
 export async function startGiving(): Promise<GivingApp> {
@@ -89,12 +89,12 @@ export function askTakeFdroid(): Promise<boolean> {
 }
 
 /**
- * Takes Erevos from the phone `link` names, checks it, and opens Android's installer with it.
- * Says the version installed; throws, in words, when it is not taken. `onProgress` is told how
- * much came, while it comes. F-Droid's build is installed only when the owner says so to
- * askTakeFdroid.
+ * Takes Erevos from the phone `link` names, checks it, and gives it to Android to install
+ * (lib/android-installer.ts). Says its version and who asks the owner; throws, in words, when it is
+ * not taken. `onProgress` is told how much came, while it comes. F-Droid's build is installed only
+ * when the owner says so to askTakeFdroid.
  */
-export async function takeFromNearby(link: NearbyLink, onProgress: (received: number, total: number) => void, signal: AbortSignal): Promise<string> {
+export async function takeFromNearby(link: NearbyLink, onProgress: (received: number, total: number) => void, signal: AbortSignal): Promise<{ version: string; by: AskedBy }> {
   if (!CAN_TAKE || !device?.takeNearbyApp) throw new Error(t('This build of Erevos cannot take itself from a phone nearby. Update Erevos for it.'));
   const abort = () => device?.cancelNearbyApp?.();
   signal.addEventListener('abort', abort);
@@ -122,10 +122,5 @@ export async function takeFromNearby(link: NearbyLink, onProgress: (received: nu
     }
     throw new Error(t('Nothing was installed.'));
   }
-  await startActivityAsync('android.intent.action.VIEW', {
-    data: apk.contentUri,
-    type: 'application/vnd.android.package-archive',
-    flags: FLAG_GRANT_READ_URI_PERMISSION,
-  });
-  return taken.version;
+  return { version: taken.version, by: await installPackage(apk) };
 }

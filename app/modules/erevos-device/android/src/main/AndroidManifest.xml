@@ -101,6 +101,13 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
       android:authorities="${applicationId}.move"
       android:exported="true"
       android:grantUriPermissions="false" />
+    <!-- How an install Erevos began goes, and that this version took an older one's place (Installs.kt).
+         Never exported: it opens the question Android gives it. -->
+    <receiver android:name="expo.modules.erevosdevice.InstallReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
     <receiver android:name="expo.modules.erevosdevice.ReminderReceiver" android:exported="false">
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED" />
