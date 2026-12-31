@@ -609,9 +609,9 @@ test('the space\'s screens stay behind the password screen, unseen, and show aga
   assert.match(shell, /<Stack\n\s+key=\{`\$\{space\}-\$\{lang\}`\}/);
   // Not drawn, nor reached by touch, the screen reader or the keyboard while locked.
   assert.match(shell, /style=\{\{ flex: 1, display: locked && Platform\.OS === 'web' \? 'none' : 'flex' \}\}\n\s+pointerEvents=\{locked \? 'none' : 'auto'\}\n\s+importantForAccessibility=\{locked \? 'no-hide-descendants' : 'auto'\}\n\s+accessibilityElementsHidden=\{!!locked\}/);
-  // Links, notices and the receiver only while open; calls over all, the hidden ring set aside only while locked.
-  assert.match(shell, /\) : \(\n\s+<>\n\s+<OpenLink key=\{`link-\$\{space\}-\$\{lang\}`\} \/>\n\s+<Receiver space=\{space\} \/>\n(?:\s*\{\/\*[^\n]*\n)?\s+\{lockState\.only === 'hidden' \? null : <InAppNoticeHost \/>\}\n\s+<\/>\n\s+\)\}/);
-  assert.match(shell, /<CallHost key=\{`call-\$\{space\}`\} \/>\n\s+<HiddenRingHost key=\{`ring-\$\{space\}`\} locked=\{!!locked \|\| lockState\.only === 'hidden'\} \/>/);
+  // Links, notices, the voice message that plays on and the receiver only while open; calls over all, the hidden ring set aside only while locked.
+  assert.match(shell, /\) : \(\n\s+<>\n\s+<OpenLink key=\{`link-\$\{space\}-\$\{lang\}`\} \/>\n\s+<Receiver space=\{space\} \/>\n\s+<VoiceHost key=\{`voice-\$\{space\}`\} \/>\n(?:\s*\{\/\*[^\n]*\n)?\s+\{lockState\.only === 'hidden' \? null : <InAppNoticeHost \/>\}\n\s+<\/>\n\s+\)\}/);
+  assert.match(shell, /<CallHost key=\{`call-\$\{space\}`\} \/>\n\s+<ReadersWatch \/>\n\s+<VideoSheetHost \/>\n\s+<HiddenRingHost key=\{`ring-\$\{space\}`\} locked=\{!!locked \|\| lockState\.only === 'hidden'\} \/>/);
   const ring = readFileSync(join(import.meta.dirname, '../components/hidden-ring-screen.tsx'), 'utf8');
   assert.match(ring, /useEffect\(\(\) => \{\n\s+if \(!locked\) setAside\(null\);\n\s+\}, \[locked\]\);/);
   // A chat behind it reads, types and tells nothing: it follows whether Erevos shows, not only the phone's state.

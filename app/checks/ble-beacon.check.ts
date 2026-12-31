@@ -44,7 +44,7 @@ test('a phone from before still reads the nonce where it always was', () => {
   assert.match(beacon, /ByteBuffer\.allocate\(4\)\.putInt\(nonce\)/);
   assert.match(beacon, /\.addManufacturerData\(TEST_COMPANY, nonceBytes\)/);
   assert.match(beacon, /\.addServiceData\(ParcelUuid\(SERVICE_UUID\), nonceBytes\)/);
-  assert.match(beacon, /private const val TEST_COMPANY = 0xFFFF/);
+  assert.match(beacon, /const val TEST_COMPANY = 0xFFFF/);
   // No name, no address of its own, nothing else that stays.
   assert.equal((beacon.match(/setIncludeDeviceName\(false\)/g) ?? []).length, 2);
   assert.doesNotMatch(beacon, /setIncludeTxPowerLevel\(true\)|setIncludeDeviceName\(true\)/);

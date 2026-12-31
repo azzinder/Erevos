@@ -100,7 +100,7 @@ t('two chats add each other through a link and talk both ways', async () => {
   const hello = message(await bob.e2e.receive(pending.first));
   assert.equal(hello.added, true);
   assert.equal(hello.text, '');
-  assert.deepEqual(bob.e2e.contacts(), [{ identity: hello.identity, sender: alice.from, name: '', ownName: '', said: '', timer: 0, shots: false, request: true, look: null, avatar: null, hide: false, locked: false }]);
+  assert.deepEqual(bob.e2e.contacts(), [{ identity: hello.identity, sender: alice.from, name: '', ownName: '', said: '', timer: 0, shots: false, shotsTell: false, request: true, look: null, avatar: null, hide: false, locked: false }]);
   await alice.e2e.firstSent(added.identity);
   assert.deepEqual(alice.e2e.pending(), []);
 

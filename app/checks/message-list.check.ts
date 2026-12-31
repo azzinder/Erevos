@@ -323,8 +323,8 @@ test('the list keeps place, rises as a staircase, and has the arrows and the jum
   // The chat's thread is that list, a new one each time it opens; no paging of its own any more.
   assert.match(chat, /<MessageList\n[^\n]*\n\s+key=\{openKey\}\n\s+ref=\{thread\}\n\s+rows=\{rows\}\n\s+keyOf=\{keyOfRow\}\n\s+renderRow=\{drawRow\}/);
   assert.doesNotMatch(chat, /threadShown|setStretch|holdScroll|toEndBySelf|showEarlier/);
-  // A quote tapped, one found, a pinned or starred one, a day: all through the list.
-  assert.match(chat, /const key = rowKeyOf\(tag, id\);\n\s+if \(key === null \|\| !thread\.current\?\.toKey\(key\)\) \{/);
+  // A quote tapped, one found, a pinned or starred one, a day: all through the list, a photo of an album at its first.
+  assert.match(chat, /const key = albumHomeNow\.current\.get\(tag\) \?\? rowKeyOf\(tag, id\);\n\s+if \(key === null \|\| !thread\.current\?\.toKey\(key\)\) \{/);
   // What is written here shows: the thread goes to its end (as ours comes only, FABLE! σ2).
   assert.match(chat, /const came = oursCame\(mineWas\.current, now\);\n\s+mineWas\.current = now;\n\s+if \(came\) thread\.current\?\.toNewest\(true\);\n\s+\}, \[newestMine, lines\.length\]\);/);
   // Few messages stay at the top, as they were.
@@ -362,7 +362,7 @@ test('a group\'s thread is the same list: it keeps place, rises, has the arrows,
   const group = read('components/group-chat.tsx');
   // A list of its own for the group and for each thread of it shown alone.
   assert.match(group, /const opening = `\$\{id\}\|\$\{parts\.thread \?\? ''\}`;\n\s+const rise = useListRise\(opening, lines\.length > 0\);/);
-  assert.match(group, /<MessageList\n(?:\s*\/\/[^\n]*\n)*\s+key=\{opening\}\n\s+ref=\{list\}\n\s+rows=\{rows\}\n\s+keyOf=\{keyOfRow\}\n\s+renderRow=\{drawRow\}\n\s+rise=\{rise\}\n\s+freshOf=\{freshRow\}\n\s+leftKey=\{left\.current \? groupKey\(left\.current\) : null\}\n\s+onLeft=\{\(\) => left\.current && parts\.goTo\(left\.current\)\}\n\s+theirs=\{theirs\}\n\s+chat=\{opening\}/);
+  assert.match(group, /<MessageList\n(?:\s*\/\/[^\n]*\n)*\s+key=\{opening\}\n\s+ref=\{list\}\n\s+rows=\{rows\}\n\s+keyOf=\{keyOfRow\}\n\s+renderRow=\{drawRow\}\n\s+rise=\{rise\}\n\s+freshOf=\{freshRow\}\n\s+leftKey=\{left\.current \? \(albumHome\.get\(left\.current\) \?\? groupKey\(left\.current\)\) : null\}\n\s+onLeft=\{\(\) => left\.current && parts\.goTo\(left\.current\)\}\n\s+theirs=\{theirs\}\n\s+chat=\{opening\}/);
   // No scrolling, arrows or paging of its own any more; no line says where it is.
   assert.doesNotMatch(group, /useThreadAway|useFreshAway|<ThreadArrows|scrollToEnd|placedAt|<Arrive/);
   // What is written here shows: the thread goes to its end, as ours comes only (FABLE! σ2).
@@ -376,7 +376,7 @@ test('a group\'s thread is the same list: it keeps place, rises, has the arrows,
   assert.match(group, /contentStyle=\{\[styles\.list, FROM_TOP\]\}/);
   const parts = read('components/group-messages.tsx');
   // A quote tapped, one found, a pinned one, where it was left: all through the list, by the message's tag.
-  assert.match(parts, /if \(!tag \|\| !list\.current\?\.toKey\(groupKey\(tag\)\)\) \{\n\s+onNote\(t\('That message is not on this phone\.'\)\);/);
+  assert.match(parts, /if \(!tag \|\| !list\.current\?\.toKey\(albumHome\.current\.get\(tag\) \?\? groupKey\(tag\)\)\) \{\n\s+onNote\(t\('That message is not on this phone\.'\)\);/);
   // Opened at a message (starred, found): gone to a moment after it is there; once.
   assert.match(parts, /if \(!wanted \|\| !messages\.some\(\(m\) => m\.tag === wanted\)\) return;\n\s+goal\.current = null;\n\s+goalTimer\.current = setTimeout\(\(\) => goNow\.current\(wanted\), GOAL_AFTER_MS\);/);
   assert.doesNotMatch(parts, /stays\.current|scrollTo\(/);
