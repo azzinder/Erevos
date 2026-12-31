@@ -62,7 +62,7 @@ test('the bar turns over like a card: its face changes only edge on, the field g
   // Closed by the field taking the finger, it does not turn: the field is there at once.
   assert.match(bar, /const quiet = !panelOpen && closedByField\.current;/);
   assert.match(bar, /if \(!moving \|\| quiet\) \{/);
-  assert.match(bar, /closedByField\.current = true;\n\s+onPanel\(false\);/);
+  assert.match(bar, /closedByField\.current = true;\n\s+onPanel\(false, true\);/);
   // A tap beside the buttons goes to the field, which closes the panel.
   assert.match(bar, /<Pressable onPress=\{\(\) => input\.current\?\.focus\(\)\} accessible=\{false\}/);
   assert.match(bar, /<QuickTiles\.Provider value=\{\{ tell: tellQuick, onBar, more, hide: hidePanel \}\}>\{panel\}<\/QuickTiles\.Provider>/);

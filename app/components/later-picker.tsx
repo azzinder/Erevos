@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { t } from '../lib/i18n';
@@ -34,8 +34,22 @@ function Stepper({ label, value, onStep }: { label: string; value: string; onSte
  * Picks a time ahead and gives it to `onPick`, with Send later, or `remind`: with Remind me, for a
  * reminder of Chat with myself, or `them`: with Send, for a reminder sent to a contact. One gone by, or more than a year ahead, cannot be picked.
  */
-export function LaterPicker({ onPick, remind = false, them = false }: { onPick: (at: number) => void; remind?: boolean; them?: boolean }) {
-  const [at, setAt] = useState(() => firstLater());
+export function LaterPicker({ onPick, onShows, from, remind = false, them = false }: {
+  onPick: (at: number) => void;
+  /** Told the time it shows, as it opens and with each change. */
+  onShows?: (at: number) => void;
+  /** The time it starts at, if one was chosen before; else an hour from now. */
+  from?: number | null;
+  remind?: boolean;
+  them?: boolean;
+}) {
+  const [at, setAt] = useState(() => from ?? firstLater());
+  const shows = useRef(onShows);
+  shows.current = onShows;
+  // In braces: what it answers must not reach React, which would call it as the clean-up.
+  useEffect(() => {
+    shows.current?.(at);
+  }, [at]);
   const ahead = at > Date.now();
   const fits = canPick(at);
   const clock = laterClock(at);

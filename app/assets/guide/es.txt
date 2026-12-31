@@ -1293,7 +1293,8 @@ marcas. Un ordenador vinculado a este teléfono muestra las mismas marcas.
   **Programado** con su hora. Va cifrado al servidor, que lo guarda y lo envía a esa hora, aunque este teléfono esté
   apagado o bloqueado entonces, y su teléfono lo muestra a partir de esa hora, no antes. Sin ningún servidor disponible
   ahora, espera en este teléfono y va al servidor en cuanto haya uno disponible. Sin nada escrito, la hora que elijas es
-  para la siguiente foto, archivo o mensaje de voz: una foto o un archivo va a tu servidor al instante y se queda ahí hasta
+  para el siguiente mensaje, también de texto, y la barra lo dice hasta que sale; igual si tocas el campo mientras eliges. Mientras eliges, la flecha
+  de enviar envía a la hora mostrada, nunca al instante. Una foto o un archivo va a tu servidor al instante y se queda ahí hasta
   que lo recojan, 14 días después de su hora como mucho. Los chats ocultos también lo tienen, igual, a través de su
   servidor. Hasta su hora, elimínalo para retirarlo del servidor, y nunca sale. Si su cola en el servidor
   cambia antes, Erevos lo vuelve a programar para la nueva la próxima vez que contacte con el servidor.

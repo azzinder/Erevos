@@ -50,6 +50,17 @@ export function canPick(at: number, now = Date.now()): boolean {
   return at > now && at <= now + LATEST;
 }
 
+/**
+ * When what is sent now in a chat should go: at once (null), or at a time chosen for it. With the
+ * choice of a time open (`choosing`, showing `picked`), at that time, as the screen says it: the
+ * bar's arrow, Enter and the microphone are in reach under it, and sent it at once (#294). With it
+ * closed, at the one kept for the next message (`kept`), if any. Whether that is ahead still,
+ * canPick says: one gone by never goes at once instead.
+ */
+export function sendsAt({ choosing, picked, kept }: { choosing: boolean; picked: number; kept: number | null }): number | null {
+  return choosing && picked > 0 ? picked : kept;
+}
+
 function on(day: number, hour: number, minute: number, days = 0): number {
   const d = new Date(day);
   d.setDate(d.getDate() + days);

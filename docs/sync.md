@@ -230,8 +230,11 @@ desktop/chunks.js (modules/erevos-radio/android/lan-check).
 - Each held one is record `<contact>.<tag>` of kind `later` in the place's log (lib/sync/later.ts): its time, words,
   what it is, how long it lasts once read, and where it and its copies are held. Every device shows it as scheduled and
   can take it back; the one that does removes the record, and the others let it go. Only the device that sent it holds
-  it anew should the contact's queue move; a safety message stays the sending device's own. A record goes a day after
-  its time.
+  it anew should the contact's queue move, and only it writes the record; a safety message stays the sending device's
+  own. A record goes a day after its time.
+- The phone tells its devices what it sent for later (`out`) once the log names it, for what the record does not hold:
+  its sound, its file, what it answers. A device that hears it before the record keeps it aside until the record comes,
+  and lets it be if the record was removed: so none shows as gone before its time, nor comes back once taken back.
 
 ## Phase S5: a new contact from a device
 

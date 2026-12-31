@@ -21,7 +21,7 @@ import { E2E, toBase64Url, type Received } from '../lib/e2e';
 import { nearby, Nearby } from '../lib/nearby';
 import { createQueue, fromHex, receiveMessage, RelayError, RelayUnreachableError, setAnswerScale, toHex } from '../lib/relay';
 import { forgetSpaceChats, spaceChats } from '../lib/space-chats';
-import { cameAt, canPick, firstLater, LATEST, laterTheirs, quickTimes, SENT_WITHIN, showsAt, stepLater } from '../lib/later';
+import { cameAt, canPick, firstLater, LATEST, laterTheirs, quickTimes, sendsAt, SENT_WITHIN, showsAt, stepLater } from '../lib/later';
 import { canWait, goAfter, handOverHidden, keepUnsent, nextDue, sendWaiting, takeBack, type SendPlace } from '../lib/waiting';
 import { forgetWhy, kindOf, tryFailed, whyLine, whyWaits, type Why } from '../lib/waiting-why';
 import { isTag, WAITING } from '../lock/history';
@@ -720,4 +720,51 @@ test('the next one that goes makes no wait shorter for a file cut on its way up 
 test('the chat sends what waits after each text, voice message and file that went (#263)', () => {
   const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
   assert.equal(chat.match(/^ +waitingGoes\((?:to|peer), way\);$/gm)?.length, 3);
+});
+
+test('with a time being chosen, or chosen before, nothing sent in a chat goes at once (#294)', () => {
+  const at = Date.now() + 3600_000;
+  // The choice open: at the time it shows, whatever was kept before.
+  assert.equal(sendsAt({ choosing: true, picked: at, kept: null }), at);
+  assert.equal(sendsAt({ choosing: true, picked: at, kept: at + 1 }), at);
+  // Closed: at the time kept for the next message, or at once with none, not at one it showed once.
+  assert.equal(sendsAt({ choosing: false, picked: at, kept: at + 1 }), at + 1);
+  assert.equal(sendsAt({ choosing: false, picked: at, kept: null }), null);
+  // One gone by is said, and cannot be picked: it is not taken for «at once».
+  const past = Date.now() - 1;
+  assert.equal(sendsAt({ choosing: true, picked: past, kept: null }), past);
+  assert.equal(canPick(past), false);
+});
+
+test('the chat asks for the time chosen on every way out of its bar, and empties the field before the server is asked (#294)', () => {
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  const body = (name: string) => {
+    const from = chat.indexOf(`async function ${name}(`);
+    assert.ok(from > 0, name);
+    return chat.slice(from, chat.indexOf('\n  }\n', from));
+  };
+  // Words: before they are shown as Sending….
+  const send = body('send');
+  assert.ok(send.indexOf('laterNow()') > 0 && send.indexOf('laterNow()') < send.indexOf('showSending('));
+  assert.match(send, /if \(canPick\(later\)\) await scheduleWords\([^\n]*\n\s+else setNote\([^\n]*\n\s+return;/);
+  // With the safety message being chosen, it sends nothing.
+  assert.ok(send.indexOf('choosingSafety') > 0 && send.indexOf('choosingSafety') < send.indexOf('laterNow()'));
+  // A voice message, a photo or file: before it is sealed.
+  const voice = body('sendVoice');
+  assert.ok(voice.indexOf('laterNow()') > 0 && voice.indexOf('laterNow()') < voice.indexOf('e2e.sealVoice('));
+  const file = body('sendAttachment');
+  assert.ok(file.indexOf('takeLaterFor()') > 0 && file.indexOf('takeLaterFor()') < file.indexOf('sealFile('));
+  // The field empties before the wait for the server, so a second press has nothing to send.
+  for (const name of ['scheduleWords', 'sendSafety']) {
+    const words = body(name);
+    assert.ok(words.indexOf("draft.set('')") > 0 && words.indexOf("draft.set('')") < words.indexOf('await schedule('), name);
+  }
+  // A tap on the field while choosing keeps the time shown; the next chat does not take it.
+  assert.match(chat, /if \(!open && writing && choosingLater\) setLaterFor\(laterShown\.current \|\| null\);/);
+  assert.match(chat, /setChoosingLater\(false\);\n\s+setLaterFor\(null\);\n\s+setVanishing\(false\);\n\s+\}, \[selected\]\);/);
+});
+
+test('the choice of a time gives React nothing back as it tells the time shown: the screen would go blank at the next change (#294)', () => {
+  const picker = readFileSync(new URL('../components/later-picker.tsx', import.meta.url), 'utf8');
+  assert.match(picker, /useEffect\(\(\) => \{\n\s+shows\.current\?\.\(at\);\n\s+\}, \[at\]\);/);
 });

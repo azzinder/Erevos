@@ -145,7 +145,7 @@ import { chatLines, isSmsLine, plainSmsHref, smsFailed, smsLineId, smsFindables 
 import { canForward, forwardedTo, forwardToGroup, takeForward, voiceCopy, type Forwardable } from '../lib/forward';
 import { isSharedPhoto, readShared, takeShared } from '../lib/share-in';
 import { messageLine } from '../lib/message-line';
-import { cameAt, canPick, laterLabel, showsAt } from '../lib/later';
+import { cameAt, canPick, laterLabel, sendsAt, showsAt } from '../lib/later';
 import { inTurn, SAFETY_HOURS, safetyDue, stopSafety } from '../lib/safety';
 import { devicesTold, whereNow, whereSaysWay, type Protection } from '../lib/protection';
 import { ask, choose, confirm, ownPhotoOfCode } from '../lib/alert';
@@ -1288,8 +1288,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [typing] = useState(() => typingShown(() => setTypingFlip((n) => n + 1), TYPING_SHOWS));
   useEffect(() => () => typing.stop(), []);
   const typingSaid = useRef(new Map<string, number>());
-  // The time picked under "+" for the next photo, file or voice message, when nothing was typed.
+  // The time picked under "+" for the next message, when nothing was typed yet, or as the field took the picker's place.
   const [laterFor, setLaterFor] = useState<number | null>(null);
+  // The time the picker shows while it is open (components/later-picker.tsx).
+  const laterShown = useRef(0);
   const [quality, setQuality] = useState<PhotoQuality>('original');
   // How far each file being taken from the relay is, by `${peer}|${tag}`; 'failed' or 'gone' if it did not come.
   const [taking, setTaking] = useState<Record<string, string>>({});
@@ -2423,6 +2425,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     setSearching(null);
     setAttaching(false);
     setChoosingLater(false);
+    setLaterFor(null);
     setVanishing(false);
   }, [selected]);
 
@@ -4416,12 +4419,24 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       await sendEdit(editing);
       return;
     }
+    // The safety message being chosen: sent now, it would say at once what is for when something happens (#294).
+    if (!content && choosingSafety && draft.text().trim()) {
+      setNote(t('Choose how long first, or close Safety message to send it now.'));
+      return;
+    }
     // Typed words go without the tracking in their links (lib/link-clean.ts) while that is on.
     const text = content ? content.text : wordsToSend(draft.text().trim());
     if (!text || !to?.startsWith(CONTACT_PREFIX) || previewing.current) return;
     if (!(await devicesBeforeSend(to))) return;
     if (!(await ipBeforeSend(to))) return;
     setProblem(null);
+    // A time is chosen for it: it goes then, never at once (#294), and stays in the field once that time went by.
+    const later = goesLater(content) && to === selected ? laterNow() : null;
+    if (later !== null) {
+      if (canPick(later)) await scheduleWords(later, text, lasts, quiet, content);
+      else setNote(t('That time has gone by. Choose one ahead.'));
+      return;
+    }
     setVanishing(false);
     if (!e2e && !hasCore()) {
       setNote(t(NO_CORE));
@@ -4514,8 +4529,38 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
   }
 
-  // Keeps the message typed to go at `at`, or, with nothing typed, the next photo, file or voice
-  // message (laterFor).
+  // The time chosen for what is sent next here, or null for at once: the picker's while it is open,
+  // or the one kept (laterFor).
+  function laterNow(): number | null {
+    return sendsAt({ choosing: choosingLater, picked: laterShown.current, kept: laterFor });
+  }
+
+  // Whether what send() sends goes at that time: words typed, a sticker, a place, a poll or a card.
+  // Not words forwarded, a nudge, or a payment request, just said yes to.
+  function goesLater(content?: Content): boolean {
+    return !content || (!content.forwarded && !!(content.sticker || content.place || content.poll || content.card));
+  }
+
+  // Schedules words for the chat shown, with what they carry (`content`), and takes the time chosen.
+  // What was typed leaves the field as it shows in the chat, before the server is asked: left there
+  // meanwhile, a second press sent it at once (#294).
+  async function scheduleWords(at: number, text: string, lasts: number, quiet: boolean, content?: Content) {
+    if (!selected) return;
+    if (!e2e) {
+      // The time stays chosen, with the words.
+      setLaterFor(at);
+      setNote(notOpen());
+      return;
+    }
+    setLaterFor(null);
+    setChoosingLater(false);
+    setAttaching(false);
+    setVanishing(false);
+    if (!content) draft.set('');
+    await schedule(selected, at, { text, lasts, quiet, content });
+  }
+
+  // Keeps the message typed to go at `at`, or, with nothing typed, the next message (laterFor).
   async function sendLater(at: number) {
     const text = wordsToSend(draft.text().trim());
     setChoosingLater(false);
@@ -4523,28 +4568,27 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (!selected?.startsWith(CONTACT_PREFIX) || !canPick(at)) return;
     if (!text) {
       setLaterFor(at);
-      setNote(t('Now pick a photo or file under +, or hold the microphone: it goes on {when}.', { when: laterLabel(at) }));
+      setNote(t('Now write it, pick a photo or file under +, or hold the microphone: it goes on {when}.', { when: laterLabel(at) }));
       return;
     }
-    const lasts = takeVanish();
-    if (await schedule(selected, at, { text, lasts })) draft.set('');
+    await scheduleWords(at, text, takeVanish(), false);
   }
 
   // Keeps a message to go at `at`: sealed and handed to the relay at once, to hold till then
   // (lib/waiting.ts, holdLater), so it goes though this phone is off by then. While no relay can
   // take it, it waits here, and goes to the relay with the first look that reaches one (in hidden
   // chats, theirs). Says whether it is kept.
-  async function schedule(peer: string, at: number, what: { text?: string; voice?: VoiceRef; file?: FileRef; lasts?: number }, safety = 0): Promise<boolean> {
+  async function schedule(peer: string, at: number, what: { text?: string; voice?: VoiceRef; file?: FileRef; lasts?: number; quiet?: boolean; content?: Content }, safety = 0): Promise<boolean> {
     if (!e2e) {
       setNote(notOpen());
       return false;
     }
     // How long it lasts once read: the stopwatch's time for it (`lasts`), or else the chat's.
-    const { text = '', voice, file, lasts: once = 0 } = what;
+    const { text = '', voice, file, lasts: once = 0, quiet = false, content } = what;
     const tag = newTag();
     const lasts = once || timerOf(peer);
     const when = laterLabel(at);
-    const parts = answering(peer);
+    const parts = { ...answering(peer), ...(content ? contentOf(content) : {}), ...(quiet ? { quiet } : {}) };
     const heldNote = safety
       ? t('Safety message kept. It goes on {when}, unless you open Erevos before then: each time you do, it moves on to {time} from then. Delete it here to stop it.', { when, time: timerLabel(safety * 3600) })
       : t('Scheduled for {when}. The server sends it then, even if this phone is off. Until then you can delete it here.', { when });
@@ -4572,15 +4616,25 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setNote(t('Type the safety message first, then choose when it goes.'));
       return;
     }
-    if (await schedule(selected, safetyDue(hours), { text }, hours)) draft.set('');
+    if (!e2e) {
+      setNote(notOpen());
+      return;
+    }
+    // It leaves the field first, as what goes later does (scheduleWords): a second press sent it at once.
+    draft.set('');
+    await schedule(selected, safetyDue(hours), { text }, hours);
   }
 
-  // The time picked for the next photo, file or voice message, taken once: null when none was, or
+  // The time chosen for a photo, file or voice message (laterNow), taken once: null when none was, or
   // when it has gone by meanwhile (then said).
   function takeLaterFor(): number | null {
-    const at = laterFor;
+    const at = laterNow();
     if (at === null) return null;
     setLaterFor(null);
+    if (choosingLater) {
+      setChoosingLater(false);
+      setAttaching(false);
+    }
     if (canPick(at)) return at;
     setNote(t('That time has gone by. Choose one ahead.'));
     return null;
@@ -5181,8 +5235,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       await sendAttachment('file', async () => ({ ...hearOnceFile(soundOf(audio)), source: bytesSource(audio), once: true }), peer);
       return;
     }
-    // Picked to go later (laterFor): kept, and handed to the relay for then.
-    if (!talk && !forwarded && laterFor !== null) {
+    // Picked to go later (laterNow): kept, and handed to the relay for then. A walkie-talkie message too, as a voice message.
+    if (!forwarded && laterNow() !== null) {
       const at = takeLaterFor();
       if (at !== null) await schedule(peer, at, { voice: await saveClip(audio, ms), lasts });
       return;
@@ -5594,9 +5648,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // A photo's small preview, which their chat shows blurred until the photo is there.
       ...(picked.tb ? { tb: picked.tb } : {}),
     };
-    // Picked to go later (laterFor): kept here, and handed to the relay for then.
+    // Picked to go later (laterNow): kept here, and handed to the relay for then.
     const later = forwarded ? null : takeLaterFor();
-    if (!forwarded && laterFor !== null && later === null) {
+    if (!forwarded && laterNow() !== null && later === null) {
       picked.close?.();
       return;
     }
@@ -9847,7 +9901,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               }
               later={
                 laterFor !== null
-                  ? { line: t('The next photo, file or voice message goes on {when}.', { when: laterLabel(laterFor) }), onCancel: () => setLaterFor(null) }
+                  ? { line: t('The next message goes on {when}.', { when: laterLabel(laterFor) }), onCancel: () => setLaterFor(null) }
                   : null
               }
               onSticker={() => afterSheet(() => setStickering(true))}
@@ -9884,9 +9938,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                           onBack: () => setChoosingLater(false),
                           children: (
                             <>
-                              <LaterPicker onPick={(at) => void sendLater(at)} />
+                              <LaterPicker from={laterFor !== null && canPick(laterFor) ? laterFor : null} onShows={(at) => (laterShown.current = at)} onPick={(at) => void sendLater(at)} />
                               <Text variant="caption" tone="muted">
-                                {nothingTyped ? `${t('With nothing typed, the next photo, file or voice message goes then.')} ` : ''}
+                                {nothingTyped ? `${t('With nothing typed, the next message goes then.')} ` : ''}
                                 {hiddenKey
                                   ? t('The server keeps it and sends it at that time, even if this phone is off then. In hidden chats the server has to be reachable now.')
                                   : t('The server keeps it and sends it at that time, even if this phone is off then.')}
@@ -9899,7 +9953,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 />
               }
               panelOpen={attaching && shown}
-              onPanel={(open) => {
+              onPanel={(open, writing) => {
+                // A tap on the field, to write or change the words, keeps the time shown: it says so over the bar (#294).
+                if (!open && writing && choosingLater) setLaterFor(laterShown.current || null);
                 setAttaching(open);
                 if (!open) {
                   setChoosingLater(false);

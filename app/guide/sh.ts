@@ -1247,7 +1247,8 @@ ostaje na **✓**. Javne grupe nemaju oznake. Računar povezan s ovim telefonom 
   **Zakazano** i svojim vremenom. Ide šifrirana na server, koji je čuva i šalje u to vrijeme, čak i ako je ovaj telefon
   tada isključen ili zaključan, a telefon te osobe je prikazuje od tog vremena, ne ranije. Ako sada nijedan server nije
   dostupan, čeka na ovom telefonu i ide na server čim neki bude dostupan. Ako ništa niste upisali, vrijeme koje
-  izaberete važi za sljedeću fotografiju, datoteku ili glasovnu poruku: fotografija ili datoteka odmah ide na vaš server
+  izaberete važi za sljedeću poruku, i za tekst, i traka to kaže dok ne ode; isto ako dodirnete polje dok birate. Dok birate, strelica za slanje
+  šalje u prikazano vrijeme, nikad odmah. Fotografija ili datoteka odmah ide na vaš server
   i ostaje tamo dok je ta osoba ne preuzme, najviše 14 dana nakon svog vremena. I skriveni razgovori to imaju, na isti
   način, preko svog servera. Do njenog vremena obrišite je da biste je povukli sa servera, i nikad neće otići. Ako se red
   te osobe na serveru prije toga promijeni, Erevos je ponovo zadržava za novi red sljedeći put kad dođe do servera. S

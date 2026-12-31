@@ -1362,7 +1362,8 @@ dont l’{=Erevos} est plus ancien que ces marques ne dit rien, donc il reste so
   **Programmé** avec son heure. Il part chiffré vers le serveur, qui le garde et l’envoie à cette heure, même si ce
   téléphone est alors éteint ou verrouillé, et son téléphone l’affiche à partir de cette heure, pas avant. Sans serveur
   joignable maintenant, il attend sur ce téléphone et part vers le serveur dès qu’on peut en joindre un. Sans rien de
-  tapé, l’heure que tu choisis vaut pour la prochaine photo, le prochain fichier ou message vocal : une photo ou un
+  tapé, l’heure que tu choisis vaut pour le prochain message, texte compris, et la barre le dit jusqu’à son départ ; de même si tu touches le champ pendant que tu choisis. Pendant
+  que tu choisis, la flèche d’envoi envoie à l’heure affichée, jamais aussitôt. Une photo ou un
   fichier part aussitôt vers ton serveur et y reste jusqu’à ce que la personne le prenne, 14 jours après son heure au
   plus. Les discussions masquées l’ont aussi, de la même façon, par leur serveur. Jusqu’à son heure, supprime-le pour le
   reprendre au serveur, et il ne part jamais. Si sa file d’attente sur le serveur change d’ici là, Erevos le retient de

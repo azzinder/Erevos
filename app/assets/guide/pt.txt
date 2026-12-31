@@ -1287,7 +1287,8 @@ este celular mostra as mesmas marcas.
   **Agendada** com o horário dela. Ela vai criptografada para o servidor, que a guarda e a envia nesse horário, mesmo que
   este celular esteja desligado ou bloqueado então, e o celular da pessoa a mostra a partir desse horário, não antes.
   Sem nenhum servidor acessível agora, ela espera neste celular e vai para o servidor assim que algum estiver acessível. Sem
-  nada digitado, o horário que você escolhe vale para a próxima foto, arquivo ou mensagem de voz: uma foto ou arquivo
+  nada digitado, o horário que você escolhe vale para a próxima mensagem, também de texto, e a barra diz isso até ela sair; o mesmo se você tocar no campo enquanto escolhe. Enquanto você
+  escolhe, a seta de enviar envia no horário mostrado, nunca na hora. Uma foto ou arquivo
   vai para o seu servidor na hora e fica lá até a pessoa pegá-lo, 14 dias depois do horário no máximo. As conversas
   ocultas também têm isso, do mesmo jeito, pelo servidor delas. Até o horário dela, apague-a para tirá-la do servidor, e ela
   nunca vai. Se a fila do servidor da pessoa mudar antes disso, o Erevos a guarda de novo para a nova na próxima vez que

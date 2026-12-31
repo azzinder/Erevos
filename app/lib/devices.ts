@@ -7,7 +7,7 @@ import { loadNotes, mergeNotes, notesSince, onNotesWritten, setNoteFile, stampOf
 import { keepDevicesFile, loadDevicesData, MAX_ASKS_SEEN, MAX_LEFT, MAX_OUTBOX, saveDevicesData, type Answer, type Asked, type Asking, type Brought, type Came, type DevicesData, type Job, type Left, type OutMark, type Peer, type Told } from '../lock/devices-data';
 import { againAfter, MAX_BACK, type Blocked, type Contact, type OldFiller, type OwnList, type Relink, type Relinks, type Route } from '../lock/e2e-data';
 import { checkedGroupData, MAX_HELD_GROUPS, type Group, type GroupMessage } from '../lock/group-data';
-import { isReactionEmoji, isTag, WAITING, type Mark, type Message } from '../lock/history';
+import { isReactionEmoji, isTag, WAITING, type Mark, type Message, type Parts as ChatParts } from '../lock/history';
 import type { Span } from '../lock/spans';
 import { isTaped } from './call-lines';
 import { packSaid, packTaken } from './history-gaps';
@@ -163,10 +163,10 @@ import type { Said as SyncSaid } from './sync/wire';
 import type { ChunkWay } from './sync/chunks';
 import { ChunkGiver, lanWay, type ChunkChannel, type ChunkOffer } from './sync/lan-chunks';
 import { CollectionSync } from './collection-links';
-import { laterChanges, laterFrom, laterGone, type Scheduled } from './sync/later';
+import { laterChanges, laterFrom, laterGone, laterId, scheduledOf, type Scheduled } from './sync/later';
 import { ASK_KIND, askDone, asksOf, oldAsks, READ_KIND, readsOf, SMS_KIND, smsChanges, smsShared, smsView, type SharedSmsAll, type SmsAsk } from './sync/sms';
 import { showMirrored } from './sms-mirror';
-import { cameAt } from './later';
+import { cameAt, showsAt } from './later';
 import { BYE_LASTS, withGone, type GoneDevice } from './lost-device';
 import type { StoreKey } from './store-key';
 
@@ -286,6 +286,8 @@ export const MAX_DEVICES = MAX_LISTED;
 const OFFER_LASTS = 30 * 60_000;
 const ECHO_LASTS = 10 * 60_000;
 const ECHO_EVERY = 1500;
+// The most sent for later kept as told by another device while the log does not name them yet (dueFrom).
+const MOST_DUES = 100;
 const PACK_BYTES = 1024 * 1024;
 // How often the links are looked at while the space is open, and the first and longest wait after
 // the relay could not take what waits.
@@ -584,6 +586,12 @@ function notesBatches({ notes, gone, versions }: NotesChanges): { notes: Note[];
   return batches;
 }
 
+/** What one of this account's messages answers, and what it is beyond its words (lib/chat-parts.ts), as another device told it. */
+function ownParts(m: Json): ChatParts {
+  const { sticker, place, poll, preview, forwarded, pay, card } = carriedOf(m);
+  return { ...(isTag(m.re) ? { re: m.re } : {}), ...(sticker ? { sticker } : {}), ...(place ? { place } : {}), ...(poll ? { poll } : {}), ...(pay ? { pay } : {}), ...(card ? { card } : {}), ...(preview ? { preview } : {}), ...(forwarded ? { forwarded } : {}) };
+}
+
 /** The links of one space's chat to the account's other devices. */
 export class Links implements Link, TakenFiles {
   private data: DevicesData;
@@ -679,6 +687,8 @@ export class Links implements Link, TakenFiles {
   private collectionWork: Promise<unknown> = Promise.resolve();
   // What is sent for later, as the place's log says it (lib/sync/later.ts): written and taken in turn.
   private laterWork: Promise<unknown> = Promise.resolve();
+  // What another device told of one sent for later before the place's log named it (dueFrom), by its record's id.
+  private readonly dues = new Map<string, { c: string; m: Json; mark: Mark | undefined }[]>();
   // The phone's SMS on the devices (lib/sync/sms.ts), the space's links only: on the phone, given
   // and what the devices ask done, in turn, when last looked at, and whether to look again once that
   // look is done; on a linked device, whether they show here.
@@ -2121,11 +2131,13 @@ export class Links implements Link, TakenFiles {
   }
 
   // What this device sent for later and a relay holds, as the log says it: none of a safety
-  // message, which only this device puts off as its owner opens Erevos (lib/safety.ts).
+  // message, which only this device puts off as its owner opens Erevos (lib/safety.ts), nor of one
+  // another device sent (it has no `heldFor` here): that one writes it, so one taken back is never
+  // written anew by a device that has not heard so yet (#294).
   private scheduledHere(): Scheduled[] {
     const { e2e, history } = this.chats;
     return history.heldLater(Date.now()).flatMap((m): Scheduled[] => {
-      if (!m.peer.startsWith(CONTACT_PREFIX) || !m.held || !m.mine || m.safety || !m.tag) return [];
+      if (!m.peer.startsWith(CONTACT_PREFIX) || !m.held || !m.heldFor || !m.mine || m.safety || !m.tag) return [];
       const c = m.peer.slice(CONTACT_PREFIX.length);
       if (!e2e.record(c)) return [];
       const copies = e2e.laterCopies(c, m.tag).map(({ id, relay }) => ({ id, relay }));
@@ -2153,14 +2165,23 @@ export class Links implements Link, TakenFiles {
       let added = false;
       for (const s of came) {
         const peer = peerOf(s.c);
-        if (!e2e.record(s.c) || this.erasedHere(peer, s.tag) || history.messages().some((m) => m.peer === peer && m.tag === s.tag)) continue;
+        if (!e2e.record(s.c) || this.erasedHere(peer, s.tag)) continue;
+        // Here already: only its copies may be new, to take back with it.
+        const have = history.messages().find((m) => m.peer === peer && m.tag === s.tag);
+        if (have) {
+          if (have.mine && have.held?.id === s.held.id && s.copies.length > 0) await e2e.copiesHeld(s.copies.map((h) => ({ ...h, at: s.at, c: s.c, t: s.tag })));
+          if (await this.fillDue(s)) added = true;
+          continue;
+        }
         // Words, or what a voice message or file is: its sound and bytes are the relay's, sealed for them.
         const text = s.what === 'text' ? s.text : [s.what === 'voice' ? '🎤' : `📎 ${s.name ?? ''}`.trim(), s.text].filter(Boolean).join('\n');
         await history.add({ peer, text, mine: true, at: s.at, tag: s.tag, lasts: s.lasts, held: s.held });
         if (s.copies.length > 0) await e2e.copiesHeld(s.copies.map((h) => ({ ...h, at: s.at, c: s.c, t: s.tag })));
+        await this.fillDue(s);
         added = true;
       }
       for (const { c, tag } of gone) {
+        this.dues.delete(laterId(c, tag));
         const peer = peerOf(c);
         const kept = history.messages().find((m) => m.peer === peer && m.tag === tag);
         if (kept?.mine && kept.held && kept.at > Date.now()) {
@@ -2171,6 +2192,55 @@ export class Links implements Link, TakenFiles {
       }
       if (added || changed.length > 0) this.announce({ gone: changed });
     });
+  }
+
+  // One sent for later that another device tells of (ownFrom). The place's log says whether it is
+  // still held, and where, so it shows here as scheduled only once the log names it: told before
+  // that, it waits for the log (laterFrom); taken back since, it is let be. So whoever takes it back
+  // has its record to remove, and nothing brings it back (#294). False with no log to go by.
+  private dueFrom(c: string, m: Json, mark: Mark | undefined): Promise<boolean> {
+    const run = this.laterWork.catch(() => undefined).then(async () => {
+      const log = await this.syncs.read();
+      if (!log) return false;
+      const id = laterId(c, m.tag as string);
+      const s = isThereInLog(log, 'later', id) ? scheduledOf(log, id) : null;
+      if (!s && log.data.later?.[id]?.del) return true;
+      if (!s && !this.dues.has(id) && this.dues.size >= MOST_DUES) this.dues.delete([...this.dues.keys()][0]);
+      this.dues.set(id, [...(this.dues.get(id) ?? []), { c, m, mark }]);
+      if (s) await this.fillDue(s);
+      return true;
+    });
+    this.laterWork = run;
+    return run;
+  }
+
+  // Gives one shown here as the log says it (its words, or only what it is) what its device told of
+  // it: its sound, its file, what it answers. True if anything changed.
+  private async fillDue({ c, tag, held }: Scheduled): Promise<boolean> {
+    const told = this.dues.get(laterId(c, tag));
+    if (!told) return false;
+    this.dues.delete(laterId(c, tag));
+    const { history } = this.chats;
+    const peer = peerOf(c);
+    const have = history.messages().find((x) => x.peer === peer && x.tag === tag);
+    // Sent from here, it has all of it.
+    if (!have?.mine || have.held?.id !== held.id || have.heldFor) return false;
+    let filled = false;
+    for (const { m } of told) {
+      const content = await this.contentOf(peer, m, Date.now());
+      if (content && (await history.filled(peer, tag, { ...ownParts(m), ...content }))) filled = true;
+    }
+    return filled;
+  }
+
+  // What the log never named by its time: gone by then, it shows as any other sent.
+  private duesPast(): void {
+    const now = Date.now();
+    for (const [id, told] of [...this.dues]) {
+      if (told.some(({ m }) => isTime(m.due) && m.due > now)) continue;
+      this.dues.delete(id);
+      for (const { c, m, mark } of told) this.act(() => this.ownFrom(c, m, mark));
+    }
   }
 
   /** For the checks: what is sent for later, written and taken here. */
@@ -4078,6 +4148,7 @@ export class Links implements Link, TakenFiles {
       this.collectionLooked = Date.now();
       void this.collection.written().catch(() => undefined);
       void this.laterWritten().catch(() => undefined);
+      this.duesPast();
     }
     if (!this.data.primary && Date.now() - this.smsLooked >= ACCOUNTS_EVERY) void this.smsShare().catch(() => undefined);
     if (!this.data.primary && Date.now() - this.accountsLooked >= ACCOUNTS_EVERY) {
@@ -4996,6 +5067,13 @@ export class Links implements Link, TakenFiles {
       }
       this.echoes.delete(key);
       let m = echo.m;
+      // One a relay holds for later has not gone: the place's log says so first, so it shows there
+      // as scheduled, not as gone (dueFrom, #294). A safety message is not told: only this phone
+      // puts it off, so its time there would soon be wrong.
+      if (message.held && message.at > now) {
+        if (message.safety) continue;
+        await this.laterWritten().catch(() => undefined);
+      }
       const files: Leaving[] = [];
       if (saysFile(m)) {
         const here = await this.here().catch(() => null);
@@ -5149,6 +5227,19 @@ export class Links implements Link, TakenFiles {
     if (gone.length > 0) this.announce({ gone });
   }
 
+  // What one of this account's messages is, as another device told it: its words, its sound once its
+  // last part came, or its file. Null for none yet.
+  private async contentOf(peer: string, m: Json, now: number): Promise<Pick<Message, 'text' | 'voice' | 'file'> | null> {
+    const voice = voiceOf(m.voice);
+    const offer = readFileSaid(m);
+    if (isText(m.text) && m.text && !(offer && m.big !== undefined)) return { text: m.text };
+    if (voice) {
+      const whole = this.voiceParts.add(`out ${peer}`, voice, now);
+      return whole ? { text: '', voice: await saveClip(whole.audio, whole.ms) } : null;
+    }
+    return offer ? { text: '', file: offerRef(offer) } : null;
+  }
+
   // A message the phone or another device sent to a contact, or what it said read or deleted: kept
   // here as this device's own, once, by its tag; one deleted stays so, should a copy come late.
   private async ownFrom(c: string, m: Json, mark: Mark | undefined): Promise<void> {
@@ -5180,22 +5271,18 @@ export class Links implements Link, TakenFiles {
     if (isKept(m) && !this.erasedHere(peer, m.tag as string)) {
       const tag = m.tag as string;
       const have = history.messages().find((x) => x.peer === peer && x.tag === tag);
-      if (have) {
+      const due = isTime(m.due) ? m.due : 0;
+      // One sent for later, before its time: as the place's log has it.
+      if (showsAt(due, now) > now && (!have || have.held) && (await this.dueFrom(c, m, mark))) {
+        // Shown as scheduled, or once the log names it.
+      } else if (have) {
         if (mark && have.mine && (have.mark ?? 0) < mark) await history.mark(peer, true, mark, now, [tag]);
       } else {
         const lasts = typeof m.lasts === 'number' && m.lasts > 0 ? m.lasts : typeof m.timer === 'number' ? m.timer : 0;
-        // With what it answers, and what it is beyond words (lib/chat-parts.ts): a sticker, a place, a poll, a payment request, a preview.
-        const { sticker, place, poll, preview, forwarded, pay, card } = carriedOf(m);
-        const parts = { ...(isTag(m.re) ? { re: m.re } : {}), ...(sticker ? { sticker } : {}), ...(place ? { place } : {}), ...(poll ? { poll } : {}), ...(pay ? { pay } : {}), ...(card ? { card } : {}), ...(preview ? { preview } : {}), ...(forwarded ? { forwarded } : {}) };
-        // At when the phone sealed it, as a place closed here takes it only as it opens.
-        const base: Message = { peer, text: '', mine: true, at: cameAt(0, isTime(m.st) ? m.st : 0, now), tag, lasts, mark: mark ?? 0, ...parts };
-        const voice = voiceOf(m.voice);
-        const offer = readFileSaid(m);
-        if (isText(m.text) && m.text && !(offer && m.big !== undefined)) await history.add({ ...base, text: m.text });
-        else if (voice) {
-          const whole = this.voiceParts.add(`out ${peer}`, voice, now);
-          if (whole) await history.add({ ...base, voice: await saveClip(whole.audio, whole.ms) });
-        } else if (offer) await history.add({ ...base, file: offerRef(offer) });
+        // At when the phone sealed it, as a place closed here takes it only as it opens; one sent for later, at its time.
+        const base: Message = { peer, text: '', mine: true, at: cameAt(0, due || (isTime(m.st) ? m.st : 0), now), tag, lasts, mark: mark ?? 0, ...ownParts(m) };
+        const content = await this.contentOf(peer, m, now);
+        if (content) await history.add({ ...base, ...content });
       }
     }
     this.announce({ gone });

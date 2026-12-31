@@ -3055,6 +3055,134 @@ test('sent for later from a device: held for the contact and copied to each endp
   dell.links.close();
 });
 
+// The phone tells its devices what it wrote a second or so after the chat keeps it as sent (ECHO_EVERY),
+// and one a relay holds for later is kept so at once: told so, the computer showed it as gone already (#294).
+test('sent for later from the phone: the computer shows it as scheduled, at its time, not as gone already; one sent for later through the phone goes to the contact only at its time (#294)', { skip: !coreReady || !relayReady, timeout: 90_000 }, async () => {
+  const { relay, url, where, phone, take, write, linkUp } = await setup();
+  const pixel = await phone(0);
+  const dell = await phone(1);
+  const carol = await phone(2, false);
+  const account = pixel.chats.e2e.identityHex();
+  const carolId = carol.chats.e2e.identityHex();
+  await carol.chats.e2e.addContact({ senderHex: pixel.queue.senderHex, key: toBase64Url(pixel.chats.e2e.bundle), relayUrl: url }, carol.queue.senderHex, where);
+  await write(carol, account, 'hello');
+  await take(pixel);
+  await pixel.chats.e2e.acceptRequest(carolId);
+  await linkUp(pixel, dell);
+  await pixel.links.settled();
+  const placeOf = (p: Phone): SendPlace => ({ sends: relay, own: relay, senderHex: p.queue.senderHex, here: where, ownKey: '', relayUp: true });
+  const peer = `contact:${carolId}`;
+  const onDell = (tag: string) => dell.chats.history.messages().find((m) => m.peer === peer && m.tag === tag);
+
+  const mine = 'd4d4d4d4d4d4';
+  const at = Date.now() + 600_000;
+  await pixel.chats.history.add({ peer, text: 'tomorrow', mine: true, at, tag: mine, mark: WAITING });
+  const went = await sendWaiting(pixel.chats, placeOf(pixel));
+  assert.deepEqual(went.map((w) => [w.tag, !!w.held]), [[mine, true]]);
+  // Whatever the phone tells of it by itself comes first, before its place's log.
+  await new Promise((r) => setTimeout(r, 2500));
+  await take(dell);
+  await dell.links.settled();
+  assert.ok(onDell(mine)?.held, 'shown on the computer as gone already');
+  assert.deepEqual([onDell(mine)!.at, onDell(mine)!.held!.id], [at, went[0].held!.id]);
+  await dell.links.laterSettled();
+  assert.equal(dell.chats.history.messages().filter((m) => m.tag === mine).length, 1);
+  // Taken back on the computer, the phone lets it go too.
+  assert.equal(await takeBack(relay, onDell(mine)!.held!), true);
+  await dell.chats.history.remove(peer, mine);
+  dell.links.changedHere({ c: carolId, tag: mine, gone: true });
+  await until(async () => {
+    await take(pixel);
+    await pixel.links.laterSettled();
+    return !pixel.chats.history.messages().some((m) => m.tag === mine);
+  });
+  // Nor does the phone's own look at what it sent for later bring it back.
+  await pixel.links.laterWritten();
+  await take(dell);
+  await dell.links.laterSettled();
+  assert.equal(onDell(mine), undefined);
+  // Nor when the phone looks before it has heard that it was taken back there, as when it was put away meanwhile.
+  const second = 'd5d5d5d5d5d5';
+  await pixel.chats.history.add({ peer, text: 'and this', mine: true, at, tag: second, mark: WAITING, re: mine });
+  await sendWaiting(pixel.chats, placeOf(pixel));
+  await new Promise((r) => setTimeout(r, 2500));
+  await take(dell);
+  await dell.links.laterSettled();
+  await dell.links.settled();
+  // With what it answers, which the log does not say.
+  assert.deepEqual([onDell(second)?.text, onDell(second)?.at, onDell(second)?.re], ['and this', at, mine]);
+  // Copies held since, for the contact's endpoints, are known there too, to take back with it.
+  const copy = { id: 'ab'.repeat(16), relay: url };
+  await pixel.chats.e2e.copiesHeld([{ ...copy, at, c: carolId, t: second }]);
+  await pixel.links.laterWritten();
+  await until(async () => {
+    await take(dell);
+    await dell.links.laterSettled();
+    return dell.chats.e2e.laterCopies(carolId, second).length > 0;
+  });
+  assert.deepEqual(dell.chats.e2e.laterCopies(carolId, second).map(({ id }) => id), [copy.id]);
+  // The computer's own look writes nothing of it: the phone that sent it does.
+  await dell.links.laterWritten();
+  assert.equal(await takeBack(relay, onDell(second)!.held!), true);
+  await dell.chats.history.remove(peer, second);
+  dell.links.changedHere({ c: carolId, tag: second, gone: true });
+  await dell.links.laterWritten();
+  await pixel.links.laterWritten();
+  await until(async () => {
+    await take(pixel);
+    await pixel.links.laterSettled();
+    return !pixel.chats.history.messages().some((m) => m.tag === second);
+  });
+  await pixel.links.laterWritten();
+  await new Promise((r) => setTimeout(r, 500));
+  await take(dell);
+  await dell.links.laterSettled();
+  assert.equal(onDell(second), undefined, 'taken back, it came back on the computer');
+
+  // A phone from before this tells it before its log does: not shown as gone, but once the log names it, as scheduled.
+  const third = 'd6d6d6d6d6d6';
+  const looks = pixel.links.laterWritten.bind(pixel.links);
+  pixel.links.laterWritten = () => Promise.resolve();
+  await pixel.chats.history.add({ peer, text: 'third', mine: true, at, tag: third, mark: WAITING, re: mine });
+  await sendWaiting(pixel.chats, placeOf(pixel));
+  await new Promise((r) => setTimeout(r, 2500));
+  await take(dell);
+  await dell.links.settled();
+  assert.equal(onDell(third), undefined);
+  pixel.links.laterWritten = looks;
+  await pixel.links.laterWritten();
+  await until(async () => {
+    await take(dell);
+    await dell.links.laterSettled();
+    return !!onDell(third);
+  });
+  assert.deepEqual([onDell(third)?.at, !!onDell(third)?.held, onDell(third)?.re], [at, true, mine]);
+  // A safety message is the phone's alone: it moves on there, so the computer is told no time of it.
+  const safe = 'f6f6f6f6f6f6';
+  await pixel.chats.history.add({ peer, text: 'safe', mine: true, at: Date.now() + 6 * 3600_000, tag: safe, mark: WAITING, safety: 6 });
+  await sendWaiting(pixel.chats, placeOf(pixel));
+  await new Promise((r) => setTimeout(r, 2500));
+  await take(dell);
+  await dell.links.settled();
+  assert.equal(onDell(safe), undefined);
+
+  // From the computer, through the phone: nothing comes before its time.
+  const soon = 'e5e5e5e5e5e5';
+  const due = Date.now() + 3000;
+  assert.equal(dell.chats.e2e.record(carolId)?.direct?.sender, undefined);
+  await dell.chats.history.add({ peer, text: 'soon', mine: true, at: due, tag: soon, mark: WAITING });
+  assert.deepEqual((await sendWaiting(dell.chats, placeOf(dell))).map((w) => [w.tag, !!w.held]), [[soon, true]]);
+  await take(pixel);
+  await pixel.links.settled();
+  assert.deepEqual((await take(carol)).filter((m) => m.tag === soon), []);
+  await new Promise((r) => setTimeout(r, 3500));
+  await take(pixel);
+  await pixel.links.settled();
+  assert.deepEqual((await take(carol)).filter((m) => m.tag === soon).map((m) => [m.text, m.due]), [['soon', due]]);
+  pixel.links.close();
+  dell.links.close();
+});
+
 // With the phone's queue full, what a contact writes still goes to the computer, once however
 // often it is tried again, and the computer's conversation with them goes on.
 test('each contact seals for each endpoint with a key of its own, which the computer finds them by with the phone off, so no contact opens what another seals for it', { skip: !coreReady || !relayReady, timeout: 120_000 }, async () => {

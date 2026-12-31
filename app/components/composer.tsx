@@ -350,7 +350,7 @@ export interface ComposerProps {
   answering?: Answering | null;
   /** The bar edits one of ours: what it sends gives that message new words. */
   editing?: Editing | null;
-  /** The next photo, file or voice message goes later: `line` says when. */
+  /** The next message goes later: `line` says when. */
   later?: { line: string; onCancel: () => void } | null;
   onSticker?: () => void;
   /** The last message did not go, and is back in the field: `line` says why; Try again sends it. */
@@ -364,7 +364,8 @@ export interface ComposerProps {
   /** What "+" opens under the bar (ComposerPanel). */
   panel?: ReactNode;
   panelOpen: boolean;
-  onPanel: (open: boolean) => void;
+  /** The panel opens or closes; `writing`: it closes as the field, or the stickers, took its place, not to leave what was chosen in it. */
+  onPanel: (open: boolean, writing?: boolean) => void;
 }
 
 export function Composer({
@@ -1013,7 +1014,7 @@ export function Composer({
         onFocus={() => {
           if (!panelOpen) return;
           closedByField.current = true;
-          onPanel(false);
+          onPanel(false, true);
         }}
         submitBehavior={enterSends ? 'submit' : undefined}
         returnKeyType={enterSends ? 'send' : 'default'}
@@ -1165,7 +1166,7 @@ export function Composer({
                   word={t('Sticker')}
                   onPress={() => {
                     // The stickers open over the thread, with the panel closed, in a group as in a contact's chat.
-                    if (panelOpen) onPanel(false);
+                    if (panelOpen) onPanel(false, true);
                     onSticker();
                   }}
                 >

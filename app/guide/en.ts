@@ -1211,7 +1211,8 @@ message stays at **✓**. Public groups have no marks. A computer linked to this
   **Scheduled** with its time. It goes encrypted to the server, which keeps it and sends it at that time, even if this
   phone is off or locked then, and their phone shows it from that time, not sooner. With no server reachable now, it
   waits on this phone and goes to the server once one can be reached. With nothing typed, the time you choose is for
-  the next photo, file or voice message: a photo or file goes to your server at once and stays there until they take
+  the next message, words too, and the bar says so until it goes; so does a tap on the field while you choose. While you choose, the send arrow sends at
+  the time shown, never at once. A photo or file goes to your server at once and stays there until they take
   it, 14 days after its time at most. Hidden chats have it too, the same way, through their server. Until its time, delete it to take it back from the server, and it never goes. Should their server queue
   change before then, Erevos holds it again for the new one the next time it reaches the server.
   With a token of this phone's own, it goes only if the phone still has its line on that server then. A message without sound

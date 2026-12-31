@@ -1296,8 +1296,9 @@ resta a **✓**. I gruppi pubblici non hanno segni. Un computer collegato a ques
   minuti, fino a un anno avanti, poi **Invia più tardi**. Il messaggio resta nella chat segnato **Programmato** con la
   sua ora. Va crittografato al server, che lo conserva e lo invia a quell’ora, anche se allora questo telefono è spento o
   bloccato, e il suo telefono lo mostra da quell’ora, non prima. Se ora nessun server è raggiungibile, aspetta su questo
-  telefono e va al server appena ce n’è uno raggiungibile. Senza niente di scritto, l’ora che scegli vale per la prossima
-  foto, il prossimo file o messaggio vocale: una foto o un file va subito al tuo server e resta lì finché non lo prende,
+  telefono e va al server appena ce n’è uno raggiungibile. Senza niente di scritto, l’ora che scegli vale per il prossimo
+  messaggio, anche di testo, e la barra lo dice finché non parte; lo stesso se tocchi il campo mentre scegli. Mentre scegli, la freccia di invio
+  invia all’ora mostrata, mai subito. Una foto o un file va subito al tuo server e resta lì finché non lo prende,
   al massimo 14 giorni dopo la sua ora. Ce l’hanno anche le chat nascoste, allo stesso modo, tramite il loro server.
   Fino alla sua ora, eliminalo per ritirarlo dal server, e non parte mai. Se prima di allora la sua coda sul server
   cambia, Erevos lo trattiene di nuovo per quella nuova la prossima volta che raggiunge il server.

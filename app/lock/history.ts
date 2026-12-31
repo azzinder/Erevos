@@ -938,6 +938,11 @@ export class History {
     return this.change(peer, tag, { loraLater: later, ...(route ? { route } : {}) });
   }
 
+  /** Ours that another device sent for later, shown as the place's log says it, is all it is (lib/devices.ts, fillDue): its sound, its file, what it answers. False if it is gone. */
+  filled(peer: string, tag: string, fields: Pick<Message, 'text' | 'voice' | 'file'> & Parts): Promise<boolean> {
+    return this.change(peer, tag, fields);
+  }
+
   /** Ours held for later is held anew (lib/waiting.ts, holdAgain): by `held` now, for the contact's queue `heldFor`. False if it is gone. */
   heldAgain(peer: string, tag: string, held: HeldAt, heldFor: string): Promise<boolean> {
     return this.change(peer, tag, { held, heldFor });

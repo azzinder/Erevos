@@ -1376,8 +1376,9 @@ Markierungen.
   als **Geplant** markiert, mit ihrer Zeit. Sie geht verschlüsselt an den Server, der sie aufbewahrt und zu dieser Zeit
   sendet, auch wenn dieses Telefon dann aus oder gesperrt ist, und das andere Telefon zeigt sie ab dieser Zeit, nicht
   früher. Ist gerade kein Server erreichbar, wartet sie auf diesem Telefon und geht an den Server, sobald einer
-  erreichbar ist. Ohne eingegebenen Text gilt die gewählte Zeit für das nächste Foto, die nächste Datei oder
-  Sprachnachricht: Ein Foto oder eine Datei geht sofort an deinen Server und bleibt dort, bis der Kontakt sie holt,
+  erreichbar ist. Ohne eingegebenen Text gilt die gewählte Zeit für die nächste Nachricht, auch
+  für Text, und die Leiste sagt es, bis sie geht; ebenso, wenn du beim Wählen das Textfeld antippst. Während du wählst, sendet der Sendepfeil zur
+  gezeigten Zeit, nie sofort. Ein Foto oder eine Datei geht sofort an deinen Server und bleibt dort, bis der Kontakt sie holt,
   höchstens 14 Tage nach ihrer Zeit. Versteckte Chats haben es auch, auf dieselbe Weise, über ihren Server. Bis zu ihrer
   Zeit nimmst du sie durch Löschen vom Server zurück, und sie geht nie. Sollte sich die Server-Warteschlange des
   Kontakts vorher ändern, hinterlegt Erevos sie erneut für die neue, wenn es das nächste Mal den Server erreicht.

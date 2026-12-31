@@ -41,6 +41,12 @@ and 0.1.15 never came out.
 - **One chat per person says calls in your language**: the lines of calls and recordings, and those of new devices,
   stood there in English (#293).
 
+- **Send later never goes at once**: with **Send later** open, the send arrow, Enter and the microphone sent at once what
+  you had chosen a time for; now they send at the time shown. A tap on the field while you choose, or a time chosen with
+  nothing typed, keeps the time for the next message, words too, and the bar says so. What was scheduled stays no more
+  in the field while the server is asked, where a second press sent it. With **Safety message** open the arrow sends
+  nothing. What your phone sends later shows on your linked computer as scheduled, where it showed as sent (#294).
+
 ### Under the hood
 
 - **Messages go and come faster**: Erevos keeps its connection to the server open for a few minutes and sends the next
