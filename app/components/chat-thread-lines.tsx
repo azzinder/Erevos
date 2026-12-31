@@ -35,6 +35,8 @@ import { isImportedSticker, isSound, isVoice } from '../lib/chat-media';
 import { type LinkedMessage } from '../lock/archive';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { CLEAR_TEXT_SCALES, isClearColors } from '../theme/clear';
+import { canReadAloud } from '../lib/read-aloud';
+import { ReadButton } from './read-aloud';
 import { bubbleStyles, NO_GLOSS, THREAD_FLAT } from '../theme/bubbles';
 import { TheirsChosenInks, useColors, useMotion, useTheme } from '../theme/context';
 import { litGlow, personInk } from '../lib/person-colour';
@@ -201,6 +203,8 @@ export type RowActs = {
   menu: (message: Message) => void;
   /** A double tap on it: the reaction chosen for that, or taking it back (components/double-tap.ts). */
   react: (message: Message, emoji: string) => void;
+  /** Clear view's Read aloud under a message (components/read-aloud.tsx). */
+  hear: (message: Message) => void;
   goTo: (peer: string, tag: string) => void;
   vote: (message: Message, option: number) => void;
   paid: (message: Message) => void;
@@ -239,6 +243,7 @@ export function steadyActs(latest: RefObject<RowActs | null>): RowActs {
     open: (message) => now().open(message),
     menu: (message) => now().menu(message),
     react: (message, emoji) => now().react(message, emoji),
+    hear: (message) => now().hear(message),
     goTo: (peer, tag) => now().goTo(peer, tag),
     vote: (message, option) => now().vote(message, option),
     paid: (message) => now().paid(message),
@@ -695,6 +700,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
             ) : null}
             <CaptionLine message={slowest} waits={waits} style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]} />
             {why ? <Text style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{why}</Text> : null}
+            {clear && !choosing && canReadAloud() && !message.voice && !message.file && !message.place && !message.poll && !message.sticker && !message.shot && message.text ? <ReadButton id={`${message.peer}|${message.tag || message.id}`} onPress={() => acts.hear(message)} /> : null}
             {clear && message.until ? <ClearVanish until={message.until} lasts={message.lasts} colors={colors} /> : null}
             {thread && message.until ? <ThreadVanish until={message.until} lasts={message.lasts} /> : null}
           </Pressable>

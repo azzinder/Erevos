@@ -50,7 +50,7 @@ class ErevosDeviceModule : Module() {
     // Where the phone was found, once findPlace started looking: lat, lon, how near, metres (-1
     // when the phone does not say) and how long ago, seconds; or `error` "timeout" when nothing
     // came in time.
-    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare", "onHelp", "onInstall", "onShot")
+    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare", "onHelp", "onInstall", "onShot", "onRead")
 
     // Puts the text on the clipboard, on the main thread, as Android's clipboard wants. False when
     // there is no app context to reach it from.
@@ -115,6 +115,15 @@ class ErevosDeviceModule : Module() {
     Function("shotWatch") { Shots.watch(appContext.currentActivity) }
 
     Function("shotStop") { Shots.stop() }
+
+    // A message read aloud with a voice that is on the phone (ReadAloud.kt): how it goes is told as onRead.
+    Function("readAloud") { text: String, language: String ->
+      val app = context ?: return@Function false
+      ReadAloud.read(app, text, language) { what -> sendEvent("onRead", mapOf("what" to what)) }
+      true
+    }
+
+    Function("readStop") { ReadAloud.stop() }
 
     // The screen shown in a call (ScreenShare.kt, lib/screen-share.ts). Before Android asks the owner:
     // the channel of its notice, named `channel`, and what stops it, told as onScreenShare. False with no app context.
@@ -225,6 +234,7 @@ class ErevosDeviceModule : Module() {
       NfcTouch.stop()
       Shots.listener = null
       Shots.stop()
+      ReadAloud.stop()
       ScreenRecording.listener = null
       ScreenRecording.stop()
       ScreenShare.listener = null

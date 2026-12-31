@@ -57,6 +57,8 @@ import { MessageMenu, type MenuAction } from './message-menu';
 import { PlaceCard, Pinned, PreviewCard, Quote, Reactions } from './message-parts';
 import { PlaceSheet } from './place-sheet';
 import { PollCard, PollSheet } from './poll';
+import { canReadAloud, readAloud, spokenOf, stopReading } from '../lib/read-aloud';
+import { readTrouble } from './read-aloud';
 import { SpeechSheet } from './speech-sheet';
 import { TranslateSheet } from './translate-sheet';
 import { canWriteOut } from '../lib/speech';
@@ -252,6 +254,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
     return () => clearTimeout(timer);
   }, [lit]);
 
+  // What is read aloud stops as the group is left.
+  useEffect(() => stopReading, [id]);
   const byTag = (tag: string) => messages.find((m) => !m.note && m.tag === tag);
   const who = (m: GroupMessage) => (m.from ? name(m.from) : t('You'));
   const lineOf = (m: GroupMessage) => messageLine(asChatMessage(m));
@@ -491,6 +495,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
       const said = m.text;
       actions.push({ title: t('Translate'), onPress: () => setTranslating(said) });
     }
+    if (canReadAloud() && m.text && !m.sticker && !m.place && !m.poll) actions.push({ title: t('Read aloud'), onPress: () => readAloud(`group|${m.tag}`, spokenOf(m.text, t('link')), (why) => onNote(readTrouble(why))) });
     // One to hear once is never written out: its words would be heard again, as often as asked.
     if (m.file && m.ms !== undefined && !m.file.from && !m.file.once && canWriteOut()) {
       const file = m.file;

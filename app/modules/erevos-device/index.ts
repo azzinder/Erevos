@@ -13,6 +13,8 @@ export type DeviceEvents = {
   onNfcTouch: (event: { got?: string; gave?: boolean }) => void;
   /** Whether the screen is being recorded now (screenRecordingWatch, Android 15 and later). Missing in a build before it. */
   onScreenRecording: (event: { recorded: boolean }) => void;
+  /** How the message read aloud goes (readAloud). */
+  onRead: (event: { what: 'reading' | 'done' | 'voice' | 'failed' }) => void;
   /** A screenshot was taken of Erevos's screen, between shotWatch and shotStop. */
   onShot: () => void;
   /** The screen shown in a call must stop: Stop on its notice (`outside`), or the phone's screen went off (`locked`). Missing in a build before it. */
@@ -97,6 +99,9 @@ type Device = {
   shotCan?(): boolean;
   shotWatch?(): boolean;
   shotStop?(): void;
+  /** Reads words aloud with a voice that is on the phone (ReadAloud.kt), told as onRead, and stops it. Missing in a build before them. */
+  readAloud?(text: string, language: string): boolean;
+  readStop?(): void;
   /** Watches whether the screen is being recorded, told as onScreenRecording at once and as it changes, until screenRecordingStop. False where Android cannot tell (before 15). Missing in a build before it. */
   screenRecordingWatch?(): boolean;
   screenRecordingStop?(): void;

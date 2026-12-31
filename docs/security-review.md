@@ -103,6 +103,8 @@ would help most.
 10. **The hidden spaces**: slots and pages are meant to look the same used or not
     (`app/lock/sealed-file.ts`, `app/lock/history.ts`); timing and file changes may still tell.
 
+What Erevos promises, each with its code and its check: [promises.md](promises.md).
+
 ## Build and test
 
 Everything runs on Linux. The Rust crates:

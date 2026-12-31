@@ -207,6 +207,8 @@ import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/stic
 import { makeChatPin, opensChat, RELOCK_MS } from '../lock/chat-pin';
 import { MAX_SMS_WAY } from '../lock/sms-data';
 import { mutedNow, type ChatNotify } from '../lock/chat-notify';
+import { canReadAloud, readAloud, spokenOf, stopReading } from '../lib/read-aloud';
+import { readTrouble } from '../components/read-aloud';
 import { CAN_TELL_SHOTS, shotContent, watchShots } from '../lib/shot-told';
 import { mayNudge, nudgeCame, nudgeContent, nudgeFresh } from '../lib/nudge';
 import { checkMove, moveChat } from '../lock/move-chat';
@@ -3608,6 +3610,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     setNote((await copyText(text)) ? t('Copied. Any app that reads the clipboard can read it now.') : t('Not copied.'));
   }
 
+  // A message read aloud (lib/read-aloud.ts); pressed again, it stops.
+  const readable = (message: Message) => canReadAloud() && !!message.text && !message.sticker && !message.place && !message.poll && !message.shot && !isCallLine(message.text);
+  function hear(message: Message) {
+    readAloud(`${message.peer}|${message.tag || message.id}`, spokenOf(shownLine(message.text), t('link')), (why) => setNote(readTrouble(why)));
+  }
+
   // What can be done with a message, in its menu (held down).
   function menuActions(message: Message): MenuAction[] {
     const actions: MenuAction[] = [];
@@ -3621,6 +3629,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const said = shownLine(message.text);
       actions.push({ title: t('Translate'), onPress: () => setTranslating(said) });
     }
+    if (readable(message)) actions.push({ title: t('Read aloud'), onPress: () => hear(message) });
     // A call's recording is longer than what is written out at a time.
     if (message.voice && canWriteOut() && !isTaped(message)) {
       const voice = message.voice;
@@ -7046,6 +7055,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setMenuFor(message);
     },
     react: (message, emoji) => history.current && theyHave(message) && void react(message, emoji),
+    hear: (message) => hear(message),
     goTo,
     vote: (message, option) => history.current && void vote(message, option),
     paid: (message) => history.current && void markPaid(message),
@@ -7884,6 +7894,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     keepPrivate('shots', true);
     return () => keepPrivate('shots', false);
   }, [shotsBlocked]);
+  // What is read aloud stops as its chat is left, and with the hidden chats.
+  useEffect(() => stopReading, [selected, hiddenKey]);
   // One that tells of screenshots says so, as the phone tells of one while it shows (lib/shot-told.ts).
   const shotTaken = useRef(() => undefined as void);
   shotTaken.current = () => void send(0, false, shotContent());

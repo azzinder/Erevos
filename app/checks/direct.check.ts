@@ -282,6 +282,11 @@ test('straight over the internet a call says every address and asks only helpers
   assert.equal(offersBeyond(['v=0', line('192.168.1.4', 'host'), line('203.0.113.7', 'srflx')].join('\r\n')), true);
   assert.equal(offersBeyond(['v=0', line('198.51.100.2', 'relay')].join('\r\n')), true);
 
+  // Straight over IPv6: an address of the phone's own on the internet reaches beyond its network with
+  // no helper asked, and one that is only its network's or its link's does not.
+  assert.equal(offersBeyond(['v=0', line('2001:db8::7', 'host')].join('\r\n')), true);
+  assert.equal(offersBeyond(['v=0', line('fd00::7', 'host'), line('fe80::7', 'host')].join('\r\n')), false);
+
   // A description too long for a call signal loses its addresses over TCP, and nothing else.
   const short = ['v=0', line('192.168.1.4', 'host'), line('192.168.1.4', 'host', 'tcp')].join('\r\n');
   assert.equal(fittingSdp(short), short, 'one that fits goes as it is');
