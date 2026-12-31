@@ -195,6 +195,7 @@ class ErevosDeviceModule : Module() {
     OnCreate {
       Curtain.register(context?.applicationContext as? Application)
       SecureScreens.register(context?.applicationContext as? Application)
+      Installs.register(context?.applicationContext as? Application)
       LivePlace.listener = { what -> sendEvent("onLivePlace", what) }
       NfcTouch.listener = { what -> sendEvent("onNfcTouch", what) }
       ScreenShare.listener = { why -> sendEvent("onScreenShare", mapOf("why" to why)) }

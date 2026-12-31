@@ -20,7 +20,7 @@ import { messageTo } from '../lib/greet-name';
 import { t } from '../lib/i18n';
 import type { NetworkRow } from '../lib/network-rows';
 import { networkOf, personOf } from '../lib/person-links';
-import { defaultWay, personTimeline, personWay, viewKeys, type PersonMessage } from '../lib/person-thread';
+import { defaultWay, personTimeline, personWay, personWords, viewKeys, type PersonMessage } from '../lib/person-thread';
 import { addOwnPersonWays } from '../lib/person-ways';
 import { loadPlace, onSealedChange, spacePlace } from '../lib/sealed-contacts';
 import { spaceChats } from '../lib/space-chats';
@@ -173,7 +173,6 @@ function PersonChat() {
     const ink = m.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
     const nextOne = timeline[i + 1];
     const tail = !nextOne || nextOne.mine !== m.mine || newDayAt(m.at, nextOne.at);
-    const words = m.text || (m.files?.[0]?.voice ? t('Voice message') : m.files?.length ? m.files[0].name || t('A file') : m.call ? t('A call') : '');
     return (
       <View>
         {newDayAt(timeline[i - 1]?.at, m.at) ? <DayMark at={m.at} /> : null}
@@ -184,7 +183,7 @@ function PersonChat() {
           style={[styles.bubble, m.mine ? b.mine : b.theirs, tail && (m.mine ? [b.mineTail, styles.mineTail] : [b.theirsTail, styles.theirsTail])]}
         >
           <Text style={ink} selectable>
-            {words}
+            {personWords(m)}
           </Text>
           <Text style={[ink, styles.time, m.mine ? b.mineTime : b.theirsTime]}>{`${wayName(m.key)}  ·  ${clock(m.at)}`}</Text>
         </Pressable>

@@ -5341,7 +5341,8 @@ kao što kaže **Obavijest kad izađe nova verzija** ispod. Da ažurirate:
 3. Kad postoji nova verzija: na Androidu dodirnite **Instaliraj**. Preuzima se, provjerava prema izdanju (njegova
    veličina i SHA-256), i otvara se Androidov instalater: tamo dodirnite **Instaliraj**. Od Androida 14 Android samo pita
    da li da je instalira, Erevos se zatvara, a obavještenje kaže kada je nova verzija tu; pozivi preko zaključanog
-   ekrana ostaju kako ste ih podesili. Erevos je nudi tek kad je
+   ekrana ostaju kako ste ih podesili. S kalkulatorom umjesto Erevosa, ili kad su obavještenja Erevosa isključena, ono
+   ne stiže: ponovo otvorite Erevos malo kasnije. Ako napustite Erevos prije nego što Android pita, pitaće kad se vratite. Erevos je nudi tek kad je
    računar za izdanja, koji svoj ključ čuva van mreže, potpisao tu verziju i njen SHA-256: onaj ko bi sam preuzeo
    GitHub nalog ne bi mogao instalirati vlastiti APK. Do tada kaže da je verzija izašla, ali još nije potpisana. Kad
    server web-aplikacije nije dostupan, kaže to, s razlogom, a kad se potpis tamo ne podudara, kaže i to: u oba
@@ -5374,7 +5375,8 @@ Na Androidu, **Ažuriranja** kažu i koje se verzije nude ovom telefonu:
   telefon. Prostori se zatim otvaraju svojim lozinkama, kao nakon svakog vraćanja. SMS i pozivi telefona ostaju u
   telefonu: postavite novu aplikaciju kao aplikaciju za SMS i telefon, ako ih koristite. Od trenutka prelaska stara
   aplikacija ništa ne prima i ne šalje i prikazuje samo prelazak, da tamo ne ostane nijedna poruka koju nova nema;
-  **Otkaži prelazak** je otvara kao prije. Kad ga nova preuzme, stara nudi **Obriši sve ovdje** i **Deinstaliraj**;
+  **Otkaži prelazak** je otvara kao prije. Ako se pitanje Androida nije pojavilo ili ste rekli ne, **Instaliraj** tamo pita ponovo.
+  Kad ga nova preuzme, stara nudi **Obriši sve ovdje** i **Deinstaliraj**;
   prelazak koji nije preuzet u roku od jednog dana se briše, a stara aplikacija se otvara kao prije. I nova aplikacija
   koja je već podešena pita, a ono što donese zamjenjuje sve što ima. Prelazak traži slobodan prostor na telefonu za
   kopiju svega: Erevos to kaže unaprijed kad ga nema dovoljno. F-Droid verzija nema **Provjeri ažuriranja**, pa ne

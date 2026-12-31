@@ -5901,7 +5901,8 @@ version sort** plus bas. Pour mettre à jour :
    rapport à la version publiée (sa taille et son SHA-256), et l’installateur d’Android s’ouvre : appuie sur
    **Installer** là aussi. À partir d’Android 14, Android demande seulement s’il faut l’installer, Erevos se ferme, et
    une notification dit quand la nouvelle version est là ; les appels sur l’écran de verrouillage restent comme tu les
-   as réglés. Erevos ne la propose qu’une fois que l’ordinateur des versions, qui garde sa clé hors
+   as réglés. Avec la calculatrice à la place d’Erevos, ou si les notifications d’Erevos sont désactivées, aucune ne
+   vient : rouvre Erevos un peu plus tard. Si tu quittes Erevos avant qu’Android demande, il demande à ton retour. Erevos ne la propose qu’une fois que l’ordinateur des versions, qui garde sa clé hors
    ligne, a signé cette compilation et son SHA-256 : quelqu’un qui aurait pris le contrôle du compte GitHub ne
    pourrait pas, à lui seul, faire installer un APK à lui. D’ici là, il dit que la version est sortie mais pas encore
    signée. Quand le serveur de l’app web est injoignable, il le dit, avec la raison, et quand la signature là-bas ne
@@ -5938,7 +5939,8 @@ Sur Android, **Mises à jour** indique aussi quelles versions sont proposées à
   de passe, comme après toute restauration. Les SMS et appels du téléphone restent dans le téléphone : fais de la
   nouvelle app l'app SMS et téléphone, si tu t'en sers. Dès que le passage est fait, l'ancienne app ne reçoit et
   n'envoie plus rien et ne montre que le passage, pour qu'aucun message n'y reste que la nouvelle n'ait pas ;
-  **Annuler le passage** la rouvre comme avant. Une fois repris par la nouvelle, l'ancienne propose **Tout supprimer
+  **Annuler le passage** la rouvre comme avant. Si la question d'Android ne s'est pas affichée ou si tu as dit non, **Installer** là redemande.
+  Une fois repris par la nouvelle, l'ancienne propose **Tout supprimer
   ici** et **Désinstaller** ; un passage non repris dans la journée est supprimé, et l'ancienne app s'ouvre comme
   avant. Une nouvelle app déjà configurée demande aussi, et ce qu'elle reprend prend la place de tout ce qu'elle a. Le
   passage demande de la place libre sur le téléphone pour une copie de tout : Erevos le dit avant s'il n'y en a pas

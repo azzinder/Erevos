@@ -5616,7 +5616,9 @@ versione, senza chiedere a GitHub, come spiega **Avvisato quando esce una nuova 
 3. Quando c’è una nuova versione: su Android tocca **Installa**. Si scarica, viene controllata rispetto alla versione
    pubblicata (la sua dimensione e lo SHA-256), e si apre il programma di installazione di Android: tocca lì
    **Installa**. Da Android 14 in poi Android chiede solo se installarla, Erevos si chiude, e una notifica dice quando
-   c’è la nuova versione; le chiamate sulla schermata di blocco restano come le hai impostate. Erevos la offre solo dopo che il computer delle versioni, che tiene la sua chiave offline, ha firmato
+   c’è la nuova versione; le chiamate sulla schermata di blocco restano come le hai impostate. Con la calcolatrice al
+   posto di Erevos, o con le notifiche di Erevos disattivate, non ne arriva nessuna: riapri Erevos poco dopo. Se lasci
+   Erevos prima che Android chieda, lo chiede quando torni. Erevos la offre solo dopo che il computer delle versioni, che tiene la sua chiave offline, ha firmato
    quella build e il suo SHA-256: chi prendesse il controllo del solo account GitHub non potrebbe far installare un
    suo APK. Fino ad allora dice che la versione è uscita ma non è ancora firmata. Quando il server della web app non è
    raggiungibile lo dice, con il motivo, e quando la firma lì non corrisponde dice questo: in entrambi i casi non si
@@ -5650,7 +5652,8 @@ Su Android, **Aggiornamenti** dice anche quali versioni sono proposte a questo t
   telefono. Gli spazi si aprono poi con le loro password, come dopo ogni ripristino. Gli SMS e le chiamate del
   telefono restano nel telefono: rendi la nuova app l'app per SMS e telefono, se li usi. Da quando il passaggio è
   fatto, la vecchia app non riceve né invia nulla e mostra solo il passaggio, così nessun messaggio resta lì senza che
-  la nuova lo abbia; **Annulla il passaggio** la riapre come prima. Quando la nuova lo prende, la vecchia offre
+  la nuova lo abbia; **Annulla il passaggio** la riapre come prima. Se la domanda di Android non è comparsa o hai detto di no, **Installa** lì chiede di nuovo.
+  Quando la nuova lo prende, la vecchia offre
   **Cancella tutto qui** e **Disinstalla**; un passaggio non preso entro un giorno viene cancellato, e la vecchia app
   si apre come prima. Anche una nuova app già configurata chiede, e ciò che porta prende il posto di tutto ciò che ha.
   Il passaggio richiede spazio libero sul telefono per una copia di tutto: Erevos lo dice prima se non basta. La

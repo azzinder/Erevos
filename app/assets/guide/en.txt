@@ -5169,7 +5169,9 @@ asking GitHub, as **Told when a new version is out** below says. To update:
 3. When there is a new version: on Android tap **Install**. It downloads, is checked against the release (its size and
    SHA-256), and Android's installer opens: tap **Install** there. On Android 14 and later Android
    only asks whether to install it, Erevos closes, and a notice says when the new version is in; calls over the lock
-   screen stay as you set them. Erevos offers it only once the release computer,
+   screen stay as you set them. No notice comes with the calculator in place of Erevos, or with Erevos's notifications off:
+   open Erevos again a little later. If you leave Erevos before Android asks, it asks when you come back.
+   Erevos offers it only once the release computer,
    which keeps its key offline, has signed that build and SHA-256: whoever took over the GitHub account alone could
    not get an APK of their own installed. Until then it says the version is out but not signed yet. When the web app's
    server cannot be reached it says so, with the reason, and when the signature there does not match it says that:
@@ -5202,7 +5204,8 @@ On Android, **Updates** also says which releases are offered to this phone:
   with their passwords, as after any restore. The phone's SMS and calls stay in the phone: make the new app the SMS
   and phone app, if you use them. From the moment the move is made, the old app receives and sends nothing and shows
   only the move, so that no message stays there that the new one does not have; **Call the move off** opens it as
-  before. Once the new one took it, the old one offers **Delete everything here** and **Uninstall**; a move not taken
+  before. If Android's question did not show or you said no, **Install** there asks again.
+  Once the new one took it, the old one offers **Delete everything here** and **Uninstall**; a move not taken
   within a day is deleted, and the old app opens as before. A new app already set up asks too, and what it brings
   takes the place of everything it has. The move needs free room on the phone for a copy of everything: Erevos says so
   first when there is not enough. The F-Droid build has no **Check for updates**, so it cannot start a move: use

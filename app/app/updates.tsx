@@ -16,7 +16,7 @@ import { EDITION, editionName, type Edition } from '../lib/edition';
 import { t, tFor } from '../lib/i18n';
 import { FDROID } from '../lib/distribution';
 import { CAN_GIVE, CAN_TAKE, takeFromNearby } from '../lib/give-app';
-import { canInstall, clearDownloads, downloadAndInstall } from '../lib/install-update';
+import { canInstall, clearDownloads, downloadAndInstall, keepForMove } from '../lib/install-update';
 import type { AskedBy } from '../lib/install-way';
 import { readNearbyLink } from '../lib/nearby-link';
 import { applyStick, dropStick, isPortable, prepareStick } from '../lib/portable-update';
@@ -171,7 +171,10 @@ export default function UpdatesScreen() {
     const name = updateEditionName(edition);
     const download = installable && !editionInstalled(edition);
     // Nothing is handed over before the package is here and is the release's.
-    if (download && !(await install(release, true))) return;
+    if (download) {
+      if (!(await install(release, true))) return;
+      keepForMove(release, edition);
+    }
     setMoving(0);
     try {
       await prepareMove(edition, (done, all) => setMoving(Math.floor((done * 100) / Math.max(1, all))));
@@ -189,7 +192,7 @@ export default function UpdatesScreen() {
         void Linking.openURL(page).catch(() => undefined);
       } else {
         // Downloaded and checked already: only Android's installer now. Should it not install, the
-        // move waits all the same: its screen offers the download page, or to call it off.
+        // move waits all the same: its screen offers to install it again, the download page, or to call it off.
         await install(release);
       }
     }
@@ -530,7 +533,7 @@ export default function UpdatesScreen() {
 /** What comes next, once Android asks (lib/install-way.ts). */
 function howItGoes(by: AskedBy): string {
   return by === 'session'
-    ? t('Android asks whether to install it: say yes. Erevos closes, and a notice says when the new version is in. Open Erevos again then, with everything kept.')
+    ? t('Android asks whether to install it: say yes. Erevos closes, and a notice says when the new version is in. Open Erevos again then, with everything kept. With the calculator in place of Erevos, or its notifications off, no notice comes: open it a little later.')
     : t('Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.');
 }
 

@@ -5594,7 +5594,9 @@ versión nueva, sin preguntar a GitHub, como explica **Aviso cuando sale una ver
 3. Cuando hay una versión nueva: en Android toca **Instalar**. Se descarga, se comprueba con la versión publicada (su
    tamaño y su SHA-256), y se abre el instalador de Android: toca **Instalar** ahí. Desde Android 14, Android solo pregunta
    si quieres instalarla, Erevos se cierra, y un aviso dice cuándo está la versión nueva; las llamadas sobre la pantalla
-   de bloqueo quedan como las pusiste. Erevos solo la ofrece una vez que
+   de bloqueo quedan como las pusiste. Con la calculadora en lugar de Erevos, o con los avisos de Erevos desactivados, no
+   llega ninguno: abre Erevos otra vez un poco después. Si sales de Erevos antes de que Android pregunte, pregunta cuando
+   vuelves. Erevos solo la ofrece una vez que
    el ordenador de versiones, que guarda su clave sin conexión, ha firmado esa compilación y su SHA-256: quien se
    hiciera solo con la cuenta de GitHub no podría hacer instalar un APK propio. Hasta entonces dice que la versión ha
    salido pero aún no está firmada. Cuando no se puede contactar con el servidor de la app web lo dice, con el motivo,
@@ -5629,7 +5631,8 @@ En Android, **Actualizaciones** dice también qué versiones se ofrecen a este t
   teléfono. Los espacios se abren luego con sus contraseñas, como tras cualquier restauración. Los SMS y las llamadas
   del teléfono se quedan en el teléfono: haz de la nueva app la app de SMS y de teléfono, si los usas. Desde que se
   hace el traslado, la app antigua no recibe ni envía nada y solo muestra el traslado, para que no quede allí ningún
-  mensaje que la nueva no tenga; **Cancelar el traslado** la abre como antes. Cuando la nueva lo toma, la antigua
+  mensaje que la nueva no tenga; **Cancelar el traslado** la abre como antes. Si la pregunta de Android no apareció o dijiste que no, **Instalar** ahí vuelve a preguntar.
+  Cuando la nueva lo toma, la antigua
   ofrece **Borrar todo aquí** y **Desinstalar**; un traslado no tomado en un día se borra, y la app antigua se abre
   como antes. Una app nueva ya configurada también pregunta, y lo que trae ocupa el lugar de todo lo que tiene. El
   traslado necesita espacio libre en el teléfono para una copia de todo: Erevos lo dice antes si no alcanza. La

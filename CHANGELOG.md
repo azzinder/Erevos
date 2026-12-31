@@ -31,9 +31,15 @@ and 0.1.15 never came out.
   to the size of a text of a few lines (#292).
 - **Calls over the lock screen stay on after an update** (Android 14 and later): Android's installer screen turned the
   permission off each time Erevos updated itself. Erevos now gives Android the package by a session of its own, which
-  leaves it as you set it; Android still asks before it installs, and a notice says when the new version is in. Turn it
+  leaves it as you set it; Android still asks before it installs, and a notice says when the new version is in, though not with the
+  calculator in place of Erevos, or with notifications off. Turn it
   on once more after this update, as the older Erevos still installs it the old way. An APK opened by hand, from Files
   or a browser, still turns it off (#290).
+- **Leaving Erevos while an update or a move gets ready** (Android): Android's question whether to install did not show
+  when Erevos was out of sight just then. It now waits, and shows when you come back. The screen of a move to another
+  edition has **Install** too, while the package it downloaded is on the phone: it asks again, also after a no (#293).
+- **One chat per person says calls in your language**: the lines of calls and recordings, and those of new devices,
+  stood there in English (#293).
 
 ### Under the hood
 

@@ -5553,7 +5553,9 @@ sai uma versão nova, sem perguntar ao GitHub, como diz **Aviso quando sai uma v
 3. Quando há uma versão nova: no Android toque em **Instalar**. Ela é baixada, conferida com a versão publicada (o
    tamanho e o SHA-256 dela), e o instalador do Android abre: toque em **Instalar** ali. A partir do Android 14, o Android só
    pergunta se deve instalar, o Erevos fecha, e uma notificação diz quando a versão nova está pronta; as chamadas sobre a
-   tela de bloqueio ficam como você as deixou. O Erevos só a oferece depois
+   tela de bloqueio ficam como você as deixou. Com a calculadora no lugar do Erevos, ou com as notificações do Erevos
+   desligadas, nenhuma chega: abra o Erevos de novo um pouco depois. Se você sair do Erevos antes de o Android perguntar,
+   ele pergunta quando você voltar. O Erevos só a oferece depois
    que o computador de versões, que guarda a chave dele offline, assinou essa compilação e o SHA-256: quem tomasse a
    conta do GitHub sozinho não conseguiria instalar um APK próprio. Até lá ele diz que a versão saiu mas ainda não foi
    assinada. Quando não é possível acessar o servidor do app web, ele diz isso, com o motivo, e quando a assinatura
@@ -5587,7 +5589,8 @@ No Android, **Atualizações** diz também quais versões são oferecidas a este
   conversas e as pega; nada sai do telefone. Os espaços abrem depois com suas senhas, como após qualquer restauração.
   Os SMS e chamadas do telefone ficam no telefone: torne o novo app o app de SMS e de telefone, se você os usa. Desde
   que a mudança é feita, o app antigo não recebe nem envia nada e só mostra a mudança, para que não fique lá nenhuma
-  mensagem que o novo não tenha; **Cancelar a mudança** o abre como antes. Quando o novo a pega, o antigo oferece
+  mensagem que o novo não tenha; **Cancelar a mudança** o abre como antes. Se a pergunta do Android não apareceu ou você disse não, **Instalar** ali pergunta de novo.
+  Quando o novo a pega, o antigo oferece
   **Apagar tudo aqui** e **Desinstalar**; uma mudança não feita em um dia é apagada, e o app antigo abre como antes.
   Um app novo já configurado também pergunta, e o que ele traz toma o lugar de tudo o que tem. A mudança precisa de
   espaço livre no telefone para uma cópia de tudo: o Erevos avisa antes quando não basta. A versão do F-Droid não tem

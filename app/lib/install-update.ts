@@ -7,8 +7,9 @@ import { Platform } from 'react-native';
 
 import { installPackage } from './android-installer';
 import { FDROID } from './distribution';
-import type { AskedBy } from './install-way';
+import { readKept, type AskedBy, type KeptPackage } from './install-way';
 import { sha256Stream } from './sha256-stream';
+import type { UpdateEdition } from './update-channel';
 import { DOWNLOAD_TRIES, stalled, type Release } from './updates';
 import { t } from './i18n';
 
@@ -93,4 +94,46 @@ export async function downloadAndInstall(
     throw new Error(t('The downloaded package is not the one the release published. Nothing was installed.'));
   }
   return onlyDownload ? null : installPackage(target);
+}
+
+// Beside the package a move downloaded: what it must be, for the move's own screen to install it
+// again (components/moved-out.tsx), also once Erevos started anew (#293).
+const keptFile = () => new File(folder(), 'move.json');
+const packageOf = (kept: KeptPackage) => new File(folder(), `erevos-${kept.version}.apk`);
+
+/** Keeps which package was downloaded and checked for the move to `to`. Not kept, the move's screen offers only the download page. */
+export function keepForMove(release: Release, to: UpdateEdition): void {
+  if (!release.apk) return;
+  try {
+    const kept: KeptPackage = { to, version: release.version, size: release.apk.size, sha256: release.apk.sha256 };
+    keptFile().writeSync(JSON.stringify(kept));
+  } catch {
+    // The download page is there all the same.
+  }
+}
+
+/** The package kept for the move to `to`, while it is still on the phone. */
+export function keptForMove(to: UpdateEdition): KeptPackage | null {
+  if (!canInstall) return null;
+  try {
+    const file = keptFile();
+    const kept = file.exists ? readKept(file.textSync(), to) : null;
+    if (!kept) return null;
+    const apk = packageOf(kept);
+    return apk.exists && apk.size === kept.size ? kept : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Gives Android the package kept for the move to `to`, checked again first. Nothing is downloaded. */
+export async function installKept(to: UpdateEdition): Promise<AskedBy> {
+  const kept = keptForMove(to);
+  if (!kept) throw new Error(t('This release has no Android package.'));
+  const target = packageOf(kept);
+  if ((await fileSha256(target)) !== kept.sha256) {
+    target.delete();
+    throw new Error(t('The downloaded package is not the one the release published. Nothing was installed.'));
+  }
+  return installPackage(target);
 }

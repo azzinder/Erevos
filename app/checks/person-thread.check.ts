@@ -17,7 +17,9 @@ import { showsIn, type InboxRow } from '../lib/inbox';
 import type { Message } from '../lock/history';
 import type { PersonWay } from '../lib/person-thread';
 import { arrangeChats } from '../lib/chat-list';
-import { addPersonWay, defaultWay, erevosHistory, partsOf, viewKeys, personRows, personTimeline, personWay } from '../lib/person-thread';
+import { deviceLine } from '../lib/call-lines';
+import { setLang } from '../lib/i18n';
+import { addPersonWay, defaultWay, erevosHistory, partsOf, viewKeys, personRows, personTimeline, personWay, personWords, type PersonMessage } from '../lib/person-thread';
 
 const E = 'a'.repeat(64);
 const row = (identity: string, at: number, more: Partial<InboxRow> = {}): InboxRow => ({
@@ -101,6 +103,34 @@ test('an Erevos contact\'s messages: theirs only, shown now, files by kind', () 
   const out = erevosHistory(kept, E, 10);
   assert.deepEqual(out.map((x) => x.id), ['a', 'b', 'v']);
   assert.deepEqual(out[2].files, [{ kind: 'sound', name: '', voice: true, ms: 1200 }]);
+});
+
+test('#293: a call, a recording and a new device show in the app\'s language; what someone wrote stays', async () => {
+  const kept = (text: string, more: Partial<Message> = {}): Message => ({ peer: `contact:${E}`, text, mine: false, at: 1, tag: text, ...more });
+  const erevos = (message: Message): PersonMessage => ({ ...erevosHistory([message], E, 10)[0], key: `erevos:${E}`, via: 'erevos' });
+  const by = (via: string, text: string): PersonMessage => ({ id: 'x', at: 1, mine: false, text, key: `${via}:k`, via });
+  const recording = kept('📞 Call recording, 3:20', { voice: { id: 'i', key: 'k', ms: 200_000 } });
+  await setLang('el');
+  try {
+    assert.equal(personWords(erevos(kept('📞 Voice call, 1:05'))), '📞 Φωνητική κλήση, 1:05');
+    assert.doesNotMatch(personWords(erevos(kept('📞 Missed video call'))), /Missed|call/);
+    assert.doesNotMatch(personWords(erevos(recording)), /Call recording/);
+    assert.match(personWords(erevos(recording)), /3:20$/);
+    for (const via of ['matrix', 'xmpp']) {
+      assert.doesNotMatch(personWords(by(via, '📞 Voice call, 1:05')), /Voice call/);
+      assert.doesNotMatch(personWords(by(via, deviceLine('new', 'Maria'))), /New device/);
+    }
+    // A network whose chat keeps no such lines shows what was written.
+    for (const via of ['sms', 'nostr', 'telegram']) assert.equal(personWords(by(via, '📞 Voice call, 1:05')), '📞 Voice call, 1:05');
+    assert.equal(personWords(erevos(kept('Voice call, 1:05'))), 'Voice call, 1:05');
+    // With no words, what it is.
+    assert.notEqual(personWords(erevos(kept('', { voice: { id: 'i', key: 'k', ms: 1200 } }))), '');
+    assert.equal(personWords({ ...by('nostr', ''), files: [{ kind: 'file', name: 'a.pdf' }] }), 'a.pdf');
+  } finally {
+    await setLang('en');
+  }
+  assert.equal(personWords(erevos(kept('📞 Voice call, 1:05'))), '📞 Voice call, 1:05');
+  assert.match(readFileSync(new URL('../app/person-chat.tsx', import.meta.url), 'utf8'), /\{personWords\(m\)\}/);
 });
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');

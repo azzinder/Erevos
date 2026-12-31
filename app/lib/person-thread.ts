@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { shownLine } from './call-lines';
 import type { HistoryMessage } from './chat-history';
+import { t } from './i18n';
 import type { InboxRow } from './inbox';
 import { chatKey, networkOf, personOf } from './person-links';
 import type { OtherLink } from '../lock/contacts-data';
@@ -114,6 +116,18 @@ export function erevosHistory(messages: readonly Message[], identity: string, no
     });
   }
   return out.sort((a, b) => a.at - b.at);
+}
+
+// The networks whose chats keep lines of Erevos's own, in English (lib/call-lines.ts), and show them
+// in the app's language. In the others the same words are what someone wrote.
+const KEEPS_LINES: ReadonlySet<string> = new Set(['erevos', 'matrix', 'xmpp']);
+
+/** What the one view says of a message, as its own chat does: its words, or what it is when it has none. */
+export function personWords(m: PersonMessage): string {
+  if (m.text) return KEEPS_LINES.has(m.via) ? shownLine(m.text) : m.text;
+  const file = m.files?.[0];
+  if (file) return file.voice ? t('Voice message') : file.name || t('A file');
+  return m.call ? t('A call') : '';
 }
 
 /**

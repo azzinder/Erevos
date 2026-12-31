@@ -4,6 +4,7 @@
 
 import type { File } from 'expo-file-system';
 import { startActivityAsync } from 'expo-intent-launcher';
+import { AppState } from 'react-native';
 
 import { device } from '../modules/erevos-device';
 import { t } from './i18n';
@@ -18,9 +19,22 @@ const FLAG_GRANT_READ_URI_PERMISSION = 1;
 // Erevos's task, and an installer left in it opened nothing with its last Open (#221).
 const FLAG_ACTIVITY_NEW_TASK = 0x10000000;
 
+// Once Erevos is in sight: at once when it is.
+function inSight(): Promise<void> {
+  if (AppState.currentState !== 'background') return Promise.resolve();
+  return new Promise((resolve) => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      subscription.remove();
+      resolve();
+    });
+  });
+}
+
 export function installPackage(apk: File): Promise<AskedBy> {
   return giveToAndroid({
     session: async () => (await device?.installPackage?.(decodeURIComponent(apk.uri.replace(/^file:\/\//, '')))) ?? false,
+    inSight,
     screen: async () => {
       await startActivityAsync('android.intent.action.VIEW', {
         data: apk.contentUri,

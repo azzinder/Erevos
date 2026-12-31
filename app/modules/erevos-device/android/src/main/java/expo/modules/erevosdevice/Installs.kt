@@ -4,6 +4,8 @@
 
 package expo.modules.erevosdevice
 
+import android.app.Activity
+import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -16,10 +18,13 @@ import android.content.SharedPreferences
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import java.io.File
+import java.util.Collections
+import java.util.WeakHashMap
 
 /**
  * A package Erevos downloaded and checked, given to Android to install by a session of Erevos's own
@@ -31,8 +36,12 @@ import java.io.File
  * Only from Android 14, which has that switch: before it, and wherever this cannot start, the
  * installer's screen opens as it did. That screen ended with Open; a session ends with nothing, so
  * the new version says with a notice that it is in.
+ *
+ * Android lets an app open nothing while it is out of sight, and says nothing of it: so when the
+ * owner left Erevos while the package was still on its way to Android, the question waits here and
+ * shows as they come back (#293).
  */
-internal object Installs {
+internal object Installs : Application.ActivityLifecycleCallbacks {
   private const val TAG = "ErevosDevice"
   private const val CHANNEL = "erevos-updates"
   // The same as "Erevos is out" (Updates.kt), whose place it takes.
@@ -48,17 +57,59 @@ internal object Installs {
 
   private class Waiting(val session: Int, val asked: (Boolean) -> Unit) {
     var told = false
+    /** Android's question, come while Erevos was out of sight. */
+    var question: Intent? = null
+    /** Its time to ask ran out while Erevos was out of sight: it has it again once Erevos is back. */
+    var late = false
   }
 
   private val main = Handler(Looper.getMainLooper())
   private var waiting: Waiting? = null
+
+  // Erevos's screens in sight, and whether all of them went out of it. All on the main thread.
+  private val inSight: MutableSet<Activity> = Collections.newSetFromMap(WeakHashMap())
+  private var away = false
+  private var registered = false
+
+  /** From now on follows whether Erevos is in sight. An install begins with a tap, so it is until seen to go. */
+  fun register(app: Application?) {
+    if (app == null || registered) return
+    registered = true
+    app.registerActivityLifecycleCallbacks(this)
+  }
+
+  override fun onActivityResumed(activity: Activity) {
+    inSight.add(activity)
+    away = false
+    val now = waiting ?: return
+    val question = now.question
+    if (question != null) {
+      now.question = null
+      show(activity.applicationContext, now, question)
+    } else if (now.late) {
+      now.late = false
+      watch(activity.applicationContext, now)
+    }
+  }
+
+  override fun onActivityStopped(activity: Activity) {
+    inSight.remove(activity)
+    away = inSight.isEmpty()
+  }
+
+  override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+  override fun onActivityStarted(activity: Activity) {}
+  override fun onActivityPaused(activity: Activity) {}
+  override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+  override fun onActivityDestroyed(activity: Activity) {}
 
   private fun prefs(context: Context): SharedPreferences = context.applicationContext.getSharedPreferences("erevos-installs", Context.MODE_PRIVATE)
 
   /**
    * Gives Android the package at `apk`. `asked` is told once, on the main thread: true when Android
    * shows its question, false when it does not and nothing is left of it, so another way may be
-   * taken. Reads and writes the whole package: not on the main thread.
+   * taken. Neither while Erevos is out of sight, where neither could show. Reads and writes the
+   * whole package: not on the main thread.
    */
   fun begin(context: Context, apk: File, asked: (Boolean) -> Unit) {
     val app = context.applicationContext
@@ -85,15 +136,7 @@ internal object Installs {
         val answer = Intent(ACTION).setComponent(ComponentName(app, InstallReceiver::class.java))
         session.commit(PendingIntent.getBroadcast(app, id, answer, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT).intentSender)
       }
-      main.postDelayed({
-        if (waiting === now && !now.told) {
-          Log.w(TAG, "Android did not ask about an install")
-          forget(app)
-          runCatching { installer.abandonSession(now.session) }
-          now.told = true
-          now.asked(false)
-        }
-      }, ASK_WITHIN)
+      watch(app, now)
     } catch (e: Exception) {
       Log.w(TAG, "An install could not begin", e)
       if (id >= 0) runCatching { installer.abandonSession(id) }
@@ -101,6 +144,40 @@ internal object Installs {
       prefs(app).edit().clear().commit()
       say(false)
     }
+  }
+
+  // Android has ASK_WITHIN to ask, and then it is taken as silent: only while Erevos is in sight.
+  private fun watch(context: Context, now: Waiting) {
+    main.postDelayed({
+      if (waiting !== now || now.told || now.question != null) return@postDelayed
+      if (away) {
+        now.late = true
+        return@postDelayed
+      }
+      Log.w(TAG, "Android did not ask about an install")
+      forget(context)
+      runCatching { context.packageManager.packageInstaller.abandonSession(now.session) }
+      now.told = true
+      now.asked(false)
+    }, ASK_WITHIN)
+  }
+
+  // Shows Android's question. On the main thread, with Erevos in sight.
+  private fun show(context: Context, now: Waiting, question: Intent?) {
+    val shown = question != null && runCatching {
+      // In a task of its own, not in Erevos's, which the update closes (#221).
+      context.startActivity(question.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }.isSuccess
+    if (now.told) return
+    now.told = true
+    if (shown) {
+      // However long the question waited, the new version still says that it is in (updated).
+      prefs(context).edit().putLong("began", System.currentTimeMillis()).apply()
+    } else {
+      forget(context)
+      runCatching { context.packageManager.packageInstaller.abandonSession(now.session) }
+    }
+    now.asked(shown)
   }
 
   private fun forget(context: Context) {
@@ -116,17 +193,7 @@ internal object Installs {
     val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
     if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
       val question = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-      val shown = question != null && runCatching {
-        // In a task of its own, not in Erevos's, which the update closes (#221).
-        context.startActivity(question.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-      }.isSuccess
-      if (now.told) return
-      now.told = true
-      if (!shown) {
-        forget(context)
-        runCatching { context.packageManager.packageInstaller.abandonSession(now.session) }
-      }
-      now.asked(shown)
+      if (away && question != null) now.question = question else show(context, now, question)
       return
     }
     forget(context)

@@ -5921,7 +5921,8 @@ unten sagt. Zum Aktualisieren:
    geprüft (ihre Größe und SHA-256), und das Installationsprogramm von Android öffnet sich: Tippe dort auf
    **Installieren**. Ab Android 14 fragt Android nur, ob sie installiert werden soll, Erevos schließt sich, und eine
    Benachrichtigung sagt, wenn die neue Version da ist; Anrufe über dem Sperrbildschirm bleiben, wie du sie eingestellt
-   hast. Erevos bietet sie erst an, wenn der Release-Computer, der seinen Schlüssel offline aufbewahrt,
+   hast. Mit dem Taschenrechner anstelle von Erevos oder mit ausgeschalteten Benachrichtigungen von Erevos kommt keine:
+   Öffne Erevos etwas später wieder. Verlässt du Erevos, bevor Android fragt, fragt es, wenn du zurückkommst. Erevos bietet sie erst an, wenn der Release-Computer, der seinen Schlüssel offline aufbewahrt,
    diesen Build und seinen SHA-256 signiert hat: Wer allein das GitHub-Konto übernommen hätte, könnte kein eigenes APK
    installieren lassen. Bis dahin sagt es, dass die Version da, aber noch nicht signiert ist. Wenn der Server der
    Web-App nicht erreichbar ist, sagt es das, mit dem Grund, und wenn die Signatur dort nicht passt, sagt es das: So
@@ -5957,7 +5958,8 @@ Unter Android sagt **Updates** auch, welche Versionen diesem Telefon angeboten w
   Chats holen soll, und übernimmt sie; nichts verlässt das Telefon. Die Bereiche öffnen sich dann mit ihren
   Passwörtern, wie nach jeder Wiederherstellung. SMS und Anrufe des Telefons bleiben im Telefon: Mach die neue App zur
   SMS- und Telefon-App, wenn du sie nutzt. Ab dem Umzug empfängt und sendet die alte App nichts und zeigt nur den
-  Umzug, damit dort keine Nachricht bleibt, die die neue nicht hat; **Umzug absagen** öffnet sie wie vorher. Sobald
+  Umzug, damit dort keine Nachricht bleibt, die die neue nicht hat; **Umzug absagen** öffnet sie wie vorher. Kam die Frage von Android nicht, oder hast du Nein gesagt, fragt **Installieren** dort noch einmal.
+  Sobald
   die neue ihn übernommen hat, bietet die alte **Alles hier löschen** und **Deinstallieren**; ein Umzug, der nicht
   innerhalb eines Tages übernommen wird, wird gelöscht, und die alte App öffnet sich wie vorher. Auch eine neue App,
   die schon eingerichtet ist, fragt, und was sie holt, ersetzt alles, was sie hat. Der Umzug braucht freien Platz auf
