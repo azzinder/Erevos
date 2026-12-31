@@ -19,13 +19,20 @@ export const CAN_TAKE_PHOTOS = false;
 
 export class NoCameraError extends Error {}
 
-function choose(): Promise<globalThis.File | null> {
+/** A photo chosen and not sent yet: the browser's address of it, its size as it shows, and letting it go. */
+export type ChosenPhoto = { uri: string; w: number; h: number; mime: string; drop: () => void };
+
+/** The photo at `uri`, a browser's blob address, which `drop` lets go of. */
+export const fileChosen = (uri: string, w: number, h: number, mime: string): ChosenPhoto => ({ uri, w, h, mime, drop: () => URL.revokeObjectURL(uri) });
+
+function choose(most = 1): Promise<globalThis.File[]> {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
-    input.onchange = () => resolve(input.files?.[0] ?? null);
-    input.oncancel = () => resolve(null);
+    input.multiple = most > 1;
+    input.onchange = () => resolve([...(input.files ?? [])].slice(0, most));
+    input.oncancel = () => resolve([]);
     input.click();
   });
 }
@@ -43,10 +50,31 @@ async function reencode(file: Blob, quality: number): Promise<PickedPhoto> {
 }
 
 export async function pickPhoto(_from: 'photos' | 'camera', quality: PhotoQuality): Promise<PickedPhoto | null> {
-  const file = await choose();
+  const [file] = await choose();
   if (!file) return null;
   return photoToSend(file, quality);
 }
+
+/** Photos picked from the computer's files, up to `most`; none when the owner went back, or none of them is a picture. */
+export async function choosePhotos(_from: 'photos' | 'camera', most: number): Promise<ChosenPhoto[]> {
+  const files = await choose(most);
+  const chosen: ChosenPhoto[] = [];
+  let failed: unknown = null;
+  for (const file of files) {
+    try {
+      const image = await bitmapOf(file);
+      chosen.push(fileChosen(URL.createObjectURL(file), image.width, image.height, file.type || 'image/jpeg'));
+      image.close();
+    } catch (error) {
+      failed = error;
+    }
+  }
+  if (failed && chosen.length === 0) throw new Error(t('The photo could not be read.'));
+  return chosen;
+}
+
+/** Makes a photo chosen ready to send, at `quality`. */
+export const readyChosen = async (photo: ChosenPhoto, quality: PhotoQuality): Promise<PickedPhoto> => photoToSend(await (await fetch(photo.uri)).blob(), quality);
 
 // How long the longer side of a photo's small preview is, pixels.
 const THUMB_SIDE = 32;
@@ -88,4 +116,13 @@ async function readyPhoto(file: Blob, quality: PhotoQuality): Promise<PickedPhot
   }
   if (file.type === 'image/gif') return { name: 'photo.gif', mime: 'image/gif', bytes };
   return reencode(file, 100);
+}
+
+/** The same, letting the photo chosen go once it is ready, or could not be made so. */
+export async function readyAndDrop(photo: ChosenPhoto, quality: PhotoQuality): Promise<PickedPhoto> {
+  try {
+    return await readyChosen(photo, quality);
+  } finally {
+    photo.drop();
+  }
 }

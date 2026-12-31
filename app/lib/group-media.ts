@@ -33,11 +33,12 @@ export async function sendGroupFile(
   transport: GroupTransport,
   progress?: Progress,
   parts: GroupParts = {},
+  tag?: string,
 ): Promise<void> {
   groups.checkShare(id, meta, ms);
   const { ref, offer } = await sendFile(own, source, meta, progress);
   try {
-    await groups.sendFile(id, ref, offer, ms, transport, parts);
+    await groups.sendFile(id, ref, offer, ms, transport, parts, tag);
   } catch (error) {
     await deleteChunks(ref.id, ref.count).catch(() => undefined);
     throw error;

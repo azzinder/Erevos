@@ -23,6 +23,7 @@ import { pauseVoice, playRun, seekVoice, speedVoice, stopVoice, voiceNow, voiceR
 const CHAT = { chat: 'contact:a', name: 'Anna', hidden: false };
 const one = (n: number, load: VoiceOne['load'] = async () => new Uint8Array([n])): VoiceOne => ({ tag: `t${n}`, ms: n * 1000, load });
 // What the last sound's end started has had its turn.
+const sound = () => player.now;
 const settled = () => new Promise((resolve) => setImmediate(resolve));
 
 beforeEach(() => {
@@ -52,7 +53,7 @@ test('stopped by hand, or failing, the next one does not follow', async () => {
   await settled();
   assert.equal(player.now, null);
   await playRun(CHAT, [one(1), one(2)]);
-  player.now?.end(true, false);
+  sound()?.end(true, false);
   await settled();
   assert.equal(voiceNow(), null);
   assert.equal(player.now, null);

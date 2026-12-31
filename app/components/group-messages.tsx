@@ -145,6 +145,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
   };
   const [replying, setReplying] = useState<GroupMessage | null>(null);
   // The message of ours the bar gives new words, while it does.
+  // In which row each of photos sent together is (lib/albums.ts), as the thread draws them.
+  const albumHome = useRef(new Map<string, string>());
   const [editing, setEditing] = useState<GroupMessage | null>(null);
   // The messages being forwarded (one, or those chosen), while where is picked.
   const [forwarding, setForwarding] = useState<GroupMessage[] | null>(null);
@@ -306,7 +308,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
       goalTimer.current = setTimeout(() => goNow.current(tag), THREAD_CLOSE_MS);
       return;
     }
-    if (!tag || !list.current?.toKey(groupKey(tag))) {
+    if (!tag || !list.current?.toKey(albumHome.current.get(tag) ?? groupKey(tag))) {
       onNote(t('That message is not on this phone.'));
       return;
     }
@@ -632,6 +634,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
   };
 
   return {
+    albumHome,
     /** Opens a message's menu. */
     hold: (m: GroupMessage) => {
       if (!m.note && m.tag) setMenuFor(m);

@@ -43,6 +43,8 @@ import { choose, confirm } from '../lib/alert';
 import { screenOfGroup, showOnScreen } from '../lib/background';
 import { takeAir } from '../lib/air';
 import { forwardedTo } from '../lib/forward';
+import { gatherAlbums, type Gathered } from '../lib/albums';
+import { PHOTO_WIDE } from '../lib/photo-box';
 import { groupKey, groupRows, type GroupRow } from '../lib/group-rows';
 import { oursCame } from '../lib/message-list';
 import { currentCall } from '../lib/call';
@@ -532,7 +534,12 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   const rise = useListRise(opening, lines.length > 0);
   // Its rows for the one message list, each with a key that stays its own (lib/group-rows.ts), and
   // how many are members', for «↓ N new» (#145 Ι).
-  const rows = useMemo(() => groupRows(lines), [lines]);
+  // Photos sent together are one row, with the words they went with (lib/albums.ts).
+  const { rows, home: albumHome } = useMemo(
+    () => gatherAlbums(groupRows(lines), ({ message: m }) => (m.note || !m.tag ? null : { message: m, view: { tag: m.tag, writer: m.from, at: m.at, al: m.file?.al, re: m.re, words: !!m.text && !m.file && !m.sticker && !m.place && !m.poll && !m.card } })),
+    [lines],
+  );
+  parts.albumHome.current = albumHome;
   const theirs = useMemo(() => lines.reduce((n, m) => (m.from ? n + 1 : n), 0), [lines]);
   // What is written here shows at the thread's end: read higher up, the thread goes back there.
   const newest = lines[lines.length - 1];
@@ -581,9 +588,13 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           ? t('{n} are typing…', { n: writing.length })
         : (pub.caption ?? (info.pq ? t('Group · encrypted · PQ') : t('Group · encrypted')));
   // A row of the thread (components/message-list.tsx), by its place among the rows, the oldest first.
-  const drawRow = (row: GroupRow<GroupMessage>, i: number) => {
+  const drawRow = (row: GroupRow<GroupMessage> & Gathered<GroupMessage>, i: number) => {
     const m = row.message;
-    const before = lines[i - 1];
+    const { album, said } = row;
+    // The time and the ticks under photos sent together are the last one's.
+    const last = said ?? album?.at(-1) ?? m;
+    const over = rows[i - 1];
+    const before = over?.said ?? over?.album?.at(-1) ?? over?.message;
     // The day over the first line of each day, as in every chat.
     const newDay = !!m.at && (!before?.at || !sameDay(before.at, m.at));
     const day = newDay ? <DayMark at={m.at} /> : null;
@@ -600,7 +611,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
     const mine = !m.from;
     const first = newDay || !before || before.note || before.from !== m.from;
     const ink = mine ? b.mineText : b.theirsText;
-    const caption = parts.caption(m);
+    const caption = parts.caption(last);
     // A sticker, built in or made from a photo, shows on its own, with no bubble.
     const stuck = !!m.sticker || !!m.file?.sticker;
     const chosen = parts.chosen(m);
@@ -609,8 +620,8 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
         {day}
         {/* While messages are chosen, a tap adds it or takes it out, and nothing in it acts. */}
         <Pressable
-          disabled={!parts.choosing}
-          accessible={parts.choosing}
+          disabled={!parts.choosing || !!album}
+          accessible={parts.choosing && !album}
           focusable={parts.choosing}
           onPress={() => parts.choose(m)}
           onLongPress={() => parts.choose(m)}
@@ -659,17 +670,31 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                 </Text>
               ) : null}
               {parts.quote(m, ink)}
-              {media.content(m, ink, () => parts.hold(m)) ??
+              {(album ? media.album(album, parts.choosing ? parts.chosen : undefined, parts.choosing ? parts.choose : undefined, parts.hold) : null) ??
+                media.content(m, ink, () => parts.hold(m)) ??
                 parts.body(m, ink) ?? (
                   <FoldText text={m.text} style={ink}>
                     <LinkedText text={shownLine(m.text)} />
                   </FoldText>
                 )}
+              {said ? (
+                // The words photos went with: a message of its own, with its own menu.
+                <Pressable
+                  disabled={parts.choosing && !album}
+                  onPress={parts.choosing ? () => parts.choose(said) : undefined}
+                  onLongPress={() => (parts.choosing ? parts.choose(said) : parts.hold(said))}
+                  style={[{ maxWidth: PHOTO_WIDE, paddingHorizontal: space.xs, paddingTop: 4 }, parts.choosing && parts.chosen(said) ? chosenStyle(colors) : undefined]}
+                >
+                  <FoldText text={said.text} style={ink}>
+                    <LinkedText text={shownLine(said.text)} />
+                  </FoldText>
+                </Pressable>
+              ) : null}
               {parts.preview(m, ink)}
               {thread ? (
                 caption ? <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime]}>{caption}</Text> : null
               ) : (
-                <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{caption ? `${clock(m.at)}  ·  ${caption}` : clock(m.at)}</Text>
+                <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{caption ? `${clock(last.at)}  ·  ${caption}` : clock(last.at)}</Text>
               )}
             </DoubleTapPressable>
             </TheirsChosenInks>
@@ -799,7 +824,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           renderRow={drawRow}
           rise={rise}
           freshOf={freshRow}
-          leftKey={left.current ? groupKey(left.current) : null}
+          leftKey={left.current ? (albumHome.get(left.current) ?? groupKey(left.current)) : null}
           onLeft={() => left.current && parts.goTo(left.current)}
           theirs={theirs}
           chat={opening}

@@ -381,6 +381,9 @@ class ErevosCollectionModule : Module() {
           "thumb" to (file.thumb?.let { Base64.encodeToString(it, Base64.NO_WRAP) } ?: ""),
           // From another camera (ReviewActivity.kt): its original may be deleted once kept (deleteReviewed).
           "review" to (file.review != null),
+          // Of several shared at once, whose names no link says; empty for one alone.
+          "name" to file.name,
+          "mime" to file.mime,
         )
       }
     }

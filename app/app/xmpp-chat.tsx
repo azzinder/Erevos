@@ -72,7 +72,8 @@ import type { Nameable } from '../lib/mentions';
 import { cardFile, withNick } from '../lib/message-carry';
 import { useNetworkWhere } from '../lib/network-place';
 import { pickFile } from '../lib/pick-file';
-import { CAN_TAKE_PHOTOS, pickPhoto } from '../lib/pick-photo';
+import { CAN_TAKE_PHOTOS, readyAndDrop } from '../lib/pick-photo';
+import { usePhotosSheet } from '../components/photos-sheet';
 import { useSharedFiles, useSharedWords } from '../lib/shared-here';
 import { pickVideo } from '../lib/pick-video';
 import { stickerMeta } from '../lib/own-stickers';
@@ -275,6 +276,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const [placing, setPlacing] = useState(false);
   // How photos go, and whose contacts a contact card is chosen from (components/network-carry.tsx).
   const photos = usePhotoQuality();
+  const photosSheet = usePhotosSheet();
   const among = useNetworkAmong(where);
   // Whether this phone makes the preview of a link it sends, and whether only through Tor (the space's settings).
   const [previews, setPreviews] = useState(false);
@@ -479,8 +481,10 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     }
   }
   const sendPhoto = (from: 'photos' | 'camera' = 'photos') =>
+    // Looked at first, and changed where wanted (components/photos-sheet.tsx).
     sendPicked(async () => {
-      const photo = await pickPhoto(from, photos.quality);
+      const chosen = await photosSheet.ask(from, name, { words: false, most: 1 });
+      const photo = chosen && (await readyAndDrop(chosen.photos[0], photos.quality));
       return photo ? { bytes: photo.bytes, name: photo.name, mime: photo.mime } : null;
     });
   // A video and a contact card (a .vcf) go as files do, by the server's HTTP upload.
@@ -994,6 +998,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
                 <MicButton voice={voice} disabled={sending || unsent !== null || !!changed} />
               </Row>
               {note || now.problem ? <Text tone="muted">{note || now.problem}</Text> : null}
+              {photosSheet.sheet}
               <NetworkPanel
                 open={panelOpen}
                 onClose={() => setAttaching(false)}

@@ -26,7 +26,7 @@ import { plainError } from '../lib/error-text';
 // How much a photo's small preview is blurred as it shows in place of the photo: it is 32 pixels
 // at its longer side, so drawn this large it is soft already. On a phone the blur is counted in the
 // picture's own pixels, in a browser in those of the screen.
-const THUMB_BLUR = Platform.OS === 'web' ? 10 : 1;
+export const THUMB_BLUR = Platform.OS === 'web' ? 10 : 1;
 
 // Photos and files in a thread, a contact's (app/chat.tsx) or a group's (components/group-chat.tsx): each in
 // its bubble, and the one looked at on its own, to save. They are sent from the panel under the

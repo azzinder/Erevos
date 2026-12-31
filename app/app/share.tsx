@@ -18,14 +18,15 @@ import { copyToSend } from '../lib/collection-out';
 import { spaceCollection } from '../lib/collection-place';
 import { canGroup, hasCore } from '../lib/core';
 import { forwardTo } from '../lib/forward';
-import { locale, t } from '../lib/i18n';
+import { ALBUM_MOST } from '../lib/albums';
+import { locale, plural, t } from '../lib/i18n';
 import { shownName } from '../lib/inbox';
 import { useModules } from '../lib/modules';
 import { ICS_BYTES, isIcs, readIcs, type IcsEvent } from '../lib/ics';
 import { holdsShare } from '../lib/open-link';
 import { EDITION } from '../lib/edition';
 import { handPay, payAmount, type Pay } from '../lib/pay';
-import { deleteReviewedOriginal, dropShared, handShared, isSharedPhoto, readShared, sharedFileOf, type SharedFile } from '../lib/share-in';
+import { deleteReviewedOriginal, dropShared, handShared, isSharedPhoto, readShared, sharedFilesOf, type SharedFile } from '../lib/share-in';
 import { fitsNetwork, inOrder, networkOf, tooLargeFor, useNetworkTargets, type Network } from '../lib/share-networks';
 import { spaceChats } from '../lib/space-chats';
 import { spaceGroups } from '../lib/space-groups';
@@ -87,7 +88,7 @@ export default function ShareScreen() {
  * (app/pay.tsx, lib/pay.ts): then only Erevos chats, and the chat picked asks before it sends.
  */
 export function SendTo({ pay }: { pay?: Pay | null }) {
-  const params = useLocalSearchParams<{ text?: string; file?: string; sealed?: string; name?: string; mime?: string; large?: string; collection?: string; air?: string; hls?: string }>();
+  const params = useLocalSearchParams<{ text?: string; file?: string; sealed?: string; name?: string; mime?: string; large?: string; collection?: string; more?: string; left?: string; air?: string; hls?: string }>();
   const asked = pay !== undefined;
   const colors = useColors();
   const modules = useModules();
@@ -96,7 +97,10 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
   // Erevos chat or group sends it as it opens, to play there at a tap; others get its name and link.
   const said = checkedAir({ k: params.air, h: params.hls === '1' });
   const air = said && airShown(text, said) ? said : null;
-  const file = useMemo(() => (asked ? null : sharedFileOf(params)), [asked, params.file, params.sealed, params.name, params.mime]);
+  // Several shared at once wait each under its own id (`more`, ShareActivity.kt): `file` is the first.
+  const files = useMemo(() => (asked ? [] : sharedFilesOf(params)), [asked, params.file, params.sealed, params.name, params.mime, params.more]);
+  const file = files[0] ?? null;
+  const leftOut = Math.min(Number(params.left) || 0, 999);
   const large = params.large === '1';
   const [targets, setTargets] = useState<Target[] | null>(null);
   // The home screen's list as it was kept last, its identities in its order.
@@ -123,9 +127,9 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
   useEffect(() => {
     handed.current = false;
     return () => {
-      if (file && !handed.current && !holdsShare(file.sealed?.id ?? file.file)) dropShared(file);
+      if (file && !handed.current && !holdsShare(file.sealed?.id ?? file.file)) files.forEach(dropShared);
     };
-  }, [file]);
+  }, [files]);
 
   // The files of the Collection asked to be sent: those of this space that are still there.
   useEffect(() => {
@@ -180,6 +184,8 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
       : ''
     : fromCollection
     ? (sending ?? []).map((i) => i.file.name).join(', ')
+    : files.length > 1
+      ? `${files.every(isSharedPhoto) ? plural(files.length, '{n} photo', '{n} photos') : plural(files.length, '{n} file', '{n} files')}: ${files.map((one) => one.name).join(', ')}`
     : file
       ? file.review
         ? file.mime.startsWith('video/')
@@ -191,7 +197,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
       : text;
   const q = plain(query.trim());
   // Larger than a chat takes (200 MB): only the Collection may keep it.
-  const onlyCollection = !!file?.sealed && file.sealed.size > MAX_FILE;
+  const onlyCollection = files.some((one) => !!one.sealed && one.sealed.size > MAX_FILE);
   const choices = useMemo(() => (targets ? inOrder<Target>([...targets, ...networks], order) : []), [targets, networks, order]);
   const shown = (onlyCollection || readIn || (!!file?.review && CAN_COLLECT && Platform.OS !== 'web' && modules.has('collection')) ? [] : choices).filter((target) => (asked ? target.kind === 'chat' : !withFile || target.kind !== 'sms') && (!q || plain(target.name).includes(q)));
   // The Collection takes a photo or file shared in, on the phone, when it is on.
@@ -209,7 +215,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
     }
     // A file larger than a Matrix, XMPP or Nostr chat sends stays here, for another pick.
     const network = networkOf(target.to);
-    const sizes = file ? [{ size: file.sealed?.size ?? file.held?.size ?? 0, photo: isSharedPhoto(file) }] : (sending ?? []).map((i) => ({ size: i.file.size, photo: isSharedPhoto({ file: '', name: i.file.name, mime: i.file.mime }) }));
+    const sizes = file ? files.map((one) => ({ size: one.sealed?.size ?? one.held?.size ?? 0, photo: isSharedPhoto(one) })) : (sending ?? []).map((i) => ({ size: i.file.size, photo: isSharedPhoto({ file: '', name: i.file.name, mime: i.file.mime }) }));
     if (network && !sizes.every((one) => fitsNetwork(network, one.size, one.photo))) {
       setNote(tooLargeFor(network).message);
       return;
@@ -218,7 +224,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
     else if (text) forwardTo(target.to, { text, photo: null });
     if (file) {
       handed.current = true;
-      handShared(target.to, file);
+      handShared(target.to, files);
     }
     if (fromCollection) {
       // Plain copies for the chat to read, which deletes each as it does.
@@ -239,7 +245,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
 
   // Chat with myself takes reminders while Erevos's own chats are on.
   const remindAt = asked || fromCollection ? null : remindPlace('space');
-  const calendar = !!file && isIcs(file) && !!remindAt;
+  const calendar = files.length === 1 && isIcs(files[0]) && !!remindAt;
 
   // The events of the calendar file shared in, read here, to add as reminders.
   async function readCalendar() {
@@ -276,14 +282,29 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
       let kept: Awaited<ReturnType<typeof keepFile>> | undefined;
       if (file) {
         handed.current = true;
-        const read = await readShared(file);
+        // Several: a note each, the words with the last.
+        for (const one of files.slice(0, -1)) {
+          const read = await readShared(one);
+          try {
+            if (read.source.size > MAX_FILE) continue;
+            const each = await keepFile(read.source, { name: read.name, mime: read.mime, kind: isSharedPhoto(one) ? 'photo' : 'file', ...(read.w && read.h ? { w: read.w, h: read.h } : {}) });
+            await writeNote({ text: '', file: each }, remindAt).catch(async (error) => {
+              await deleteChunks(each.id, each.count).catch(() => undefined);
+              throw error;
+            });
+          } finally {
+            read.close();
+          }
+        }
+        const last = files[files.length - 1];
+        const read = await readShared(last);
         try {
           if (read.source.size > MAX_FILE) {
             setNote(t('Not kept. Files can be {most} MB at most.', { most: MAX_FILE / 1_000_000 }));
             setBusy(false);
             return;
           }
-          kept = await keepFile(read.source, { name: read.name, mime: read.mime, kind: isSharedPhoto(file) ? 'photo' : 'file', ...(read.w && read.h ? { w: read.w, h: read.h } : {}) });
+          kept = await keepFile(read.source, { name: read.name, mime: read.mime, kind: isSharedPhoto(last) ? 'photo' : 'file', ...(read.w && read.h ? { w: read.w, h: read.h } : {}) });
         } finally {
           read.close();
         }
@@ -315,7 +336,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
     setBusy(true);
     handed.current = true;
     try {
-      await importShared(spaceCollection(), file, folder);
+      for (const one of files) await importShared(spaceCollection(), one, folder);
       if (fromCamera) {
         // Its original in the gallery: Android's own window asks. Whatever became of it is said.
         const outcome = await deleteReviewedOriginal(file).catch(() => 'failed' as const);
@@ -364,6 +385,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
               : t('Chats take files up to {most} MB: this one can go only to the Collection. Turn the Collection on in Settings → General → Modules.', { most: MAX_FILE / 1_000_000 })}
         </Text>
       ) : null}
+      {leftOut > 0 ? <Text color={colors.warning}>{plural(leftOut, '{n} file did not come: too large, unreadable, or past the {most} one share brings.', '{n} files did not come: too large, unreadable, or past the {most} one share brings.', { most: ALBUM_MOST })}</Text> : null}
       {note ? <Text color={colors.warning}>{note}</Text> : null}
       {what ? (
         <Text numberOfLines={4} tone="muted">

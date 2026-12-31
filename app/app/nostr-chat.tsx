@@ -91,7 +91,8 @@ import {
 import { NOSTR_FILE_MOST, type NostrDmFile } from '../lib/nostr-files';
 import { stickerMeta } from '../lib/own-stickers';
 import { pickFile, TooLargeError } from '../lib/pick-file';
-import { CAN_TAKE_PHOTOS, pickPhoto } from '../lib/pick-photo';
+import { CAN_TAKE_PHOTOS, readyAndDrop } from '../lib/pick-photo';
+import { usePhotosSheet } from '../components/photos-sheet';
 import { useSharedFiles, useSharedWords } from '../lib/shared-here';
 import { pickVideo } from '../lib/pick-video';
 import { placesIn } from '../lib/sms-parts';
@@ -210,6 +211,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   // The sheet that sends where we are, how photos go, and whose contacts a contact card is chosen from.
   const [placing, setPlacing] = useState(false);
   const photos = usePhotoQuality();
+  const photosSheet = usePhotosSheet();
   const among = useNetworkAmong(where);
   // Choosing when what is typed goes, and the message a reminder is being set for (components/chat-writing.tsx).
   const [choosingLater, setChoosingLater] = useState(false);
@@ -369,7 +371,9 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
 
   const sendPhoto = (from: 'photos' | 'camera' = 'photos') =>
     sendPicked(async () => {
-      const photo = await pickPhoto(from, photos.quality);
+      // Looked at first, and changed where wanted (components/photos-sheet.tsx).
+      const chosen = await photosSheet.ask(from, name, { words: false, most: 1 });
+      const photo = chosen && (await readyAndDrop(chosen.photos[0], photos.quality));
       return photo ? { bytes: photo.bytes, name: photo.name, mime: photo.mime, ...(photo.w && photo.h ? { dim: `${photo.w}x${photo.h}` } : {}) } : null;
     });
   const sendVideo = () =>
@@ -642,6 +646,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
                 <MicButton voice={voice} disabled={sending} />
               </Row>
               {note ? <Text tone="muted">{note}</Text> : null}
+              {photosSheet.sheet}
               <NetworkPanel
                 open={panelOpen}
                 onClose={() => setAttaching(false)}

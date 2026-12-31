@@ -584,6 +584,15 @@ class ErevosDeviceModule : Module() {
       NearbyApk.cancelReceiving()
     }
 
+    // A photo cut, drawn on and covered before it goes, and the faces in it (PhotoMarks.kt).
+    AsyncFunction("markPhoto") { uri: String, marks: String ->
+      context?.applicationContext?.let { PhotoMarks.draw(it, uri, marks) }
+    }
+
+    AsyncFunction("findFaces") { uri: String ->
+      context?.applicationContext?.let { PhotoMarks.faces(it, uri) }
+    }
+
     // A voice message as Ogg/Opus (Voice.kt), on Android 10 and later: starting it (the file's uri,
     // or null where it cannot, and lib/audio.ts records AAC with expo-audio instead), how loud it
     // is as it goes, and stopping it (the finished file's uri, or null).

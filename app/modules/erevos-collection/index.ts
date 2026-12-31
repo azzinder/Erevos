@@ -161,7 +161,7 @@ type Native = {
    * photo) and its small picture (base64 JPEG, '' if none); null when it is not the one waiting.
    * Not in builds before it.
    */
-  sharedFile?(id: string): (SealedRef & { w: number; h: number; thumb: string; review?: boolean }) | null;
+  sharedFile?(id: string): (SealedRef & { w: number; h: number; thumb: string; review?: boolean; name?: string; mime?: string }) | null;
   /** The Collection takes the shared file's chunks as its own: its key goes from Android's memory. */
   sharedKeep?(id: string): void;
   /** The shared file was sent or left: its chunks and key go. */

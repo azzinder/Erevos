@@ -41,8 +41,12 @@ export function readSharedMark(value: unknown): SharedMark | null {
  * `tb`: a photo's small preview (isThumb), which the chat shows blurred until the photo is here; it
  * goes inside the message, and is kept only until then (lock/history.ts). Never of a sticker, nor of
  * a photo that is hidden or to see once.
+ * `al`: the photos sent together it is one of (isAlbumMark, lib/albums.ts). Never of those either.
  */
-export type FileMeta = { name: string; mime: string; kind: FileKind; size: number; w?: number; h?: number; sticker?: true; hidden?: true; once?: true; history?: SharedMark; tb?: string };
+export type FileMeta = { name: string; mime: string; kind: FileKind; size: number; w?: number; h?: number; sticker?: true; hidden?: true; once?: true; history?: SharedMark; tb?: string; al?: string };
+
+/** Whether `value` marks photos sent together: 8 random bytes in hex, the same on each of them. */
+export const isAlbumMark = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{16}$/.test(value);
 
 /** The longest small preview of a photo (FileMeta.tb), base64 letters: with it the message of a photo of a few chunks fits the third size the core pads one to (4096). */
 export const MAX_THUMB = 1600;
@@ -162,7 +166,8 @@ export function isFileMeta(value: unknown): value is FileMeta {
     (v.hidden === undefined || (v.hidden === true && v.kind === 'photo' && !v.sticker)) &&
     (v.once === undefined || (v.once === true && (v.hidden === true || (v.kind === 'file' && SOUND.test(v.mime) && v.history === undefined)))) &&
     (v.history === undefined || (v.kind === 'file' && readSharedMark(v.history) !== null)) &&
-    (v.tb === undefined || (isThumb(v.tb) && v.kind === 'photo' && !v.sticker && !v.hidden && !v.once))
+    (v.tb === undefined || (isThumb(v.tb) && v.kind === 'photo' && !v.sticker && !v.hidden && !v.once)) &&
+    (v.al === undefined || (isAlbumMark(v.al) && v.kind === 'photo' && !v.sticker && !v.hidden && !v.once))
   );
 }
 

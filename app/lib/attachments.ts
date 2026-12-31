@@ -26,6 +26,7 @@ import {
   fitsSticker,
   isFileMeta,
   isIdList,
+  isAlbumMark,
   isThumb,
   newFileId,
   readChunk,
@@ -185,7 +186,8 @@ export function readOffer(value: unknown, most = MAX_FILE, straight = false): Fi
             : {};
   // A photo's small preview, when it says one that is well formed: one that is not is left out, and
   // the photo comes as from an Erevos before it. None of a sticker, nor of one hidden or to see once.
-  const thumb = meta.kind === 'photo' && v.sticker !== true && v.hidden !== true && v.once !== true && isThumb(v.tb) ? { tb: v.tb } : {};
+  const plain = meta.kind === 'photo' && v.sticker !== true && v.hidden !== true && v.once !== true;
+  const thumb = { ...(plain && isThumb(v.tb) ? { tb: v.tb } : {}), ...(plain && isAlbumMark(v.al) ? { al: v.al } : {}) };
   if (v.via === 'nostr') {
     // Pieces in wraps: as many as the photo takes, each 32 KB, the last less.
     if (v.relay !== 'nostr' || meta.size > NOSTR_PHOTO_MOST || v.chunk !== NOSTR_PIECE || v.ids.length !== Math.max(1, Math.ceil(meta.size / room(NOSTR_PIECE))) * ID_HEX) return null;
@@ -234,14 +236,14 @@ export function readFileSaid(value: { file?: unknown; big?: unknown }, straight 
 // What a file to send says of itself, cleaned: a sticker only while it is small enough to be one,
 // hidden only when a photo and not a sticker, to see once only when hidden, shared chats only when a file,
 // to hear once only when a sound file, a small preview only of a photo that is none of those.
-function shaped({ sticker, hidden, once, history, tb, ...meta }: Omit<FileMeta, 'size'>, size: number): FileMeta {
+function shaped({ sticker, hidden, once, history, tb, al, ...meta }: Omit<FileMeta, 'size'>, size: number): FileMeta {
   const clean: FileMeta = { ...meta, name: cleanFileName(meta.name), mime: cleanMime(meta.mime), size };
   if (sticker && fitsSticker(clean)) return { ...clean, sticker };
   if (history && clean.kind === 'file') return { ...clean, history };
   if (once && !hidden && isFileMeta({ ...clean, once })) return { ...clean, once };
   if (hidden && clean.kind === 'photo') return { ...clean, hidden, ...(once ? { once } : {}) };
   // A photo's small preview: only of one that shows in the chat as it is.
-  return clean.kind === 'photo' && isThumb(tb) ? { ...clean, tb } : clean;
+  return clean.kind === 'photo' ? { ...clean, ...(isThumb(tb) ? { tb } : {}), ...(isAlbumMark(al) ? { al } : {}) } : clean;
 }
 
 /** Where a file that came is, until it is taken: its chunks are still on the relay. */

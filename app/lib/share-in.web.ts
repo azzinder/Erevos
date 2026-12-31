@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { markTogether } from './albums';
 import type { Source } from './attachments';
 
 // On a computer no other app shares with Erevos (share-in.ts is Android's): nothing is ever shared
@@ -9,7 +10,7 @@ import type { Source } from './attachments';
 // go through here, each held in memory as a source (`held`) and never as a copy on the disk: handed
 // to the chat or group about to open, for a minute at most, and read there as a picked file is.
 
-export type SharedFile = { file: string; name: string; mime: string; held?: Source; w?: number; h?: number };
+export type SharedFile = { file: string; name: string; mime: string; held?: Source; w?: number; h?: number; al?: string };
 
 export type SharedSource = { name: string; mime: string; source: Source; w?: number; h?: number; close(): void };
 
@@ -35,7 +36,7 @@ let handed: { to: string; shared: SharedFile[]; until: number } | null = null;
 /** Hands files of the Collection to the screen of `to` about to open (`contact:` and an identity, or `group:` and an id). */
 export function handShared(to: string, shared: SharedFile | SharedFile[], now = Date.now()): void {
   const list = (Array.isArray(shared) ? shared : [shared]).filter((s) => s.held);
-  handed = list.length > 0 ? { to, shared: list, until: now + FRESH } : null;
+  handed = list.length > 0 ? { to, shared: markTogether(list, isSharedPhoto), until: now + FRESH } : null;
 }
 
 /** The next file handed to `to`, once each. */

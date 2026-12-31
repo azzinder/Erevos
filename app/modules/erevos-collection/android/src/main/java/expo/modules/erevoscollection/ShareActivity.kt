@@ -99,7 +99,75 @@ open class ShareActivity : Activity() {
     }
   }
 
+  // Several photos or files shared at once (Android's SEND_MULTIPLE), up to SharedIn.MOST_FILES:
+  // each encrypted as one alone is, one after the other, and waiting under its own id. The link
+  // names the first as for one alone (`sealed`) and the others by their ids alone (`more`): their
+  // names and types wait beside their keys, as a link of twenty names would be too long. `left`:
+  // how many did not come, too large, unreadable or past the most. The encrypting screen counts
+  // them all as one, and its Cancel takes none.
+  private fun linkOfMany(intent: Intent): Uri? {
+    val streams = streamsOf(intent)
+    val link = Uri.Builder().scheme("erevos").authority("share")
+    link.appendQueryParameter("text", (intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() ?: "").take(MOST_TEXT))
+    if (streams.isEmpty()) return link.build()
+    clearOld()
+    val panics = SharedIn.panics
+    val stop = { stopped || SharedIn.panics != panics }
+    val taken = streams.take(SharedIn.MOST_FILES)
+    val waiting = ArrayList<SharedIn.Waiting>()
+    if (taken.size > 1) runOnUiThread { showProgress("encrypting") }
+    for ((n, stream) in taken.withIndex()) {
+      if (stop()) break
+      // One that cannot be read or is too large is left out; the others come.
+      runCatching { sealOne(stream, n, taken.size, stop) }.getOrNull()?.let(waiting::add)
+      runOnUiThread { tell((n + 1) * 1000, taken.size * 1000) }
+    }
+    synchronized(SharedIn) {
+      if (stop()) {
+        // Cancel or the panic button while they were encrypted: nothing stays.
+        for (file in waiting) {
+          file.key.fill(0)
+          file.thumb?.fill(0)
+          for (n in 0 until file.count) File(filesDir, SealedFile.chunkName(file.id, n)).delete()
+        }
+        return null
+      }
+      for (file in waiting) SharedIn.add(applicationContext, file)
+    }
+    val left = streams.size - waiting.size
+    if (left > 0) link.appendQueryParameter("left", left.toString())
+    val first = waiting.firstOrNull() ?: return link.build()
+    link.appendQueryParameter("sealed", first.id).appendQueryParameter("name", first.name).appendQueryParameter("mime", first.mime)
+    if (waiting.size > 1) link.appendQueryParameter("more", waiting.drop(1).joinToString(",") { it.id })
+    return link.build()
+  }
+
+  private fun sealOne(stream: Uri, at: Int, of: Int, stop: () -> Boolean): SharedIn.Waiting? {
+    var name = ""
+    var size = -1L
+    contentResolver.query(stream, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { row ->
+      if (row.moveToFirst()) {
+        name = row.getString(0) ?: ""
+        if (!row.isNull(1)) size = row.getLong(1)
+      }
+    }
+    if (size > MOST_FILE) return null
+    val mime = contentResolver.getType(stream) ?: ""
+    val input = contentResolver.openInputStream(stream) ?: return null
+    val sealed = input.use {
+      Sealer(filesDir).seal(
+        Most(it),
+        size.coerceAtLeast(0),
+        progress = { done, total -> if (total > 0) runOnUiThread { tell(at * 1000 + (done * 1000L / total).toInt().coerceIn(0, 1000), of * 1000) } },
+        cancelled = stop,
+      )
+    }
+    val photo = if (mime in PHOTOS) runCatching { photoOf(stream) }.getOrNull() else null
+    return SharedIn.Waiting(sealed.id, sealed.key, sealed.chunk, sealed.count, sealed.size, photo?.w ?: 0, photo?.h ?: 0, photo?.thumb, null, name.ifBlank { stream.lastPathSegment ?: "" }.take(200), mime.take(100))
+  }
+
   private fun linkOf(intent: Intent, review: Uri? = null): Uri? {
+    if (review == null && intent.action == Intent.ACTION_SEND_MULTIPLE) return linkOfMany(intent)
     if (intent.action != Intent.ACTION_SEND) return null
     val link = Uri.Builder().scheme("erevos").authority("share")
     val text = (intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() ?: "").take(MOST_TEXT)
@@ -341,9 +409,22 @@ open class ShareActivity : Activity() {
     val stream =
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
       else intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
-    if (stream?.scheme != "content") return null
-    val authority = stream.authority ?: return null
-    return if (authority == packageName || authority.startsWith("$packageName.")) null else stream
+    return stream?.takeIf(::othersContent)
+  }
+
+  // The same for several, each once.
+  @Suppress("DEPRECATION")
+  private fun streamsOf(intent: Intent): List<Uri> {
+    val streams: List<Uri?>? =
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+      else intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+    return streams.orEmpty().filterNotNull().filter(::othersContent).distinct()
+  }
+
+  private fun othersContent(stream: Uri): Boolean {
+    if (stream.scheme != "content") return false
+    val authority = stream.authority ?: return false
+    return authority != packageName && !authority.startsWith("$packageName.")
   }
 
   // What an Erevos before this left: a plain copy from a share that was never sent. And the file

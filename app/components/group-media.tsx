@@ -9,12 +9,14 @@ import { clearLeftovers, playVoice, useVoiceRecorder } from '../lib/audio';
 import { bytesSource, FileGoneError, OLD_MOST, readFile, type Source } from '../lib/attachments';
 import { fileMostFrom, tooLargeToSend, useFileMost } from '../lib/file-most';
 import { filesToTake, sendGroupFile, takeGroupFile, voiceMime } from '../lib/group-media';
-import { t } from '../lib/i18n';
+import { randomBytes, toHex } from '../lib/crypto';
+import { plural, t } from '../lib/i18n';
+import { newTag } from '../lock/history';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { isSharedPhoto, readShared, type SharedFile } from '../lib/share-in';
 import { sendsWithPlace } from '../lib/photo-place';
 import { pickSource, TooLargeError } from '../lib/pick-file';
-import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
+import { CAN_TAKE_PHOTOS, NoCameraError, readyChosen, type ChosenPhoto, type PhotoQuality } from '../lib/pick-photo';
 import type { Relay } from '../lib/relay';
 import { saveFile } from '../lib/save-file';
 import { isHearOnce, notYoursToSee, onceLine } from '../lib/see-once';
@@ -26,6 +28,8 @@ import { ComposerPanel, type ComposerTile, type VoiceControl } from './composer'
 import { useGroupsWhere } from './groups-at';
 import { groupIpGate } from './ip-warning';
 import { SketchSheet } from './sketch-sheet';
+import { AlbumGrid } from './album-grid';
+import { usePhotosSheet } from './photos-sheet';
 import { PhotoSticker } from './stickers';
 import { Text } from './ui';
 import { playRun, stopVoice, useVoiceNow, voiceRun } from '../lib/voice-now';
@@ -76,6 +80,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   const takingNow = useRef(new Set<string>());
   // Files already tried, so one that failed is taken again only when tapped.
   const tried = useRef(new Set<string>());
+  const photosSheet = usePhotosSheet();
   const recorder = useVoiceRecorder();
   // While the microphone is held, and the recording it started.
   const [talking, setTalking] = useState(false);
@@ -170,7 +175,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
 
   // Sends a photo, file or voice message (with `ms`) to the group: its chunks to our relay, then
   // where they are to every member. If any of it cannot go, nothing is kept.
-  async function send(what: 'photo' | 'file' | 'voice', source: Source, meta: Omit<FileMeta, 'size'>, ms?: number) {
+  async function send(what: 'photo' | 'file' | 'voice', source: Source, meta: Omit<FileMeta, 'size'>, ms?: number, tag?: string): Promise<boolean> {
     let most = fileMost;
     try {
       const relay = own ?? (await groupsAt.relay());
@@ -191,15 +196,18 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
           say(what === 'photo' ? t('Encrypting and sending the photo, {percent}%', { percent }) : t('Encrypting and sending the file, {percent}%', { percent }), true);
         },
         thread ? { re: thread } : {},
+        tag,
       );
       say(source.size > OLD_MOST ? t('Sent. A member whose Erevos is older and does not take files over 100 MB sees a line that asks to update it.') : '');
+      return true;
     } catch (error) {
       say('');
       onError(error instanceof TooLargeError ? tooLargeToSend(most) : t('Not sent. {reason}', { reason: errorText(error) }));
+      return false;
     }
   }
 
-  async function sendPicked(kind: 'photo' | 'file', get: (most: number) => Promise<Picked | null>) {
+  async function sendPicked(kind: 'photo' | 'file', get: (most: number) => Promise<Picked | null>, al?: string) {
     // Said once for the group before anything of it goes, before the photo or file is picked.
     if (!(await groupIpGate(id, groupsAt.hidden))) return;
     const most = await fileMostFrom(own ?? (await groupsAt.relay().catch(() => null)));
@@ -219,7 +227,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     if (!picked) return;
     try {
       const size = picked.w && picked.h ? { w: picked.w, h: picked.h } : {};
-      await send(kind, picked.source, { name: picked.name, mime: picked.mime, kind, ...size, ...(picked.hidden ? { hidden: true as const, ...(picked.once ? { once: true as const } : {}) } : {}) });
+      await send(kind, picked.source, { name: picked.name, mime: picked.mime, kind, ...size, ...(al ? { al } : {}), ...(picked.hidden ? { hidden: true as const, ...(picked.once ? { once: true as const } : {}) } : {}) });
     } finally {
       picked.close?.();
     }
@@ -231,14 +239,42 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     then();
   }
 
-  // A photo from the gallery or the camera; `hidden`, blurred till tapped; `once`, to see once (lib/see-once.ts).
+  // A photo from the gallery or the camera, or several together, with words
+  // (components/photos-sheet.tsx); `hidden`, blurred till tapped; `once`, to see once (lib/see-once.ts).
   function sendPhoto(from: 'photos' | 'camera', hidden = false, once = false) {
     afterSheet(() =>
-      void sendPicked('photo', async () => {
-        const photo = await pickPhoto(from, quality);
-        return photo && { name: photo.name, mime: photo.mime, source: bytesSource(photo.bytes), w: photo.w, h: photo.h, ...(hidden || once ? { hidden: true as const } : {}), ...(once ? { once: true as const } : {}) };
-      }),
+      void photosSheet
+        .ask(from, groupName, once ? { words: false, most: 1 } : hidden ? { words: false } : {})
+        .then((chosen) => chosen && sendPhotos(chosen.photos, chosen.words, { ...(hidden || once ? { hidden: true as const } : {}), ...(once ? { once: true as const } : {}) }))
+        .catch((error) => onError(error instanceof NoCameraError ? error.message : t('Cannot open it. {error}', { error: errorText(error) }))),
     );
+  }
+
+  // One after the other; the first that does not go stops those after it. The words answer the first,
+  // which shows them under it (lib/albums.ts): with no photo sent, they are not either, and it is said.
+  async function sendPhotos(photos: ChosenPhoto[], words: string, how: { hidden?: true; once?: true }) {
+    const plain = !how.hidden && !how.once;
+    const al = plain && (photos.length > 1 || words) ? { al: toHex(randomBytes(8)) } : {};
+    let first = '';
+    let went = 0;
+    try {
+      if (!(await groupIpGate(id, groupsAt.hidden))) return;
+      for (const photo of photos) {
+        const made = await readyChosen(photo, quality);
+        const tag = newTag();
+        const size = made.w && made.h ? { w: made.w, h: made.h } : {};
+        if (!(await send('photo', bytesSource(made.bytes), { name: made.name, mime: made.mime, kind: 'photo', ...size, ...how, ...al }, undefined, tag))) break;
+        first ||= tag;
+        went++;
+        photo.drop();
+      }
+      if (words && first) await (await groupsAt.groups()).send(id, words, groupsAt.transport, { re: first });
+    } catch (error) {
+      onError(t('Not sent. {reason}', { reason: errorText(error) }));
+    } finally {
+      for (const photo of photos) photo.drop();
+    }
+    if (went > 0 && went < photos.length) say(plural(photos.length - went, 'One photo was not sent.', '{n} photos were not sent.'));
   }
 
   // A sketch drawn with a finger (#189), sent as a photo goes.
@@ -262,7 +298,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
 
   // A photo or file shared from another app (lib/share-in.ts), sent as the group opens.
   function sendShared(shared: SharedFile) {
-    return sendPicked(isSharedPhoto(shared) ? 'photo' : 'file', () => readShared(shared));
+    return sendPicked(isSharedPhoto(shared) ? 'photo' : 'file', () => readShared(shared), shared.al);
   }
 
   // Starts recording while the microphone is held. Letting go sends it; a minute sends it anyway.
@@ -479,9 +515,24 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   const sheets: ReactNode = (
     <>
       <FileViewer file={viewing} uri={viewing ? photos[viewing.id] : undefined} onSave={(choose) => void saveViewed(choose)} onOpen={viewing ? () => openRefWith(viewing) : undefined} onClose={closeViewing} once={!!viewing?.once} />
+      {photosSheet.sheet}
       <SketchSheet visible={sketching} onClose={() => setSketching(false)} onSend={sendSketch} />
     </>
   );
+
+  /** Photos sent together, in a grid (components/album-grid.tsx): each opens, or, while messages are chosen, is chosen, with a tap. */
+  function album(list: GroupMessage[], isChosen: ((m: GroupMessage) => boolean) | undefined, choose: ((m: GroupMessage) => void) | undefined, hold: (m: GroupMessage) => void): ReactNode {
+    return (
+      <AlbumGrid
+        photos={list.map((m) => {
+          const file = fileOf(m);
+          return { key: m.tag, file, uri: file ? photos[file.id] : undefined, taking: file ? taking[file.id] : undefined, ...(isChosen ? { chosen: isChosen(m) } : {}) };
+        })}
+        onOpen={(i) => (choose ? choose(list[i]) : open(list[i]))}
+        onHold={(i) => (choose ? choose(list[i]) : hold(list[i]))}
+      />
+    );
+  }
 
   /** A message's photo, file or voice message, tappable, or null when it has none. `onLongPress` is the bubble's. */
   function content(m: GroupMessage, ink: StyleProp<TextStyle>, onLongPress?: () => void): ReactNode {
@@ -515,5 +566,5 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     );
   }
 
-  return { panel, attaching, setAttaching, voice, said, sheets, content, sendShared };
+  return { panel, attaching, setAttaching, voice, said, sheets, content, album, sendShared };
 }

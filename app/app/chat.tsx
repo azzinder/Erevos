@@ -53,7 +53,7 @@ import { ICS_BYTES, isIcs, readIcs, writeIcs, type IcsEvent } from '../lib/ics';
 import { AUTO_TAKE, FileGoneError, fileSize, keepFile, OLD_MOST, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, uploadFile, bytesSource, refSource, sizeKind, type FileOffer, type Source } from '../lib/attachments';
 import { canRingInBackground, loadMessageNotices, loadRingInBackground, messageCameAt, messageGone, screenOfChat, screenOfHidden, showOnScreen, wantNotices } from '../lib/background';
 import { cleanFileName, cleanMime, deleteChunks, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
-import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
+import { CAN_TAKE_PHOTOS, NoCameraError, type PhotoQuality, readyChosen, type ChosenPhoto } from '../lib/pick-photo';
 import { readQrPhoto } from '../lib/read-qr';
 import { answerIntro, introduce, introsAsked, introsMade, takeIntro, type IntroSend } from '../lib/intros';
 import { keepPieceFrom } from '../lib/pieces-kept';
@@ -67,6 +67,8 @@ import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-
 import { measured as measuredLog, measuredSince, note as noteLog, notePlace, slowStep } from '../lib/debug-log';
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
 import { useGoesShown } from '../components/goes-banner';
+import { usePhotosSheet } from '../components/photos-sheet';
+import { clearChosen } from '../lib/photo-edit';
 import { VoiceBar } from '../components/voice-bar';
 import { useVpnNow } from '../components/vpn-banner';
 import { CLEAR_BAR_WRAP, ClearActions } from '../components/clear-word';
@@ -101,6 +103,7 @@ import { Halo } from '../components/halo';
 import { AVATAR_COLORS, AVATAR_SIGNS, KeyFace } from '../components/key-face';
 import { MessageList, type MessageListHandle } from '../components/message-list';
 import { nearRows, oursCame } from '../lib/message-list';
+import { gatherAlbums, type Gathered } from '../lib/albums';
 import { rowKeyOf, threadRows, type ThreadRow } from '../lib/thread-rows';
 import { Button, Chip, Field, Input, Page, Row, Sheet, Text, TextButton } from '../components/ui';
 import { TorSwitch } from '../components/tor-switch';
@@ -1123,6 +1126,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // In hidden chats: what a contact's phone could not take yet, though it went to their linked
   // devices, tried again for it while they stay open (lib/waiting.ts Owed).
   const owed = useRef(new Owed());
+  const photosSheet = usePhotosSheet();
   const recorder = useVoiceRecorder();
   // Walkie-talkie (Talkie): smaller recordings that play as they come where the chat is open.
   const talkRecorder = useVoiceRecorder(true);
@@ -3584,9 +3588,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Goes to one of the chat's messages, by its tag, to one of the SMS among them, by its id, or to
   // one of what was imported (components/message-list.tsx draws it there if it is not), and lights it
   // a moment.
+  // One of photos sent together is in the row of the first.
+  const albumHomeNow = useRef(new Map<string, string>());
   function goTo(peer: string, tag: string) {
     const id = tag.startsWith(IMPORTED_TAG) || isSmsLine(tag) ? undefined : visible.find((m) => m.peer === peer && m.tag === tag)?.id;
-    const key = rowKeyOf(tag, id);
+    const key = albumHomeNow.current.get(tag) ?? rowKeyOf(tag, id);
     if (key === null || !thread.current?.toKey(key)) {
       setNote(t('That message is not on this phone.'));
       return;
@@ -3730,7 +3736,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // A message send() shows as Sending…, with what it needs to go: `at`, when Send was pressed.
-  type Going = { to: string; text: string; lasts: number; quiet: boolean; content?: Content & { text: string }; answer: Parts; answered: Message | null; shown: () => void; at: number };
+  type Going = { to: string; text: string; lasts: number; quiet: boolean; content?: Content & { text: string; under?: string }; answer: Parts; answered: Message | null; shown: () => void; at: number };
   // A voice message recorded while the chats were still opening, as sendVoice was given it.
   type Recorded = { audio: Uint8Array; ms: number; talk: boolean; to: string; forwarded: boolean; lasts: number; answer: Parts; at: number };
 
@@ -3872,7 +3878,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (air) sending = sending.then(() => send(undefined, false, air, initial));
     for (let shared = takeShared(initial); shared; shared = takeShared(initial)) {
       const one = shared;
-      sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), initial));
+      sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), initial, false, one.al ? { al: one.al } : undefined));
     }
   }, [e2e]);
 
@@ -3888,7 +3894,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (air) sending = sending.then(() => send(undefined, false, air, peer));
     for (let shared = takeShared(peer); shared; shared = takeShared(peer)) {
       const one = shared;
-      sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), peer));
+      sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), peer, false, one.al ? { al: one.al } : undefined));
     }
   }, [e2e, selected, arrival]);
 
@@ -4426,7 +4432,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // asks), or words forwarded, and what is typed stays; with `to`, to that chat, not the one shown.
   // When only LoRa or SMS can take it, and it is too much for them with its link's preview, the
   // words go without the preview rather than wait.
-  async function send(lasts = vanishing ? vanishFor : 0, quiet = false, content?: Content & { text: string }, to = selected) {
+  async function send(lasts = vanishing ? vanishFor : 0, quiet = false, content?: Content & { text: string; under?: string }, to = selected) {
     if (!content && editing && editing.peer === to) {
       await sendEdit(editing);
       return;
@@ -4455,7 +4461,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       return;
     }
     // A copy answers nothing.
-    const answer = content?.forwarded ? {} : answering(to);
+    const answer = content?.forwarded ? {} : content?.under ? { re: content.under } : answering(to);
     // Shown at once, with the field emptied, so a second press has nothing to send again. Not sent,
     // the words go back in the field.
     const shown = showSending(to, text, answer);
@@ -4515,7 +4521,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       }
       if (!canWait(error)) {
         if (before) await history.current?.remove(to, sealedAs).catch(() => undefined);
-        if (!content && !draft.text().trim()) {
+        // The words photos went with, too, are typed ones.
+        if ((!content || content.under) && !draft.text().trim()) {
           draft.set(text);
           if (answered) setReplying(answered);
           // Said over the bar, with Try again, in place of a note that goes by itself.
@@ -4590,7 +4597,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // (lib/waiting.ts, holdLater), so it goes though this phone is off by then. While no relay can
   // take it, it waits here, and goes to the relay with the first look that reaches one (in hidden
   // chats, theirs). Says whether it is kept.
-  async function schedule(peer: string, at: number, what: { text?: string; voice?: VoiceRef; file?: FileRef; lasts?: number; quiet?: boolean; content?: Content }, safety = 0): Promise<boolean> {
+  async function schedule(peer: string, at: number, what: { text?: string; voice?: VoiceRef; file?: FileRef; lasts?: number; quiet?: boolean; content?: Content; answers?: Parts; under?: string }, safety = 0): Promise<string | false> {
     if (!e2e) {
       setNote(notOpen());
       return false;
@@ -4600,7 +4607,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const tag = newTag();
     const lasts = once || timerOf(peer);
     const when = laterLabel(at);
-    const parts = { ...answering(peer), ...(content ? contentOf(content) : {}), ...(quiet ? { quiet } : {}) };
+    const parts = { ...(what.under ? { re: what.under } : (what.answers ?? answering(peer))), ...(content ? contentOf(content) : {}), ...(quiet ? { quiet } : {}) };
     const heldNote = safety
       ? t('Safety message kept. It goes on {when}, unless you open Erevos before then: each time you do, it moves on to {time} from then. Delete it here to stop it.', { when, time: timerLabel(safety * 3600) })
       : t('Scheduled for {when}. The server sends it then, even if this phone is off. Until then you can delete it here.', { when });
@@ -4614,7 +4621,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           ? t('Safety message kept here. It is not safe yet: it goes to the server once one can be reached. Until then it cannot go without this phone.')
           : t('Scheduled for {when}. It goes to the server once one can be reached, and from there at that time, even if this phone is off then. Until then you can delete it here.', { when }),
     );
-    return true;
+    return tag;
   }
 
   // Keeps the words typed as a safety message (lib/safety.ts): they go `hours` from now, unless
@@ -5631,11 +5638,59 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   type Picked = { name: string; mime: string; source: Source; w?: number; h?: number; sticker?: true; hidden?: true; once?: true; tb?: string; close?: () => void };
 
+  // Photos sent together (lib/albums.ts), one after the other: what is asked and set once for all of
+  // them (when they go, how long they last, what they answer, whether they wait), and, once one of
+  // them is on its way, by which tag the first is (`tag`). `stopped`: the rest do not go.
+  type Together = { al?: string; later?: number | null; lasts?: number; parts?: Parts; waits?: true; tag?: string; stopped?: true };
+
+  async function sendPhotos(photos: ChosenPhoto[], words: string, how: { hidden?: true; once?: true } = {}, to = selectedContact) {
+    const plain = !how.hidden && !how.once;
+    const together: Together = plain && (photos.length > 1 || words) ? { al: toHex(randomBytes(8)) } : {};
+    let left = photos.length;
+    try {
+      for (const photo of photos) {
+        left--;
+        if (together.stopped) break;
+        await sendAttachment(
+          'photo',
+          async () => {
+            const made = await readyChosen(photo, quality);
+            return { name: made.name, mime: made.mime, source: bytesSource(made.bytes), w: made.w, h: made.h, ...how, ...(plain && made.tb ? { tb: made.tb } : {}) };
+          },
+          to,
+          false,
+          together,
+        );
+        photo.drop();
+      }
+    } finally {
+      for (const photo of photos) photo.drop();
+    }
+    if (together.stopped && left > 0) setNote(plural(left + 1, 'One photo was not sent.', '{n} photos were not sent.'));
+    if (!words) return;
+    // The words answer the first photo, which shows them under it. With none of them on its way,
+    // they are back in the field, not sent alone.
+    if (!together.tag || !to) {
+      if (!draft.text().trim()) draft.set(words);
+      return;
+    }
+    const later = together.later ?? null;
+    if (later !== null) await schedule(to, later, { text: words, lasts: together.lasts, under: together.tag });
+    else await send(together.lasts ?? 0, false, { text: words, under: together.tag }, to);
+  }
+
   // Sends a photo or file to the contact picked, or to `to` when it is `forwarded` there: its chunks
   // to our relay, then, end-to-end encrypted, where they are and their key. Kept here as it went.
   // If any of it cannot go, nothing is kept. A sticker made from a photo goes as a photo, marked.
-  async function sendAttachment(kind: FileKind, get: (most: number) => Promise<Picked | null>, to = selectedContact, forwarded = false) {
+  async function sendAttachment(kind: FileKind, get: (most: number) => Promise<Picked | null>, to = selectedContact, forwarded = false, together?: Together) {
     const peer = to;
+    // Until this one is on its way, those after it do not go.
+    const went = (tag: string) => {
+      if (!together) return;
+      together.tag ??= tag;
+      delete together.stopped;
+    };
+    if (together) together.stopped = true;
     const target = relayTarget();
     const own = ownRelay();
     // With no relay between the two, a photo goes in pieces through Nostr and any other file to a
@@ -5676,15 +5731,19 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       ...(picked.sticker ? { sticker: true as const } : picked.hidden ? { hidden: true as const, ...(picked.once ? { once: true as const } : {}) } : picked.once ? { once: true as const } : {}),
       // A photo's small preview, which their chat shows blurred until the photo is there.
       ...(picked.tb ? { tb: picked.tb } : {}),
+      ...(together?.al ? { al: together.al } : {}),
     };
     // Picked to go later (laterNow): kept here, and handed to the relay for then.
-    const later = forwarded ? null : takeLaterFor();
-    if (!forwarded && laterNow() !== null && later === null) {
+    const again = together?.later !== undefined;
+    const later = forwarded ? null : again ? together!.later! : takeLaterFor();
+    if (!forwarded && !again && laterNow() !== null && later === null) {
       picked.close?.();
       return;
     }
     // The stopwatch's time goes with it, now or later, and the stopwatch is off again.
-    const lasts = forwarded ? 0 : takeVanish();
+    const lasts = forwarded ? 0 : (together?.lasts ?? takeVanish());
+    const answers: Parts = forwarded ? { forwarded } : (together?.parts ?? answering(peer));
+    if (together) Object.assign(together, { later, lasts, parts: {} });
     if (later !== null) {
       try {
         if (picked.source.size > most) throw new TooLargeError();
@@ -5694,7 +5753,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             setNote(what === 'photo' ? t('Encrypting the photo, {percent}%', { percent }) : t('Encrypting the file, {percent}%', { percent }));
           }
         });
-        await schedule(peer, later, { file: ref, lasts });
+        const kept = await schedule(peer, later, { file: ref, lasts, answers });
+        if (kept) went(kept);
       } catch (error) {
         setNote(error instanceof TooLargeError ? tooLargeToSend(most) : t('Not scheduled. {reason}', { reason: errorText(error) }));
       } finally {
@@ -5704,7 +5764,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     let kept: FileRef | null = null;
     let offer: FileOffer | null = null;
-    const parts: Parts = forwarded ? { forwarded } : answering(peer);
+    const parts: Parts = answers;
     const identity = peer.slice(CONTACT_PREFIX.length);
     const sealedAs = newTag();
     // How far it came, for the line that says why it waits (lib/waiting-why.ts).
@@ -5770,6 +5830,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const way = await handOver(e2e, target, identity, sealed, [sealed.packet], 'message', false, !!hiddenKey, false, wentStraight);
       addMessage(peer, '', true, sealed.tag, sealed.timer, undefined, sent.ref, 0, Date.now(), { ...parts, ...wayParts(way) });
       waitingGoes(peer, way);
+      went(sealed.tag);
       setReplying(null);
       kept = null;
       // Writing to a message request accepts it.
@@ -5797,6 +5858,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           return { sealed, packets: [sealed.packet] };
         });
         setNote(owedNote(peer, error));
+        went(sealedAs);
         return;
       }
       if (kept) await deleteChunks(kept.id, kept.count).catch(() => undefined);
@@ -5813,10 +5875,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         : nearby.hasSlow() && !hiddenKey
           ? t('Photos and files go through the server, which cannot be reached, and LoRa takes only text.')
           : t('Photos and files go through the server, which cannot be reached.');
-      if (!(await askToWait(what, reason))) {
+      if (!together?.waits && !(await askToWait(what, reason))) {
         setNote(t('Not sent.'));
         return;
       }
+      if (together) together.waits = true;
       try {
         const ref = await keepFile(picked.source, meta, (done, count) => {
           if (count > 1) {
@@ -5827,6 +5890,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         const waitsAs = newTag();
         tryFailed(waitsAs, error, step, failedAt);
         addMessage(peer, '', true, waitsAs, lasts || timerOf(peer), undefined, ref, WAITING, Date.now(), parts);
+        went(waitsAs);
         setReplying(null);
         const waits = toNostr
           ? what === 'photo' ? t('The photo waits, and goes by itself once Nostr can take it.') : t('The file waits, and goes by itself once Nostr can take it.')
@@ -5848,14 +5912,19 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // A photo from the gallery or the camera; `hidden`, blurred till tapped; `once`, to see once (lib/see-once.ts).
+  // Looked at first, several together, with words (components/photos-sheet.tsx).
   function sendPhoto(from: 'photos' | 'camera', hidden = false, once = false) {
+    const to = selectedContact;
     afterSheet(() =>
-      void sendAttachment('photo', async () => {
-        const photo = await pickPhoto(from, quality);
-        return photo && { name: photo.name, mime: photo.mime, source: bytesSource(photo.bytes), w: photo.w, h: photo.h, ...(hidden || once ? { hidden: true as const } : {}), ...(once ? { once: true as const } : photo.tb && !hidden ? { tb: photo.tb } : {}) };
-      }),
+      void photosSheet
+        .ask(from, selectedName, once ? { words: false, most: 1 } : hidden ? { words: false } : {})
+        .then((chosen) => chosen && sendPhotosNow.current(chosen.photos, chosen.words, { ...(hidden || once ? { hidden: true as const } : {}), ...(once ? { once: true as const } : {}) }, to))
+        .catch((error) => setNote(error instanceof NoCameraError ? error.message : t('Cannot open it. {error}', { error: errorText(error) }))),
     );
   }
+  // As the chat is once the sheet closes, not as it was when it opened.
+  const sendPhotosNow = useRef(sendPhotos);
+  sendPhotosNow.current = sendPhotos;
 
   function sendPickedFile() {
     afterSheet(() =>
@@ -6008,6 +6077,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // when it opens.
   useEffect(() => {
     clearLeftovers();
+    clearChosen();
     return () => {
       stopPlaying.current?.();
       holding.current = false;
@@ -7184,7 +7254,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     else if (message) goTo(message.peer, message.tag);
   };
   // The thread's rows for its list, the oldest first: what was imported, then the chat (lib/thread-rows.ts).
-  const rows = useMemo(() => threadRows(imported, lines), [imported, lines]);
+  // Photos sent together are one row of it, with the words they went with (lib/albums.ts).
+  const { rows, home: albumHome } = useMemo(
+    () =>
+      gatherAlbums(threadRows(imported, lines), (row) => {
+        if (row.kind !== 'line' || row.line.kind !== 'chat') return null;
+        const m = row.line.message;
+        return { message: m, view: { tag: m.tag, writer: m.mine ? 'me' : '', at: m.at, al: m.file?.al, re: m.re, words: !!m.text && !m.file && !m.voice && !m.sticker && !m.place && !m.poll && !m.pay && !m.card } };
+      }),
+    [imported, lines],
+  );
+  albumHomeNow.current = albumHome;
   // The chat opened at a message (a starred one, or one found): gone to once the thread has settled.
   useEffect(() => {
     const wanted = goal.current;
@@ -7231,8 +7311,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     for (const i of nearRows(from, to, all.length, 15)) {
       const row = all[i];
       if (row.kind === 'line' && row.line.kind === 'chat') {
-        const file = row.line.message.file;
-        if (file?.kind === 'photo' && !file.from && !file.once) files.push(file);
+        for (const { file } of row.album ?? [row.line.message]) if (file?.kind === 'photo' && !file.from && !file.once) files.push(file);
       } else if (row.kind === 'imported') for (const file of row.message.files) if (file.kind === 'photo') files.push(file);
       if (files.length >= NEAR_PHOTOS) break;
     }
@@ -7387,7 +7466,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     let sending = Promise.resolve();
     for (let shared = takeShared(peer); shared; shared = takeShared(peer)) {
       const one = shared;
-      sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), peer));
+      sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), peer, false, one.al ? { al: one.al } : undefined));
     }
   }, [focused, e2e, selectedContact]);
   const talkie = selectedContact ? talkies.has(selectedContact) : false;
@@ -8773,7 +8852,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   // The thread's rows as its list draws them (components/message-list.tsx), each by its place among
   // the rows: what was imported, with its line above and «Continued in Erevos», then the chat.
-  const drawRow = (row: ThreadRow<Message, LinkedMessage>) => {
+  const drawRow = (row: ThreadRow<Message, LinkedMessage> & Gathered<Message>) => {
     if (row.kind === 'importedHead') {
       return (
         <Text variant="caption" tone="muted" style={styles.divider}>
@@ -8818,7 +8897,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     const { line, index: i } = row;
     const before = i === 0 ? undefined : lines[i - 1];
-    const after = lines[i + 1];
+    // After photos sent together comes what is after the last of them.
+    const after = lines[i + (row.album?.length ?? 1) + (row.said ? 1 : 0)];
     const newDay = !before || dayOf(before.at) !== dayOf(line.at);
     // The last of a run from one side gets the bubble's tail, and room after it; an SMS and a
     // message of the chat are never one run.
@@ -8835,11 +8915,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         name={selectedName}
         newDay={newDay}
         tail={tail}
-        lit={lit === message.id}
+        lit={lit === message.id || !!row.album?.some((m) => m.id === lit) || (!!row.said && row.said.id === lit)}
         played={voiceOf(message)?.played ?? null}
         rate={voiceOf(message)?.rate ?? 1}
         words={message.voice ? wordsOf.get(message.id) : undefined}
         photo={message.file ? photos[message.file.id] : undefined}
+        album={row.album}
+        said={row.said}
+        albumPhotos={row.album ? photos : undefined}
+        albumTaking={row.album ? taking : undefined}
+        chosenOnes={(row.album || row.said) && selection.on ? selection.chosen : undefined}
         taking={taking[`${message.peer}|${message.tag}`] ?? (message.file?.history ? shareShown[`${message.peer}|${message.tag}`] : undefined)}
         stranger={strangers.has(message.peer)}
         plays={lines.length - i <= PLAYS_LAST}
@@ -8859,7 +8944,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   };
   // Where the chat was left, as a row of the thread: the first of their messages that was new as it opened.
   const leftId = left.current.peer === selected && left.current.tag ? visible.find((m) => m.peer === selected && m.tag === left.current.tag)?.id : undefined;
-  const leftKey = leftId === undefined || !left.current.tag ? null : rowKeyOf(left.current.tag, leftId);
+  const leftKey = leftId === undefined || !left.current.tag ? null : (albumHome.get(left.current.tag) ?? rowKeyOf(left.current.tag, leftId));
 
   return (
     <SwipeBack onBack={goBack}>
@@ -10069,6 +10154,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         <ReminderForSheet visible={remindingThem && shown} onClose={() => setRemindingThem(false)} onSend={sendReminderFor} />
         <IcsSheet events={shown ? icsEvents : null} at={remindPlace(hiddenKey ? 'place' : 'space')} onClose={() => setIcsEvents(null)} say={setNote} />
         <PollSheet visible={polling && shown} onClose={() => setPolling(false)} onSend={sendPoll} />
+        {photosSheet.sheet}
         <SketchSheet visible={sketching && shown} onClose={() => setSketching(false)} onSend={sendSketch} />
         {air.screens}
         <CardSheet visible={sharingCard && shown} onClose={() => setSharingCard(false)} onSend={sendCard} among={among} />

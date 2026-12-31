@@ -202,6 +202,10 @@ type Device = {
   nearbyAppProgress?(): { received: number; total: number };
   /** Stops taking it. */
   cancelNearbyApp?(): void;
+  /** The photo at `uri` cut, drawn on and covered as `marks` say (lib/photo-marks.ts, JSON), as a new JPEG in the cache; null when it cannot be read (PhotoMarks.kt). Missing in a build before it. */
+  markPhoto?(uri: string, marks: string): Promise<{ uri: string; w: number; h: number } | null>;
+  /** The faces that look at the camera in the photo at `uri`, found by Android on the phone: the middle of the eyes and how far apart they are, in points of a picture `w` by `h`. Missing in a build before it. */
+  findFaces?(uri: string): Promise<{ w: number; h: number; faces: { x: number; y: number; eyes: number }[] } | null>;
   /** Starts recording a voice message as Ogg/Opus, smaller with `talk` (Voice.kt): its file's uri, or null before Android 10 or when it could not start. Missing in a build before it. */
   voiceStart?(talk: boolean): Promise<string | null>;
   /** How loud the recording was since last asked, dBFS (-160 for silence); null when none is recording. */

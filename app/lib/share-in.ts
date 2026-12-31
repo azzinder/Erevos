@@ -6,6 +6,7 @@ import { File, FileMode, Paths } from 'expo-file-system';
 
 import { cleanFileName, cleanMime, mimeOf, type FileRef } from '../lock/attachment-files';
 import { collectionNative, type SealedRef } from '../modules/erevos-collection';
+import { ALBUM_MOST, markTogether } from './albums';
 import { bytesSource, eachPiece, refSource, type Source } from './attachments';
 import { fromBase64, randomBytes, toHex } from './crypto';
 import { loadPhotoQuality } from './photo-quality';
@@ -34,8 +35,9 @@ import { whilePicking } from './picking';
  * goes, with no copy; with a photo's size when it is known (`w`, `h`; in the desktop app,
  * share-in.web.ts). `review`: a photo or video another camera just took, cleaned as it came
  * (ReviewActivity.kt), whose original the gallery may delete once the Collection keeps it.
+ * `al`: the mark of the photos that go together (lib/albums.ts), set as several are handed on.
  */
-export type SharedFile = { file: string; name: string; mime: string; held?: Source; sealed?: SealedRef; thumb?: Uint8Array; w?: number; h?: number; review?: boolean };
+export type SharedFile = { file: string; name: string; mime: string; held?: Source; sealed?: SealedRef; thumb?: Uint8Array; w?: number; h?: number; review?: boolean; al?: string };
 
 /** A shared photo or file read to send: close it once sent, and its copy goes. */
 export type SharedSource = { name: string; mime: string; source: Source; w?: number; h?: number; close(): void };
@@ -79,6 +81,21 @@ export function sharedFileOf(params: { file?: string; sealed?: string; name?: st
   return { file, name, mime };
 }
 
+/**
+ * All the photos and files a share link names: the first as sharedFileOf reads it, and the others
+ * (`more`, their ids, several shared at once) by the names and types waiting beside their keys.
+ */
+export function sharedFilesOf(params: { file?: string; sealed?: string; name?: string; mime?: string; more?: string }): SharedFile[] {
+  const first = sharedFileOf(params);
+  if (!first) return [];
+  const ids = [...new Set((params.more ?? '').split(',').filter((id) => SEALED.test(id) && id !== first.sealed?.id))].slice(0, ALBUM_MOST - 1);
+  const more = ids.flatMap((id) => {
+    const waiting = collectionNative?.sharedFile?.(id);
+    return waiting ? (sharedFileOf({ sealed: id, name: waiting.name, mime: waiting.mime }) ?? []) : [];
+  });
+  return [first, ...more];
+}
+
 // The shared file as its chunks are read.
 const sealedFile = (shared: SharedFile & { sealed: SealedRef }): FileRef => ({ name: shared.name, mime: shared.mime, kind: 'file', ...shared.sealed });
 
@@ -110,10 +127,11 @@ let handed: { to: string; shared: SharedFile[]; until: number } | null = null;
 
 /**
  * Hands a shared photo or file to the screen of `to` about to open: `contact:` and a contact's identity, or `group:` and a group's id.
- * Several (as when files of the Collection are sent) are taken one after another.
+ * Several (as when files of the Collection are sent, or an app shares many) are taken one after
+ * another; two photos or more of them go together, as photos picked together do.
  */
 export function handShared(to: string, shared: SharedFile | SharedFile[], now = Date.now()): void {
-  handed = { to, shared: Array.isArray(shared) ? [...shared] : [shared], until: now + FRESH };
+  handed = { to, shared: markTogether(Array.isArray(shared) ? shared : [shared], isSharedPhoto), until: now + FRESH };
 }
 
 /** The next photo or file handed to `to`, once each: it is let go as it is read, so it goes only once. */

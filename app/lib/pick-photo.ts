@@ -91,8 +91,32 @@ async function readyPhoto(asset: Pick<ImagePicker.ImagePickerAsset, 'uri' | 'mim
   return reencode(asset.uri, 100);
 }
 
-/** Picks a photo from the phone's photos or takes one, or null if the owner went back. */
-export async function pickPhoto(from: 'photos' | 'camera', quality: PhotoQuality): Promise<PickedPhoto | null> {
+/** A photo chosen and not sent yet: its copy in Erevos's cache, its size as it shows, and letting the copy go. */
+export type ChosenPhoto = { uri: string; w: number; h: number; mime: string; drop: () => void };
+
+/** The photo at `uri`, a copy of Erevos's own in its cache, which `drop` deletes. */
+export function fileChosen(uri: string, w: number, h: number, mime: string): ChosenPhoto {
+  return {
+    uri,
+    w,
+    h,
+    mime,
+    drop: () => {
+      try {
+        const copy = new File(uri);
+        if (uri.startsWith(Paths.cache.uri) && copy.exists) copy.delete();
+      } catch {
+        // Cleared by the system already.
+      }
+    },
+  };
+}
+
+/** Makes a photo chosen ready to send, at `quality`. */
+export const readyChosen = (photo: ChosenPhoto, quality: PhotoQuality): Promise<PickedPhoto> => preparePhoto({ uri: photo.uri, mimeType: photo.mime, width: photo.w, height: photo.h }, quality);
+
+/** Photos picked from the phone's, up to `most`, or one taken; none when the owner went back. Each is let go of (`drop`) once it went. */
+export async function choosePhotos(from: 'photos' | 'camera', most: number): Promise<ChosenPhoto[]> {
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, exif: false, allowsEditing: false };
   let picked: ImagePicker.ImagePickerResult;
   if (from === 'camera') {
@@ -100,15 +124,31 @@ export async function pickPhoto(from: 'photos' | 'camera', quality: PhotoQuality
     if (!allowed.granted) throw new NoCameraError();
     picked = await whilePicking(() => ImagePicker.launchCameraAsync(options));
   } else {
-    picked = await whilePicking(() => ImagePicker.launchImageLibraryAsync(options));
+    picked = await whilePicking(() => ImagePicker.launchImageLibraryAsync({ ...options, ...(most > 1 ? { allowsMultipleSelection: true, selectionLimit: most, orderedSelection: true } : {}) }));
   }
-  const asset = picked.canceled ? null : picked.assets[0];
-  if (!asset) return null;
+  const chosen = (picked.canceled ? [] : picked.assets).map((asset) => fileChosen(asset.uri, asset.width, asset.height, asset.mimeType ?? 'image/jpeg'));
+  // An older Android's own chooser may give more than asked.
+  chosen.slice(most).forEach((one) => one.drop());
+  return chosen.slice(0, most);
+}
+
+/** Picks a photo from the phone's photos or takes one, or null if the owner went back. */
+export async function pickPhoto(from: 'photos' | 'camera', quality: PhotoQuality): Promise<PickedPhoto | null> {
+  const [photo] = await choosePhotos(from, 1);
+  if (!photo) return null;
   try {
-    return await preparePhoto(asset, quality);
+    return await readyChosen(photo, quality);
   } finally {
     // The copy the picker left in the cache.
-    const copy = new File(asset.uri);
-    if (asset.uri.startsWith(Paths.cache.uri) && copy.exists) copy.delete();
+    photo.drop();
+  }
+}
+
+/** The same, letting the photo chosen go once it is ready, or could not be made so. */
+export async function readyAndDrop(photo: ChosenPhoto, quality: PhotoQuality): Promise<PickedPhoto> {
+  try {
+    return await readyChosen(photo, quality);
+  } finally {
+    photo.drop();
   }
 }
