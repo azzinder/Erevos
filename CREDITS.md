@@ -417,7 +417,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [jest-worker](https://github.com/jestjs/jest) | 29.7.0 | MIT |
 | [jimp-compact](https://github.com/nuxt-community/jimp-compact) | 0.16.1 | MIT |
 | [js-tokens](https://github.com/lydell/js-tokens) | 4.0.0 | MIT |
-| [js-yaml](https://github.com/nodeca/js-yaml) | 4.3.2 | MIT |
+| [js-yaml](https://github.com/nodeca/js-yaml) | 4.3.3 | MIT |
 | [jsc-safe-url](https://github.com/robhogan/jsc-safe-url) | 0.2.4 | 0BSD |
 | [jsesc](https://github.com/mathiasbynens/jsesc) | 3.1.0 | MIT |
 | [json5](https://github.com/json5/json5) | 2.2.3 | MIT |
@@ -632,8 +632,8 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [whatwg-url-minimum](https://github.com/expo/whatwg-url-minimum) | 0.2.0 | MIT |
 | [which](https://github.com/isaacs/node-which) | 2.0.2 | ISC |
 | [wrap-ansi](https://github.com/chalk/wrap-ansi) | 7.0.0 | MIT |
-| [ws](https://github.com/websockets/ws) | 7.5.14 | MIT |
-| [ws](https://github.com/websockets/ws) | 8.23.1 | MIT |
+| [ws](https://github.com/websockets/ws) | 7.5.16 | MIT |
+| [ws](https://github.com/websockets/ws) | 8.23.4 | MIT |
 | [xcode](https://github.com/apache/cordova-node-xcode) | 4.0.0 | Apache-2.0 |
 | [xml2js](https://github.com/Leonidas-from-XIV/node-xml2js) | 0.6.0 | MIT |
 | [xmlbuilder](https://github.com/oozcitak/xmlbuilder-js) | 11.0.1 | MIT |
