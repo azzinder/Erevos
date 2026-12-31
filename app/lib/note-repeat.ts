@@ -28,7 +28,7 @@ export function everyOfText(text: unknown): Every | null {
 export const everyText = (every: Every): string => `${every.n}${every.u}`;
 
 /** `from` moved on `count` times `every`, on its clock time, the day of the month kept where the month has it. */
-function moved(from: number, every: Every, count: number): number {
+export function moved(from: number, every: Every, count: number): number {
   const d = new Date(from);
   if (every.u === 'd' || every.u === 'w') {
     d.setDate(d.getDate() + count * every.n * (every.u === 'w' ? 7 : 1));

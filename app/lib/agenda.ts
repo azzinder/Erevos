@@ -1,0 +1,212 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { dueOf, longOf, startOf, type NoteEvent } from './note-event';
+import { moved, type Every } from './note-repeat';
+
+// The Agenda of Chat with myself (components/agenda.tsx): what its list and its week show, from the
+// notes that have a time (lock/myself-data.ts) and from the phone's or a link's other calendars
+// (lib/other-calendars.ts), which are only read. Days are the phone's own, as its clock shows them,
+// so a week with a change of the clocks has its days whole. Self-contained on purpose, so it can
+// run under plain Node for checks.
+
+const MINUTE = 60_000;
+export const DAY_MINUTES = 24 * 60;
+/** Dragged, an event stops at every quarter of an hour. */
+export const SNAP = 15;
+/** Overlapping events stand side by side, this many at most; the rest are behind the last. */
+export const MOST_LANES = 4;
+
+/** One time of an event, as it shows: `note`, the note it is; `from`, the calendar it is read from. */
+export type AgendaItem = {
+  /** The same at each look: the note or event, and when. */
+  key: string;
+  title: string;
+  start: number;
+  /** Minutes; none for a plain reminder. */
+  long: number;
+  allDay: boolean;
+  place?: string;
+  note?: string;
+  /** It came and was not seen yet. */
+  missed?: true;
+  every?: Every;
+  /** The chat it was agreed in. */
+  chat?: string;
+  /** The first time of its note, which is what a change changes. */
+  first?: true;
+  from?: { name: string; hue: number };
+};
+
+export type AgendaNote = { id: string; text: string; due?: number; every?: Every; told?: true; ev?: NoteEvent; pin?: unknown; voice?: unknown; d?: string; file?: { name?: string } };
+
+/** The first moment of the day `at` is in, `days` later. */
+export function dayOf(at: number, days = 0): number {
+  const d = new Date(at);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days).getTime();
+}
+
+/** The Monday the week of `at` starts with, `weeks` later. */
+export function weekOf(at: number, weeks = 0): number {
+  const d = new Date(at);
+  return dayOf(at, -((d.getDay() + 6) % 7) + weeks * 7);
+}
+
+/** How many days `b` is after `a`, by the calendar: a day of 23 or 25 hours is one. */
+export function daysBetween(a: number, b: number): number {
+  const [x, y] = [new Date(a), new Date(b)];
+  return Math.round((Date.UTC(y.getFullYear(), y.getMonth(), y.getDate()) - Date.UTC(x.getFullYear(), x.getMonth(), x.getDate())) / 86_400_000);
+}
+
+/** The minutes into its day, as the clock shows them. */
+export const minutesOf = (at: number): number => {
+  const d = new Date(at);
+  return d.getHours() * 60 + d.getMinutes();
+};
+
+/** Whether [start, start + long) touches [from, to); one with no length counts by its start. */
+const touches = (start: number, long: number, from: number, to: number) => start < to && (long > 0 ? start + long * MINUTE > from : start >= from);
+
+/** The most times of one repeating event looked at for one view. */
+const MOST_TIMES = 1000;
+
+/**
+ * The times from `from` until `to` of the notes that have one, in order, those of one that comes
+ * again each; `title` says what a note without words is.
+ */
+export function agendaOf(notes: readonly AgendaNote[], from: number, to: number, title: (note: AgendaNote) => string, now = Date.now()): AgendaItem[] {
+  const out: AgendaItem[] = [];
+  for (const note of notes) {
+    if (note.due === undefined) continue;
+    const start = startOf(note);
+    const long = longOf(note);
+    for (let n = 0; n < (note.every ? MOST_TIMES : 1); n++) {
+      const at = n === 0 ? start : moved(start, note.every!, n);
+      if (at >= to) break;
+      if (!touches(at, long, from, to)) continue;
+      out.push({
+        key: `${note.id}|${at}`,
+        title: title(note),
+        start: at,
+        long,
+        allDay: !!note.ev?.a,
+        note: note.id,
+        ...(note.ev?.p ? { place: note.ev.p } : {}),
+        ...(n === 0 ? { first: true as const } : {}),
+        ...(n === 0 && !note.told && !note.ev?.q && note.due <= now ? { missed: true as const } : {}),
+        ...(note.every ? { every: note.every } : {}),
+        ...(note.ev?.c ? { chat: note.ev.c } : {}),
+      });
+    }
+  }
+  return inOrder(out);
+}
+
+/** By when they start, whole days first, then by name, so two at once never change places. */
+export const inOrder = (items: AgendaItem[]): AgendaItem[] =>
+  items.sort((a, b) => a.start - b.start || Number(b.allDay) - Number(a.allDay) || a.title.localeCompare(b.title) || (a.key < b.key ? -1 : 1));
+
+export type AgendaPart = 'missed' | 'today' | 'tomorrow' | 'week' | 'later';
+
+/**
+ * The list: those missed first, then today's, tomorrow's, the rest of this week's and later ones.
+ * One that ended is not in it, unless its reminder was missed; of one that comes again, only its
+ * next time, so a daily one does not fill it.
+ */
+export function agendaList(items: readonly AgendaItem[], now = Date.now()): { part: AgendaPart; items: AgendaItem[] }[] {
+  const parts: Record<AgendaPart, AgendaItem[]> = { missed: [], today: [], tomorrow: [], week: [], later: [] };
+  const [tomorrow, after, nextWeek] = [dayOf(now, 1), dayOf(now, 2), weekOf(now, 1)];
+  const once = new Set<string>();
+  for (const item of items) {
+    const over = item.start + item.long * MINUTE <= now && !(item.allDay && item.start >= dayOf(now));
+    if (item.missed && item.start <= now) {
+      parts.missed.push(item);
+      continue;
+    }
+    if (over) continue;
+    if (item.every && item.note) {
+      if (once.has(item.note)) continue;
+      once.add(item.note);
+    }
+    parts[item.start < tomorrow ? 'today' : item.start < after ? 'tomorrow' : item.start < nextWeek ? 'week' : 'later'].push(item);
+  }
+  return (Object.keys(parts) as AgendaPart[]).filter((part) => parts[part].length > 0).map((part) => ({ part, items: parts[part] }));
+}
+
+/** An event in a day of the week's grid: its minutes from the day's start, and its place among those at once. */
+export type Placed = { item: AgendaItem; top: number; bottom: number; lane: number; lanes: number };
+
+/** The least an event is drawn as, minutes, so a plain reminder can be read and held. */
+export const LEAST_DRAWN = 30;
+
+/**
+ * A day's events in its column: each from when it starts in it to when it ends, those at once side
+ * by side in `lanes`. Whole days, and those of a day or longer, are not here (`wholeDays`).
+ */
+export function columnOf(items: readonly AgendaItem[], day: number): Placed[] {
+  const next = dayOf(day, 1);
+  const placed: Placed[] = [];
+  const here = items
+    .filter((item) => !isWhole(item) && touches(item.start, item.long, day, next))
+    .map((item) => {
+      const top = item.start < day ? 0 : minutesOf(item.start);
+      const end = item.start + item.long * MINUTE;
+      const bottom = end >= next ? DAY_MINUTES : end <= day ? 0 : minutesOf(end);
+      // The hour the clocks go back shows twice: an end before its start by the clock is drawn at its length.
+      const drawn = Math.min(DAY_MINUTES, Math.max(bottom, top + LEAST_DRAWN));
+      return { item, top: Math.min(top, DAY_MINUTES - LEAST_DRAWN), bottom: drawn };
+    })
+    .sort((a, b) => a.top - b.top || b.bottom - a.bottom);
+  let group: Placed[] = [];
+  let ends: number[] = [];
+  const close = () => {
+    for (const one of group) one.lanes = ends.length;
+    placed.push(...group);
+    group = [];
+    ends = [];
+  };
+  for (const { item, top, bottom } of here) {
+    if (ends.length > 0 && top >= Math.max(...ends)) close();
+    let lane = ends.findIndex((end) => end <= top);
+    if (lane < 0) lane = ends.length < MOST_LANES ? ends.length : MOST_LANES - 1;
+    ends[lane] = Math.max(ends[lane] ?? 0, bottom);
+    group.push({ item, top, bottom, lane, lanes: 1 });
+  }
+  close();
+  return placed;
+}
+
+/** Whether it goes in the row of whole days above the grid. */
+export const isWhole = (item: Pick<AgendaItem, 'allDay' | 'long'>): boolean => item.allDay || item.long >= DAY_MINUTES;
+
+/** A day's whole-day events. */
+export const wholeDays = (items: readonly AgendaItem[], day: number): AgendaItem[] => items.filter((item) => isWhole(item) && touches(item.start, item.long, day, dayOf(day, 1)));
+
+/**
+ * When an event dragged `days` columns and `minutes` down starts, by the clock: on a quarter of an
+ * hour once its time changes, and never out of its day.
+ */
+export function draggedTo(start: number, days: number, minutes: number): number {
+  const d = new Date(start);
+  const was = minutesOf(start);
+  const moved = Math.round((was + minutes) / SNAP) * SNAP;
+  const at = Math.abs(minutes) < SNAP / 2 ? was : Math.max(0, Math.min(DAY_MINUTES - SNAP, moved));
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, 0, at).getTime();
+}
+
+/**
+ * What a change of when an event starts makes of its note: its reminder's time. Of one that comes
+ * again, dragged by one of its later times (`was`), its first time moves by as much, by the clock,
+ * so the whole row moves. A reminder moved to a time gone by is not told as missed.
+ */
+export function movedNote(note: AgendaNote, was: number, start: number, now = Date.now()): { due: number; told: boolean } {
+  const first = startOf(note);
+  let at = start;
+  if (note.every && was !== first) {
+    const d = new Date(first);
+    at = new Date(d.getFullYear(), d.getMonth(), d.getDate() + daysBetween(was, start), 0, minutesOf(first) + minutesOf(start) - minutesOf(was)).getTime();
+  }
+  const due = dueOf(at, note.ev ?? { b: 0 });
+  return { due, told: !note.every && due <= now };
+}

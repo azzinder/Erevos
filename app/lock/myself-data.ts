@@ -7,6 +7,7 @@ import { t } from '../lib/i18n';
 import { baseOf, mergeLines } from '../lib/note-merge';
 import { isPacked } from '../lib/drawing';
 import { checkedNotePin, type NotePin } from '../lib/note-pin';
+import { checkedEvent, type NoteEvent } from '../lib/note-event';
 import { isEvery, nextDue, type Every } from '../lib/note-repeat';
 
 import { deleteChunks, isFileRef, type FileRef } from './attachment-files';
@@ -76,6 +77,8 @@ export type Note = {
    * on it too since keeps both.
    */
   da?: string[];
+  /** What makes it an event of the Agenda (lib/note-event.ts), only beside `due`; one that came wrong is left out, the note staying. */
+  ev?: NoteEvent;
 };
 
 /** An earlier version of a note's words, and until when it was so (#231). */
@@ -178,7 +181,8 @@ function isNote(value: unknown): value is Note {
 }
 
 /** Only a note's own fields, those it has. */
-function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e, pin, a, u, k, kv, d, da }: Note): Note {
+function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e, pin, a, u, k, kv, d, da, ev }: Note): Note {
+  const event = due !== undefined && ev !== undefined ? checkedEvent(ev) : null;
   return {
     id,
     at,
@@ -198,6 +202,7 @@ function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e, p
     ...(k ? { k, ...(kv ? { kv: [kv[0], kv[1]] as [string, string] } : {}) } : {}),
     // A drawing is a note of its own kind: never with a photo, a file, a voice message or a PIN.
     ...(d && !file && !voice && !pin ? { d, ...(da && da.length > 0 ? { da } : {}) } : {}),
+    ...(event ? { ev: event } : {}),
   };
 }
 
@@ -306,15 +311,15 @@ const stampNow = (data: NotesData): number => Math.max(Date.now(), (data.last ??
 const store = sealedFile({ name: FILE, empty: { notes: [] } as NotesData, checked, block: BLOCK });
 
 /** Whether a note's reminder has come and was not seen yet: Chat with myself was not opened since. */
-export const isDue = (note: Note, now = Date.now()): boolean => note.due !== undefined && !note.told && note.due <= now;
+export const isDue = (note: Note, now = Date.now()): boolean => note.due !== undefined && !note.told && !note.ev?.q && note.due <= now;
 
 /** Whether a note still waits to remind. */
-export const isWaiting = (note: Note, now = Date.now()): boolean => note.due !== undefined && !note.told && note.due > now;
+export const isWaiting = (note: Note, now = Date.now()): boolean => note.due !== undefined && !note.told && !note.ev?.q && note.due > now;
 
 /** What the home screen's row shows: the last note, the reminders that came, and when the next comes. */
 export function notesSummary(notes: Note[], now = Date.now()): { last: Note | null; due: Note[]; next: number | null } {
   const waiting = notes.filter((note) => isWaiting(note, now)).map((note) => note.due!);
-  return { last: notes[notes.length - 1] ?? null, due: notes.filter((note) => isDue(note, now)), next: waiting.length > 0 ? Math.min(...waiting) : null };
+  return { last: [...notes].reverse().find((note) => !note.ev) ?? null, due: notes.filter((note) => isDue(note, now)), next: waiting.length > 0 ? Math.min(...waiting) : null };
 }
 
 // Changes to a place's notes run one after another, each on what the one before left.
@@ -411,6 +416,7 @@ export function changeNote(place: NotesPlace, id: string, { due, told, folder }:
     if (due === null) {
       delete note.due;
       delete note.every;
+      delete note.ev;
     }
     else if (due !== undefined) note.due = due;
     if (due !== undefined) delete note.told;
@@ -426,6 +432,39 @@ export function changeNote(place: NotesPlace, id: string, { due, told, folder }:
     await store.save(holder, space, key, { ...data, notes: next, last: v });
     written(place);
     return next[at];
+  });
+}
+
+/** What a change to an event says anew: its words, its start's reminder, how often, and its fields. */
+export type EventChange = { text?: string; due?: number; every?: Every | null; ev?: NoteEvent; told?: boolean };
+
+/**
+ * Changes an event of the Agenda, in one change: what is said of it, the rest as it was. A new time
+ * waits again, unless it has gone by (`told`). The note as it was and as it is, or null when it is gone.
+ */
+export function changeEvent(place: NotesPlace, id: string, { text, due, every, ev, told }: EventChange): Promise<{ was: Note; is: Note } | null> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    const at = data.notes.findIndex((note) => note.id === id);
+    if (at < 0) return null;
+    const was = data.notes[at];
+    const v = stampNow(data);
+    const note: Note = { ...was, v, o: true, ...(due !== undefined ? { due } : {}), ...(ev ? { ev } : {}) };
+    if (every === null) delete note.every;
+    else if (every) note.every = every;
+    if (due !== undefined || told === false) delete note.told;
+    if (told === true) note.told = true;
+    const words = text?.slice(0, MAX_NOTE_TEXT);
+    if (words !== undefined && words !== was.text && !was.pin) {
+      note.text = words;
+      note.a = ancestry([baseOf(was.text)], was.a);
+    }
+    const notes = [...data.notes];
+    notes[at] = clean(note);
+    await store.save(holder, space, key, { ...data, notes, last: v });
+    written(place);
+    return { was, is: notes[at] };
   });
 }
 
@@ -765,7 +804,9 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
           copy = clean({ id: newNoteId(), at: kept.at, text: kept.text, d: kept.d, ...(kept.da ? { da: kept.da } : {}), ...(kept.folder ? { folder: kept.folder } : {}), ...(kept.e !== undefined ? { e: kept.e } : {}) });
         }
       }
-      const words = { text: note.text.slice(0, MAX_NOTE_TEXT), due: note.due, every: note.every, told: note.told, folder, v: note.v, e, pin: note.pin, a: note.a, u: note.u ?? kept?.u, ...drawing };
+      const words = { text: note.text.slice(0, MAX_NOTE_TEXT), due: note.due, every: note.every, told: note.told, folder, v: note.v, e, pin: note.pin, a: note.a, u: note.u ?? kept?.u, ...drawing,
+        // An event's fields: none said, as a device from before the Agenda never does, leaves them as kept while it still has a time.
+        ev: note.ev ?? kept?.ev };
       if (copy) {
         // Right after the one it came from; a change made here, which goes to the other devices.
         notes = [...notes.slice(0, at + 1), copy, ...notes.slice(at + 1)];

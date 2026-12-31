@@ -27,11 +27,11 @@ export function isIcs(file: { mime?: string; name?: string }): boolean {
 }
 
 // Lines as written, folded lines put back together.
-function unfold(text: string): string[] {
+export function unfold(text: string): string[] {
   return text.replace(/\r\n|\r/g, '\n').replace(/\n[ \t]/g, '').split('\n');
 }
 
-const unescape = (value: string) => value.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1').trim();
+export const unescape = (value: string) => value.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1').trim();
 
 // The Windows names Outlook and Exchange write for the zones most met here, as IANA names.
 const WINDOWS_ZONES: Record<string, string> = {
@@ -111,7 +111,7 @@ export function zonedTime(zone: string, y: number, mo: number, d: number, h: num
 
 // A DATE or DATE-TIME: UTC with Z, in its zone with TZID, else the phone's own time.
 /** How many days month `mo` (0 to 11) of year `y` has. */
-function daysIn(y: number, mo: number): number {
+export function daysIn(y: number, mo: number): number {
   return new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
 }
 
@@ -136,7 +136,7 @@ function timeOf(value: string, zone?: string): { at: number; allDay: boolean; zo
 }
 
 // A TRIGGER's duration, such as -PT15M or -P1D: milliseconds, before (negative) or after.
-function durationOf(value: string): number | null {
+export function durationOf(value: string): number | null {
   const m = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(value.trim());
   if (!m) return null;
   const ms = ((Number(m[2] ?? 0) * 7 + Number(m[3] ?? 0)) * 24 * 3600 + Number(m[4] ?? 0) * 3600 + Number(m[5] ?? 0) * 60 + Number(m[6] ?? 0)) * 1000;
