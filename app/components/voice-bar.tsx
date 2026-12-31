@@ -9,6 +9,8 @@ import { currentCall } from '../lib/call';
 import { onCallChange } from '../lib/calls';
 import { currentGroupCall } from '../lib/group-call';
 import { onGroupCallChange } from '../lib/group-calls';
+import { inMatrixCall, onMatrixCallChange } from '../lib/matrix-calls';
+import { stopReading } from '../lib/read-aloud';
 import { t } from '../lib/i18n';
 import { voiceDuration } from '../lib/voice';
 import { forgetHeard } from '../lib/voice-kept';
@@ -53,18 +55,21 @@ export function VoiceBar({ chat }: { chat?: string | null }) {
   );
 }
 
-/** With the space's screens, gone as it locks: what plays stops then, and as a call starts, and a recording kept is let go. */
+/** With the space's screens, gone as it locks: what plays or is read aloud stops then, and as a call rings or starts, and a recording kept is let go. */
 export function VoiceHost() {
   useEffect(() => {
     // A recording kept as the space before it locked, should any be left.
     forgetHeard();
     const quiet = () => {
-      if (currentCall() || currentGroupCall()) stopVoice();
+      if (!currentCall() && !currentGroupCall() && !inMatrixCall()) return;
+      stopVoice();
+      stopReading();
     };
-    const off = [onCallChange(quiet), onGroupCallChange(quiet)];
+    const off = [onCallChange(quiet), onGroupCallChange(quiet), onMatrixCallChange(quiet)];
     return () => {
       for (const one of off) one();
       stopVoice();
+      stopReading();
       forgetHeard();
     };
   }, []);

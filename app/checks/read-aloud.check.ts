@@ -35,6 +35,12 @@ test('it stops as the chat or the group is left, as the hidden chats close, and 
   assert.match(source('lib/read-aloud.ts'), /state !== 'active'\) stopReading\(\)/);
 });
 
+test('it stops as a call rings or starts, of a contact, a group or Matrix, as a voice message does', () => {
+  const bar = source('components/voice-bar.tsx');
+  assert.match(bar, /if \(!currentCall\(\) && !currentGroupCall\(\) && !inMatrixCall\(\)\) return;\s*stopVoice\(\);\s*stopReading\(\);/);
+  assert.match(bar, /\[onCallChange\(quiet\), onGroupCallChange\(quiet\), onMatrixCallChange\(quiet\)\]/);
+});
+
 test('an engine that never answers, or answers late, cannot speak over the next message', () => {
   const kotlin = source('modules/erevos-device/android/src/main/java/expo/modules/erevosdevice/ReadAloud.kt');
   assert.match(kotlin, /if \(mine != turn \|\| now == null\) return@post/);
