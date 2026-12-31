@@ -1034,12 +1034,16 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
           >
             {searching ? <CloseIcon color={colors.text} size={22} /> : <SearchIcon color={colors.text} size={22} />}
           </IconButton>
+          {part === 'notes' ? (
+          <>
           <IconButton label={t('Joplin and Markdown')} onPress={() => !filingBusy && setFiling(true)}>
             <DownloadIcon color={filingBusy ? colors.textMuted : colors.text} size={22} />
           </IconButton>
           <IconButton label={t('New folder')} onPress={() => setNaming({ from: null, name: '' })}>
             <FolderIcon color={colors.text} size={22} />
           </IconButton>
+          </>
+          ) : null}
           <IconButton label={t('Chat look')} onPress={() => setStyling(true)}>
             <ContrastIcon color={colors.text} size={22} />
           </IconButton>
@@ -1141,7 +1145,7 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
       </View>
       ) : null}
       {said ? (
-        <Text variant="caption" color={failed ? colors.danger : undefined} tone={failed ? undefined : 'muted'} style={styles.said}>
+        <Text variant="caption" color={failed ? colors.danger : undefined} tone={failed ? undefined : 'muted'} style={[styles.said, part === 'agenda' && { paddingVertical: space.sm }]}>
           {said}
         </Text>
       ) : null}

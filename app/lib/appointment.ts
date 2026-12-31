@@ -81,25 +81,34 @@ const no = (chose: number[] | undefined) => !!chose?.includes(NO);
 /**
  * Which of an appointment's messages holds now for this side, from all of its messages: the latest
  * that got a Yes, ours to theirs or anyone's to ours; null when none does, or its first sender
- * ended it. A change that follows counts only from who proposed it first, while a Yes of ours holds. `had`: it is in this
+ * ended it. One that had its Yes and was then ended by its sender takes the whole out, not only the
+ * new time: nobody comes to the time before it either. A change that follows counts only from who proposed it first, while a Yes of ours holds. `had`: it is in this
  * side's Agenda already, so a change counts also once the first messages disappeared from the chat.
  */
-export function agreedOf(messages: readonly Appointed[], had = false): Appointed | null {
+export const agreedOf = (messages: readonly Appointed[], had = false): Appointed | null => lastWord(messages, had).holds;
+
+/** `since`: when the message was written that holds, or took the whole out; the times before it are past. */
+function lastWord(messages: readonly Appointed[], had: boolean): { holds: Appointed | null; since: number } {
   const all = [...messages].sort((a, b) => a.at - b.at);
   const first = all[0];
-  if (!first || first.closed) return null;
+  if (!first || first.closed) return { holds: null, since: first ? Infinity : 0 };
+  let since = 0;
   let holds: Appointed | null = had && first.w.u && first.w.f && !no(first.mine) ? first : null;
   for (const m of all) {
-    if (m.closed) continue;
     const agreed = m.from === '' ? m.theirs.some(yes) : yes(m.mine);
+    if (m.closed) {
+      if (agreed) [holds, since] = [null, m.at];
+      continue;
+    }
     if (agreed) holds = m;
     else if (m.w.u && first.w.f && m.from === first.from && holds) {
       if (m.from === '') holds = m;
       // A No to the change takes the whole out: what it changed no longer holds either.
       else holds = no(m.mine) ? null : m;
     }
+    if (holds) since = holds.at;
   }
-  return holds;
+  return { holds, since };
 }
 
 /** How each message of a chat's appointments stands: `now`, it holds; `old`, a later one took its place; `open`, it waits for an answer or got a No. */
@@ -108,8 +117,8 @@ export function standing(messages: readonly Appointed[]): Map<string, 'now' | 'o
   for (const m of messages) chains.set(m.w.i, [...(chains.get(m.w.i) ?? []), m]);
   const out = new Map<string, 'now' | 'old' | 'open'>();
   for (const chain of chains.values()) {
-    const holds = agreedOf(chain);
-    for (const m of chain) out.set(m.tag, holds?.tag === m.tag ? 'now' : holds && m.at < holds.at ? 'old' : 'open');
+    const { holds, since } = lastWord(chain, false);
+    for (const m of chain) out.set(m.tag, holds?.tag === m.tag ? 'now' : m.at < since ? 'old' : 'open');
   }
   return out;
 }

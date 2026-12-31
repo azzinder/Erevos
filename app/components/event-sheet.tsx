@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { dayOf } from '../lib/agenda';
 import { appointmentPoll, clockOf, newAppointmentId, whenWords } from '../lib/appointment-words';
@@ -23,6 +23,9 @@ import { Button, Chip, Field, Input, Row, Sheet, Text } from './ui';
 // (components/appointment-card.tsx): when an event is and how long, what it is about and where, when
 // it reminds and how often it comes again; and what goes to a chat as an appointment, seen and
 // changed before it goes.
+
+/** How tall a sheet's fields may be before they scroll: most of the screen, its title and button left on it. */
+const useTall = () => Math.max(280, useWindowDimensions().height * 0.66);
 
 const LONGS = [30, 60, 90, 120, 180];
 
@@ -111,6 +114,7 @@ export function EventSheet({ note, start, others, visible, onSave, onClose, chil
   children?: React.ReactNode;
   everyWords: (every: Every) => string;
 }) {
+  const tall = useTall();
   const [text, setText] = useState('');
   const [when, setWhen] = useState<When>({ at: start, long: 60, allDay: false });
   const [where, setWhere] = useState('');
@@ -142,7 +146,7 @@ export function EventSheet({ note, start, others, visible, onSave, onClose, chil
   };
   return (
     <Sheet visible={visible} onClose={onClose} title={note ? t('Event') : t('New event')}>
-      <ScrollView nestedScrollEnabled style={{ maxHeight: 460 }} contentContainerStyle={{ gap: 14 }} keyboardShouldPersistTaps="handled">
+      <ScrollView nestedScrollEnabled style={{ maxHeight: tall }} contentContainerStyle={{ gap: 14 }} keyboardShouldPersistTaps="handled">
         <Input value={text} onChangeText={setText} maxLength={MOST_ABOUT} placeholder={t('What is it?')} accessibilityLabel={t('What is it?')} autoFocus={!note} />
         {others ? (
           <Text tone="muted">{`${whenWords(when.at, when.long, when.allDay)}${where ? `\n${where}` : ''}`}</Text>
@@ -186,6 +190,7 @@ export type Proposed = { poll: Poll; follow: { i: string; t?: string; p?: true }
  * or an event of another calendar, seen whole before it goes. `canFollow`: its changes can go too.
  */
 export function AppointmentSheet({ visible, draft, canFollow, onSend, onClose }: { visible: boolean; draft: Draft | null; canFollow: boolean; onSend: (proposed: Proposed) => void; onClose: () => void }) {
+  const tall = useTall();
   const [text, setText] = useState('');
   const [when, setWhen] = useState<When>({ at: firstLater(), long: 60, allDay: false });
   const [where, setWhere] = useState('');
@@ -219,7 +224,7 @@ export function AppointmentSheet({ visible, draft, canFollow, onSend, onClose }:
   };
   return (
     <Sheet visible={visible} onClose={onClose} title={again ? t('Propose a new time') : t('Propose an appointment')}>
-      <ScrollView nestedScrollEnabled style={{ maxHeight: 460 }} contentContainerStyle={{ gap: 14 }} keyboardShouldPersistTaps="handled">
+      <ScrollView nestedScrollEnabled style={{ maxHeight: tall }} contentContainerStyle={{ gap: 14 }} keyboardShouldPersistTaps="handled">
         {again && draft?.o ? <Text tone="muted">{t('Until they say Yes, it stays at {when}.', { when: `${laterDay(draft.o)} ${clockOf(draft.o)}` })}</Text> : null}
         <Input value={text} onChangeText={setText} maxLength={MOST_ABOUT} placeholder={t('What is it?')} accessibilityLabel={t('What is it?')} autoFocus={!draft} />
         <WhenField value={when} onChange={setWhen} />

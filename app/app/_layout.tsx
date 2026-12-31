@@ -8,6 +8,7 @@ import { BehindLock } from '../components/behind-lock';
 import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { startAppointed } from '../lib/appointed';
+import { followNow } from '../lib/calendar-now';
 import { AppState, Linking, Platform, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { forgetSosAlarms, prepareSosAlarm } from '../lib/sos-alarm';
@@ -196,6 +197,8 @@ AppState.addEventListener('change', (state) => {
   if (state === 'background') leftPicking = isPicking();
   // What was copied more than a minute ago goes, now that the clipboard can be reached (lib/clipboard.ts).
   if (state === 'active') copiedDue();
+  // An event of another calendar sent to a chat with its changes to follow (lib/calendar-now.ts).
+  if (state === 'active') followNow();
 });
 const lockAfterNow = () => (relockAfter() === 0 && (isPicking() || leftPicking) ? RELOCK_DEFAULT : relockAfter());
 // «At once» on Android counts only once Erevos is out of sight, as the phone's cover says

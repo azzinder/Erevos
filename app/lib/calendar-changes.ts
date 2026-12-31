@@ -4,7 +4,7 @@
 
 import { changeCalendars, loadCalendars, type NotesPlace } from '../lock/myself-data';
 import { appointmentPoll } from './appointment-words';
-import { followStep, saidOf } from './calendar-follow';
+import { followStep, nowIn, saidOf } from './calendar-follow';
 import type { Followed } from './calendar-links';
 import { pollWords } from './chat-parts';
 import { currentSpace } from '../lock/keys';
@@ -31,10 +31,10 @@ export function followChanges(place: NotesPlace, read: OtherCalendars | undefine
     if (followed.length === 0) return [];
     const calendars = read ?? new OtherCalendars(place);
     if (!read) await calendars.refresh();
-    const found = new Map((await calendars.times(now - 30 * DAY, now + 400 * DAY)).map((one) => [one.of, one]));
+    const found = await calendars.times(now - 30 * DAY, now + 400 * DAY);
     const missing: Missing[] = [];
     for (const one of followed) {
-      const there = found.get(one.of);
+      const there = nowIn(one, found);
       const step = followStep(one, there ? saidOf(there) : null, calendars.answered(one.of), now, t('No title'));
       const is = (f: Followed) => f.of === one.of && f.c === one.c && f.m === one.m;
       if (step.what === 'missing') missing.push(one);
@@ -48,7 +48,7 @@ export function followChanges(place: NotesPlace, read: OtherCalendars | undefine
           continue;
         }
       }
-      if (step.what === 'send' || step.what === 'note') await changeCalendars(place, (c) => ({ ...c, followed: c.followed.map((f) => (is(f) ? { ...f, said: step.said } : f)) }));
+      if (step.what === 'send' || step.what === 'note') await changeCalendars(place, (c) => ({ ...c, followed: c.followed.map((f) => (is(f) ? { ...f, of: there?.of ?? f.of, said: step.said } : f)) }));
     }
     return missing;
   };

@@ -123,3 +123,13 @@ test('one that does not remind is never missed, and the chat row shows the last 
   assert.equal(next, null);
   assert.equal(dueOf(at(6, 9), { b: 10 }), at(6, 8, 50));
 });
+
+test('a weekly event of another calendar shows its next time later on, not a year of them', () => {
+  const now = new Date(2026, 11, 28, 9).getTime();
+  const items = Array.from({ length: 30 }, (_, n) => ({ key: `k${n}`, title: 'Team', start: new Date(2026, 11, 28 + n * 7, 10).getTime(), long: 60, allDay: false, of: `link|a|uid|${n}` }));
+  const daily = Array.from({ length: 10 }, (_, n) => ({ key: `d${n}`, title: 'Stand-up', start: new Date(2026, 11, 28 + n, 11).getTime(), long: 15, allDay: false, of: `link|a|daily|${n}` }));
+  const count = (list: typeof items) => agendaList(list, now).map((p) => `${p.part} ${p.items.length}`).join(', ');
+  assert.equal(count(items), 'today 1');
+  assert.equal(count(items.slice(1)), 'later 1');
+  assert.equal(count(daily), 'today 1, tomorrow 1, week 5');
+});

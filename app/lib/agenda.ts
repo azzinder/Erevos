@@ -131,6 +131,12 @@ export function agendaList(items: readonly AgendaItem[], now = Date.now()): { pa
       if (once.has(item.note)) continue;
       once.add(item.note);
     }
+    // One of another calendar that comes again: every time of this week, then only its next.
+    if (item.of) {
+      const series = item.of.slice(0, item.of.lastIndexOf('|'));
+      if (item.start >= Math.max(after, nextWeek) && once.has(series)) continue;
+      once.add(series);
+    }
     parts[item.start < tomorrow ? 'today' : item.start < after ? 'tomorrow' : item.start < nextWeek ? 'week' : 'later'].push(item);
   }
   return (Object.keys(parts) as AgendaPart[]).filter((part) => parts[part].length > 0).map((part) => ({ part, items: parts[part] }));

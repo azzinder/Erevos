@@ -20,6 +20,7 @@ import { agreedOf, appointedNote, checkedAppointment, saidAppointment, standing,
 import { appointmentPoll } from '../lib/appointment-words';
 import { keepAppointed, appointedSettled, startAppointed } from '../lib/appointed';
 import { followChanges, startFollowing } from '../lib/calendar-changes';
+import { nowIn } from '../lib/calendar-follow';
 import { checkedPoll, pollWords, type Poll } from '../lib/chat-parts';
 import { randomBytes, utf8Encode } from '../lib/crypto';
 import type { NotesAt } from '../lib/myself';
@@ -239,4 +240,26 @@ test('an event written is told by the phone, moved, and deleted with its reminde
   await putBack(here, gone!);
   assert.equal((await loadNotes(here.place)).length, 1);
   assert.equal(reminders.get(note.id), at);
+});
+
+test('a new time agreed and then ended takes the whole out; only proposed and ended, the first stays', () => {
+  const w = { i: 'aabbccddeeff', t: 'Coffee', at, l: 60 };
+  const first = { tag: '1', at: 1, from: '', w, theirs: [[0]] };
+  const moved = { tag: '2', at: 2, from: 'them', w: { ...w, at: at + HOUR, o: at }, theirs: [] };
+  assert.equal(agreedOf([first, { ...moved, mine: [0] }])?.tag, '2');
+  assert.equal(agreedOf([first, { ...moved, mine: [0], closed: 3 }]), null);
+  assert.deepEqual([...standing([first, { ...moved, mine: [0], closed: 3 }])], [['1', 'old'], ['2', 'open']]);
+  assert.equal(agreedOf([first, { ...moved, closed: 3 }])?.tag, '1');
+  assert.deepEqual([...standing([{ ...first, closed: 4 }, moved])], [['1', 'old'], ['2', 'old']]);
+});
+
+test('a whole weekly event moved is followed, to another hour or day; one time of it taken out is missing', () => {
+  const day = 86_400_000;
+  const week = (first: number, skip = -1) => Array.from({ length: 8 }, (_, n) => ({ of: `link|a|uid|${first + n * 7 * day}`, start: first + n * 7 * day })).filter((_, n) => n !== skip);
+  const one = { of: `link|a|uid|${at + 7 * day}`, said: { start: at + 7 * day, long: 60, allDay: false, title: 'Team', place: '' } };
+  assert.equal(nowIn(one, week(at))?.start, at + 7 * day);
+  assert.equal(nowIn(one, week(at + 2 * HOUR))?.start, at + 7 * day + 2 * HOUR);
+  assert.equal(nowIn(one, week(at + day))?.start, at + 8 * day);
+  assert.equal(nowIn(one, week(at, 1)), undefined);
+  assert.equal(nowIn(one, week(at).map((f) => ({ ...f, of: f.of.replace('uid', 'other') }))), undefined);
 });
