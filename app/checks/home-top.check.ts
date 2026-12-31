@@ -283,10 +283,11 @@ test('a voice message slid up records on locked; Stop keeps it to listen to, sen
   assert.match(chat, /talkingTo\.current = selectedContact;/);
   assert.match(chat, /await sendVoice\(recorded\.audio, recorded\.ms, talk, peer, false, takeVanish\(\)\);/);
   assert.doesNotMatch(chat, /sendVoice\(recorded\.audio, recorded\.ms, talk, selectedContact/);
-  assert.match(chat, /if \(recording\.current && talkingTo\.current !== selectedContact\) \{\s+abandonTalking\(\);/);
-  assert.match(chat, /useEffect\(\(\) => \(\) => abandonNow\.current\(\), \[\]\);/);
+  assert.match(chat, /if \(recording\.current && talkingTo\.current !== selectedContact\) setNote\(abandonTalking\(\) \?/);
+  assert.match(chat, /abandonNow\.current = abandonTalking;[\s\S]{0,200}abandonNow\.current\(\);/);
   // θ2: at the minute it waits to be listened to, never sent unasked; the walkie-talkie's goes.
-  assert.match(chat, /void stopTalking\(false, !talk\);\s+\}, MAX_VOICE_MS\);/);
+  assert.match(chat, /countLongest\(talk, MAX_VOICE_MS\);/);
+  assert.match(chat, /void stopTalking\(false, !talk\)/);
   // ν8: not playing, the wave takes no touch, so the bubble's tap, hold and slide work.
   const wave = readFileSync(new URL('../components/voice-wave.tsx', import.meta.url), 'utf8');
   assert.match(wave, /onStartShouldSetPanResponder: \(\) => now\.current\.playing,/);
