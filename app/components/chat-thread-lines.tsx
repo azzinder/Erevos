@@ -13,6 +13,8 @@ import { type FileRef } from '../lock/attachment-files';
 import { Attachment, comingText } from './attachment';
 import { Text, TextButton, Toggle } from './ui';
 import { LinkedText } from './linked-text';
+import { FoldText } from './fold-text';
+import { useDoubleTap } from './double-tap';
 import { PlaceCard, PreviewCard, Quote, Reactions } from './message-parts';
 import { PhotoSticker, StickerView } from './stickers';
 import { EDITION } from '../lib/edition';
@@ -195,6 +197,8 @@ export type RowActs = {
   play: (message: Message) => void;
   open: (message: Message) => void;
   menu: (message: Message) => void;
+  /** A double tap on it: the reaction chosen for that, or taking it back (components/double-tap.ts). */
+  react: (message: Message, emoji: string) => void;
   goTo: (peer: string, tag: string) => void;
   vote: (message: Message, option: number) => void;
   paid: (message: Message) => void;
@@ -232,6 +236,7 @@ export function steadyActs(latest: RefObject<RowActs | null>): RowActs {
     play: (message) => now().play(message),
     open: (message) => now().open(message),
     menu: (message) => now().menu(message),
+    react: (message, emoji) => now().react(message, emoji),
     goTo: (peer, tag) => now().goTo(peer, tag),
     vote: (message, option) => now().vote(message, option),
     paid: (message) => now().paid(message),
@@ -461,6 +466,8 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
   // Ours that waits says what stopped its last try, as it happens (lib/waiting-why.ts).
   const held = useSyncExternalStore(onWhy, () => (message.mine && message.mark === WAITING && !message.sending ? whyWaits(message.tag) : null), () => null);
   const why = held ? whyLine(held) : '';
+  // Words, a place, a sticker: a double tap reacts.
+  const twice = useDoubleTap(canAnswer && !choosing ? (emoji) => acts.react(message, emoji) : undefined);
   // A Thread (12-12): no bubble; the time, a line and a dot at the left, who wrote it above.
   const thread = useThreadView();
   // A sticker, built in or made from a photo, shows on its own, with no bubble.
@@ -523,7 +530,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
           {clear ? <ClearWho message={message} name={name} colors={colors} /> : null}
           <TheirsChosenInks on={!message.mine && !!colors.bubbleTheirs && !thread && !clear}>
           <Pressable
-            onPress={message.voice ? () => acts.play(message) : message.file ? () => acts.open(message) : undefined}
+            onPress={message.voice ? () => acts.play(message) : message.file ? () => acts.open(message) : twice}
             onLongPress={() => {
               press();
               acts.menu(message);
@@ -637,9 +644,9 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
                 ) : null}
               </View>
             ) : (
-              <Text style={ink}>
+              <FoldText text={message.text} style={ink} open={lit}>
                 <LinkedText text={shownLine(message.text)} />
-              </Text>
+              </FoldText>
             )}
             {message.preview && !message.voice && !message.file && !stranger ? <PreviewCard preview={message.preview} ink={ink} /> : null}
             <CaptionLine message={message} waits={waits} style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]} />
@@ -708,9 +715,9 @@ export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, li
           <Image key={p.uri} source={{ uri: p.uri }} style={styles.smsPicture} resizeMode="cover" accessibilityLabel={t('Picture')} />
         ))}
         {m.text ? (
-          <Text style={ink}>
+          <FoldText text={m.text} style={ink} open={lit}>
             <LinkedText text={m.text} />
-          </Text>
+          </FoldText>
         ) : null}
         <SmsExtras m={m} ink={ink} />
         {/* Marked plain: what the SMS screen says of every SMS, and its marks. */}
@@ -789,9 +796,9 @@ export const ImportedLine = memo(
             ),
           )}
           {message.text ? (
-            <Text style={ink}>
+            <FoldText text={message.text} style={ink} open={lit}>
               <LinkedText text={message.text} />
-            </Text>
+            </FoldText>
           ) : null}
           {missing ? <Text style={[ink, styles.files]}>{t('{files}, not imported', { files: missing })}</Text> : null}
           {message.at && !thread ? <Text style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{clock(message.at)}</Text> : null}

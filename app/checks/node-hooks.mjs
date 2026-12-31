@@ -23,6 +23,8 @@ const CALL_AUDIO = new URL('./call-audio-memory.ts', import.meta.url).href;
 const CONTACTS = new URL('./contacts-none.ts', import.meta.url).href;
 const ICONS = new URL('./icons-memory.ts', import.meta.url).href;
 
+const VOICE = new URL('./voice-memory.ts', import.meta.url).href;
+
 const LIB = new URL('../lib/', import.meta.url).href;
 
 export async function resolve(specifier, context, next) {
@@ -37,6 +39,7 @@ export async function resolve(specifier, context, next) {
   if (specifier.endsWith('/modules/erevos-call')) return { url: CALL_AUDIO, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-contacts')) return { url: CONTACTS, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-icons')) return { url: ICONS, shortCircuit: true };
+  if (inLib && specifier === './audio') return { url: VOICE, shortCircuit: true };
   if (specifier === 'expo-file-system') return { url: FOLDERS, shortCircuit: true };
   if (specifier.endsWith('/lib/panic') || (inLib && specifier === './panic')) return { url: PANIC, shortCircuit: true };
   if ((specifier.startsWith('./') || specifier.startsWith('../')) && context.parentURL?.startsWith('file:')) {

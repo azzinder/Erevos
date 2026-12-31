@@ -107,6 +107,8 @@ async function changedAt(uri: string, kind: VoiceKind): Promise<Uint8Array> {
 export function useVoiceRecorder(talk = false) {
   const recorder = useAudioRecorder(talk ? TALK : OPTIONS);
   const started = useRef(0);
+  // When it was paused, or 0 while it records.
+  const paused = useRef(0);
   // Recording with Android's own recorder, in Ogg/Opus, not with expo-audio's.
   const opus = useRef(false);
   // How loud it was, dBFS, ten times a second while it records.
@@ -125,6 +127,8 @@ export function useVoiceRecorder(talk = false) {
   async function start(): Promise<boolean> {
     const permission = await requestRecordingPermissionsAsync();
     if (!permission.granted) return false;
+    // What plays would be recorded too.
+    playing?.();
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     // Ogg/Opus where Android records it; where it does not start, AAC as before.
     opus.current = recordsOpus() && !!(await device?.voiceStart?.(talk).catch(() => null));
@@ -133,6 +137,7 @@ export function useVoiceRecorder(talk = false) {
       recorder.record();
     }
     started.current = Date.now();
+    paused.current = 0;
     levels.current = [];
     stopSampling();
     sampling.current = setInterval(sample, 100);
@@ -145,7 +150,8 @@ export function useVoiceRecorder(talk = false) {
    * the voice as it was is returned.
    */
   async function stop(change?: VoiceKind): Promise<{ audio: Uint8Array; ms: number; levels: number[] } | null> {
-    const ms = Math.min(Date.now() - started.current, MAX_VOICE_MS);
+    const ms = Math.min(length(), MAX_VOICE_MS);
+    paused.current = 0;
     stopSampling();
     let uri: string | null;
     const wasOpus = opus.current;
@@ -171,7 +177,35 @@ export function useVoiceRecorder(talk = false) {
     }
   }
 
-  return { start, stop };
+  /** How long the recording is so far, ms, without its pauses. */
+  const length = () => (paused.current || Date.now()) - started.current;
+
+  /** Whether it can stop for a moment and go on in the same recording. */
+  const canPause = () => !opus.current || !!device?.voicePause;
+
+  /** Stops recording for a moment, or goes on. False when it could not. */
+  function pause(on: boolean): boolean {
+    if (on === !!paused.current || !canPause()) return false;
+    try {
+      if (opus.current) {
+        if (!device?.voicePause?.(on)) return false;
+      } else if (on) recorder.pause();
+      else recorder.record();
+    } catch {
+      return false;
+    }
+    if (on) {
+      stopSampling();
+      paused.current = Date.now();
+    } else {
+      started.current += Date.now() - paused.current;
+      paused.current = 0;
+      sampling.current = setInterval(sample, 100);
+    }
+    return true;
+  }
+
+  return { start, stop, pause, canPause, length };
 }
 
 let playing: (() => void) | null = null;
@@ -185,33 +219,33 @@ function endingFor(audio: Uint8Array, ending: string): string {
 /**
  * Plays a voice message's sound, stopping any other first. `onTime` is told how far it has
  * played, milliseconds, a few times a second; `onEnd` is called once it stops, however (the player
- * failing too). Returns a call that stops it.
+ * failing too), and whether it played to its end. Returns a call that stops it.
  */
 /** Where a voice message starts, ms, and how fast it plays (1 as recorded). */
 export type PlayWay = { from?: number; rate?: number };
 
 /** The call that stops it, which also moves it to another point (ms) and changes how fast it plays (#145 Ν). */
-export type VoicePlay = (() => void) & { seek: (ms: number) => void; speed: (rate: number) => void };
+export type VoicePlay = (() => void) & { seek: (ms: number) => void; speed: (rate: number) => void; pause: (paused: boolean) => void };
 
-export function playVoice(audio: Uint8Array, onEnd: (failed?: boolean) => void, onTime?: (ms: number) => void, ending = 'm4a', way: PlayWay = {}): VoicePlay {
+export function playVoice(audio: Uint8Array, onEnd: (failed?: boolean, finished?: boolean) => void, onTime?: (ms: number) => void, ending = 'm4a', way: PlayWay = {}): VoicePlay {
   playing?.();
   const file = new File(Paths.cache, `erevos-play-${toHex(randomBytes(8))}.${endingFor(audio, ending)}`);
   file.writeSync(audio);
   const player = createAudioPlayer({ uri: file.uri }, { updateInterval: 250 });
   let done = false;
-  // `failed`: it ended because the phone could not play it (a voice message to hear once is then not heard).
-  const stop = (failed = false) => {
+  // `finished`: it played to its end. `failed`: it ended because the phone could not play it (a voice message to hear once is then not heard).
+  const stop = (failed = false, finished = false) => {
     if (done) return;
     done = true;
     if (playing === stop) playing = null;
     subscription.remove();
     player.remove();
     deleteQuietly(file);
-    onEnd(failed);
+    onEnd(failed, finished);
   };
   const subscription = player.addListener('playbackStatusUpdate', (status) => {
     if ((status as { error?: string | null }).error) stop(true);
-    else if (status.didJustFinish) stop();
+    else if (status.didJustFinish) stop(false, true);
     else onTime?.(status.currentTime * 1000);
   });
   playing = stop;
@@ -224,6 +258,11 @@ export function playVoice(audio: Uint8Array, onEnd: (failed?: boolean) => void, 
     },
     speed: (rate: number) => {
       if (!done) player.setPlaybackRate(rate, 'high');
+    },
+    pause: (paused: boolean) => {
+      if (done) return;
+      if (paused) player.pause();
+      else player.play();
     },
   });
 }

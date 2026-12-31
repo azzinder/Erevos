@@ -122,6 +122,8 @@ export const SETTINGS: SettingsGroup[] = [
       { id: 'widget', title: mark('Widget'), detail: mark("The widget's buttons and their order"), href: '/appearance?part=widget', when: (place) => place.widget },
       // A short buzz for keys, Send and Enter (lib/haptics.ts).
       { id: 'touch', title: mark('Vibrate on touch'), detail: mark('A short buzz for keys, Send and Enter'), href: '/appearance?part=touch', when: phone },
+      // The computer's keys (lib/desk-keys.ts).
+      { id: 'keys', title: mark('Keys'), detail: mark('Search, the next chat, your last message, from the keyboard'), href: '/appearance?part=keys', when: (place) => place.web },
     ],
   },
   {

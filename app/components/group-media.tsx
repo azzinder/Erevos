@@ -28,6 +28,7 @@ import { groupIpGate } from './ip-warning';
 import { SketchSheet } from './sketch-sheet';
 import { PhotoSticker } from './stickers';
 import { Text } from './ui';
+import { playRun, stopVoice, useVoiceNow, voiceRun } from '../lib/voice-now';
 import { SKETCH_PICTURE, sketchName } from '../lib/sketch';
 import { plainError } from '../lib/error-text';
 
@@ -54,9 +55,10 @@ type Picked = { name: string; mime: string; source: Source; w?: number; h?: numb
  * what goes on now (`said`, for under the messages), the sheets (`sheets`), and a message's photo,
  * file or voice message for its bubble (`content`). `more` gives the panel's other tiles
  * (components/group-messages.tsx), each opened once the panel has closed. `thread`: the tag of the
- * message whose thread shows, which what is sent then answers.
+ * message whose thread shows, which what is sent then answers. `groupName` names a voice message that
+ * plays on once the group is left.
  */
-export function useGroupMedia(id: string, messages: GroupMessage[], onError: (text: string) => void, more?: (afterPanel: (then: () => void) => void) => ComposerTile[], thread?: string | null) {
+export function useGroupMedia(id: string, messages: GroupMessage[], onError: (text: string) => void, more?: (afterPanel: (then: () => void) => void) => ComposerTile[], thread?: string | null, groupName = '') {
   const { at: groupsAt } = useGroupsWhere();
   const [own, setOwn] = useState<Relay | null>(null);
   const [quality, setQuality] = useState<PhotoQuality>('original');
@@ -86,6 +88,10 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   const [playing, setPlaying] = useState<string | null>(null);
   const [played, setPlayed] = useState(0);
   const stopPlaying = useRef<(() => void) | null>(null);
+  // The voice message playing for the whole app, and whether it is one of this group's.
+  const sounding = useVoiceNow();
+  const voiceChat = `${groupsAt.hidden ? 'hidden:' : ''}group:${id}`;
+  const voiceOf = (file: FileRef) => (sounding && sounding.chat === voiceChat && sounding.tag === file.id ? sounding : null);
   // The next voice message goes to be heard once (lib/see-once.ts), as the "+" panel said; and the
   // member's to hear once playing now, by its tag, let go of as it ends or stops, or the group closes.
   const [hearOnce, setHearOnce] = useState(false);
@@ -105,6 +111,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     // Nothing plays, or records, once the group closes; a voice message to hear once playing is heard.
     return () => {
       stopPlaying.current?.();
+      if (groupsAt.hidden) stopVoice();
       heardOnce();
       holding.current = false;
       if (longest.current) clearTimeout(longest.current);
@@ -274,13 +281,26 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
         return false;
       }
       setTalking(true);
-      longest.current = setTimeout(() => void stopTalking(), MAX_VOICE_MS);
+      countLongest(MAX_VOICE_MS);
       return true;
     });
     recording.current = started.catch((error) => {
       onError(t('Cannot record. {error}', { error: errorText(error) }));
       return false;
     });
+  }
+
+  function countLongest(ms: number) {
+    longest.current = setTimeout(() => void stopTalking(), ms);
+  }
+
+  // Stops recording for a moment, or goes on: the pause does not count in the minute.
+  function pauseTalking(on: boolean): boolean {
+    if (!recorder.pause(on)) return false;
+    if (longest.current) clearTimeout(longest.current);
+    longest.current = null;
+    if (!on) countLongest(Math.max(0, MAX_VOICE_MS - recorder.length()));
+    return true;
   }
 
   // Stops recording and sends it, or, `cancel`led (slid away), lets it go. Under a second is
@@ -323,10 +343,32 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     if (tag) void groupsAt.groups().then((groups) => groups.seeOnce(id, tag)).catch((error) => onError(errorText(error)));
   }
 
-  // Plays a voice message, or stops it if it is the one playing. One to hear once (`onceTag`) is
+  // Plays a voice message, or stops it if it is the one playing: the ones right after it from the
+  // same member follow, and go on once the group is left (lib/voice-now.ts), but for a hidden one's.
+  async function playOn(file: FileRef) {
+    const was = voiceOf(file);
+    stopVoice();
+    if (was) return;
+    const run = voiceRun(
+      shown,
+      shown.findIndex((m) => m.file?.id === file.id),
+      (m) => !!m.file && isVoice(m, m.file) && !m.file.once && !m.file.from,
+      (a, b) => a.from === b.from,
+    );
+    const list = run.map((m) => ({ tag: m.file!.id, ms: m.ms ?? 0, load: () => readFile(m.file!) }));
+    try {
+      const here = await playRun({ chat: voiceChat, name: groupName, hidden: groupsAt.hidden }, list.length > 0 ? list : [{ tag: file.id, ms: 0, load: () => readFile(file) }]);
+      if (!here) onError(t("This voice message's sound is gone."));
+    } catch (error) {
+      onError(t('Cannot play it. {error}', { error: errorText(error) }));
+    }
+  }
+
+  // Plays one to hear once, or stops it, and any other as playOn does. One to hear once (`onceTag`) is
   // heard as it ends or is stopped.
   async function play(file: FileRef, onceTag?: string) {
     stopPlaying.current?.();
+    if (!onceTag) return playOn(file);
     if (playing === file.id) return;
     try {
       const audio = await readFile(file);
@@ -401,7 +443,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   if (viewing?.kind === 'photo' && !photoFiles.some((file) => file.id === viewing.id)) photoFiles.push(viewing);
   const photos = useShownPhotos(photoFiles, (error) => onError(t('Cannot show the photo. {error}', { error: errorText(error) })));
 
-  const voice: VoiceControl = { recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel) };
+  const voice: VoiceControl = { recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel), pause: recorder.canPause() ? pauseTalking : undefined };
 
   // What "+" opens under the bar: photos and files, then what `more` adds. A group has no ways to
   // send but now, so no rows under them.
@@ -454,10 +496,10 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
         {voice ? (
           <View style={{ gap: 2 }}>
             <Text style={ink}>
-              {playing === file.id
+              {playing === file.id || voiceOf(file)
                 ? once
                   ? `■  ${t('Playing it once…')}`
-                  : `■  ${t('Playing, {time}', { time: voiceDuration(Math.max(0, (m.ms ?? 0) - played)) })}`
+                  : `■  ${t('Playing, {time}', { time: voiceDuration(Math.max(0, (m.ms ?? 0) - (voiceOf(file)?.played ?? played))) })}`
                 : once
                   ? `▶  ${onceLine(m.from === '', false, true)}`
                   : `▶  ${t('Voice message, {time}', { time: voiceDuration(m.ms!) })}`}

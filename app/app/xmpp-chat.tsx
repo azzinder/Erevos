@@ -16,6 +16,8 @@ import { DayMark, InThread } from '../components/chat-thread-lines';
 import { useListRise } from '../components/rise';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { LinkedText } from '../components/linked-text';
+import { FoldText } from '../components/fold-text';
+import { useDoubleTap } from '../components/double-tap';
 import { StarredHere, useKeep } from '../components/keep-actions';
 import { Missing, ReactionChips } from '../components/matrix-message';
 import { MicButton, RecordingLine, useVoiceCapture } from '../components/matrix-voice';
@@ -1503,13 +1505,14 @@ function Bubble({ message, group, me, name = '', answered, chosen, onPress, onRe
         : [thread ? (!group && mine && message.state ? firstUp(whereWord({ mark: message.state === 'read' ? 2 : message.state === 'received' ? 1 : 0 })) : '') : `${when}${!group && mine && message.state ? ` ${MARKS[message.state]}` : ''}`, message.edited ? t('Edited') : '', starred ? '★' : ''].filter(Boolean).join('  ·  ');
   const reactions = reactionsShown(message);
   const file = message.file;
+  const twice = useDoubleTap(!file && !message.deleted ? onReact : undefined);
   return (
     // Chosen, it is washed across the thread (components/select-bar.tsx).
     <View onLayout={onLayout} style={chosen ? chosenStyle(colors) : undefined}>
       <InThread on={thread} at={message.at} mine={mine} who={mine ? t('You') : group ? message.by || name : name} onLongPress={onMenu}>
       <View style={thread ? { gap: 4 } : { alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
         <Pressable
-          onPress={onPress}
+          onPress={onPress ?? twice}
           onLongPress={onMenu}
           disabled={!onMenu && !onPress}
           // One with buttons in it (Save) stays apart from them for a screen reader.
@@ -1547,9 +1550,9 @@ function Bubble({ message, group, me, name = '', answered, chosen, onPress, onRe
                   <PlaceCard place={placeIn(message)!} />
                 ) : (
                   // As XEP-0393 styles them (lib/text-style.ts), its web addresses tappable.
-                  <Text selectable={!onMenu} style={textSized(look.textSize, 16)}>
+                  <FoldText text={message.text} selectable={!onMenu} style={textSized(look.textSize, 16)}>
                     <LinkedText text={message.text} />
-                  </Text>
+                  </FoldText>
                 )}
                 {message.preview ? <PreviewCard preview={message.preview} /> : null}
               </>

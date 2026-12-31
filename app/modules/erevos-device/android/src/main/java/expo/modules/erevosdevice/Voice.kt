@@ -66,6 +66,13 @@ object Voice {
     return if (amplitude <= 0) -160.0 else 20 * log10(amplitude / 32767.0)
   }
 
+  /** Stops recording for a moment, or goes on, in the same file. False when nothing records or it could not. */
+  @Synchronized
+  fun pause(paused: Boolean): Boolean {
+    val r = recorder ?: return false
+    return runCatching { if (paused) r.pause() else r.resume() }.isSuccess
+  }
+
   /** Stops: the finished file's uri, or null when nothing was recording or it failed (too short to hold a sound), and then no file stays. */
   @Synchronized
   fun stop(): String? {

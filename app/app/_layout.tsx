@@ -21,6 +21,7 @@ import { CallHost, watchCalls } from '../components/call-host';
 import { ErevosCamera } from '../components/erevos-camera';
 import { FocusRing } from '../components/focus-ring';
 import { HiddenRingHost } from '../components/hidden-ring-screen';
+import { VoiceHost } from '../components/voice-bar';
 import { ScreenBackdrop, useBackdropSpec } from '../components/backdrop';
 import { KeyboardProvider } from '../components/keyboard';
 import { SwipeBack } from '../components/swipe-back';
@@ -147,6 +148,7 @@ import { galleryOpened } from '../lib/camera-copies';
 import { collectionServerOpened, stopCollectionServers } from '../lib/collection-webdav';
 import { sweepPendingChunks } from '../lib/pending-chunks';
 import { loadCleansLinks } from '../lib/link-clean';
+import { loadQuickReaction } from '../lib/quick-reaction';
 import { loadRelockAfter, RELOCK_DEFAULT, relockAfter } from '../lib/relock-after';
 import { PhoneView } from './phone';
 import { copyKey, sameKey, type StoreKey } from '../lib/store-key';
@@ -169,6 +171,7 @@ callAudio?.noCookies?.();
 // (lib/relock-after.ts), 30 seconds until then. Read as it is each time.
 void loadRelockAfter();
 void loadCleansLinks();
+void loadQuickReaction();
 // The time as it counts now: «At once» waits as 30 seconds did while Erevos itself opened the
 // phone's photos, camera or files (lib/picking.ts), or left for them, so attaching never asks the password.
 // Whether Erevos went to the background while it picked: a pick may end (its promise settled, as
@@ -1250,6 +1253,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onHidden, onGone, onRe
         <>
           <OpenLink key={`link-${space}-${lang}`} />
           <Receiver space={space} />
+          <VoiceHost key={`voice-${space}`} />
           {/* It names chats of the space, which is locked while only its hidden chats show. */}
           {lockState.only === 'hidden' ? null : <InAppNoticeHost />}
         </>

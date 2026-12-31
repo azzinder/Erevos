@@ -30,3 +30,6 @@ export function paneChatOf(href: string): { contact: string; phone?: string } | 
   const phone = params.get('phone');
   return phone ? { contact, phone } : { contact };
 }
+
+/** Whether both show the same chat. */
+export const samePane = (a: PaneRoute | null, b: PaneRoute | null): boolean => !!a && !!b && a.path === b.path && Object.keys(a.params).length === Object.keys(b.params).length && Object.entries(a.params).every(([key, value]) => b.params[key] === value);

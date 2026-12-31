@@ -596,6 +596,11 @@ class ErevosDeviceModule : Module() {
       Voice.level()
     }
 
+    // Stopped for a moment, or on again, in the same recording.
+    Function("voicePause") { paused: Boolean ->
+      Voice.pause(paused)
+    }
+
     AsyncFunction("voiceStop") {
       Voice.stop()
     }

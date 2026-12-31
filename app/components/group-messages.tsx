@@ -636,6 +636,15 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
     hold: (m: GroupMessage) => {
       if (!m.note && m.tag) setMenuFor(m);
     },
+    /** What a double tap on a message does: a reaction, once it went, and not while messages are chosen. */
+    quickReact: (m: GroupMessage): ((emoji: string) => void) | undefined => (out || m.note || !m.tag || m.unsent || m.file || selection.on ? undefined : (emoji) => react(m, emoji)),
+    /** Puts our last message in the bar to change it, if it still can be; false when it cannot. */
+    editLast: (): boolean => {
+      const last = editing ? undefined : messages.findLast((m) => !m.from && !m.note);
+      if (!last || !canEdit(last)) return false;
+      startEditing(last);
+      return true;
+    },
     /** Goes to one of the group's messages, by its tag, and lights it a moment. */
     goTo,
     /** A bubble's look while it is the one gone to. */

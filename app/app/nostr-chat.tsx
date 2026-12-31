@@ -17,6 +17,8 @@ import { firstUp } from '../lib/chat-screen';
 import { whereWord } from '../lib/protection';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { LinkedText } from '../components/linked-text';
+import { FoldText } from '../components/fold-text';
+import { useDoubleTap } from '../components/double-tap';
 import { keptName, StarredHere, useKeep } from '../components/keep-actions';
 import { Missing, type Answered } from '../components/matrix-message';
 import { MicButton, RecordingLine, useVoiceCapture, VoiceClip } from '../components/matrix-voice';
@@ -874,12 +876,13 @@ function Bubble({ state, message, group, people, name = '', answered, onRetry, o
   // Its words as they show: those named by their names, a place as a place (lib/message-carry.ts).
   const words = useMemo(() => (message.file ? '' : namesShown(message.text, people)), [message.file, message.text, people]);
   const place = message.file ? null : placeOnly(message.text);
+  const twice = useDoubleTap(!message.file ? onSign : undefined);
   const places = useMemo(() => (message.file ? [] : placesIn(message.text)), [message.file, message.text]);
   return (
     <View onLayout={onLayout} style={chosen ? [{ padding: 2 }, chosenStyle(colors)] : undefined}>
       <InThread on={thread} at={message.at} mine={mine} who={mine ? t('You') : message.from ? personName(state, message.from) : name} onLongPress={onChoose ?? onMenu}>
       <Pressable
-        onPress={onChoose}
+        onPress={onChoose ?? twice}
         onLongPress={onChoose ?? onMenu}
         // One with buttons in it (Play, Save) stays apart from them for a screen reader.
         accessible={!file}
@@ -912,9 +915,9 @@ function Bubble({ state, message, group, people, name = '', answered, onRetry, o
           ) : (
             // Not selectable: holding the words opens the menu, which can copy them. In the chat's text size (theme/look.ts).
             <>
-              <Text style={textSized(look.textSize, 16)}>
+              <FoldText text={words} style={textSized(look.textSize, 16)}>
                 <LinkedText text={words} />
-              </Text>
+              </FoldText>
               {places.map((one, i) => (
                 <PlaceCard key={i} place={one} />
               ))}

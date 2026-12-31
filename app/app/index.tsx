@@ -56,6 +56,9 @@ import { SwipeTabs } from '../components/swipe-tabs';
 import { Halo } from '../components/halo';
 import { Button, Chip, font, fontStyle, Input, Row, Sheet, Text } from '../components/ui';
 import { AtLock } from '../components/behind-lock';
+import { DeskKeys } from '../components/desk-keys';
+import { stepIn } from '../lib/desk-keys';
+import { samePane } from '../lib/pane-paths';
 import { offerUndo, UndoBar, UNDO_SHOWS } from '../components/undo-bar';
 import { ask } from '../lib/alert';
 import { canGroup, canNostrChat, canPublicGroup, hasCore } from '../lib/core';
@@ -126,6 +129,7 @@ import { loadCurrentSpaceData } from '../lock/space-data';
 import { keepRelayLine, knownRelayLine, relayLineOf, type RelayLine } from '../lib/relay-line';
 import { BackupBanner, DamagedBanner } from '../components/backup-banner';
 import { GoesBanner } from '../components/goes-banner';
+import { VoiceBar } from '../components/voice-bar';
 import { VpnBanner } from '../components/vpn-banner';
 import { waysNow } from '../lib/ways';
 import { HUES, NO_INPUT, stateColor, useWays } from '../lib/ways-read';
@@ -1133,6 +1137,13 @@ function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searched]);
   const filtersShown = messagesOn && !archiveOn && show !== 'public' && (searchFocus || !!query || finding);
+  /** The chat after (1) or before (-1) the one in the pane, as the list shows them (components/desk-keys.tsx). */
+  const stepChat = (by: 1 | -1) => {
+    const inPane = [...faces, ...listed].filter((row): row is InboxRow => !('section' in row) && !!openOf(row));
+    const open = paneContact ? inPane.findIndex((row) => !row.sms && !row.network && row.identity === paneContact.contact) : paneRoute ? inPane.findIndex((row) => samePane(paneRouteOf(rowHref(row)), paneRoute)) : -1;
+    const next = inPane[stepIn(inPane.length, open, by)];
+    if (next) openMarked(next)?.();
+  };
   // The frame stays while something is typed or chosen in it; ✕ or Back closes it and clears it.
   const searchShown = messagesOn && (searchOpen || !!query || finding);
   const closeSearch = () => {
@@ -1555,6 +1566,8 @@ function Home() {
       ) : null}
       {/* The VPN of the app is down (#218): what waits, and the way back. */}
       <VpnBanner />
+      {/* A voice message that plays on after its chat was left. */}
+      <VoiceBar />
       {/* What goes out now, once the server has been out of reach a while, and when it is back (#89). */}
       {erevosOn && relay === 'ready' ? <GoesBanner input={waysRead?.input ?? null} /> : null}
       {/* No backup for two weeks (#132): once, until Not now or a backup. Not on a linked device. */}
@@ -1961,6 +1974,13 @@ function Home() {
       {feed.sheet}
       {/* Behind the password screen nothing typed here is kept: the search closes and empties, and
           the PIN asked by New chat held down goes (#225). Only while one of them is there. */}
+      <DeskKeys
+        onSearch={() => {
+          if (messagesOn) setSearchOpen(true);
+          searchInput.current?.focus();
+        }}
+        onStep={split && messagesOn ? stepChat : null}
+      />
       {searchShown || door ? <AtLock run={closeAtLock} /> : null}
       <Sheet visible={door} onClose={closeDoor}>
         <Input

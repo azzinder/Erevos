@@ -148,6 +148,8 @@ export interface VoiceControl {
   stop: (cancel: boolean) => void;
   /** Stops a locked recording and keeps it to listen to before it goes (`heard`); none, no Stop. */
   keep?: () => void;
+  /** Stops a locked recording for a moment, or goes on with it, true when it did; none where it cannot. */
+  pause?: (on: boolean) => boolean;
 }
 
 /** A voice message recorded and kept, to listen to first: it goes on Send, or is deleted. */
@@ -340,6 +342,8 @@ export interface ComposerProps {
   maxLength: number;
   /** Enter sends what is typed (a contact's chat), or starts a new line (a group). */
   enterSends?: boolean;
+  /** ↑ in the empty field, on a computer: puts the last message of ours in it to change; false when there is none. */
+  onEditLast?: () => boolean;
   onSend: () => void;
   /** Held down, the send arrow offers these; so do TalkBack's actions on it. */
   sendWays?: SendWay[];
@@ -375,6 +379,7 @@ export function Composer({
   to,
   maxLength,
   enterSends = false,
+  onEditLast,
   onSend,
   sendWays = [],
   voice,
@@ -426,6 +431,8 @@ export function Composer({
   // Slid up so far (to lock), and locked: it records on with the finger lifted.
   const [rise, setRise] = useState(0);
   const [locked, setLocked] = useState(false);
+  // When a locked recording was paused, or 0 while it records.
+  const [pausedAt, setPausedAt] = useState(0);
   const held = useRef({ on: false, tapped: false, ignored: false, x: 0, y: 0, locked: false, stopPress: false });
   // A press on the microphone before then does nothing (just after sending).
   const restUntil = useRef(0);
@@ -589,6 +596,7 @@ export function Composer({
       setRise(0);
     }
     wasRecording.current = voice.recording;
+    setPausedAt(0);
     if (voice.recording) setSince(Date.now());
   }, [voice.recording]);
 
@@ -667,6 +675,15 @@ export function Composer({
     setSlide(0);
     setRise(0);
     buzz();
+  }
+
+  // Pauses a locked recording, or goes on with it: the clock stands meanwhile.
+  function pause() {
+    if (!held.current.on || !voice.pause?.(!pausedAt)) return;
+    buzz();
+    if (pausedAt) setSince((was) => was + Date.now() - pausedAt);
+    setPausedAt(pausedAt ? 0 : Date.now());
+    setNow(Date.now());
   }
 
   // Stops a locked recording, kept to listen to first.
@@ -796,7 +813,11 @@ export function Composer({
   // On a computer Enter sends and Shift+Enter starts a new line; on a phone the keyboard's own key sends.
   function onKeyPress(event: TextInputKeyPressEvent) {
     const key = event.nativeEvent as TextInputKeyPressEvent['nativeEvent'] & { shiftKey?: boolean; isComposing?: boolean };
-    if (key.key !== 'Enter' || key.shiftKey || key.isComposing) return;
+    if (key.key === 'ArrowUp' && !value && !key.shiftKey && !key.isComposing) {
+      if (onEditLast?.()) (event as unknown as { preventDefault: () => void }).preventDefault();
+      return;
+    }
+    if (!enterSends || key.key !== 'Enter' || key.shiftKey || key.isComposing) return;
     (event as unknown as { preventDefault: () => void }).preventDefault();
     onSend();
   }
@@ -997,7 +1018,7 @@ export function Composer({
   }
 
   const talkieOn = !!talkie?.on;
-  const elapsed = voice.recording ? now - since : 0;
+  const elapsed = voice.recording ? Math.max(0, (pausedAt || now) - since) : 0;
   // Easy-read view (#201): the field has the screen's width on a line of its own, and the buttons,
   // each with its word, go on the line under it, so neither the field nor a word is squeezed.
   const clear = look.clear;
@@ -1026,7 +1047,7 @@ export function Composer({
               }
             : undefined
         }
-        onKeyPress={enterSends && Platform.OS === 'web' ? onKeyPress : undefined}
+        onKeyPress={(enterSends || onEditLast) && Platform.OS === 'web' ? onKeyPress : undefined}
         onContentSizeChange={(event) => setFieldHeight(Math.min(140, Math.max(44, Math.ceil(event.nativeEvent.contentSize.height))))}
         style={[
           {
@@ -1117,7 +1138,7 @@ export function Composer({
           {clear && !holding ? field : null}
           {holding ? (
             <View style={{ flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.md }} accessibilityLiveRegion="polite">
-              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger }} />
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: pausedAt ? colors.textMuted : colors.danger }} />
               {/* The last ten seconds before the minute: the limit shown coming (FABLE! θ2). */}
               <Text variant="bodyStrong" color={elapsed >= MAX_VOICE_MS - 10_000 ? colors.danger : undefined} style={{ minWidth: 44, fontVariant: ['tabular-nums'] }}>
                 {elapsed >= MAX_VOICE_MS - 10_000 ? `${clockOf(elapsed)} / ${clockOf(MAX_VOICE_MS)}` : clockOf(elapsed)}
@@ -1129,6 +1150,18 @@ export function Composer({
                       {t('Cancel')}
                     </Text>
                   </Pressable>
+                  {locked && voice.pause ? (
+                    <Pressable
+                      onPress={pause}
+                      accessibilityRole="button"
+                      accessibilityHint={pausedAt ? undefined : t('Stops recording for a moment; go on when you are ready.')}
+                      style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: space.sm }}
+                    >
+                      <Text variant="label" color={colors.accentText}>
+                        {pausedAt ? t('Go on') : t('Pause')}
+                      </Text>
+                    </Pressable>
+                  ) : null}
                   {locked && voice.keep ? (
                     <Pressable
                       onPress={keep}

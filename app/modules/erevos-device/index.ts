@@ -206,6 +206,8 @@ type Device = {
   voiceStart?(talk: boolean): Promise<string | null>;
   /** How loud the recording was since last asked, dBFS (-160 for silence); null when none is recording. */
   voiceLevel?(): number | null;
+  /** Stops the recording for a moment (true) or goes on (false), in the same file; false when it could not. Missing in a build before it. */
+  voicePause?(paused: boolean): boolean;
   /** Stops the recording: its file's uri, to read and delete, or null when it failed. */
   voiceStop?(): Promise<string | null>;
   /** The sound of a recording Voice made (its uri): 4 bytes of samples a second, big-endian, then mono 16-bit little-endian samples; null when it cannot be read. Missing in a build before it. */

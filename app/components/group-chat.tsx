@@ -32,6 +32,9 @@ import { FaceStack } from './face-stack';
 import { ThreadTop } from './message-parts';
 import { KeyFace } from './key-face';
 import { LinkedText } from './linked-text';
+import { DoubleTapPressable } from './double-tap';
+import { FoldText } from './fold-text';
+import { VoiceBar } from './voice-bar';
 import { usePublicGroup } from './public-group';
 import { chosenStyle } from './select-bar';
 import { PhoneSign, ShortcutTile, VideoSign } from './shortcut-tile';
@@ -236,7 +239,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   }, [naming, id, groupsAt]);
   const nameable = typedName === null ? [] : namesFor(typedName, others.map((identity) => ({ identity, name: name(identity) })));
   // Photos, files and voice messages: the panel under the bar, the microphone, sheets, and their place in the bubbles.
-  const media = useGroupMedia(id, shown, setNote, parts.attachMore, parts.thread);
+  const media = useGroupMedia(id, shown, setNote, parts.attachMore, parts.thread, info?.name);
 
   // A photo or file shared from another app goes as the group opens (lib/share-in.ts), and a station
   // or channel picked in the Collection for it.
@@ -633,7 +636,8 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           >
           <View pointerEvents={parts.choosing ? 'none' : 'auto'}>
             <TheirsChosenInks on={!mine && !!colors.bubbleTheirs}>
-            <Pressable
+            <DoubleTapPressable
+              react={parts.quickReact(m)}
               onLongPress={() => {
                 press();
                 parts.hold(m);
@@ -657,9 +661,9 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
               {parts.quote(m, ink)}
               {media.content(m, ink, () => parts.hold(m)) ??
                 parts.body(m, ink) ?? (
-                  <Text style={ink}>
+                  <FoldText text={m.text} style={ink}>
                     <LinkedText text={shownLine(m.text)} />
-                  </Text>
+                  </FoldText>
                 )}
               {parts.preview(m, ink)}
               {thread ? (
@@ -667,7 +671,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
               ) : (
                 <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{caption ? `${clock(m.at)}  ·  ${caption}` : clock(m.at)}</Text>
               )}
-            </Pressable>
+            </DoubleTapPressable>
             </TheirsChosenInks>
             {parts.reactions(m)}
             {parts.threadCount(m)}
@@ -779,6 +783,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
         </View>
       ) : null}
       {pub.isPublic || !info ? null : <GroupLiveCard shares={hidden ? hiddenLive : live} group={id} groupName={info.name} name={name} />}
+      <VoiceBar chat={`${hidden ? 'hidden:' : ''}group:${id}`} />
       {parts.pinned}
       {parts.search}
       <View style={{ flex: 1 }}>
@@ -838,6 +843,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           maxLength={MAX_GROUP_TEXT}
           onSend={() => void send()}
           voice={media.voice}
+          onEditLast={parts.editLast}
           answering={parts.answering}
           editing={parts.editing}
           onSticker={parts.openStickers}
