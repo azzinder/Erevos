@@ -188,7 +188,9 @@ test('Κ3: the home in Clear view, its line, its rows, its favourites', async ()
   assert.match(home, /<ClearHomeTop\s+news=\{tabUnread\(allRows \?\? \[\], 'all'\)\}/);
   // No tiles and no floating buttons: Write is at the top.
   assert.match(home, /const tilesOn = !clear && /);
-  assert.match(home, /\{\(newChat && !clear\) \|\| newPost \? \(/);
+  // None in Clear view: only the search by the thumb, which Clear view never has, may stand there without them.
+  assert.match(home, /: \(newChat && !clear\) \|\| newPost \|\| \(searchLow && searchButton\) \? \(/);
+  assert.match(home, /const searchLow = usePhoneFlag\(searchByThumb\) && !clear;/);
   assert.match(home, /title=\{clear \? t\('New'\) :/);
   // Κ7 1: what is read stands under Today, This week and Older.
   assert.match(home, /if \(clear\) return \[\.\.\.\(waiting\.length \? \[\{ section: 'unread' \} as Section, \.\.\.waiting\] : \[\]\), \.\.\.inTimeBands\(rest, now\)\];/);

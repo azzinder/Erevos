@@ -24,7 +24,7 @@ import { PayCard } from './pay-card';
 import { PollCard } from './poll';
 import { AirCard, airHere } from './air-card';
 import { CardBubble } from './card-share';
-import { chosenStyle } from './select-bar';
+import { ChosenMark, chosenStyle } from './select-bar';
 import { smsFailed, smsLineId, smsMark } from '../lib/sms-chat';
 import { SmsExtras } from './sms-parts';
 import { messageLine } from '../lib/message-line';
@@ -500,7 +500,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
             else acts.menu(message);
           }}
           accessibilityHint={t('Hold for more')}
-          style={[chosen ? chosenStyle(colors) : undefined, lit && styles.lit]}
+          style={[chosen ? chosenStyle(colors, 3, 0) : undefined, lit && styles.lit]}
         >
           <Text variant="caption" tone="muted" style={[styles.divider, styles.day]}>
             {[sharedLine(message.file.history, message.mine, name), status].filter(Boolean).join('  ·  ')}
@@ -521,8 +521,9 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
         accessibilityRole={choosing ? 'checkbox' : undefined}
         accessibilityState={choosing ? { checked: chosen } : undefined}
         accessibilityLabel={choosing ? messageLine(message) : undefined}
-        style={chosen ? chosenStyle(colors) : undefined}
+        style={chosen ? chosenStyle(colors, 3, 0) : undefined}
       >
+        {choosing && !album ? <ChosenMark on={chosen} mine={message.mine} side={space.xs} /> : null}
         <Threaded
           clear={clear}
           thread={thread}

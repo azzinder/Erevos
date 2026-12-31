@@ -40,7 +40,7 @@ import type { NetworkRow } from '../lib/network-rows';
 import { NostrStickers } from '../components/nostr-stickers';
 import { beforePanel } from '../components/panel-close';
 import { PlaceSheet } from '../components/place-sheet';
-import { chosenStyle, SelectBar, selectAction, useSelection } from '../components/select-bar';
+import { ChosenMark, chosenStyle, SelectBar, selectAction, useSelection } from '../components/select-bar';
 import { Button, Input, OptionList, Page, Row, Sheet, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { newDayAt } from '../lib/day-mark';
@@ -884,7 +884,8 @@ function Bubble({ state, message, group, people, name = '', answered, onRetry, o
   const twice = useDoubleTap(!message.file ? onSign : undefined);
   const places = useMemo(() => (message.file ? [] : placesIn(message.text)), [message.file, message.text]);
   return (
-    <View onLayout={onLayout} style={chosen ? [{ padding: 2 }, chosenStyle(colors)] : undefined}>
+    <View onLayout={onLayout} style={chosen ? chosenStyle(colors, space.md, THREAD_SIDE) : undefined}>
+      {onChoose ? <ChosenMark on={!!chosen} mine={mine} side={chosen ? THREAD_SIDE : 0} /> : null}
       <InThread on={thread} at={message.at} mine={mine} who={mine ? t('You') : message.from ? personName(state, message.from) : name} onLongPress={onChoose ?? onMenu}>
       <Pressable
         onPress={onChoose ?? twice}

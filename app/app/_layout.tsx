@@ -152,6 +152,7 @@ import { sweepPendingChunks } from '../lib/pending-chunks';
 import { loadCleansLinks } from '../lib/link-clean';
 import { loadQuickReaction } from '../lib/quick-reaction';
 import { shutReaders } from '../lib/screen-readers';
+import { searchByThumb } from '../lib/search-place';
 import { smallCalls } from '../lib/small-call';
 import { headsetCalls } from '../lib/system-call';
 import { loadRelockAfter, RELOCK_DEFAULT, relockAfter } from '../lib/relock-after';
@@ -179,6 +180,7 @@ void loadCleansLinks();
 void loadQuickReaction();
 void headsetCalls.load();
 void smallCalls.load();
+void searchByThumb.load();
 void shutReaders.load();
 // The time as it counts now: «At once» waits as 30 seconds did while Erevos itself opened the
 // phone's photos, camera or files (lib/picking.ts), or left for them, so attaching never asks the password.

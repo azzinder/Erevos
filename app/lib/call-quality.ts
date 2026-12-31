@@ -69,6 +69,20 @@ export function wayIsStraight(report: { forEach(each: (value: unknown) => void):
   return theirs.candidateType === 'prflx' && address !== '' && all.some((s) => s.type === 'remote-candidate' && own(s) && addressOf(s) === address);
 }
 
+/** How `report` (Call.stats) says the call goes: straight between the two phones, over which internet address, or through a call server of ours; null when it cannot tell, or theirs may be behind one. */
+export function wayOf(report: { forEach(each: (value: unknown) => void): void }): 'straight' | 'straight6' | 'server' | null {
+  const all: Stat[] = [];
+  report.forEach((value) => {
+    if (value && typeof value === 'object') all.push(value as Stat);
+  });
+  const byId = new Map(all.map((s) => [str(s.id), s]));
+  const pair = pairOf(all, byId);
+  const ours = pair && byId.get(str(pair.localCandidateId));
+  if (!ours) return null;
+  if (ours.candidateType === 'relay') return 'server';
+  return wayIsStraight(report) ? (addressOf(ours).includes(':') ? 'straight6' : 'straight') : null;
+}
+
 /** What `report` (Call.stats) says of the call since `before`, the totals of the reading before. */
 export function readQuality(report: { forEach(each: (value: unknown) => void): void }, before: SoundTotals | null): Quality {
   const all: Stat[] = [];

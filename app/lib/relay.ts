@@ -103,6 +103,7 @@ import { randomBytes, sha256Bytes } from './crypto';
 import { t } from './i18n';
 import { onNetworkChange } from './network-change';
 import { isSignInPage } from './relay-signin';
+import { counted } from './net-count';
 
 const CREATE = 1;
 const SEND = 2;
@@ -940,7 +941,11 @@ class SocketLine implements Line {
       this.waiting = null;
       waiting?.(reply);
     };
-    socket.onmessage = (event) => answer(new Uint8Array(event.data as ArrayBuffer));
+    socket.onmessage = (event) => {
+      const reply = new Uint8Array(event.data as ArrayBuffer);
+      counted('server', 0, reply.length);
+      answer(reply);
+    };
     socket.onerror = () => {
       this.ended ??= new RelayUnreachableError(t('lost the connection to the server'), 'lost');
       answer(this.ended);
@@ -998,6 +1003,7 @@ class SocketLine implements Line {
         if (answer instanceof RelayError) reject(answer);
         else resolve(answer);
       };
+      counted('server', bytes.length, 0);
       this.socket.send(bytes);
     });
   }
@@ -1062,7 +1068,12 @@ class TorLine implements Line {
         reject(error);
       };
       this.waiting = end;
+      counted('tor', bytes.length, 0);
       viaTor(() => tor().torCall(this.id, bytes), rest && !this.own)
+        .then((reply) => {
+          counted('tor', 0, reply.length);
+          return reply;
+        })
         .catch((error: RelayError) => {
           this.ended ??= error;
           throw error;
@@ -1586,12 +1597,15 @@ function plainRequest(relay: Relay, bytes: Uint8Array, signal?: AbortSignal, way
     socket.onopen = () => {
       waited();
       waited = replyTimer(within, since, late, readsQueue(bytes));
+      counted('server', bytes.length, 0);
       socket.send(bytes);
     };
     socket.onmessage = (event) => {
       settled();
       socket.close();
-      resolve(new Uint8Array(event.data as ArrayBuffer));
+      const reply = new Uint8Array(event.data as ArrayBuffer);
+      counted('server', 0, reply.length);
+      resolve(reply);
     };
     socket.onerror = () => {
       settled();

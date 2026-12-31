@@ -30,7 +30,8 @@ import { VoiceClip } from './matrix-voice';
 import { PlaceCard, PreviewCard, Quote } from './message-parts';
 import { ContactFile } from './network-carry';
 import { PollCard } from './poll';
-import { chosenStyle } from './select-bar';
+import { THREAD_SIDE } from './network-list';
+import { ChosenMark, chosenStyle } from './select-bar';
 import { STICKER_SIZE } from './stickers';
 import { Button, Row, Text } from './ui';
 import { plainError } from '../lib/error-text';
@@ -109,7 +110,8 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
   const twice = useDoubleTap(onMenu && !message.file && !message.deleted && !message.state ? onReact : undefined);
   return (
     // Across the thread, to wash it over when chosen.
-    <View onLayout={onLayout} style={chosen ? chosenStyle(colors) : undefined}>
+    <View onLayout={onLayout} style={chosen ? chosenStyle(colors, space.md, THREAD_SIDE) : undefined}>
+      {onChoose ? <ChosenMark on={!!chosen} mine={mine} side={chosen ? THREAD_SIDE : 0} /> : null}
       <InThread on={thread} at={message.ts} mine={mine} who={mine ? t('You') : sender} onLongPress={hold}>
       <View style={thread ? { gap: 4 } : { alignSelf: side, maxWidth: '85%', gap: 4 }}>
         <Pressable

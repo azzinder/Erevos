@@ -942,7 +942,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
       const id = row.key;
       const isChosen = selection.chosen.has(id);
       return (
-        <View style={isChosen ? [styles.chosenRow, chosenStyle(colors)] : undefined}>
+        <View style={isChosen ? chosenStyle(colors, space.sm) : undefined}>
           <InThread on={threadView} at={m.at} mine={m.mine} who={m.mine ? t('You') : group && m.from ? whose(m.from) : title} onLongPress={() => (selection.on ? selection.toggle(id) : setChosen(m))}>
           <Pressable
             // While messages are chosen, a tap adds this one or takes it out.
@@ -1465,7 +1465,6 @@ const makeStyles = (colors: Colors) =>
     picture: { width: 220, height: 220, borderRadius: radius.md, backgroundColor: colors.border },
     later: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border },
     pinned: { paddingTop: space.sm },
-    chosenRow: { marginHorizontal: -space.sm, paddingHorizontal: space.sm },
     menuRow: { paddingVertical: space.md, paddingHorizontal: space.sm, borderRadius: radius.md },
     chosenText: { flexGrow: 0, maxHeight: 220, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   });

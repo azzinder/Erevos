@@ -8,6 +8,7 @@ import { Pressable, View } from 'react-native';
 
 import { Divider } from '../components/guide';
 import { ChevronIcon, GlobeIcon, LockIcon, PersonIcon, PhoneIcon, SignalIcon, StackIcon } from '../components/icons';
+import { NetCount } from '../components/net-count';
 import { Button, Card, Page, Text } from '../components/ui';
 import { t } from '../lib/i18n';
 import { nearby } from '../lib/nearby';
@@ -105,6 +106,7 @@ export default function WaysScreen() {
           ))}
         </Card>
       ) : null}
+      <NetCount />
       <Text variant="caption" tone="faint">
         {t('A full line: the way works. A faint line: it is on, but reaches no one now. Dashes: it is off. An orange dot: a message of yours that waits to go, by whichever way opens first. Only this space shows here.')}
       </Text>

@@ -25,6 +25,7 @@ import { sha256Bytes, toHex, utf8Encode } from '../lib/crypto';
 import { learnSpaceNames, spaceCalls } from '../lib/space-calls';
 import { onSpaceGroupCall, spaceGroupCalls } from '../lib/space-groups';
 import { askAnswer, headsetCalls, onAskAnswer, systemCallKeeper, takeAnswer } from '../lib/system-call';
+import { forgetCounts } from '../lib/net-count';
 import { rtc } from '../lib/webrtc';
 import { matrixVoip, watchMatrixVoip } from '../lib/matrix-voip';
 import { takeHeldXmppCall, watchXmppCalls, xmppCalls, xmppPlaceCalls, XMPP_PREFIX } from '../lib/xmpp-calls';
@@ -186,6 +187,7 @@ export function watchCalls(): () => void {
     forgetPublicMedia();
     stopVoip();
     heardSystem?.remove();
+    forgetCounts();
     system.end();
     audio(() => callAudio?.stopRinging?.());
     audio(() => callAudio?.stop());

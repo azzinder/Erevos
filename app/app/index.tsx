@@ -27,7 +27,9 @@ import { firstServer, onFirstServer } from '../lib/open-place';
 import { FoundRow } from '../components/found-row';
 import { BellIcon, ChatsIcon, ChevronIcon, CloseIcon, GearIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
 import { LaterPicker } from '../components/later-picker';
-import { KeyboardPaddedView } from '../components/keyboard';
+import { KeyboardPaddedView, KeyboardStickyView } from '../components/keyboard';
+import { usePhoneFlag } from '../lib/phone-flag';
+import { searchByThumb } from '../lib/search-place';
 import { usePanelBack } from '../components/panel-close';
 import { ReceiveReadyLine, useReceiveReady } from '../components/receive-ready';
 import { usePublicFeed } from '../components/public-feed';
@@ -1164,6 +1166,7 @@ function Home() {
   // Android's back closes the search first, only while the home screen is in view: a chat opened
   // from a found row goes back as usual (FABLE! π1), and the search has closed behind it by then (#225).
   usePanelBack(searchShown, closeSearch);
+  const searchLow = usePhoneFlag(searchByThumb) && !clear;
   // Real glass on the phone for the search's button, as the tiles (#173).
   const glassPane = useGlassPane();
   // The search's button: a tap opens its frame; a dot when hidden chats elsewhere have news.
@@ -1273,7 +1276,7 @@ function Home() {
       </View>
       <View style={styles.tools}>
         {/* With no services button to stand beside, the search's button is here (#157). */}
-        {servicesShown ? null : searchButton}
+        {servicesShown || searchLow ? null : searchButton}
         {lockTile}
         {menuButton}
       </View>
@@ -1453,13 +1456,11 @@ function Home() {
     unread: (row, on) => markEach(row, on),
   };
 
-  const pinned = messagesOn || erevosOn ? (
-    <View style={styles.pinned}>
-      {/* The search's frame (#157), floating open under its button: the field, the filters, and the
-          list below shows what is found, as before. */}
-      {searchShown ? (
-        // In a browser the keyboard leaving any of its controls is said here too (it bubbles): asked again then.
-        <View ref={searchFrame} style={styles.searchFrame} onBlur={searchLeft}>
+  // The search's frame (#157), floating open under its button, or by the thumb where the owner
+  // chose it so (lib/search-place.ts): the field, the filters, and the list shows what is found. In
+  // a browser the keyboard leaving any of its controls is said here too (it bubbles): asked again then.
+  const searchFrameShown = (
+    <View ref={searchFrame} style={styles.searchFrame} onBlur={searchLeft}>
         <View style={styles.search}>
           <SearchIcon color={colors.textFaint} />
           <TextInput
@@ -1491,7 +1492,12 @@ function Home() {
         </View>
         {filtersShown ? <SearchFilters filter={findFilter} onChange={setFindFilter} chats={findChats} people={findPeople} onChoosing={searchChose} /> : null}
         </View>
-      ) : null}
+  );
+
+  const pinned = messagesOn || erevosOn ? (
+    <View style={styles.pinned}>
+      {/* The search's frame (#157), here or by the thumb (lib/search-place.ts). */}
+      {searchShown && !searchLow ? searchFrameShown : null}
       {/* The relay is Erevos's own (lib/modules.ts). */}
       {/* Invite went down beside Remind me and Add a contact (#157): with the Ways in the tiles, no line. */}
       {erevosOn && !clear && !(relay === 'ready' && waysInTiles) ? (
@@ -1607,6 +1613,8 @@ function Home() {
           />
         </Rise>
       ) : null}
+      {/* Where the pinned end and the others begin. */}
+      {facesShown && listed.length > 0 && !clear ? <View style={{ height: StyleSheet.hairlineWidth, marginHorizontal: space.sm, backgroundColor: colors.border }} /> : null}
         </View>
       ) : null}
       {/* A free place LPHL's server let go and cannot give again now: why, above the chats (the first home says it with none). */}
@@ -1671,7 +1679,7 @@ function Home() {
         ) : servicesBar ? (
           <View style={[styles.fixedServices, styles.servicesRow]}>
             <View style={{ flex: 1, minWidth: 0 }}>{servicesBar}</View>
-            {searchButton}
+            {searchLow ? null : searchButton}
           </View>
         ) : null}
         {chipsOn ? <FolderChips data={listData} current={folderOn} unreadIn={folderUnread} onPick={setFolder} onEdit={setFolderEdit} /> : null}
@@ -1888,9 +1896,10 @@ function Home() {
       {/* Remind me, named where there is room for it beside New chat: Remind me only with Erevos, as it
           goes in Chat with myself, and New chat with any part that has chats (lib/modules.ts). */}
       {/* Clear view has Write at its top instead (Κ3). */}
-      {(newChat && !clear) || newPost ? (
+      {searchLow && searchShown ? null : (newChat && !clear) || newPost || (searchLow && searchButton) ? (
         <View style={[styles.fabs, !split && styles.fabsCentred, { bottom: insets.bottom + barRoom + space.sm }]}>
-          {erevosOn ? (
+          {searchLow ? searchButton : null}
+          {erevosOn && ((newChat && !clear) || newPost) ? (
             <Pressable
               onPress={() => setReminding(true)}
               accessibilityRole="button"
@@ -1924,7 +1933,7 @@ function Home() {
                 {t('New post')}
               </Text>
             </Pressable>
-          ) : (
+          ) : !newChat || clear ? null : (
             <Pressable
               onPress={() => (newChat === 'sms' ? setWritingSms(true) : newChat && router.push(newChat))}
               onLongPress={askDoor}
@@ -1947,6 +1956,12 @@ function Home() {
             </Pressable>
           )}
         </View>
+      ) : null}
+      {/* The search by the thumb: over the bar, and right over the keyboard while it is up. */}
+      {searchLow && searchShown ? (
+        <KeyboardStickyView style={[styles.lowSearch, { bottom: insets.bottom + barRoom + space.sm }]} offset={{ closed: 0, opened: insets.bottom + barRoom }}>
+          {searchFrameShown}
+        </KeyboardStickyView>
       ) : null}
       <NewSmsSheet visible={writingSms} onClose={() => setWritingSms(false)} />
       {mapPickedRow ? (
@@ -2369,6 +2384,7 @@ const makeStyles = (colors: Colors) =>
       right: 10,
     },
     // Floating open under its button (#157): lifted from the list, edged in the accent.
+    lowSearch: { position: 'absolute', left: space.md, right: space.md, zIndex: 6 },
     searchFrame: {
       gap: space.sm,
       padding: space.sm,

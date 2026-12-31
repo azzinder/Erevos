@@ -1513,7 +1513,7 @@ function Bubble({ message, group, me, name = '', answered, chosen, onPress, onRe
   const twice = useDoubleTap(!file && !message.deleted ? onReact : undefined);
   return (
     // Chosen, it is washed across the thread (components/select-bar.tsx).
-    <View onLayout={onLayout} style={chosen ? chosenStyle(colors) : undefined}>
+    <View onLayout={onLayout} style={chosen ? chosenStyle(colors, space.md, THREAD_SIDE) : undefined}>
       <InThread on={thread} at={message.at} mine={mine} who={mine ? t('You') : group ? message.by || name : name} onLongPress={onMenu}>
       <View style={thread ? { gap: 4 } : { alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
         <Pressable

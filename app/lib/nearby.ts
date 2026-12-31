@@ -6,6 +6,7 @@ import { fromBase64, randomBytes, sha256Bytes, toBase64, toHex } from './crypto'
 import { t } from './i18n';
 import type { Mark } from './relay';
 import { fitsSms } from './sms-packets';
+import { counted } from './net-count';
 
 // Messages to and from contacts over the nearby radio link (modules/erevos-radio): Wi-Fi Aware or
 // Bluetooth, phone to phone, with no internet. They are the same end-to-end encrypted packets as
@@ -502,6 +503,7 @@ export class Nearby {
 
   private sendOn(link: string, frames: string[][]): boolean {
     for (const frame of frames.flat()) {
+      counted(link.startsWith(SLOW_PREFIX) ? 'lora' : 'nearby', frame.length, 0);
       if (!this.send(link, frame)) {
         this.lost(link);
         return false;

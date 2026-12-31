@@ -16,7 +16,7 @@ import { device } from '../modules/erevos-device';
  * fields above it. Both files end in .tsx: Metro tries every platform variant of one extension
  * before the next.
  */
-export { KeyboardAvoidingView, KeyboardAwareScrollView, KeyboardProvider } from 'react-native-keyboard-controller';
+export { KeyboardAvoidingView, KeyboardAwareScrollView, KeyboardProvider, KeyboardStickyView } from 'react-native-keyboard-controller';
 export type { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 /**

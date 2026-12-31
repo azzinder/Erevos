@@ -43,6 +43,7 @@ import { isPiece, keepPiece, type PiecePlace } from './nostr-pieces';
 import { openNostrStraight, type NostrLink } from './nostr-dm-net';
 import { onTorReady, onTorWay, relayStopped, throughTor, torFor, torForChat, torOff } from './relay';
 import { stayAwakeWhen } from './sleep-look';
+import { counted } from './net-count';
 
 /** How long after a text went through Nostr it goes through the relay as well, should its contact's phone not have said it came. */
 export const NOSTR_BACKUP_MS = 5 * 60_000;
@@ -289,17 +290,23 @@ class Line {
   }
 
   async send(frame: string): Promise<void> {
+    counted('nostr', frame.length, 0);
     if (this.link) await this.link.send(JSON.parse(frame) as unknown[]);
     else await nostrCore().torTextSend(this.id!, frame);
   }
 
   /** What the relay says next, or null when it said nothing for `ms`. Throws once the connection ended. */
   async next(ms: number): Promise<unknown[] | null> {
-    if (this.link) return this.link.next(ms);
+    if (this.link) {
+      const said = await this.link.next(ms);
+      if (said) counted('nostr', 0, JSON.stringify(said).length);
+      return said;
+    }
     const until = Date.now() + ms;
     for (;;) {
       const frame = await nostrCore().torTextNext(this.id!, be8(Math.max(1, until - Date.now())));
       if (frame === '') return null;
+      counted('nostr', 0, frame.length);
       try {
         const said = JSON.parse(frame) as unknown;
         if (Array.isArray(said)) return said;

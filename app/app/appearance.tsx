@@ -11,6 +11,7 @@ import { BarChoice } from '../components/bar-choice';
 import { IconsFollowLine, LauncherIcons } from '../components/launcher-icons';
 import { KeysCard } from '../components/desk-keys';
 import { QuickReactionChoice } from '../components/quick-reaction-choice';
+import { SearchPlaceChoice } from '../components/search-place-choice';
 import { TouchChoice } from '../components/touch-choice';
 import { WidgetOrder } from '../components/widget-order';
 import { Slider } from '../components/slider';
@@ -740,7 +741,12 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
       )}
 
       {/* The bar at the foot of the main screens (#199): the space's, not a chat's. */}
-      {top || !more || !shows('bar') ? null : <BarChoice titled={!part} />}
+      {top || !more || !shows('bar') ? null : (
+        <>
+          <BarChoice titled={!part} />
+          <SearchPlaceChoice />
+        </>
+      )}
       {/* The phone's launcher icons and widget: not a chat's look (Android only). */}
       {top || !more || !shows('icons') ? null : <LauncherIcons titled={!part} />}
       {top || !more || !shows('widget') ? null : <WidgetOrder titled={!part} />}

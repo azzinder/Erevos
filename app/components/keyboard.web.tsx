@@ -25,6 +25,11 @@ export function KeyboardAwareScrollView(props: ScrollViewProps & { bottomOffset?
   return <ScrollView {...rest} />;
 }
 
+/** A computer's keyboard covers nothing: it stays where it is. */
+export function KeyboardStickyView({ offset: _offset, ...props }: ViewProps & { offset?: { closed?: number; opened?: number } }) {
+  return <View {...props} />;
+}
+
 export function KeyboardPaddedView({ bottom = 0, inset: _inset, style, ...props }: ViewProps & { bottom?: number; inset?: number }) {
   return <View style={[style, { paddingBottom: bottom }]} {...props} />;
 }

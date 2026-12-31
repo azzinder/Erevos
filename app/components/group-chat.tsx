@@ -36,7 +36,7 @@ import { DoubleTapPressable } from './double-tap';
 import { FoldText } from './fold-text';
 import { VoiceBar } from './voice-bar';
 import { usePublicGroup } from './public-group';
-import { chosenStyle } from './select-bar';
+import { ChosenMark, chosenStyle } from './select-bar';
 import { PhoneSign, ShortcutTile, VideoSign } from './shortcut-tile';
 import { Button, Card, Chip, Field, Input, Row, Sheet, Text, TextButton } from './ui';
 import { choose, confirm } from '../lib/alert';
@@ -628,8 +628,9 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           accessibilityRole={parts.choosing ? 'checkbox' : undefined}
           accessibilityState={parts.choosing ? { checked: chosen } : undefined}
           accessibilityLabel={parts.choosing ? `${mine ? t('You') : name(m.from)}: ${m.text}` : undefined}
-          style={chosen ? chosenStyle(colors) : undefined}
+          style={chosen ? chosenStyle(colors, 3) : undefined}
         >
+          {parts.choosing && !album ? <ChosenMark on={chosen} mine={mine} side={chosen ? space.lg : 0} /> : null}
           <InThread
             on={thread}
             at={m.at}
@@ -683,7 +684,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                   disabled={parts.choosing && !album}
                   onPress={parts.choosing ? () => parts.choose(said) : undefined}
                   onLongPress={() => (parts.choosing ? parts.choose(said) : parts.hold(said))}
-                  style={[{ maxWidth: PHOTO_WIDE, paddingHorizontal: space.xs, paddingTop: 4 }, parts.choosing && parts.chosen(said) ? chosenStyle(colors) : undefined]}
+                  style={[{ maxWidth: PHOTO_WIDE, paddingHorizontal: space.xs, paddingTop: 4 }, parts.choosing && parts.chosen(said) ? { backgroundColor: withAlpha(colors.primary, 0.16), borderRadius: radius.md } : undefined]}
                 >
                   <FoldText text={said.text} style={ink}>
                     <LinkedText text={shownLine(said.text)} />

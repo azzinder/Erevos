@@ -7,10 +7,10 @@ import { Pressable, View, type ViewStyle } from 'react-native';
 
 import { tap } from '../lib/haptics';
 import { t } from '../lib/i18n';
-import { radius, space, withAlpha, type Colors } from '../theme/colors';
+import { space, withAlpha, type Colors } from '../theme/colors';
 import { useColors } from '../theme/context';
 
-import { AllIcon, CloseIcon, CopyIcon, ForwardIcon, TrashIcon } from './icons';
+import { AllIcon, CheckIcon, CloseIcon, CopyIcon, ForwardIcon, TrashIcon } from './icons';
 import type { MenuAction } from './message-menu';
 import { Text } from './ui';
 
@@ -59,9 +59,25 @@ export function selectAction(onPress: () => void): MenuAction {
   return { title: t('Select'), onPress };
 }
 
-/** How a chosen message shows, over its row: a wash of the accent, across the thread. */
-export function chosenStyle(colors: Colors): ViewStyle {
-  return { backgroundColor: withAlpha(colors.primary, 0.16), borderRadius: radius.md };
+/**
+ * How a chosen message shows, over its row: a wash of the accent from edge to edge of the thread,
+ * and over half of the `gap` on each side, so messages chosen one after another are one block. The
+ * row takes the same room as before, so nothing moves as it is chosen.
+ */
+export function chosenStyle(colors: Colors, gap: number, side: number = space.lg): ViewStyle {
+  return { backgroundColor: withAlpha(colors.primary, 0.16), marginVertical: -gap / 2, paddingVertical: gap / 2, marginHorizontal: -side, paddingHorizontal: side };
+}
+
+/** ✓ of a chosen message, or the ring of one that may be, in the empty side of its row. */
+export function ChosenMark({ on, mine, side = space.lg }: { on: boolean; mine: boolean; side?: number }) {
+  const colors = useColors();
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, [mine ? 'left' : 'right']: side, justifyContent: 'center' }}>
+      <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 0 : 2, borderColor: withAlpha(colors.textFaint, 0.6), backgroundColor: on ? colors.primary : 'transparent' }}>
+        {on ? <CheckIcon color={colors.onPrimary} size={16} /> : null}
+      </View>
+    </View>
+  );
 }
 
 /**

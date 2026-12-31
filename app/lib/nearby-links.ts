@@ -13,13 +13,14 @@ import { onCallChange } from './calls';
 import { forgetBridges, setBridgeAsk } from './bridge';
 import { openHiddenPlace } from './hidden-contacts';
 import { t } from './i18n';
-import { nearby } from './nearby';
+import { nearby, SLOW_PREFIX } from './nearby';
 import { readForOthers } from './relay';
 import { ipWarningText } from './ip-warning';
 import { HAS_LINKS, onLinkEvent, resumeLora, SAMSUNG, sendLink, setAwareLinks, setDirectLinks, setLanLinks, setLinksQuiet, startLinks, stopLinks } from './radio';
 import { nearbyChanged, openNearby } from './receiver';
 import { secureGet, secureSet } from './secure';
 import { spaceChatsNow } from './space-chats';
+import { counted } from './net-count';
 
 // The links to phones nearby while a space is open, whatever screen shows: the radio (Bluetooth,
 // Wi-Fi Aware, and a LoRa radio when one is set) and the same Wi-Fi or hotspot (lib/radio.ts). So
@@ -108,6 +109,7 @@ export function startNearbyLinks(): () => void {
       if (kind !== 'ble') nearby.linkUp(id); // 'ble' is presence only, not a data link
     }),
     onLinkEvent('onText', ({ peer, text }) => {
+      counted(peer.startsWith(SLOW_PREFIX) ? 'lora' : 'nearby', 0, text.length);
       const packet = nearby.frameIn(peer, text);
       if (packet) void openNearby(peer, packet);
     }),
