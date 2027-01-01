@@ -3801,6 +3801,21 @@ telefono piccolo mostra solo quel titolo, e toccarlo apre le **Impostazioni** de
   **Impostazioni**, **Risposte rapide** le cambia: **Aggiungi una risposta**, **Rimuovi**, **Salva**, e **Usa le
   risposte predefinite**. Sono conservate sul telefono, non sigillate, perché la schermata di chiamata le mostra con
   Erevos bloccato.
+- **Registrare una chiamata:** disattivato finché non lo attivi in **Telefono** → **Impostazioni** → **Registrazione
+  delle chiamate**. Servono Android 12 o successivo e **Shizuku**, un'app gratuita e open source, perché Android non
+  dà l'audio di una chiamata a nessuna app. Il pulsante lì apre la sua pagina: scarica il .apk più recente,
+  installalo, aprilo e segui i suoi passi (debug wireless), poi tocca **Consenti** in Erevos. Shizuku si ferma a
+  ogni riavvio del telefono: aprilo e avvialo di nuovo, o lascialo avviare da solo nelle sue impostazioni. In una
+  chiamata, **Registra** chiede prima se l'altra persona è d'accordo: chiediglielo, come vuole la legge in Grecia e
+  in molti altri paesi. Poi una voce dice sulla linea che la chiamata viene registrata; se il telefono non la
+  accetta, lo schermo ti dice di dirlo tu. Una riga rossa mostra da quanto va avanti. **Ferma registrazione** la
+  termina, e così la fine della chiamata o un'altra chiamata a cui rispondi. Le chiamate di emergenza e quelle con
+  più persone non si registrano. Funziona con Erevos bloccato: la registrazione è cifrata mentre si fa, per lo
+  spazio che hai aperto per ultimo, ed entra quando quello spazio si apre. Allora è in **Registrazioni**, nel
+  Telefono: **▶** la riproduce, e un tocco sulla riga offre **Richiama**, **Invia un SMS**, **Salva una copia fuori
+  da Erevos** (lì non cifrata) ed **Elimina questa registrazione**. Una chiamata lunga è in parti di mezz'ora. Entra
+  cifrata nei tuoi backup. Alcuni telefoni danno un solo lato, e allora l'elenco lo dice. Shizuku tiene aperta una
+  porta per sviluppatori: tienilo solo se vuoi registrare, e non consentire lì nessuna app che non conosci.
 - **Il tastierino:** in **Telefono**, scrivi un numero e tocca **Chiama**; tieni premuto **0** per +. Tenuto premuto,
   il campo del numero ne incolla uno. **Add call**, durante una chiamata, lo apre appena Erevos è sbloccato.
 - **Segreteria:** a tastierino vuoto, tieni premuto **1** (segnato oo) per chiamare la segreteria, dalla SIM scelta

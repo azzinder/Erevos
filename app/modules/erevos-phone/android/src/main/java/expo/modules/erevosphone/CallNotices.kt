@@ -105,7 +105,7 @@ internal object CallNotices {
     val name = if (shared) Words.say(context, "Phone call", "Τηλεφωνική κλήση") else caller.name ?: caller.number.takeIf { it.isNotEmpty() }?.let { Callers.shown(context, it) }
       ?: Callers.hidden(context, call) ?: Words.say(context, "Unknown number", "Άγνωστος αριθμός")
     val state = Calls.state(call)
-    val key = listOf(Calls.id(call), name, caller.photo != null, state, call.details.connectTimeMillis, Words.lang(context)).joinToString("|")
+    val key = listOf(Calls.id(call), name, caller.photo != null, state, call.details.connectTimeMillis, taped(call), Words.lang(context)).joinToString("|")
     if (shown[id] == key) return
     val notice = try {
       notice(context, call, name, caller, ringing, true)
@@ -175,7 +175,11 @@ internal object CallNotices {
       builder.setPriority(Notification.PRIORITY_DEFAULT)
       when {
         state == Call.STATE_HOLDING -> builder.setContentText(Words.say(context, "On hold", "Σε αναμονή"))
-        state == Call.STATE_ACTIVE && connected > 0 -> builder.setWhen(connected).setShowWhen(true).setUsesChronometer(true)
+        state == Call.STATE_ACTIVE && connected > 0 -> {
+          builder.setWhen(connected).setShowWhen(true).setUsesChronometer(true)
+          // Seen from every other app too, for as long as the call is recorded.
+          if (taped(call)) builder.setContentText("● " + Words.say(context, "Recording", "Ηχογράφηση"))
+        }
         else -> builder.setContentText(Words.say(context, "Calling…", "Κλήση…"))
       }
       if (styled && Build.VERSION.SDK_INT >= 31) {
@@ -186,6 +190,8 @@ internal object CallNotices {
     }
     return builder.build()
   }
+
+  private fun taped(call: Call) = Tape.call === call && Tape.since > 0
 
   private fun person(name: String, caller: Caller): Person =
     Person.Builder().setName(name).setImportant(true).apply {

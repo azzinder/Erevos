@@ -23,6 +23,11 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+  <queries>
+    <!-- Shizuku, to say whether it is installed and to open it. -->
+    <package android:name="moe.shizuku.privileged.api" />
+  </queries>
+
   <application>
     <!-- What Android asks of a phone app: a call screen Telecom binds (it rings itself), and an
          activity for DIAL and tel: links. -->
@@ -6113,5 +6118,15 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
       android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
 
     <receiver android:name="expo.modules.erevosphone.CallActionReceiver" android:exported="false" />
+
+    <!-- Where Shizuku, if the owner has it, hands Erevos its connection (Tape.kt). Only the phone
+         itself and its shell hold the permission it asks for, so no app reaches it. -->
+    <provider
+      android:name="rikka.shizuku.ShizukuProvider"
+      android:authorities="${applicationId}.shizuku"
+      android:multiprocess="false"
+      android:enabled="true"
+      android:exported="true"
+      android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
   </application>
 </manifest>

@@ -7162,7 +7162,7 @@ golang.org/x/tools v0.52.0
 
 
 ==============================================================================
-Android libraries (18)
+Android libraries (20)
 ==============================================================================
 
 androidx.camera:camera-camera2 1.6.0
@@ -7239,6 +7239,16 @@ com.googlecode.libphonenumber:libphonenumber 9.0.43
   Licence: Apache-2.0
   Source: https://github.com/google/libphonenumber
   Text: Apache-2.0, standard text [100]
+
+dev.rikka.shizuku:api 13.1.5
+  Licence: MIT
+  Source: https://github.com/RikkaApps/Shizuku-API
+  Text: MIT, standard text [19]
+
+dev.rikka.shizuku:provider 13.1.5
+  Licence: MIT
+  Source: https://github.com/RikkaApps/Shizuku-API
+  Text: MIT, standard text [19]
 
 io.github.zxing-cpp:android 3.1.1
   Licence: Apache-2.0

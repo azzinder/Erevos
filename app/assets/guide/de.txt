@@ -4006,6 +4006,23 @@ auf einem kleinen Telefon zeigt sie nur diesen Titel, und ein Tippen darauf öff
   Unter **Telefon** → **Einstellungen** ändert **Schnellantworten** sie: **Antwort hinzufügen**, **Entfernen**,
   **Speichern** und **Die üblichen Antworten nutzen**. Sie werden auf dem Telefon aufbewahrt, nicht versiegelt, da der
   Anrufbildschirm sie bei gesperrtem Erevos zeigt.
+- **Einen Anruf aufnehmen:** aus, bis du es unter **Telefon** → **Einstellungen** → **Anrufaufnahme** einschaltest.
+  Es braucht Android 12 oder neuer und **Shizuku**, eine kostenlose App mit offenem Quellcode, denn Android gibt den
+  Ton eines Anrufs keiner App. Die Taste dort öffnet ihre Seite: Lade die neueste .apk, installiere und öffne sie,
+  folge ihren Schritten (Debugging über WLAN) und tippe dann in Erevos auf **Erlauben**. Shizuku endet bei jedem
+  Neustart des Telefons: Öffne es und starte es wieder, oder lass es über seine Einstellungen von selbst starten. In
+  einem Anruf fragt **Aufnehmen** zuerst, ob die andere Seite einverstanden ist: Frage sie, wie es das Gesetz in
+  Griechenland, Deutschland und vielen anderen Ländern verlangt. Dann sagt eine Stimme in der Leitung, dass der
+  Anruf aufgenommen wird; nimmt das Telefon sie nicht an, sagt dir der Bildschirm, dass du es selbst sagen sollst.
+  Eine rote Zeile zeigt, wie lange sie läuft. **Aufnahme beenden** beendet sie, ebenso das Ende des Anrufs oder ein
+  anderer Anruf, den du annimmst. Notrufe und Anrufe mit mehreren werden nicht aufgenommen. Es geht auch mit
+  gesperrtem Erevos: Die Aufnahme wird verschlüsselt, während sie entsteht, für den zuletzt geöffneten Bereich, und
+  kommt herein, wenn dieser Bereich sich öffnet. Dann liegt sie im Telefon unter **Aufnahmen**: **▶** spielt sie ab,
+  und ein Tipp auf die Zeile bietet **Zurückrufen**, **SMS senden**, **Kopie außerhalb von Erevos speichern** (dort
+  nicht verschlüsselt) und **Diese Aufnahme löschen**. Ein langer Anruf liegt in Teilen von einer halben Stunde. Sie
+  kommt verschlüsselt in deine Backups. Manche Telefone geben nur eine Seite her, dann sagt es die Liste. Shizuku
+  hält eine Tür für Entwickler offen: Nimm es nur, wenn du aufnehmen willst, und erlaube darin keine App, die du
+  nicht kennst.
 - **Die Wähltasten:** Gib unter **Telefon** eine Nummer ein und tippe auf **Anrufen**; halte **0** für +. Gedrückt
   gehalten, fügt das Nummernfeld eine ein. **Add call**, während eines Anrufs, öffnet sie, sobald Erevos entsperrt ist.
 - **Mailbox:** Halte bei leerer Wähltastatur die **1** (mit oo markiert), um deine Mailbox anzurufen, über die SIM,

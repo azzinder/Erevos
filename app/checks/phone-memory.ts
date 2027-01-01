@@ -75,3 +75,6 @@ export const setSpamList = async (text: string, source: string): Promise<number>
   Object.assign(spamNow, { source, at: Date.now() });
   return text.split('\n').filter(Boolean).length;
 };
+
+// No recordings of phone calls: checks/phone-tapes.check.ts has files of its own (setTapeFiles).
+export const tapeFiles = null;

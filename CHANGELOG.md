@@ -21,6 +21,13 @@ and 0.1.15 never came out.
   first, and nothing is recorded before their yes. Both screens say it the whole time and either side can stop it. Only
   the sound, in the chat as a voice message of its own, encrypted, and in the backups of whoever recorded. Both sides need
   this version, and a post-quantum call (#288).
+- **Record a phone call too** (Android 12 and later, with Erevos the phone app; off until you turn it on under **Phone** →
+  **Settings** → **Recording calls**): **Record** on the call screen records a plain phone call. Android gives the sound
+  of a call to no app, so it needs **Shizuku**, a free app with open source, which has to be started again each time the
+  phone restarts. Ask the other side first; a voice then says on the line that the call is recorded, and if the phone does
+  not take it, the screen tells you to say it. A red line shows the whole time. The recording is encrypted as it is made,
+  with Erevos locked too, and is under **Recordings** in the Phone once you unlock it. Not for emergency numbers or calls of several
+  people; some phones give only one side, and the list then says so. Not in Erevos Lite, which has no Phone (#301).
 - **Erevos Help with one tap** (Android): its link in the guide, and a button in **Help from someone you trust**, download
   it in Erevos, with no web page. Erevos checks that it is signed as itself, and Android asks to install it (#285).
 - **Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and **Lock and

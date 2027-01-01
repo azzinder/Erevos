@@ -54,6 +54,8 @@ const RULES = `${MARK}: only unused code left out, nothing renamed or rewritten.
 # Libraries Erevos's own modules use that read their data or classes by name.
 -keep class com.google.i18n.phonenumbers.** { *; }
 -keep class no.nordicsemi.android.dfu.** { *; }
+-keep class rikka.shizuku.** { *; }
+-keep class moe.shizuku.** { *; }
 
 # What a library names but the app never runs is not an error.
 -dontwarn javax.annotation.**

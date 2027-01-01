@@ -17,6 +17,7 @@ import { Button, Card, Chip, Field, Input, MoreText, Page, Row, SectionTitle, Te
 import { confirm } from '../lib/alert';
 import { loadBatteryMode, saveBatteryMode, type BatteryMode } from '../lib/battery-mode';
 import { dropsOfClosedSpaces } from '../lib/camera-drops';
+import { tapesOfClosedSpaces } from '../lock/phone-tapes';
 import { lastExitText } from '../lib/exit-reason';
 import { doorIsOpen, followDoor, setDoorOpen } from '../lib/closed-notices';
 import { DESKTOP } from '../lib/desktop';
@@ -219,6 +220,8 @@ export default function Security() {
     await removePasswordLock(space, currentSpace().key);
     // What the locked camera took for the spaces that no longer open goes (lib/camera-drops.ts).
     await dropsOfClosedSpaces(space, currentSpace().key).catch(() => undefined);
+    // And the phone calls recorded for them (lock/phone-tapes.ts).
+    await tapesOfClosedSpaces(space, currentSpace().key).catch(() => undefined);
     await turnOffBiometric(biometricSealer);
     setPasswordLock(false);
     await reload();
@@ -243,6 +246,7 @@ export default function Security() {
     if (!ok) return;
     await removeSecondPassword(space, currentSpace().key);
     await dropsOfClosedSpaces(space, currentSpace().key).catch(() => undefined);
+    await tapesOfClosedSpaces(space, currentSpace().key).catch(() => undefined);
     await reload();
     setNote(t('Saved.'));
   }

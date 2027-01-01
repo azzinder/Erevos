@@ -28,6 +28,7 @@ import { FILE as MATRIX } from './matrix-data';
 import { FILE as MYSELF } from './myself-data';
 import { FILE as NOSTR_DM } from './nostr-dm-data';
 import { FILE as NOSTR_PIECES } from './nostr-pieces-data';
+import { discardTapes } from './phone-tapes';
 import { FILE as PHONE } from './phone-data';
 import { FILE as PUBLIC_GROUPS } from './public-group-data';
 import { prepareQueueEntries } from './queues-data';
@@ -1081,6 +1082,8 @@ async function restoreWhole({ entries, parts }: Backup, read: PartReader | null,
   // What the camera took with Erevos locked and no space has taken in yet (lock/camera-drop.ts):
   // sealed for a space of before the restore, nothing will open it now.
   await discardDrops().catch(() => undefined);
+  // So were the phone calls recorded and not taken in yet (lock/phone-tapes.ts).
+  await discardTapes().catch(() => undefined);
   // One made before the queues entries were, or that held fewer spaces, has none for some: each is
   // there again, sealed with a random key, before anything opens, so which are used shows nowhere.
   // The restore is done, so one that cannot be made now does not make it one that failed: they are

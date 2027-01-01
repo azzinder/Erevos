@@ -53,6 +53,8 @@ import { blockedUntil, liftGroup, liveGroups, rulesFrom, rulesJson, type PhoneRu
 import { accountLabel, callAccount, PhoneSims } from '../lib/phone-sims';
 import { refreshSpamList } from '../lib/spam-list';
 import { currentSpace } from '../lock/keys';
+import { onTapes, takeTapes, tapesOf } from '../lock/phone-tapes';
+import { Recordings } from '../components/phone-tapes';
 import {
   blockingRules,
   callHistory,
@@ -109,7 +111,7 @@ import type { StoreKey } from '../lib/store-key';
 // typed in (`number`), and from Android's notice of a missed call on the calls (`tab`). With two SIMs, each call goes on the one chosen for its
 // number (lib/phone-sims.ts), else on the one chosen now, which is then kept for the number.
 
-type Tab = 'keypad' | 'recents' | 'favourites' | 'voicemail';
+type Tab = 'keypad' | 'recents' | 'favourites' | 'voicemail' | 'recordings';
 
 // In the order of the mock-up he chose (#174): the calls first, the keypad beside them.
 const TABS: { tab: Tab; label: string }[] = [
@@ -121,7 +123,10 @@ const TABS: { tab: Tab; label: string }[] = [
 // Voicemail shows only where the phone company sends voicemails as recordings, and only with Erevos open.
 const VOICEMAIL_TAB: { tab: Tab; label: string } = { tab: 'voicemail', label: mark('Voicemail') };
 
-const tabOf = (tab: unknown): Tab => (tab === 'recents' || tab === 'favourites' || tab === 'voicemail' ? tab : 'keypad');
+// The calls recorded (lock/phone-tapes.ts) show once there are any, and only with Erevos open.
+const TAPES_TAB: { tab: Tab; label: string } = { tab: 'recordings', label: mark('Recordings') };
+
+const tabOf = (tab: unknown): Tab => (tab === 'recents' || tab === 'favourites' || tab === 'voicemail' || tab === 'recordings' ? tab : 'keypad');
 
 const errorText = (error: unknown) => plainError(error);
 
@@ -234,9 +239,11 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
   const [allHits, setAllHits] = useState(false);
   // Whether the phone keeps voicemails (visual voicemail), for their tab; never with Erevos locked.
   const [hasVoicemails, setHasVoicemails] = useState(false);
+  // Whether the space keeps calls that were recorded, for their tab; never with Erevos locked.
+  const [hasTapes, setHasTapes] = useState(false);
   // The speed dial key whose number is being chosen.
   const [speedKey, setSpeedKey] = useState<string | null>(null);
-  const tabs = hasVoicemails ? [...TABS, VOICEMAIL_TAB] : TABS;
+  const tabs = [...TABS, ...(hasVoicemails ? [VOICEMAIL_TAB] : []), ...(hasTapes ? [TAPES_TAB] : [])];
   const tabOrder = tabs.map((each) => each.tab);
   const readVoicemails = useCallback(() => {
     if (locked || !voicemailReady()) return;
@@ -244,6 +251,23 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
       (found) => setHasVoicemails(found.voicemails.length > 0),
       () => setHasVoicemails(false),
     );
+  }, [locked]);
+  useEffect(() => {
+    if (locked) return;
+    const { space: open, key } = currentSpace();
+    const read = () => void tapesOf(open, key).then((found) => setHasTapes(found.length > 0), () => undefined);
+    // One made while Erevos is open comes in as its call ends, or as the Phone is looked at again.
+    const take = () => void takeTapes(open, key).catch(() => undefined);
+    read();
+    take();
+    const stop = onTapes(read);
+    const ended = onPhoneEvent('onTape', take);
+    const app = AppState.addEventListener('change', (state) => state === 'active' && take());
+    return () => {
+      stop();
+      ended?.remove();
+      app.remove();
+    };
   }, [locked]);
   // Read as the keypad shows, and anew each time it does, so a contact added meanwhile is found.
   useEffect(() => {
@@ -603,7 +627,9 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
                 setTab('recents');
               }}
             />
-          ) : tab === 'recents' || tab === 'voicemail' ? (
+          ) : tab === 'recordings' && hasTapes ? (
+            <Recordings onCall={(to) => void call(to)} />
+          ) : tab === 'recents' || tab === 'voicemail' || tab === 'recordings' ? (
             <Recents
               accounts={accounts}
               locked={!!locked}

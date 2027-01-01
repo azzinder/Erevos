@@ -24,6 +24,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.telecom.Call
 import android.telecom.DisconnectCause
 import android.telecom.PhoneAccountHandle
@@ -51,7 +52,7 @@ import android.widget.TextView
  * The call screen of the phone's calls, built in code: who it is, with their photo, whether the
  * call goes over Wi-Fi or in HD, on which SIM; Answer, Decline and Message (decline with an SMS)
  * while it rings, and Hold and answer while another call is on; then Mute, the keypad, where the sound goes (the earpiece, the
- * loudspeaker, a Bluetooth device, a headset), Hold, Add call, Merge or Swap, and End; a
+ * loudspeaker, a Bluetooth device, a headset), Hold, Add call, Merge or Swap, Record where the owner turned it on (Tape.kt), and End; a
  * conference lists its people, each with Separate and End where the network allows. It shows
  * over the phone's lock screen and turns the screen on, and needs no unlocking of Erevos: its own
  * task, apart from the app, which stays locked behind its password. While the phone is at the ear
@@ -73,6 +74,8 @@ class CallActivity : Activity() {
   // Under the time: the number, what the number says of itself, how many in a conference.
   private lateinit var marks: TextView
   private lateinit var wave: CallWave
+  // While the call is recorded, a red line with how long; and for a moment what there is to say of it (Tape.kt).
+  private lateinit var tape: TextView
   // The spam list's warning, for a number on it.
   private lateinit var warning: TextView
   private lateinit var other: TextView
@@ -310,6 +313,13 @@ class CallActivity : Activity() {
     top.addView(title, wrap())
     top.addView(status, wrap(8))
     top.addView(marks, wrap(10))
+    tape = text(14f, Color.WHITE, true).apply {
+      fontFeatureSettings = "tnum"
+      compoundDrawablePadding = dp(8)
+      setPadding(dp(14), dp(8), dp(14), dp(8))
+      visibility = View.GONE
+    }
+    top.addView(tape, wrap(12))
     warning = text(14f, look.warnInk, true).apply {
       background = GradientDrawable().apply {
         cornerRadius = dp(12).toFloat()
@@ -587,6 +597,7 @@ class CallActivity : Activity() {
     val spam = if (conference) null else caller.spam
     warning.text = if (spam.isNullOrBlank()) say("Possible spam: on your spam list", "Πιθανό spam: στη λίστα spam") else say("Possible spam: {0}", "Πιθανό spam: {0}", spam)
     warning.visibility = if (spam != null && !keypad) View.VISIBLE else View.GONE
+    showTape(shown)
     if (conference) shown.children.size.takeIf { it > 0 }?.let { parts.add(say("{0} people", "{0} άτομα", "$it")) }
     marks.text = parts.joinToString(" · ")
     marks.visibility = if (parts.isEmpty() || keypad) View.GONE else View.VISIBLE
@@ -655,6 +666,7 @@ class CallActivity : Activity() {
       layout, Calls.id(shown), state, Calls.muted, route?.kind, route?.name, Calls.routes.size, Calls.canAdd,
       Calls.canHold(shown), Calls.canMerge(shown), second?.let { Calls.state(it) }, Words.lang(this),
       shown.details.can(Call.Details.CAPABILITY_RESPOND_VIA_TEXT), video.isVideo(shown), video.canVideo(shown),
+      Tape.offers(this, shown), Tape.call === shown,
     ).joinToString("|")
     if (key != built) {
       built = key
@@ -882,6 +894,7 @@ class CallActivity : Activity() {
           null
         },
         if (Calls.canHold(call) || held) round(if (held) say("Resume", "Συνέχεια") else say("Hold", "Αναμονή"), Glyph.PAUSE, { if (held) call.unhold() else call.hold() }, on = held) else null,
+        recordButton(call),
         if (Calls.canAdd) round(say("Add call", "Νέα κλήση"), Glyph.ADD, { addCall() }) else null,
         when {
           merge -> round(say("Merge", "Συγχώνευση"), Glyph.MERGE, { Calls.merge(call) })
@@ -891,6 +904,51 @@ class CallActivity : Activity() {
       ),
     )
     endLine()
+  }
+
+  /** The red line of a recording, over the keypad too, so it is never out of sight. */
+  private fun showTape(call: Call) {
+    val on = Tape.call === call
+    val says = Tape.says()
+    val lines = ArrayList<String>()
+    if (on) {
+      val since = Tape.since
+      lines.add(if (since > 0) say("Recording", "Ηχογράφηση") + "  " + duration((SystemClock.elapsedRealtime() - since) / 1000) else say("The recording is starting…", "Ξεκινά η ηχογράφηση…"))
+    }
+    if (says.isNotEmpty()) lines.add(says)
+    tape.visibility = if (lines.isEmpty()) View.GONE else View.VISIBLE
+    val words = lines.joinToString("\n")
+    if (tape.text.toString() == words) return
+    tape.text = words
+    tape.setTextColor(if (on) Color.WHITE else look.ink)
+    tape.background = if (on) GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(CallLook.END) } else glassPane(18)
+    tape.setCompoundDrawablesRelativeWithIntrinsicBounds(if (on) dot(Color.WHITE, 9) else null, null, null, null)
+  }
+
+  // Record, for a call the owner may record; Stop while it goes on.
+  private fun recordButton(call: Call): View? {
+    if (Tape.call === call) return round(say("Stop recording", "Τέλος ηχογράφησης"), Glyph.RECORD, { Tape.stop() }, fill = CallLook.END)
+    if (!Tape.offers(this, call)) return null
+    return round(say("Record", "Ηχογράφηση"), Glyph.RECORD, { askRecord(call) })
+  }
+
+  // The other side agrees first; and Shizuku, which a restart of the phone stops, has to run.
+  private fun askRecord(call: Call) {
+    val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+    when (Tape.shizuku(this)) {
+      "ready" -> dialog
+        .setTitle(say("Do they agree to be recorded?", "Συμφωνεί να ηχογραφηθεί;"))
+        .setMessage(say("Ask them now. In Greece and many other countries the law wants the other side to agree. A voice will also say on the line that the call is recorded.", "Ρώτησε τώρα. Στην Ελλάδα και σε πολλές χώρες ο νόμος θέλει να συμφωνεί και η άλλη πλευρά. Μια φωνή θα πει και στη γραμμή ότι η κλήση ηχογραφείται."))
+        .setPositiveButton(say("They agreed: record", "Συμφώνησε: ηχογράφηση")) { _, _ -> Tape.start(this, call) }
+      "stopped" -> dialog
+        .setTitle(say("Shizuku is not running", "Το Shizuku δεν τρέχει"))
+        .setMessage(say("Recording needs it, and it stops each time the phone restarts. Open it, tap Start, and come back to the call.", "Η ηχογράφηση το χρειάζεται, και σταματά κάθε φορά που ξανανοίγει το κινητό. Άνοιξέ το, πάτα Έναρξη και γύρνα στην κλήση."))
+        .setPositiveButton(say("Open Shizuku", "Άνοιγμα Shizuku")) { _, _ -> unlocked { Tape.openShizuku(this) } }
+      else -> dialog
+        .setTitle(say("Recording is not ready", "Η ηχογράφηση δεν είναι έτοιμη"))
+        .setMessage(say("Finish setting it up in Erevos: Phone, Settings, Recording calls.", "Τελείωσε τη ρύθμιση στο Erevos: Τηλέφωνο, Ρυθμίσεις, Ηχογράφηση κλήσεων."))
+    }
+    dialog.setNegativeButton(say("Cancel", "Άκυρο"), null).show()
   }
 
   // The keypad, for the tones a menu on the line asks for: each key sounds while it is held.
@@ -985,6 +1043,11 @@ class CallActivity : Activity() {
       runCatching { startActivity(link) }
       Unit
     }
+    unlocked(open)
+  }
+
+  // Runs `open` once the phone is unlocked, which is asked for when it is not.
+  private fun unlocked(open: () -> Unit) {
     val keyguard = getSystemService(KeyguardManager::class.java)
     if (Build.VERSION.SDK_INT >= 26 && keyguard?.isKeyguardLocked == true) {
       keyguard.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {

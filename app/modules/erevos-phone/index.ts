@@ -87,7 +87,16 @@ export type PhoneEvents = {
   onHistory: (event: Record<string, never>) => void;
   /** A voicemail started or stopped playing. */
   onVoicemail: (event: { id: number; playing: boolean }) => void;
+  /** Shizuku came, went or answered, or a recording of a call ended. */
+  onTape: () => void;
 };
+
+/**
+ * Recording of the phone's calls (Tape.kt): `can` whether this phone and build can (Android 12 and
+ * later), `on` whether the owner turned it on, and how Shizuku stands, which it needs: not installed,
+ * not running (as after every restart of the phone), too old, not yet allowed to Erevos, or ready.
+ */
+export type TapeState = { can: boolean; on: boolean; shizuku: 'missing' | 'stopped' | 'old' | 'ask' | 'ready' };
 
 type NativePhone = {
   status(): PhoneStatus;
@@ -108,6 +117,16 @@ type NativePhone = {
   clearSpamList?(): void;
   setSpamSwitches?(warn: boolean, silence: boolean): void;
   setSpamAuto?(auto: boolean): void;
+  tapeState?(): TapeState;
+  setTape?(on: boolean): void;
+  setTapeKey?(key: Uint8Array): void;
+  askShizuku?(): boolean;
+  openShizuku?(): boolean;
+  tapes?(): Promise<string[]>;
+  tapeNote?(name: string): Promise<Uint8Array>;
+  openTape?(name: string, key: Uint8Array): Promise<Uint8Array>;
+  deleteTape?(name: string): Promise<boolean>;
+  whoIs?(number: string): Promise<{ name: string; shown: string }>;
   reportSpam?(number: string, spam: boolean): void;
   reportedSpam?(number: string): boolean;
   clearSpamReports?(): void;
@@ -396,6 +415,50 @@ export function quickReplies(): { replies: string[]; own: boolean } {
 /** Keeps the owner's quick replies; [] goes back to the usual ones. */
 export function setQuickReplies(replies: string[]): void {
   native?.setQuickReplies(replies);
+}
+
+const NO_TAPES: TapeState = { can: false, on: false, shizuku: 'missing' };
+
+/** Recording of the phone's calls, as it stands now. */
+export function tapeState(): TapeState {
+  try {
+    return native?.tapeState?.() ?? NO_TAPES;
+  } catch {
+    return NO_TAPES;
+  }
+}
+
+export function setTape(on: boolean): void {
+  native?.setTape?.(on);
+}
+
+/** Shizuku asks whether Erevos may use it; the answer comes with onTape. False when only Shizuku's own list can allow it. */
+export function askShizuku(): boolean {
+  return native?.askShizuku?.() === true;
+}
+
+/** Opens Shizuku's own app; false when it is not there. */
+export function openShizuku(): boolean {
+  return native?.openShizuku?.() === true;
+}
+
+/** The recordings on their way into a space (lock/phone-tapes.ts); null in a build without them. */
+export const tapeFiles = native?.tapes
+  ? {
+      /** For whom the next ones are: a space's public key, or none when empty. */
+      setKey: (key: Uint8Array) => native.setTapeKey!(key),
+      names: () => native.tapes!(),
+      /** What was sealed for the space; empty when the file does not read. */
+      note: (name: string) => native.tapeNote!(name),
+      /** The recording with its key, as TapeFile.kt `open` gives it. */
+      open: (name: string, key: Uint8Array) => native.openTape!(name, key),
+      remove: (name: string) => native.deleteTape!(name),
+    }
+  : null;
+
+/** A number's contact in the phone's contacts, '' when it has none, and the number as the phone writes it. */
+export async function whoIs(number: string): Promise<{ name: string; shown: string }> {
+  return (await native?.whoIs?.(number).catch(() => null)) ?? { name: '', shown: number };
 }
 
 /** Brings the call screen back while a call is on. */

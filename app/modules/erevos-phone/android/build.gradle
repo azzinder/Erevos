@@ -22,4 +22,8 @@ dependencies {
   // libphonenumber and its geocoder, plain Java with their data inside, nothing of Google Play.
   implementation 'com.googlecode.libphonenumber:libphonenumber:9.0.43'
   implementation 'com.googlecode.libphonenumber:geocoder:3.43'
+  // Shizuku's own small library (MIT), through which a recording asks the owner's Shizuku to start
+  // TapeHelper.kt (#301). It does nothing until the owner turns recording on and has Shizuku.
+  implementation 'dev.rikka.shizuku:api:13.1.5'
+  implementation 'dev.rikka.shizuku:provider:13.1.5'
 }

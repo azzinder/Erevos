@@ -3524,6 +3524,19 @@ that title, and tapping it opens the Phone's **Settings**.
   which your phone sends the caller as an SMS; it shows among your SMS. Under **Phone** → **Settings**,
   **Quick replies** changes them: **Add a reply**, **Remove**, **Save**, and **Use the usual replies**. They are kept
   on the phone, not sealed, as the call screen shows them with Erevos locked.
+- **Record a call:** off until you turn it on under **Phone** → **Settings** → **Recording calls**. It needs Android 12 or
+  later and **Shizuku**, a free app with open source, as Android gives the sound of a call to no app. The button there opens its page:
+  download the newest .apk, install it, open it and follow its steps (Wireless debugging), then tap **Allow it** in Erevos.
+  Shizuku stops each time the phone restarts: open it and start it again, or let it start by itself in its settings.
+  In a call, **Record** first asks whether the other side agrees: ask them, as the law wants in Greece and many other countries. A voice then
+  says on the line that the call is recorded; if the phone does not take it, the screen tells you to say it
+  yourself. A red line shows how long it goes on. **Stop recording** ends it; so does the call's end, or another call you
+  answer. Emergency calls and calls of several people are not recorded. It works with Erevos locked: the recording is encrypted as it is
+  made, for the space you opened last, and comes in when that space opens. It is then under **Recordings** in the Phone: **▶** plays it, and a tap on the row
+  offers **Call back**, **Send an SMS**, **Save a copy outside Erevos** (not encrypted there) and **Delete this recording**. A long call
+  is in parts of half an hour. It goes into your backups, encrypted. Some phones give only one side, and the list then
+  says so. Shizuku keeps a door for developers in use: have it only if you want recording, and allow in it no app
+  you do not know.
 - **The keypad:** under **Phone**, type a number and tap **Call**; hold **0** for +. Held down, the number's field
   pastes one. **Add call**, during a call, opens it once Erevos is unlocked.
 - **Voicemail:** on an empty keypad, hold **1** (marked oo) to call your voicemail, on the SIM chosen above

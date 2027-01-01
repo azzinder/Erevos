@@ -399,6 +399,26 @@ without asking, and nothing in a call can tell. A recording is in the chat of th
 messages are, and in their backups, as those are; whoever opens that chat can play it. It goes when they delete it or when the chat's disappearing messages
 are due; the other side has no message of its own there to delete on both phones.
 
+### A plain phone call (Android)
+
+Off until the owner turns it on. Android gives the sound of a phone call only to itself and to the phone's shell, so this asks
+Shizuku, an app the owner installs and starts, to run one part of Erevos (`TapeHelper.kt`) as the shell.
+
+- **What that part can do.** As the shell it could do much more than record. It is small, reads the call's sound, puts one
+  sentence on the line, answers only Erevos's own process (by its uid), and writes no file, opens no connection and runs no command. Shizuku
+  starts it when **Record** is tapped and ends it with the recording.
+- **What Shizuku brings.** Shizuku keeps Android's Wireless debugging in use, a door for developers, and any other app the owner
+  allows in it gets the same powers. Erevos says so where recording is turned on. Without it Erevos never asks for it.
+- **The other side.** No signal of Erevos reaches a plain phone, so their yes is asked aloud by the owner, and Erevos cannot know it
+  was given. A voice says on the line that the call is recorded; where the phone does not take it, the screen tells the
+  owner to say it. A changed Erevos, or another device beside the phone, says nothing.
+- **Kept.** The sound goes from the shell's process to Erevos through a pipe in memory, and to the phone only encrypted (AES-256-GCM,
+  a key of its own for each half hour), that key sealed with X25519 and ML-KEM-768 for the public key of the space opened last. So it
+  works with Erevos locked, and whoever takes the locked phone can neither hear it nor see whose call it was. Until that
+  space opens, the file shows that a call was recorded, when and about how long; and to someone shown another space, that there is one more, as with the locked camera.
+  In the space it is encrypted as voice messages are, and in the backups.
+- **The phone company** carries a phone call and can hear it, as ever.
+
 ## The Agenda and calendars from elsewhere
 
 Events, reminders and agreed appointments are encrypted in the space, beside the notes. Android is told only when to wake

@@ -3979,6 +3979,23 @@ montre que ce titre, et appuyer dessus ouvre les **Réglages** du Téléphone.
   **Réponses rapides** les change : **Ajouter une réponse**, **Retirer**, **Enregistrer**, et **Utiliser les réponses
   habituelles**. Elles sont gardées sur le téléphone, non scellées, car l’écran d’appel les montre avec Erevos
   verrouillé.
+- **Enregistrer un appel :** désactivé jusqu'à ce que tu l'actives dans **Téléphone** → **Réglages** →
+  **Enregistrement des appels**. Il faut Android 12 ou plus récent et **Shizuku**, une application gratuite et open
+  source, car Android ne donne le son d'un appel à aucune application. Le bouton y ouvre sa page : télécharge le
+  .apk le plus récent, installe-le, ouvre-le et suis ses étapes (débogage sans fil), puis appuie sur **Autoriser**
+  dans Erevos. Shizuku s'arrête à chaque redémarrage du téléphone : ouvre-le et démarre-le de nouveau, ou laisse-le
+  démarrer tout seul dans ses réglages. Pendant un appel, **Enregistrer** demande d'abord si l'autre personne est
+  d'accord : demande-lui, comme la loi le veut en Grèce et dans beaucoup d'autres pays. Ensuite une voix dit sur la
+  ligne que l'appel est enregistré ; si le téléphone ne la prend pas, l'écran te dit de le dire toi-même. Une ligne
+  rouge montre depuis combien de temps. **Arrêter l'enregistrement** y met fin, comme la fin de l'appel ou un autre
+  appel auquel tu réponds. Les appels d'urgence et les appels à plusieurs ne sont pas enregistrés. Cela marche avec
+  Erevos verrouillé : l'enregistrement est chiffré à mesure qu'il se fait, pour l'espace que tu as ouvert en
+  dernier, et entre quand cet espace s'ouvre. Il est alors sous **Enregistrements** dans le Téléphone : **▶** le
+  lit, et un appui sur la ligne propose **Rappeler**, **Envoyer un SMS**, **Enregistrer une copie hors d'Erevos**
+  (non chiffrée là-bas) et **Supprimer cet enregistrement**. Un long appel est en parties d'une demi-heure. Il entre
+  chiffré dans tes sauvegardes. Certains téléphones ne donnent qu'un côté, et la liste le dit alors. Shizuku garde
+  ouverte une porte pour les développeurs : ne l'aie que si tu veux enregistrer, et n'y autorise aucune application
+  que tu ne connais pas.
 - **Le clavier :** sous **Téléphone**, tape un numéro et appuie sur **Appeler** ; maintiens **0** pour +. En appui long,
   le champ du numéro en colle un. **Add call**, pendant un appel, l’ouvre une fois Erevos déverrouillé.
 - **Messagerie vocale :** clavier vide, maintiens **1** (marqué oo) pour appeler ta messagerie vocale, avec la SIM

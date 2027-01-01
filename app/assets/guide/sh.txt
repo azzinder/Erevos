@@ -3608,6 +3608,21 @@ upišete, osim ako se Telefon otvara bez nje (pogledajte Lozinka Erevosa, ispod)
   telefon ga šalje pozivaocu kao SMS; prikazuje se među vašim SMS porukama. Pod **Telefon** → **Postavke**, **Brzi
   odgovori** ih mijenja: **Dodaj odgovor**, **Ukloni**, **Sačuvaj** i **Koristi uobičajene odgovore**. Čuvaju se na
   telefonu, nezapečaćeni, jer ih ekran za pozive prikazuje dok je Erevos zaključan.
+- **Snimanje poziva:** isključeno dok ga ne uključite pod **Telefon** → **Postavke** → **Snimanje poziva**. Treba
+  Android 12 ili noviji i **Shizuku**, besplatnu aplikaciju otvorenog koda, jer Android ne daje zvuk poziva nijednoj
+  aplikaciji. Dugme tamo otvara njegovu stranicu: preuzmite najnoviji .apk, instalirajte ga, otvorite i pratite
+  korake (bežično otklanjanje grešaka), pa dodirnite **Dopusti** u Erevosu. Shizuku se zaustavi pri svakom ponovnom
+  pokretanju telefona: otvorite ga i pokrenite ponovo, ili mu u njegovim postavkama dopustite da se pokreće sam. U
+  pozivu **Snimi** prvo pita pristaje li druga strana: pitajte je, kako traži zakon u Grčkoj i mnogim drugim
+  zemljama. Zatim glas na liniji kaže da se poziv snima; ako ga telefon ne primi, ekran vam kaže da to kažete sami.
+  Crvena linija pokazuje koliko dugo traje. **Prekini snimanje** ga završava, kao i kraj poziva ili drugi poziv na
+  koji se javite. Hitni pozivi i pozivi s više osoba se ne snimaju. Radi i sa zaključanim Erevosom: snimka se
+  šifrira dok nastaje, za prostor koji ste posljednji otvorili, i ulazi kad se taj prostor otvori. Tada je pod
+  **Snimke** u Telefonu: **▶** je pušta, a dodir na red nudi **Uzvrati poziv**, **Pošalji SMS**, **Sačuvaj kopiju
+  izvan Erevosa** (tamo nešifrirana) i **Obriši ovu snimku**. Dug poziv je u dijelovima od pola sata. Ulazi
+  šifrirana u vaše sigurnosne kopije. Neki telefoni daju samo jednu stranu, i tada popis to kaže. Shizuku drži
+  otvorena vrata za programere: imajte ga samo ako želite snimanje i ne dopuštajte u njemu aplikaciju koju ne
+  poznajete.
 - **Tastatura:** pod **Telefon** upišite broj i dodirnite **Pozovi**; zadržite **0** za +. Kad zadržite prst na
   polju za broj, ono lijepi broj. **Add call**, tokom poziva, otvara tastaturu kad je Erevos otključan.
 - **Govorna pošta:** s praznom tastaturom zadržite **1** (označeno oo) da pozovete govornu poštu, preko SIM kartice

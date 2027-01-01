@@ -8,6 +8,7 @@ import { AppState, Linking, PermissionsAndroid, Platform, View } from 'react-nat
 
 import { BlockedNumbers } from '../components/blocked-numbers';
 import { useDirectNow } from '../components/mode-picker';
+import { TapeCalls } from '../components/phone-tapes';
 import { SpeedDialPick } from '../components/speed-dial';
 import { Button, Card, Input, Page, Row, Sheet, Text } from '../components/ui';
 import { askFullScreen, backgroundState } from '../lib/background';
@@ -243,6 +244,7 @@ export default function PhoneSettings() {
       {status?.isDefault ? <QuickReplies /> : null}
       {status?.isDefault ? <Blocking screens={status.screens} /> : null}
       {status?.isDefault && spamReady() ? <SpamList screens={status.screens} /> : null}
+      {status?.isDefault ? <TapeCalls /> : null}
     </Page>
   );
 }

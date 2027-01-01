@@ -34,14 +34,26 @@ class ErevosPhoneModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("ErevosPhone")
-    Events("onCalls", "onHistory", "onVoicemail")
+    Events("onCalls", "onHistory", "onVoicemail", "onTape")
 
     OnCreate {
       Calls.onCount = { count -> main.post { sendEvent("onCalls", mapOf("count" to count)) } }
       unwatch = appContext.reactContext?.let { context -> History.watch(context) { sendEvent("onHistory", emptyMap<String, Any>()) } }
     }
 
+    OnStartObserving("onTape") {
+      Tape.onChange = { main.post { sendEvent("onTape", emptyMap<String, Any>()) } }
+      main.post { Tape.watch(true) }
+    }
+
+    OnStopObserving("onTape") {
+      Tape.onChange = null
+      main.post { Tape.watch(false) }
+    }
+
     OnDestroy {
+      Tape.onChange = null
+      main.post { Tape.watch(false) }
       Voicemail.stop()
       Calls.onCount = null
       unwatch?.invoke()
@@ -294,6 +306,58 @@ class ErevosPhoneModule : Module() {
     Function("showCall") {
       val context = context()
       if (Calls.live().isNotEmpty()) CallActivity.show(context)
+    }
+
+    // Recording of the phone's calls (Tape.kt): whether this phone can, whether it is on, and how
+    // Shizuku stands. No context yet counts as a phone that cannot.
+    Function("tapeState") {
+      val context = appContext.reactContext
+      mapOf(
+        "can" to (context != null && Tape.supported()),
+        "on" to (context != null && Tape.wanted(context)),
+        "shizuku" to (context?.let { Tape.shizuku(it) } ?: "missing"),
+      )
+    }
+
+    Function("setTape") { on: Boolean ->
+      Tape.setOn(context(), on)
+    }
+
+    // The public key of the space the recordings are for (lock/phone-tapes.ts), none when empty.
+    Function("setTapeKey") { key: ByteArray ->
+      Tape.setKey(context(), key)
+    }
+
+    Function("askShizuku") {
+      Tape.askShizuku()
+    }
+
+    Function("openShizuku") {
+      Tape.openShizuku(context())
+    }
+
+    // The recordings that wait, by their files' names; what of one was sealed for its space; and
+    // one opened with its key (TapeFile.kt).
+    AsyncFunction("tapes") {
+      Tape.names(context())
+    }
+
+    AsyncFunction("tapeNote") { name: String ->
+      Tape.file(context(), name)?.let { TapeFile.note(it) } ?: ByteArray(0)
+    }
+
+    AsyncFunction("openTape") { name: String, key: ByteArray ->
+      Tape.file(context(), name)?.let { TapeFile.open(it, key) } ?: ByteArray(0)
+    }
+
+    AsyncFunction("deleteTape") { name: String ->
+      Tape.file(context(), name)?.delete() == true
+    }
+
+    // Who a number is, for the list of recordings: its contact's name, or "", and the number as the phone writes it.
+    AsyncFunction("whoIs") { number: String ->
+      val context = context()
+      mapOf("name" to (Callers.lookup(context, number)?.name ?: ""), "shown" to Callers.shown(context, number))
     }
 
     // Names Erevos knows for numbers, while a space is open (index.ts). Memory only.

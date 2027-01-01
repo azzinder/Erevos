@@ -3794,6 +3794,22 @@ teléfono**; en un teléfono pequeño solo muestra ese título, y al tocarla se 
   escribas, que tu teléfono envía a quien llama como SMS; aparece entre tus SMS. En **Teléfono** → **Ajustes**,
   **Respuestas rápidas** las cambia: **Añadir una respuesta**, **Quitar**, **Guardar** y **Usar las respuestas
   habituales**. Se guardan en el teléfono, sin sellar, ya que la pantalla de llamada las muestra con Erevos bloqueado.
+- **Grabar una llamada:** desactivado hasta que lo actives en **Teléfono** → **Ajustes** → **Grabación de
+  llamadas**. Necesita Android 12 o posterior y **Shizuku**, una aplicación gratuita de código abierto, porque
+  Android no da el sonido de una llamada a ninguna aplicación. El botón de ahí abre su página: descarga el .apk más
+  nuevo, instálalo, ábrelo y sigue sus pasos (depuración inalámbrica), y luego toca **Permitirlo** en Erevos.
+  Shizuku se detiene cada vez que el teléfono se reinicia: ábrelo e inícialo otra vez, o deja que se inicie solo en
+  sus ajustes. En una llamada, **Grabar** pregunta primero si la otra parte está de acuerdo: pregúntale, como exige
+  la ley en Grecia y en muchos otros países. Después una voz dice en la línea que la llamada se graba; si el
+  teléfono no la admite, la pantalla te dice que lo digas tú. Una línea roja muestra cuánto dura. **Detener
+  grabación** la termina, y también el final de la llamada u otra llamada que respondas. Las llamadas de emergencia
+  y las de varias personas no se graban. Funciona con Erevos bloqueado: la grabación se cifra mientras se hace, para
+  el espacio que abriste por última vez, y entra cuando ese espacio se abre. Entonces está en **Grabaciones**, en el
+  Teléfono: **▶** la reproduce, y un toque en la fila ofrece **Devolver la llamada**, **Enviar un SMS**, **Guardar
+  una copia fuera de Erevos** (allí sin cifrar) y **Borrar esta grabación**. Una llamada larga va en partes de media
+  hora. Entra cifrada en tus copias de seguridad. Algunos teléfonos solo dan un lado, y entonces la lista lo dice.
+  Shizuku mantiene abierta una puerta para desarrolladores: tenlo solo si quieres grabar, y no permitas en él
+  ninguna aplicación que no conozcas.
 - **El teclado:** en **Teléfono**, escribe un número y toca **Llamar**; mantén pulsado **0** para el +. Al mantenerlo
   pulsado, el campo del número pega uno. **Add call**, durante una llamada, lo abre en cuanto Erevos está
   desbloqueado.

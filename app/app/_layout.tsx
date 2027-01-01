@@ -92,7 +92,7 @@ import { forgetRelayLine } from '../lib/relay-line';
 import { forgetSpare } from '../lib/spare';
 import { callAudio } from '../modules/erevos-call';
 import { cameraView } from '../modules/erevos-collection';
-import { clearKnownNames, forgetKnownNamesAfter } from '../modules/erevos-phone';
+import { clearKnownNames, forgetKnownNamesAfter, phoneReady } from '../modules/erevos-phone';
 import { refreshWidget, setIconNumbers } from '../modules/erevos-widget';
 import { forgetSpaceGroups } from '../lib/space-groups';
 import { startPublicDoors } from '../lib/space-public-groups';
@@ -131,6 +131,7 @@ import { PasswordGate } from '../lock/gate';
 import { prepareHidden, type HiddenPlace } from '../lock/hidden';
 import { forgetOpenedQueues } from '../lock/queues-data';
 import { currentSpace, loadOpenKey, setCurrentSpace } from '../lock/keys';
+import { publishTapeKey, takeTapes } from '../lock/phone-tapes';
 import { firstSpaceKey, firstStart, loadSpaceData, prepareSpaces, updateCurrentSpaceData, updateSpaceData } from '../lock/space-data';
 import { ModuleOff } from '../components/module-off';
 import { Setup, type SetupChoice } from '../components/setup';
@@ -421,6 +422,7 @@ export default function RootLayout() {
       // What the camera took for this space while Erevos was locked comes in, and it takes for
       // this space from now on (lock/camera-drop.ts).
       cameraFollows(passwordLock);
+      tapesFollow();
       // Speed dial with Erevos locked, should a restore have taken its copy away (lib/phone-sims.ts).
       if (passwordLock && moduleOn('phone')) void PhoneSims.open(space, spaceKey).then((sims) => sims.keepLockedCopy()).catch(() => undefined);
       // A new Erevos is told at the top of the chats (lib/release-look.ts).
@@ -680,6 +682,7 @@ export default function RootLayout() {
           collectionJobsAfterOpen();
           // What the camera took in front of the password screen comes in.
           cameraFollows(true);
+          tapesFollow();
           const told = lastGateTold();
           note('lock', 'unlock-steps', { wait: waited, gate: gateMs, most: told.most, heard: told.n, rest: Date.now() - at - gateMs });
           // Two frames after all of it was started: with what was drawn, read and done by then
@@ -1522,6 +1525,16 @@ function cameraFollows(passwordLock: boolean): void {
   }
   void (passwordLock ? publishDropKey(place.key) : forgetDropKey()).catch(() => undefined);
   void takeDrops(place).catch(() => undefined);
+}
+
+// The same for the phone's calls recorded on the call screen, which works with Erevos locked
+// (lock/phone-tapes.ts): they come into the space open now, and the next ones are for it. With no
+// password too, as the call screen never waits for a space.
+function tapesFollow(): void {
+  if (!phoneReady() || !moduleOn('phone')) return;
+  const { space, key } = currentSpace();
+  void publishTapeKey(key).catch(() => undefined);
+  void takeTapes(space, key).catch(() => undefined);
 }
 
 // With only the SMS or the Contacts open, a screen of the rest of the space: the password again, to open all of it,

@@ -130,6 +130,7 @@ internal object Calls {
       main.post { changed() }
       return
     }
+    Tape.look()
     service?.let { CallNotices.update(it) }
     for (listener in listeners.toList()) listener()
     onCount?.invoke(live().size)

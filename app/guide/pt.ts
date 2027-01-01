@@ -3778,6 +3778,21 @@ de você digitá-la, a menos que o Telefone abra sem ela (veja A senha do Erevos
   **Configurações**, **Respostas rápidas** as muda: **Adicionar uma resposta**, **Remover**, **Salvar** e **Usar as
   respostas de sempre**. Elas ficam guardadas no celular, sem selo, pois a tela de chamada as mostra com o Erevos
   bloqueado.
+- **Gravar uma chamada:** desativado até você ativar em **Telefone** → **Configurações** → **Gravação de chamadas**.
+  Precisa do Android 12 ou mais novo e do **Shizuku**, um aplicativo gratuito e de código aberto, pois o Android não
+  dá o som de uma chamada a nenhum aplicativo. O botão ali abre a página dele: baixe o .apk mais novo, instale, abra
+  e siga os passos (depuração por Wi-Fi), e depois toque em **Permitir** no Erevos. O Shizuku para sempre que o
+  telefone reinicia: abra-o e inicie-o de novo, ou deixe-o iniciar sozinho nas configurações dele. Em uma chamada,
+  **Gravar** pergunta antes se a outra pessoa concorda: pergunte a ela, como a lei exige na Grécia e em muitos
+  outros países. Depois uma voz diz na linha que a chamada está sendo gravada; se o telefone não a aceitar, a tela
+  diz para você mesmo dizer. Uma linha vermelha mostra há quanto tempo. **Parar gravação** termina, assim como o fim
+  da chamada ou outra chamada que você atenda. Chamadas de emergência e com várias pessoas não são gravadas.
+  Funciona com o Erevos bloqueado: a gravação é criptografada enquanto é feita, para o espaço que você abriu por
+  último, e entra quando esse espaço se abre. Então ela fica em **Gravações**, no Telefone: **▶** a toca, e um toque
+  na linha oferece **Retornar a ligação**, **Enviar um SMS**, **Salvar uma cópia fora do Erevos** (lá sem
+  criptografia) e **Apagar esta gravação**. Uma chamada longa fica em partes de meia hora. Ela entra criptografada
+  nos seus backups. Alguns telefones dão só um lado, e então a lista diz. O Shizuku mantém aberta uma porta para
+  desenvolvedores: tenha-o só se quiser gravar, e não permita nele nenhum aplicativo que você não conheça.
 - **O teclado:** em **Telefone**, digite um número e toque em **Ligar**; segure **0** para o +. Ao segurar, o campo
   do número cola um. **Add call**, durante uma chamada, o abre assim que o Erevos estiver desbloqueado.
 - **Correio de voz:** com o teclado vazio, segure o **1** (marcado oo) para ligar para o seu correio de voz, pelo

@@ -153,6 +153,22 @@ export function writeOgg(track: OpusTrack, serial: number): Uint8Array | null {
   return made.end();
 }
 
+/** How long an Ogg Opus file is, ms, from what its last whole page says; 0 when it holds no sound. */
+export function oggMs(bytes: Uint8Array): number {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let samples = 0;
+  for (let at = 0; at + 27 <= bytes.length && text(bytes, at, 4) === 'OggS'; ) {
+    const count = bytes[at + 26];
+    let end = at + 27 + count;
+    if (end > bytes.length) break;
+    for (let i = 0; i < count; i++) end += bytes[at + 27 + i];
+    if (end > bytes.length) break;
+    samples = view.getUint32(at + 6, true) + view.getUint32(at + 10, true) * 2 ** 32;
+    at = end;
+  }
+  return Math.floor(samples / 48);
+}
+
 /** The Opus track of an Ogg file (its first stream): null when it is not Ogg Opus. */
 export function readOgg(bytes: Uint8Array): OpusTrack | null {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

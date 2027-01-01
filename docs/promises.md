@@ -42,7 +42,8 @@ the server built (`node checks/build-core.mjs`); without them they are skipped, 
 | Outside SPEED no message goes straight to the other phone | `app/lib/typing-links.ts` | `app/checks/straight-messages.check.ts` “nothing goes straight out of SPEED” |
 | What was set to go through Tor goes only through Tor | `app/lib/net-http.ts` | `app/checks/tor-switches.check.ts` “a switch on goes only through Tor” |
 | With **Never without the VPN**, nothing goes while the VPN starts or is down | `app/lib/vpn.ts` | `app/checks/vpn.check.ts` “holds what is sent while the VPN starts or is down” |
-| A call is recorded only after the other side said yes | `app/lib/call-record.ts` | `app/checks/call-record.check.ts` “nothing is taken before their yes” |
+| An Erevos call is recorded only after the other side said yes | `app/lib/call-record.ts` | `app/checks/call-record.check.ts` “nothing is taken before their yes” |
+| An ordinary phone call recorded with Erevos locked is opened only by the space it was made for | `app/lock/phone-tapes.ts` | `app/checks/phone-tapes.check.ts` “comes into the space it was made for, and only there” |
 
 ## The phone in someone else's hands
 

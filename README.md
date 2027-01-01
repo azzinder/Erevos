@@ -347,6 +347,7 @@ Of 228 features: Erevos Lite 173, Erevos 211, Erevos+ 228.
 | Feature | Lite | Erevos | Erevos+ |
 |---|:-:|:-:|:-:|
 | Phone app: keypad, history, two SIMs, decline with a message <sub>Android</sub> |  | ✓ | ✓ |
+| Record a phone call, encrypted, with a voice that says so on the line <sub>Android 12 and later, off until you turn it on; needs the free app Shizuku, started again after each restart of the phone</sub> |  | ✓ | ✓ |
 | Speed dial, also with Erevos locked |  | ✓ | ✓ |
 | Block numbers and spam calls |  | ✓ | ✓ |
 | SMS app with MMS, filter, send later, one-time codes |  | ✓ | ✓ |

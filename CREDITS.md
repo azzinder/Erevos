@@ -35,6 +35,7 @@ Makers and licences are as the projects' own packages and files state them.
 | [ZXing](https://github.com/zxing/zxing) | The ZXing authors | Apache-2.0 | Reading a QR code from a photo on Android where zxing-cpp finds none, and drawing barcodes |
 | [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) | The zxing-cpp authors | Apache-2.0 | Erevos's own QR scanner on Android, reading what the camera sees live, and reading a QR code from a photo |
 | [libphonenumber](https://github.com/google/libphonenumber) and its geocoder | Google LLC and the libphonenumber authors | Apache-2.0 | Saying where an unknown caller's number is from, and whether it is a mobile, offline on Android |
+| [Shizuku-API](https://github.com/RikkaApps/Shizuku-API) | Rikka | MIT | Asking Shizuku, where the owner has it, to record a phone call on Android |
 | [AndroidX Media3](https://github.com/androidx/media) (`media3-exoplayer`, `media3-session`, `media3-ui`, `media3-transformer`, `media3-effect`) | The Android Open Source Project | Apache-2.0 | Playing the Collection's music and videos on Android, with the screen off and on the lock screen; making a video one every TV plays before it goes to a TV |
 | [AndroidX CameraX](https://developer.android.com/jetpack/androidx/releases/camera) (`camera-core`, `camera-video`, `camera-extensions` and the rest) | The Android Open Source Project | Apache-2.0 | Erevos's own camera on Android, with the night, HDR and portrait the phone's maker offers through CameraX Extensions, where it has them |
 | [hls.js](https://github.com/video-dev/hls.js) | The hls.js authors (video-dev) | Apache-2.0 | Playing HLS streams (TV channels, radio) in the desktop app and a browser, where the browser cannot by itself |
@@ -1496,7 +1497,7 @@ The Android app's Tor bridges (lyrebird) and the DNS road of its VPN (Soar) are 
 
 ### Android libraries
 
-Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi), and Expo Blur brings Dimezis BlurView (Apache-2.0). Nordic's DFU library brings Google's Gson (Apache-2.0). 18 libraries.
+Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi), and Expo Blur brings Dimezis BlurView (Apache-2.0). Nordic's DFU library brings Google's Gson (Apache-2.0). 20 libraries.
 
 | Library | Version | Licence |
 | --- | --- | --- |
@@ -1515,6 +1516,8 @@ Libraries that Erevos's own Android code declares (`group:name`). React Native a
 | [com.google.zxing:core](https://github.com/zxing/zxing) | 3.5.3 | Apache-2.0 |
 | [com.googlecode.libphonenumber:geocoder](https://github.com/google/libphonenumber) | 3.43 | Apache-2.0 |
 | [com.googlecode.libphonenumber:libphonenumber](https://github.com/google/libphonenumber) | 9.0.43 | Apache-2.0 |
+| [dev.rikka.shizuku:api](https://github.com/RikkaApps/Shizuku-API) | 13.1.5 | MIT |
+| [dev.rikka.shizuku:provider](https://github.com/RikkaApps/Shizuku-API) | 13.1.5 | MIT |
 | [io.github.zxing-cpp:android](https://github.com/zxing-cpp/zxing-cpp) | 3.1.1 | Apache-2.0 |
 | [no.nordicsemi.android:dfu](https://github.com/NordicSemiconductor/Android-DFU-Library) | 2.11.0 | BSD-3-Clause |
 | [org.jitsi:webrtc](https://github.com/jitsi/webrtc) | 155.0.1 | BSD-3-Clause |

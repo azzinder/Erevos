@@ -78,7 +78,7 @@ object AppSpace {
   private val CHUNK = Regex("^erevos-file-([0-9a-f]{32})-([0-9]+)$")
 
   // The kinds of files in the app's own folder that hold no sealed values of the spaces.
-  private val NOT_STORES = listOf("erevos-file-", "erevos-page-", "erevos-voice-", "erevos-avatar-", "erevos-backup-")
+  private val NOT_STORES = listOf("erevos-file-", "erevos-page-", "erevos-voice-", "erevos-avatar-", "erevos-backup-", "erevos-tape-")
 
   /**
    * The files of photos and files, by the file they are chunks of (lib/leftovers.ts): its id, the

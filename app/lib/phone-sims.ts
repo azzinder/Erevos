@@ -6,7 +6,7 @@
 // sealed in the space (lock/phone-data.ts), so the next call to it goes on the same SIM. With one
 // SIM there is nothing to choose.
 
-import { loadPhoneData, MAX_SIMS, savePhoneData, type PhoneData, type SpeedDial } from '../lock/phone-data';
+import { loadPhoneData, MAX_SIMS, updatePhoneData, type PhoneData, type SpeedDial } from '../lock/phone-data';
 import type { PhoneAccount } from '../modules/erevos-phone';
 import { randomBytes, toHex } from './crypto';
 import { lockedSpeedDials, lockedSpeedFeed, lockedSpeedIs, keepLockedSpeedFeed, setLockedSpeedDials } from './phone-open';
@@ -28,6 +28,11 @@ export class PhoneSims {
     return new PhoneSims(space, key, await loadPhoneData('space', space, key));
   }
 
+  private async change(change: (data: PhoneData) => PhoneData): Promise<PhoneData> {
+    this.data = await updatePhoneData('space', this.space, this.key, change);
+    return this.data;
+  }
+
   /** The account id chosen for `number`, or ''. */
   accountFor(number: string): string {
     return this.data.sims.find((s) => sameNumber(s.number, number))?.account ?? '';
@@ -37,10 +42,10 @@ export class PhoneSims {
   async remember(number: string, account: string): Promise<void> {
     const plain = plainNumber(number);
     if (!plain || this.accountFor(plain) === account) return;
-    const others = this.data.sims.filter((s) => !sameNumber(s.number, plain));
-    const data = { ...this.data, sims: [...others, ...(account ? [{ number: plain, account }] : [])].slice(-MAX_SIMS) };
-    await savePhoneData('space', this.space, this.key, data);
-    this.data = data;
+    await this.change((data) => {
+      const others = data.sims.filter((s) => !sameNumber(s.number, plain));
+      return { ...data, sims: [...others, ...(account ? [{ number: plain, account }] : [])].slice(-MAX_SIMS) };
+    });
   }
 
   /** The number on speed dial for `key` (2 to 9), if one is. */
@@ -56,10 +61,10 @@ export class PhoneSims {
   /** Puts `number` on speed dial for `key`, or takes the key's number off with ''. */
   async setSpeed(key: string, number: string, name: string): Promise<void> {
     const plain = plainNumber(number);
-    const others = this.data.speed.filter((s) => s.key !== key);
-    const data = { ...this.data, speed: plain ? [...others, { key, number: plain, name: name.slice(0, 200) }] : others };
-    await savePhoneData('space', this.space, this.key, data);
-    this.data = data;
+    const data = await this.change((now) => {
+      const others = now.speed.filter((s) => s.key !== key);
+      return { ...now, speed: plain ? [...others, { key, number: plain, name: name.slice(0, 200) }] : others };
+    });
     if (await this.feedsLocked()) await setLockedSpeedDials({ feed: data.lockedFeed, keys: data.speed });
   }
 
@@ -85,16 +90,11 @@ export class PhoneSims {
   async setFeedsLocked(on: boolean): Promise<void> {
     if (!on) {
       if (await this.feedsLocked()) await setLockedSpeedDials(null);
-      if (this.data.lockedFeed) {
-        const data = { ...this.data, lockedFeed: '' };
-        await savePhoneData('space', this.space, this.key, data);
-        this.data = data;
-      }
+      if (this.data.lockedFeed) await this.change((data) => ({ ...data, lockedFeed: '' }));
       return;
     }
-    const data = { ...this.data, lockedFeed: toHex(randomBytes(16)) };
-    await savePhoneData('space', this.space, this.key, data);
-    this.data = data;
+    const feed = toHex(randomBytes(16));
+    const data = await this.change((now) => ({ ...now, lockedFeed: feed }));
     await setLockedSpeedDials({ feed: data.lockedFeed, keys: data.speed });
   }
 }

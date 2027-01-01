@@ -48,6 +48,15 @@ been compile-checked against Android 16's framework classes, not built or run.
   (`bulkInsert` into `CallLog.Calls`, and `BlockedNumberContract.isBlocked` before each number).
   Nothing is deleted or changed.
 
+- **Recording** (#301), off unless turned on. `TapeHelper` runs as the phone's shell, started by the owner's Shizuku
+  (`dev.rikka.shizuku`, MIT) for one recording: `AudioRecord` of `VOICE_CALL` with both sides, else as one, else
+  `VOICE_UPLINK` and `VOICE_DOWNLINK` apart, changed for the next when one gives only silence; its sound comes down a
+  pipe. `Tape` makes it Opus (`MediaCodec`) and `TapeFile` writes it encrypted as it comes, `erevos-tape-<id>` in the
+  app's folder, its key sealed with the core's `relaySeal` for the public key `setTapeKey()` gave. `TapeWord`
+  has a voice of the phone say that the call is recorded, which the helper plays into what we send (call
+  redirection), only once the track is known to go to the line. `lock/phone-tapes.ts` takes the files into the
+  space with `tapes()`, `tapeNote()`, `openTape()` and `deleteTape()`.
+
 ## JS API
 
 See `index.ts`.
