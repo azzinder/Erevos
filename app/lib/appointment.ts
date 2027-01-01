@@ -139,6 +139,23 @@ export function standing(messages: readonly Appointed[]): Map<string, 'now' | 'o
   return out;
 }
 
+/**
+ * The proposals of a chat that still wait for an answer, as the Agenda shows them faint: of each
+ * appointment its latest, not over, ended, agreed or refused. `ours`: it waits for our answer. In a
+ * group (`many`) one No leaves it waiting for the others.
+ */
+export function unanswered(messages: readonly Appointed[], many = false, now = Date.now()): { w: Appointment; ours: boolean }[] {
+  const stands = standing(messages);
+  const latest = new Map<string, Appointed>();
+  for (const m of messages) if (m.at >= (latest.get(m.w.i)?.at ?? -Infinity)) latest.set(m.w.i, m);
+  return [...latest.values()].flatMap((m) => {
+    if (m.closed || stands.get(m.tag) !== 'open' || m.w.at + Math.max(m.w.l, 1) * 60_000 <= now) return [];
+    const ours = m.from !== '';
+    if (ours ? yes(m.mine) || no(m.mine) : !many && m.theirs.some(no)) return [];
+    return [{ w: m.w, ours }];
+  });
+}
+
 /** The hour before it, or the morning of a whole day: when an appointment agreed reminds, until changed. */
 export const REMINDS_BEFORE = 60;
 

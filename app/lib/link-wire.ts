@@ -10,6 +10,7 @@ import { readSpan, type Span } from '../lock/spans';
 import { checkedLook, type Look } from '../theme/look';
 import { isPacked } from './drawing';
 import { checkedNotePin, type NotePin } from './note-pin';
+import { checkedAgain, type Again } from './note-again';
 import { checkedEvent, type NoteEvent } from './note-event';
 import { isEvery, type Every } from './note-repeat';
 import { offerRef, readOffer, type FileFrom, type FileOffer } from './attachments';
@@ -149,7 +150,7 @@ export type Envelope =
  * waits on the relay, or its voice message's sound, base64. With `keep` on the envelope, the photos
  * and files stay on the relay for the other devices that take them too, until they expire there.
  */
-export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; told?: true; folder?: string; e?: number; pin?: NotePin; a?: string[]; u?: string; file?: FileOffer; voice?: { ms: number; data: string }; d?: string; da?: string[]; h?: { at: number; text: string }[]; ev?: NoteEvent };
+export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; again?: Again; told?: true; folder?: string; e?: number; pin?: NotePin; a?: string[]; u?: string; file?: FileOffer; voice?: { ms: number; data: string }; d?: string; da?: string[]; h?: { at: number; text: string }[]; ev?: NoteEvent };
 
 /** The most notes, and deletions, one envelope says. */
 export const MAX_NOTES_SAID = 5000;
@@ -172,6 +173,8 @@ function checkedNoteSaid(value: unknown): NoteSaid | null {
   const pin = v.pin !== undefined && v.text === '' ? checkedNotePin(v.pin) : null;
   const file = v.file !== undefined ? readOffer(v.file) : null;
   // An event of the Agenda (lib/note-event.ts); a device from before says none.
+  // How it comes again more closely (lib/note-again.ts), said even when it is nothing; a device from before says none.
+  const again = v.again !== undefined ? checkedAgain(v.again) : null;
   const event = isTime(v.due) && v.ev !== undefined ? checkedEvent(v.ev) : null;
   const voice = isObject(v.voice) && isTime(v.voice.ms) && isText(v.voice.data) && v.voice.data.length <= MAX_NOTE_VOICE && /^[A-Za-z0-9+/]*={0,2}$/.test(v.voice.data) ? { ms: v.voice.ms, data: v.voice.data } : null;
   return {
@@ -180,7 +183,7 @@ function checkedNoteSaid(value: unknown): NoteSaid | null {
     v: v.v,
     text: v.text,
     ...(isTime(v.due) ? { due: v.due } : {}),
-    ...(isTime(v.due) && isEvery(v.every) ? { every: { u: v.every.u, n: v.every.n } } : {}),
+    ...(isTime(v.due) && isEvery(v.every) ? { every: { u: v.every.u, n: v.every.n }, ...(again ? { again } : {}) } : {}),
     ...(v.told === true ? { told: true as const } : {}),
     // The folder in Chat with myself (lock/myself-data.ts), '' for a note in none. A device from
     // before folders leaves it out: what it says of a note then leaves the note in its folder.

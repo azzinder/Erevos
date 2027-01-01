@@ -69,6 +69,11 @@ and 0.1.15 never came out.
   with **Undo**, and a month, with the events of the day you tap under it. It holds your events, the notes with a reminder and the appointments you agree in chats, encrypted, on your
   own devices only. Hidden chats have one of their own; an appointment there can show in the open one as **Busy**, off
   until you choose it (#297).
+- **More in the Agenda**: an event comes again every few days, weeks, months or years, on chosen days of the week or on, say, the
+  third Monday of the month, and ends on a day or after some times. One of its times can be changed, dragged or deleted
+  alone. **Copy to another day**, a grid of three days, and the birthdays of your contacts, which turn off in **Other
+  calendars**. A time proposed in a chat shows faint until it is answered. It opens as you left it.
+- **Fixed: a reminder every month on the 31st** keeps its day after a shorter month; it stayed on the 28th.
 - **Appointments in chats and groups**: **+** → **Appointment** proposes a time, and it goes into both Agendas once the
   other side says yes. A new time goes to them first, and either side can cancel. An Erevos from before shows a poll (#297).
 - **Your other calendars, only read**: on Android those of the phone (Google, Samsung and others), and on every device one by its share

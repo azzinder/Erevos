@@ -3,7 +3,8 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { dueOf, longOf, startOf, type NoteEvent } from './note-event';
-import { moved, type Every } from './note-repeat';
+import { movedWhole, seriesOf, timesFrom, type Again } from './note-again';
+import type { Every } from './note-repeat';
 
 // The Agenda of Chat with myself (components/agenda.tsx): what its list, its week and its month show, from the
 // notes that have a time (lock/myself-data.ts) and from the phone's or a link's other calendars
@@ -32,10 +33,13 @@ export type AgendaItem = {
   /** It came and was not seen yet. */
   missed?: true;
   every?: Every;
-  /** The chat it was agreed in. */
+  again?: Again;
+  /** The chat it was agreed in, or is proposed in. */
   chat?: string;
-  /** The first time of its note, which is what a change changes. */
-  first?: true;
+  /** Proposed there and not agreed yet: by us, waiting for theirs, or by them, for ours. */
+  asked?: 'theirs' | 'ours';
+  /** Somebody's birthday: where their contact opens, and how old they turn when it is known. */
+  born?: { href: string; age: number | null };
   from?: { name: string; color: string };
   /** The event it is there (lib/other-calendars.ts). */
   of?: string;
@@ -43,7 +47,7 @@ export type AgendaItem = {
   brought?: true;
 };
 
-export type AgendaNote = { id: string; text: string; due?: number; every?: Every; told?: true; ev?: NoteEvent; pin?: unknown; voice?: unknown; d?: string; file?: { name?: string } };
+export type AgendaNote = { id: string; text: string; due?: number; every?: Every; again?: Again; told?: true; ev?: NoteEvent; pin?: unknown; voice?: unknown; d?: string; file?: { name?: string } };
 
 /** The first moment of the day `at` is in, `days` later. */
 export function dayOf(at: number, days = 0): number {
@@ -98,9 +102,11 @@ export function agendaOf(notes: readonly AgendaNote[], from: number, to: number,
     if (note.due === undefined) continue;
     const start = startOf(note);
     const long = longOf(note);
-    for (let n = 0; n < (note.every ? MOST_TIMES : 1); n++) {
-      const at = n === 0 ? start : moved(start, note.every!, n);
-      if (at >= to) break;
+    const series = seriesOf(note);
+    let n = 0;
+    // From its first time on, those gone by too; begun before the view, it may go on into it.
+    for (const at of series ? timesFrom(series, from - long * MINUTE) : [start]) {
+      if (at >= to || n++ >= MOST_TIMES) break;
       if (!touches(at, long, from, to)) continue;
       out.push({
         key: `${note.id}|${at}`,
@@ -110,9 +116,9 @@ export function agendaOf(notes: readonly AgendaNote[], from: number, to: number,
         allDay: !!note.ev?.a,
         note: note.id,
         ...(note.ev?.p ? { place: note.ev.p } : {}),
-        ...(n === 0 ? { first: true as const } : {}),
-        ...(n === 0 && !note.told && !note.ev?.q && note.due <= now ? { missed: true as const } : {}),
+        ...(at === start && !note.told && !note.ev?.q && note.due <= now ? { missed: true as const } : {}),
         ...(note.every ? { every: note.every } : {}),
+        ...(note.again ? { again: note.again } : {}),
         ...(note.ev?.c ? { chat: note.ev.c } : {}),
         ...(note.ev?.i ? { brought: true as const } : {}),
       });
@@ -226,16 +232,12 @@ export function draggedTo(start: number, days: number, minutes: number): number 
 
 /**
  * What a change of when an event starts makes of its note: its reminder's time. Of one that comes
- * again, dragged by one of its later times (`was`), its first time moves by as much, by the clock,
- * so the whole row moves. A reminder moved to a time gone by is not told as missed.
+ * again, moved by one of its times (`was`), all move with it (lib/note-again.ts). A reminder moved
+ * to a time gone by is not told as missed.
  */
-export function movedNote(note: AgendaNote, was: number, start: number, now = Date.now()): { due: number; told: boolean } {
-  const first = startOf(note);
-  let at = start;
-  if (note.every && was !== first) {
-    const d = new Date(first);
-    at = new Date(d.getFullYear(), d.getMonth(), d.getDate() + daysBetween(was, start), 0, minutesOf(first) + minutesOf(start) - minutesOf(was)).getTime();
-  }
-  const due = dueOf(at, note.ev ?? { b: 0 });
-  return { due, told: !note.every && due <= now };
+export function movedNote(note: AgendaNote, was: number, start: number, now = Date.now()): { due: number; told: boolean; again?: Again } {
+  const all = movedWhole(note, was, start, note.ev, undefined, now);
+  if (all) return { due: all.due, told: all.told, again: all.again };
+  const due = dueOf(start, note.ev ?? { b: 0 });
+  return { due, told: due <= now };
 }

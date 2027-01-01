@@ -22,7 +22,8 @@ export type EventSaid = { start: number; long: number; allDay: boolean; title: s
  */
 export type Followed = { of: string; c: string; m: string; said: EventSaid; t?: string; p?: true; no?: EventSaid };
 
-export type Calendars = { phone: string[]; links: CalendarLink[]; followed: Followed[] };
+/** `noBirthdays`: the contacts' birthdays, shown at first, do not. */
+export type Calendars = { phone: string[]; links: CalendarLink[]; followed: Followed[]; noBirthdays?: true };
 
 export const MOST_LINKS = 10;
 const MOST_PHONE = 100;
@@ -71,7 +72,7 @@ function checkedFollowed(value: unknown): Followed | null {
 }
 
 export function checkedCalendars(value: unknown): Calendars {
-  const v = value as { phone?: unknown; links?: unknown; followed?: unknown } | null;
+  const v = value as { phone?: unknown; links?: unknown; followed?: unknown; noBirthdays?: unknown } | null;
   const list = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
   return {
     phone: [...new Set(list(v?.phone).filter((id): id is string => typeof id === 'string' && /^\d{1,18}$/.test(id)))].slice(0, MOST_PHONE),
@@ -86,5 +87,6 @@ export function checkedCalendars(value: unknown): Calendars {
       .map(checkedFollowed)
       .filter((f): f is Followed => f !== null)
       .slice(-MOST_FOLLOWED),
+    ...(v?.noBirthdays === true ? { noBirthdays: true as const } : {}),
   };
 }

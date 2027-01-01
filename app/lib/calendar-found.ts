@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import type { PhoneTime } from '../modules/erevos-device';
+import { hasTime, seriesOf, type Again } from './note-again';
 import { dayOf } from './agenda';
 import { everyOf, ruleOf, timesOf, type CalendarTime } from './ics-calendar';
 import { MORNING, type NoteEvent } from './note-event';
@@ -102,7 +103,7 @@ function phoneEvery(times: readonly Found[], now: number): Every | null {
 }
 
 /** What an import adds and changes among the notes kept: one brought in before is changed when its calendar changed it, never doubled. */
-export function importPlan(kept: readonly { id: string; text: string; due?: number; every?: Every; ev?: NoteEvent }[], came: readonly BroughtIn[]): { add: BroughtIn[]; change: { id: string; to: BroughtIn }[]; same: number } {
+export function importPlan(kept: readonly { id: string; text: string; due?: number; every?: Every; again?: Again; ev?: NoteEvent }[], came: readonly BroughtIn[]): { add: BroughtIn[]; change: { id: string; to: BroughtIn }[]; same: number } {
   const had = new Map(kept.flatMap((note) => (note.ev?.i ? [[note.ev.i, note] as const] : [])));
   const add: BroughtIn[] = [];
   const change: { id: string; to: BroughtIn }[] = [];
@@ -115,7 +116,9 @@ export function importPlan(kept: readonly { id: string; text: string; due?: numb
       continue;
     }
     const start = (x: { due?: number; ev?: NoteEvent }) => (x.due ?? 0) + (x.ev?.b ?? 0) * MINUTE;
-    const equal = note.text === one.text && start(note) === start(one) && note.ev?.l === one.ev.l && note.ev?.p === one.ev.p && JSON.stringify(note.every) === JSON.stringify(one.every);
+    // One that comes again waits at whichever of its times is next, a time left out here none the less the calendar's.
+    const series = one.every ? seriesOf(note) : null;
+    const equal = note.text === one.text && (series ? hasTime(series, start(one)) : start(note) === start(one)) && !note.again?.d && !note.again?.w && note.ev?.l === one.ev.l && note.ev?.p === one.ev.p && JSON.stringify(note.every) === JSON.stringify(one.every);
     if (equal || !note.id) same++;
     else change.push({ id: note.id, to: one });
   }

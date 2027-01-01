@@ -145,7 +145,7 @@ import { handAppointment, onHanded, standing, takeAppointment, type Draft } from
 import { changesToAsk, followSent } from '../lib/calendar-changes';
 import { CalendarAsks, NO_ASKS, type Asks } from '../components/calendar-asks';
 import { moveAppointed } from '../lib/appointed';
-import type { AgendaChats } from '../lib/agenda-chats';
+import { waitingIn, type AgendaChats } from '../lib/agenda-chats';
 import { AppointmentsHere } from '../components/appointment-card';
 import { AppointmentSheet, type Proposed } from '../components/event-sheet';
 import { acts, checkedChoices, choose as chooseOption, contentOf, editableWords, joinedText, placeWords, pollWords, pollOpen, previewAfterEdit, stillEditable, threadRoots, threadSizes, threadWriters, withoutPreview, type Carried, type Content, type Place, type Poll } from '../lib/chat-parts';
@@ -761,7 +761,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // over them as they open, and by their Agenda (components/calendar-asks.tsx): nothing goes before Yes.
   const [asks, setAsks] = useState<Asks>(NO_ASKS);
   const asksAt = useRef(0);
-  const hiddenEvents = useRef<Pick<NonNullable<AgendaChats['hidden']>, 'send' | 'cancel'>>({ send: () => Promise.reject(new Error(notOpen())), cancel: () => Promise.reject(new Error(notOpen())) });
+  const hiddenEvents = useRef<Pick<NonNullable<AgendaChats['hidden']>, 'send' | 'cancel'> & Pick<AgendaChats, 'waiting'>>({ waiting: async () => [], send: () => Promise.reject(new Error(notOpen())), cancel: () => Promise.reject(new Error(notOpen())) });
   // These hidden chats' own, for an appointment proposed from their Agenda: it opens there, never outside.
   const agendaFrom = useRef({ contacts: [] as ContactInfo[], groups: [] as InboxGroup[] });
   const agendaChats = useMemo<AgendaChats>(
@@ -772,10 +772,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       ],
       propose(to, draft) {
         handAppointment(to, draft);
+        this.open(to);
+      },
+      open(to) {
         setMyselfShown(false);
         if (to.startsWith('group:')) setShownGroup(to.slice('group:'.length));
         else setSelected(to);
       },
+      waiting: () => hiddenEvents.current.waiting(),
       hidden: { send: (...what) => hiddenEvents.current.send(...what), cancel: (chat, i) => hiddenEvents.current.cancel(chat, i), asked: setAsks },
     }),
     [],
@@ -3997,6 +4001,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // A hidden chat's own way for a change of an event, and for ending one, once the owner said yes. Each
   // throws when the chat did not keep it, so it is asked again.
   hiddenEvents.current = {
+    async waiting() {
+      const groups = placeGroups ? await placeGroups.groups() : null;
+      const inside = (groups?.list() ?? []).filter((g) => g.status === 'in');
+      return waitingIn(history.current?.messages() ?? [], inside.map(({ id }) => ({ id, messages: groups!.messages(id) })));
+    },
     async send(chat, words, { poll }) {
       if (chat.startsWith('group:')) {
         if (!placeGroups) throw new Error(notOpen());

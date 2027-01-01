@@ -14,7 +14,7 @@ import { withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { Text } from './ui';
 
-// The Agenda's week as a grid (his word of 12-31): seven days side by side, the hours down, and
+// The Agenda's week, or three days of it, as a grid (his word of 12-31): the days side by side, the hours down, and
 // each event where it is, held and dragged to another time or day. A finger holds it for a moment
 // first, so a scroll never moves an event; a mouse drags it at once. While it is dragged it stands
 // on quarters of an hour and says its new time, and near the top or bottom the grid scrolls on.
@@ -29,11 +29,15 @@ const HOLD_MS = 260;
 const EDGE = 56;
 const px = (minutes: number) => (minutes / 60) * HOUR;
 
+/** A whole day's look: one proposed and not answered is an outline only. */
+const wholeLook = (item: AgendaItem, color: string) => (item.asked ? { borderWidth: 1, borderStyle: 'dashed' as const, borderColor: color } : { backgroundColor: withAlpha(color, 0.3) });
+
 type Drag = { key: string; days: number; minutes: number };
 
-export function AgendaWeek({ week, items, now, onOpen, onNew, onMove, busy }: {
-  /** The week's Monday. */
-  week: number;
+export function AgendaWeek({ first, count, items, now, onOpen, onNew, onMove, busy }: {
+  /** The first day shown, and how many. */
+  first: number;
+  count: number;
   items: readonly AgendaItem[];
   now: number;
   onOpen: (item: AgendaItem) => void;
@@ -43,10 +47,10 @@ export function AgendaWeek({ week, items, now, onOpen, onNew, onMove, busy }: {
   busy: boolean;
 }) {
   const colors = useColors();
-  const days = useMemo(() => Array.from({ length: 7 }, (_, n) => dayOf(week, n)), [week]);
+  const days = useMemo(() => Array.from({ length: count }, (_, n) => dayOf(first, n)), [first, count]);
   const today = dayOf(now);
   const [wide, setWide] = useState(0);
-  const column = wide > 0 ? (wide - HOURS_WIDE) / 7 : 0;
+  const column = wide > 0 ? (wide - HOURS_WIDE) / count : 0;
   const columns = useMemo(() => days.map((day) => columnOf(items, day)), [items, days]);
   const whole = useMemo(() => days.map((day) => wholeDays(items, day)), [items, days]);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -55,14 +59,14 @@ export function AgendaWeek({ week, items, now, onOpen, onNew, onMove, busy }: {
   const box = useRef({ top: 0, height: 0 });
   const boxed = useRef<ViewInstance>(null);
   const measure = () => boxed.current?.measureInWindow((_x, y, _w, h) => (box.current = { top: y, height: h }));
-  // It opens at the morning, or an hour before now in this week.
+  // It opens at the morning, or an hour before now with today in it.
   useEffect(() => {
     if (wide === 0) return;
-    const first = today >= week && today < dayOf(week, 7) ? Math.max(0, minutesOf(now) - 90) : 7.5 * 60;
-    const timer = setTimeout(() => scroller.current?.scrollTo({ y: px(first), animated: false }), 0);
+    const top = today >= first && today < dayOf(first, count) ? Math.max(0, minutesOf(now) - 90) : 7.5 * 60;
+    const timer = setTimeout(() => scroller.current?.scrollTo({ y: px(top), animated: false }), 0);
     return () => clearTimeout(timer);
-    // Once for each week shown, not as the clock goes on.
-  }, [week, wide > 0]);
+    // Once for the days shown, not as the clock goes on.
+  }, [first, count, wide > 0]);
 
   // Dragged near an edge, the grid scrolls on under the event, which moves by as much.
   const edge = useRef<{ timer: ReturnType<typeof setInterval>; by: number } | null>(null);
@@ -120,7 +124,7 @@ export function AgendaWeek({ week, items, now, onOpen, onNew, onMove, busy }: {
           {whole.map((list, n) => (
             <View key={days[n]} style={{ flex: 1, gap: 2, paddingHorizontal: 1 }}>
               {list.slice(0, 3).map((item) => (
-                <Pressable key={item.key} onPress={() => onOpen(item)} accessibilityRole="button" accessibilityLabel={`${item.title}, ${laterDay(days[n])}${item.from ? `, ${item.from.name}` : ''}`} style={{ borderRadius: 5, paddingHorizontal: 4, paddingVertical: 3, backgroundColor: withAlpha(item.from?.color ?? colors.primary, 0.3) }}>
+                <Pressable key={item.key} onPress={() => onOpen(item)} accessibilityRole="button" accessibilityLabel={`${item.title}, ${laterDay(days[n])}${item.from ? `, ${item.from.name}` : ''}${item.asked ? `, ${t('Not answered yet')}` : ''}`} style={{ borderRadius: 5, paddingHorizontal: 4, paddingVertical: 3, ...wholeLook(item, item.from?.color ?? colors.primary) }}>
                   <Text style={{ fontSize: 11, lineHeight: 14 }} numberOfLines={1}>
                     {item.title}
                   </Text>
@@ -170,6 +174,7 @@ export function AgendaWeek({ week, items, now, onOpen, onNew, onMove, busy }: {
                       key={placed.item.key}
                       placed={placed}
                       day={n}
+                      last={count - 1}
                       column={column}
                       now={now}
                       drag={drag?.key === placed.item.key ? drag : null}
@@ -203,10 +208,11 @@ export function AgendaWeek({ week, items, now, onOpen, onNew, onMove, busy }: {
   );
 }
 
-function EventBlock({ placed, day, column, now, drag, still, offset, onLift, onDrag, onOpen, onMove }: {
+function EventBlock({ placed, day, last: lastDay, column, now, drag, still, offset, onLift, onDrag, onOpen, onMove }: {
   placed: Placed;
-  /** Which of the week's days it stands in, 0 to 6. */
+  /** Which of the days shown it stands in, from 0, and the last of them. */
   day: number;
+  last: number;
   column: number;
   now: number;
   drag: Drag | null;
@@ -221,8 +227,8 @@ function EventBlock({ placed, day, column, now, drag, still, offset, onLift, onD
   const colors = useColors();
   const { item, top, bottom, lane, lanes } = placed;
   // The gesture's handlers are made once: what they look at is the latest.
-  const live = useRef({ item, day, column, still, onLift, onDrag, onOpen, onMove, offset });
-  live.current = { item, day, column, still, onLift, onDrag, onOpen, onMove, offset };
+  const live = useRef({ item, day, lastDay, column, still, onLift, onDrag, onOpen, onMove, offset });
+  live.current = { item, day, lastDay, column, still, onLift, onDrag, onOpen, onMove, offset };
   const pan = useMemo(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
     let lifted = false;
@@ -231,8 +237,8 @@ function EventBlock({ placed, day, column, now, drag, still, offset, onLift, onD
     let went = false;
     let mouse = false;
     const to = () => {
-      const { item, day, column, offset } = live.current;
-      const days = Math.max(-day, Math.min(6 - day, Math.round(last.dx / column)));
+      const { item, day, lastDay, column, offset } = live.current;
+      const days = Math.max(-day, Math.min(lastDay - day, Math.round(last.dx / column)));
       const minutes = ((last.dy + offset() - scrolled) / HOUR) * 60;
       const start = draggedTo(item.start, days, minutes);
       return { start, days, minutes: minutesOf(start) - minutesOf(item.start) };
@@ -292,7 +298,7 @@ function EventBlock({ placed, day, column, now, drag, still, offset, onLift, onD
   const past = item.start + Math.max(item.long, 1) * 60_000 <= now;
   const wide = (column - 3) / lanes;
   const start = drag ? draggedTo(item.start, drag.days, drag.minutes) : item.start;
-  const said = `${item.title}, ${laterLabel(item.start)}${item.place ? `, ${item.place}` : ''}${item.from ? `, ${item.from.name}` : ''}`;
+  const said = `${item.title}, ${laterLabel(item.start)}${item.place ? `, ${item.place}` : ''}${item.from ? `, ${item.from.name}` : ''}${item.asked ? `, ${t('Not answered yet')}` : ''}`;
   const step = (days: number, minutes: number) => onMove(draggedTo(item.start, days, minutes));
   return (
     <View
@@ -329,6 +335,8 @@ function EventBlock({ placed, day, column, now, drag, still, offset, onLift, onD
         zIndex: drag ? 20 : 1 + lane,
         borderRadius: 7,
         borderLeftWidth: 3,
+        // Proposed and not answered: an outline only, as it may never be.
+        ...(item.asked ? { borderWidth: 1, borderLeftWidth: 1, borderStyle: 'dashed' as const } : {}),
         borderColor: color,
         paddingHorizontal: 3,
         paddingVertical: 2,
@@ -340,7 +348,7 @@ function EventBlock({ placed, day, column, now, drag, still, offset, onLift, onD
         ...(Platform.OS === 'web' ? ({ userSelect: 'none', cursor: still ? 'pointer' : 'grab', touchAction: drag ? 'none' : 'pan-y' } as object) : {}),
       }}
     >
-      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: withAlpha(color, drag ? 0.45 : 0.24) }} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: withAlpha(color, drag ? 0.45 : item.asked ? 0.07 : 0.24) }} />
       {drag || column > 90 ? (
         <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: '700' }} numberOfLines={1}>
           {clockOf(start)}

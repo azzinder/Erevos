@@ -446,6 +446,14 @@ reste chiffré dans l’espace, comme tes notes, et ne va qu’à tes propres ap
   simplement glisser) ; **Annuler** le remet. Touche un endroit vide pour un nouvel événement à cet endroit. Un lecteur d’écran le déplace avec ses propres actions.
 - **Mois :** chaque jour avec ce qu’il contient : des points sur un téléphone, des noms là où il y a de la place. Touche un jour et ses événements s’affichent sous le
   mois ; **Nouvel événement** commence alors ce jour-là. Les flèches passent au mois d’avant ou d’après, et **Aujourd’hui** ramène.
+- **3 jours :** la même grille avec plus de place pour chaque jour. La prochaine fois, l’Agenda s’ouvre comme tu l’as laissé.
+- **Un qui revient :** sous **Se répète**, tous les quelques jours, semaines, mois ou ans, les jours de la semaine que tu choisis ou, par
+  exemple, le troisième lundi du mois. Il peut se terminer un jour donné ou après quelques fois. Si tu en changes, déplaces ou supprimes un, Erevos demande
+  si c’est seulement ce jour-là ou **Toutes les fois**.
+- **Copier à un autre jour**, dans un événement, en fait un autre pareil.
+- **Pâle, avec un trait pointillé :** une heure proposée dans une discussion et encore sans réponse. Un toucher ouvre la discussion.
+- **Les anniversaires** de tes contacts s’affichent aussi, ceux du téléphone dès qu’Erevos peut lire ses contacts ; dans les discussions masquées, seulement ceux des
+  contacts gardés dedans. Ils se désactivent dans **Autres calendriers**.
 - **Un rendez-vous avec quelqu’un :** dans une discussion ou un groupe, **+** → **Rendez-vous** envoie une heure à convenir. L’autre
   répond **Oui**, **Non** ou **Une autre heure**, et ce n’est qu’avec un oui qu’il est dans les deux Agendas. Si tu en déplaces un déjà convenu, la nouvelle
   heure lui est d’abord envoyée : jusqu’à son oui, l’ancienne tient. Chacun peut l’annuler. Un {=Erevos} plus ancien

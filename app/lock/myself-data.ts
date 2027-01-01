@@ -9,7 +9,8 @@ import { isPacked } from '../lib/drawing';
 import { checkedNotePin, type NotePin } from '../lib/note-pin';
 import { checkedCalendars, type Calendars } from '../lib/calendar-links';
 import { checkedEvent, type NoteEvent } from '../lib/note-event';
-import { isEvery, nextDue, type Every } from '../lib/note-repeat';
+import { checkedAgain, mended, seriesOf, settle, type Again } from '../lib/note-again';
+import { isEvery, type Every } from '../lib/note-repeat';
 
 import { deleteChunks, isFileRef, type FileRef } from './attachment-files';
 import { sealedFile, type Holder } from './sealed-file';
@@ -33,7 +34,8 @@ import type { StoreKey } from '../lib/store-key';
  * A note: when it was written, its words, and a photo, a file or a voice message with them. `due`:
  * when it reminds; `told` once that time came while the space was open, or it was read after.
  * `every`: it reminds again, so once seen it moves to its next time instead of being told
- * (lib/note-repeat.ts).
+ * (lib/note-repeat.ts). `again`, only beside it: on which days, until when and without which of its
+ * times, and its first day (lib/note-again.ts).
  */
 export type Note = {
   id: string;
@@ -43,6 +45,7 @@ export type Note = {
   voice?: VoiceRef;
   due?: number;
   every?: Every;
+  again?: Again;
   told?: true;
   /** The folder it is in (Chat with myself's folders), by its name; none: only under All. */
   folder?: string;
@@ -96,9 +99,15 @@ type Gone = { v: number; o?: true };
 // `folders`: the folders made here, in their order, empty ones too; a note's folder that is not
 // among them (one that came from another device) shows after them.
 // `calendars`: the other calendars the Agenda shows here (lib/other-calendars.ts), on this device only.
+// `agenda`: how the Agenda was last looked at here, on this device only.
 // `history`: the earlier versions of the notes' words, by note, on this device only, the latest last;
 // never of a note locked with a PIN.
-type NotesData = { notes: Note[]; gone?: Record<string, Gone>; last?: number; look?: Look; folders?: string[]; history?: Record<string, NoteVersion[]>; calendars?: Calendars };
+type NotesData = { notes: Note[]; gone?: Record<string, Gone>; last?: number; look?: Look; folders?: string[]; history?: Record<string, NoteVersion[]>; calendars?: Calendars; agenda?: AgendaView };
+
+/** How the Agenda shows: a list by day, three days or a week in a grid, or a month. */
+export type AgendaView = (typeof AGENDA_VIEWS)[number];
+const AGENDA_VIEWS = ['list', 'days', 'week', 'month'] as const;
+const isAgendaView = (value: unknown): value is AgendaView => AGENDA_VIEWS.includes(value as AgendaView);
 
 export const FILE = 'erevos-myself';
 const BLOCK = 16 * 1024;
@@ -183,8 +192,9 @@ function isNote(value: unknown): value is Note {
 }
 
 /** Only a note's own fields, those it has. */
-function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e, pin, a, u, k, kv, d, da, ev }: Note): Note {
+function clean({ id, at, text, file, voice, due, every, again, told, folder, v, o, e, pin, a, u, k, kv, d, da, ev }: Note): Note {
   const event = due !== undefined && ev !== undefined ? checkedEvent(ev) : null;
+  const more = due !== undefined && every && again !== undefined ? checkedAgain(again) : null;
   return {
     id,
     at,
@@ -193,6 +203,7 @@ function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e, p
     ...(voice ? { voice } : {}),
     ...(due !== undefined ? { due } : {}),
     ...(due !== undefined && every ? { every: { u: every.u, n: every.n } } : {}),
+    ...(more && Object.keys(more).length > 0 ? { again: more } : {}),
     ...(told ? { told } : {}),
     ...(folder ? { folder } : {}),
     ...(v !== undefined ? { v } : {}),
@@ -287,7 +298,7 @@ function latestGone(gone: Record<string, Gone>): Record<string, Gone> {
 }
 
 function checked(value: unknown): NotesData {
-  const v = value as { notes?: unknown; gone?: unknown; last?: unknown; look?: unknown; folders?: unknown; history?: unknown; calendars?: unknown } | null;
+  const v = value as { notes?: unknown; gone?: unknown; last?: unknown; look?: unknown; folders?: unknown; history?: unknown; calendars?: unknown; agenda?: unknown } | null;
   const notes = Array.isArray(v?.notes) ? v.notes.filter(isNote) : [];
   const gone = checkedGone(v?.gone);
   const look = v?.look && typeof v.look === 'object' && !Array.isArray(v.look) ? checkedLook(v.look) : null;
@@ -302,6 +313,7 @@ function checked(value: unknown): NotesData {
     ...(look ? { look } : {}),
     ...(folders.length > 0 ? { folders } : {}),
     ...(v?.calendars ? { calendars: checkedCalendars(v.calendars) } : {}),
+    ...(isAgendaView(v?.agenda) ? { agenda: v.agenda } : {}),
   };
 }
 
@@ -368,6 +380,20 @@ export function changeCalendars(place: NotesPlace, edit: (now: Calendars) => Cal
     const calendars = checkedCalendars(edit(data.calendars ?? checkedCalendars(null)));
     await store.save(holder, space, key, { ...data, calendars });
     return calendars;
+  });
+}
+
+/** How a place's Agenda was last looked at; the list at first. */
+export async function loadAgendaView({ holder, space, key }: NotesPlace): Promise<AgendaView> {
+  return (await store.load(holder, space, key)).agenda ?? 'list';
+}
+
+/** Keeps how it is looked at now, on this device only. */
+export function keepAgendaView(place: NotesPlace, agenda: AgendaView): Promise<void> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    if ((data.agenda ?? 'list') !== agenda) await store.save(holder, space, key, { ...data, agenda });
   });
 }
 
@@ -457,9 +483,14 @@ export function changeNote(place: NotesPlace, id: string, { due, told, folder }:
     if (due === null) {
       delete note.due;
       delete note.every;
+      delete note.again;
       delete note.ev;
     }
-    else if (due !== undefined) note.due = due;
+    else if (due !== undefined) {
+      note.due = due;
+      // Counted from its new time on.
+      if (note.again) delete (note.again = { ...note.again }).f;
+    }
     if (due !== undefined) delete note.told;
     if (told === true) note.told = true;
     else if (told === false) delete note.told;
@@ -476,14 +507,14 @@ export function changeNote(place: NotesPlace, id: string, { due, told, folder }:
   });
 }
 
-/** What a change to an event says anew: its words, its start's reminder, how often, and its fields. */
-export type EventChange = { text?: string; due?: number; every?: Every | null; ev?: NoteEvent; told?: boolean };
+/** What a change to an event says anew: its words, its start's reminder, how often (`again` more closely), and its fields. */
+export type EventChange = { text?: string; due?: number; every?: Every | null; again?: Again | null; ev?: NoteEvent; told?: boolean };
 
 /**
  * Changes an event of the Agenda, in one change: what is said of it, the rest as it was. A new time
  * waits again, unless it has gone by (`told`). The note as it was and as it is, or null when it is gone.
  */
-export function changeEvent(place: NotesPlace, id: string, { text, due, every, ev, told }: EventChange): Promise<{ was: Note; is: Note } | null> {
+export function changeEvent(place: NotesPlace, id: string, { text, due, every, again, ev, told }: EventChange): Promise<{ was: Note; is: Note } | null> {
   return change(place, async () => {
     const { holder, space, key } = place;
     const data = await store.load(holder, space, key);
@@ -494,6 +525,8 @@ export function changeEvent(place: NotesPlace, id: string, { text, due, every, e
     const note: Note = { ...was, v, o: true, ...(due !== undefined ? { due } : {}), ...(ev ? { ev } : {}) };
     if (every === null) delete note.every;
     else if (every) note.every = every;
+    if (again === null) delete note.again;
+    else if (again) note.again = again;
     if (due !== undefined || told === false) delete note.told;
     if (told === true) note.told = true;
     const words = text?.slice(0, MAX_NOTE_TEXT);
@@ -617,7 +650,10 @@ export function markTold(place: NotesPlace, ids: string[]): Promise<Note[]> {
     const next = notes.map((note): Note => {
       if (!marked.has(note.id)) return note;
       // One that comes again moves to its next time, waiting again.
-      if (note.every && note.due !== undefined) return { ...note, due: nextDue(note.due, note.every, now), v: ++v, o: true };
+      const series = seriesOf(note);
+      const next = series ? settle(series, note.ev, now) : null;
+      // Its last one seen, it is told as one that came once.
+      if (next) return { ...note, due: next.due, again: next.again, ...(next.told ? { told: true as const } : {}), v: ++v, o: true };
       return { ...note, told: true, v: ++v, o: true };
     });
     await store.save(holder, space, key, { ...data, notes: next, last: v });
@@ -845,9 +881,9 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
           copy = clean({ id: newNoteId(), at: kept.at, text: kept.text, d: kept.d, ...(kept.da ? { da: kept.da } : {}), ...(kept.folder ? { folder: kept.folder } : {}), ...(kept.e !== undefined ? { e: kept.e } : {}) });
         }
       }
-      const words = { text: note.text.slice(0, MAX_NOTE_TEXT), due: note.due, every: note.every, told: note.told, folder, v: note.v, e, pin: note.pin, a: note.a, u: note.u ?? kept?.u, ...drawing,
+      const words = mended({ text: note.text.slice(0, MAX_NOTE_TEXT), due: note.due, every: note.every, again: note.every ? (note.again ?? (kept?.every ? kept.again : undefined)) : undefined, told: note.told, folder, v: note.v, e, pin: note.pin, a: note.a, u: note.u ?? kept?.u, ...drawing,
         // An event's fields: none said, as a device from before the Agenda never does, leaves them as kept while it still has a time.
-        ev: note.ev ?? kept?.ev };
+        ev: note.ev ?? kept?.ev });
       if (copy) {
         // Right after the one it came from; a change made here, which goes to the other devices.
         notes = [...notes.slice(0, at + 1), copy, ...notes.slice(at + 1)];
@@ -948,6 +984,7 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       last,
       ...(data.look ? { look: data.look } : {}),
       ...(data.calendars ? { calendars: data.calendars } : {}),
+      ...(data.agenda ? { agenda: data.agenda } : {}),
       ...(folders.length > 0 ? { folders } : {}),
       ...(versions ? { history: versions } : {}),
     });

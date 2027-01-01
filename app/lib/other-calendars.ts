@@ -151,6 +151,9 @@ export class OtherCalendars {
 /** Shows these calendars of the phone, and no other. */
 export const showPhoneCalendars = (place: NotesPlace, ids: string[]): Promise<Calendars> => changeCalendars(place, (now) => ({ ...now, phone: ids }));
 
+/** Shows the contacts' birthdays in the Agenda, or no longer. */
+export const showBirthdays = (place: NotesPlace, on: boolean): Promise<Calendars> => changeCalendars(place, ({ noBirthdays: _was, ...now }) => ({ ...now, ...(on ? {} : { noBirthdays: true as const }) }));
+
 /** Adds a share link, once its server gave a calendar. */
 export async function addCalendarLink(place: NotesPlace, text: string, http: Http = netHttp): Promise<Calendars> {
   const url = calendarUrl(text);

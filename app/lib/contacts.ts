@@ -505,7 +505,7 @@ export function birthdayText(b: Birthday): string {
 }
 
 /** The day a birthday falls on in `year`: on 28 February when it is 29 February and the year has none. */
-function dayIn(b: Birthday, year: number): Date {
+export function dayIn(b: Birthday, year: number): Date {
   const day = b.month === 2 && b.day === 29 && !leap(year) ? 28 : b.day;
   return new Date(year, b.month - 1, day);
 }

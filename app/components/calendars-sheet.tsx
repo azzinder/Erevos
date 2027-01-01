@@ -15,11 +15,12 @@ import { plural, t } from '../lib/i18n';
 import { calendarTimes, CALENDAR_BYTES, everyOf, readCalendar, type CalendarEvent } from '../lib/ics-calendar';
 import type { NotesAt } from '../lib/myself';
 import type { Every } from '../lib/note-repeat';
-import { addCalendarLink, dropCalendarLink, hasPhoneCalendars, OtherCalendars, phoneCalendars, showPhoneCalendars, type PhoneCalendar } from '../lib/other-calendars';
+import { addCalendarLink, dropCalendarLink, hasPhoneCalendars, OtherCalendars, phoneCalendars, showBirthdays, showPhoneCalendars, type PhoneCalendar } from '../lib/other-calendars';
 import { pickSource, TooLargeError } from '../lib/pick-file';
 import { dayOf } from '../lib/agenda';
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { SwitchLine } from './chat-rules';
 import { BeforeField } from './event-sheet';
 import { Button, Chip, Field, Input, OptionList, Row, Sheet, Text } from './ui';
 
@@ -156,6 +157,17 @@ export function CalendarsSheet({ visible, at, calendars, onChanged, onClose, say
                 />
               </Row>
             ))}
+            <SwitchLine
+              title={t('Birthdays of your contacts')}
+              on={!calendars.noBirthdays}
+              onPress={() =>
+                void run(async () => {
+                  await showBirthdays(at.place, !!calendars.noBirthdays);
+                  onChanged();
+                })
+              }
+              note={at.place.holder === 'space' ? t('Those you wrote in your contacts, here and on the phone once Erevos may read them. Only shown, and only on this device.') : t('Only of the contacts you keep in here, never of the phone’s.')}
+            />
             <OptionList>
               {hasPhoneCalendars() ? <Button title={calendars.phone.length > 0 ? plural(calendars.phone.length, 'The phone’s calendars: {n} shows', 'The phone’s calendars: {n} show') : t('The phone’s calendars: Google, Samsung and more')} kind="secondary" loading={busy} onPress={() => void openPhone()} /> : null}
               <Button title={t('A calendar by its link: Proton and more')} kind="secondary" onPress={() => setPage('link')} />

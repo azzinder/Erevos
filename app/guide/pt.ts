@@ -431,6 +431,14 @@ fica criptografado no espaço, como as suas notas, e vai só para os seus própr
   arrastar); **Desfazer** o põe de volta. Toque em um lugar vazio para um novo evento ali. Um leitor de tela o move com as próprias ações.
 - **Mês:** cada dia com o que tem: pontos no celular, nomes onde há espaço. Toque em um dia e os eventos dele aparecem embaixo do
   mês; **Novo evento** começa então nesse dia. As setas vão ao mês anterior ou ao seguinte, e **Hoje** volta.
+- **3 dias:** a mesma grade com mais espaço para cada dia. Na próxima vez, a Agenda abre como você a deixou.
+- **Um que se repete:** em **Repete**, a cada tantos dias, semanas, meses ou anos, nos dias da semana que você escolher ou, por
+  exemplo, na terceira segunda-feira do mês. Pode terminar em um dia ou depois de algumas vezes. Se você mudar, arrastar ou apagar um, o Erevos pergunta
+  se é só naquele dia ou **Todas as vezes**.
+- **Copiar para outro dia**, dentro de um evento, cria mais um igual.
+- **Apagado, com linha tracejada:** um horário proposto em uma conversa e ainda sem resposta. Um toque abre a conversa.
+- **Os aniversários** dos seus contatos também aparecem, os do celular quando o Erevos pode ler os contatos dele; nas conversas ocultas, só os dos
+  contatos guardados nelas. São desativados em **Outros calendários**.
 - **Um compromisso com alguém:** em uma conversa ou grupo, **+** → **Compromisso** envia um horário para combinar. A outra
   pessoa responde **Sim**, **Não** ou **Outro horário**, e só com um sim ele fica nas duas Agendas. Se você arrastar um já combinado, o novo
   horário vai primeiro para ela: até ela dizer sim, vale o antigo. Qualquer um dos dois pode cancelar. Um {=Erevos} anterior

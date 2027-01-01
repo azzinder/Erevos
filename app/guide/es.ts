@@ -429,6 +429,14 @@ queda cifrado en el espacio, como tus notas, y va solo a tus propios dispositivo
   sin más); **Deshacer** lo devuelve a su sitio. Toca un hueco vacío para un evento nuevo ahí. Un lector de pantalla lo mueve con sus propias acciones.
 - **Mes:** cada día con lo que tiene: puntos en el teléfono, nombres donde hay sitio. Toca un día y sus eventos salen debajo del
   mes; **Evento nuevo** empieza entonces en ese día. Las flechas pasan al mes anterior o al siguiente, y **Hoy** vuelve.
+- **3 días:** la misma cuadrícula con más sitio para cada día. La próxima vez, la Agenda se abre como la dejaste.
+- **Uno que se repite:** en **Se repite**, cada pocos días, semanas, meses o años, los días de la semana que elijas o, por
+  ejemplo, el tercer lunes del mes. Puede terminar un día o tras unas veces. Si cambias, arrastras o eliminas uno, Erevos pregunta
+  si solo ese día o **Todas las veces**.
+- **Copiar a otro día**, dentro de un evento, crea otro igual.
+- **Tenue, con línea discontinua:** una hora propuesta en un chat que aún no tiene respuesta. Un toque abre el chat.
+- **Los cumpleaños** de tus contactos también se ven, los del teléfono cuando Erevos puede leer sus contactos; en los chats ocultos, solo los de los
+  contactos guardados en ellos. Se desactivan en **Otros calendarios**.
 - **Una cita con alguien:** en un chat o un grupo, **+** → **Cita** envía una hora para acordarla. La otra
   persona responde **Sí**, **No** o **Otra hora**, y solo con un sí queda en las dos Agendas. Si arrastras una ya acordada, la nueva
   hora se le envía primero: hasta que diga que sí, vale la anterior. Cualquiera de los dos puede cancelarla. Un {=Erevos} anterior

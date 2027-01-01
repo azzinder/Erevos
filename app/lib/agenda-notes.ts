@@ -83,10 +83,10 @@ export async function dropEvent(at: NotesAt | undefined, id: string): Promise<No
 async function follow(place: NotesPlace, note: Note, name?: string): Promise<void> {
   const open = note.ev?.o ? openOf(place) : null;
   if (!open || note.due === undefined) return;
-  const { due, every, told, ev } = note;
+  const { due, every, again, told, ev } = note;
   const shown = await putNote(open, ev!.o!, (now) => {
     if (!now && name === undefined) return null;
-    return { text: name ?? now!.text, due, ...(every ? { every } : {}), ...(told ? { told } : {}), ev: { b: ev!.b, ...(ev!.l ? { l: ev!.l } : {}), ...(ev!.a ? { a: true as const } : {}), ...(ev!.q ? { q: true as const } : {}) } };
+    return { text: name ?? now!.text, due, ...(every ? { every } : {}), ...(again ? { again } : {}), ...(told ? { told } : {}), ev: { b: ev!.b, ...(ev!.l ? { l: ev!.l } : {}), ...(ev!.a ? { a: true as const } : {}), ...(ev!.q ? { q: true as const } : {}) } };
   });
   ringFor(shown, ev!.o!, true);
 }
@@ -131,7 +131,7 @@ export async function bringEvents(at: NotesAt | undefined, came: readonly Brough
   const added = made.length > 0 ? await addNotes(place, made) : 0;
   for (const note of made.slice(0, added)) ringFor(note, note.id, arm);
   for (const { id, to } of plan.change) {
-    const done = await changeEvent(place, id, { text: to.text, due: to.due, every: to.every ?? null, ev: to.ev, ...(to.due <= now && !to.every ? { told: true } : {}) });
+    const done = await changeEvent(place, id, { text: to.text, due: to.due, every: to.every ?? null, again: null, ev: to.ev, ...(to.due <= now && !to.every ? { told: true } : {}) });
     if (done) ringFor(done.is, id, arm);
   }
   notesMoved();

@@ -402,6 +402,14 @@ stays encrypted in the space, as your notes do, and goes only to your own linked
   it); **Undo** puts it back. Tap an empty place for a new event there. A screen reader moves it with its own actions.
 - **Month:** each day with what it holds: dots on a phone, names where there is room. Tap a day and its events show under the
   month; **New event** then starts on that day. The arrows turn to the month before or after, and **Today** comes back.
+- **3 days:** the same grid with more room for each day. The Agenda opens next time as you left it.
+- **One that comes again:** under **Repeats**, every few days, weeks, months or years, on the days of the week you choose, or on,
+  say, the third Monday of the month. It can end on a day or after some times. Change, drag or delete one, and Erevos asks
+  whether only that day or **Every time**.
+- **Copy to another day**, inside an event, makes one more like it.
+- **Faint, in a dashed line:** a time proposed in a chat that has no answer yet. A tap opens the chat.
+- **Birthdays** of your contacts show too, the phone's once Erevos may read its contacts; in hidden chats only of the contacts
+  kept in them. They turn off in **Other calendars**.
 - **An appointment with someone:** in a chat or a group, **+** → **Appointment** sends a time to agree on. The other
   side answers **Yes**, **No** or **Another time**, and only with a yes is it in both Agendas. Drag an agreed one, and the new
   time goes to them first: until they say yes, the old one holds. Either of you can cancel it. An {=Erevos} from before this

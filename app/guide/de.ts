@@ -449,6 +449,14 @@ bleibt verschlüsselt im Space, wie deine Notizen, und geht nur an deine eigenen
   einfach); **Rückgängig** stellt es zurück. Tippe auf eine leere Stelle für ein neues Ereignis dort. Ein Screenreader verschiebt es mit eigenen Aktionen.
 - **Monat:** jeder Tag mit dem, was ansteht: Punkte auf dem Telefon, Namen, wo Platz ist. Tippe auf einen Tag, und seine Ereignisse stehen unter dem
   Monat; **Neues Ereignis** beginnt dann an diesem Tag. Die Pfeile blättern zum Monat davor oder danach, **Heute** kommt zurück.
+- **3 Tage:** dasselbe Raster mit mehr Platz für jeden Tag. Beim nächsten Mal öffnet sich die Agenda, wie du sie verlassen hast.
+- **Eines, das sich wiederholt:** unter **Wiederholt sich**, alle paar Tage, Wochen, Monate oder Jahre, an den Wochentagen, die du wählst, oder
+  etwa am dritten Montag des Monats. Es kann an einem Tag oder nach einigen Malen enden. Änderst, ziehst oder löschst du eines, fragt Erevos,
+  ob nur an diesem Tag oder **Jedes Mal**.
+- **Auf einen anderen Tag kopieren**, in einem Ereignis, macht noch eines wie dieses.
+- **Blass, mit gestrichelter Linie:** eine in einem Chat vorgeschlagene Zeit ohne Antwort. Ein Tippen öffnet den Chat.
+- **Geburtstage** deiner Kontakte stehen auch hier, die des Telefons, sobald Erevos dessen Kontakte lesen darf; in versteckten Chats nur die der
+  Kontakte darin. Abschalten kannst du sie unter **Andere Kalender**.
 - **Ein Termin mit jemandem:** In einem Chat oder einer Gruppe sendet **+** → **Termin** eine Zeit zum Vereinbaren. Die andere
   Seite antwortet **Ja**, **Nein** oder **Andere Zeit**, und erst mit einem Ja steht er in beiden Agenden. Ziehst du einen vereinbarten, geht die neue
   Zeit zuerst an die andere Seite: Bis zu ihrem Ja gilt die alte. Absagen kann ihn jede Seite. Ein älteres {=Erevos}

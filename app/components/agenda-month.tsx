@@ -87,7 +87,7 @@ export function AgendaMonth({ day, items, today, onDay }: {
                 {named ? (
                   <>
                     {one.items.slice(0, MOST_NAMES).map((item) => (
-                      <View key={item.key} style={{ borderRadius: 5, borderLeftWidth: 3, borderColor: colorOf(item), paddingHorizontal: 4, paddingVertical: 1, backgroundColor: withAlpha(colorOf(item), 0.2) }}>
+                      <View key={item.key} style={{ borderRadius: 5, borderLeftWidth: 3, borderColor: colorOf(item), paddingHorizontal: 4, paddingVertical: 1, ...(item.asked ? { borderWidth: 1, borderLeftWidth: 1, borderStyle: 'dashed' as const } : { backgroundColor: withAlpha(colorOf(item), 0.2) }) }}>
                         <Text style={{ fontSize: 11, lineHeight: 15 }} numberOfLines={1}>
                           {isWhole(item) || item.start < one.day ? item.title : `${clockOf(item.start)} ${item.title}`}
                         </Text>
@@ -100,10 +100,15 @@ export function AgendaMonth({ day, items, today, onDay }: {
                     ) : null}
                   </>
                 ) : (
-                  <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 3, height: 6 }}>
-                    {one.items.slice(0, MOST_DOTS).map((item) => (
-                      <View key={item.key} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colorOf(item) }} />
+                  <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 3, height: 6 }}>
+                    {one.items.slice(0, count > MOST_DOTS ? MOST_DOTS - 1 : MOST_DOTS).map((item) => (
+                      <View key={item.key} style={{ width: 6, height: 6, borderRadius: 3, ...(item.asked ? { borderWidth: 1, borderColor: colorOf(item) } : { backgroundColor: colorOf(item) }) }} />
                     ))}
+                    {count > MOST_DOTS ? (
+                      <Text style={{ fontSize: 10, lineHeight: 10 }} tone="muted">
+                        +
+                      </Text>
+                    ) : null}
                   </View>
                 )}
               </Pressable>

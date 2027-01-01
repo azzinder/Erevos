@@ -4,13 +4,15 @@
 
 import { PermissionsAndroid, Platform } from 'react-native';
 
-import { callNumber, compareNames, EMPTY_FIELDS, erevosFor, erevosPeopleOf, fieldsName, keeperFirst, mergeByName, mergeFields, phoneFields, phoneSave, type ErevosPerson, type Fields } from './contacts';
-import type { OpenHiddenPlace } from './hidden-contacts';
+import type { Born } from './agenda-birthdays';
+import { callNumber, compareNames, EMPTY_FIELDS, erevosFor, erevosPeopleOf, fieldsName, keeperFirst, mergeByName, mergeFields, parseBirthday, phoneFields, phoneSave, type ErevosPerson, type Fields } from './contacts';
+import { openHiddenPlace, type OpenHiddenPlace } from './hidden-contacts';
 import { t } from './i18n';
 import { spaceChats } from './space-chats';
-import { phoneContacts, savePhoneContact, takeOverContacts, type PhoneContact, type PhoneGroup } from '../modules/erevos-contacts';
+import { contactsStatus, phoneContacts, savePhoneContact, takeOverContacts, type PhoneContact, type PhoneGroup } from '../modules/erevos-contacts';
 import { contactCards } from '../modules/erevos-sms';
 import type { ContactLink, SealedContact } from '../lock/contacts-data';
+import type { NotesPlace } from '../lock/myself-data';
 import { giveLinkedName } from './linked-name';
 import { sameNumber } from './sms-invite';
 import { linkedContact, loadPlace, placeNames, placeOf, spacePlace, type Place } from './sealed-contacts';
@@ -227,4 +229,18 @@ export async function isContactNumber(number: string): Promise<boolean | null> {
   const [cards, sealed] = await Promise.all([contactCards([number]).catch(() => null), placeNames(spacePlace()).catch(() => null)]);
   if (!cards || !sealed) return null;
   return Object.keys(cards).some((n) => sameNumber(n, number)) || Object.keys(sealed).some((n) => sameNumber(n, number));
+}
+
+/** The birthdays of `place`'s contacts for its Agenda (lib/agenda-birthdays.ts), each person once. */
+export async function birthdaysOf(place: NotesPlace): Promise<Born[]> {
+  const hidden = place.holder !== 'space';
+  const among = hidden ? openHiddenPlace() : ('space' as const);
+  const kept = amongPlace(among);
+  const lists = await Promise.all([kept ? sealedCards(kept).catch(() => []) : [], !hidden && contactsStatus().read ? phoneCards().catch(() => []) : []]);
+  const once = new Map<string, Born>();
+  for (const card of lists.flat()) {
+    const key = `${card.name}|${card.birthday}`;
+    if (card.name && parseBirthday(card.birthday) && !once.has(key)) once.set(key, { name: card.name, birthday: card.birthday, href: cardHref(card, hidden) });
+  }
+  return [...once.values()];
 }

@@ -416,6 +416,14 @@ ostaje šifrovano u prostoru, kao i bilješke, i ide samo na tvoje povezane ure�
   prevuci); **Poništi** ga vraća. Dodirni prazno mjesto za novi događaj tu. Čitač ekrana ga pomjera svojim radnjama.
 - **Mjesec:** svaki dan s onim što ima: tačke na telefonu, imena gdje ima mjesta. Dodirni dan i njegovi događaji su ispod
   mjeseca; **Novi događaj** tada počinje tog dana. Strelice idu na prethodni ili sljedeći mjesec, a **Danas** vraća.
+- **3 dana:** ista mreža s više mjesta za svaki dan. Sljedeći put Agenda se otvara kako je ostavljena.
+- **Događaj koji se ponavlja:** pod **Ponavlja se**, svakih nekoliko dana, sedmica, mjeseci ili godina, danima u sedmici koje izabereš ili, na
+  primjer, trećeg ponedjeljka u mjesecu. Može se završiti određenog dana ili nakon nekoliko puta. Ako neki promijeniš, prevučeš ili obrišeš, Erevos pita
+  da li samo taj dan ili **Svaki put**.
+- **Kopiraj na drugi dan**, u događaju, pravi još jedan isti.
+- **Blijedo, s isprekidanom linijom:** vrijeme predloženo u razgovoru na koje još nema odgovora. Dodir otvara razgovor.
+- **Rođendani** tvojih kontakata se također vide, oni s telefona kad Erevos smije čitati njegove kontakte; u skrivenim razgovorima samo
+  kontakata koji su u njima. Isključuju se u **Drugi kalendari**.
 - **Dogovor s nekim:** u razgovoru ili grupi, **+** → **Dogovor** šalje vrijeme za dogovor. Druga
   strana odgovara **Da**, **Ne** ili **Drugo vrijeme**, i tek kad kaže da, dogovor je u obje Agende. Ako prevučeš već dogovoren, novo
   vrijeme prvo ide drugoj strani: dok ne kaže da, važi staro. Otkazati ga može bilo ko od vas dvoje. Stariji {=Erevos}

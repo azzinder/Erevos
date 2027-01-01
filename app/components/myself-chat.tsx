@@ -14,7 +14,8 @@ import { CAN_COPY, copyText } from '../lib/clipboard';
 import { sameDay } from '../lib/day-mark';
 import { plural, t } from '../lib/i18n';
 import { laterLabel } from '../lib/later';
-import { armReminders, changeDrawing, changeWords, deleteNote, everyLabel, lockNote, versionsOf, isDue, isWaiting, makeFolder, moveNote, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, tickBox, writeNote, type Note, type NotesAt, type NoteVersion } from '../lib/myself';
+import { armReminders, changeDrawing, changeWords, deleteNote, lockNote, versionsOf, isDue, isWaiting, makeFolder, moveNote, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, tickBox, writeNote, type Note, type NotesAt, type NoteVersion } from '../lib/myself';
+import { everyWords } from '../lib/repeat-words';
 import { appShown, onAppShown, onPlaceAppShown, placeAppShown } from '../lib/receiver';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
 import { pickSource, TooLargeError } from '../lib/pick-file';
@@ -38,7 +39,7 @@ import { useStyles, useTheme } from '../theme/context';
 import type { ChatLook } from '../theme/chat-theme';
 import type { Look } from '../theme/look';
 
-import { spaceAgendaChats, type AgendaChats } from '../lib/agenda-chats';
+import { spaceAgendaChats, spaceWaiting, type AgendaChats } from '../lib/agenda-chats';
 import { handAppointment } from '../lib/appointment';
 import { CONTACT_PREFIX } from '../lib/calls';
 import { Agenda } from './agenda';
@@ -83,9 +84,11 @@ import { plainError } from '../lib/error-text';
 // The open space's chats, for an appointment proposed from the Agenda: its chat opens with it.
 const OPEN_CHATS: AgendaChats = {
   list: spaceAgendaChats,
+  waiting: spaceWaiting,
+  open: (to) => router.push(to.startsWith('group:') ? `/group?id=${to.slice('group:'.length)}` : `/chat?contact=${to.slice(CONTACT_PREFIX.length)}`),
   propose(to, draft) {
     handAppointment(to, draft);
-    router.push(to.startsWith('group:') ? `/group?id=${to.slice('group:'.length)}` : `/chat?contact=${to.slice(CONTACT_PREFIX.length)}`);
+    OPEN_CHATS.open(to);
   },
 };
 const NONE_MISSED: ReadonlySet<string> = new Set();
@@ -990,7 +993,7 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
               <BellIcon color={(ink.color as string | undefined) ?? colors.text} size={14} />
               <Text style={[ink, styles.reminderText]}>
                 {due ? t('Reminded you on {when}.', { when: laterLabel(note.due) }) : t('Reminds you on {when}.', { when: laterLabel(note.due) })}
-                {note.every ? ` ${everyLabel(note.every)}` : ''}
+                {note.every ? ` ${everyWords(note.every, note.again)}` : ''}
               </Text>
             </View>
           ) : null}

@@ -422,6 +422,14 @@ resta cifrato nello spazio, come le tue note, e va solo ai tuoi dispositivi coll
   e basta); **Annulla** lo rimette a posto. Tocca un punto vuoto per un nuovo evento lì. Un lettore di schermo lo sposta con le sue azioni.
 - **Mese:** ogni giorno con quello che ha: punti sul telefono, nomi dove c’è spazio. Tocca un giorno e i suoi eventi si vedono sotto il
   mese; **Nuovo evento** parte allora da quel giorno. Le frecce vanno al mese prima o dopo, e **Oggi** torna indietro.
+- **3 giorni:** la stessa griglia con più spazio per ogni giorno. La prossima volta l’Agenda si apre come l’hai lasciata.
+- **Uno che si ripete:** in **Si ripete**, ogni tot giorni, settimane, mesi o anni, nei giorni della settimana che scegli o, per
+  esempio, il terzo lunedì del mese. Può finire in un giorno o dopo alcune volte. Se ne cambi, trascini o elimini uno, Erevos chiede
+  se solo quel giorno o **Tutte le volte**.
+- **Copia in un altro giorno**, dentro un evento, ne crea un altro uguale.
+- **Sbiadito, con una linea tratteggiata:** un orario proposto in una chat ancora senza risposta. Un tocco apre la chat.
+- **I compleanni** dei tuoi contatti si vedono anche qui, quelli del telefono quando Erevos può leggerne i contatti; nelle chat nascoste solo quelli dei
+  contatti tenuti lì. Si disattivano in **Altri calendari**.
 - **Un appuntamento con qualcuno:** in una chat o in un gruppo, **+** → **Appuntamento** invia un orario da concordare. L’altra
   persona risponde **Sì**, **No** o **Un altro orario**, e solo con un sì è in entrambe le Agende. Se ne trascini uno concordato, il nuovo
   orario va prima all’altra persona: finché non dice sì, vale il vecchio. Entrambi possono annullarlo. Un {=Erevos} precedente
