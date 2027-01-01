@@ -1664,6 +1664,18 @@ contacts (voir [Sur un iPhone](#iphone)).
   Android, un iPhone ou un ordinateur, puis t’ajoute. Quiconque le voit peut t’écrire, donc ce qu’on envoie arrive comme
   demande de message, que tu acceptes, refuses ou bloques. Il ne donne aucune place sur ton serveur et vaut tant que ton
   lien de contact vaut : **Nouveau lien de contact** l’annule aussi.
+- Les **Liens avec un nom**, sous **Mon lien**, dans les discussions de l’espace, servent pour une annonce, un club ou un site.
+  Touche **Nouveau lien avec un nom** et dis à quoi il sert : toi seul vois ce nom. Chacun a sa propre identité, si bien que deux
+  personnes avec deux d’entre eux ne peuvent pas savoir que tu es la même personne, ni quelqu’un qui a l’un d’eux et ton propre
+  lien. Ouvre-en un pour le partager, montrer son code QR ou le supprimer. Qui écrit avec lui arrive comme demande de message, qui dit
+  par quel lien. {=Erevos} ne lui donne jamais ton nom ni ton numéro, et depuis cette discussion il n’y a ni groupe ni
+  présentation avec cette personne. **Supprimer le lien** y met fin aussitôt pour tous ceux qui l’ont : les discussions venues par lui
+  restent, et tes autres liens aussi. Si quelqu’un que tu as déjà écrit avec un autre de tes liens, ce n’est pas pris,
+  pour ne pas révéler que c’est toi ; le lien te le dit. Ce qui peut encore te trahir : ce que tu écris, l’adresse de ton serveur,
+  que chaque lien contient, si peu de gens l’utilisent, et en SPEED un appel ou une discussion ouverte, qui montre à chacun ton
+  adresse internet. Qui gère ton serveur peut savoir que les liens viennent d’un même téléphone. Si tu changes de serveur,
+  ils ne marchent plus. Deux de ces discussions déplacées au même emplacement masqué partagent sa file, et on peut dès lors voir
+  qu’elles sont d’une même personne.
 - **Sur un ordinateur associé**, cela passe par le téléphone, qui le supprime ou le bloque aussi et déplace ses files,
   celle de l’ordinateur aussi. Le téléphone garde qui est bloqué et le dit à l’ordinateur : l’y ajouter depuis son lien
   te demande aussi de le débloquer, et **Débloquer** le débloque aussi sur le téléphone.

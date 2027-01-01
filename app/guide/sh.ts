@@ -1518,6 +1518,16 @@ redove svih vaših kontakata (pogledajte [Na iPhoneu](#iphone)).
   iPhoneu ili računaru, a zatim vas dodaje. Svako ko ga vidi može vam pisati, pa ono što pošalje stiže kao zahtjev za
   razgovor, koji prihvatate, odbijate ili blokirate. Ne daje mjesto na vašem serveru i važi dok važi vaš link za kontakt:
   **Novi link za kontakt** ukida i njega.
+- **Linkovi s imenom**, pod **Moj link**, u razgovorima prostora, služe za oglas, klub ili stranicu. Dodirnite **Novi link s
+  imenom** i napišite za šta je: to ime vidite samo vi. Svaki ima svoj identitet, pa dvoje ljudi s dva takva linka ne mogu
+  znati da ste ista osoba, a ne može ni onaj ko ima jedan od njih i vaš vlastiti link. Otvorite ga da ga podijelite, pokažete njegov QR kod ili ga
+  obrišete. Ko piše preko njega stiže kao zahtjev za razgovor, koji kaže preko kojeg linka. {=Erevos} mu nikad ne daje vaše
+  ime ni broj, i iz tog razgovora s njim nema grupe ni upoznavanja. **Obriši link** ga odmah ukida za sve koji ga imaju:
+  razgovori koji su stigli preko njega ostaju, kao i vaši drugi linkovi. Ako neko koga već imate piše preko drugog vašeg
+  linka, to se ne prima, da ne sazna da ste to vi; link vam to kaže. Šta vas još može odati: ono što pišete, adresa vašeg
+  servera, koja je u svakom linku, ako ga malo ljudi koristi, i u SPEED-u poziv ili otvoren razgovor, koji svakome pokazuje vašu
+  internet adresu. Ko vodi vaš server može znati da su linkovi s istog telefona. Ako promijenite server, prestaju raditi.
+  Dva takva razgovora premještena na isto skriveno mjesto dijele njegov red, i otad se može vidjeti da su iste osobe.
 - **Na povezanom računaru** to ide na telefon, koji i sam briše ili blokira tu osobu i premješta svoje redove, a i
   redove računara. Telefon čuva ko je blokiran i to javlja računaru: dodavanje osobe tamo iz njenog linka i tamo traži
   da je odblokirate, a **Odblokiraj** je odblokira i na telefonu.

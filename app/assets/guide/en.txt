@@ -1468,6 +1468,17 @@ push address for all your contacts' queues (see [On an iPhone](#iphone)).
   iPhone or a computer, and then adds you. Anyone who sees it can write to you, so what they send comes as a message
   request, which you accept, refuse or block. It gives no place on your server, and it works for as long as your contact
   link does: **New contact link** ends it too.
+- **Links with a name**, under **My link**, in the space's chats, are for an advert, a club or a site. Tap **New link with a
+  name** and say what it is for: only you see that name. Each has an identity of its own, so two people who have two of
+  them cannot tell you are the same person, and neither can someone who has one of them and your own link. Open one to
+  share it, show its QR code or delete it. Whoever writes with it comes as a message request that says which link they
+  came by. They never get your name or your number from {=Erevos}, and from that chat there is no group and no
+  introduction with them. **Delete the link** ends it at once, for everyone who has it: the chats that came by it stay, and so
+  do your other links. Someone you already have who writes with another of your links is not taken, so they do not
+  learn it is you; the link says so. What can still give you away: what you write, your server's address, which every link
+  says, when few people use it; and on SPEED, a call or an open chat, which shows each your internet address. Whoever runs your
+  server can tell the links are one phone's. They stop working if you change server.
+  Two of these chats moved into the same hidden place share its queue, and can be told to be one person's from then on.
 - **On a linked computer** it goes to the phone, which deletes or blocks them too and moves its queues, the computer's
   as well. The phone keeps who is blocked and tells the computer: adding them there from their link asks you to
   unblock them too, and **Unblock** unblocks them on the phone as well.

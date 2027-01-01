@@ -1577,6 +1577,17 @@ endereço de push para todas as filas dos seus contatos (veja [Num iPhone](#ipho
   iPhone ou num computador, e depois adiciona você. Qualquer pessoa que o veja pode escrever para você, então o que
   enviar chega como solicitação de mensagem, que você aceita, recusa ou bloqueia. Não dá lugar no seu servidor e vale
   enquanto valer seu link de contato: **Novo link de contato** também o anula.
+- Os **Links com nome**, em **Meu link**, nas conversas do espaço, são para um anúncio, um clube ou um site. Toque em **Novo
+  link com nome** e diga para que é: esse nome só você vê. Cada um tem uma identidade própria, então duas pessoas com dois deles
+  não conseguem saber que você é a mesma pessoa, nem quem tem um deles e o seu link de sempre. Abra um para compartilhar,
+  mostrar o código QR ou apagar. Quem escrever com ele chega como solicitação de mensagem, que diz por qual link veio. O
+  {=Erevos} nunca dá a essa pessoa seu nome nem seu número, e por essa conversa não há grupo nem apresentação com ela. **Apagar o
+  link** acaba com ele na hora para todos que o têm: as conversas que vieram por ele ficam, e seus outros links também. Se
+  alguém que você já tem escrever por outro link seu, não é aceito, para não revelar que é você; o link avisa. O que ainda pode
+  entregar você: o que você escreve, o endereço do seu servidor, que está em cada link, se pouca gente o usa, e no SPEED uma chamada ou
+  uma conversa aberta, que mostra a cada um seu endereço de internet. Quem cuida do seu servidor pode saber que os links são
+  do mesmo celular. Se você mudar de servidor, eles param de funcionar.
+  Duas dessas conversas movidas para a mesma posição oculta dividem a fila dela, e a partir daí dá para saber que são da mesma pessoa.
 - **Num computador conectado** isso vai para o celular, que também o apaga ou bloqueia e muda as filas dele, também as
   do computador. O celular guarda quem está bloqueado e avisa o computador: adicioná-lo ali pelo link dele também pede
   que você o desbloqueie, e **Desbloquear** o desbloqueia no celular também.

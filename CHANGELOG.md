@@ -21,6 +21,12 @@ and 0.1.15 never came out.
   to each other. If they are the same no one is in between, and each phone marks the other **Verified on a call**. They
   are new each time, and nobody can choose them. Say yes only to a voice you know: one can be faked, so in person is
   surer, and only a contact checked in person can use Erevos Help. Both sides need this version; not on a linked device (#303).
+- **Links with a name**: under **My link**, beside this phone's own link, others for an advert, a club or a site, each named
+  for yourself and deleted on its own. Each has an identity and a queue of its own, so two people who have two of them
+  cannot tell they are one person's, and whoever writes with one never gets your name, your number, your own queue, or a group or an introduction
+  with you. Deleted, no one new writes with it; the chats it brought stay. Your server can tell the links are one
+  phone's, and on SPEED a call shows each the same internet address. In the space's own chats, on the phone that holds them,
+  with a server of 3.0 or later (#305).
 - **Record a call** (Android, computer and browser): in an Erevos call between two, **Record call** asks the other side
   first, and nothing is recorded before their yes. Both screens say it the whole time and either side can stop it. Only
   the sound, in the chat as a voice message of its own, encrypted, and in the backups of whoever recorded. Both sides need

@@ -251,6 +251,12 @@ Notes:
   tells it, so someone with that device's password sees the list, as on the phone. A group admin
   says its new queue with new keys, which members take only while they say the same admin, and in a
   public group the same key, so they cannot make it someone else.
+- **Links with a name** (`app/lib/e2e.ts` `addNamedLink`). Two people who hold two of them, or one and the space's own link, find no
+  key, queue, name or number in common. What can still tie them: the relay's address and key, the same in every link, when few use that
+  relay; how the owner writes; when the phone is online, as both can see it answer; on SPEED, or with Direct connections, its internet
+  address in a call or an open chat; and the Nostr relays chosen in Settings, if they are not the usual ones. The relay makes every queue with the
+  space's token, so it can tie them. Hidden places have one queue for all, so two such chats moved into the same one are told the
+  same queue, and can be tied by it from then on.
 - **One queue per space.** Every contact of a space writes to the same queue, so one relay sees all
   of them arrive there. The contact link names another once a contact was deleted or blocked, and
   the space's groups and public groups each read on one more, on the same relay and connection, so

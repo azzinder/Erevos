@@ -104,8 +104,13 @@ export type Contact = {
    *  same, and one moved from hidden chats into the space keeps theirs; to them the chat says nothing
    *  of devices (lib/e2e.ts partOf). One moved from the space starts and takes new conversations
    *  with them as the space's account, while it is open (lib/e2e.ts Voice). Empty for this account's
-   *  own; on a linked device, its account's. */
+   *  own; on a linked device, its account's. One who came by a named link (E2EData.links) knows it
+   *  by that link's. */
   ownIdentity: string;
+  /** They came by a named link (E2EData.links), so they are never told what would show them that two
+   *  such links are one person's: the name and number this chat goes by, the queue and backup queue
+   *  of all, or this account in a group. It stays wherever the chat moves. Absent: they did not. */
+  apart?: true;
   /** Ids of the first messages taken from them, the latest MAX_SEEN_EACH: one a relay sends again
    *  is refused, however many others came since. */
   seen: string[];
@@ -762,6 +767,8 @@ export type E2EData = {
    *  answer to an invite by SMS. Each its secret (base64) and until when it is kept (ms); a first
    *  packet opens with any kept, and none is kept after. Missing in what was kept before them. */
   inviteKeys?: InviteKeys[];
+  /** Contact links with a name and an identity of their own (NamedLink). Missing when none. */
+  links?: NamedLink[];
   /** On a linked device: its own endpoint (docs/multi-device.md), a core account's secret keys,
    *  base64, that the device made and no one else holds. Missing elsewhere, and in what was kept
    *  before it. */
@@ -856,6 +863,21 @@ export const MAX_PQ_TOLD = 2000;
 
 export type Prekeys = { secret: string; bundle: string; at: number };
 
+/**
+ * A contact link of its own name and identity (lib/e2e.ts addNamedLink), for an advert or a site, say:
+ * who has it cannot tell it is this chat's other links'. Its account, its identity key (hex), what
+ * the owner calls it (here only), when it was made (ms) and what the age of its queue is said to be
+ * (`qa`, drawn, as this chat's own would be the same in every link); its queue on the relay, gone
+ * when the relay lost it; its newer prekeys. `over`: deleted, its name with it, and kept only as
+ * those who came by it know this chat by its identity. `also`: who this chat knows already and
+ * wrote through it too, by their identity: not taken, so they do not learn who it is.
+ */
+export type NamedLink = { id: string; a: string; n: string; at: number; qa: number; mine?: Mine; p?: Prekeys[]; over?: true; also?: string[] };
+
+/** The most named links kept, those deleted whose contacts stay among them, and the most of `also` kept of each. */
+export const MAX_NAMED = 24;
+export const MAX_ALSO = 8;
+
 /** The most newer prekeys kept: a first packet started with older ones no longer opens. */
 export const MAX_PREKEYS = 3;
 
@@ -945,6 +967,7 @@ function checkedContact(value: unknown): Contact | null {
     look: v.look && typeof v.look === 'object' ? checkedLook(v.look) : null,
     avatar: checkedAvatar(v.avatar),
     ownIdentity: isHex(v.ownIdentity) && v.ownIdentity.length === 64 ? v.ownIdentity : '',
+    ...(v.apart === true ? { apart: true as const } : {}),
     hide: v.hide === true,
     ...(v.tor === true ? { tor: true as const } : {}),
     ...(checkedVoice(v.voice) ? { voice: checkedVoice(v.voice) } : {}),
@@ -1164,6 +1187,15 @@ function checkedInviteKeys(value: unknown): InviteKeys | null {
   return isBase64(v.secret) && v.secret && isTime(v.until) ? { secret: v.secret, until: v.until } : null;
 }
 
+function checkedNamedLink(value: unknown): NamedLink | null {
+  const v = (value ?? {}) as Partial<Record<keyof NamedLink, unknown>>;
+  if (!isHex(v.id) || v.id.length !== 64 || !isBase64(v.a) || !v.a || !isText(v.n) || !isTime(v.at) || !isTime(v.qa) || v.qa <= 0) return null;
+  const mine = checkedMine(v.mine);
+  const p = Array.isArray(v.p) ? v.p.map(checkedPrekeys).filter((k): k is Prekeys => k !== null).slice(0, MAX_PREKEYS) : [];
+  const also = Array.isArray(v.also) ? v.also.filter((i): i is string => isHex(i) && i.length === 64).slice(-MAX_ALSO) : [];
+  return { id: v.id, a: v.a, n: v.over === true ? '' : cleanName(v.n), at: v.at, qa: v.qa, ...(mine ? { mine } : {}), ...(p.length > 0 ? { p } : {}), ...(v.over === true ? { over: true as const } : {}), ...(also.length > 0 ? { also } : {}) };
+}
+
 function checkedPrekeys(value: unknown): Prekeys | null {
   const v = (value ?? {}) as Partial<Record<keyof Prekeys, unknown>>;
   return isBase64(v.secret) && v.secret && isBase64(v.bundle) && v.bundle && isTime(v.at) ? { secret: v.secret, bundle: v.bundle, at: v.at } : null;
@@ -1263,6 +1295,7 @@ function checked(value: unknown): E2EData {
     ...(isTime(v.ownRenewAt) && v.ownRenewAt > 0 ? { ownRenewAt: v.ownRenewAt } : {}),
     ...(Array.isArray(v.prekeys) ? { prekeys: v.prekeys.map(checkedPrekeys).filter((p): p is Prekeys => p !== null).slice(0, MAX_PREKEYS) } : {}),
     ...(Array.isArray(v.inviteKeys) ? { inviteKeys: v.inviteKeys.map(checkedInviteKeys).filter((k): k is InviteKeys => k !== null).slice(-MAX_INVITE_KEYS) } : {}),
+    ...(Array.isArray(v.links) && v.links.length > 0 ? { links: v.links.map(checkedNamedLink).filter((l): l is NamedLink => l !== null).slice(-MAX_NAMED) } : {}),
     ...(isBase64(v.endpoint) && v.endpoint ? { endpoint: v.endpoint } : {}),
     ...(own ? { own } : {}),
     ...(list ? { list } : {}),

@@ -74,15 +74,16 @@ export function checkNostr(k: unknown, r: unknown): NostrCode | null {
   return relays.length > 0 ? { k, r: relays } : null;
 }
 
-export function contactLink({ senderHex, relayUrl, key, relayKey, spare, lend, nostr, ku }: ContactCode): string {
+export function contactLink({ senderHex, relayUrl, key, relayKey, spare, lend, nostr, ku, d }: Omit<ContactCode, 'd'> & { d?: boolean }): string {
   const backupAt = (one: SpareCode, n: string) =>
     `&sid${n}=${one.senderHex}&srelay${n}=${encodeURIComponent(one.relayUrl)}${one.relayKey ? `&srk${n}=${one.relayKey}` : ''}`;
   const backup = spare ? backupAt(spare, '') : '';
   const ticket = lend && relayUrl && TICKET.test(lend) ? `&lend=${lend}` : '';
   const there = nostr ? checkNostr(nostr.k, nostr.r) : null;
   const onNostr = there ? `&nk=${there.k}&nr=${there.r.map(encodeURIComponent).join(',')}` : '';
-  // Every link of this version says it takes a new contact from their linked device (`d`).
-  let link = `${LINK}id=${senderHex}&relay=${encodeURIComponent(relayUrl)}${key ? `&key=${key}` : ''}${relayKey ? `&rk=${relayKey}` : ''}${backup}${ticket}${onNostr}${key ? '&d=1' : ''}${key && isKu(ku) ? `&ku=${ku}` : ''}`;
+  // Every link of this version says it takes a new contact from their linked device (`d`), but one
+  // with an identity of its own (lib/e2e.ts addNamedLink), which takes none of devices (`d` false).
+  let link = `${LINK}id=${senderHex}&relay=${encodeURIComponent(relayUrl)}${key ? `&key=${key}` : ''}${relayKey ? `&rk=${relayKey}` : ''}${backup}${ticket}${onNostr}${key && d !== false ? '&d=1' : ''}${key && isKu(ku) ? `&ku=${ku}` : ''}`;
   // The other home relays, while the link stays short enough for one QR code with an invite around
   // it: the rest are said with the first message anyway (lib/e2e.ts, Spare.more).
   for (const [i, one] of (spare?.more ?? []).slice(0, MORE_SPARES).entries()) {
@@ -100,7 +101,7 @@ function isKu(ku: unknown): ku is number {
 /** The same link with `key` and `ku` in place of its own key (lib/e2e.ts inviteKeys), or as it is when it reads as no link. */
 export function forOnePerson(link: string, key: string, ku: number): string {
   const code = parseContact(link);
-  return code?.key ? contactLink({ ...code, key, ku }) : link;
+  return code?.key ? contactLink({ ...code, key, ku, d: code.d === true }) : link;
 }
 
 /** Checks a backup queue of a link: null when it is not one, as when a part is missing. */
@@ -182,7 +183,7 @@ export function contactPageLink(link: string, name = ''): string | null {
   if (!code?.key) return null;
   const { lend: _lend, ...kept } = code;
   const named = cleanName(name);
-  return `${CONTACT_PAGE}#${contactLink(kept).slice(LINK.length)}${named ? `&n=${encodeURIComponent(named)}` : ''}`;
+  return `${CONTACT_PAGE}#${contactLink({ ...kept, d: code.d === true }).slice(LINK.length)}${named ? `&n=${encodeURIComponent(named)}` : ''}`;
 }
 
 /** The name a contact link gives its phone (`n`, as a link for a web page has it), or ''. */

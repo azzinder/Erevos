@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedPhoneSaid, checkedSpare, isPhoneNumber, sameNumber, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_CHAINS, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_INVITE_KEYS, MAX_PQ_TOLD, MAX_RELAY_PQ, MAX_INVITED, MAX_LINES, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type PhoneSaid, type Ready, type RelayPq, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
+import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedPhoneSaid, checkedSpare, isPhoneNumber, sameNumber, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_CHAINS, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_INVITE_KEYS, MAX_PQ_TOLD, MAX_RELAY_PQ, MAX_INVITED, MAX_ALSO, MAX_LINES, MAX_NAMED, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NamedLink, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type PhoneSaid, type Prekeys, type Ready, type RelayPq, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
 import { chatNotifyChanged, checkedChatNotify, withoutHidden, type ChatNotify } from '../lock/chat-notify';
 import type { ChatPin } from '../lock/chat-pin';
 import { COPIES_LAST, EMPTY_FANOUT, keepFanoutFile, loadFanoutData, MAX_COPIES, MAX_COPIES_EACH, saveFanoutData, type Copy, type FanoutData } from '../lock/fanout-data';
@@ -108,6 +108,14 @@ import type { StoreKey } from './store-key';
 // in the space, and the space never speaks for its hidden chats, so what it sends never waits on
 // them. One moved from elsewhere (another space, or into the space from its hidden chats) cannot,
 // as the account it speaks as is not open with it.
+//
+// A named link (addNamedLink, #305), for an advert say, has an account and a queue of its own: two
+// people who have two of them find nothing in either, nor in what comes to them later, that says
+// both are one person's. Who starts a chat with one is a request like any, and knows this chat by
+// that link's identity for good (Contact.ownIdentity, apart): the chat speaks as it (movedVoice),
+// says them no name or number of its own, no queue it says anyone else, and is in no group and no
+// introduction with them. The server sees both queues made with one token, and a call that goes
+// straight shows both the same internet address (docs/threat-model.md).
 //
 // The space's chat also knows about the linked devices of its contacts' accounts, and of its own
 // (docs/multi-device.md). Hidden chats know about their contacts' as the space's chat does, but
@@ -642,6 +650,8 @@ function saidAge(own: number, { qaFloor: floor, qaBase: base = 0 }: Pick<Contact
   return floor ? Math.max(own, floor + 1 + Math.max(0, own - base)) : own;
 }
 
+type AgeOf = Pick<Contact, 'mine' | 'qaFloor' | 'qaBase'> & Partial<Pick<Contact, 'apart' | 'ownIdentity'>>;
+
 // A contact's own queue, and the one it took the place of, as queues no one is to write to any
 // more, read until `until` (0: deleted at once), the one before until its own time.
 function minesOf({ mine }: Pick<Contact, 'mine'>, until: number): OldMine[] {
@@ -671,6 +681,13 @@ function namedIn(contact: Contact, message: Message): Contact {
   if (message.nm === undefined || message.nm === (contact.said ?? '')) return contact;
   const { said: _said, ...rest } = contact;
   return message.nm ? { ...rest, said: message.nm } : rest;
+}
+
+// What a message carries, without a word of an introduction: between this chat and one who came by a
+// named link there is none, as its link for others would say who it is.
+function withoutIntro(more: Carried = {}): Carried {
+  const { intro: _intro, ...rest } = more;
+  return rest;
 }
 
 // A contact once their message came: the texts that went through Nostr it says came, or were
@@ -880,6 +897,8 @@ export type ContactInfo = {
   /** A screenshot of this chat is told of in it, on both phones (Contact.shotsTell, lib/shot-told.ts). */
   shotsTell?: boolean;
   request: boolean;
+  /** They came by a named link (E2E.addNamedLink): its name, '' once it is deleted; missing when not. */
+  link?: string;
   look: Look | null;
   avatar: Avatar | null;
   hide: boolean;
@@ -1148,7 +1167,52 @@ export type Voice = {
   /** Its ML-DSA signature of `message` under `context` (lib/core.ts accountSignPq), and its key statement (accountPqKey); null with a core that cannot. */
   signPq(context: string, message: Uint8Array): Promise<Uint8Array | null>;
   pqKey(): Promise<Uint8Array | null>;
+  /** The account of one of its named links (addNamedLink) as such a voice, for a chat moved from it that came by that link; null when it has none such. */
+  named?(identity: string): Voice | null;
 };
+
+/** A named link as the screen shows it: what it is called and when it was made; the queue it names, or null once the relay lost it or another server is set; how many chats came by it; and who wrote through it that this chat knows otherwise (NamedLink.also). */
+export type NamedLinkInfo = { id: string; name: string; at: number; bundle: Uint8Array; sender: string | null; chats: number; also: string[] };
+
+// A named link's account as it speaks: its bundle, and its voice (Voice).
+type NamedAccount = { bundle: Uint8Array; voice: Voice };
+
+// Opens a named link's account with its keys: as Voice says, with the prekeys `link` keeps now, and
+// nothing once `holds` says no.
+async function namedAccount(id: string, keys: AccountKeys, link: () => NamedLink | undefined, holds: () => boolean): Promise<NamedAccount> {
+  const kept = () => (holds() ? link() : undefined);
+  const voice: Voice = {
+    identity: id,
+    start: async (bundle, plaintext) => {
+      if (!kept()) throw new Error('No account to start as');
+      return keys.start(bundle, plaintext);
+    },
+    accept: async (packet) => {
+      const now = kept();
+      if (!now) throw new Error('No account to open as');
+      return keys.accept(packet, (now.p ?? []).map((k) => fromBase64(k.secret)));
+    },
+    prekeys: () => {
+      const newest = kept()?.p?.[0];
+      return newest ? { bundle: fromBase64(newest.bundle), at: newest.at } : null;
+    },
+    bind: async () => (kept() && core.canBind() ? keys.bind() : null),
+    signPq: async (context, message) => (kept() && core.canSignPq() ? keys.signPq(context, message) : null),
+    pqKey: async () => (kept() && core.canSignPq() ? keys.pqKey() : null),
+  };
+  return { bundle: await keys.bundle(), voice };
+}
+
+// The `qa` a named link's queue is said to be of: drawn in the two months before it was made, so it
+// is no older than any queue told, and not this chat's own, which would be the same in every link.
+const namedAge = (now: number) => now - 1 - Math.floor((new DataView(randomBytes(4).buffer).getUint32(0) / 2 ** 32) * 60 * 24 * 3600_000);
+
+// A named link's prekeys with new ones first, when it is time for them.
+async function renewedPrekeys(keys: AccountKeys, had: Prekeys[] | undefined, now: number): Promise<Prekeys[] | undefined> {
+  if (!core.canRenewPrekeys() || (had?.length && now - had[0].at < PREKEYS_EVERY)) return had;
+  const made = await keys.newPrekeys();
+  return [{ secret: toBase64(made.secret), bundle: toBase64(made.bundle), at: now }, ...(had ?? [])].slice(0, MAX_PREKEYS);
+}
 
 /** Which of a contact's conversations a packet opened in: their account's, or one of their endpoints' (by its identity). */
 type Slot = { contact: Contact; way: Way | null };
@@ -1456,6 +1520,8 @@ export class E2E {
   private spaceVoice: () => Voice | null = () => null;
   // Whether those are hidden chats, whose space's account may open after them (spaceVoice).
   private spaceLater = false;
+  // The accounts of the named links, by identity key (hex), as they speak (addNamedLink).
+  private readonly named = new Map<string, NamedAccount>();
   // This account as a chat moved from it speaks as it, once asked for (voice).
   private voiced: Voice | null = null;
 
@@ -1560,6 +1626,23 @@ export class E2E {
       e2e.endpointKeys = vaulted && sealedEndpoint ? vaultAccountKeys(vaulted, sealedEndpoint) : core.isSealedState(endpoint) ? null : accountKeys(endpoint);
       e2e.ownEndpoint = e2e.endpointKeys ? await endpointOf(e2e.endpointKeys).catch(() => null) : null;
     }
+    // The named links' accounts (addNamedLink), sealed by the vault as this one's, with their prekeys.
+    if (data.links?.length && !data.own) {
+      const links: NamedLink[] = [];
+      for (const link of data.links) {
+        const bytes = fromBase64(link.a);
+        const sealed = vaulted ? await core.accountInVault(vaulted, bytes) : null;
+        const own = sealed ? vaultAccountKeys(vaulted!, sealed) : accountKeys(bytes);
+        const p = await renewedPrekeys(own, link.p, Date.now());
+        links.push({ ...link, ...(sealed ? { a: toBase64(sealed) } : {}), ...(p ? { p } : {}) });
+        await e2e.openNamed(link.id, own);
+      }
+      if (JSON.stringify(links) !== JSON.stringify(data.links)) {
+        data = { ...data, links };
+        e2e.data = data;
+        await store(data);
+      }
+    }
     e2e.bells = holder !== 'space';
     if (vaulted) e2e.vault = vaulted;
     // Only hidden chats speak as their space, never the space as one of its hidden places: what the
@@ -1607,7 +1690,104 @@ export class E2E {
       bind: async () => (holds() ? this.ownBind() : null),
       signPq: async (context, message) => (holds() && core.canSignPq() ? this.keys.signPq(context, message) : null),
       pqKey: async () => (holds() ? this.ownPqKey() : null),
+      named: (identity) => (holds() ? (this.named.get(identity)?.voice ?? null) : null),
     });
+  }
+
+  // Keeps a named link's account open, to speak as it.
+  private async openNamed(id: string, keys: AccountKeys): Promise<void> {
+    this.named.set(id, await namedAccount(id, keys, () => this.data.links?.find((l) => l.id === id), () => !this.data.own && !this.link?.through));
+  }
+
+  /**
+   * A contact link with a name and an identity of its own (see above), to delete on its own: its
+   * account is made here, and `queue`, made for it alone on the relay, is the one it names
+   * (lib/queue-move.ts newNamed). Gives its identity. Not on a linked device.
+   */
+  addNamedLink(name: string, queue: Ready, now = Date.now()): Promise<string> {
+    return this.run(async () => {
+      if (this.data.own || this.link?.through) throw new Error(t('Make links on the phone that holds these chats.'));
+      const n = cleanName(name);
+      if (!n) throw new Error(t('Give the link a name first.'));
+      if ((this.data.links ?? []).length >= MAX_NAMED) throw new Error(t('You have as many links as Erevos keeps. Delete one first.'));
+      const account = await core.newAccount();
+      const sealed = this.vault ? await core.accountInVault(this.vault, account) : null;
+      const keys = sealed ? vaultAccountKeys(this.vault, sealed) : accountKeys(account);
+      const id = toHex(await keys.identity());
+      const p = await renewedPrekeys(keys, undefined, now);
+      const qa = namedAge(now);
+      const link: NamedLink = { id, a: toBase64(sealed ?? account), n, at: now, qa, mine: { ...queue, qa, g: this.freeGroup(queue.u) }, ...(p ? { p } : {}) };
+      await this.openNamed(id, keys);
+      await this.save({ ...this.data, links: [...(this.data.links ?? []), link] });
+      if (sealed) account.fill(0);
+      return id;
+    });
+  }
+
+  /** The named links, those deleted left out, the newest first. `url`: the server this chat reads on. */
+  namedLinks(url: string): NamedLinkInfo[] {
+    if (this.data.own || this.link?.through) return [];
+    return (this.data.links ?? [])
+      .filter((l) => !l.over && this.named.has(l.id))
+      .map((l) => ({
+        id: l.id,
+        name: l.n,
+        at: l.at,
+        bundle: this.named.get(l.id)!.bundle,
+        sender: l.mine && sameRelay(l.mine.u, url) ? l.mine.s : null,
+        chats: this.data.contacts.filter((c) => c.ownIdentity === l.id).length,
+        also: l.also ?? [],
+      }))
+      .reverse();
+  }
+
+  /**
+   * Deletes a named link: no one starts a chat with it any more, and its queue goes as soon as no
+   * one who came by it writes there (namedOver). Their chats stay, and its account with them,
+   * nameless, as it is who they know; with none of them here, all of it goes at once.
+   */
+  deleteNamedLink(id: string): Promise<void> {
+    return this.run(async () => {
+      if (!this.data.links?.some((l) => l.id === id)) return;
+      const links = this.data.links.map((l): NamedLink => (l.id === id ? { id: l.id, a: l.a, n: '', at: l.at, qa: l.qa, ...(l.mine ? { mine: l.mine } : {}), ...(l.p ? { p: l.p } : {}), over: true } : l));
+      await this.save(this.withoutNamedOver({ ...this.data, links }));
+    });
+  }
+
+  // What is kept once the deleted links no one here came by are gone, with their accounts and queues,
+  // and of the others the queue, once everyone who came by it was heard on one of their own.
+  private withoutNamedOver(data: E2EData): E2EData {
+    if (!data.links?.some((l) => l.over)) return data;
+    const gone: OldMine[] = [];
+    const links = data.links.flatMap((l): NamedLink[] => {
+      if (!l.over) return [l];
+      const came = data.contacts.filter((c) => c.ownIdentity === l.id);
+      const { mine, ...rest } = l;
+      if (came.length > 0 && !(mine && came.every((c) => c.mine?.heard))) return [l];
+      if (mine) gone.push({ r: mine.r, u: mine.u, until: 0 });
+      if (came.length > 0) return [rest];
+      this.named.delete(l.id);
+      return [];
+    });
+    const { links: _links, ...rest } = data;
+    const left = gone.length > 0 ? withGone(data.gone, gone) : data.gone;
+    return { ...rest, ...(links.length > 0 ? { links } : {}), ...(left ? { gone: left } : {}) };
+  }
+
+  /** The name of the named link a contact came by, '' once it is deleted; null for who did not come by one. */
+  cameBy(identity: string): string | null {
+    const contact = this.find(identity);
+    if (!contact?.apart) return null;
+    return this.data.links?.find((l) => l.id === contact.ownIdentity)?.n ?? '';
+  }
+
+  // Someone this chat knows already started a chat with a named link they did not come by, or who
+  // came by one did with another link: not taken, as an answer would say that both are one
+  // person's. Kept with that link for the owner to see (NamedLink.also).
+  private async cameTwice(link: string, identity: string): Promise<Received> {
+    const links = this.data.links?.map((l) => (l.id === link && !l.also?.includes(identity) ? { ...l, also: [...(l.also ?? []), identity].slice(-MAX_ALSO) } : l));
+    if (links) await this.save({ ...this.data, links });
+    return { kind: 'refused', reason: 'linked' };
   }
 
   // The account a chat moved here from the space (Contact.ownIdentity) speaks as: the space's, while
@@ -1616,8 +1796,12 @@ export class E2E {
   // moved on with those needs their link again. Never on a linked device.
   private movedVoice(contact: Pick<Contact, 'ownIdentity'>): Voice | null {
     if (!contact.ownIdentity) return null;
+    if (this.data.own || this.link?.through) return null;
+    // One of this chat's named links', or of the space's for a chat moved from there.
+    const own = this.named.get(contact.ownIdentity);
+    if (own) return own.voice;
     const voice = this.spaceVoice();
-    return voice && voice.identity === contact.ownIdentity && !this.data.own && !this.link?.through ? voice : null;
+    return voice?.identity === contact.ownIdentity ? voice : (voice?.named?.(contact.ownIdentity) ?? null);
   }
 
   // A backup put back (lock/restored.ts), the first time this chat opens since: each contact's
@@ -2017,8 +2201,16 @@ export class E2E {
 
   // Whether a contact knows the own queue as it is now (Contact.knows): one kept from before contact
   // queues does, as does one told it since it was made.
-  private knowsOwn(contact: Pick<Contact, 'knows'>): boolean {
+  private knowsOwn(contact: Pick<Contact, 'knows' | 'apart'>): boolean {
+    if (contact.apart) return false;
     return contact.knows === undefined || (contact.knows > 0 && contact.knows >= this.ownAge);
+  }
+
+  // The `qa` this chat says a contact of a queue for more than them: its own queue's, or for one who
+  // came by a named link that link's, drawn for it (namedAge), as its own would tell two links are one person's.
+  private ageFor(contact: AgeOf | undefined): number {
+    const link = contact?.apart ? this.data.links?.find((l) => l.id === contact.ownIdentity) : undefined;
+    return link ? saidAge(link.qa, contact) : saidAge(this.ownAge, contact);
   }
 
   // A queue made ahead, for a contact about to be written to who has none of their own on the relay
@@ -2026,7 +2218,7 @@ export class E2E {
   // the save that keeps the contact keeps both. Its `qa` is later than any this chat said them, so
   // their phone takes it; one they had on another relay is read through its grace. Null while
   // contacts take no queues of their own, or none is made ahead.
-  private takeReady(contact: Pick<Contact, 'mine' | 'qaFloor' | 'qaBase'> | undefined, now = Date.now()): Mine | null {
+  private takeReady(contact: AgeOf | undefined, now = Date.now()): Mine | null {
     if (!this.givesQueues || this.link?.through || !this.ownUrl || this.ownAge <= 0 || this.mineHere(contact)) return null;
     const ready = this.data.ready ?? [];
     const at = ready.findIndex((r) => sameRelay(r.u, this.ownUrl));
@@ -2035,23 +2227,23 @@ export class E2E {
     const before = contact?.mine;
     const gone = before?.was ? withGone(this.data.gone, [before.was]) : this.data.gone;
     this.data = { ...this.data, ready: ready.filter((_, i) => i !== at), ...(gone ? { gone } : {}) };
-    const qa = Math.max(saidAge(this.ownAge, contact), before?.qa ?? 0) + 1;
+    const qa = Math.max(this.ageFor(contact), before?.qa ?? 0) + 1;
     return { r, s, u, qa, g: this.freeGroup(u), ...(before ? { was: { r: before.r, u: before.u, until: now + GRACE } } : {}) };
   }
 
   // The first group of contact queues on the relay at `url` with room for one more (CONTACT_GROUP).
   private freeGroup(url: string): number {
     const counts = new Map<number, number>();
-    for (const c of this.data.contacts) if (c.mine && sameRelay(c.mine.u, url)) counts.set(c.mine.g, (counts.get(c.mine.g) ?? 0) + 1);
+    for (const c of [...this.data.contacts, ...(this.data.links ?? [])]) if (c.mine && sameRelay(c.mine.u, url)) counts.set(c.mine.g, (counts.get(c.mine.g) ?? 0) + 1);
     let g = 0;
     while ((counts.get(g) ?? 0) >= CONTACT_GROUP) g++;
     return g;
   }
 
-  /** The contacts' own queues (lib/contact-queues.ts), on any relay, each with the one it took the place of while that is read. */
+  /** The contacts' own queues (lib/contact-queues.ts), on any relay, each with the one it took the place of while that is read; and the named links', by the link's identity. */
   contactQueues(): { identity: string; mine: Mine }[] {
     if (this.link?.through) return [];
-    return this.data.contacts.flatMap((c) => (c.mine ? [{ identity: c.identity, mine: c.mine }] : []));
+    return [...this.data.contacts.map((c) => ({ identity: c.identity, mine: c.mine })), ...(this.data.links ?? []).map((l) => ({ identity: l.id, mine: l.mine }))].flatMap(({ identity, mine }) => (mine ? [{ identity, mine }] : []));
   }
 
   /** How many kept contacts are to take a queue of their own on the relay at `url` and have none there, and how many are made ahead there. */
@@ -2102,6 +2294,8 @@ export class E2E {
    */
   oldMinesOver(now = Date.now()): Promise<void> {
     return this.run(async () => {
+      const tidied = this.withoutNamedOver(this.data);
+      if (tidied.links?.length !== this.data.links?.length || (tidied.gone?.length ?? 0) !== (this.data.gone?.length ?? 0)) await this.save(tidied);
       const over = this.data.contacts.filter((c) => c.mine?.was && (c.mine.heard || c.mine.was.until <= now));
       if (over.length === 0) return;
       const gone = withGone(
@@ -2126,9 +2320,15 @@ export class E2E {
    * own queue, which that phone knows, is to move to one made ahead (`move`), a few with each look
    * (renewMine). Not on a linked device, whose phone holds them.
    */
-  moveMines(): Promise<void> {
+  moveMines(now = Date.now()): Promise<void> {
     return this.run(async () => {
-      if (this.link?.through || !this.data.contacts.some((c) => c.mine && !c.mine.move)) return;
+      if (this.link?.through) return;
+      // The named links that phone knows, queue and account both, work no more: new ones are made in their place.
+      if (this.data.links?.some((l) => l.mine && !l.over)) {
+        const gone = withGone(this.data.gone, this.data.links.flatMap((l) => (l.mine && !l.over ? [{ r: l.mine.r, u: l.mine.u, until: now + GRACE }] : [])));
+        await this.save({ ...this.data, links: this.data.links.map(({ mine, ...l }) => (mine && l.over ? { ...l, mine } : l)), ...(gone ? { gone } : {}) });
+      }
+      if (!this.data.contacts.some((c) => c.mine && !c.mine.move)) return;
       await this.save({ ...this.data, contacts: this.data.contacts.map((c) => (c.mine && !c.mine.move ? { ...c, mine: { ...c.mine, move: true as const } } : c)) });
     });
   }
@@ -2151,6 +2351,11 @@ export class E2E {
   // renewMine's work, for a call already in `run` (unheardBy): run again from there would wait on itself.
   private async renewMineNow(identity: string, lost: boolean, now: number, moved: boolean): Promise<boolean> {
     const contact = this.find(identity);
+    // A named link's: what is given out names that one, so no other takes its place. Lost, the link works no more.
+    if (!contact && lost && this.data.links?.some((l) => l.id === identity && l.mine)) {
+      await this.save({ ...this.data, links: this.data.links.map(({ mine, ...l }) => (mine && l.id !== identity ? { ...l, mine } : l)) });
+      return false;
+    }
     if (!contact?.mine) return false;
     const { mine: before, ...rest } = contact;
     // The one the relay lost is not read again; one moved away from for junk is, through its grace.
@@ -2169,11 +2374,19 @@ export class E2E {
   // What a message says of where this chat reads, and when that queue was made: one it moved away
   // from, as a screen that has not heard of the move yet says, is the one it moved to. To a contact
   // moved here from the space or a hidden place, later than what the other said them last (`qaFloor`).
-  private fromNow(from: string, contact?: Pick<Contact, 'qaFloor' | 'qaBase' | 'mine'>): { from: string; qa: number } {
+  private fromNow(from: string, contact?: AgeOf): { from: string; qa: number } {
     if (!from) return { from, qa: 0 };
     // Theirs alone, when they have one (lib/contact-queues.ts).
     const mine = this.mineHere(contact);
     if (mine) return { from: mine.s, qa: mine.qa };
+    // One who came by a named link: that link's, never the own one, which others know too. With none, nothing.
+    if (contact?.apart) {
+      const link = this.data.links?.find((l) => l.id === contact.ownIdentity);
+      if (link) {
+        const there = this.mineHere(link);
+        return there ? { from: there.s, qa: this.ageFor(contact) } : { from: '', qa: 0 };
+      }
+    }
     const age = this.froms.get(from);
     const moved = age !== undefined && age < this.ownAge && !!this.ownFrom;
     return { from: moved ? this.ownFrom : from, qa: saidAge(this.ownAge, contact) };
@@ -2182,7 +2395,7 @@ export class E2E {
   /** The `qa` this chat says a contact now (lib/move-chat.ts, as the chat moves away from here), or 0 while it says none. */
   saidTo(identity: string): number {
     const contact = this.find(identity);
-    return this.mineHere(contact)?.qa ?? saidAge(this.ownAge, contact);
+    return this.mineHere(contact)?.qa ?? this.ageFor(contact);
   }
 
   /** When this chat's own queue was made, as last said (`setQueueAge`), or 0. */
@@ -2629,7 +2842,7 @@ export class E2E {
   }
 
   contacts(): ContactInfo[] {
-    return this.data.contacts.map(({ identity, sender, name, said, phone, phoneHeard, phoneNo, timer, shots, shotsTell, request, look, avatar, hide, tor, pin, notify, voice, lora }) => ({
+    return this.data.contacts.map(({ identity, sender, name, said, phone, phoneHeard, phoneNo, timer, shots, shotsTell, request, look, avatar, hide, tor, pin, notify, voice, lora, apart }) => ({
       identity,
       sender,
       // The name this chat gives them, or else the one they go by.
@@ -2642,6 +2855,7 @@ export class E2E {
       shots: shots === true,
       shotsTell: shotsTell === true,
       request,
+      ...(apart ? { link: this.cameBy(identity) ?? '' } : {}),
       look,
       avatar,
       hide,
@@ -4142,12 +4356,13 @@ export class E2E {
     // UNHEARD_AFTER old; kept by the phone, not a linked device, which seals nothing for them.
     const saysUnheard = !this.link?.through && contact.unheard !== undefined && now - contact.unheard >= UNHEARD_AFTER && contact.unheard <= now;
     const said: Message[] = messages.map((message, i) => {
-      const spare = message.from ? this.ownSpare : null;
+      const spare = message.from && !contact.apart ? this.ownSpare : null;
       const on = writes ? Math.max(message.on, ONLINE_AFTER_WRITE) : contact.hide ? 0 : message.on;
       const first = i === 0 && release;
       return {
         ...message,
         spare,
+        ...(contact.apart ? { group: null, more: withoutIntro(message.more) } : {}),
         // Where this chat reads now, and when that queue was made: what a linked device wrote says this chat's.
         ...this.fromNow(message.from, contact),
         on,
@@ -4234,7 +4449,7 @@ export class E2E {
     // What says the own queue, the one for all, to them: they know it as it is now (Contact.knows),
     // its `qa` too once known.
     const mine = this.mineHere(contact);
-    const toldOwn = !this.link?.through && said.some((m) => !!m.from && m.from !== mine?.s);
+    const toldOwn = !this.link?.through && !contact.apart && said.some((m) => !!m.from && m.from !== mine?.s);
     const knows = toldOwn ? { knows: this.ownAge > 0 ? this.ownAge : undefined } : {};
     const sentIn = direct ? { direct: { ...direct, conversations } } : through ? {} : { conversations };
     await this.save(this.withContact({ ...contact, ...held, ...kept, request, ...sentIn, ...knows }));
@@ -4696,6 +4911,7 @@ export class E2E {
   // more: as the name (nameDue), once it changed since it last told them.
   private phoneDue(contact: Contact): boolean {
     // Not to an Erevos that ignores it (`pw`): it is told once theirs reads it.
+    if (contact.apart) return false;
     if (this.data.own || this.link?.through || contact.request || !contact.phones || !contact.conversations[0]) return false;
     return (contact.phoneSaid ?? '') !== this.phoneKey();
   }
@@ -4731,6 +4947,7 @@ export class E2E {
   // it changed since it last told them (nothing while it never had one). Never from a linked
   // device, whose phone tells them, nor to a request not accepted, which hears nothing back.
   private nameDue(contact: Contact): boolean {
+    if (contact.apart) return false;
     if (this.data.own || this.link?.through || contact.request || !contact.conversations[0]) return false;
     return (contact.nameSaid ?? '') !== this.myName();
   }
@@ -5177,17 +5394,23 @@ export class E2E {
     }
   }
 
-  // A first packet that did not open as this account, opened as the space's (movedVoice), with what
-  // it opened as: only while a chat moved here from the space is among these, and the space is open
-  // with them. Null when it does not open so either.
+  // A first packet that did not open as this account, opened as another it speaks as (movedVoice),
+  // with what it opened as: a named link's, or the space's, only while a chat moved here from the
+  // space is among these, and the space is open with them. Null when it does not open so either.
   private async acceptAsMoved(packet: Uint8Array): Promise<{ opened: core.Opened; as: Voice } | null> {
-    const voice = this.data.own || this.link?.through ? null : this.spaceVoice();
-    if (!voice || !this.data.contacts.some((c) => c.ownIdentity === voice.identity)) return null;
-    try {
-      return { opened: await voice.accept(packet), as: voice };
-    } catch {
-      return null;
+    if (this.data.own || this.link?.through) return null;
+    // Of the named links, all: one not deleted takes someone new too.
+    const ids = new Set([...this.named.keys(), ...this.data.contacts.flatMap((c) => (c.ownIdentity ? [c.ownIdentity] : []))]);
+    for (const ownIdentity of ids) {
+      const as = this.movedVoice({ ownIdentity });
+      if (!as) continue;
+      try {
+        return { opened: await as.accept(packet), as };
+      } catch {
+        // Not for this one.
+      }
     }
+    return null;
   }
 
   // A first packet: a contact starting a conversation with this account, or someone new who has its
@@ -5218,10 +5441,17 @@ export class E2E {
       ({ opened, as } = tried);
     }
     const identity = toHex(await core.conversationPeer(opened.conversation));
-    // Opened as the space: taken only from a contact whose chat moved here from it, never as someone new.
-    if (as && this.find(identity)?.ownIdentity !== as.identity) return { kind: 'refused', reason: 'unknown' };
     // Someone blocked here: dropped, kept nowhere, a request too.
     if (this.isBlocked(identity)) return { kind: 'refused', reason: 'blocked' };
+    // Opened as the space: taken only from a contact whose chat moved here from it, never as someone
+    // new. As a named link: from who came by it, or someone new while it is not deleted.
+    const here = this.find(identity);
+    const link = as ? this.data.links?.find((l) => l.id === as!.identity) : undefined;
+    if (as && here?.ownIdentity !== as.identity) {
+      if (!link || link.over) return { kind: 'refused', reason: 'unknown' };
+      if (here) return this.cameTwice(link.id, identity);
+    }
+    if (!as && here?.apart && this.named.has(here.ownIdentity)) return this.cameTwice(here.ownIdentity, identity);
     const message = decodeMessage(opened.plaintext);
     opened = await pqTurnedOn(opened, message);
     if (device) {
@@ -5275,7 +5505,8 @@ export class E2E {
       request: known ? known.request : !welcomed,
       look: known?.look ?? null,
       avatar: known?.avatar ?? null,
-      ownIdentity: known?.ownIdentity ?? '',
+      ownIdentity: known?.ownIdentity ?? link?.id ?? '',
+      ...(known?.apart || (!known && link) ? { apart: true as const } : {}),
       hide: known?.hide ?? false,
       ...(known?.tor ? { tor: true as const } : {}),
       heldGot: known?.heldGot ?? [],
@@ -5339,7 +5570,7 @@ export class E2E {
       // Their own queue here stays theirs (lib/contact-queues.ts). Someone new knows the own queue
       // when they wrote to it, or the contact link names it; else they know none.
       ...(known?.mine ? { mine: known.mine } : {}),
-      ...(known ? (known.knows !== undefined ? { knows: known.knows } : {}) : heard || this.linkOwn ? (this.ownAge > 0 ? { knows: this.ownAge } : {}) : { knows: 0 }),
+      ...(known ? (known.knows !== undefined ? { knows: known.knows } : {}) : link ? { knows: 0 } : heard || this.linkOwn ? (this.ownAge > 0 ? { knows: this.ownAge } : {}) : { knows: 0 }),
       // What this phone keeps for the chat stays too: its own PIN and its notifications.
       ...(known?.pin ? { pin: known.pin } : {}),
       ...(known?.notify ? { notify: known.notify } : {}),
@@ -5653,14 +5884,16 @@ export class E2E {
   // A contact's message, as the chat takes it: `twice` when it was taken before.
   private receivedOf(contact: Contact, message: Message, timing: { timer: number; timerChanged: boolean; noShots: boolean; shotsChanged: boolean; tellShots: boolean; tellShotsChanged: boolean }, added: boolean, from: string, twice = false): Received {
     const { identity, request } = contact;
-    const { text, tag, erase, got, read, voice, file, ask, call, group } = message;
+    const { text, tag, erase, got, read, voice, file, ask, call } = message;
+    // In a group, or an introduction, one who came by a named link would learn who this chat is.
+    const group = contact.apart ? null : message.group;
     const online = this.heard(identity, message);
     const quiet = message.quiet === true;
     const due = message.due ?? 0;
     const sent = message.st ?? 0;
     const re = message.re ?? '';
     const react = message.react ?? null;
-    const more = message.more ?? {};
+    const more = contact.apart ? withoutIntro(message.more) : (message.more ?? {});
     const seen = message.ls !== undefined && !!this.seenWay;
     // On a linked device, one erased already (#124) comes as one taken before: it is not kept again.
     const gone = !twice && !!tag && !erase && this.link?.through === true && (this.link.erased?.(identity, tag) ?? false);

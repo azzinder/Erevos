@@ -386,6 +386,36 @@ export class QueueMove {
   }
 
   /**
+   * A named link (lib/e2e.ts addNamedLink, #305): a queue of its own made on the relay, and its
+   * account with it. Gives its identity. The queue is read as the contacts' own are, so only at a
+   * relay that can. Throws when it cannot be made; a queue made for a link that was not goes.
+   */
+  newNamed(own: Relay, name: string): Promise<string> {
+    return this.run(async () => {
+      const space = await this.at.data.load();
+      const url = space.url.trim();
+      if (!url || !space.ownQueue) throw new Error(t('Create your server queue first, on Add a contact.'));
+      if (!this.at.contacts || !(await readsManyAt(own, `${this.at.contacts.way}-0`))) throw new Error(t('Your server is too old for links with a name of their own. Whoever runs it can update it.'));
+      const ids = await createQueue(own);
+      const queue: Ready = { r: toHex(ids.recipientId), s: toHex(ids.senderId), u: url };
+      try {
+        const id = await this.at.e2e.addNamedLink(name, queue);
+        await this.at.push?.add?.(own, [queue.r]).catch(() => undefined);
+        return id;
+      } catch (error) {
+        await deleteQueue(own, ids.recipientId).catch(() => undefined);
+        throw error;
+      }
+    });
+  }
+
+  /** Deletes a named link, and its queue at once when no one who came by it still writes there. */
+  async dropNamed(own: Relay, id: string): Promise<void> {
+    await this.at.e2e.deleteNamedLink(id);
+    await this.dropGone(own).catch(() => undefined);
+  }
+
+  /**
    * Moves a hidden place's ring queue (MoveAt.ring), as rings that brought no call call for: at
    * once, or, when the relay cannot be reached, with each look until it can. Kept contacts are told
    * the new one with the next tells. Says whether it moved now.

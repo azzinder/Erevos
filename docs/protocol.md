@@ -419,6 +419,13 @@ Retention and limits (defaults):
 - Queues are read on the `/read` path, which needs no token, so the token does not tie them
   together. With Tor, they are read in groups, each group over its own circuit.
 
+A link with a name (`app/lib/e2e.ts` `addNamedLink`) has a queue of its own, read with the contacts' own, and an account of its
+own (section 2), made for it. Its link says no `d`, no spare relay and nothing of Nostr. Who starts a conversation with
+it is kept as known by that account's identity, and that account starts, takes, signs and renews every conversation with them. What they
+are sent says their own queue, or else the link's, with a `qa` drawn for the link, and never the space's queue, its `qa`, its
+spare relay, its name or number (`nm`, `pn`), its device list, a group signal or an introduction. Someone known by one of the accounts who starts a
+conversation with another is refused. Deleted, its account takes only those who came by it, and goes with the last of them.
+
 ### 7.3 Two-hop sending (`crates/erevos-core/src/relay_seal.rs`)
 
 The phone gives a request sealed for the contact's relay to its own relay (`FORWARD`). The first

@@ -229,6 +229,8 @@ cryptography. Do not rely on it to protect anyone yet.
   contacts at once, with no message request. On Android a contact who is not in Erevos yet can be
   invited by SMS: a short link, good for 2 days, whose page offers them the app or the web app; the
   invite is after the # in the link, which no web server is sent.
+- **Links with a name**: under **My link**, links for an advert or a club, each with an identity and a queue of its own
+  (`app/lib/e2e.ts` `addNamedLink`), deleted one by one.
 - **Link for a website**: under **Your contact link**, a link that does not expire, to put on a web
   page such as a contact page. Its page offers Erevos to whoever has none yet, then adds you; what
   they send comes as a message request, and it gives no one a place on your relay.

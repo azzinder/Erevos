@@ -69,6 +69,8 @@ export type Synced = {
   /** Whether the chat goes only through Tor (Contact.tor), on every device. Left out by a version
    *  from before it, which says nothing of it: then each device keeps it as it has it. */
   tor?: boolean;
+  /** The identity they know the account by, when it is a named link's (Contact.apart), so a linked device shows their safety number as theirs does. */
+  own?: string;
   /** When each field was last set, and when the contact was added, as a primary of this version says them (lib/siblings.ts). */
   at?: FieldTimes;
 };
@@ -359,9 +361,9 @@ function checkedTimes(value: unknown): FieldTimes | null {
 }
 
 /** What every device keeps alike of a contact. */
-export function syncedOf(contact: Pick<Contact, 'identity' | 'name' | 'timer' | 'timerAt' | 'request' | 'look' | 'avatar' | 'hide'> & { tor?: boolean }): Synced {
-  const { identity, name, timer, timerAt, request, look, avatar, hide, tor } = contact;
-  return { identity, name, timer, timerAt, request, look, ...(avatar?.kind === 'photo' ? {} : { avatar }), hide, tor: tor === true };
+export function syncedOf(contact: Pick<Contact, 'identity' | 'name' | 'timer' | 'timerAt' | 'request' | 'look' | 'avatar' | 'hide'> & { tor?: boolean; apart?: true; ownIdentity?: string }): Synced {
+  const { identity, name, timer, timerAt, request, look, avatar, hide, tor, apart, ownIdentity } = contact;
+  return { identity, name, timer, timerAt, request, look, ...(avatar?.kind === 'photo' ? {} : { avatar }), hide, tor: tor === true, ...(apart && ownIdentity ? { own: ownIdentity } : {}) };
 }
 
 /** A contact as said, checked: null when it is not one. */
@@ -380,6 +382,7 @@ export function checkedSynced(value: unknown): Synced | null {
     hide: v.hide === true,
     // Not said by a version from before it: left out, so it changes nothing.
     ...('tor' in v ? { tor: v.tor === true } : {}),
+    ...(isHex(v.own, 64) ? { own: v.own } : {}),
     ...(at ? { at } : {}),
   };
 }
@@ -407,7 +410,7 @@ export function changedFields(before: Synced, now: Synced): Partial<Omit<Synced,
  * A contact as a linked device keeps it: what the primary says of them, and, to write to them, the
  * primary's queue. It holds no conversation of its own, only an empty one in its place
  * (lib/devices.ts seals for the primary instead), and the account's identity as the one they know
- * it by, so the safety number is the phone's. What the device keeps of its own (what it holds back
+ * it by, or the named link's they came by, so the safety number is the phone's. What the device keeps of its own (what it holds back
  * while appearing offline, a photo picture) stays, and so does whether the chat goes through Tor
  * while the primary says nothing of it, as one from before does.
  */
@@ -429,7 +432,7 @@ export function mirrorOf(synced: Synced, kept: Contact | undefined, primary: Pla
     request: synced.request,
     look: synced.look,
     avatar: 'avatar' in synced ? (synced.avatar ?? null) : (kept?.avatar ?? null),
-    ownIdentity: account,
+    ownIdentity: synced.own ?? account,
     hide: synced.hide,
     ...(tor ? { tor: true as const } : {}),
   };

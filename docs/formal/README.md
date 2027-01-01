@@ -61,5 +61,6 @@ and the Nostr wraps around it all; the group beyond `a·(b·G) = b·(a·G)`.
 | [server-channel-2-recorded.pv](server-channel-2-recorded.pv) | the same, and every X25519 secret comes out later | the same, by ML-KEM alone |
 
 **Not in it:** the older channel with no ML-KEM, and a phone and a server talked down to it by somebody in between: the phone asks for
-the newer in the open, so that can be refused in its name, and then the channel is as before, X25519 alone. Nor the order of the messages after the
+the newer in the open, so that can be refused in its name. The app takes the older from no server that gave it the newer since
+the app started; from another it does, and then the channel is as before, X25519 alone. Nor the order of the messages after the
 first, which their count keeps.

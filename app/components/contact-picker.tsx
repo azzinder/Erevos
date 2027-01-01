@@ -15,12 +15,12 @@ import { Text } from './ui';
 
 export type Pick = { identity: string; name: string };
 
-/** The contacts of the chats `chats` gives (the space's, unless said) who can be asked into a group: accepted, and reachable. */
+/** The contacts of the chats `chats` gives (the space's, unless said) who can be asked into a group: accepted, and reachable; not who came by a named link, as a group shows who this phone is. */
 export async function groupableContacts(chats: () => Promise<SpaceChats> = spaceChats): Promise<Pick[]> {
   const { e2e } = await chats();
   return e2e
     .contacts()
-    .filter((c) => !c.request && c.sender)
+    .filter((c) => !c.request && c.sender && c.link === undefined)
     .map((c) => ({ identity: c.identity, name: c.name }));
 }
 

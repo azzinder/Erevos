@@ -89,6 +89,7 @@ import { HiddenWaySheet } from '../components/hidden-way-sheet';
 import { RelayInvites } from '../components/relay-invites';
 import { RelaySignIn } from '../components/relay-signin';
 import { OwnServerCard, ServerChoice } from '../components/own-server';
+import { NamedLinks } from '../components/named-links';
 import { WebsiteLink } from '../components/website-link';
 import { WelcomeInvite } from '../components/welcome-invite';
 import { ConnectStatus, MyQrCard, QrTile, WayCard } from '../components/connect-cards';
@@ -3299,7 +3300,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setNote(t('{name} deleted a message on both phones.', { name }));
     }
     if (received.added && received.request) {
-      setNote(t('Message request from {name}: they have your contact link. Accept it to answer, or refuse it.', { name }));
+      const by = e2e.cameBy(received.identity);
+      setNote(by ? t('Message request from {name}, by your link {link}. Accept it to answer, or refuse it.', { name, link: by }) : t('Message request from {name}: they have your contact link. Accept it to answer, or refuse it.', { name }));
     } else if (received.added) {
       setNote(t('New chat with {name}: they added your contact link. Compare the safety number with theirs.', { name }));
     }
@@ -7688,6 +7690,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const talkie = selectedContact ? talkies.has(selectedContact) : false;
   listening.current = shown && appActive && !gated ? selectedContact : null;
   const selectedTimer = contacts.find((c) => c.identity === selectedIdentity)?.timer ?? 0;
+  // The named link they came by, '' once it is deleted (components/named-links.tsx).
+  const selectedLink = contacts.find((c) => c.identity === selectedIdentity)?.link;
   const selectedShotsTell = contacts.find((c) => c.identity === selectedIdentity)?.shotsTell ?? false;
   const selectedShots = contacts.find((c) => c.identity === selectedIdentity)?.shots ?? false;
   // Under the note that it was added, while its chat shows and it has no name: given one in its details (Rename), it goes.
@@ -8867,14 +8871,21 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               </View>
             ) : null}
             <View style={styles.rule} />
-            <DetailRow
+            {selectedLink !== undefined ? (
+              <Text variant="caption" tone="muted" style={styles.rowMore}>
+                {selectedLink
+                  ? t('They came by your link {name}, and know you only by it: they are not told your name or number, and you can be in no group or introduction with them here.', { name: selectedLink })
+                  : t('They came by a link you deleted, and know you only by it: they are not told your name or number, and you can be in no group or introduction with them here.')}
+              </Text>
+            ) : null}
+            {selectedLink === undefined ? <DetailRow
               title={t('Introduce to a contact')}
               open={introducing !== null}
               onPress={() => {
                 setIntroducing((now) => (now === null ? '' : null));
                 setIntroNote('');
               }}
-            />
+            /> : null}
             {introducing !== null ? (
               <View style={styles.rowMore}>
                 <Text variant="caption" tone="muted">
@@ -8882,7 +8893,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 </Text>
                 <ContactPicker
                   contacts={contacts
-                    .filter((c) => !c.request && `${CONTACT_PREFIX}${c.identity}` !== selectedContact)
+                    .filter((c) => !c.request && c.link === undefined && `${CONTACT_PREFIX}${c.identity}` !== selectedContact)
                     .map((c) => ({ identity: c.identity, name: c.name }))}
                   chosen={new Set(introducing ? [introducing] : [])}
                   onToggle={(identity) => setIntroducing((now) => (now === identity ? '' : identity))}
@@ -9824,6 +9835,18 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                     ) : null}
                   </View>
                 ) : null}
+                {/* Links with a name and an identity of their own, for an advert or a site (#305). */}
+                {e2e && mover.current && canWelcome && !linkHere() && !e2e.onLinkedDevice() ? (
+                  <NamedLinks
+                    e2e={e2e}
+                    mover={mover.current}
+                    relay={{ url: relayUrl.trim(), token: relayToken.trim() || undefined }}
+                    relayKey={ownRelayKey}
+                    nameOf={(identity) => label(`${CONTACT_PREFIX}${identity}`, contacts)}
+                    onNote={setNote}
+                    onChange={() => setContacts(e2e.contacts())}
+                  />
+                ) : null}
               </View>
             ) : door === 'blocked' ? (
               <View style={styles.section}>
@@ -10001,6 +10024,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         ) : selectedContact && contacts.some((c) => c.request && `${CONTACT_PREFIX}${c.identity}` === selectedContact) ? (
           <View style={styles.panel}>
             <Text>{t('Message request')}</Text>
+            {selectedLink ? <Text variant="bodyStrong">{t('By your link {name}', { name: selectedLink })}</Text> : null}
             <Text variant="caption" tone="muted">
               {t('Someone with your contact link wrote to you. Until you accept, their phone is not told that their messages came or were read. Writing to them accepts too.')}
             </Text>
