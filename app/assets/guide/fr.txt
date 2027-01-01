@@ -439,6 +439,8 @@ reste chiffré dans l’espace, comme tes notes, et ne va qu’à tes propres ap
   combien de temps avant le rappel vient. La notification du téléphone dit seulement qu’il y a un rappel, jamais ce qu’il dit.
 - **Semaine :** une grille de jours et d’heures. Garde le doigt un instant sur un événement et fais-le glisser vers une autre heure ou un autre jour (avec une souris, fais-le
   simplement glisser) ; **Annuler** le remet. Touche un endroit vide pour un nouvel événement à cet endroit. Un lecteur d’écran le déplace avec ses propres actions.
+- **Mois :** chaque jour avec ce qu’il contient : des points sur un téléphone, des noms là où il y a de la place. Touche un jour et ses événements s’affichent sous le
+  mois ; **Nouvel événement** commence alors ce jour-là. Les flèches passent au mois d’avant ou d’après, et **Aujourd’hui** ramène.
 - **Un rendez-vous avec quelqu’un :** dans une discussion ou un groupe, **+** → **Rendez-vous** envoie une heure à convenir. L’autre
   répond **Oui**, **Non** ou **Une autre heure**, et ce n’est qu’avec un oui qu’il est dans les deux Agendas. Si tu en déplaces un déjà convenu, la nouvelle
   heure lui est d’abord envoyée : jusqu’à son oui, l’ancienne tient. Chacun peut l’annuler. Un {=Erevos} plus ancien

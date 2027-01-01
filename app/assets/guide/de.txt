@@ -442,6 +442,8 @@ bleibt verschlüsselt im Space, wie deine Notizen, und geht nur an deine eigenen
   wie lange vorher du erinnert wirst. Die Benachrichtigung des Telefons sagt nur, dass es eine Erinnerung gibt, nie, was darin steht.
 - **Woche:** ein Raster aus Tagen und Stunden. Halte ein Ereignis kurz gedrückt und zieh es auf eine andere Stunde oder einen anderen Tag (mit der Maus zieh es
   einfach); **Rückgängig** stellt es zurück. Tippe auf eine leere Stelle für ein neues Ereignis dort. Ein Screenreader verschiebt es mit eigenen Aktionen.
+- **Monat:** jeder Tag mit dem, was ansteht: Punkte auf dem Telefon, Namen, wo Platz ist. Tippe auf einen Tag, und seine Ereignisse stehen unter dem
+  Monat; **Neues Ereignis** beginnt dann an diesem Tag. Die Pfeile blättern zum Monat davor oder danach, **Heute** kommt zurück.
 - **Ein Termin mit jemandem:** In einem Chat oder einer Gruppe sendet **+** → **Termin** eine Zeit zum Vereinbaren. Die andere
   Seite antwortet **Ja**, **Nein** oder **Andere Zeit**, und erst mit einem Ja steht er in beiden Agenden. Ziehst du einen vereinbarten, geht die neue
   Zeit zuerst an die andere Seite: Bis zu ihrem Ja gilt die alte. Absagen kann ihn jede Seite. Ein älteres {=Erevos}

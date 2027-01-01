@@ -409,6 +409,8 @@ ostaje šifrovano u prostoru, kao i bilješke, i ide samo na tvoje povezane ure�
   koliko prije želiš podsjetnik. Obavijest telefona kaže samo da podsjetnik postoji, nikad šta u njemu piše.
 - **Sedmica:** mreža dana i sati. Zadrži događaj na trenutak i prevuci ga na drugi sat ili dan (mišem ga samo
   prevuci); **Poništi** ga vraća. Dodirni prazno mjesto za novi događaj tu. Čitač ekrana ga pomjera svojim radnjama.
+- **Mjesec:** svaki dan s onim što ima: tačke na telefonu, imena gdje ima mjesta. Dodirni dan i njegovi događaji su ispod
+  mjeseca; **Novi događaj** tada počinje tog dana. Strelice idu na prethodni ili sljedeći mjesec, a **Danas** vraća.
 - **Dogovor s nekim:** u razgovoru ili grupi, **+** → **Dogovor** šalje vrijeme za dogovor. Druga
   strana odgovara **Da**, **Ne** ili **Drugo vrijeme**, i tek kad kaže da, dogovor je u obje Agende. Ako prevučeš već dogovoren, novo
   vrijeme prvo ide drugoj strani: dok ne kaže da, važi staro. Otkazati ga može bilo ko od vas dvoje. Stariji {=Erevos}

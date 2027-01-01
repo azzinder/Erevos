@@ -425,6 +425,8 @@ resta cifrato nello spazio, come le tue note, e va solo ai tuoi dispositivi coll
   quanto prima vuoi il promemoria. La notifica del telefono dice solo che c’è un promemoria, mai che cosa dice.
 - **Settimana:** una griglia di giorni e ore. Tieni premuto un evento per un momento e trascinalo su un’altra ora o un altro giorno (con un mouse, trascinalo
   e basta); **Annulla** lo rimette a posto. Tocca un punto vuoto per un nuovo evento lì. Un lettore di schermo lo sposta con le sue azioni.
+- **Mese:** ogni giorno con quello che ha: punti sul telefono, nomi dove c’è spazio. Tocca un giorno e i suoi eventi si vedono sotto il
+  mese; **Nuovo evento** parte allora da quel giorno. Le frecce vanno al mese prima o dopo, e **Oggi** torna indietro.
 - **Un appuntamento con qualcuno:** in una chat o in un gruppo, **+** → **Appuntamento** invia un orario da concordare. L’altra
   persona risponde **Sì**, **No** o **Un altro orario**, e solo con un sì è in entrambe le Agende. Se ne trascini uno concordato, il nuovo
   orario va prima all’altra persona: finché non dice sì, vale il vecchio. Entrambi possono annullarlo. Un {=Erevos} precedente

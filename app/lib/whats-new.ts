@@ -25,7 +25,7 @@ export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
   forYou: [
-    mark("**The Agenda** in **Chat with myself**: a list by day and a week in a grid, where you drag an event to another hour or day. It holds your events, the notes with a reminder and what you agree with others: **+** → **Appointment** in a chat proposes a time, and it goes into both Agendas after their yes. Hidden chats have one of their own."),
+    mark("**The Agenda** in **Chat with myself**: a list by day, a week in a grid, where you drag an event to another hour or day, and a month, with the events of the day you tap under it. It holds your events, the notes with a reminder and what you agree with others: **+** → **Appointment** in a chat proposes a time, and it goes into both Agendas after their yes. Hidden chats have one of their own."),
     mark("**Your other calendars show in the Agenda**, only read: on Android those of the phone, Google's and Samsung's too, and on every device one by its share link, such as Proton's. An event of theirs can go to a chat, and its later changes with it. Erevos writes nothing in them."),
     mark("**Photos sent together show as one block**, up to 20, with words under them. Before a photo goes you can cover a face or a number, cut it or draw on it, and on Android make a video shorter or a paper into a PDF, all on the device."),
     mark("**More for calls**: on Android a headset, a watch or the car can answer, once you turn it on, a video call goes on in a small window, and you can blur what is around you. In a group call you can raise a hand."),

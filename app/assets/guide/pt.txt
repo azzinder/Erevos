@@ -424,6 +424,8 @@ fica criptografado no espaço, como as suas notas, e vai só para os seus própr
   quanto tempo antes você é lembrado. A notificação do celular só diz que há um lembrete, nunca o que ele diz.
 - **Semana:** uma grade de dias e horas. Segure um evento por um momento e arraste para outra hora ou outro dia (com um mouse, é só
   arrastar); **Desfazer** o põe de volta. Toque em um lugar vazio para um novo evento ali. Um leitor de tela o move com as próprias ações.
+- **Mês:** cada dia com o que tem: pontos no celular, nomes onde há espaço. Toque em um dia e os eventos dele aparecem embaixo do
+  mês; **Novo evento** começa então nesse dia. As setas vão ao mês anterior ou ao seguinte, e **Hoje** volta.
 - **Um compromisso com alguém:** em uma conversa ou grupo, **+** → **Compromisso** envia um horário para combinar. A outra
   pessoa responde **Sim**, **Não** ou **Outro horário**, e só com um sim ele fica nas duas Agendas. Se você arrastar um já combinado, o novo
   horário vai primeiro para ela: até ela dizer sim, vale o antigo. Qualquer um dos dois pode cancelar. Um {=Erevos} anterior

@@ -5,7 +5,7 @@
 import { dueOf, longOf, startOf, type NoteEvent } from './note-event';
 import { moved, type Every } from './note-repeat';
 
-// The Agenda of Chat with myself (components/agenda.tsx): what its list and its week show, from the
+// The Agenda of Chat with myself (components/agenda.tsx): what its list, its week and its month show, from the
 // notes that have a time (lock/myself-data.ts) and from the phone's or a link's other calendars
 // (lib/other-calendars.ts), which are only read. Days are the phone's own, as its clock shows them,
 // so a week with a change of the clocks has its days whole. Self-contained on purpose, so it can
@@ -55,6 +55,19 @@ export function dayOf(at: number, days = 0): number {
 export function weekOf(at: number, weeks = 0): number {
   const d = new Date(at);
   return dayOf(at, -((d.getDay() + 6) % 7) + weeks * 7);
+}
+
+/** The first day of the month `at` is in, `months` later. */
+export function monthOf(at: number, months = 0): number {
+  const d = new Date(at);
+  return new Date(d.getFullYear(), d.getMonth() + months, 1).getTime();
+}
+
+/** Every day of the whole weeks that the month of `at` touches, from a Monday to a Sunday. */
+export function monthDays(at: number): number[] {
+  const first = weekOf(monthOf(at));
+  const weeks = Math.ceil(daysBetween(first, monthOf(at, 1)) / 7);
+  return Array.from({ length: weeks * 7 }, (_, n) => dayOf(first, n));
 }
 
 /** How many days `b` is after `a`, by the calendar: a day of 23 or 25 hours is one. */
@@ -194,6 +207,10 @@ export const isWhole = (item: Pick<AgendaItem, 'allDay' | 'long'>): boolean => i
 
 /** A day's whole-day events. */
 export const wholeDays = (items: readonly AgendaItem[], day: number): AgendaItem[] => items.filter((item) => isWhole(item) && touches(item.start, item.long, day, dayOf(day, 1)));
+
+/** All a day holds, whole days first; one that goes on from the day before is in both. */
+export const inDay = (items: readonly AgendaItem[], day: number): AgendaItem[] =>
+  items.filter((item) => touches(item.start, item.long, day, dayOf(day, 1))).sort((a, b) => Number(isWhole(b)) - Number(isWhole(a)) || a.start - b.start || a.title.localeCompare(b.title));
 
 /**
  * When an event dragged `days` columns and `minutes` down starts, by the clock: on a quarter of an

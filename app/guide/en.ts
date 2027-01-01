@@ -400,6 +400,8 @@ stays encrypted in the space, as your notes do, and goes only to your own linked
   how long before you are reminded. The phone's notice says only that there is a reminder, never what it says.
 - **Week:** a grid of days and hours. Hold an event for a moment and drag it to another hour or day (with a mouse, just drag
   it); **Undo** puts it back. Tap an empty place for a new event there. A screen reader moves it with its own actions.
+- **Month:** each day with what it holds: dots on a phone, names where there is room. Tap a day and its events show under the
+  month; **New event** then starts on that day. The arrows turn to the month before or after, and **Today** comes back.
 - **An appointment with someone:** in a chat or a group, **+** → **Appointment** sends a time to agree on. The other
   side answers **Yes**, **No** or **Another time**, and only with a yes is it in both Agendas. Drag an agreed one, and the new
   time goes to them first: until they say yes, the old one holds. Either of you can cancel it. An {=Erevos} from before this

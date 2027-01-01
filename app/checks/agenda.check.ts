@@ -14,7 +14,7 @@ import { test } from 'node:test';
 
 import './device-memory';
 import { files } from './files-memory';
-import { agendaList, agendaOf, columnOf, dayOf, draggedTo, movedNote, weekOf, wholeDays, type AgendaNote } from '../lib/agenda';
+import { agendaList, agendaOf, columnOf, dayOf, draggedTo, inDay, monthDays, monthOf, movedNote, weekOf, wholeDays, type AgendaNote } from '../lib/agenda';
 import { randomBytes } from '../lib/crypto';
 import { checkedEvent, dueOf, startOf } from '../lib/note-event';
 import { addNote, changeEvent, changeNote, loadNotes, mergeNotes, newNoteId, notesSummary, type NotesPlace } from '../lock/myself-data';
@@ -52,6 +52,29 @@ test('a week starts on Monday, and has seven whole days when the clocks change',
   assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7].map((d) => new Date(dayOf(monday, d)).getDate()), [22, 23, 24, 25, 26, 27, 28, 29]);
   const items = agendaOf([ev('daily', at(22, 9, 0, 2), { every: { u: 'd', n: 1 } })], monday, dayOf(monday, 7), title);
   assert.deepEqual(items.map((i) => new Date(i.start).getHours()), [9, 9, 9, 9, 9, 9, 9]);
+});
+
+test('a month shows whole weeks, each day once, across the clocks and the year', () => {
+  const dates = (days: number[]) => days.map((d) => `${new Date(d).getMonth() + 1}/${new Date(d).getDate()}`);
+  // March 2027, whose last Sunday has 23 hours: Monday 1 March to Sunday 4 April.
+  const march = monthDays(at(17, 15, 0, 2));
+  assert.deepEqual([march.length, dates(march)[0], dates(march).at(-1)], [35, '3/1', '4/4']);
+  assert.equal(new Set(dates(march)).size, 35);
+  assert.ok(march.every((d) => new Date(d).getHours() === 0));
+  // January starts on a Friday; February 2027 is four weeks exactly; October ends on a Sunday of 25 hours.
+  assert.deepEqual([dates(monthDays(at(1)))[0], dates(monthDays(at(1))).at(-1)], ['12/28', '1/31']);
+  assert.equal(monthDays(at(9, 0, 0, 1)).length, 28);
+  assert.deepEqual([monthDays(at(31, 23, 0, 9)).length, dates(monthDays(at(31, 23, 0, 9))).at(-1)], [35, '10/31']);
+  // From the 31st, the month after is the next one, never the one after it.
+  assert.equal(monthOf(at(31), 1), at(1, 0, 0, 1));
+  assert.equal(monthOf(at(31), -1), new Date(2026, 11, 1).getTime());
+  assert.equal(monthOf(at(5), 12), new Date(2028, 0, 1).getTime());
+});
+
+test('a day of the month holds all that touches it, whole days first; one that ends at midnight is not in the next', () => {
+  const items = agendaOf([ev('late', at(6, 20)), ev('early', at(6, 8)), ev('night', at(5, 23), {}, 120), ev('to midnight', at(5, 22)), ev('till 00:00', at(5, 23), {}, 60), ev('whole', at(6), { ev: { b: 0, a: true, l: 1440 } }), ev('reminder', at(6, 0), { ev: undefined })], at(4), at(8), title);
+  assert.deepEqual(inDay(items, at(6)).map((i) => i.title), ['whole', 'night', 'reminder', 'early', 'late']);
+  assert.deepEqual(inDay(items, at(7)).map((i) => i.title), []);
 });
 
 test('events at once stand side by side, one after stands whole; a long one goes on the next day', () => {

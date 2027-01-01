@@ -427,6 +427,8 @@ queda cifrado en el espacio, como tus notas, y va solo a tus propios dispositivo
   con cuánta antelación se te recuerda. El aviso del teléfono solo dice que hay un recordatorio, nunca qué dice.
 - **Semana:** una cuadrícula de días y horas. Mantén pulsado un evento un momento y arrástralo a otra hora o día (con un ratón, arrástralo
   sin más); **Deshacer** lo devuelve a su sitio. Toca un hueco vacío para un evento nuevo ahí. Un lector de pantalla lo mueve con sus propias acciones.
+- **Mes:** cada día con lo que tiene: puntos en el teléfono, nombres donde hay sitio. Toca un día y sus eventos salen debajo del
+  mes; **Evento nuevo** empieza entonces en ese día. Las flechas pasan al mes anterior o al siguiente, y **Hoy** vuelve.
 - **Una cita con alguien:** en un chat o un grupo, **+** → **Cita** envía una hora para acordarla. La otra
   persona responde **Sí**, **No** o **Otra hora**, y solo con un sí queda en las dos Agendas. Si arrastras una ya acordada, la nueva
   hora se le envía primero: hasta que diga que sí, vale la anterior. Cualquiera de los dos puede cancelarla. Un {=Erevos} anterior

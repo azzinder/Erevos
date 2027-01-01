@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
-import { agendaList, agendaOf, dayOf, isWhole, movedNote, weekOf, type AgendaItem, type AgendaPart } from '../lib/agenda';
+import { agendaList, agendaOf, dayOf, inDay, isWhole, monthDays, monthOf, movedNote, weekOf, type AgendaItem, type AgendaPart } from '../lib/agenda';
 import type { AgendaChat, AgendaChats } from '../lib/agenda-chats';
 import { bringEvents, dropEvent, editEvent, nameInOpen, originMark, putBack, showInOpen, writeEvent } from '../lib/agenda-notes';
 import { clockOf, whenWords } from '../lib/appointment-words';
@@ -22,6 +22,7 @@ import { foundItems, OtherCalendars, watchCalendars, type Found, type Trouble } 
 import { sendQuietly } from '../lib/send-quietly';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { AgendaMonth } from './agenda-month';
 import { AgendaWeek } from './agenda-week';
 import { CalendarAsks, NO_ASKS, type Asks } from './calendar-asks';
 import { CalendarsSheet } from './calendars-sheet';
@@ -36,7 +37,8 @@ import { offerUndo, UndoBar } from './undo-bar';
 // The Agenda in Chat with myself (his word of 12-31), of the open space or of a hidden place: every
 // note that has a time, the events written here, the appointments agreed in chats, and, in another
 // colour and only read, those of other calendars (lib/other-calendars.ts). As a list, what comes
-// next first, or as the week's grid, where an event is held and dragged (components/agenda-week.tsx).
+// next first, or as the week's grid, where an event is held and dragged (components/agenda-week.tsx),
+// or as the month, with the events of the day tapped under it (components/agenda-month.tsx).
 // One agreed with somebody moves only once they say yes: dragged, it goes to its chat as a new time
 // to propose. All else moves at once, with Undo.
 
@@ -57,6 +59,15 @@ function dayShort(at: number): string {
     return new Date(at).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
   } catch {
     return laterDay(at);
+  }
+}
+
+/** A month in words: January 2027. */
+function monthWords(month: number): string {
+  try {
+    return new Date(month).toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
+  } catch {
+    return `${new Date(month).getMonth() + 1}/${new Date(month).getFullYear()}`;
   }
 }
 
@@ -87,7 +98,7 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
 }) {
   const colors = useColors();
   const place = useMemo<NotesAt>(() => at ?? { place: myselfPlace(), arm: true }, [at]);
-  const [view, setView] = useState<'list' | 'week'>('list');
+  const [view, setView] = useState<'list' | 'week' | 'month'>('list');
   // The line of now, and what is over, move on with the clock.
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -95,6 +106,8 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
     return () => clearInterval(timer);
   }, []);
   const [week, setWeek] = useState(() => weekOf(now));
+  // The day chosen in the month, whose month shows.
+  const [day, setDay] = useState(() => dayOf(now));
   const [people, setPeople] = useState<AgendaChat[]>([]);
   useEffect(() => {
     let live = true;
@@ -118,8 +131,14 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
     if (asks !== NO_ASKS) asked?.(asks);
   }, [asks, asked]);
   const today = dayOf(now);
-  const from = Math.min(week, today);
-  const to = Math.max(dayOf(week, 7), dayOf(today, LIST_DAYS));
+  // What the week or the month shows, and the list's own days always.
+  const [first, end] = useMemo(() => {
+    if (view !== 'month') return [week, dayOf(week, 7)];
+    const days = monthDays(day);
+    return [days[0], dayOf(days[days.length - 1], 1)];
+  }, [view, week, day]);
+  const from = Math.min(first, today);
+  const to = Math.max(end, dayOf(today, LIST_DAYS));
   const range = useRef({ from, to });
   range.current = { from, to };
   const live = useRef(true);
@@ -132,7 +151,7 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
   const draw = useCallback(async () => {
     const asked = range.current;
     const list = await calendars.times(asked.from, asked.to);
-    // The week turned meanwhile: its own are asked for already.
+    // The week or the month turned meanwhile: its own are asked for already.
     if (!live.current || asked.from !== range.current.from || asked.to !== range.current.to) return;
     setFound(list);
     setTroubles(calendars.trouble());
@@ -170,7 +189,8 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
   const shownNotes = useMemo(() => notes.map((note) => (missed.has(note.id) && note.told && !note.every ? { ...note, told: undefined } : note)), [notes, missed]);
   const others = useMemo(() => foundItems(found), [found]);
   const parts = useMemo(() => agendaList([...agendaOf(shownNotes, dayOf(today, -365), dayOf(today, LIST_DAYS), titleOf, now), ...others].sort((a, b) => a.start - b.start), now), [shownNotes, others, now, today]);
-  const inWeek = useMemo(() => [...agendaOf(shownNotes, week, dayOf(week, 7), titleOf, now), ...others], [shownNotes, others, week, now]);
+  const inView = useMemo(() => (view === 'list' ? [] : [...agendaOf(shownNotes, first, end, titleOf, now), ...others]), [shownNotes, others, view, first, end, now]);
+  const onDay = useMemo(() => (view === 'month' ? inDay(inView, day) : []), [view, inView, day]);
 
   const [open, setOpen] = useState<{ note: Note | null; start: number } | null>(null);
   const [foreign, setForeign] = useState<AgendaItem | null>(null);
@@ -270,19 +290,38 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
     setOpenName(null);
     setOpen({ note: null, start });
   };
+  // On the day chosen in the month: today, a little later; another day, its morning.
+  const newOn = () => newAt(view !== 'month' || day === today ? firstLater() : new Date(new Date(day).getFullYear(), new Date(day).getMonth(), new Date(day).getDate(), 9).getTime());
+  // The week and the month open where the other was.
+  const showWeek = () => {
+    if (view === 'month') setWeek(weekOf(day));
+    setView('week');
+  };
+  const showMonth = () => {
+    if (view === 'week' && weekOf(day) !== week) setDay(week === weekOf(now) ? today : week);
+    setView('month');
+  };
+  const turnMonth = (by: number) =>
+    setDay((was) => {
+      const month = monthOf(was, by);
+      return month === monthOf(now) ? dayOf(now) : month;
+    });
   const opened = open?.note ? (notes.find((one) => one.id === open.note!.id) ?? open.note) : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.lg, paddingRight: space.sm, paddingVertical: space.xs }}>
-        <Chip label={t('List')} selected={view === 'list'} onPress={() => setView('list')} />
-        <Chip label={t('Week')} selected={view === 'week'} onPress={() => setView('week')} />
-        <View style={{ flex: 1 }} />
+        {/* In longer words, or on a narrow phone, they scroll rather than push the buttons out. */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: space.sm, alignItems: 'center' }}>
+          <Chip label={t('List')} selected={view === 'list'} onPress={() => setView('list')} />
+          <Chip label={t('Week')} selected={view === 'week'} onPress={showWeek} />
+          <Chip label={t('Month')} selected={view === 'month'} onPress={showMonth} />
+        </ScrollView>
         {reading && any ? <ActivityIndicator color={colors.textMuted} /> : null}
         <IconButton label={t('Other calendars')} onPress={() => setChoosing(true)}>
           <LaterIcon color={any ? colors.accentText : colors.text} size={22} />
         </IconButton>
-        <IconButton label={t('New event')} onPress={() => newAt(firstLater())}>
+        <IconButton label={t('New event')} onPress={newOn}>
           <PlusIcon color={colors.accentText} size={24} />
         </IconButton>
       </View>
@@ -317,8 +356,43 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
               <ChevronIcon color={colors.text} size={20} />
             </IconButton>
           </View>
-          <AgendaWeek week={week} items={inWeek} now={now} onOpen={openItem} onNew={newAt} onMove={move} busy={busy} />
+          <AgendaWeek week={week} items={inView} now={now} onOpen={openItem} onNew={newAt} onMove={move} busy={busy} />
         </View>
+      ) : view === 'month' ? (
+        <ScrollView contentContainerStyle={{ paddingHorizontal: space.sm, paddingBottom: 96, gap: space.md }}>
+          <View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', paddingBottom: space.xs }}>
+              <IconButton label={t('The month before')} onPress={() => turnMonth(-1)}>
+                <BackIcon color={colors.text} size={20} />
+              </IconButton>
+              <Text variant="bodyStrong" style={{ flex: 1, textAlign: 'center' }} numberOfLines={1} accessibilityLiveRegion="polite">
+                {monthWords(day)}
+              </Text>
+              {day !== today ? <Chip label={t('Today')} onPress={() => setDay(today)} /> : null}
+              <IconButton label={t('The month after')} onPress={() => turnMonth(1)}>
+                <ChevronIcon color={colors.text} size={20} />
+              </IconButton>
+            </View>
+            <AgendaMonth day={day} items={inView} today={today} onDay={setDay} />
+          </View>
+          <View style={{ gap: space.sm, paddingHorizontal: space.sm }}>
+            <Text variant="label" tone="muted" accessibilityRole="header">
+              {laterDay(day)}
+            </Text>
+            {onDay.length > 0 ? (
+              <View style={{ borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+                {onDay.map((item, n) => (
+                  <ItemRow key={item.key} item={item} first={n === 0} dated={item.start < day} now={now} chat={nameOf(item.chat)} onPress={() => openItem(item)} />
+                ))}
+              </View>
+            ) : (
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Text tone="muted">{t('Nothing on this day.')}</Text>
+                <Chip label={t('New event')} onPress={newOn} />
+              </Row>
+            )}
+          </View>
+        </ScrollView>
       ) : (
         <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: 96, gap: space.lg, flexGrow: 1 }}>
           {parts.map(({ part, items }) => (

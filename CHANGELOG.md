@@ -65,8 +65,8 @@ and 0.1.15 never came out.
   Both of you need Erevos open. Under the code the page says where they type it: **Add a contact** → **Paste it**. A page left while its
   code was still getting ready closes that code too (#295).
 
-- **The Agenda** in **Chat with myself**: a list by day and a week in a grid, where an event is dragged to another hour or day,
-  with **Undo**. It holds your events, the notes with a reminder and the appointments you agree in chats, encrypted, on your
+- **The Agenda** in **Chat with myself**: a list by day, a week in a grid, where an event is dragged to another hour or day,
+  with **Undo**, and a month, with the events of the day you tap under it. It holds your events, the notes with a reminder and the appointments you agree in chats, encrypted, on your
   own devices only. Hidden chats have one of their own; an appointment there can show in the open one as **Busy**, off
   until you choose it (#297).
 - **Appointments in chats and groups**: **+** → **Appointment** proposes a time, and it goes into both Agendas once the
