@@ -550,8 +550,8 @@ test('a computer linked to the phone: codes, history, messages both ways, contac
   const daveId = dave.chats.e2e.identityHex();
   await dell.chats.e2e.addContact({ senderHex: dave.queue.senderHex, key: toBase64Url(dave.chats.e2e.bundle), relayUrl: url }, dell.queue.senderHex, where);
   assert.equal(await giveLinkedName(dell.chats.e2e, daveId, { name: 'Dave Δ.' }), 'Dave Δ.');
-  await take(pixel);
-  assert.ok(pixel.chats.e2e.contacts().some((c) => c.identity === daveId));
+  // The name goes in a message of its own, which can come after the contact's.
+  await until(async () => (await take(pixel), !!pixel.chats.e2e.contacts().find((c) => c.identity === daveId)?.name));
   assert.equal(pixel.chats.e2e.contacts().find((c) => c.identity === daveId)?.name, 'Dave Δ.');
   await write(dell, daveId, 'hi Dave');
   await take(pixel);
