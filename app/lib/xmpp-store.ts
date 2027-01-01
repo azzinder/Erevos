@@ -10,7 +10,7 @@ import { lastRestore } from '../lock/restored';
 import { loadXmpp, saveXmpp } from '../lock/xmpp-data';
 import { withPersonColour } from './person-colour';
 import { checkedLook, type Look } from '../theme/look';
-import { timedStep } from './debug-log';
+import { notedFile, timedStep } from './debug-log';
 import { changeGuard, type GuardChange } from './chat-protect';
 import { followDoor, spaceRelayOf } from './closed-notices';
 import { canXmpp } from './core';
@@ -727,7 +727,8 @@ async function sendUploaded(it: Live & { state: XmppState }, jid: string, picked
     ready = await prepareXmppFile(it.state, online(it), jid);
   });
   const { encrypt, service } = ready!;
-  const file = await uploadXmppFile(online(it), service, { bytes: picked.bytes, name: picked.name, type: picked.mime }, encrypt);
+  // Noted in the log for testing, never for a hidden place's account.
+  const file = await notedFile('xmpp', 'up', picked.bytes.length, () => uploadXmppFile(online(it), service, { bytes: picked.bytes, name: picked.name, type: picked.mime }, encrypt), it.holder === 'space');
   if (picked.duration && picked.duration > 0) file.duration = Math.round(picked.duration);
   await changeAccount(it, async () => {
     if (forward) await forwardXmpp(it.state, online(it), jid, { file });
@@ -839,7 +840,7 @@ const fetched = fileCache(40 * 1024 * 1024);
 
 /** A message's photo or file, fetched from the server and opened, or kept from before. */
 export function xmppFile(file: XmppFile): Promise<Uint8Array> {
-  return fetched.get(file.url, () => downloadXmppFile(file));
+  return fetched.get(file.url, () => notedFile('xmpp', 'down', null, () => downloadXmppFile(file)));
 }
 
 /** Writes to a person whose apps have no OMEMO without encryption from now on (or with it again). */

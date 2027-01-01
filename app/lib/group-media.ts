@@ -5,6 +5,7 @@
 import { deleteChunks, type FileMeta, type FileRef } from '../lock/attachment-files';
 import type { GroupMessage, GroupParts } from '../lock/group-data';
 import { AUTO_TAKE, sendFile, takeFile, type Source, takesItself } from './attachments';
+import { notedFile } from './debug-log';
 import type { GroupTransport, Groups } from './groups';
 import type { Relay } from './relay';
 import { soundOf } from './voice';
@@ -36,7 +37,8 @@ export async function sendGroupFile(
   tag?: string,
 ): Promise<void> {
   groups.checkShare(id, meta, ms);
-  const { ref, offer } = await sendFile(own, source, meta, progress);
+  // Noted in the log for testing, never for the groups of a space that is closed (lib/groups.ts slowNoted).
+  const { ref, offer } = await notedFile('group', 'up', source.size, () => sendFile(own, source, meta, progress), groups.slowNoted);
   try {
     await groups.sendFile(id, ref, offer, ms, transport, parts, tag);
   } catch (error) {
@@ -53,7 +55,7 @@ export async function sendGroupFile(
 export async function takeGroupFile(groups: Groups, id: string, own: Relay, ref: FileRef, progress?: Progress, itself = false): Promise<FileRef | null> {
   let taken: FileRef;
   try {
-    taken = await takeFile(own, ref, progress, true, null, itself, undefined, true);
+    taken = await notedFile('group', 'down', ref.size, () => takeFile(own, ref, progress, true, null, itself, undefined, true), groups.slowNoted);
   } catch (error) {
     // What came stays for the next try only while its message does.
     if (!groups.hasFile(id, ref.id)) await deleteChunks(ref.id, ref.count).catch(() => undefined);

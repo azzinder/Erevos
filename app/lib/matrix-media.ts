@@ -4,6 +4,7 @@
 
 import { ctr } from '@noble/ciphers/aes.js';
 
+import { busy } from './busy';
 import { fromBase64, randomBytes, sha256Bytes, toBase64 } from './crypto';
 import { t } from './i18n';
 import { request, sendContent, STICKER, threadFor, type EncryptedFile, type MatrixFile, type MatrixMessage, type MatrixState } from './matrix';
@@ -40,7 +41,7 @@ export function encryptFile(bytes: Uint8Array): { data: Uint8Array; file: Omit<E
   // The counter's last 8 bytes start at 0, as Matrix asks, so other apps can read it.
   const iv = new Uint8Array(16);
   iv.set(randomBytes(8));
-  const data = ctr(key, iv).encrypt(bytes);
+  const data = busy('crypto', () => ctr(key, iv).encrypt(bytes));
   return {
     data,
     file: {
@@ -63,7 +64,7 @@ export function decryptFile(data: Uint8Array, file: Omit<EncryptedFile, 'url'>):
   const hash = fromAnyBase64(file.hashes.sha256);
   const actual = sha256Bytes(data);
   if (hash.length !== actual.length || hash.some((b, i) => b !== actual[i])) throw new ChangedFileError();
-  return ctr(fromAnyBase64(file.key.k), fromAnyBase64(file.iv)).decrypt(data);
+  return busy('crypto', () => ctr(fromAnyBase64(file.key.k), fromAnyBase64(file.iv)).decrypt(data));
 }
 
 /** Puts bytes on the homeserver: answers their mxc:// address. */

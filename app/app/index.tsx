@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { useDrawCounted } from '../lib/busy-draw';
 import { cardNumbers, cardSmsLinks, type CardNumbers } from '../lib/card-sms';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
@@ -244,6 +245,7 @@ function Home() {
   // for the log for testing (lib/unlock-drawn.ts, #220): none is the aim.
   const drawBegan = Date.now();
   useLayoutEffect(() => homeDrew(Date.now() - drawBegan));
+  useDrawCounted();
   // Any drawing of it that is slow is noted (lib/debug-log.ts slowStep).
   const drawing = slowStep('list', 'home-draw');
   useLayoutEffect(() => void drawing());

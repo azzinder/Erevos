@@ -10,7 +10,7 @@ import { lastRestore } from '../lock/restored';
 import type { Holder } from '../lock/sealed-file';
 import { withPersonColour } from './person-colour';
 import { checkedLook, type Look } from '../theme/look';
-import { slowStep } from './debug-log';
+import { notedFile, slowStep } from './debug-log';
 import { changeGuard, type GuardChange } from './chat-protect';
 import { canMatrix } from './core';
 import { randomBytes, sha256Bytes, toHex } from './crypto';
@@ -822,13 +822,14 @@ export async function matrixForward(fromRoom: string, messageId: string, toRoom:
     if (file && bytes && message.sticker) {
       sent = await sendSticker(it.state, toRoom, { bytes, mime: file.mime, label: file.name, ...(file.w && file.h ? { w: file.w, h: file.h } : {}) });
     } else if (file && bytes) {
-      sent = await sendFile(it.state, toRoom, {
+      const again = {
         name: file.name,
         mime: file.mime,
         bytes,
         ...(file.w && file.h ? { w: file.w, h: file.h } : {}),
         ...(file.voice ? { voice: { durationMs: file.duration ?? 0, ...(file.waveform ? { waveform: file.waveform } : {}) } } : {}),
-      });
+      };
+      sent = await noted(it, bytes, () => sendFile(it.state, toRoom, again));
     } else if (message.place) sent = await sendLocation(it.state, toRoom, message.place);
     else if (message.poll) sent = await sendPoll(it.state, toRoom, pollShown(message.poll).poll);
     else sent = await sendText(it.state, toRoom, message.text, [], { ...formattedOf(message.text, message.styled), ...(message.preview ? previewContent(message.preview) : {}) });
@@ -843,7 +844,7 @@ export async function matrixSendAgain(roomId: string, id: string, mentions: stri
   const failed = unsentIn(it.state, roomId, id);
   if (!failed) return;
   const bytes = failed.file ? await matrixFile(failed.file) : null;
-  await changeAccount(it, () => sendAgain(it.state, roomId, failed, mentions, bytes));
+  await changeAccount(it, () => noted(it, failed.file && bytes, () => sendAgain(it.state, roomId, failed, mentions, bytes)));
 }
 
 /** Forgets one of ours that did not go: it never reached the room. */
@@ -1131,11 +1132,14 @@ export function matrixRead(roomId: string): Promise<void> {
   return changeAccount(it, () => markRead(it.state, roomId));
 }
 
+// Sends a file of these bytes, noted in the log for testing (lib/debug-log.ts notedFile): never for a hidden place's account.
+const noted = <T>(it: Live, bytes: Uint8Array | null | undefined, run: () => Promise<T>): Promise<T> => (bytes ? notedFile('matrix', 'up', bytes.length, run, it.holder === 'space') : run());
+
 /** Sends a photo or file to a room. */
 export function matrixSendFile(roomId: string, file: OutgoingFile): Promise<void> {
   const it = need();
   return changeAccount(it, async () => {
-    await sendFile(it.state, roomId, file);
+    await noted(it, file.bytes, () => sendFile(it.state, roomId, file));
   });
 }
 
@@ -1150,7 +1154,7 @@ export async function matrixFile(file: MatrixFile): Promise<Uint8Array> {
   const where = file.encrypted?.url ?? file.url ?? '';
   const kept = fetched.get(where);
   if (kept) return kept;
-  const bytes = await fetchFile(it.state, file);
+  const bytes = await notedFile('matrix', 'down', null, () => fetchFile(it.state, file), it.holder === 'space');
   keepFetched(file, bytes);
   return bytes;
 }

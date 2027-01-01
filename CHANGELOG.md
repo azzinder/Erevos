@@ -113,6 +113,11 @@ and 0.1.15 never came out.
   took: a message sent, its way from the other phone, the word that yours arrived, a photo sent or taken, the server's
   answer on a connection kept open and on a new one, and a chat opening. Never for whom, nothing while hidden chats are
   open, and of the server's answers not how many (#292).
+- **The log for testing says what held Erevos up**: each time it is stuck for half a second or more, how long of that went
+  to encryption, to the phone's storage, to reading and writing what it keeps, to drawing, or to something else, and
+  stalls one after the other are one line with how many and the longest. Each photo or file notes its start and its end
+  or failure, in every network: roughly its size and how long it took, never its name nor whose. Nothing of hidden
+  chats: while they are open a stall says only how long it was (#299).
 - **«Delivered» and «read» marks go at once**: they waited behind the app's own wait at the server, 12 seconds in the
   middle case, and so did a message written just as one came in (#292).
 - **What went by each way**: Ways counts what was sent and received by each way, in memory only (#297).

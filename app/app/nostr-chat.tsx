@@ -13,6 +13,7 @@ import { ProtectionLabel } from '../components/protection-label';
 import { DayMark, InThread } from '../components/chat-thread-lines';
 import { useListRise } from '../components/rise';
 import { threadOn } from '../components/thread-row';
+import { useDrawCounted } from '../lib/busy-draw';
 import { firstUp } from '../lib/chat-screen';
 import { whereWord } from '../lib/protection';
 import { KeyboardPaddedView } from '../components/keyboard';
@@ -176,6 +177,7 @@ export default function NostrChatScreen() {
 }
 
 function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
+  useDrawCounted();
   const router = useRouter();
   const colors = useColors();
   const insets = useSafeAreaInsets();

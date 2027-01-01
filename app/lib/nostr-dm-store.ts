@@ -8,7 +8,7 @@ import { loadNostrDm, saveNostrDm } from '../lock/nostr-dm-data';
 import type { Holder } from '../lock/sealed-file';
 import type { StickerPlace } from '../lock/sticker-data';
 import { checkedLook, type Look } from '../theme/look';
-import { slowStep } from './debug-log';
+import { notedFile, slowStep } from './debug-log';
 import { changeGuard, type GuardChange } from './chat-protect';
 import { canNostrChat } from './core';
 import { sha256Bytes, toHex } from './crypto';
@@ -1550,9 +1550,19 @@ export async function nostrDmSendFile(key: string, picked: NostrOutgoingFile, re
 // Sends a photo or file as nostrDmSendFile says; answers its id.
 async function sendPicked(it: Live & { state: NostrDmState }, key: string, picked: NostrOutgoingFile, replyTo?: string): Promise<string> {
   if (picked.bytes.length > NOSTR_FILE_MOST) throw new NostrFileTooLargeError();
-  const { sealed, file } = await sealFile(picked.bytes, picked.mime, picked.name, picked.dim, picked.durationMs);
-  const url = await uploadBlob(it.state.files?.length ? it.state.files : FILE_SERVERS, sealed, (kind, tags, content) => signedOnce(kind, tags, content));
-  return sendFile(it, key, { ...file, url }, replyTo);
+  // Noted in the log for testing, never for a hidden place's account.
+  const sent = await notedFile(
+    'nostr',
+    'up',
+    picked.bytes.length,
+    async () => {
+      const { sealed, file } = await sealFile(picked.bytes, picked.mime, picked.name, picked.dim, picked.durationMs);
+      const url = await uploadBlob(it.state.files?.length ? it.state.files : FILE_SERVERS, sealed, (kind, tags, content) => signedOnce(kind, tags, content));
+      return { ...file, url };
+    },
+    it.holder === 'space',
+  );
+  return sendFile(it, key, sent, replyTo);
 }
 
 async function sendFile(it: Live & { state: NostrDmState }, key: string, file: NostrDmFile, replyTo?: string): Promise<string> {
@@ -1733,7 +1743,7 @@ const fetched = fileCache(40 * 1024 * 1024);
 
 /** A message's photo or file, fetched from its server and opened, or kept from before. */
 export function nostrDmFile(file: NostrDmFile): Promise<Uint8Array> {
-  return fetched.get(file.url, async () => openFile(file, await downloadBlob(file.url)));
+  return fetched.get(file.url, () => notedFile('nostr', 'down', null, async () => openFile(file, await downloadBlob(file.url))));
 }
 
 /** A chat's own notifications (lock/chat-notify.ts), or the app's again with null. */

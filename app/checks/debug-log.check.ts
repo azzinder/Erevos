@@ -5,11 +5,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { busy, busyFrom, countBusy, takeBusy } from '../lib/busy';
 import { linkKind } from '../lib/link-kind';
 import { randomBytes } from '../lib/crypto';
 import { EMPTY_GROUPS } from '../lock/group-data';
 import { Groups, type GroupTransport } from '../lib/groups';
-import { chatsNoted, cleanError, debugLogEntries, debugLogHidden, debugLogOn, debugLogText, FILE, moreText, note, noteAt, noteError, notePlace, noteStall, openDebugLog, setDebugLog, slowStep, SLOW_AGAIN_MS, SLOW_STEP_MS, stallOf, STALL_EVERY_MS, timedStep } from '../lib/debug-log';
+import { chatsNoted, cleanError, debugLogEntries, debugLogHidden, debugLogOn, debugLogText, FILE, lookForStalls, moreText, note, noteAt, noteError, noteFile, notePlace, noteStall, notedFile, openDebugLog, setDebugLog, slowStep, SLOW_AGAIN_MS, SLOW_STEP_MS, stallCauses, stallOf, STALL_EVERY_MS, STALL_TOGETHER_MS, timedStep } from '../lib/debug-log';
 import type { E2E } from '../lib/e2e';
 import { readFile } from '../lib/files';
 import { OPEN_NOTED, setAppShown, tellOpenLater } from '../lib/receiver';
@@ -268,18 +269,170 @@ test('a stall of half a second or more is noted, with the area that noted last, 
     noteStall(800, 1200, at + 1000);
     const [, area, what, more] = debugLogEntries()[2];
     assert.deepEqual([area, what], ['app', 'slow']);
-    assert.equal(more, 'ms=800 front=1200 after=lora ago=200');
+    assert.equal(more, 'ms=800 front=1200 after=lora ago=200 other=800');
     // A stall is not the area that ran before the next one.
-    noteStall(600, null, at + 2000);
-    assert.equal(debugLogEntries()[3][3], 'ms=600 front=- after=lora ago=1400');
+    noteStall(600, null, at + 10_000);
+    assert.equal(debugLogEntries()[3][3], 'ms=600 front=- after=lora ago=9400 other=600');
     // While hidden chats are open, the stall is said the same way, so its line says nothing of them.
     debugLogHidden(true);
     try {
-      noteStall(700, 50, at + 3000);
-      assert.equal(debugLogEntries()[4][3], 'ms=700 front=50 after=lora ago=2300');
+      noteStall(700, 50, at + 20_000);
+      assert.equal(debugLogEntries()[4][3], 'ms=700 front=50 after=lora ago=19300 other=700');
     } finally {
       debugLogHidden(false);
     }
+    await setDebugLog(false);
+  } finally {
+    close();
+  }
+});
+
+// Keeps this thread busy for `ms`, as Erevos's own work does.
+function work(ms: number): void {
+  const until = performance.now() + ms;
+  while (performance.now() < until);
+}
+
+test('what kept Erevos busy is counted by kind, each its own time only, and nothing while the looks do not run', () => {
+  countBusy(false);
+  assert.equal(busy('crypto', () => (work(5), 7)), 7);
+  assert.deepEqual(takeBusy(), {});
+  countBusy(true);
+  try {
+    // Read as text with its decryption inside: each is its own.
+    busy('data', () => {
+      work(30);
+      busy('crypto', () => work(60));
+    });
+    const both = takeBusy();
+    assert.ok(both.data! >= 25 && both.data! < 55, `${both.data}`);
+    assert.ok(both.crypto! >= 55, `${both.crypto}`);
+    // Taken: the next starts from nothing.
+    assert.deepEqual(takeBusy(), {});
+    // What throws is counted too, and goes on.
+    assert.throws(() => busy('store', () => {
+      work(20);
+      throw new Error('full');
+    }), /full/);
+    assert.ok(takeBusy().store! >= 15);
+    // Ended twice, it is counted once; begun before the looks stopped, never.
+    const drawn = busyFrom('draw');
+    work(10);
+    drawn();
+    const once = takeBusy().draw!;
+    drawn();
+    assert.ok(once >= 8);
+    assert.deepEqual(takeBusy(), {});
+    const late = busyFrom('draw');
+    countBusy(true);
+    late();
+    assert.deepEqual(takeBusy(), {});
+  } finally {
+    countBusy(false);
+  }
+});
+
+test('the app seals, opens, hashes and writes base64 counted, each as what it is', async () => {
+  const { aesGcmSeal, channelOpen, channelSeal, decryptText, encryptText, sha256Bytes, toBase64 } = await import('../lib/crypto');
+  const key = randomBytes(32);
+  const big = new Uint8Array(200_000).fill(7);
+  const kinds = (run: () => unknown) => {
+    countBusy(true);
+    try {
+      run();
+      return Object.keys(takeBusy()).sort();
+    } finally {
+      countBusy(false);
+    }
+  };
+  assert.deepEqual(kinds(() => channelOpen(key, 1, channelSeal(key, 1, big))), ['crypto']);
+  assert.deepEqual(kinds(() => aesGcmSeal(key, randomBytes(12), big)), ['crypto']);
+  assert.deepEqual(kinds(() => sha256Bytes(big)), ['crypto']);
+  assert.deepEqual(kinds(() => toBase64(big)), ['data']);
+  assert.deepEqual(kinds(() => decryptText(key, encryptText(key, 'a'.repeat(100_000)))), ['crypto', 'data']);
+});
+
+test('a stall says what it went to, and those one after the other are one line with how many and the longest', async () => {
+  const close = await openSpace(0, randomBytes(32));
+  const said = () => debugLogEntries().slice(1).map(([, area, what, more]) => `${area} ${what} ${more ?? ''}`.trim());
+  try {
+    await setDebugLog(true);
+    const at = Date.now();
+    noteStall(1000, 5000, at, { crypto: 700.4, store: 120, data: 3 });
+    assert.deepEqual(said(), ['app slow ms=1000 front=5000 crypto=700 store=120 other=180']);
+    // The next, soon after, goes in the same line; one of more than it lasted counts only as long as it.
+    noteStall(1400, 7000, at + 2000, { crypto: 1600 });
+    noteStall(600, 9000, at + 3000, {});
+    assert.deepEqual(said(), ['app slow ms=1400 n=3 all=3000 over=4000 front=5000 crypto=2100 store=120 other=780']);
+    // Something noted between, or a while without one, begins another line.
+    note('net', 'xmpp-up');
+    noteStall(500, null, at + 4000, { draw: 480 });
+    noteStall(500, null, at + 4500 + STALL_TOGETHER_MS + 1, { draw: 500 });
+    assert.deepEqual(said().slice(1), ['net xmpp-up', 'app slow ms=500 front=- after=net ago=' + said()[2].split('ago=')[1], 'app slow ms=500 front=- after=net ago=' + said()[3].split('ago=')[1]]);
+    assert.match(said()[2], / draw=480 other=20$/);
+    assert.match(said()[3], / draw=500$/);
+    await setDebugLog(false);
+    // Off, nothing is noted, nor does a line come back with the log on again.
+    noteStall(900, null, at + 11_000, {});
+    await setDebugLog(true);
+    noteStall(900, null, at + 11_500, {});
+    assert.deepEqual(said(), ['app slow ms=900 front=- other=900']);
+    await setDebugLog(false);
+  } finally {
+    close();
+  }
+});
+
+test('what ran while hidden chats were open, even for a moment between two looks, is never said', () => {
+  countBusy(true);
+  try {
+    stallCauses();
+    busy('crypto', () => work(15));
+    assert.ok(stallCauses().crypto! > 0);
+    busy('crypto', () => work(15));
+    debugLogHidden(true);
+    assert.deepEqual(stallCauses(), {});
+    busy('crypto', () => work(15));
+    assert.deepEqual(stallCauses(), {});
+    busy('crypto', () => work(15));
+    debugLogHidden(false);
+    // Closed since the last look: what ran before they closed is among it.
+    assert.deepEqual(stallCauses(), {});
+    debugLogHidden(true);
+    debugLogHidden(false);
+    busy('crypto', () => work(15));
+    assert.deepEqual(stallCauses(), {});
+    busy('crypto', () => work(15));
+    assert.ok(stallCauses().crypto! > 0);
+  } finally {
+    countBusy(false);
+  }
+});
+
+test('a file notes its start and its end or failure, roughly how big, and nothing of a hidden chat', async () => {
+  const close = await openSpace(0, randomBytes(32));
+  const said = () => debugLogEntries().slice(1).map(([, area, what, more]) => `${area} ${what} ${more ?? ''}`.trim().replace(/ms=\d+/, 'ms=0'));
+  try {
+    await setDebugLog(true);
+    const end = noteFile('erevos', 'up', 3_456_789);
+    end('ok', { way: 'straight' });
+    end('failed');
+    assert.deepEqual(said(), ['file up-start net=erevos size=to-10m', 'file up-end net=erevos size=to-10m ms=0 outcome=ok way=straight']);
+    // One that fails says so, with the kind of the error and none of its words (a file's name may be among them), and it goes on to who asked.
+    await assert.rejects(notedFile('matrix', 'up', 50_000, () => Promise.reject(new TypeError('photo maria at the beach was refused'))), /maria/);
+    assert.deepEqual(said().slice(2), ['file up-start net=matrix size=to-100k', 'file up-end net=matrix size=to-100k ms=0 outcome=failed why=typeerror']);
+    // One whose size is known only once it is here says it at the end.
+    assert.equal((await notedFile('xmpp', 'down', null, async () => new Uint8Array(200_000))).length, 200_000);
+    assert.deepEqual(said().slice(4), ['file down-start net=xmpp', 'file down-end net=xmpp size=to-1m ms=0 outcome=ok']);
+    const before = said().length;
+    // A hidden place's, whatever is open; and one begun with hidden chats open, even once they closed.
+    await notedFile('nostr', 'up', 10, async () => 1, false);
+    await assert.rejects(notedFile('nostr', 'up', 10, () => Promise.reject(new Error('no')), false));
+    debugLogHidden(true);
+    const hidden = noteFile('erevos', 'down', 10);
+    debugLogHidden(false);
+    hidden('failed', undefined, new Error('no'));
+    assert.equal(said().length, before);
     await setDebugLog(false);
   } finally {
     close();
@@ -391,4 +544,29 @@ test('slow steps are counted per space and per kind, and nothing of a closed spa
   // Held weakly, by the space itself: nothing in lib/debug-log.ts keeps a space past its closing.
   const source = await import('node:fs').then((fs) => fs.readFileSync(new URL('../lib/debug-log.ts', import.meta.url), 'utf8'));
   assert.match(source, /const slowLast = new WeakMap</);
+});
+
+test('the looks note, with the log on, what really held it up', async () => {
+  const { encryptBytes } = await import('../lib/crypto');
+  const close = await openSpace(0, randomBytes(32));
+  await setDebugLog(true);
+  const stop = lookForStalls(() => null);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, STALL_EVERY_MS + 50));
+    const key = randomBytes(32);
+    const until = Date.now() + 1000;
+    while (Date.now() < until) encryptBytes(key, new Uint8Array(100_000));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const slow = debugLogEntries().filter(([, area, what]) => area === 'app' && what === 'slow');
+    assert.equal(slow.length, 1);
+    const [, ms, crypto] = /^ms=(\d+) .*crypto=(\d+)/.exec(slow[0][3]!)!.map(Number);
+    assert.ok(ms >= 600 && crypto >= ms / 2 && crypto <= ms, slow[0][3] ?? '');
+    await setDebugLog(false);
+  } finally {
+    stop();
+    close();
+  }
+  // With the looks stopped, nothing is counted.
+  busy('crypto', () => work(5));
+  assert.deepEqual(takeBusy(), {});
 });

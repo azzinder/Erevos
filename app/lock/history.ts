@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { tellAppointed, type Appointed } from '../lib/appointment';
+import { busy } from '../lib/busy';
 import { checkedAir, checkedCard, checkedChoices, checkedPlace, checkedPoll, checkedPreview, editableWords, isStickerName, PING_STICKER, previewAfterEdit, type Air, type Place, type Poll, type Preview } from '../lib/chat-parts';
 import { decryptBytes, encryptBytes, randomBytes, toHex, utf8Decode, utf8Encode } from '../lib/crypto';
 import { readBytes, writeBytes } from '../lib/files';
@@ -541,7 +542,7 @@ function holdsAny(entries: Entry[], peers: Set<string>): boolean {
 const unpacked = new WeakMap<Kept, Message>();
 
 function sealPage(key: StoreKey, entries: Entry[]): Uint8Array {
-  const json = JSON.stringify({ m: entries });
+  const json = busy('data', () => JSON.stringify({ m: entries }));
   const bytes = utf8Encode(json).length;
   return encryptBytes(key, utf8Encode(json + ' '.repeat(Math.max(1, Math.ceil(bytes / PAGE)) * PAGE - bytes)));
 }
@@ -624,7 +625,7 @@ export class History {
       // A page that is not there is gone: set aside by its owner, or never written.
       if (!sealed) continue;
       try {
-        pages.push({ id, entries: checkedPage(JSON.parse(utf8Decode(decryptBytes(key, sealed)))) });
+        pages.push({ id, entries: busy('data', () => checkedPage(JSON.parse(utf8Decode(decryptBytes(key, sealed))))) });
         fileSound(PAGE_PREFIX + id);
       } catch (error) {
         notGone(error);

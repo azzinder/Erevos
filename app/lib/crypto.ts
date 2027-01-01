@@ -12,6 +12,7 @@ import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { argon2idAsync } from '@noble/hashes/argon2.js';
 import { pbkdf2Async } from '@noble/hashes/pbkdf2.js';
 import { sha256 } from '@noble/hashes/sha2.js';
+import { busy } from './busy';
 import { t } from './i18n';
 import { KeptKey, KeyGoneError, keptOpen, keptSeal, type StoreKey } from './store-key';
 import { withSecret } from './wipe';
@@ -133,7 +134,7 @@ export function setBase64(next: Base64): boolean {
 }
 
 export function toBase64(bytes: Uint8Array): string {
-  return nativeBase64 && bytes.length >= 48 ? nativeBase64.encode(bytes) : jsToBase64(bytes);
+  return busy('data', () => (nativeBase64 && bytes.length >= 48 ? nativeBase64.encode(bytes) : jsToBase64(bytes)));
 }
 
 function jsToBase64(bytes: Uint8Array): string {
@@ -160,6 +161,10 @@ export function fromBase64Url(text: string): Uint8Array {
 }
 
 export function fromBase64(text: string): Uint8Array {
+  return busy('data', () => readBase64(text));
+}
+
+function readBase64(text: string): Uint8Array {
   const clean = text.replace(/[^A-Za-z0-9+/]/g, '');
   // Whole groups of four, padded as the native one wants; a lone last letter is no byte, as below.
   if (nativeBase64 && clean.length >= 64 && clean.length % 4 !== 1) return nativeBase64.decode(clean + '='.repeat((4 - (clean.length % 4)) % 4));
@@ -320,12 +325,12 @@ let aesGcm: Gcm = nobleGcm;
 /** AES-256-GCM with a 12-byte nonce, the native one where the app has it: what was sealed, then the
  *  16-byte tag. For files that other apps open (lib/nostr-files.ts). */
 export function aesGcmSeal(key: Uint8Array, nonce: Uint8Array, data: Uint8Array): Uint8Array {
-  return aesGcm.seal(key, nonce, data);
+  return busy('crypto', () => aesGcm.seal(key, nonce, data));
 }
 
 /** Opens what aesGcmSeal sealed; throws when the tag is wrong. */
 export function aesGcmOpen(key: Uint8Array, nonce: Uint8Array, sealed: Uint8Array): Uint8Array {
-  return aesGcm.open(key, nonce, sealed);
+  return busy('crypto', () => aesGcm.open(key, nonce, sealed));
 }
 
 // AES-GCM in JavaScript takes seconds for each megabyte of a file on a phone, so the app plugs in
@@ -399,12 +404,12 @@ let channelCrypt: ChannelCrypt = nobleChannel;
 
 /** Seals one message of a channel to a relay, by the core where the app has one that can. */
 export function channelSeal(key: Uint8Array, count: number, data: Uint8Array): Uint8Array {
-  return channelCrypt.seal(key, count, data);
+  return busy('crypto', () => channelCrypt.seal(key, count, data));
 }
 
 /** Opens what the relay sealed as channelSeal does; throws when it was changed or is out of turn. */
 export function channelOpen(key: Uint8Array, count: number, sealed: Uint8Array): Uint8Array {
-  return channelCrypt.open(key, count, sealed);
+  return busy('crypto', () => channelCrypt.open(key, count, sealed));
 }
 
 /**
@@ -508,9 +513,9 @@ export function textSealed(blob: string): Uint8Array {
  * storage key kept in the core it is sealed there (lib/store-key.ts), the same.
  */
 export function encryptBytes(key: StoreKey, data: Uint8Array): Uint8Array {
-  if (key instanceof KeptKey) return keptSeal(key, data);
+  if (key instanceof KeptKey) return busy('crypto', () => keptSeal(key, data));
   const nonce = randomBytes(12);
-  const sealed = aesGcm.seal(key, nonce, data);
+  const sealed = aesGcmSeal(key, nonce, data);
   const joined = new Uint8Array(nonce.length + sealed.length);
   joined.set(nonce);
   joined.set(sealed, nonce.length);
@@ -534,7 +539,7 @@ export function decryptText(key: StoreKey, blob: string): string {
  */
 export function decryptBytes(key: StoreKey, joined: Uint8Array): Uint8Array {
   try {
-    return key instanceof KeptKey ? keptOpen(key, joined) : aesGcm.open(key, joined.slice(0, 12), joined.subarray(12));
+    return key instanceof KeptKey ? busy('crypto', () => keptOpen(key, joined)) : aesGcmOpen(key, joined.slice(0, 12), joined.subarray(12));
   } catch (error) {
     if (error instanceof KeyGoneError) throw error;
     throw new DecryptError();
@@ -583,7 +588,7 @@ export function setSha256(next: ((data: Uint8Array) => Uint8Array) | null): bool
 }
 
 export function sha256Bytes(data: Uint8Array): Uint8Array {
-  return nativeSha && data.length >= NATIVE_SHA_FROM ? nativeSha(data) : sha256(data);
+  return busy('crypto', () => (nativeSha && data.length >= NATIVE_SHA_FROM ? nativeSha(data) : sha256(data)));
 }
 
 /** Constant-time comparison. */

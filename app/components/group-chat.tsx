@@ -48,6 +48,7 @@ import { gatherAlbums, type Gathered } from '../lib/albums';
 import { PHOTO_WIDE } from '../lib/photo-box';
 import { groupKey, groupRows, type GroupRow } from '../lib/group-rows';
 import { oursCame } from '../lib/message-list';
+import { useDrawCounted } from '../lib/busy-draw';
 import { currentCall } from '../lib/call';
 import { sameDay } from '../lib/day-mark';
 import { shownLine } from '../lib/call-lines';
@@ -139,6 +140,7 @@ const clock = (at: number) => {
  * `onLook`, for the screen that draws the chat in it (components/chat-look.tsx, app/chat.tsx).
  */
 export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string; onBack: () => void; onLook: (chat: ChatLook | null) => void }) {
+  useDrawCounted();
   const { at: groupsAt, linked: groupsLinked } = useGroupsWhere();
   const hidden = groupsAt.hidden;
   // Whether Erevos shows, to this group: a hidden place's shows also with its space still locked.

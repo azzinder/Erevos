@@ -5,6 +5,7 @@
 import { adminLabel } from '../lib/admin-label';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSlowOpen } from '../lib/slow-open';
+import { useDrawCounted } from '../lib/busy-draw';
 import { callChatChanged, lastLines, setCallChat } from '../lib/call-chat';
 import type { SlashCommand } from '../lib/slash-commands';
 import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -65,7 +66,7 @@ import { isPicking } from '../lib/picking';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { saveFile, saveText } from '../lib/save-file';
 import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-export';
-import { measured as measuredLog, measuredSince, note as noteLog, notePlace, slowStep } from '../lib/debug-log';
+import { measured as measuredLog, measuredSince, note as noteLog, noteFile, notePlace, slowStep } from '../lib/debug-log';
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
 import { useGoesShown } from '../components/goes-banner';
 import { usePhotosSheet } from '../components/photos-sheet';
@@ -443,6 +444,7 @@ export function ChatView({ params, onClose }: { params: ChatParams; onClose?: ()
 }
 
 function ChatScreenBody({ params }: { params: ChatParams }) {
+  useDrawCounted();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   // A contact to open with (from the home screen, or an imported chat that goes on with them),
@@ -5573,12 +5575,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // How long it takes to come, for the log for testing (lib/debug-log.ts measured).
     const comingSince = Date.now();
     const comingPlace = notePlace();
+    const coming = noteFile('erevos', 'down', ref.size, !hiddenKey);
     try {
       // What hidden chats take stays on the relay only while their own devices still take it (lib/devices.ts),
       // which the space's never hear of; with none, it goes from the relay at once.
       // A photo that came in pieces through Nostr is taken from those this place keeps (lib/nostr-pieces.ts).
       const taken = await takeFile(own, ref, (done, count) => setTaking((now) => ({ ...now, [key]: `${Math.floor((done / count) * 100)}%` })), hiddenKey ? (placeLinked() ?? false) : undefined, contactsPlace, itself, isTorChat(peer), true);
       if (onRelay(ref.from)) measuredLog('file', `down-${sizeKind(ref)}`, Date.now() - comingSince, comingPlace);
+      coming('ok', { itself });
       setMessages((list) => list.map((m) => (m.peer === peer && m.tag === tag ? { ...m, file: taken } : m)));
       // Deleted while it came: its chunks go too.
       if (history.current && !(await history.current.setFile(peer, tag, taken))) await deleteChunks(taken.id, taken.count);
@@ -5586,10 +5590,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     } catch (error) {
       if (error instanceof PiecesMissingError) {
         // Its pieces are still coming through Nostr: taken as the last one comes.
+        coming('waits', { itself });
         tried.current.delete(key);
         setTaking((now) => ({ ...now, [key]: `${Math.floor((error.have / error.count) * 100)}%` }));
         return;
       }
+      coming(error instanceof FileGoneError ? 'gone' : 'failed', { itself }, error);
       // What came stays for the next try only while its message does.
       if (history.current && !history.current.messages().some((m) => m.file?.id === ref.id)) await deleteChunks(ref.id, ref.count).catch(() => undefined);
       setTaking((now) => ({ ...now, [key]: error instanceof FileGoneError ? 'gone' : 'failed' }));
@@ -5916,6 +5922,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const sealedAs = newTag();
     // How far it came, for the line that says why it waits (lib/waiting-why.ts).
     const step: Step = { file: { done: 0, count: 0 } };
+    // Notes how the file went, in the log for testing (lib/debug-log.ts noteFile).
+    let going: ReturnType<typeof noteFile> | null = null;
     try {
       if (picked.source.size > most) throw new TooLargeError();
       setNote(picked.sticker ? t('Sending the sticker…') : what === 'photo' ? t('Sending the photo…') : t('Sending the file…'));
@@ -5932,6 +5940,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       let wentStraight = false;
       const goingSince = Date.now();
       const goingPlace = notePlace();
+      going = noteFile('erevos', 'up', picked.source.size, !hiddenKey);
       if (toNostr) {
         const torChat = isTorChat(peer);
         if (!nostrReady(torChat)) throw new RelayUnreachableError(t('Tor is not ready.'), 'tor');
@@ -5970,6 +5979,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       offer = sent.offer;
       // How long it took to be on the server, or on their phone, for the log for testing.
       if (!toNostr) measuredLog('file', `up-${wentStraight ? 'straight' : sizeKind(sent.ref)}`, Date.now() - goingSince, goingPlace);
+      going('ok', { way: toNostr ? 'nostr' : wentStraight ? 'straight' : 'server' });
       delete step.file;
       const sealed = await e2e.sealFile(identity, sent.offer, ownQueue?.senderHex ?? '', { lasts, at: here(), re: parts.re, forwarded, tag: sealedAs });
       // In hidden chats, owed to their phone should it take it only later.
@@ -5996,6 +6006,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 : t('File sent through the server, end-to-end encrypted.'),
       );
     } catch (error) {
+      going?.('failed', undefined, error);
       if (error instanceof OwedError && kept && offer) {
         const [chats, given] = [e2e, offer];
         addMessage(peer, '', true, sealedAs, lasts || timerOf(peer), undefined, kept, 0, Date.now(), parts);

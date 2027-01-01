@@ -4,6 +4,7 @@
 
 import { gcm } from '@noble/ciphers/aes.js';
 
+import { busy } from './busy';
 import { fromHex, randomBytes, sha256Bytes, toHex, utf8Decode, utf8Encode, aesGcmSeal } from './crypto';
 import { t } from './i18n';
 import { netHttp, torChatHttp, torOnlyHttp, type Http, type HttpAnswer } from './net-http';
@@ -120,7 +121,7 @@ export function openFile(file: NostrDmFile, sealed: Uint8Array): Uint8Array {
   let bytes: Uint8Array;
   try {
     // Any nonce length: some Nostr apps send 16 bytes.
-    bytes = gcm(fromHex(file.key), fromHex(file.nonce)).decrypt(sealed);
+    bytes = busy('crypto', () => gcm(fromHex(file.key), fromHex(file.nonce)).decrypt(sealed));
   } catch {
     throw new Error(t('This file could not be opened.'));
   }

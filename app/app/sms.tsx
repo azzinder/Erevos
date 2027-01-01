@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { router, useFocusEffect } from 'expo-router';
+import { useDrawCounted } from '../lib/busy-draw';
 import { timedStep } from '../lib/debug-log';
 import { useSlowOpen } from '../lib/slow-open';
 import { useScreenBack, useScreenGo, useScreenParams } from '../lib/pane-route';
@@ -249,6 +250,7 @@ export default function SmsScreen() {
 }
 
 function Sms({ tools, said }: { tools: ReactNode; said: string }) {
+  useDrawCounted();
   const params = useScreenParams<{ to?: string; text?: string; plain?: string; at?: string }>();
   const back = useScreenBack();
   // Into a contact's chat in its place: the pane's, inside the pane (FABLE! φ1 on #215).

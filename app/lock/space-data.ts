@@ -4,6 +4,7 @@
 
 import { cleanLabel } from '../lib/admin-label-text';
 import { checkedBridges, NO_BRIDGES, type Bridges } from '../lib/bridges';
+import { busy } from '../lib/busy';
 import { isNostrRelay, MAX_NOSTR_RELAYS } from './e2e-data';
 import { decryptText, encryptText, fromHex, randomBytes, toHex } from '../lib/crypto';
 import { onRelayKey, pinRelay, relayHome, type TorWay } from '../lib/relay';
@@ -442,7 +443,7 @@ async function load(name: string, key: StoreKey): Promise<SpaceData> {
   if (!raw) return { ...EMPTY_SPACE };
   let data: SpaceData;
   try {
-    data = checked(JSON.parse(decryptText(key, raw)));
+    data = busy('data', () => checked(JSON.parse(decryptText(key, raw))));
   } catch (error) {
     notGone(error);
     return { ...EMPTY_SPACE };

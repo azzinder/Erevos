@@ -7,6 +7,7 @@ import type { Spare, Undropped } from '../lock/e2e-data';
 import { newTag, WAITING, type History, type Message, type Parts, type Resend } from '../lock/history';
 import { loadClip, saveClip } from '../lock/voice-clips';
 import { refSource, uploadFile } from './attachments';
+import { notedFile } from './debug-log';
 import { offerOnNostr } from './nostr-send-files';
 import { contentOf, withoutPreview } from './chat-parts';
 import { pieceToGo, pieceWent } from './pieces-kept';
@@ -338,11 +339,13 @@ export async function holdLater(e2e: E2E, place: SendPlace, identity: string, me
   } else if (message.file) {
     if (!place.own) throw new NoWayError();
     // A chat that goes only through Tor sends its files on its own circuits too.
-    const offer = await uploadFile(e2e.torChat(identity) ? { ...place.own, torChat: circuitOf(identity) } : place.own, message.file, goingUp(step, message.file), message.at);
+    const file = message.file;
+    const own = e2e.torChat(identity) ? { ...place.own, torChat: circuitOf(identity) } : place.own;
+    const offer = await notedFile('erevos', 'up', file.size, () => uploadFile(own, file, goingUp(step, file), message.at), !place.hidden);
     delete step.file;
-    const file = await e2e.sealFile(identity, offer, '', options);
-    sealed = file;
-    packets = [file.packet];
+    const named = await e2e.sealFile(identity, offer, '', options);
+    sealed = named;
+    packets = [named.packet];
   } else {
     const text = await e2e.seal(identity, message.text, '', { ...options, quiet: message.quiet, more: contentOf(message) });
     sealed = text;
@@ -612,11 +615,18 @@ async function sendOne(e2e: E2E, place: SendPlace, identity: string, message: Me
     const toNostr = !place.own || !queue?.sender || !place.senderHex || !place.sends ? e2e.nostrPlace(identity) : null;
     // A chat that goes only through Tor sends its files through Tor too, whatever the space's way.
     const tor = e2e.torChat(identity);
-    const offer = toNostr ? await offerOnNostr(refSource(message.file), message.file, toNostr, goingUp(step, message.file), tor) : await uploadFile(tor ? { ...place.own!, torChat: circuitOf(identity) } : place.own!, message.file, goingUp(step, message.file));
+    const file = message.file;
+    const offer = await notedFile(
+      'erevos',
+      'up',
+      file.size,
+      () => (toNostr ? offerOnNostr(refSource(file), file, toNostr, goingUp(step, file), tor) : uploadFile(tor ? { ...place.own!, torChat: circuitOf(identity) } : place.own!, file, goingUp(step, file))),
+      !place.hidden,
+    );
     delete step.file;
-    const file = await e2e.sealFile(identity, offer, place.senderHex, options);
-    sealed = file;
-    packets = [file.packet];
+    const named = await e2e.sealFile(identity, offer, place.senderHex, options);
+    sealed = named;
+    packets = [named.packet];
     worthCarrying = false;
   } else {
     // A backup piece waits beside its message, never in it (lib/pieces-kept.ts).

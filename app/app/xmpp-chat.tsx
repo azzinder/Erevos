@@ -4,6 +4,7 @@
 
 import { threadOn } from '../components/thread-row';
 import { useSlowOpen } from '../lib/slow-open';
+import { useDrawCounted } from '../lib/busy-draw';
 import { firstUp } from '../lib/chat-screen';
 import { whereWord } from '../lib/protection';
 import { useScreenBack, useScreenParams } from '../lib/pane-route';
@@ -229,6 +230,7 @@ export default function XmppChatScreen() {
 }
 
 function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
+  useDrawCounted();
   const { colors, look } = useTheme();
   const insets = useSafeAreaInsets();
   const { jid: given, hidden, at } = useScreenParams<{ jid?: string; hidden?: string; at?: string }>();

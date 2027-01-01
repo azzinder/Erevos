@@ -4,6 +4,7 @@
 
 import { Platform } from 'react-native';
 
+import { busy } from './busy';
 import { SHELL, shellFetch } from './shell';
 import { webDeleteFile, webListFiles, webReadFile, webWriteFile } from './web-store';
 
@@ -82,8 +83,10 @@ function recovered(file: AppFile, next: AppFile): AppFile {
 export async function readFile(name: string): Promise<string | null> {
   const fs = fileSystem();
   if (fs) {
-    const file = recovered(new fs.File(fs.Paths.document, name), new fs.File(fs.Paths.document, `${name}.new`));
-    return file.exists ? file.text() : null;
+    return busy('store', () => {
+      const file = recovered(new fs.File(fs.Paths.document, name), new fs.File(fs.Paths.document, `${name}.new`));
+      return file.exists ? file.text() : null;
+    });
   }
   if (SHELL) return (await shellRead(name))?.text() ?? null;
   if (Platform.OS === 'web') {
@@ -96,9 +99,11 @@ export async function readFile(name: string): Promise<string | null> {
 export async function writeFile(name: string, text: string): Promise<void> {
   const fs = fileSystem();
   if (fs) {
-    const next = new fs.File(fs.Paths.document, `${name}.new`);
-    next.writeSync(text);
-    next.moveSync(new fs.File(fs.Paths.document, name), { overwrite: true });
+    busy('store', () => {
+      const next = new fs.File(fs.Paths.document, `${name}.new`);
+      next.writeSync(text);
+      next.moveSync(new fs.File(fs.Paths.document, name), { overwrite: true });
+    });
     return;
   }
   if (SHELL) {
@@ -112,8 +117,10 @@ export async function writeFile(name: string, text: string): Promise<void> {
 export async function readBytes(name: string): Promise<Uint8Array | null> {
   const fs = fileSystem();
   if (fs) {
-    const file = recovered(new fs.File(fs.Paths.document, name), new fs.File(fs.Paths.document, `${name}.new`));
-    return file.exists ? file.bytes() : null;
+    return busy('store', () => {
+      const file = recovered(new fs.File(fs.Paths.document, name), new fs.File(fs.Paths.document, `${name}.new`));
+      return file.exists ? file.bytes() : null;
+    });
   }
   if (SHELL) {
     const response = await shellRead(name);
@@ -129,9 +136,11 @@ export async function readBytes(name: string): Promise<Uint8Array | null> {
 export async function writeBytes(name: string, bytes: Uint8Array): Promise<void> {
   const fs = fileSystem();
   if (fs) {
-    const next = new fs.File(fs.Paths.document, `${name}.new`);
-    next.writeSync(bytes);
-    next.moveSync(new fs.File(fs.Paths.document, name), { overwrite: true });
+    busy('store', () => {
+      const next = new fs.File(fs.Paths.document, `${name}.new`);
+      next.writeSync(bytes);
+      next.moveSync(new fs.File(fs.Paths.document, name), { overwrite: true });
+    });
     return;
   }
   if (SHELL) {
@@ -165,7 +174,7 @@ export async function filesThere(names: readonly string[], prefix: string): Prom
   const fs = fileSystem();
   if (fs) {
     const folder = fs.Paths.document;
-    return new Set(names.filter((name) => new fs.File(folder, name).exists));
+    return busy('store', () => new Set(names.filter((name) => new fs.File(folder, name).exists)));
   }
   const all = new Set(await listFiles(prefix));
   return new Set(names.filter((name) => all.has(name)));
@@ -206,8 +215,10 @@ export async function fileStamps(names: readonly string[], prefix: string): Prom
 export async function deleteFile(name: string): Promise<void> {
   const fs = fileSystem();
   if (fs) {
-    const file = new fs.File(fs.Paths.document, name);
-    if (file.exists) file.delete();
+    busy('store', () => {
+      const file = new fs.File(fs.Paths.document, name);
+      if (file.exists) file.delete();
+    });
     return;
   }
   if (SHELL) {

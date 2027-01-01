@@ -4,6 +4,7 @@
 
 import { currentSpace } from '../lock/keys';
 import { SLOTS } from '../lock/slots';
+import { countBusy, takeBusy, type Busy, type BusyKind } from './busy';
 import { decryptText, encryptText, randomBytes, utf8Encode } from './crypto';
 import { readFile, writeFile } from './files';
 import type { StoreKey } from './store-key';
@@ -166,6 +167,8 @@ export function cleanError(error: unknown): string {
 let open: { of: object; space: number; key: StoreKey; on: boolean; entries: LogEntry[]; ready: boolean; early: LogEntry[] } | null = null;
 // How many hidden chats are open: while any is, nothing is noted.
 let hiddenOpen = 0;
+// Whether any were open at some time since the stall watcher's last look (stallCauses).
+let hiddenSince = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 
@@ -364,13 +367,134 @@ export function stallOf(before: number, now: number, every = STALL_EVERY_MS): nu
 }
 
 /**
- * Notes a stall of `ms` (#146), `front` ms after Erevos came to the front, with the area that noted
- * last and how long before. Said the same way whether hidden chats are open or not: the last area
- * is one that was noted, and while they are open only what says nothing of a chat is.
+ * What kept Erevos busy since the last look (lib/busy.ts), for noteStall: nothing when hidden chats
+ * were open at any time since, so a stall then is all `other`, as one that nothing counted explains.
+ * Asked at every look, so each says only what ran since the one before.
  */
-export function noteStall(ms: number, front: number | null, now = Date.now()): void {
-  const near = last ? { after: last.area, ago: Math.max(0, now - ms - last.at) } : {};
-  note('app', 'slow', { ms, front: front === null ? null : Math.max(0, Math.round(front)), ...near }, true);
+export function stallCauses(): Busy {
+  const causes = takeBusy();
+  const hidden = hiddenSince || hiddenOpen > 0;
+  hiddenSince = hiddenOpen > 0;
+  return hidden ? {} : causes;
+}
+
+/** Stalls no further apart than this are one line, with how many and the longest. */
+export const STALL_TOGETHER_MS = 5000;
+const CAUSES: readonly BusyKind[] = ['crypto', 'store', 'data', 'draw'];
+/** What took less of a stall than this is in its `other`. */
+const CAUSE_MS = 20;
+
+// The last stall noted, while its line is the last of the log: the next one close to it goes in it.
+let stalls: { entry: LogEntry; n: number; most: number; all: number; began: number; ended: number; near: LogMore; causes: Busy } | null = null;
+
+/**
+ * Notes a stall of `ms` (#146), `front` ms after Erevos came to the front, with the area that noted
+ * last and how long before, and what it went to (`causes`, stallCauses): encryption (`crypto`), the
+ * phone's storage (`store`), reading and writing kept data (`data`), drawing (`draw`), and `other`
+ * for the rest. Stalls one close after the other, with nothing noted between, are one line: how many
+ * (`n`), the longest (`ms`), all together (`all`), and over how long (`over`). Said the same way
+ * whether hidden chats are open or not: the last area is one that was noted, while they are open
+ * only what says nothing of a chat is, and what a stall went to is `other` alone then.
+ */
+export function noteStall(ms: number, front: number | null, now = Date.now(), causes: Busy = {}): void {
+  const state = open;
+  const before = stalls;
+  const joined = before && state?.on && state.of === current() && state.entries[state.entries.length - 1] === before.entry && now - ms - before.ended <= STALL_TOGETHER_MS ? before : null;
+  // What was counted began before the look was due: never more than the stall itself.
+  let left = ms;
+  const sums: Busy = { ...joined?.causes };
+  for (const kind of [...CAUSES].sort((a, b) => (causes[b] ?? 0) - (causes[a] ?? 0))) {
+    const took = Math.min(left, Math.round(causes[kind] ?? 0));
+    if (took < CAUSE_MS) continue;
+    sums[kind] = (sums[kind] ?? 0) + took;
+    left -= took;
+  }
+  const near: LogMore = joined?.near ?? { front: front === null ? null : Math.max(0, Math.round(front)), ...(last ? { after: last.area, ago: Math.max(0, now - ms - last.at) } : {}) };
+  const it = {
+    n: (joined?.n ?? 0) + 1,
+    most: Math.max(joined?.most ?? 0, ms),
+    all: (joined?.all ?? 0) + ms,
+    began: joined?.began ?? now - ms,
+    ended: now,
+    near,
+    causes: sums,
+  };
+  const other = it.all - CAUSES.reduce((total, kind) => total + (sums[kind] ?? 0), 0);
+  const more: LogMore = { ms: it.most, ...(it.n > 1 ? { n: it.n, all: it.all, over: it.ended - it.began } : {}), ...near };
+  for (const kind of CAUSES) more[kind] = sums[kind];
+  if (other >= CAUSE_MS) more.other = other;
+  if (joined) {
+    const entry: LogEntry = [joined.entry[0], 'app', 'slow', moreText(more)!];
+    state!.entries[state!.entries.length - 1] = entry;
+    stalls = { entry, ...it };
+    later(state!);
+    told();
+    return;
+  }
+  note('app', 'slow', more, true);
+  const entry = open?.on ? open.entries[open.entries.length - 1] : undefined;
+  stalls = entry?.[1] === 'app' && entry[2] === 'slow' ? { entry, ...it } : null;
+}
+
+/**
+ * Looks every STALL_EVERY_MS for a stall, and notes each with what it went to; `front` says when
+ * Erevos came to the front. What kept Erevos busy is counted only meanwhile. Returns how to stop.
+ */
+export function lookForStalls(front: () => number | null): () => void {
+  countBusy(true);
+  stallCauses();
+  let before = Date.now();
+  const looks = setInterval(() => {
+    const now = Date.now();
+    const ms = stallOf(before, now);
+    before = now;
+    const causes = stallCauses();
+    const since = front();
+    if (ms) noteStall(ms, since === null ? null : now - ms - since, now, causes);
+  }, STALL_EVERY_MS);
+  return () => {
+    clearInterval(looks);
+    countBusy(false);
+  };
+}
+
+/** A file's size as its notes say it (noteFile): roughly, never the size itself. */
+export const roughSize = (size: number): string => (size < 100_000 ? 'to-100k' : size < 1_000_000 ? 'to-1m' : size < 10_000_000 ? 'to-10m' : size < 50_000_000 ? 'to-50m' : 'over-50m');
+
+/**
+ * A photo, file or voice message that goes (`up`) or comes (`down`) in a chat of `net` (erevos,
+ * group, matrix, nostr, xmpp): notes `file <way>-start` now, and the function it gives notes
+ * `file <way>-end`, once, with how long it took and how it went (`outcome`: ok, failed, gone), and
+ * the kind of the error (`why`) when one is given: none of its words, which may hold the file's name. `size` in bytes is said roughly, or not at all
+ * when it is not known (null). Never whose, in which chat, nor its name. Where it is noted is asked
+ * now (notePlace); `noted` false for what is a hidden chat's or a closed space's, whatever is open.
+ */
+export function noteFile(net: string, way: 'up' | 'down', size: number | null, noted = true): (outcome?: string, more?: LogMore, error?: unknown) => void {
+  const place = notePlace();
+  const at = { ...place, noted: place.noted && noted };
+  const started = Date.now();
+  const about: LogMore = { net, size: size === null ? undefined : roughSize(size) };
+  noteAt(at, 'file', `${way}-start`, about);
+  let ended = false;
+  return (outcome = 'ok', more, error) => {
+    if (ended) return;
+    ended = true;
+    const why = error === undefined ? undefined : error instanceof Error ? error.name.toLowerCase() : 'other';
+    noteAt(at, 'file', `${way}-end`, { ...about, ms: Date.now() - started, outcome, ...more, why });
+  };
+}
+
+/** Runs `run`, which sends or takes a file, noted as noteFile says; what it throws goes on. */
+export async function notedFile<T>(net: string, way: 'up' | 'down', size: number | null, run: () => Promise<T>, noted = true): Promise<T> {
+  const end = noteFile(net, way, size, noted);
+  try {
+    const out = await run();
+    end('ok', size === null && out instanceof Uint8Array ? { size: roughSize(out.length) } : undefined);
+    return out;
+  } catch (error) {
+    end('failed', undefined, error);
+    throw error;
+  }
 }
 
 /**
@@ -550,6 +674,7 @@ export function noteError(area: string, error: unknown, noted = chatsNoted()): v
 /** Hidden chats opened or closed: while any is open, nothing a chat does is noted (chatsNoted). */
 export function debugLogHidden(isOpen: boolean): void {
   hiddenOpen = Math.max(0, hiddenOpen + (isOpen ? 1 : -1));
+  hiddenSince = true;
 }
 
 /** Turns the open space's log on (it starts empty) or off (all of it goes). */

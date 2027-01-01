@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { busy } from '../lib/busy';
 import { decryptBytes, decryptText, encryptBytes, encryptText, randomBytes, sameBytes, toHex, utf8Decode, utf8Encode } from '../lib/crypto';
 import { deleteFile, readBytes, readFile, writeBytes, writeFile } from '../lib/files';
 import { unlockRead } from '../lib/unlock-drawn';
@@ -163,7 +164,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
     let value: unknown;
     let began = Date.now();
     try {
-      value = JSON.parse(decryptText(key, sealed));
+      value = busy('data', () => JSON.parse(decryptText(key, sealed)));
     } catch (error) {
       notGone(error);
       return null;
@@ -195,7 +196,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       at += chunk.length;
     }
     try {
-      const whole: unknown = JSON.parse(utf8Decode(all));
+      const whole: unknown = busy('data', () => JSON.parse(utf8Decode(all)));
       took.ms += Date.now() - began;
       return { value: whole, paged };
     } catch {
@@ -206,8 +207,8 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
   // Seals `data` for a slot, writing the pages it needs. Returns the value for the file, and the
   // pages to delete once the file names the new ones.
   async function seal(holder: Holder, space: number, key: StoreKey, data: T, before: Paged | null): Promise<{ sealed: string; gone: string[] }> {
-    const json = JSON.stringify(data);
-    const bytes = utf8Encode(json);
+    const json = busy('data', () => JSON.stringify(data));
+    const bytes = busy('data', () => utf8Encode(json));
     const gone = before?.ids ?? [];
     if (fixed || bytes.length <= block) {
       known.delete(slotName(holder, space));
@@ -249,7 +250,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       // named as damaged, and whoever reads or saves is told (12-21 AI-assisted security review).
       let data: Partial<Values> | null = null;
       try {
-        const parsed: unknown = JSON.parse(raw);
+        const parsed: unknown = busy('data', () => JSON.parse(raw));
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && HOLDERS.some((holder) => Array.isArray((parsed as Partial<Values>)[holder]))) data = parsed as Partial<Values>;
       } catch {
         // Not JSON: damaged.
@@ -289,7 +290,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       const took = { ms: 0 };
       const opened = await open(holder, space, key, sealed, took);
       const began = Date.now();
-      const value = checked(opened ? opened.value : empty);
+      const value = busy('data', () => checked(opened ? opened.value : empty));
       // How long reading it kept Erevos busy, counted right after a fast unlock for the log for
       // testing (lib/unlock-drawn.ts, #220): the space's own values only, by their file's name,
       // never a hidden chat's, whose reading must leave nothing there.
@@ -319,7 +320,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
           const { sealed, gone } = await seal(holder, space, key, data, before);
           values[holder][space] = sealed;
           if (keep) kept.delete(slotName(holder, space));
-          await writeFile(name, JSON.stringify(values));
+          await writeFile(name, busy('data', () => JSON.stringify(values)));
           await letGoOfPages(gone);
         });
       writes = run;
