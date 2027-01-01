@@ -245,3 +245,7 @@ test('the lock screen settings drop the recordings of spaces that no longer open
   assert.match(security, /await removePasswordLock\(space, currentSpace\(\)\.key\);[\s\S]{0,300}await tapesOfClosedSpaces\(space, currentSpace\(\)\.key\)/);
   assert.match(security, /await removeSecondPassword\(space, currentSpace\(\)\.key\);[\s\S]{0,200}await tapesOfClosedSpaces\(space, currentSpace\(\)\.key\)/);
 });
+
+test('a restore drops the recordings that waited for the spaces it replaces', () => {
+  assert.match(read('../lock/backup.ts'), /await discardDrops\(\)\.catch\(\(\) => undefined\);[\s\S]{0,300}await discardTapes\(\)\.catch\(\(\) => undefined\);/);
+});
