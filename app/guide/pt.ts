@@ -1254,6 +1254,13 @@ não confie nessa conversa, e adicione o link de novo, lido do próprio celular 
 um dispositivo, ele também diz quando a lista de dispositivos dela mudou pela última vez: as suas mensagens também vão
 para cada lugar dessa lista, então se ela não conectou nem desconectou um nessa época, pergunte a ela.
 
+Se vocês estão longe, ligue para o contato pela conversa e toque em **Verificar** na chamada. Seis imagens aparecem sozinhas nos dois celulares:
+leiam em voz alta um para o outro, na ordem. Se forem as mesmas, toquem em **São as mesmas** nos dois celulares; cada um marca
+o outro por conta própria e diz que foi conferido **em uma chamada**. Se não forem, pode haver alguém no meio: não diga nada particular e tentem mais uma vez.
+As imagens são novas a cada vez, e ninguém pode escolhê-las. Diga sim só se você conhece a voz, porque uma voz pode ser
+falsificada. Pessoalmente é mais seguro, por isso só um contato conferido pessoalmente pode ajudar você com o Erevos Help. Os dois lados precisam de um {=Erevos} tão novo quanto este;
+não em um dispositivo conectado, nem em chamadas de grupo.
+
 Lado a lado, vocês podem conferir com códigos em vez de ler os dígitos: abaixo do número, cada celular mostra um
 código QR. Toque em **Tirar foto do código dela** e fotografe o código no celular da pessoa; depois deixe que ela faça
 o mesmo com o seu. Quando bate, a linha diz **Conferido pessoalmente**. Cada celular marca o outro só pelo que ele

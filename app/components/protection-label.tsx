@@ -19,7 +19,7 @@ import { Button, Sheet, Text } from './ui';
 // The most letters of it that fit beside the call buttons on a phone.
 const MOST_LETTERS = 24;
 
-export function ProtectionLabel({ level, name, short = false, onVerify, devicesAt = 0, pq }: {
+export function ProtectionLabel({ level, name, short = false, onVerify, devicesAt = 0, pq, onCall = false }: {
   level: Protection;
   /** Fewer words, beside a status; the sheet says it all. */
   short?: boolean;
@@ -34,13 +34,15 @@ export function ProtectionLabel({ level, name, short = false, onVerify, devicesA
    *  and tapped, either says so, with why not; null or none while it is not known, or a chat of
    *  another network, says nothing of it. */
   pq?: boolean | null;
+  /** Checked by the pictures of a call (lib/call-check.ts), not in person. */
+  onCall?: boolean;
 }) {
   const colors = useColors();
   const [open, setOpen] = useState(false);
   const changed = devicesAt > 0;
   const tone = changed ? 'warning' : PROTECTION_TONE[level];
   const color = tone === 'muted' ? colors.textMuted : colors[tone];
-  const told = protectionTold(level, name);
+  const told = protectionTold(level, name, onCall);
   if (changed) told.bad.unshift(devicesTold(name, devicesAt));
   const quantum = pqTold(pq);
   told.good.push(...quantum.good);

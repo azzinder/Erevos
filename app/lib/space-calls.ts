@@ -4,6 +4,7 @@
 
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { soon } from './call';
+import { checkHand } from './call-check';
 import { noteCame, sendNoted } from './call-notes';
 import type { CallSignal } from './call-signal';
 import { callLineMessage, CONTACT_PREFIX, keepTaped, type CallPlace } from './calls';
@@ -151,6 +152,19 @@ export const spaceCalls: CallPlace = {
         announceReceived();
       });
     };
+  },
+  check(peer) {
+    // The chats open as the call began, as what is recorded (keep): a mark never goes to another space's.
+    const open = spaceChats();
+    open.catch(() => undefined);
+    return checkHand(
+      async () => {
+        const { e2e } = await open;
+        if ((await spaceChats()).e2e !== e2e) throw new Error('Its chats closed.');
+        return e2e;
+      },
+      peer.slice(CONTACT_PREFIX.length),
+    );
   },
   name(peer) {
     // Filled in by the call screen from the space's contacts (see spaceCallName).

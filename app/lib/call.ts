@@ -4,6 +4,7 @@
 
 import { frameKeys, newFrameHalf, videoIsVp8, vp8Only, type FrameKeys } from './call-frames';
 import { wayIsStraight } from './call-quality';
+import { CallCheck, type CheckHand } from './call-check';
 import { CallHelp, type HelpHand } from './call-help';
 import { CallRecording, type TapeHand } from './call-record';
 import { MAX_SDP, type CallEnd, type CallSignal } from './call-signal';
@@ -263,6 +264,8 @@ export type CallEvents = {
   helper?(): Promise<string | null>;
   /** Keeps a piece of the call's recording in its chat, encrypted. Rejects when it could not. Without it a call is not recorded. */
   keep?(piece: Taped): Promise<void>;
+  /** What the chat does for a check of the contact by pictures (lib/call-check.ts). Without it there is none. */
+  check?: CheckHand;
 };
 
 export type CallOptions = {
@@ -731,6 +734,8 @@ export class Call {
   private theyTakeScreen = false;
   // They can be asked whether the call may be recorded (CallSignal's tap).
   private theyTakeTape = false;
+  // They can be checked by pictures (CallSignal's pic).
+  private theyTakeCheck = false;
   private screen: { open: OpenScreen; sender: Sender | null; camera: Track | null } | null = null;
   private screenBusy = false;
   private stopAsked: ScreenEnd | null = null;
@@ -771,6 +776,8 @@ export class Call {
   readonly help: CallHelp;
   /** The call's recording, on either side (lib/call-record.ts). */
   readonly recording: CallRecording;
+  /** Checking the contact by six pictures both phones show (lib/call-check.ts). */
+  readonly check: CallCheck;
 
   private constructor(id: string, outgoing: boolean, offer: string, options: CallOptions) {
     this.id = id;
@@ -802,6 +809,15 @@ export class Call {
       hand: () => this.tapeHand(),
       keep: (piece) => options.events.keep?.(piece) ?? Promise.reject(new Error('Nowhere to keep it.')),
     });
+    this.check = new CallCheck({
+      id,
+      outgoing,
+      say: (signal) => this.say(signal),
+      changed: () => this.changed(),
+      live: () => this.state === 'connected',
+      takes: () => this.theyTakeCheck,
+      hand: options.frames ? options.events.check : undefined,
+    });
   }
 
   /** Calls a contact. Throws if a call is already in progress. */
@@ -822,6 +838,7 @@ export class Call {
     call.theyTakeSaving = signal.sav === true;
     call.theyTakeScreen = signal.scr === true;
     call.theyTakeTape = signal.tap === true;
+    call.theyTakeCheck = signal.pic === true;
     call.theirHalf = signal.fk2 ?? '';
     current = call;
     call.wait(RING_MS, 'missed', true);
@@ -984,6 +1001,7 @@ export class Call {
       if (signal.sav) this.theyTakeSaving = true;
       if (signal.scr) this.theyTakeScreen = true;
       if (signal.tap) this.theyTakeTape = true;
+      if (signal.pic) this.theyTakeCheck = true;
       this.answeredAt = Date.now();
       this.set('connecting');
       this.wait(CONNECT_MS, 'failed', true);
@@ -1026,6 +1044,8 @@ export class Call {
       if (this.theyTakeScreen && this.state === 'connected') this.help.receive(signal);
     } else if (signal.kind === 'tape' || signal.kind === 'tapeok') {
       if (this.options.frames) this.recording.receive(signal);
+    } else if (signal.kind === 'check') {
+      if (this.options.frames) this.check.receive(signal);
     } else if (signal.kind === 'point' && this.sharing === 'on' && signal.n > this.heardPoint) {
       this.heardPoint = signal.n;
       const screens = this.options.rtc.screen;
@@ -1480,6 +1500,7 @@ export class Call {
     this.dropScreen();
     // Before the connection goes: what was recorded of it is kept.
     this.recording.drop();
+    this.check.drop();
     this.ended = { reason, byUs, ...(elsewhere ? { elsewhere } : {}) };
     this.state = 'ended';
     this.keys?.send.fill(0);
@@ -1547,9 +1568,9 @@ export class Call {
   }
 
   // Erevos's own calls say they take word of the other's screen being recorded, of their wish for
-  // less data, of their screen being shown, and of the call's own recording; XMPP's and Matrix's cannot.
-  private takes(): { rec?: true; sav?: true; scr?: true; tap?: true } {
-    return this.options.frames ? { rec: true, sav: true, scr: true, tap: true } : {};
+  // less data, of their screen being shown, of the call's own recording, and of a check by pictures; XMPP's and Matrix's cannot.
+  private takes(): { rec?: true; sav?: true; scr?: true; tap?: true; pic?: true } {
+    return this.options.frames ? { rec: true, sav: true, scr: true, tap: true, pic: true } : {};
   }
 
   // Once connected, Erevos's own call watches whether this phone's screen is being recorded, where

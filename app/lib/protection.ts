@@ -52,9 +52,9 @@ export function protectionLabel(level: Protection, short = false): string {
 }
 
 /** What the label says when tapped: what is kept from whom, and what is not, one line each. */
-export function protectionTold(level: Protection, name: string): { good: string[]; bad: string[] } {
+export function protectionTold(level: Protection, name: string, onCall = false): { good: string[]; bad: string[] } {
   const e2e = t('No one in between reads the messages, not the server either.');
-  if (level === 'verified') return { good: [e2e, t('You checked in person that it is {name}.', { name })], bad: [] };
+  if (level === 'verified') return { good: [e2e, onCall ? t('You checked on a call that it is {name}, by the same six pictures on both phones.', { name }) : t('You checked in person that it is {name}.', { name })], bad: [] };
   if (level === 'unverified')
     return {
       good: [e2e],

@@ -192,7 +192,7 @@ export function Joined({ face, name, verified = false, by, oneWay = false, onTou
   /** Whether they are checked in person already: added beside this phone by the same pictures (#134). */
   verified?: boolean;
   /** How: 'touch', the phones touched (#216), said as such and not as «surely them». */
-  by?: 'touch';
+  by?: 'touch' | 'call';
   /** By touch, theirs came but theirs never said it took this one's: said, with touching again or the QR code. */
   oneWay?: boolean;
   onTouchAgain?: () => void;
@@ -223,7 +223,7 @@ export function Joined({ face, name, verified = false, by, oneWay = false, onTou
       </Text>
       <View style={[styles.state, { borderRadius: radius.chip, backgroundColor: verified ? withAlpha(colors.success, 0.16) : colors.surfaceAlt }]}>
         <Text variant="label" color={verified ? colors.success : colors.textMuted}>
-          {verified ? `✓ ${by === 'touch' ? t('Verified by touch') : t('Verified')}` : t('Added')}
+          {verified ? `✓ ${by === 'touch' ? t('Verified by touch') : by === 'call' ? t('Verified on a call') : t('Verified')}` : t('Added')}
         </Text>
       </View>
       {oneWay ? (
@@ -238,6 +238,8 @@ export function Joined({ face, name, verified = false, by, oneWay = false, onTou
       <Text tone="muted" style={styles.center}>
         {verified && by === 'touch'
           ? t('Its link came from the phone you touched. What you write to each other is end-to-end encrypted.')
+          : verified && by === 'call'
+          ? t('Verified on a call, by the same six pictures on both phones. What you write to each other is end-to-end encrypted.')
           : verified
           ? t('Verified in person, so it is surely them. What you write to each other is end-to-end encrypted.')
           : t('What you write to each other is end-to-end encrypted. To be sure it is them, verify when you meet: in the chat, tap their name, then Safety number.')}

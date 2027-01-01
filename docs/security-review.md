@@ -47,6 +47,7 @@ Left for later: Nostr (`crates/erevos-nostr`), Tor (`crates/erevos-tor`), import
 | Post-quantum ratchet | ML-KEM-768 epochs, keys and ciphertexts sent in 96-byte pieces in a 110-byte authenticated field of every packet; each message key mixed with its epoch's key by HKDF-SHA256. On once both sides' Erevos say they read it. Starts over in a later generation after a restore. Spec: [spqr.md](spqr.md). | `spqr.rs`, `conversation.rs` |
 | Padding | ISO/IEC 7816-4 to 256, 1024, 4096 or 16384 bytes | `padding.rs` |
 | Safety number | SHA-512 over `erevos safety number v1` and both X25519 identity keys, sorted; 60 digits | `conversation.rs` `safety_number` |
+| Six pictures in a call | SHA-256 over the call's id, 32 random bytes of each side (the first side's committed to before it sees the other's), both X25519 identity keys, and both ML-DSA keys where both phones hold them; 6 × 6 bits. Spec: [protocol.md](protocol.md) §10.4 | `app/lib/call-check.ts` |
 | Packets sealed again for the relay | AES-256-GCM, a key per contact derived from the account and the contact's identity, 16-byte HMAC mark of the nonce to find the sender | `app/lib/sealed-packet.ts` |
 | Two-hop sending | X25519 to the destination relay's key, and ML-KEM-768 to the key it proved (version 2), a fresh key per request, ChaCha20-Poly1305 with a zero nonce | `crates/erevos-core/src/relay_seal.rs` |
 | Channel to a relay | Noise NK-like with X25519, and a fresh ML-KEM-768 key of the relay's per connection when both offer it | `crates/erevos-core/src/relay_channel.rs` |

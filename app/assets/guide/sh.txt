@@ -1206,6 +1206,13 @@ razgovoru i ponovo dodajte link, skeniran s telefona te osobe. Kad ta osoba pove
 njenih uređaja posljednji put promijenio: vaše poruke idu i na svako mjesto s tog popisa, pa ako ona tada nije
 povezala ili odvojila uređaj, pitajte je.
 
+Ako ste daleko, nazovite kontakt iz razgovora i u pozivu dodirnite **Provjeri**. Na oba telefona se sama pojavi šest slika:
+pročitajte ih naglas jedno drugome, redom. Ako su iste, dodirnite **Iste su** na oba telefona; svaki označava
+drugi za sebe i kaže da je provjereno **u pozivu**. Ako nisu, možda je neko između: ne govorite ništa privatno i pokušajte još jednom.
+Slike su svaki put nove i niko ih ne može izabrati. Recite da samo ako poznajete glas, jer se glas može
+lažirati. Uživo je sigurnije, zato vam s aplikacijom Erevos Help može pomoći samo kontakt provjeren uživo. Obje strane trebaju {=Erevos} nov kao ovaj;
+ne na povezanom uređaju, ni u grupnim pozivima.
+
 Jedan pored drugog, možete provjeriti i kodovima umjesto čitanja cifara: ispod broja svaki telefon prikazuje QR kod.
 Dodirnite **Fotografirajte njihov kod** i fotografirajte kod na telefonu te osobe, a zatim neka ona učini isto s vašim.
 Kad se podudara, red kaže **Provjereno uživo**. Svaki telefon označava drugi samo po onome što je sam vidio, i ništa

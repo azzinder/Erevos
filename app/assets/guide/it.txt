@@ -1251,6 +1251,13 @@ di quella chat, e aggiungi di nuovo il link, scansionato dal suo telefono. Quand
 anche quando è cambiato l’ultima volta l’elenco dei suoi dispositivi: i tuoi messaggi vanno anche a ogni voce di
 quell’elenco, quindi se in quel momento non ne ha collegato o scollegato uno, chiediglielo.
 
+Se siete lontani, chiama il contatto dalla chat e tocca **Verifica** nella chiamata. Su entrambi i telefoni compaiono da sole sei immagini:
+leggetele ad alta voce, in ordine. Se sono le stesse, toccate **Sono le stesse** su entrambi i telefoni; ognuno segna
+l’altro per conto suo e dice che è stato verificato **in una chiamata**. Se non lo sono, forse qualcuno è in mezzo: non dire nulla di privato e provate ancora una volta.
+Le immagini sono nuove ogni volta, e nessuno può sceglierle. Di’ di sì solo se conosci la voce, perché una voce si può
+imitare. Di persona è più sicuro, perciò solo un contatto verificato di persona può aiutarti con Erevos Help. Entrambe le parti hanno bisogno di un {=Erevos} recente quanto questo;
+non su un dispositivo collegato, né nelle chiamate di gruppo.
+
 Uno accanto all’altro, potete verificare con i codici invece di leggere le cifre: sotto il numero ogni telefono
 mostra un codice QR. Tocca **Fotografa il suo codice** e fotografa il codice sul suo telefono, poi lascia che faccia
 lo stesso con il tuo. Quando corrisponde, la riga dice **Verificato di persona**. Ogni telefono segna l’altro solo in

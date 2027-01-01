@@ -1319,6 +1319,13 @@ téléphone. Dès que ton contact a associé un appareil, il dit aussi quand la 
 dernière fois : tes messages vont aussi à chaque élément de cette liste, donc s’il n’a pas associé ou dissocié
 d’appareil à ce moment-là, demande-lui.
 
+Si vous êtes loin l’un de l’autre, appelle le contact depuis la discussion et touche **Vérifier** dans l’appel. Six images s’affichent d’elles-mêmes sur les deux téléphones :
+lisez-les à voix haute, dans l’ordre. Si ce sont les mêmes, touchez **Ce sont les mêmes** sur les deux téléphones ; chacun marque
+l’autre de son côté et indique que c’était **lors d’un appel**. Sinon, quelqu’un est peut-être entre vous : ne dis rien de privé et réessayez une fois.
+Les images sont nouvelles à chaque fois, et personne ne peut les choisir. Dis oui seulement si tu connais la voix, car une voix peut être
+imitée. En personne, c’est plus sûr : seul un contact vérifié en personne peut donc t’aider avec Erevos Help. Les deux côtés ont besoin d’un {=Erevos} aussi récent que celui-ci ;
+pas sur un appareil associé, ni dans les appels de groupe.
+
 Côte à côte, vous pouvez vérifier avec des codes au lieu de lire les chiffres : sous le numéro, chaque téléphone
 montre un code QR. Touchez **Photographier son code** et photographiez le code de son téléphone, puis laissez-le faire
 de même avec le vôtre. Quand ça correspond, la ligne indique **Vérifié en personne**. Chaque téléphone marque l’autre

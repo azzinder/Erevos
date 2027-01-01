@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { Call, currentCall, OFFER_FRESH_MS, offerMissed, offersBeyond, otherCallOn, relayToAnswer, type Rtc } from './call';
+import type { CheckHand } from './call-check';
 import { TAPED } from './call-lines';
 import type { CallSignal } from './call-signal';
 import { askAnew, glanceNow } from './contact-queues';
@@ -38,6 +39,9 @@ export type CallPlace = {
   /** Asked as a call begins: what keeps each piece of its recording in the chat, encrypted (keepTaped), in the
    *  very chats that were open then; that rejects when it could not. Erevos's own calls alone have it. */
   keep?(peer: string, mine: boolean): (piece: Taped) => Promise<void>;
+  /** What the contact's chat does for a check by pictures in a call (lib/call-check.ts), asked as the call begins, of the
+   *  very chats that were open then. Erevos's own calls alone have it. */
+  check?(peer: string): CheckHand;
   /** The contact's name as the chat shows it. */
   name(peer: string): string;
   /** A hidden contact's call answered with its hidden chats closed (app/chat.tsx `callOnly`): the call shows no name and no face. */
@@ -167,6 +171,8 @@ function events(place: CallPlace, peer: string, mine: boolean) {
   const identity = identityOf(peer);
   return {
     keep: place.nameless ? undefined : place.keep?.(peer, mine),
+    // A call with no name shown says none, so no one can be checked in it.
+    check: place.nameless ? undefined : place.check?.(peer),
     send: (signal: CallSignal) => place.send(identity, signal),
     offer: place.offer ? () => place.offer!(identity) : undefined,
     addMedia: place.addMedia ? (id: string, sdp: string) => place.addMedia!(identity, id, sdp) : undefined,

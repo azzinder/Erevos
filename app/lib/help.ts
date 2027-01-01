@@ -36,11 +36,11 @@ export function helperName(e2e: Pick<E2E, 'mayHelp' | 'contacts'>, identity: str
 /** One checked in person, and whether they may ask. Hidden contacts are kept apart from these, so none is here. */
 export type Helper = { identity: string; name: string; may: boolean };
 
-export function helpersOf(e2e: Pick<E2E, 'mayHelp' | 'contacts' | 'verifiedAt' | 'onLinkedDevice'>): Helper[] {
+export function helpersOf(e2e: Pick<E2E, 'mayHelp' | 'contacts' | 'metInPerson' | 'onLinkedDevice'>): Helper[] {
   if (e2e.onLinkedDevice()) return [];
   return e2e
     .contacts()
-    .filter((c) => !c.request && !!c.name && e2e.verifiedAt(c.identity) > 0)
+    .filter((c) => !c.request && !!c.name && e2e.metInPerson(c.identity))
     .map((c) => ({ identity: c.identity, name: c.name, may: e2e.mayHelp(c.identity) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

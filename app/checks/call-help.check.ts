@@ -349,7 +349,7 @@ test('only one checked in person, on the account’s own phone, can be let ask',
   const of = (linked: boolean) => ({
     onLinkedDevice: () => linked,
     contacts: () => people as never,
-    verifiedAt: (id: string) => people.find((p) => p.identity === id)?.checked ?? 0,
+    metInPerson: (id: string) => (people.find((p) => p.identity === id)?.checked ?? 0) > 0,
     mayHelp: (id: string) => people.some((p) => p.identity === id && p.help && p.checked > 0 && !p.request),
   });
   assert.deepEqual(helpersOf(of(false)).map((p) => [p.identity, p.may]).sort(), [['a', true], ['b', false]]);

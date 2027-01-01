@@ -749,6 +749,32 @@ minutes at most, and is never a file that is not encrypted. An app that dies in 
 No picture is recorded. The recording goes in no message, nor to one's own linked devices, but it is in the backups of
 whoever recorded, encrypted, as voice messages are.
 
+### 10.4 Six pictures to check a contact in a call (`app/lib/call-check.ts`)
+
+Two people far apart check each other's keys by reading six pictures aloud. The signals, in the chat's encrypted messages:
+
+- **`pic`** in an offer or an answer: this side can be checked. Without it from both, there is none.
+- **`check`** `{ do, c, … }`, where `c` names the check: `ask` `{ q }`, from whoever begins, A; `share` `{ r, q }`, from the other, B;
+  `open` `{ r }`, from A. Then `same` or `differ`, what each owner said, or `no`: given up, or it cannot be done there.
+
+`r` is 32 random bytes of each side, and `q` says that the side holds both accounts' ML-DSA keys (§2). With `H(x, y, …)`
+SHA-256 over each part with its length before it (4 bytes, big-endian):
+
+    c        = H("erevos call check v1 commit", call id, r_A, q_A)
+    pictures = H("erevos call check v1 pictures", call id, r_A, r_B, IK_A, IK_B, q_A ‖ q_B [, PQ_A, PQ_B])
+
+Each side puts in the X25519 identity keys as it holds them, its own and the other's, and the ML-DSA keys when `q_A` and
+`q_B` are both set. The low 6 bits of the first six bytes are the pictures, of 64. B shows them only once `r_A` and its own
+word of `q_A` give `c`; A answers the first `share` alone.
+
+Someone in between, whose keys the two phones hold for each other, runs one check with each. A is held to `r_A` before
+it sees `r_B`, and B gives `r_B` before `r_A` is opened, so neither half can be chosen to fit: each check is one guess in
+2^36, and a call takes five. When both begin at once, the check of whoever made the call goes on.
+
+The yes of an owner counts once the pictures were on the screen for 3 seconds, and marks the contact on that phone alone, as
+checked on a call (`verifiedBy: 'call'`). A `differ` from either side takes such a mark off. It never replaces nor removes a
+mark made in person, and does not let a contact help on the phone (§10.2). What it rests on is that the two know each other's voice and hear it live.
+
 ## 11. Messages straight between two phones (`app/lib/straight-road.ts`, `app/lib/typing-links.ts`)
 
 In SPEED, while a contact's chat shows, they show online and this phone does to them («Last seen» on), the two phones make a WebRTC connection with data channels

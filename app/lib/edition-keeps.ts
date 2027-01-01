@@ -17,6 +17,7 @@ export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
   "360p for your picture. Their Erevos is too old to make theirs smaller too.",
   "The Erevos of {name} is too old to be asked, so this call cannot be recorded. Once it is updated, this works.",
   "The Erevos of {name} is too old to show your screen there. Once it is updated, this works.",
+  "The Erevos of {name} is too old for this. Once it is updated, you can verify each other in a call.",
   "Talk in Erevos",
   "**Talk in Erevos, from a number or a contact** (Android): in the Phone, in your SMS and on a contact's card, **Talk in Erevos** opens the chat of whoever has the number. If nobody in your chats has it, it writes them an invite by SMS, for you to send or not. Only your phone looks for the number.",
   "Not in your Erevos chats yet.",

@@ -78,6 +78,6 @@ export const newChatText: Record<string, string> = {
   "Connect with a QR code": "Conectar con un código QR",
   'Is this surely {name}?':
     '¿Es seguro que es {name}?',
-  'Your messages are encrypted, but a name alone is no proof of who they are. When you meet, take a photo of the code on their phone. On a call, compare the safety number.':
-    'Vuestros mensajes están cifrados, pero un nombre por sí solo no prueba quién es. Cuando os veáis, haz una foto del código de su teléfono. En una llamada, comparad el número de seguridad.',
+  'Your messages are encrypted, but a name alone is no proof of who they are. When you meet, take a photo of the code on their phone. Far away, tap Verify in a call with them.':
+    'Vuestros mensajes están cifrados, pero un nombre por sí solo no prueba quién es. Cuando os veáis, haz una foto del código de su teléfono. Si está lejos, toca Verificar en una llamada con esa persona.',
 };

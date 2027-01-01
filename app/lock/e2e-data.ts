@@ -297,8 +297,9 @@ export type Contact = {
    *  this one on its own, by the code this one shows. */
   verified?: number;
   /** How `verified` came, when not by their QR code or by the pictures of They are beside me:
-   *  'touch', the two phones touched (#216, lib/nfc-touch.ts). Only this phone knows it. */
-  verifiedBy?: 'touch';
+   *  'touch', the two phones touched (#216, lib/nfc-touch.ts); 'call', by the
+   *  six pictures of a call (lib/call-check.ts), which is not in person. Only this phone knows it. */
+  verifiedBy?: 'touch' | 'call';
   /** With `verified` by their QR code: both accounts' ML-DSA keys (#228) were compared too, as both
    *  phones held them (lib/verify-code.ts version 2). Missing when either half was left unchecked. */
   verifiedPq?: true;
@@ -1012,7 +1013,7 @@ function checkedContact(value: unknown): Contact | null {
     ...(checkedMine(v.mine) ? { mine: checkedMine(v.mine)! } : {}),
     ...(isTime(v.knows) ? { knows: v.knows } : {}),
     ...(isTime(v.verified) && v.verified > 0 ? { verified: v.verified } : {}),
-    ...(isTime(v.verified) && v.verified > 0 && v.verifiedBy === 'touch' ? { verifiedBy: 'touch' as const } : {}),
+    ...(isTime(v.verified) && v.verified > 0 && (v.verifiedBy === 'touch' || v.verifiedBy === 'call') ? { verifiedBy: v.verifiedBy } : {}),
     ...(isTime(v.verified) && v.verified > 0 && v.verifiedPq === true ? { verifiedPq: true as const } : {}),
     ...(isTime(v.devicesAt) && v.devicesAt > 0 ? { devicesAt: v.devicesAt } : {}),
     ...(isTime(v.devicesSeen) && v.devicesSeen > 0 ? { devicesSeen: v.devicesSeen } : {}),

@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { isFrameHalf } from './call-frames';
+import { decodeCheck, type CheckSignal } from './call-check';
 import { checkedAct, isHelpEnd, type HelpAct, type HelpEnd } from './call-help';
 
 // What two phones say to each other to set up a call, inside end-to-end encrypted messages
@@ -35,9 +36,10 @@ export type CallSignal =
   // on (below); one from before says nothing of it, and is sent none.
   // `fk2`: this side's half of the frame key (lib/call-frames.ts), hex; none from a phone that cannot.
   // `rec`: it takes `recording` below; `sav`: it takes `saving`; `scr`: it takes `screen` and `point`,
-  // and a `reoffer` that adds a screen; `tap`: it can be asked whether the call may be recorded (`tape`).
-  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk2?: string; rec?: true; sav?: true; scr?: true; tap?: true }
-  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk2?: string; rec?: true; sav?: true; scr?: true; tap?: true }
+  // and a `reoffer` that adds a screen; `tap`: it can be asked whether the call may be recorded (`tape`);
+  // `pic`: it can be checked by pictures (`check`).
+  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk2?: string; rec?: true; sav?: true; scr?: true; tap?: true; pic?: true }
+  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk2?: string; rec?: true; sav?: true; scr?: true; tap?: true; pic?: true }
   // Ringing on their phone now: the caller hears it ring rather than wait in silence.
   | { id: string; kind: 'ringing' }
   // `by`: from the caller, which device of the account called answered (`taken`) or turned it down:
@@ -76,13 +78,15 @@ export type CallSignal =
   // offer or answer said `tap`.
   | { id: string; kind: 'tape'; do: 'ask' | 'on' | 'off'; n: number }
   // The other's yes or no to the asking numbered `of`; a no after a yes stops the recording.
-  | { id: string; kind: 'tapeok'; yes: boolean; of: number };
+  | { id: string; kind: 'tapeok'; yes: boolean; of: number }
+  // The two check each other by six pictures (lib/call-check.ts). Said only to a phone whose offer or answer said `pic`.
+  | CheckSignal;
 
 /** Longest session description sent: it must fit in one message with room to spare. */
 export const MAX_SDP = 12_000;
 
-// The frame key's half, and whether it takes word of recording, of less data, of a shared screen, and of the call's own recording.
-const also = (v: Record<string, unknown>) => ({ ...(isFrameHalf(v.fk2) ? { fk2: v.fk2 } : {}), ...(v.rec === true ? { rec: true as const } : {}), ...(v.sav === true ? { sav: true as const } : {}), ...(v.scr === true ? { scr: true as const } : {}), ...(v.tap === true ? { tap: true as const } : {}) });
+// The frame key's half, and whether it takes word of recording, of less data, of a shared screen, of the call's own recording, and of a check by pictures.
+const also = (v: Record<string, unknown>) => ({ ...(isFrameHalf(v.fk2) ? { fk2: v.fk2 } : {}), ...(v.rec === true ? { rec: true as const } : {}), ...(v.sav === true ? { sav: true as const } : {}), ...(v.scr === true ? { scr: true as const } : {}), ...(v.tap === true ? { tap: true as const } : {}), ...(v.pic === true ? { pic: true as const } : {}) });
 
 const ENDS: CallEnd[] = ['hangup', 'decline', 'busy', 'missed', 'failed', 'taken'];
 const isBy = (v: unknown): v is string => typeof v === 'string' && (v === '' || /^[0-9a-f]{64}$/.test(v));
@@ -141,6 +145,8 @@ export function decodeCall(value: unknown): CallSignal | null {
       return (v.do === 'ask' || v.do === 'on' || v.do === 'off') && isCount(v.n) ? { id, kind: 'tape', do: v.do, n: v.n } : null;
     case 'tapeok':
       return typeof v.yes === 'boolean' && isCount(v.of) ? { id, kind: 'tapeok', yes: v.yes, of: v.of } : null;
+    case 'check':
+      return decodeCheck(id, v);
     case 'end':
       if (!ENDS.includes(v.reason as CallEnd)) return null;
       // One answered elsewhere says where; without it, it says nothing.

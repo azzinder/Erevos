@@ -89,7 +89,7 @@ test('post-quantum or not, by the real state: «PQ» only when it is, tapped, wh
   const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
   assert.match(chat, /\.pqWith\(selectedIdentity\)/);
   assert.match(chat, /\}, \[e2e, selectedIdentity, messages\.length, contacts\]\);/);
-  assert.match(chat, /devicesAt=\{selectedDevicesAt\} pq=\{pqNow\} \/>/);
+  assert.match(chat, /devicesAt=\{selectedDevicesAt\} pq=\{pqNow\} onCall=\{selectedOnCall\} \/>/);
   // Asked after the screen's last early return, so the hooks keep their order.
   assert.ok(chat.indexOf('const [selectedPq, setSelectedPq]') > chat.indexOf('const selectedProtection: Protection'));
   const group = readFileSync(new URL('../components/group-chat.tsx', import.meta.url), 'utf8');

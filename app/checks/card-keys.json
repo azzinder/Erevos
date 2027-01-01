@@ -737,7 +737,7 @@
 "Your chats are still opening. Try again in a moment.",
 "Your contacts here see the exact time you last had these hidden chats open, and you see theirs. It goes end-to-end encrypted to them only, never to the server. Only in these hidden chats, with a time of their own: the space’s chats have their own switch.",
 "Your contacts see the exact time you last had Erevos open, and you see theirs. It goes end-to-end encrypted to them only, never to the server. In all chats of this space; hidden chats have their own switch.",
-"Your messages are encrypted, but a name alone is no proof of who they are. When you meet, take a photo of the code on their phone. On a call, compare the safety number.",
+"Your messages are encrypted, but a name alone is no proof of who they are. When you meet, take a photo of the code on their phone. Far away, tap Verify in a call with them.",
 "Your messages to them go over LoRa only when the server cannot be reached, or when their messages came over LoRa within the last hour.",
 "Your next voice message goes to be heard once. Hold the microphone to record it.",
 "Your radio could not send it in time, or was unlinked first: it did not go over LoRa. Send it again once the radio is linked.",

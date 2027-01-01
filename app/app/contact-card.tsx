@@ -599,7 +599,7 @@ export default function ContactCardScreen() {
           </Row>
           {/* The shield only once checked in person (UI review 12-13); else how to check them. */}
           <Text variant="caption" tone={checked ? 'muted' : 'faint'}>
-            {checked ? t('Verified in person, so it is surely them.') : t('Not verified in person yet: in their chat, open the details, then Safety number.')}
+            {checked && person?.onCall ? t('Verified on a call, by the same six pictures on both phones.') : checked ? t('Verified in person, so it is surely them.') : t('Not verified in person yet: in their chat, open the details, then Safety number.')}
           </Text>
           {!onlyChat && person?.name && person.name !== card.name ? <Text>{t('The Erevos contact {name}', { name: person.name })}</Text> : null}
           <Text variant="caption" tone="muted" selectable>

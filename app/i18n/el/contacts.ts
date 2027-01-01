@@ -233,7 +233,6 @@ export const contacts: Record<string, string> = {
   'Erevos contacts': 'Επαφές Erevos',
   'Erevos contact': 'Επαφή Erevos',
   'with an Erevos chat': 'με συνομιλία στο Erevos',
-  "verified in person": "επαληθευμένη από κοντά",
   "Verified in person, so it is surely them.": "Επαληθεύτηκε από κοντά, άρα είναι σίγουρα αυτό το άτομο.",
   "Not verified in person yet: in their chat, open the details, then Safety number.": "Δεν έχει επαληθευτεί ακόμα από κοντά: στη συνομιλία σας άνοιξε τις λεπτομέρειες και μετά Αριθμός ασφαλείας.",
   'No Erevos contacts yet. Add one in Chat, with their link or QR code.':

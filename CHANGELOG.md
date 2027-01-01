@@ -17,6 +17,10 @@ and 0.1.15 never came out.
   server sees only the encrypted copies for linked devices. Where they cannot go so, they go through the server by
   themselves. Your contact's phone then sees your internet address, even with **Say when I am writing** off; with
   **Last seen** off no link is offered or answered. Both sides need this version (#289, #291).
+- **Verify someone far away, in a call**: **Verify** in an Erevos call between two shows six pictures on both phones, to read
+  to each other. If they are the same no one is in between, and each phone marks the other **Verified on a call**. They
+  are new each time, and nobody can choose them. Say yes only to a voice you know: one can be faked, so in person is
+  surer, and only a contact checked in person can use Erevos Help. Both sides need this version; not on a linked device (#303).
 - **Record a call** (Android, computer and browser): in an Erevos call between two, **Record call** asks the other side
   first, and nothing is recorded before their yes. Both screens say it the whole time and either side can stop it. Only
   the sound, in the chat as a voice message of its own, encrypted, and in the backups of whoever recorded. Both sides need

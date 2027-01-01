@@ -656,7 +656,7 @@ const ContactRow = memo(function ContactRow({ card, first, last, indexed, birthd
   const onlyErevos = !card.phone && !card.sealed;
   const detail = born ? birthdayComing(born, new Date()) : card.phones[0]?.value || card.emails[0]?.value || card.company || (onlyErevos ? t('Erevos contact') : '');
   const sealed = card.sealed !== null && !hidden;
-  const label = [card.name, card.starred ? t('favourite') : '', sealed ? t('only in Erevos') : '', card.verified ? t('verified in person') : card.erevos ? t('with an Erevos chat') : ''].filter(Boolean).join(', ');
+  const label = [card.name, card.starred ? t('favourite') : '', sealed ? t('only in Erevos') : '', card.verified ? t('verified') : card.erevos ? t('with an Erevos chat') : ''].filter(Boolean).join(', ');
   return (
     <Pressable
       onPress={onPress ?? (() => router.push(cardHref(card, hidden)))}

@@ -12,6 +12,7 @@ import { isReactionEmoji, isTag, newTag } from '../lock/history';
 import * as core from './core';
 import { fileSaid, readFileSaid, type FileOffer } from './attachments';
 import { acts, carriedOf, toCarry, type Carried } from './chat-parts';
+import type { CheckKeys } from './call-check';
 import { decodeCall, type CallSignal } from './call-signal';
 import { decodeGroup, encodeGroup, type GroupSignal } from './group-signal';
 import { isVoicePart, splitVoice, voiceIdOf, type VoicePart } from './voice';
@@ -248,6 +249,11 @@ const isHi = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{32
 // The `fa` a first message says: now, but later than the one before it, so two started in the same
 // millisecond still say which came last.
 let lastFirst = 0;
+/** Checked with the two people side by side: by code, touch, or the pictures of phones nearby, and not by those of a call. */
+function metInPerson(contact: Contact): boolean {
+  return !!contact.verified && contact.verifiedBy !== 'call';
+}
+
 /** The contact with the question of their chat (Contact.toCheck) answered: checked, or put off. */
 function checkedOnce(contact: Contact): Contact {
   const { toCheck: _toCheck, ...rest } = contact;
@@ -2918,7 +2924,7 @@ export class E2E {
   /** Whether a contact may ask to help on this phone (Contact.help): only one checked in person, on the account's own phone. */
   mayHelp(identity: string): boolean {
     const contact = this.find(identity);
-    return contact?.help === true && !!contact.verified && !contact.request && !this.onLinkedDevice();
+    return contact?.help === true && metInPerson(contact) && !contact.request && !this.onLinkedDevice();
   }
 
   /** Lets a contact ask to help on this phone, or no longer. Refused for one whose key was not checked in person. */
@@ -2926,7 +2932,7 @@ export class E2E {
     return this.run(async () => {
       const contact = this.find(identity);
       if (!contact) throw new Error(t('No such contact.'));
-      if (on && (!contact.verified || contact.request || this.onLinkedDevice())) throw new Error(t('Only a contact you verified in person can be chosen.'));
+      if (on && (!metInPerson(contact) || contact.request || this.onLinkedDevice())) throw new Error(t('Only a contact you verified in person can be chosen.'));
       const { help: _was, ...rest } = contact;
       await this.save(this.withContact(on ? { ...rest, help: true as const } : rest));
     });
@@ -3520,10 +3526,45 @@ export class E2E {
     return !!contact?.verified && contact.verifiedPq === true;
   }
 
-  /** How it was checked, when by touching phones (#216): 'touch'; '' otherwise, or while not checked. */
-  verifiedBy(identity: string): 'touch' | '' {
+  /** How it was checked: 'touch' by touching phones (#216), 'call' by the pictures of a call (lib/call-check.ts); '' otherwise, or while not checked. */
+  verifiedBy(identity: string): 'touch' | 'call' | '' {
     const contact = this.find(identity);
-    return contact?.verified && contact.verifiedBy === 'touch' ? 'touch' : '';
+    return (contact?.verified && contact.verifiedBy) || '';
+  }
+
+  /** Whether it was checked with the two people side by side, not on a call, where a voice can be imitated. */
+  metInPerson(identity: string): boolean {
+    const contact = this.find(identity);
+    return !!contact && metInPerson(contact);
+  }
+
+  /** The keys a check in a call makes its pictures from (lib/call-check.ts); null where a contact cannot be
+   *  checked: a linked device, whose mark the account's phone would not know, or one who only asks to write. */
+  async checkKeys(identity: string): Promise<CheckKeys | null> {
+    const contact = this.find(identity);
+    if (!contact || contact.request || this.onLinkedDevice()) return null;
+    const [ownPq, theirPq] = await this.pqKeysFor(contact);
+    return { own: contact.ownIdentity || this.identityHex(), theirs: identity, ownPq, theirPq };
+  }
+
+  /** Marks a contact checked by the pictures of a call; `pq`: with both ML-DSA keys. One checked in person
+   *  stays so, as the stronger of the two, and only takes in that their devices changed. */
+  markOnCall(identity: string, pq: boolean, now = Date.now()): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (!contact || contact.request || this.onLinkedDevice()) throw new Error(t('No such contact.'));
+      if (metInPerson(contact)) {
+        if (contact.devicesAt) await this.save(this.withContact({ ...contact, devicesSeen: Math.max(now, contact.devicesAt) }));
+        return;
+      }
+      const { verifiedPq: _pq, ...rest } = checkedOnce(contact);
+      await this.save(this.withContact({ ...rest, verified: now, verifiedBy: 'call', ...(pq ? { verifiedPq: true as const } : {}) }));
+    });
+  }
+
+  /** Takes off a mark a call gave, as the pictures of one were not the same; one given in person stays. */
+  async unmarkOnCall(identity: string): Promise<void> {
+    if (this.verifiedBy(identity) === 'call') await this.unverify(identity);
   }
 
   /**
@@ -3550,12 +3591,14 @@ export class E2E {
    * owners saw the same six pictures on both screens (lib/near-pair.ts), which says no phone sat
    * between the two as the contact link came (#134); or once the two phones touched (#216, `by`
    * 'touch'), which says the link came from a phone a few centimetres away, and is said so. One
-   * checked already keeps its day and its way.
+   * checked in person already keeps its day and its way; one checked on a call is in person from now.
    */
   markVerified(identity: string, now = Date.now(), by?: 'touch'): Promise<void> {
     return this.run(async () => {
       const contact = this.find(identity);
-      if (contact && !contact.verified) await this.save(this.withContact({ ...checkedOnce(contact), verified: now, ...(by ? { verifiedBy: by } : {}) }));
+      if (!contact || metInPerson(contact)) return;
+      const { verifiedBy: _by, verifiedPq: _pq, ...rest } = checkedOnce(contact);
+      await this.save(this.withContact({ ...rest, verified: now, ...(by ? { verifiedBy: by } : {}) }));
     });
   }
 

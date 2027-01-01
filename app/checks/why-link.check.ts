@@ -61,5 +61,5 @@ test('the link: the guide’s words in the app’s language, nothing where there
   assert.match(read('../app/tor.tsx'), /<WhyLink id="tor" \/>/);
   assert.match(read('../app/permissions.tsx'), /<Text variant="title">\{t\('Permissions'\)\}<\/Text>\s*\{\/\*[^*]*\*\/\}\s*\{WEB \? null : <WhyLink id="permissions" \/>\}/);
   assert.match(read('../app/backup.tsx'), /<WhyLink id="backup" \/>\s*\{CAN_AUTO_BACKUP \? \(\s*<BackupHealthCard/);
-  assert.match(read('../app/chat.tsx'), /no one is in between\.'\)\}\s*<\/Text>\s*<WhyLink id="safety" \/>/);
+  assert.match(read('../app/chat.tsx'), /show six pictures to compare\.'\)\}\s*<\/Text>\s*\)\}\s*<WhyLink id="safety" \/>/);
 });

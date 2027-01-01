@@ -33,7 +33,8 @@ cryptography. Do not rely on it to protect anyone yet.
   its own, and locks again when you leave it.
 - **Checking and introducing contacts.** Besides comparing a safety number, two phones can scan
   each other's QR codes under **Safety number**; each marks the contact **Checked in person**, with
-  the day, on its own phone only. Nothing is sent, so a contact cannot claim to be checked.
+  the day, on its own phone only. Nothing is sent, so a contact cannot claim to be checked. Far apart, **Verify** in a
+  call shows six pictures on both phones to read to each other; such a contact is marked checked **on a call**.
   **Introduce to a contact** asks two of your contacts, each in its own chat with you, and only if
   both say yes do they become contacts (a week to answer, at most). Whoever introduces could pass
   someone else off, so the new contact's safety number is checked as any other.

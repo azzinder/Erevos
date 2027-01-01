@@ -419,6 +419,12 @@ Shizuku, an app the owner installs and starts, to run one part of Erevos (`TapeH
   In the space it is encrypted as voice messages are, and in the backups.
 - **The phone company** carries a phone call and can hear it, as ever.
 
+## A contact checked in a call
+
+Six pictures, the same on both phones, say that nobody put keys of their own between the two accounts, except by a guess of one in 2^36 in
+each check. They say nothing of who speaks: whoever imitates a known voice, live, or holds the other person's unlocked phone, passes. So Erevos says
+«checked on a call» and never «in person», and a contact checked only so cannot help on the phone.
+
 ## The Agenda and calendars from elsewhere
 
 Events, reminders and agreed appointments are encrypted in the space, beside the notes. Android is told only when to wake

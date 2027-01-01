@@ -44,6 +44,8 @@ the server built (`node checks/build-core.mjs`); without them they are skipped, 
 | With **Never without the VPN**, nothing goes while the VPN starts or is down | `app/lib/vpn.ts` | `app/checks/vpn.check.ts` “holds what is sent while the VPN starts or is down” |
 | An Erevos call is recorded only after the other side said yes | `app/lib/call-record.ts` | `app/checks/call-record.check.ts` “nothing is taken before their yes” |
 | An ordinary phone call recorded with Erevos locked is opened only by the space it was made for | `app/lock/phone-tapes.ts` | `app/checks/phone-tapes.check.ts` “comes into the space it was made for, and only there” |
+| A contact is marked checked in a call only after both phones showed the same six pictures, which nobody can choose, and its owner said so | `app/lib/call-check.ts` | `app/checks/call-check.check.ts` “whoever began is held to its part” |
+| Two people who came by two links with a name are given nothing that says both are one person's: no shared key, queue, name, number or group | `app/lib/e2e.ts` | `app/checks/named-links.check.ts` “nothing that says both are one person” |
 
 ## The phone in someone else's hands
 

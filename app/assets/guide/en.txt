@@ -1174,6 +1174,13 @@ in person or on a call: if they match, no one is in between. If they differ, do 
 link again, scanned from their own phone. Once they have linked a device, it also says when the list of their devices
 last changed: your messages go to each place in it too, so if they did not link or unlink one then, ask them.
 
+Far from each other, call them from the chat and tap **Verify** in the call. Six pictures show on both phones by themselves:
+read them aloud to each other, in order. If they are the same, tap **They are the same** on both phones; each marks
+the other on its own, and says it was checked **on a call**. If they are not, someone may be in between: say nothing private and try once more. The
+pictures are new each time, and no one can choose them. Say yes only if you know the voice, because a voice can be
+faked. In person is surer, so only a contact checked in person can help you with Erevos Help. Both sides need an {=Erevos} as new as this one;
+not on a linked device, nor in group calls.
+
 Side by side, you can check with codes instead of reading the digits: under the number each phone shows a QR code.
 Tap **Take a photo of their code** and photograph the code on their phone, then let them do the same with yours. When
 it matches, the row says **Checked in person**. Each phone marks the other only by what it saw itself, and nothing is

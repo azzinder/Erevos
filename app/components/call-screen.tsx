@@ -19,11 +19,12 @@ import { namePointer } from '../lib/screen-share';
 import { CallVideo } from './call-video';
 import { CallChatPanel } from './call-chat';
 import { HelpAsked, HelpWrite, useHelpingSays } from './call-help';
+import { checkShows, CheckSheet } from './call-check';
 import { TapeEnded, tapeSays, TapeSheet } from './call-record';
 import { COVERS_ITSELF, ShareEnded, SharedScreen, ShareSheet, SharingNow } from './call-share';
 import { callChatNow } from '../lib/call-chat';
 import { router } from 'expo-router';
-import { BackIcon, CameraIcon, ChatsIcon, CloseIcon, CloserIcon, HouseIcon, MicIcon, OptionsIcon, PencilIcon, PersonIcon, PhoneIcon, PointIcon, RecordIcon, ScreenIcon, SpeakerIcon, TapIcon, VideoIcon } from './icons';
+import { BackIcon, CameraIcon, ChatsIcon, CloseIcon, CloserIcon, HouseIcon, MicIcon, OptionsIcon, PencilIcon, PersonIcon, PhoneIcon, PointIcon, RecordIcon, ScreenIcon, ShieldIcon, SpeakerIcon, TapIcon, VideoIcon } from './icons';
 import { Halo } from './halo';
 import { Silk } from './silk';
 import { useScreenReader } from './people-map';
@@ -278,7 +279,9 @@ export function CallScreen({ call, identity, name, nameless = false, hidden = fa
   // last touch, and a tap brings them back. Never while something is asked, in Clear view, or with
   // a screen reader, whose user could not know they left.
   const reader = useScreenReader();
-  const stays = !theirs || look.clear || reader || details || chatting || asking || taping || more || !!call.askingVideo || call.recording.theirs === 'asks' || call.recording.ours !== 'no' || call.recording.theirs === 'on' || call.theyRecord || call.weRecord;
+  // Verify, tapped while their Erevos is too old for it: said.
+  const [checkOld, setCheckOld] = useState(false);
+  const stays = !theirs || look.clear || reader || details || chatting || asking || taping || more || !!call.askingVideo || call.recording.theirs === 'asks' || call.recording.ours !== 'no' || call.recording.theirs === 'on' || call.theyRecord || call.weRecord || checkShows(call, checkOld);
   const [touched, setTouched] = useState(0);
   const [quiet, setQuiet] = useState(false);
   useEffect(() => {
@@ -458,6 +461,7 @@ export function CallScreen({ call, identity, name, nameless = false, hidden = fa
                 ) : rest && !nameless && (call.recording.canAsk || call.recording.tooOld) ? (
                   <Round title={t('Record call')} icon={(c) => <RecordIcon color={c} />} onPress={() => setTaping(true)} />
                 ) : null}
+                {rest && !nameless && (call.check.canAsk || call.check.tooOld) ? <Round title={t('Verify')} icon={(c) => <ShieldIcon color={c} size={22} />} onPress={() => (call.check.tooOld ? setCheckOld(true) : void call.check.ask())} /> : null}
                 {rest && (call.canShareScreen || (call.screenTooOld && !nameless)) ? <Round title={t('Show screen')} icon={(c) => <ScreenIcon color={c} />} onPress={() => setAsking(true)} /> : null}
               </View>
               <EndButton title={t('End')} onPress={() => call.hangUp()} />
@@ -465,6 +469,7 @@ export function CallScreen({ call, identity, name, nameless = false, hidden = fa
               <HelpAsked call={call} name={name} />
               <HelpWrite call={call} visible={writing} onClose={() => setWriting(false)} />
               <TapeSheet call={call} name={name} visible={taping} onClose={() => setTaping(false)} />
+              <CheckSheet call={call} name={covering ? t('The other side') : name} old={checkOld} onOld={() => setCheckOld(false)} />
               <ShareSheet call={call} name={name} visible={asking} onClose={() => setAsking(false)} onShare={share} />
             </>
           )}
