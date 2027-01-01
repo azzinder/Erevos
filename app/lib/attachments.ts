@@ -15,8 +15,7 @@
 // which addresses put and took them. Self-contained on purpose, so it can run under plain Node for
 // checks.
 
-import { decryptBytes, encryptBytes, fromBase64UrlStrict, fromHex, randomBytes, sha256Bytes, toBase64Url, toHex } from './crypto';
-import { gcm } from '@noble/ciphers/aes.js';
+import { aesGcmOpen, aesGcmSeal, decryptBytes, encryptBytes, fromBase64UrlStrict, fromHex, randomBytes, sha256Bytes, toBase64Url, toHex } from './crypto';
 import { canTryLater, deleteChunk, getChunk, isCut, isLentToken, isRelayAddress as relayAddress, putChunk, RelaySession, relayPath, sameRelay, torFor, type Relay } from './relay';
 import {
   CHUNK_SIZES,
@@ -519,7 +518,7 @@ const BLOB_NONCE = new Uint8Array(12);
 
 /** A file's bytes sealed to put on a file server: the blob, and its hash (hex). */
 export function sealBlob(key: Uint8Array, bytes: Uint8Array): { blob: Uint8Array; x: string } {
-  const blob = gcm(key, BLOB_NONCE).encrypt(bytes);
+  const blob = aesGcmSeal(key, BLOB_NONCE, bytes);
   return { blob, x: toHex(sha256Bytes(blob)) };
 }
 
@@ -565,7 +564,7 @@ async function takeSent(ref: FileRef, from: FileFrom, progress: Progress | undef
   if (toHex(sha256Bytes(blob)) !== from.x) throw new FileDamagedError();
   let bytes: Uint8Array;
   try {
-    bytes = gcm(key, BLOB_NONCE).decrypt(blob);
+    bytes = aesGcmOpen(key, BLOB_NONCE, blob);
   } catch {
     throw new FileDamagedError();
   }

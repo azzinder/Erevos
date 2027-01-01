@@ -95,11 +95,10 @@
 // (RelayKeyError), and what was to go waits. One that has not proved it, a relay from before
 // channels, is reached as before, and tried again after an hour.
 
-import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
 
 import { canRelayChannel, canRelayPq, canTor, canTorWays, coreReason, relayChannelKeys, relayPqKey, relaySeal, sealPublic, tor, torOpenChannel, torOpenOn } from './core';
 import { labelBytes } from './admin-label-text';
-import { randomBytes, sha256Bytes } from './crypto';
+import { channelOpen, channelSeal, randomBytes, sha256Bytes } from './crypto';
 import { t } from './i18n';
 import { onNetworkChange } from './network-change';
 import { isSignInPage } from './relay-signin';
@@ -885,13 +884,6 @@ function provenAt(url: string, pin: Pin): void {
   checkChanged();
 }
 
-// A message's nonce in a channel: the count of the messages before it that way, little-endian.
-function countNonce(count: number): Uint8Array {
-  const nonce = new Uint8Array(12);
-  for (let i = 0, left = count; i < 8 && left > 0; i++, left = Math.floor(left / 256)) nonce[i] = left % 256;
-  return nonce;
-}
-
 /** Both ways of a channel to a relay's key, each counting its messages. */
 class Channel {
   private readonly toRelay: Uint8Array;
@@ -905,12 +897,12 @@ class Channel {
   }
 
   seal(plain: Uint8Array): Uint8Array {
-    return chacha20poly1305(this.toRelay, countNonce(this.sent++)).encrypt(plain);
+    return channelSeal(this.toRelay, this.sent++, plain);
   }
 
   open(sealed: Uint8Array): Uint8Array {
     try {
-      return chacha20poly1305(this.toPhone, countNonce(this.received++)).decrypt(sealed);
+      return channelOpen(this.toPhone, this.received++, sealed);
     } catch {
       throw new RelayUnreachableError(t('the server sent what its channel does not hold'));
     }

@@ -102,6 +102,10 @@ export interface Core {
   gcmSeal?(key: Uint8Array, nonce: Uint8Array, data: Uint8Array): Uint8Array;
   /** Opens what gcmSeal sealed, at once; throws when anything was changed. */
   gcmOpen?(key: Uint8Array, nonce: Uint8Array, sealed: Uint8Array): Uint8Array;
+  /** One message of a channel to a relay sealed (`seal` [1]) or opened ([0]), at once; `count` is the
+   *  8 bytes of how many went before it (crates/erevos-ffi channel_crypt). Android only; missing in
+   *  a build made before it. */
+  channelCrypt?(key: Uint8Array, count: Uint8Array, seal: Uint8Array, data: Uint8Array): Uint8Array;
   /** SHA-256, at once. */
   sha256?(data: Uint8Array): Uint8Array;
   /** SHA-256 of a large file piece by piece: a number to add pieces to, then the hash. */

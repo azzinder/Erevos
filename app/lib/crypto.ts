@@ -8,6 +8,7 @@
 // checks. The app plugs in native randomness, a native PBKDF2 and a native AES-GCM at startup
 // (crypto-setup), and the Erevos core's Argon2id once the core is in (lib/core.ts).
 import { gcm } from '@noble/ciphers/aes.js';
+import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { argon2idAsync } from '@noble/hashes/argon2.js';
 import { pbkdf2Async } from '@noble/hashes/pbkdf2.js';
 import { sha256 } from '@noble/hashes/sha2.js';
@@ -113,7 +114,7 @@ const B64_INDEX = Uint8Array.from({ length: 128 }, (_, code) => Math.max(0, B64.
 
 // Base64 in JavaScript is fine in browsers and checks, but sealed values, pages and photos made it
 // much of a phone's time, so the app plugs in a native one at startup (setBase64).
-type Base64 = { encode: (bytes: Uint8Array) => string; decode: (text: string) => Uint8Array };
+export type Base64 = { encode: (bytes: Uint8Array) => string; decode: (text: string) => Uint8Array };
 let nativeBase64: Base64 | null = null;
 
 /** Takes a native base64, kept only if it writes and reads exactly as the JavaScript one does. Says whether it was kept. */
@@ -367,6 +368,80 @@ const BIG = {
   data: () => Uint8Array.from({ length: 70000 }, (_, i) => (i * 31 + 7) & 255),
   end: 'ad3280153bec2294be9834aed0c8202ba2054b7f993ab0966c9bc815bdc8fc61',
 };
+
+/** ChaCha20-Poly1305 of one message of a channel to a relay (lib/relay.ts): `seal` gives what was
+ *  sealed with the 16-byte tag after it, `open` throws when it was changed. `count` is how many
+ *  messages went before it that way, which its nonce is made of. */
+export type ChannelCrypt = {
+  seal(key: Uint8Array, count: number, data: Uint8Array): Uint8Array;
+  open(key: Uint8Array, count: number, sealed: Uint8Array): Uint8Array;
+};
+
+/** How many messages went before, in 8 bytes, little-endian. */
+export function countBytes(count: number): Uint8Array {
+  const bytes = new Uint8Array(8);
+  for (let i = 0, left = count; i < 8 && left > 0; i++, left = Math.floor(left / 256)) bytes[i] = left % 256;
+  return bytes;
+}
+
+function countNonce(count: number): Uint8Array {
+  const nonce = new Uint8Array(12);
+  nonce.set(countBytes(count));
+  return nonce;
+}
+
+const nobleChannel: ChannelCrypt = {
+  seal: (key, count, data) => chacha20poly1305(key, countNonce(count)).encrypt(data),
+  open: (key, count, sealed) => chacha20poly1305(key, countNonce(count)).decrypt(sealed),
+};
+
+let channelCrypt: ChannelCrypt = nobleChannel;
+
+/** Seals one message of a channel to a relay, by the core where the app has one that can. */
+export function channelSeal(key: Uint8Array, count: number, data: Uint8Array): Uint8Array {
+  return channelCrypt.seal(key, count, data);
+}
+
+/** Opens what the relay sealed as channelSeal does; throws when it was changed or is out of turn. */
+export function channelOpen(key: Uint8Array, count: number, sealed: Uint8Array): Uint8Array {
+  return channelCrypt.open(key, count, sealed);
+}
+
+/**
+ * Takes `next` for the channels to relays, if it seals exactly as the JavaScript one does, opens
+ * what that sealed, and refuses what was changed or is out of turn; says whether it was taken. In
+ * JavaScript each megabyte of a file on its way held a phone still for most of a second. null puts
+ * the JavaScript one back.
+ */
+export function setChannelCrypt(next: ChannelCrypt | null): boolean {
+  if (!next) {
+    channelCrypt = nobleChannel;
+    return true;
+  }
+  const refuses = (open: () => unknown) => {
+    try {
+      open();
+      return false;
+    } catch {
+      return true;
+    }
+  };
+  try {
+    for (const [length, count] of [[0, 0], [1, 1], [63, 255], [64, 256], [65, 2 ** 32 + 5], [1000, 7]]) {
+      const key = randomBytes(32);
+      const data = randomBytes(length);
+      const sealed = nobleChannel.seal(key, count, data);
+      if (!sameBytes(next.seal(key, count, data), sealed) || !sameBytes(next.open(key, count, sealed), data)) return false;
+      const changed = sealed.slice();
+      changed[length >> 1] ^= 1;
+      if (!refuses(() => next.open(key, count, changed)) || !refuses(() => next.open(key, count + 1, sealed))) return false;
+    }
+  } catch {
+    return false;
+  }
+  channelCrypt = next;
+  return true;
+}
 
 type CipherLike = { update(data: Uint8Array): Uint8Array; final(): Uint8Array };
 

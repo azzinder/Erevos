@@ -539,8 +539,8 @@ pub fn relay_channel_keys(relay_key: &[u8], secret: &[u8], answer: &[u8]) -> Res
 /// One message of a channel to a relay, sealed (`seal` is `[1]`) or opened
 /// (`[0]`) under one way's 32-byte `key` from `relay_channel_keys`, its nonce
 /// `count`, the 8-byte little-endian count of the messages before it that way
-/// (erevos_core::relay_channel). For the Android app's watcher
-/// (modules/erevos-call WatchService), which keeps the counts itself. Fails
+/// (erevos_core::relay_channel). For the Android app (app/lib/relay.ts) and its
+/// watcher (modules/erevos-call WatchService), which keep the counts themselves. Fails
 /// when what is opened was changed, out of turn or not the relay's.
 pub fn channel_crypt(key: &[u8], count: &[u8], seal: &[u8], data: &[u8]) -> Result<Vec<u8>> {
     use chacha20poly1305::aead::Aead;

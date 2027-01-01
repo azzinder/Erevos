@@ -149,6 +149,7 @@ bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_translateText => crate
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_translateLetGo => crate::translate_let_go, nothing);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_sealOpen => crate::seal_open, secret, sealed);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_relayChannelKeys => crate::relay_channel_keys, relay_key, secret, answer);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_channelCrypt => crate::channel_crypt, key, count, seal, data);
 
 // The Android app's watcher (modules/erevos-call WatchService), in a process of its own: it opens a
 // channel to a relay and asks it what came, with these alone.

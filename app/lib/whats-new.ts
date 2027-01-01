@@ -44,6 +44,7 @@ export const NEXT: Changes = {
     mark("**Your name shows at the first start**: the first screen after installing asks how your contacts will see you, in a card of its own under the welcome. It was last, where a small phone hid it. It is still optional."),
   ],
   underTheHood: [
+    mark("**Erevos answers while a file goes or comes** (Android): with each megabyte of a photo or file sent to the server, or taken from it, the whole app stood still for about a second. The encryption of the connection to the server now runs in native code, many times faster."),
     mark("**Messages go and come faster**: Erevos keeps its connection to the server open for a few minutes, where each message opened a new one. The marks that a message arrived or was read go at once, where they could take a quarter of a minute."),
     mark("**The log for testing says how fast things go**: once a minute, how long a message, a photo and the server's answer took, never for whom."),
   ],

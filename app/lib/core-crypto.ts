@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import type { Core } from './core';
-import { DecryptError, decryptBytes, encryptBytes, type Pbkdf2, randomBytes, sameBytes, setCheckedPbkdf2, setGcm, setSha256 } from './crypto';
+import { countBytes, DecryptError, decryptBytes, encryptBytes, type Pbkdf2, randomBytes, sameBytes, setChannelCrypt, setCheckedPbkdf2, setGcm, setSha256 } from './crypto';
 import { setSha256Pieces } from './sha256-stream';
 import { FILE_KEY_CALLS, keepKey, type FileKeys, setFileKeys } from './store-key';
 
@@ -43,6 +43,7 @@ export function setupCoreCrypto(core: Core | null): void {
   // Bound: a native module's calls are its own methods.
   const gcmSeal = core?.gcmSeal?.bind(core);
   const gcmOpen = core?.gcmOpen?.bind(core);
+  const channelCrypt = core?.channelCrypt?.bind(core);
   const sha256 = core?.sha256?.bind(core);
   const pbkdf2Sha256 = core?.pbkdf2Sha256?.bind(core);
   const sha256Start = core?.sha256Start?.bind(core);
@@ -58,6 +59,13 @@ export function setupCoreCrypto(core: Core | null): void {
           throw new DecryptError();
         }
       },
+    });
+  }
+  if (channelCrypt) {
+    const [sealing, opening] = [Uint8Array.of(1), Uint8Array.of(0)];
+    setChannelCrypt({
+      seal: (key, count, data) => bytes(channelCrypt(key, countBytes(count), sealing, data)),
+      open: (key, count, sealed) => bytes(channelCrypt(key, countBytes(count), opening, sealed)),
     });
   }
   if (sha256) setSha256((data) => bytes(sha256(data)));

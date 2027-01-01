@@ -102,6 +102,10 @@ and 0.1.15 never came out.
   took 0.64 s, and 20 messages that waited show in 1.7 s where they took 6.4 s. Nothing changes on the server.
   Connections with the phone's token and those that read contacts' queues stay apart, as before
   (docs/threat-model.md) (#292).
+- **Erevos answers while a file goes or comes** (Android): with each megabyte sent to the server, or taken from it, the
+  whole app stood still for about a second. The encryption of the connection to the server, and the writing of each piece
+  for Android, ran in JavaScript; they now run in the Erevos core and in native code, each used only once it gives exactly
+  what the JavaScript one gives. Nothing changes in what is sent, nor on the server (#299).
 - **Photos and files wait less**: they go to the server and come from it on the connection already open, and one that
   came shows as soon as it is on the phone; the server is told to let go of it after, where the phone waited for that
   first (#292).

@@ -201,6 +201,11 @@ class ErevosCoreModule : Module() {
     // Android's own (BoringSSL, with the CPU's AES), checked by app/lib/core-crypto.ts before it is used.
     Function("gcmSeal") { key: ByteArray, nonce: ByteArray, data: ByteArray -> Gcm.seal(key, nonce, data) }
     Function("gcmOpen") { key: ByteArray, nonce: ByteArray, sealed: ByteArray -> Gcm.open(key, nonce, sealed) }
+    // A message of a channel to a relay, a file's pieces above all: in JavaScript each megabyte held
+    // the app still for most of a second. Checked by app/lib/core-crypto.ts too.
+    Function("channelCrypt") { key: ByteArray, count: ByteArray, seal: ByteArray, data: ByteArray ->
+      ErevosCoreNative.channelCrypt(key, count, seal, data)
+    }
     Function("sha256") { data: ByteArray -> java.security.MessageDigest.getInstance("SHA-256").digest(data) }
     // SHA-256 of a large file taken piece by piece (an update's package, a map): Android's own.
     Function("sha256Start") { -> Sha256Pieces.start() }
@@ -580,6 +585,7 @@ internal object ErevosCoreNative {
   @JvmStatic external fun firstMessageId(packet: ByteArray): ByteArray
   @JvmStatic external fun safetyNumber(ours: ByteArray, theirs: ByteArray): String
   @JvmStatic external fun importChats(name: ByteArray, data: ByteArray): ByteArray
+  @JvmStatic external fun channelCrypt(key: ByteArray, count: ByteArray, seal: ByteArray, data: ByteArray): ByteArray
   @JvmStatic external fun relaySeal(relayKey: ByteArray, senderId: ByteArray, message: ByteArray): ByteArray
   @JvmStatic external fun sealPublic(secret: ByteArray): ByteArray
   @JvmStatic external fun pairStart(code: ByteArray, channel: ByteArray, session: ByteArray): ByteArray
