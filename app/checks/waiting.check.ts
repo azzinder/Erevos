@@ -17,6 +17,7 @@ import { test } from 'node:test';
 import { bytesSource, keepFile, offerRef, readFile, sendFile, takeFile } from '../lib/attachments';
 import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
+import { setDebugLog } from '../lib/debug-log';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
 import { nearby, Nearby } from '../lib/nearby';
 import { createQueue, fromHex, receiveMessage, RelayError, RelayUnreachableError, setAnswerScale, toHex } from '../lib/relay';
@@ -509,6 +510,9 @@ test('a photo that waits says why its last try failed: the server silent, the co
     // No way for it: never tried, and the one after it waits for it.
     assert.deepEqual(await sendWaiting(bob, nowhere), []);
     assert.deepEqual([whyWaits(first), whyWaits(second)], [{ kind: 'untried' }, { kind: 'behind' }]);
+    // The log for testing is read at the first note in a space (lib/debug-log.ts), which takes long in
+    // plain JavaScript: done now, not while the connection below has its 150 ms to open.
+    await setDebugLog(false);
     // The server takes the first piece, then says nothing.
     link(true);
     setAnswerScale(0.01);
