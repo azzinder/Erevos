@@ -529,6 +529,27 @@ test('started twice at once it holds the last, and tells it nothing of the one b
   }
 });
 
+test('a page is counted as silent from the last answer it got, not from its question: a touch is not cut off just after one', { skip }, async () => {
+  const jolla = await new Jolla().on();
+  try {
+    await jolla.ask('/__nfc', { method: 'PUT', body: mine });
+    await until('it reads', () => jolla.service && jolla.mode === 2);
+    // From here: that it is on may be said after the answer to PUT, and would answer the page at once.
+    const { after } = await (await jolla.ask('/__nfc')).json();
+    // The page waits for most of UNHEARD, is answered as the phones touch, and takes a while to ask again.
+    const answered = jolla.ask(`/__nfc?after=${after}`);
+    await pause(UNHEARD * 0.8);
+    jolla.near(new Android(theirs).card);
+    await answered;
+    await pause(UNHEARD * 0.5);
+    assert.equal(jolla.service, true);
+    // Silent for longer, it ends as before.
+    await until('ended by itself', () => !jolla.service && jolla.mode === 2, UNHEARD * 2);
+  } finally {
+    await jolla.off();
+  }
+});
+
 test('a page that slept behind other apps, longer than the shell goes on without it, hears what came before and starts again', { skip }, async () => {
   const jolla = await new Jolla().on();
   try {

@@ -850,7 +850,7 @@ void ShellServer::nfcWait(QTcpSocket *socket, qint64 after)
             if (m_nfcWaiting[i].timer == timer) m_nfcWaiting.removeAt(i--);
         }
         timer->deleteLater();
-        if (to) nfcAnswer(to, after);
+        if (to) nfcAnswerWaiting(to, after);
     });
     m_nfcWaiting.append({to, after, timer});
     timer->start(NfcWaitMs);
@@ -875,8 +875,15 @@ void ShellServer::nfcAnswerAll()
         }
         wait.timer->stop();
         wait.timer->deleteLater();
-        if (wait.socket) nfcAnswer(wait.socket, wait.after);
+        if (wait.socket) nfcAnswerWaiting(wait.socket, wait.after);
     }
+}
+
+/** Answers one that waited: from now, not from when it asked, it has its time to ask again. */
+void ShellServer::nfcAnswerWaiting(QTcpSocket *socket, qint64 after)
+{
+    if (after >= 0 && m_nfc->holds()) m_nfcUnheard->start(NfcUnheardMs);
+    nfcAnswer(socket, after);
 }
 
 void ShellServer::nfcAnswer(QTcpSocket *socket, qint64 after)

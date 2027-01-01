@@ -112,6 +112,7 @@ private:
     void lanAnswer(QTcpSocket *socket, qint64 after);
     void nfcEvent(const QByteArray &kind, const QByteArray &text = QByteArray());
     void nfcAnswer(QTcpSocket *socket, qint64 after);
+    void nfcAnswerWaiting(QTcpSocket *socket, qint64 after);
     void nfcAnswerAll();
     void nfcWait(QTcpSocket *socket, qint64 after);
 
