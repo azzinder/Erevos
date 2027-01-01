@@ -166,7 +166,7 @@ test('what goes to Immich goes from memory, through Tor at most 64 MB, else read
   // With the place's Tor switch, or the space on INVISIBLE, only whole through Tor, whether or not
   // Tor is there now: never read as it is sent, which goes straight.
   assert.match(sending, /if \(tor \|\| throughTor\(\)\) \{\s*if \(size > TOR_MOST\) throw new ImmichTooLargeError\('tor'\);\s*return sendWhole\(immich, tor, item\);\s*\}/);
-  assert.ok(sending.indexOf('if (tor || throughTor()) {') < sending.indexOf('return sendStreamed(immich, item);'));
+  assert.ok(sending.indexOf('if (tor || throughTor()) {') < sending.indexOf('return sendStreamed(immich, item, slot);'));
   assert.doesNotMatch(sending, /\bviaTor\b/);
   // A video of the server plays only through Tor then too.
   assert.match(sending, /playVideoLink\(\{ id: asset\.id, name: asset\.name, \.\.\.video \}, \{ \.\.\.options, tor: tor \|\| throughTor\(\) \}\)/);
@@ -566,6 +566,6 @@ test('what a space keeps besides its data leaves the same entries, of the same l
 
 test('straight, every file goes as it is read where the phone can, never whole on the app thread (#146)', () => {
   const sending = read('lib/collection-immich.ts');
-  assert.match(sending, /if \(CAN_STREAM && !throughTorNow\(tor\)\) \{\s*if \(size > STREAMED_MOST\) throw new ImmichTooLargeError\('most'\);\s*return sendStreamed\(immich, item\);\s*\}/);
+  assert.match(sending, /if \(CAN_STREAM && !throughTorNow\(tor\)\) \{\s*if \(size > STREAMED_MOST\) throw new ImmichTooLargeError\('most'\);\s*return sendStreamed\(immich, item, slot\);\s*\}/);
   assert.ok(sending.indexOf('if (tor || throughTor()) {') < sending.indexOf('if (CAN_STREAM && !throughTorNow(tor)) {'));
 });

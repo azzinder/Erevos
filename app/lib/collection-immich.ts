@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { note } from './debug-log';
+import { noteAt, notePlace } from './debug-log';
 import { immichWaiting, loadCollection, openItem, openPlaces, placeIsOpen, setCollectionImmich, watchCollections, type CollectionImmich, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
 import { Platform } from 'react-native';
 
@@ -12,10 +12,12 @@ import { cloudRequest } from './backup-http';
 import { playVideoLink, sealedRef, type LiveOptions } from './collection-play';
 import { logoType } from './collection-tv';
 import { randomBytes, toHex, utf8Decode, utf8Encode } from './crypto';
+import { plainError } from './error-text';
+import { uploadForm } from './file-upload';
 import { t } from './i18n';
 import { albumsOf, assetsOf, checkedImmichAddress, checkedImmichKey, fieldsOf, folderAssetsOf, foldersOf, IMMICH_ID, IMMICH_PAGE, immichListTrouble, immichTrouble, ImmichTooLargeError, IN_MEMORY_MOST, multipart, sentOf, STREAMED_MOST, TOR_MOST, type ImmichAlbum, type ImmichAsset, type Sent } from './immich-api';
 import { onNetworkChange } from './network-change';
-import { throughTorNow, type HttpAnswer, type HttpMethod } from './net-http';
+import { heldOr, throughTorNow, type HttpAnswer, type HttpMethod } from './net-http';
 import { throughTor } from './relay';
 
 // The owner's own Immich server (immich.app), for a place's Collection (Collection settings,
@@ -185,7 +187,7 @@ class NotWholeError extends Error {}
 // place's own Tor switch on (`tor`), or while the space sends everything through Tor, a file goes
 // only through Tor, whether or not Tor is there now: whole, up to TOR_MOST, and never straight as
 // it is read, so a larger one does not go at all.
-async function sendItem(immich: CollectionImmich, tor: boolean, item: CollectionItem): Promise<number> {
+async function sendItem(immich: CollectionImmich, tor: boolean, item: CollectionItem, slot: Slot): Promise<number> {
   const size = item.file.size;
   if (tor || throughTor()) {
     if (size > TOR_MOST) throw new ImmichTooLargeError('tor');
@@ -195,12 +197,12 @@ async function sendItem(immich: CollectionImmich, tor: boolean, item: Collection
   // and copied whole on the app's own thread, which held its screen for seconds a photo (#146).
   if (CAN_STREAM && !throughTorNow(tor)) {
     if (size > STREAMED_MOST) throw new ImmichTooLargeError('most');
-    return sendStreamed(immich, item);
+    return sendStreamed(immich, item, slot);
   }
   if (size <= (throughTorNow(tor) ? TOR_MOST : IN_MEMORY_MOST)) return sendWhole(immich, tor, item);
   if (!CAN_STREAM) throw new ImmichTooLargeError('phone');
   if (size > STREAMED_MOST) throw new ImmichTooLargeError('most');
-  return sendStreamed(immich, item);
+  return sendStreamed(immich, item, slot);
 }
 
 // Whether a file goes as it is read: Android 8 and later serve it to the upload with its size
@@ -224,18 +226,21 @@ async function sendWhole(immich: CollectionImmich, tor: boolean, item: Collectio
 
 // Straight only: the file is read from its chunks and decrypted as React Native sends it, through
 // a link of Erevos's own that is forgotten once it went (or the Collection's screen closes, which
-// stops it: it goes again later).
-async function sendStreamed(immich: CollectionImmich, item: CollectionItem): Promise<number> {
+// stops it: it goes again later). `slot` can end it, as the space locks (stopSlot).
+async function sendStreamed(immich: CollectionImmich, item: CollectionItem, slot: Slot): Promise<number> {
   if (!collectionNative) throw new Error(t('This build of Erevos cannot do this. Update Erevos for it.'));
   const { token, uri } = collectionNative.openWith(sealedRef(item.file), item.file.name, item.file.mime);
   try {
     const form = new FormData();
     for (const [name, value] of fieldsOf(item)) form.append(name, value);
     form.append('assetData', { uri, name: item.file.name, type: item.file.mime } as unknown as Blob);
-    const response = await fetch(`${immich.url}api/assets`, { method: 'POST', headers: asked(immich), body: form });
-    await response.text().catch(() => '');
-    return response.status;
+    const upload = uploadForm(`${immich.url}api/assets`, asked(immich), form);
+    slot.cut = upload.stop;
+    return await upload.done;
+  } catch (error) {
+    throw heldOr(error);
   } finally {
+    slot.cut = null;
     collectionNative.forget(token);
   }
 }
@@ -277,7 +282,8 @@ const AFTER_CHANGE_MS = 3_000;
 const AFTER_OPEN_MS = 8_000;
 
 // `now`: the owner asked for what waits to go now (Send now), so the next run sends over any network.
-type Slot = { place: CollectionPlace; timer: ReturnType<typeof setTimeout> | null; running: boolean; again: boolean; stopped: boolean; tries: number; now: boolean };
+// `cut`: ends the file going straight now, if one is.
+type Slot = { place: CollectionPlace; timer: ReturnType<typeof setTimeout> | null; running: boolean; again: boolean; stopped: boolean; tries: number; now: boolean; cut: (() => void) | null };
 const slots = new Map<string, Slot>();
 
 /**
@@ -300,7 +306,7 @@ export async function importedToImmich(place: CollectionPlace, items: Collection
 export function scheduleImmichSend(place: CollectionPlace, after = AFTER_CHANGE_MS, now = false): void {
   if (!collectionNative || !placeIsOpen(place)) return;
   const name = nameOf(place);
-  const slot: Slot = slots.get(name) ?? { place, timer: null, running: false, again: false, stopped: false, tries: 0, now: false };
+  const slot: Slot = slots.get(name) ?? { place, timer: null, running: false, again: false, stopped: false, tries: 0, now: false, cut: null };
   slots.set(name, slot);
   slot.place = place;
   slot.stopped = false;
@@ -355,7 +361,9 @@ function onMetered(): boolean {
 // server's sake (no network, the server down, the key refused) ends the run.
 async function sendWaiting(slot: Slot, now: boolean): Promise<boolean> {
   const { place } = slot;
-  note('collection', 'immich-send');
+  // Where to note, asked once: what began in a hidden place leaves no line as that closes.
+  const log = notePlace();
+  noteAt(log, 'collection', 'immich-send');
   let sent = 0;
   // Why the last one that will not go did not (it left the list), and why one passed over was.
   let dropped = '';
@@ -385,7 +393,7 @@ async function sendWaiting(slot: Slot, now: boolean): Promise<boolean> {
     let outcome: Sent;
     let why = '';
     try {
-      const status = await sendItem(at, c.immichTor === true, item);
+      const status = await sendItem(at, c.immichTor === true, item, slot);
       outcome = sentOf(status);
       if (outcome === 'refused') why = t('Immich did not take {name}.', { name: item.file.name });
       else if (outcome !== 'sent') why = immichTrouble(status) ?? '';
@@ -400,9 +408,12 @@ async function sendWaiting(slot: Slot, now: boolean): Promise<boolean> {
         why = `${item.file.name}: ${e.message}`;
       } else {
         outcome = 'later';
-        why = (e instanceof Error ? e.message : String(e)).split('\n')[0];
+        why = plainError(e);
       }
     }
+    // Ended as the place closed: it goes as it opens again, and nothing is told of it.
+    if (slot.stopped && outcome === 'later') return false;
+    noteAt(log, 'collection', `immich-${outcome}`);
     if (outcome === 'sent' || outcome === 'refused') {
       if (outcome === 'sent') sent++;
       else dropped = why;
@@ -418,6 +429,7 @@ function stopSlot(slot: Slot): void {
   slot.stopped = true;
   if (slot.timer) clearTimeout(slot.timer);
   slot.timer = null;
+  slot.cut?.();
   slots.delete(nameOf(slot.place));
 }
 
@@ -426,7 +438,7 @@ export function immichOpened(): void {
   for (const place of openPlaces()) scheduleImmichSend(place, AFTER_OPEN_MS);
 }
 
-/** The space locked or closed, or the panic button: nothing more goes until a place opens again (a file going now ends). */
+/** The space locked or closed, or the panic button: nothing more goes until a place opens again; a file going straight now is ended, and goes again then. */
 export function stopImmich(): void {
   for (const slot of [...slots.values()]) stopSlot(slot);
   for (const stop of [...stopping]) {

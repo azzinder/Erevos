@@ -134,6 +134,10 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **The camera's photos reach your Immich server again** (Android): since 3.0.0 none went, nor those brought in, except
+  through Tor: the library under Erevos had changed how a file is sent and refused every one, and only the Collection's settings
+  said so. They are sent another way now, and those that waited go by themselves. The Collection itself says when one did
+  not go, and why, or waits for Wi-Fi. A server that stops answering no longer holds up the rest (#309).
 - **Erevos's own protocols, checked by a program**: the post-quantum ratchet, the code of 8 digits and the connection to a
   server are written down for ProVerif, in `docs/formal`, with what each keeps and what the models leave out. Written by us,
   so not an audit. Writing them found a gap in the post-quantum ratchet, closed here: whoever had a copy of a phone's

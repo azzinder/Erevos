@@ -14,6 +14,7 @@ import { NowPlaying } from '../components/collection-player';
 import { AddToPlaylistSheet, PlaylistScreen } from '../components/collection-playlist';
 import { AddStationSheet, StationsList } from '../components/collection-radio';
 import { dropImmichPictures, ImmichList } from '../components/collection-immich';
+import { ImmichLine } from '../components/immich-line';
 import { takeImmichReturned } from '../lib/immich-session';
 import { AddChannelsSheet, ChannelsList } from '../components/collection-tv';
 import { CollectionEdit } from '../components/collection-edit';
@@ -777,6 +778,9 @@ function OpenCollection() {
             {note}
           </Text>
         </Pressable>
+      ) : null}
+      {place && IMMICH_HERE && (there.immich?.send || there.immich?.imports) ? (
+        <ImmichLine place={place} onPress={() => router.push(inHidden ? '/collection-settings?hidden=1' : '/collection-settings')} />
       ) : null}
     </View>
   );

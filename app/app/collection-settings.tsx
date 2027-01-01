@@ -25,6 +25,7 @@ import { locale, plural, t } from '../lib/i18n';
 import { checkedImmichAddress, checkedImmichKey } from '../lib/immich-api';
 import { forgetImmichServer } from '../lib/immich-session';
 import { throughTorNow } from '../lib/net-http';
+import { immichText } from '../components/immich-line';
 import { cameraOpensLocked, setCameraOpensLocked } from '../lock/camera-drop';
 import { FillStoppedError, loadCollection, setCollectionBackup, setCollectionImmich, setCollectionOption, type Collection, type CollectionImmich, type CollectionOption, type CollectionPlace, type CollectionServer } from '../lock/collection-data';
 import { useLock } from '../lock/context';
@@ -572,16 +573,6 @@ function ServerCard({ place, tor, torReady, onTor }: { place: CollectionPlace; t
       ) : null}
     </Card>
   );
-}
-
-// How sending to the Immich server goes, in words: how many wait, whether for Wi-Fi, and why the last did not go.
-function immichText(count: number, status: ImmichStatus | null): string {
-  const parts: string[] = [];
-  if (status?.running) parts.push(plural(count, 'Sending to Immich: {n} file left…', 'Sending to Immich: {n} files left…'));
-  else parts.push(count > 0 ? plural(count, '{n} file waits to go to Immich.', '{n} files wait to go to Immich.') : t('Nothing waits to go to Immich.'));
-  if (!status?.running && status?.wifi && count > 0) parts.push(plural(count, 'It goes once the phone is on Wi-Fi.', 'They go once the phone is on Wi-Fi.'));
-  if (status?.error) parts.push(t('It did not go: {error}', { error: status.error }));
-  return parts.join(' ');
 }
 
 // The place's Immich server (lib/collection-immich.ts): whether the camera's photos and videos go

@@ -20,9 +20,10 @@ import { vpnHolds, vpnOn } from './vpn-now';
 // bytes, HTTP_MOST unless the caller asks for less. Straight, a length the server says that is too
 // large stops it before anything is read, and the answer is read as a stream that stops as soon as
 // it passes `most` (also with no length, in chunks). GETs on the phone go through Expo's fetch
-// (lib/net-fetch.native.ts), which streams; React Native's own, which the phone's other requests
-// (PUT, POST, PROPFIND) go through, has no stream, so for them only the length the server says is
-// weighed before the whole answer is. Through Tor the core takes 64 MB at most
+// (lib/net-fetch.native.ts), which streams. Since Expo 58 the phone's plain `fetch`, which the other
+// requests (PUT, POST, PROPFIND) go through, is Expo's too; it takes no form that holds a file by
+// its link, so those go through lib/file-upload.ts. Where a fetch has no stream, only the length the
+// server says is weighed before the whole answer is. Through Tor the core takes 64 MB at most
 // (crates/erevos-tor), and the answer is weighed against `most` after.
 
 /** The most bytes any answer may have, unless its caller asks for less: 100 MB. */
