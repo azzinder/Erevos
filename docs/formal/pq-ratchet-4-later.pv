@@ -1,0 +1,26 @@
+(* SPDX-FileCopyrightText: 2026 azzinder
+   SPDX-License-Identifier: AGPL-3.0-or-later
+   Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md. *)
+
+(* The classic keys come out once the first key was made: from there on somebody knows them all and changes what goes. It
+   starts there, `k1` made and known to the two alone, as 1 says it is: the initiator in epoch 1, the other still in epoch 0
+   with its ciphertext on the way. Each later key is the same on both sides and unknown to others, and a side that heard
+   the other past epoch 0 believes only what the other sent.
+
+   `old_zero` is false here. With true it is as before the fix, and the last does not hold (run.sh runs that as well). *)
+
+query cid: bitstring, x: side, e: epoch, k: bitstring; event(Entered(cid, x, e, k)) && attacker(k).
+query cid: bitstring, e: epoch, k: bitstring, k2: bitstring;
+  event(Entered(cid, I, e, k)) && event(Entered(cid, R, e, k2)) ==> k = k2.
+query cid: bitstring, x: side, m: bitstring, k: bitstring; event(BelievedPast(cid, x, m, k)) ==> event(Sent(cid, x, m, k)).
+(* Not for nothing: the last epoch is reached (this one is to come out not true). *)
+query cid: bitstring, k: bitstring; event(Entered(cid, I, e4, k)).
+
+letfun old_zero = false.
+
+process
+  ! new cid: bitstring; new c: classic; new held: channel; new s: bitstring; new d: dk; out(net, (cid, c));
+    let k1 = epoch_key(zero, s) in
+    ( Wait1(net, held, cid, c, I, R, k1, zero, old_zero())
+    | Cipher0(net, held, cid, c, R, I, zero, encaps(pk(d), s), k1, old_zero())
+    | (! in(held, x: bitstring)) )

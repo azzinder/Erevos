@@ -1,0 +1,74 @@
+(* SPDX-FileCopyrightText: 2026 azzinder
+   SPDX-License-Identifier: AGPL-3.0-or-later
+   Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md. *)
+
+(* The same channel, recorded, by somebody who breaks all of X25519 one day: every secret of it comes out, the phone's, the
+   server's fresh ones and its own. What went before stays unknown, by ML-KEM alone. *)
+
+free net: channel.
+type scalar. type point. type dk. type ek.
+
+const base: point.
+fun mul(scalar, point): point.
+equation forall a: scalar, b: scalar; mul(a, mul(b, base)) = mul(b, mul(a, base)).
+
+fun pk(dk): ek.
+fun encaps(ek, bitstring): bitstring.
+reduc forall d: dk, s: bitstring; decaps(d, encaps(pk(d), s)) = s.
+
+type label. const the_proof, to_server, to_phone: label.
+(* derive(): the two results, then the phone's, the fresh and the server's key, and the ML-KEM key (its hash there). *)
+fun derive(label, point, point, point, point, point, ek): bitstring.
+(* pq_keys(): the chain, the ML-KEM secret, the key and the ciphertext. *)
+fun pq_key(label, bitstring, bitstring, ek, bitstring): bitstring.
+fun seal(bitstring, bitstring): bitstring.
+reduc forall k, m: bitstring; open(k, seal(k, m)) = m.
+
+event Answered(point, point, point, ek).          (* the server: the phone's key, its fresh ones, its own *)
+event Proven(point, point, point, ek).            (* the phone, once the proof holds *)
+event Told(point, bitstring).                     (* the server, a message to the phone with this key *)
+event Heard(point, bitstring).
+
+free from_phone, from_server: bitstring [private].
+query attacker(from_phone).
+query attacker(from_server).
+query x: point, y: point, r: point, e: ek; event(Proven(x, y, r, e)) ==> event(Answered(x, y, r, e)).
+query x: point, m: bitstring; event(Heard(x, m)) ==> event(Told(x, m)).
+(* Not for nothing (this one is to come out not true). *)
+query x: point, m: bitstring; event(Heard(x, m)).
+
+let Phone(server: point) =
+  new x: scalar; (phase 1; out(net, x)) |
+  let px = mul(x, base) in
+  out(net, px);
+  in(net, (py: point, p: bitstring, e: ek));
+  let (a: point, b: point) = (mul(x, server), mul(x, py)) in
+  if p = derive(the_proof, a, b, px, py, server, e) then
+  event Proven(px, py, server, e);
+  new s: bitstring; let ct = encaps(e, s) in
+  let chain = derive(to_server, a, b, px, py, server, e) in
+  out(net, (ct, seal(pq_key(to_server, chain, s, e, ct), from_phone)));
+  in(net, c: bitstring);
+  let m = open(pq_key(to_phone, chain, s, e, ct), c) in
+  event Heard(px, m).
+
+let Server(r: scalar) =
+  in(net, px: point);
+  new y: scalar; new d: dk; (phase 1; out(net, y)) |
+  let (py: point, e: ek) = (mul(y, base), pk(d)) in
+  let (a: point, b: point) = (mul(r, px), mul(y, px)) in
+  event Answered(px, py, mul(r, base), e);
+  out(net, (py, derive(the_proof, a, b, px, py, mul(r, base), e), e));
+  in(net, (ct: bitstring, c: bitstring));
+  let s = decaps(d, ct) in
+  let chain = derive(to_server, a, b, px, py, mul(r, base), e) in
+  let m = open(pq_key(to_server, chain, s, e, ct), c) in
+  (* What is told to a phone is a secret only when a phone of ours asked, which the server cannot know: here it
+     answers so to what came with `from_phone`, as only such a phone has it. *)
+  if m = from_phone then
+  event Told(px, from_server);
+  out(net, seal(pq_key(to_phone, chain, s, e, ct), from_server)).
+
+process
+  new r: scalar; out(net, mul(r, base));
+  ( (! Phone(mul(r, base))) | (! Server(r)) | (phase 1; out(net, r)) )

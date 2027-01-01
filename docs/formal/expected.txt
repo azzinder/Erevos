@@ -1,0 +1,51 @@
+pq-ratchet-1-whole.pv
+  not (event(Entered(cid,x,e,k)) && attacker_bitstring(k)) is true.
+  event(Entered(cid,I,e,k)) && event(Entered(cid,R,e,k2)) ==> k = k2 is true.
+  event(BelievedPast(cid,x,m,k)) ==> event(Sent(cid,x,m,k)) is true.
+  event(Believed(cid,x,m,k)) ==> event(Sent(cid,x,m,k)) is true.
+  not event(Entered(cid,I,e4,k)) cannot be proved.
+pq-ratchet-2-recorded.pv
+  not (event(Entered(cid,x,e,k)) && attacker_bitstring(k)) is true.
+  not event(Entered(cid,I,e4,k)) cannot be proved.
+pq-ratchet-3-copied.pv
+  not (event(Entered(cid,x,e2,k)) && attacker_bitstring(k)) is true.
+  not (event(Entered(cid,x,e3,k)) && attacker_bitstring(k)) is true.
+  not (event(Entered(cid,x,e4,k)) && attacker_bitstring(k)) is true.
+  not (event(Entered(cid,x,e1,k)) && attacker_bitstring(k)) cannot be proved.
+  not event(Entered(cid,I,e4,k)) cannot be proved.
+pq-ratchet-4-later.pv
+  not (event(Entered(cid,x,e,k)) && attacker_bitstring(k)) is true.
+  event(Entered(cid,I,e,k)) && event(Entered(cid,R,e,k2)) ==> k = k2 is true.
+  event(BelievedPast(cid,x,m,k)) ==> event(Sent(cid,x,m,k)) is true.
+  not event(Entered(cid,I,e4,k)) cannot be proved.
+pq-ratchet-5-healed.pv
+  not (event(Entered(cid,x,e,k)) && attacker_bitstring(k)) is true.
+  event(Entered(cid,I,e,k)) && event(Entered(cid,R,e,k2)) ==> k = k2 is true.
+  event(BelievedPast(cid,x,m,k)) && event(CameOut(cid,o)) ==> event(Sent(cid,x,m,k)) || k = o is true.
+  not event(Entered(cid,I,e4,k)) cannot be proved.
+pq-ratchet-4-later.pv, before the fix
+  not (event(Entered(cid,x,e,k)) && attacker_bitstring(k)) is true.
+  event(Entered(cid,I,e,k)) && event(Entered(cid,R,e,k2)) ==> k = k2 is true.
+  event(BelievedPast(cid,x,m,k)) ==> event(Sent(cid,x,m,k)) cannot be proved.
+  not event(Entered(cid,I,e4,k)) cannot be proved.
+pair-code-1-links.pv
+  not attacker(secret_a[]) is true.
+  not attacker(secret_b[]) is true.
+  inj-event(Has(shower,s,a,b,l)) ==> inj-event(Gives(typer,s,a,b,l)) is true.
+  inj-event(Has(typer,s,a,b,l)) ==> inj-event(Gives(shower,s,a,b,l)) is true.
+  not event(Has(shower,s,a,b,l)) is false.
+  not event(Has(typer,s,a,b,l)) is false.
+pair-code-2-guess.pv
+  Weak secret code is true.
+server-channel-1-key.pv
+  not attacker_p1(from_phone[]) is true.
+  not attacker_p1(from_server[]) is true.
+  event(Proven(x,y,r,e)) ==> event(Answered(x,y,r,e)) is true.
+  event(Heard(x,m)) ==> event(Told(x,m)) is true.
+  not event(Heard(x,m)) is false.
+server-channel-2-recorded.pv
+  not attacker_p1(from_phone[]) is true.
+  not attacker_p1(from_server[]) is true.
+  event(Proven(x,y,r,e)) ==> event(Answered(x,y,r,e)) is true.
+  event(Heard(x,m)) ==> event(Told(x,m)) is true.
+  not event(Heard(x,m)) is false.

@@ -849,6 +849,28 @@ mod tests {
         assert_eq!(b.open(&a.seal(b"still classic").unwrap()).unwrap(), b"still classic");
     }
 
+    /// Whoever has only the classic keys can also say «epoch 0» in a packet of the post-quantum kind, where no
+    /// post-quantum secret is mixed in (found while writing the formal model, docs/formal).
+    #[test]
+    fn once_the_other_side_seals_past_epoch_zero_it_is_not_believed_in_epoch_zero_again() {
+        for forge_a in [true, false] {
+            let (mut a, mut b) = pair_of_conversations();
+            a.enable_pq();
+            b.enable_pq();
+            talk(&mut a, &mut b, 30);
+            assert!(a.pq().unwrap().1 > 0 && b.pq().unwrap().1 > 0 && a.pq().unwrap().1 < spqr::KEPT_EPOCHS as u32);
+            let (from, to) = if forge_a { (&mut a, &mut b) } else { (&mut b, &mut a) };
+            let mut forger = classic_only(from);
+            forger.enable_pq();
+            let forged = forger.seal(b"classic keys alone").unwrap();
+            assert_eq!(forged[1], FOLLOWING_PQ);
+            let before = to.to_secret_bytes();
+            assert!(matches!(to.open(&forged), Err(Error::Crypto)));
+            assert_eq!(to.to_secret_bytes(), before);
+            talk(&mut a, &mut b, 2);
+        }
+    }
+
     #[test]
     fn every_post_quantum_message_has_one_of_a_few_lengths_too() {
         let (mut a, mut b) = pair_of_conversations();

@@ -1,0 +1,121 @@
+(* SPDX-FileCopyrightText: 2026 azzinder
+   SPDX-License-Identifier: AGPL-3.0-or-later
+   Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md. *)
+
+(* The post-quantum ratchet (docs/spqr.md, crates/erevos-core/src/spqr.rs), for the pq-ratchet-*.pv
+   files. What is modelled and what is not: README.md here. *)
+
+set ignoreTypes = false.          (* each part has its own length in a packet, so none is read for another *)
+
+free net: channel.                 (* all that goes between the phones: the attacker's *)
+
+type side. const I, R: side.       (* who started the conversation, and the other *)
+type dk. type ek.                  (* ML-KEM decapsulation and encapsulation keys *)
+type kind. const a_key, a_ciphertext, nothing: kind.
+
+(* ML-KEM: a secret encapsulated to a public key. *)
+fun pk(dk): ek.
+fun encaps(ek, bitstring): bitstring.
+reduc forall d: dk, s: bitstring; decaps(d, encaps(pk(d), s)) = s.
+
+(* HKDF and ChaCha20-Poly1305. `classic` stands for all the double ratchet gives: the keys of each
+   side's messages are made from it, and mixed with the key of their epoch. One key for all of a side's messages in an
+   epoch, where there is one for each: so a message may also come again here, which the double ratchet refuses. *)
+type classic.
+fun mixed(classic, side, bitstring): bitstring.
+const zero: bitstring.             (* epoch 0 has no key; with this, known to all, it adds none *)
+fun epoch_key(bitstring, bitstring): bitstring.
+fun seal(bitstring, bitstring): bitstring.
+reduc forall k, m: bitstring; open(k, seal(k, m)) = m.
+fun of_key(ek): bitstring [data, typeConverter].
+const none: bitstring.
+
+event Sent(bitstring, side, bitstring, bitstring).            (* conversation, who, message, its epoch's key *)
+event Believed(bitstring, side, bitstring, bitstring).        (* conversation, who it is believed to be from, message, epoch's key *)
+event BelievedPast(bitstring, side, bitstring, bitstring).    (* the same, by a side that heard the other past epoch 0 *)
+type epoch. const e0, e1, e2, e3, e4: epoch.
+event Entered(bitstring, side, epoch, bitstring).             (* conversation, who, epoch, key *)
+
+(* `new m[cid, me, k]`: for ProVerif, two values made in the same conversation, by the same side, in the same epoch are
+   one. That only gives the attacker more, and without it the search does not end. *)
+
+(* Any number of messages, each with what the sender's step sends. `wire`: where it goes. *)
+let Sends(wire: channel, cid: bitstring, c: classic, me: side, k: bitstring, what: kind, f: bitstring) =
+  ! new m[cid, me, k]: bitstring;
+    event Sent(cid, me, m, k);
+    out(wire, seal(mixed(c, me, k), (what, f, m))).
+
+(* Any number of messages believed, sealed in the epoch of key k. *)
+let Believes(wire: channel, cid: bitstring, c: classic, them: side, k: bitstring, past: bool) =
+  ! in(wire, x: bitstring);
+    let (w: kind, f: bitstring, m: bitstring) = open(mixed(c, them, k), x) in
+    if past then event BelievedPast(cid, them, m, k) else event Believed(cid, them, m, k).
+
+(* A side by stages, by turns. One that sends a key (Key) goes, on the ciphertext, into the next epoch and waits for
+   a key (Wait); on one it makes the next secret and sends its ciphertext, and on a message sealed in that epoch goes
+   into it and sends a key. `k` is the key of the epoch it seals in, `before` that of the one before, kept for late
+   messages. ProVerif has no state that goes on without end, so four epochs are written out.
+
+   held: takes each secret as it is made, for a phone that is copied.
+   old_zero: as it was before the fix, when a message of epoch 0 was believed however late. *)
+
+(* Late messages. Those of epoch 0 by a side that did not hear the other past it yet are not `past`. *)
+let Late(wire: channel, cid: bitstring, c: classic, them: side, before: bitstring, heard: bool, old_zero: bool) =
+  if before <> zero then Believes(wire, cid, c, them, before, true)
+  else if not(heard) then Believes(wire, cid, c, them, zero, false)
+  else if old_zero then Believes(wire, cid, c, them, zero, true).
+
+def STAGES(Key, Wait, Cipher, NextKey, NextWait, e, e_next) {
+
+(* Seals in the epoch of `k`, holds the secret `s` of the next and sends its ciphertext. *)
+let Cipher(wire: channel, held: channel, cid: bitstring, c: classic, me: side, them: side, k: bitstring,
+           ct: bitstring, next: bitstring, old_zero: bool) =
+  ( Sends(wire, cid, c, me, k, a_ciphertext, ct)
+  | Believes(wire, cid, c, them, next, true)
+  | ( in(wire, x: bitstring);
+      let (w: kind, f: bitstring, m: bitstring) = open(mixed(c, them, next), x) in
+      event Entered(cid, me, e_next, next);
+      NextKey(wire, held, cid, c, me, them, next, k, old_zero) ) ).
+
+let Key(wire: channel, held: channel, cid: bitstring, c: classic, me: side, them: side,
+        k: bitstring, before: bitstring, old_zero: bool) =
+  new d[cid, k]: dk;
+  out(held, (e, k, d));
+  ( Sends(wire, cid, c, me, k, a_key, of_key(pk(d)))
+  | Believes(wire, cid, c, them, k, k <> zero)
+  | (if k <> zero then Late(wire, cid, c, them, before, true, old_zero))
+  | ( in(wire, x: bitstring);
+      let (=a_ciphertext, f: bitstring, m: bitstring) =
+        open(mixed(c, them, k), x) in
+      let next = epoch_key(k, decaps(d, f)) in
+      event Entered(cid, me, e_next, next);
+      NextWait(wire, held, cid, c, me, them, next, k, old_zero) ) ).
+
+let Wait(wire: channel, held: channel, cid: bitstring, c: classic, me: side, them: side,
+         k: bitstring, before: bitstring, old_zero: bool) =
+  ( Sends(wire, cid, c, me, k, nothing, none)
+  | Believes(wire, cid, c, them, k, k <> zero)
+  | (if k <> zero then
+       ( Late(wire, cid, c, them, before, false, old_zero)
+       | ( in(wire, x: bitstring);
+           let (w: kind, f: bitstring, m: bitstring) = open(mixed(c, them, k), x) in
+           Late(wire, cid, c, them, before, true, old_zero) ) ))
+  | ( in(wire, x: bitstring);
+      let (=a_key, of_key(p), m: bitstring) =
+        open(mixed(c, them, k), x) in
+      new s[cid, k, p]: bitstring;
+      out(held, (e, k, s));
+      Cipher(wire, held, cid, c, me, them, k, encaps(p, s), epoch_key(k, s), old_zero) ) ).
+}
+
+(* Where the writing out ends: messages go on, no more keys. *)
+let Last(wire: channel, held: channel, cid: bitstring, c: classic, me: side, them: side,
+         k: bitstring, before: bitstring, old_zero: bool) =
+  ( Sends(wire, cid, c, me, k, nothing, none)
+  | Believes(wire, cid, c, them, k, true)
+  | Late(wire, cid, c, them, before, true, old_zero) ).
+
+expand STAGES(Key3, Wait3, Cipher3, Last, Last, e3, e4).
+expand STAGES(Key2, Wait2, Cipher2, Key3, Wait3, e2, e3).
+expand STAGES(Key1, Wait1, Cipher1, Key2, Wait2, e1, e2).
+expand STAGES(Key0, Wait0, Cipher0, Key1, Wait1, e0, e1).

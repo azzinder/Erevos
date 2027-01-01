@@ -1,0 +1,24 @@
+(* SPDX-FileCopyrightText: 2026 azzinder
+   SPDX-License-Identifier: AGPL-3.0-or-later
+   Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md. *)
+
+(* A phone copied: as in 2, and both phones' secrets of an epoch came out too, the one being made included. The key of the
+   epoch after next is unknown again, and those after it. The epoch copied is written as epoch 0: its key, `zero`, is
+   known to all, as the key of an epoch that came out is. *)
+
+query cid: bitstring, x: side, k: bitstring; event(Entered(cid, x, e2, k)) && attacker(k).
+query cid: bitstring, x: side, k: bitstring; event(Entered(cid, x, e3, k)) && attacker(k).
+query cid: bitstring, x: side, k: bitstring; event(Entered(cid, x, e4, k)) && attacker(k).
+(* The next epoch's is known to whoever has the copy (this one is to come out not true). *)
+query cid: bitstring, x: side, k: bitstring; event(Entered(cid, x, e1, k)) && attacker(k).
+(* Not for nothing: the last epoch is reached (this one is to come out not true). *)
+query cid: bitstring, k: bitstring; event(Entered(cid, I, e4, k)).
+
+process
+  ! new cid: bitstring; new c: classic; new held: channel; new wire: channel; out(net, (cid, c));
+    ( Key0(wire, held, cid, c, I, R, zero, zero, false)
+    | Wait0(wire, held, cid, c, R, I, zero, zero, false)
+    | (! in(wire, x: bitstring); out(net, x))
+    | (! in(held, (=e0, k: bitstring, d: dk)); out(net, d))
+    | (! in(held, (=e0, k: bitstring, s: bitstring)); out(net, s))
+    | (! in(held, x: bitstring)) )

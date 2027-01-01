@@ -117,6 +117,11 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Erevos's own protocols, checked by a program**: the post-quantum ratchet, the code of 8 digits and the connection to a
+  server are written down for ProVerif, in `docs/formal`, with what each keeps and what the models leave out. Written by us,
+  so not an audit. Writing them found a gap in the post-quantum ratchet, closed here: whoever had a copy of a phone's
+  older keys, and could break X25519 too, could still write in a contact's name for a while after the post-quantum keys were
+  made. No computer does that today. A message of the chat's very first stretch that comes very late may be lost (#304).
 - **Messages go and come faster**: Erevos keeps its connection to the server open for a few minutes and sends the next
   message on it, where each message, and each look for new ones, opened a connection of its own. Measured with the
   app's own code against a real server on a line with 60 ms of delay: a message is on the other phone in 0.14 s where it

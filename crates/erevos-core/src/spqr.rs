@@ -228,6 +228,19 @@ impl Spqr {
         self.keys.iter().find(|(e, _)| *e == epoch).map(|(_, k)| k.0)
     }
 
+    /// Whether the other side is known to seal past epoch 0: a message of it in a later epoch opened
+    /// here. A side reaches epoch 1 in one of two ways. The one that made the ciphertext gets there
+    /// by such a message. The one that made the key gets there by the ciphertext, while the other
+    /// goes on in epoch 0 until it hears of it; its first message in epoch 1 brings a piece of the
+    /// next key, as each one does.
+    fn past_zero(&self) -> bool {
+        match (self.sending, &self.step) {
+            (0, _) => false,
+            (1, Step::AwaitingKey { got }) => got.parts.iter().any(Option::is_some),
+            _ => true,
+        }
+    }
+
     /// The key to open a message that came with `came`, and this side as it
     /// is to be once the message opens and [`Spqr::received`] takes it in:
     /// started over in the other side's generation, when that is later.
@@ -241,9 +254,18 @@ impl Spqr {
     /// conversation back to the classic ratchet alone. Past epoch 0 a
     /// conversation is left only for a new one (the app's, after a backup is
     /// put back), which is signed. (12-21 AI-assisted security review.)
+    ///
+    /// For the same reason epoch 0 of this generation is over once the other side is past it
+    /// (`past_zero`), though its key, none, is still among those kept: one of its messages from
+    /// then that comes only later is lost. (Found while writing the formal model, docs/formal.)
     pub fn opening(&self, came: &Outgoing, initiator: bool) -> Option<([u8; 32], Spqr)> {
         match came.generation.cmp(&self.generation) {
-            std::cmp::Ordering::Equal => Some((self.key_for(came.epoch)?, self.clone())),
+            std::cmp::Ordering::Equal => {
+                if came.epoch == 0 && self.past_zero() {
+                    return None;
+                }
+                Some((self.key_for(came.epoch)?, self.clone()))
+            }
             std::cmp::Ordering::Greater => {
                 if self.sending > 0 {
                     return None;
@@ -273,7 +295,10 @@ impl Spqr {
                 self.step = sending_key();
             }
         }
-        if kind == NOTHING || of != self.sending + 1 {
+        // A piece comes with a message sealed in the epoch its side is in, the one before the epoch the
+        // piece is for. In an older one, whose key may have come out since, it is no piece of theirs,
+        // and taken in would only leave this side with a key it never gets an answer to.
+        if kind == NOTHING || epoch != self.sending || of != self.sending + 1 {
             return Ok(());
         }
         let next = self.sending + 1;
@@ -560,6 +585,25 @@ mod tests {
                 assert_eq!(&k, key);
                 b.received(out).unwrap();
             }
+        }
+    }
+
+    #[test]
+    fn a_piece_in_a_message_of_an_older_epoch_is_not_taken() {
+        let (mut a, mut b) = (Spqr::new(true), Spqr::new(false));
+        // A waits for the key of epoch 2, in epoch 1; B is not heard in it yet.
+        while a.epoch() == 0 {
+            send(&mut a, &mut b);
+            send(&mut b, &mut a);
+        }
+        let strange = Spqr::starting(true, 0).outgoing().piece;
+        for epoch in [0, 1] {
+            let mut piece = strange;
+            piece[1..5].copy_from_slice(&2u32.to_be_bytes());
+            let mut to = a.clone();
+            to.received(&Outgoing { generation: 0, epoch, piece }).unwrap();
+            let Step::AwaitingKey { got } = &to.step else { panic!("not waiting") };
+            assert_eq!(got.parts.iter().filter(|p| p.is_some()).count(), epoch as usize);
         }
     }
 

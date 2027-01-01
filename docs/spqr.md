@@ -6,7 +6,7 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 # Post-quantum ratchet
 
-`crates/erevos-core/src/spqr.rs`, used by `conversation.rs`. Not audited.
+`crates/erevos-core/src/spqr.rs`, used by `conversation.rs`. Not audited. Models of it that a program checks: [formal](formal/README.md).
 
 PQXDH (protocol.md §3) makes the start of a conversation hold against someone who records it now
 and breaks X25519 later with a quantum computer. The double ratchet after it heals only with
@@ -83,7 +83,14 @@ The two sides take turns making the key pair. For epoch 1 it is the conversation
 A lost message only means waiting for its piece to come round again. With messages going both ways,
 an epoch takes about thirty of them each way. One side writing alone stays in its epoch.
 
-The last 8 epoch keys are kept (`KEPT_EPOCHS`), so a late message still opens. The decapsulation
+The last 8 epoch keys are kept (`KEPT_EPOCHS`), so a late message still opens. Two things are not taken from a late one:
+
+- **Epoch 0 is over once the other side was heard past it.** Its key is none, so whoever learned the classic keys
+  could go on writing in it for as long as it was kept. A side that is in epoch 1 and still waits to hear the other there
+  takes epoch 0 from it until then, as the other goes on in it. One of its messages from epoch 0 that comes only later is lost.
+- **A piece is taken only from a message of the epoch this side is in**, the only one its sender sends it in.
+
+ The decapsulation
 key is kept as its 64-byte seed until the ciphertext comes.
 
 ## Backups

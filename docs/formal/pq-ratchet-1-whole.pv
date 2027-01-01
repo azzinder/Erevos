@@ -1,0 +1,20 @@
+(* SPDX-FileCopyrightText: 2026 azzinder
+   SPDX-License-Identifier: AGPL-3.0-or-later
+   Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md. *)
+
+(* Nothing was learned: somebody reads and changes all that goes. Each epoch's key is the same on both sides and unknown
+   to others, and what a side believes, the other sent, in epoch 0 too. *)
+
+query cid: bitstring, x: side, e: epoch, k: bitstring; event(Entered(cid, x, e, k)) && attacker(k).
+query cid: bitstring, e: epoch, k: bitstring, k2: bitstring;
+  event(Entered(cid, I, e, k)) && event(Entered(cid, R, e, k2)) ==> k = k2.
+query cid: bitstring, x: side, m: bitstring, k: bitstring; event(BelievedPast(cid, x, m, k)) ==> event(Sent(cid, x, m, k)).
+query cid: bitstring, x: side, m: bitstring, k: bitstring; event(Believed(cid, x, m, k)) ==> event(Sent(cid, x, m, k)).
+(* Not for nothing: the last epoch is reached (this one is to come out not true). *)
+query cid: bitstring, k: bitstring; event(Entered(cid, I, e4, k)).
+
+process
+  ! new cid: bitstring; new c: classic; new held: channel; out(net, cid);
+    ( Key0(net, held, cid, c, I, R, zero, zero, false)
+    | Wait0(net, held, cid, c, R, I, zero, zero, false)
+    | (! in(held, x: bitstring)) )

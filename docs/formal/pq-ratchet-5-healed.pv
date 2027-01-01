@@ -1,0 +1,25 @@
+(* SPDX-FileCopyrightText: 2026 azzinder
+   SPDX-License-Identifier: AGPL-3.0-or-later
+   Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md. *)
+
+(* After a copy: the classic keys and the key of an epoch (`k1`) are known, the next one (`k2`) was made unseen, as 3 says it
+   is once the two went on, and now somebody changes what goes. Each later key is the same on both sides and unknown to
+   others. In an epoch whose key came out messages can still be made, as long as its key is kept for late ones. *)
+
+event CameOut(bitstring, bitstring).
+
+query cid: bitstring, x: side, e: epoch, k: bitstring; event(Entered(cid, x, e, k)) && attacker(k).
+query cid: bitstring, e: epoch, k: bitstring, k2: bitstring;
+  event(Entered(cid, I, e, k)) && event(Entered(cid, R, e, k2)) ==> k = k2.
+query cid: bitstring, x: side, m: bitstring, k: bitstring, o: bitstring;
+  event(BelievedPast(cid, x, m, k)) && event(CameOut(cid, o)) ==> event(Sent(cid, x, m, k)) || k = o.
+(* Not for nothing: the last epoch is reached (this one is to come out not true). *)
+query cid: bitstring, k: bitstring; event(Entered(cid, I, e4, k)).
+
+process
+  ! new cid: bitstring; new c: classic; new held: channel; new k1: bitstring; new s: bitstring; out(net, (cid, c, k1));
+    event CameOut(cid, k1);
+    let k2 = epoch_key(k1, s) in
+    ( Key2(net, held, cid, c, I, R, k2, k1, false)
+    | Wait2(net, held, cid, c, R, I, k2, k1, false)
+    | (! in(held, x: bitstring)) )

@@ -1,0 +1,56 @@
+(* SPDX-FileCopyrightText: 2026 azzinder
+   SPDX-License-Identifier: AGPL-3.0-or-later
+   Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md. *)
+
+(* The same pairing, by somebody who tries codes at home on all they read and on all the phones answered to what they wrote:
+   nothing there says which of the codes is right. So each guess needs a phone, and a phone takes three. *)
+
+free net: channel.                 (* the Nostr relays the two phones meet on: anybody reads and writes there *)
+type scalar. type point. type side.
+const shower, typer: side.
+
+(* The group: the code, where they meet and the session make the generator. *)
+fun generator(bitstring, bitstring): point.
+fun mul(scalar, point): point.
+equation forall a: scalar, b: scalar, c: bitstring, s: bitstring;
+  mul(a, mul(b, generator(c, s))) = mul(b, mul(a, generator(c, s))).
+
+fun shared(bitstring, point, point, point): bitstring.      (* ISK: session, K, both shares *)
+fun tag(bitstring, side): bitstring.                        (* cpace confirm *)
+fun link_key(bitstring, side): bitstring.
+fun seal(bitstring, bitstring): bitstring.
+reduc forall k, m: bitstring; open(k, seal(k, m)) = m.
+
+free code: bitstring [private].    (* the digits only the two know *)
+
+weaksecret code.
+
+event Gives(side, bitstring, point, point, bitstring).
+event Has(side, bitstring, point, point, bitstring).
+free link_a, link_b: bitstring [private].
+
+let Shower(link: bitstring) =
+  new s: bitstring; new a: scalar;
+  let ya = mul(a, generator(code, s)) in
+  out(net, (s, ya));
+  in(net, (=s, yb: point, k: bitstring, b: bitstring));
+  let key = shared(s, mul(a, yb), ya, yb) in
+  if k = tag(key, typer) then
+  let theirs = open(link_key(key, typer), b) in
+  event Has(shower, s, ya, yb, theirs);
+  event Gives(shower, s, ya, yb, link);
+  out(net, (s, tag(key, shower), seal(link_key(key, shower), link))).
+
+let Typer(link: bitstring) =
+  in(net, (s: bitstring, ya: point));
+  new b: scalar;
+  let yb = mul(b, generator(code, s)) in
+  let key = shared(s, mul(b, ya), ya, yb) in
+  event Gives(typer, s, ya, yb, link);
+  out(net, (s, yb, tag(key, typer), seal(link_key(key, typer), link)));
+  in(net, (=s, =tag(key, shower), c: bitstring));
+  let theirs = open(link_key(key, shower), c) in
+  event Has(typer, s, ya, yb, theirs).
+
+process
+  (! Shower(link_a)) | (! Typer(link_b))

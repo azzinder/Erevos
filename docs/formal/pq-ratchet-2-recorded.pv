@@ -1,0 +1,17 @@
+(* SPDX-FileCopyrightText: 2026 azzinder
+   SPDX-License-Identifier: AGPL-3.0-or-later
+   Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md. *)
+
+(* Recorded: somebody keeps all that goes, changes nothing, and knows the classic keys from the start, as one who breaks
+   X25519 one day. Each epoch's key stays unknown, from the first one made. *)
+
+query cid: bitstring, x: side, e: epoch, k: bitstring; event(Entered(cid, x, e, k)) && attacker(k).
+(* Not for nothing: the last epoch is reached (this one is to come out not true). *)
+query cid: bitstring, k: bitstring; event(Entered(cid, I, e4, k)).
+
+process
+  ! new cid: bitstring; new c: classic; new held: channel; new wire: channel; out(net, (cid, c));
+    ( Key0(wire, held, cid, c, I, R, zero, zero, false)
+    | Wait0(wire, held, cid, c, R, I, zero, zero, false)
+    | (! in(wire, x: bitstring); out(net, x))          (* a copy of all of it *)
+    | (! in(held, x: bitstring)) )
