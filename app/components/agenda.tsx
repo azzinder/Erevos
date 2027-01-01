@@ -304,9 +304,9 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
   };
   // What a repeat becomes once one of its times is taken out of it; gone with the last.
   const keepRest = async (note: Note, rest: ReturnType<typeof withoutTime>) => (rest ? editEvent(at, note.id, { due: rest.due, again: rest.again, told: rest.told }) : dropEvent(at, note.id));
-  // An event of its own from a time of `note`, or from it on: shown in the open Agenda as that is, and brought in from nowhere.
+  // An event of its own from a time of `note`, or from it on: shown in the open Agenda as that is, brought in from nowhere, and agreed with nobody.
   const apart = async (note: Note, event: Pick<EventEdit, 'text' | 'start' | 'every' | 'rules' | 'ev'>) => {
-    const { o, i: _i, ...ev } = event.ev;
+    const { o, i: _i, c: _c, m: _m, h: _h, w: _w, f: _f, ...ev } = event.ev;
     const name = o && hidden ? await nameInOpen(place, note).catch(() => null) : null;
     const made = await write({ ...event, ev }, note.folder);
     if (name !== null) await showInOpen(place, made, name);

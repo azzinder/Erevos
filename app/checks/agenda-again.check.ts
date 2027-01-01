@@ -193,3 +193,13 @@ test('the Agenda opens as it was left, each place its own, a note kept after', a
   assert.equal(await loadAgendaView(one), 'month');
   assert.equal(await loadAgendaView(two), 'list');
 });
+
+test('a hidden place never shows the phone’s birthdays; a time set apart is agreed with nobody', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const born = /export async function birthdaysOf[\s\S]*?\n}/.exec(read('../lib/contact-book.ts'))![0];
+  assert.match(born, /const hidden = place\.holder !== 'space'/);
+  assert.match(born, /hidden \? openHiddenPlace\(\) : /);
+  assert.equal(born.match(/phoneCards\(/g)!.length, 1);
+  assert.match(born, /!hidden && contactsStatus\(\)\.read \? phoneCards\(\)/);
+  assert.match(read('../components/agenda.tsx'), /const \{ o, i: _i, c: _c, m: _m, h: _h, w: _w, f: _f, \.\.\.ev \} = event\.ev;/);
+});
