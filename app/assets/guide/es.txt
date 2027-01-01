@@ -1654,7 +1654,7 @@ Las reacciones, respuestas, mensajes fijados y ediciones viajan dentro del cifra
 - **Doble toque:** dos toques rápidos en un mensaje envían tu reacción rápida, al principio un corazón, y otros dos la retiran. Elige
   otra, o ninguna, en **Ajustes** → **Apariencia**.
 - **Leer en voz alta:** una voz del teléfono o del ordenador lee el mensaje. Solo se usa una voz guardada en el dispositivo, nunca una que pregunte a un servidor;
-  si no la hay, Erevos dice dónde instalarla.
+  si no la hay, Erevos lo dice, y en Android **Añadir una voz** abre la pantalla del teléfono donde se descarga.
 - **Los mensajes largos** se ven plegados, con **Mostrar más** debajo.
 
 ### Cómo se ven las palabras

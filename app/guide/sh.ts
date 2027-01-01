@@ -1590,7 +1590,7 @@ Reakcije, odgovori, prikvačene poruke i izmjene putuju unutar šifriranja, kao 
 - **Dvostruki dodir:** dva brza dodira na poruci šalju tvoju brzu reakciju, na početku srce, a još dva je povlače. Izaberi
   drugu, ili nijednu, u **Postavke** → **Izgled**.
 - **Pročitaj naglas:** glas telefona ili računara čita poruku. Koristi se samo glas koji je na uređaju, nikad onaj koji pita server;
-  ako ga nema, Erevos kaže gdje da ga instaliraš.
+  ako ga nema, Erevos to kaže, a na Androidu **Dodaj glas** otvara ekran telefona s kojeg ga preuzimaš.
 - **Duge poruke** se vide presavijene, s **Prikaži više** ispod.
 
 ### Kako riječi izgledaju

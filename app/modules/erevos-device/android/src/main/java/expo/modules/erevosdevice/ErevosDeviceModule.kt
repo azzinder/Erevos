@@ -125,6 +125,9 @@ class ErevosDeviceModule : Module() {
 
     Function("readStop") { ReadAloud.stop() }
 
+    // Where a voice is put on the phone, when none there speaks a message's language.
+    Function("readVoices") { context?.let { ReadAloud.voices(it) } ?: false }
+
     // The phone's calendars, read only (PhoneCalendars.kt): which there are, their events' times, and
     // told as onCalendars when something of them changed, from calendarsWatch until calendarsStop.
     AsyncFunction("calendars") {

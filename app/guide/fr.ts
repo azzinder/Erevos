@@ -1742,7 +1742,7 @@ Les réactions, réponses, épingles et modifications voyagent à l’intérieur
 - **Double appui :** deux appuis rapides sur un message envoient ta réaction rapide, un cœur au départ, et deux autres la retirent. Choisis-en
   une autre, ou aucune, dans **Réglages** → **Apparence**.
 - **Lire à voix haute :** une voix du téléphone ou de l’ordinateur lit le message. Seule une voix gardée sur l’appareil sert, jamais une qui interroge un serveur ;
-  s’il n’y en a pas, Erevos dit où l’installer.
+  s’il n’y en a pas, Erevos le dit, et sur Android **Ajouter une voix** ouvre l’écran du téléphone où la télécharger.
 - **Les longs messages** s’affichent repliés, avec **Voir plus** dessous.
 
 ### Comment les mots s’affichent

@@ -36,6 +36,7 @@ import { LinkedText } from './linked-text';
 import { DoubleTapPressable } from './double-tap';
 import { FoldText } from './fold-text';
 import { VoiceBar } from './voice-bar';
+import { AddVoice } from './read-aloud';
 import { usePublicGroup } from './public-group';
 import { ChosenMark, chosenStyle } from './select-bar';
 import { PhoneSign, ShortcutTile, VideoSign } from './shortcut-tile';
@@ -860,6 +861,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           {media.said}
         </Text>
       ) : null}
+      <AddVoice note={note} onNote={setNote} inset={space.lg} />
       {out || nameable.length === 0 ? null : (
         <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} contentContainerStyle={styles.names}>
           {nameable.map((member) => (

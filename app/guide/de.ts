@@ -1759,7 +1759,7 @@ Reaktionen, Antworten, Anheftungen und Bearbeitungen reisen innerhalb der Versch
 - **Doppeltippen:** Zweimal schnell auf eine Nachricht tippen sendet deine schnelle Reaktion, zu Beginn ein Herz, noch zweimal nimmt sie zurück. Wähle
   eine andere oder keine unter **Einstellungen** → **Darstellung**.
 - **Vorlesen:** Eine Stimme des Telefons oder Computers liest die Nachricht vor. Genutzt wird nur eine Stimme auf dem Gerät, nie eine, die einen Server fragt;
-  fehlt sie, sagt Erevos, wo du sie installierst.
+  fehlt sie, sagt Erevos es, und unter Android öffnet **Stimme hinzufügen** die Seite des Telefons, auf der du sie herunterlädst.
 - **Lange Nachrichten** stehen eingeklappt da, mit **Mehr zeigen** darunter.
 
 ### Wie Worte aussehen

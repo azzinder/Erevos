@@ -1542,7 +1542,7 @@ Reactions, replies, pins and edits travel inside the encryption, like the messag
 - **Double tap:** two quick taps on a message send your quick reaction, a heart at first, and two more take it back. Choose
   another, or none, in **Settings** → **Appearance**.
 - **Read aloud:** a voice of the phone or computer reads the message. Only a voice kept on the device is used, never one that asks a server;
-  without one, Erevos says where to install it.
+  without one, Erevos says so, and on Android **Add a voice** opens the phone's screen where you download it.
 - **Long messages** show folded, with **Show more** under them.
 
 ### How words look

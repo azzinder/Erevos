@@ -1651,7 +1651,7 @@ As reações, respostas, mensagens fixadas e edições viajam dentro da criptogr
 - **Toque duplo:** dois toques rápidos em uma mensagem enviam sua reação rápida, no começo um coração, e mais dois a retiram. Escolha
   outra, ou nenhuma, em **Configurações** → **Aparência**.
 - **Ler em voz alta:** uma voz do celular ou do computador lê a mensagem. Só é usada uma voz guardada no aparelho, nunca uma que pergunte a um servidor;
-  sem ela, o Erevos diz onde instalar.
+  sem ela, o Erevos avisa, e no Android **Adicionar uma voz** abre a tela do celular onde ela é baixada.
 - **Mensagens longas** aparecem dobradas, com **Mostrar mais** embaixo.
 
 ### Como as palavras aparecem

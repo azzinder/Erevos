@@ -7,6 +7,7 @@ import { AppState, Platform } from 'react-native';
 
 import { device } from '../modules/erevos-device';
 import { lang } from './i18n';
+import { speaksIn } from './read-words';
 import { languageOf } from './translate-ways';
 
 export { spokenOf } from './read-words';
@@ -69,7 +70,7 @@ export function readAloud(id: string, text: string, failed: (why: 'voice' | 'fai
     return;
   }
   // A browser's own list may name voices of its maker's servers: only those it says are here.
-  const voice = speech.getVoices().find((v) => v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === language);
+  const voice = speech.getVoices().find((v) => v.localService && speaksIn(v.lang, language));
   if (!voice) return ended('voice');
   const said = new SpeechSynthesisUtterance(text);
   said.voice = voice;

@@ -135,6 +135,9 @@ and 0.1.15 never came out.
   only once all of it had, so of three photos sent together nothing showed at first, and if you left the chat and came back
   meanwhile, one that went after showed only the next time you opened it. Leave the chat and come back, and it still
   shows how far it is, except in hidden chats that closed. In groups too (#308).
+- **Add a voice** (Android): when the phone has no voice for a message's language, **Read aloud** says so with a button that
+  opens the phone's own screen where voices are downloaded. Still only a voice kept on the phone is used. A voice whose app
+  names its language with three letters, as «ell» for Greek, is found too (#310).
 
 ### Under the hood
 

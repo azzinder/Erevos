@@ -110,6 +110,8 @@ type Device = {
   /** Reads words aloud with a voice that is on the phone (ReadAloud.kt), told as onRead, and stops it. Missing in a build before them. */
   readAloud?(text: string, language: string): boolean;
   readStop?(): void;
+  /** Opens the phone's screen where a voice is put in (ReadAloud.kt voices), false when none opened. Missing in a build before it. */
+  readVoices?(): boolean;
   /** The phone's calendars, read only (PhoneCalendars.kt), once READ_CALENDAR is allowed: which there are, and their events' times. Missing in a build before them. */
   calendars?(): Promise<PhoneCalendar[]>;
   calendarTimes?(ids: string[], from: number, to: number): Promise<PhoneTime[]>;

@@ -242,6 +242,8 @@ export const agendaText: Record<string, string> = {
   "Two quick taps on a message send this reaction, and two more take it back. For every space on this phone.": "Dva brza dodira na poruci šalju ovu reakciju, a još dva je povlače. Za svaki prostor na ovom telefonu.",
   "It could not be read aloud now.": "Sada se nije moglo pročitati naglas.",
   "No voice for this language is on the phone, and Erevos uses none that asks a server. Install one in Android’s settings, Text-to-speech output.": "Na telefonu nema glasa za ovaj jezik, a Erevos ne koristi nijedan koji pita server. Instaliraj ga u postavkama Androida, Pretvaranje teksta u govor.",
+  "No voice for this language is on the phone, and Erevos uses none that asks a server. Add one, then tap Read aloud again.": "Na telefonu nema glasa za ovaj jezik, a Erevos ne koristi nijedan koji pita server. Dodaj jedan, pa ponovo dodirni „Pročitaj naglas“.",
+  "Add a voice": "Dodaj glas",
   "No voice for this language is on this computer, and Erevos uses none that asks a server.": "Na ovom računaru nema glasa za ovaj jezik, a Erevos ne koristi nijedan koji pita server.",
   "Stop reading": "Prestani čitati",
   "No app reads this screen": "Nijedna aplikacija ne čita ovaj ekran",

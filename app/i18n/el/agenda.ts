@@ -242,6 +242,8 @@ export const agendaText: Record<string, string> = {
   "Two quick taps on a message send this reaction, and two more take it back. For every space on this phone.": "Δύο γρήγορα πατήματα σε ένα μήνυμα στέλνουν αυτή την αντίδραση, και άλλα δύο την παίρνουν πίσω. Για κάθε χώρο σε αυτό το τηλέφωνο.",
   "It could not be read aloud now.": "Δεν μπόρεσε να διαβαστεί δυνατά τώρα.",
   "No voice for this language is on the phone, and Erevos uses none that asks a server. Install one in Android’s settings, Text-to-speech output.": "Δεν υπάρχει φωνή για αυτή τη γλώσσα στο τηλέφωνο, και το Erevos δεν χρησιμοποιεί καμία που ρωτά server. Βάλε μία από τις ρυθμίσεις του Android, Έξοδος κειμένου σε ομιλία.",
+  "No voice for this language is on the phone, and Erevos uses none that asks a server. Add one, then tap Read aloud again.": "Δεν υπάρχει φωνή για αυτή τη γλώσσα στο τηλέφωνο, και το Erevos δεν χρησιμοποιεί καμία που ρωτά server. Βάλε μία και πάτα ξανά «Διάβασέ το δυνατά».",
+  "Add a voice": "Βάλε φωνή",
   "No voice for this language is on this computer, and Erevos uses none that asks a server.": "Δεν υπάρχει φωνή για αυτή τη γλώσσα στον υπολογιστή, και το Erevos δεν χρησιμοποιεί καμία που ρωτά server.",
   "Stop reading": "Σταμάτα το διάβασμα",
   "No app reads this screen": "Καμία εφαρμογή δεν διαβάζει αυτή την οθόνη",

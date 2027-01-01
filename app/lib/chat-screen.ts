@@ -63,6 +63,8 @@ export const NOSTR_LOOK_AWAY = 60_000;
 
 // How long a note under the messages stays, milliseconds.
 export const NOTE_SHOWN = 8000;
+/** And one with a button under it. */
+export const NOTE_WITH_BUTTON = 30_000;
 
 // How often an open chat asks a contact whether their phone is open, milliseconds.
 export const ASK_EVERY = 60 * 1000;

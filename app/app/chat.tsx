@@ -222,7 +222,7 @@ import { makeChatPin, opensChat, RELOCK_MS } from '../lock/chat-pin';
 import { MAX_SMS_WAY } from '../lock/sms-data';
 import { mutedNow, type ChatNotify } from '../lock/chat-notify';
 import { canReadAloud, readAloud, spokenOf, stopReading } from '../lib/read-aloud';
-import { readTrouble } from '../components/read-aloud';
+import { AddVoice, readTrouble, wantsVoice } from '../components/read-aloud';
 import { CAN_TELL_SHOTS, shotContent, watchShots } from '../lib/shot-told';
 import { mayNudge, nudgeCame, nudgeContent, nudgeFresh } from '../lib/nudge';
 import { checkMove, moveChat } from '../lock/move-chat';
@@ -328,6 +328,7 @@ import {
   NOSTR_LOOK,
   NOSTR_LOOK_AWAY,
   NOTE_SHOWN,
+  NOTE_WITH_BUTTON,
   ASK_EVERY,
   TYPING_EVERY,
   TYPING_SHOWS,
@@ -2565,7 +2566,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // back with the next try.
   useEffect(() => {
     if (!note) return;
-    const timer = setTimeout(() => setNote((current) => (current === note ? '' : current)), NOTE_SHOWN);
+    const timer = setTimeout(() => setNote((current) => (current === note ? '' : current)), wantsVoice(note) ? NOTE_WITH_BUTTON : NOTE_SHOWN);
     return () => clearTimeout(timer);
   }, [note]);
 
@@ -10323,6 +10324,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           )}
         </View>
         {note ? <Text variant="caption" style={styles.note}>{note}</Text> : null}
+        <AddVoice note={note} onNote={setNote} inset={2} />
         {connectShown ? (
           <Row wrap>
             <TextButton
