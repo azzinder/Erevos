@@ -1739,6 +1739,7 @@ Erevos remembers it:
   AVIF file, or a larger one, Erevos asks first, as it cannot take them out of it.
 - **90%** and **75%:** a new, smaller photo, quicker to send, that says nothing but its picture.
 
+What you send shows in the chat at once, with how much of it has gone. It goes on if you leave the chat, and shows how far it is when you open it again, except in hidden chats that closed.
 Their photos and files up to 32 MB come by themselves; tap a bigger one to take it.
 It goes on coming once you leave the chat, and shows how far it is when you open it again. In hidden chats it stops as they close, and the next tap goes on from there.
 Until a photo is here, its place shows it small and blurred: that small picture came inside the encrypted

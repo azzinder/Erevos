@@ -1784,6 +1784,7 @@ Erevos to pamti:
   AVIF datoteku, ili veću, Erevos prvo pita, jer to iz nje ne može ukloniti.
 - **90%** i **75%:** nova, manja fotografija, brža za slanje, koja ne govori ništa osim same slike.
 
+Ono što šaljete odmah se vidi u razgovoru, s postotkom koji je poslan. Nastavlja i kad izađete iz razgovora, a kad ga ponovo otvorite vidi se dokle je stiglo, osim u skrivenim razgovorima koji su se zatvorili.
 Fotografije i datoteke te osobe do 32 MB stižu same; dodirnite veću da je preuzmete.
 Nastavlja da stiže i kad izađete iz razgovora, a kad ga ponovo otvorite vidi se dokle je stigla. U skrivenim razgovorima staje čim se zatvore, a sljedeći dodir nastavlja odatle.
 Dok fotografija ne stigne, na njenom mjestu vidi se mala i mutna: ta mala slika stigla je u šifriranoj

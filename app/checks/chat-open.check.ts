@@ -46,7 +46,7 @@ test('#222: as a chat opens its thread goes to its end at once, and a photo bein
   assert.match(attachment, /\.finally\(\(\) => \{\n\s+loading\.current\.delete\(ref\.id\);\n\s+markReading\(ref\.id, false\);/);
   // No words while it is read, and the same box behind the picture until it is drawn.
   assert.match(attachment, /if \(!uri && beingRead && !status\) return <View style=\{\{ width, height, borderRadius: radius\.md, backgroundColor: quiet \}\}/);
-  assert.match(attachment, /<Image source=\{\{ uri \}\} style=\{\{ width, height, borderRadius: radius\.md, backgroundColor: quiet \}\}/);
+  assert.match(attachment, /<SteadyImage uri=\{uri\} style=\{\{ width, height, borderRadius: radius\.md, backgroundColor: quiet \}\}/);
 });
 
 test('#222: a sticker of a chat being read and a link preview\'s picture are quiet boxes too', () => {

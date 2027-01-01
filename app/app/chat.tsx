@@ -26,6 +26,8 @@ import { pastedLink } from '../lib/open-link';
 import { nearbyOn as nearbyOnNow, nearbySettings, setAwareKept, setCarryingKept, setDirectKept, setLanKept, setNearbyKept } from '../lib/nearby-links';
 import { MAX_SLOW, Nearby, nearby, SMS_LINK, TooLargeForSlowWayError, TooLargeForSmsError, type Delivery, type NearHeard } from '../lib/nearby';
 import { openHeldIn, openPlaceNearby, placeNear, unopenedNearby, type PlaceOpener } from '../lib/place-nearby';
+import { useGoing, useGoingPhotos } from '../components/going';
+import { dropGoing, goesFile, onGone, startGoing, withGoing, type Goes, type GoesHandle } from '../lib/file-goes';
 import { GROUP_TAKE, isTaking, onTakes, startTake, stopTakes, takesNow, takesPlace } from '../lib/file-takes';
 import { fileMostFrom, tooLargeToSend, useFileMost } from '../lib/file-most';
 import { forgetWhy, tryFailed, type Step } from '../lib/waiting-why';
@@ -428,6 +430,15 @@ const keyOfRow = (row: { key: string }) => row.key;
 // One of ours just sent comes up from the message bar. Outside the screen, the same each time: the
 // message list does not draw its rows again for it.
 const freshRow = (row: ThreadRow<Message, LinkedMessage>) => row.kind === 'line' && row.line.kind === 'chat' && row.line.message.mine && Date.now() - row.line.message.at < 2500;
+
+// One on its way as the chat's list has its messages: the same object while it does not change, so its
+// line is not drawn again. With no tag, as what is being sent has none: nothing acts on it.
+const goesMessages = new WeakMap<Goes, Message>();
+function goesMessage(one: Goes): Message {
+  const made = goesMessages.get(one) ?? { id: one.id, peer: one.chat, text: one.text ?? '', mine: true, tag: '', until: 0, lasts: 0, mark: 0 as const, at: one.at, sending: true, goes: one.tag, ...(one.file ? { file: one.file } : {}), ...(one.re ? { re: one.re } : {}) };
+  goesMessages.set(one, made);
+  return made;
+}
 
 export default function ChatScreen() {
   const params = useLocalSearchParams<ChatParams>();
@@ -3316,7 +3327,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // has the time it should go (`at`), and shows after the others until then, as does theirs sent
   // for later that came before its time, which shows only then. `more`: of ours, the relay that
   // holds it for later, or that it waits to go without sound; of either, its Parts. `before`: ours,
-  // kept as waiting before it went (keepBefore), which says now how it went, or waits on.
+  // kept as waiting before it went (keepBefore), which says now how it went, or waits on. `goes`: a
+  // photo or file shown since it was sent (lib/file-goes.ts), which it takes the place of.
   function addMessage(
     peer: string,
     text: string,
@@ -3329,6 +3341,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     at = Date.now(),
     more: { held?: HeldAt; heldFor?: string; quiet?: boolean } & Parts = {},
     before = false,
+    goes?: GoesHandle,
   ): string {
     const contact = peer.startsWith(CONTACT_PREFIX);
     const kept = contact ? tag || newTag() : '';
@@ -3339,11 +3352,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const was = before ? history.current?.messages().find((m) => m.mine && m.peer === peer && m.tag === kept) : undefined;
     const marked =
       was && (was.mark ?? 0) > 0 ? { until: was.until ?? 0, lasts: was.lasts ?? 0, mark: was.mark! } : early ? withMark({ until: 0, lasts, mark }, early.mark, early.at) : { until: 0, lasts, mark };
-    const message = { id: nextId.current++, peer, text, mine, tag: kept, ...marked, at, voice, file, ...more };
+    const message: Message = { id: goes?.goes.id ?? nextId.current++, peer, text, mine, tag: kept, ...marked, at, voice, file, ...more };
     setMessages((list) => {
       const later = list.findIndex((m) => m.at > at);
       return later < 0 ? [...list, message] : [...list.slice(0, later), message, ...list.slice(later)];
     });
+    goes?.end(message);
     if (contact && before) {
       if (mark !== WAITING) history.current?.wentNow(peer, kept, { text, lasts, ...more }).catch(() => undefined);
     } else if (contact) {
@@ -5594,6 +5608,24 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // and shows how far it is when it is opened again. Hidden chats' stops as they close: from
   // our relay at once; from a file server it ends first, and is not kept.
   const takes = useMemo(() => takesPlace({ holder: hiddenKey ? hiddenHolder(pocket) : 'space', space: currentSpace().space }), [hiddenKey, pocket]);
+  // Ours on their way, sent from here or before this chat was left and opened again (lib/file-goes.ts).
+  const goes = useGoing(takes);
+  useEffect(
+    () =>
+      onGone(takes, ({ chat }, kept) => {
+        // A group's shows by itself (lib/groups.ts).
+        if (chat.startsWith(GROUP_TAKE)) return;
+        const message = kept as Message;
+        setMessages((list) => {
+          if (list.some((m) => m.peer === message.peer && m.tag === message.tag)) return list;
+          const later = list.findIndex((m) => m.at > message.at);
+          return later < 0 ? [...list, message] : [...list.slice(0, later), message, ...list.slice(later)];
+        });
+      }),
+    [takes],
+  );
+  // Hidden chats' are forgotten as they close.
+  useEffect(() => () => void (hiddenKey && dropGoing(takes)), [takes]);
   const inChat = useRef(true);
   useEffect(() => {
     inChat.current = true;
@@ -5852,21 +5884,26 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     savePhotoQuality(next).catch((error) => setNote(errorText(error)));
   }
 
-  type Picked = { name: string; mime: string; source: Source; w?: number; h?: number; sticker?: true; hidden?: true; once?: true; tb?: string; close?: () => void };
+  type Picked = { name: string; mime: string; source: Source; w?: number; h?: number; sticker?: true; hidden?: true; once?: true; tb?: string; uri?: string; close?: () => void };
 
   // Photos sent together (lib/albums.ts), one after the other: what is asked and set once for all of
   // them (when they go, how long they last, what they answer, whether they wait), and, once one of
   // them is on its way, by which tag the first is (`tag`). `stopped`: the rest do not go.
-  type Together = { al?: string; later?: number | null; lasts?: number; parts?: Parts; waits?: true; tag?: string; stopped?: true };
+  type Together = { al?: string; later?: number | null; lasts?: number; parts?: Parts; waits?: true; tag?: string; stopped?: true; goes?: GoesHandle; words?: GoesHandle };
 
   async function sendPhotos(photos: ChosenPhoto[], words: string, how: { hidden?: true; once?: true } = {}, to = selectedContact) {
     const plain = !how.hidden && !how.once;
     const together: Together = plain && (photos.length > 1 || words) ? { al: toHex(randomBytes(8)) } : {};
     let left = photos.length;
+    // All of them show at once, with the words, though they go one after the other; not those for later.
+    const answers = to && !how.hidden && !how.once ? answering(to) : {};
+    const shown = to && laterNow() === null ? photos.map((photo, i) => goesIn(to, { name: '', mime: photo.mime, kind: 'photo', w: photo.w, h: photo.h, ...how, ...together }, photo.uri, i === 0 ? answers : {})) : [];
+    if (shown.length > 0 && words) together.words = startGoing(takes, { chat: to!, tag: newTag(), text: words, re: shown[0].goes.tag });
     try {
-      for (const photo of photos) {
+      for (const [i, photo] of photos.entries()) {
         left--;
         if (together.stopped) break;
+        together.goes = shown[i];
         await sendAttachment(
           'photo',
           async () => {
@@ -5877,11 +5914,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           false,
           together,
         );
+        shown[i]?.end();
         photo.drop();
       }
     } finally {
+      for (const one of shown) one.end();
       for (const photo of photos) photo.drop();
     }
+    together.words?.end();
     if (together.stopped && left > 0) setNote(plural(left + 1, 'One photo was not sent.', '{n} photos were not sent.'));
     if (!words) return;
     // The words answer the first photo, which shows them under it. With none of them on its way,
@@ -5895,6 +5935,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     else await send(together.lasts ?? 0, false, { text: words, under: together.tag }, to);
   }
 
+  // Shows a photo or file on its way in a chat, until what went or waits does (addMessage). Nothing of
+  // it is kept yet.
+  function goesIn(chat: string, meta: Omit<FileMeta, 'size'>, uri: string | undefined, parts: Parts, size = 0): GoesHandle {
+    const tag = newTag();
+    return startGoing(takes, { chat, tag, file: goesFile(meta, tag, size), ...(uri ? { uri } : {}), ...(parts.re ? { re: parts.re } : {}) });
+  }
+
   // Sends a photo or file to the contact picked, or to `to` when it is `forwarded` there: its chunks
   // to our relay, then, end-to-end encrypted, where they are and their key. Kept here as it went.
   // If any of it cannot go, nothing is kept. A sticker made from a photo goes as a photo, marked.
@@ -5904,6 +5951,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const went = (tag: string) => {
       if (!together) return;
       together.tag ??= tag;
+      together.words?.change({ re: together.tag });
       delete together.stopped;
     };
     if (together) together.stopped = true;
@@ -5982,7 +6030,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     let offer: FileOffer | null = null;
     const parts: Parts = answers;
     const identity = peer.slice(CONTACT_PREFIX.length);
-    const sealedAs = newTag();
+    // Shown from now, if it is not since it was picked with others, and until it went or waits.
+    const goes = together?.goes ?? goesIn(peer, meta, picked.uri, parts, picked.source.size);
+    const sealedAs = goes.goes.tag;
     // How far it came, for the line that says why it waits (lib/waiting-why.ts).
     const step: Step = { file: { done: 0, count: 0 } };
     // Notes how the file went, in the log for testing (lib/debug-log.ts noteFile).
@@ -5992,6 +6042,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setNote(picked.sticker ? t('Sending the sticker…') : what === 'photo' ? t('Sending the photo…') : t('Sending the file…'));
       const progress = (done: number, count: number) => {
         step.file = { done, count };
+        goes.far(done, count);
         if (count > 1) {
           const percent = Math.floor((done / count) * 100);
           // Through the server each piece is encrypted as it goes; through Nostr it was before (keepFile).
@@ -6033,6 +6084,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         kept = ref;
         const { offer: straight, str } = await giveStraight(identity, ref, (done, count) => {
           const percent = Math.floor((done / count) * 100);
+          goes.far(done, count);
           setNote(what === 'photo' ? t('Sending the photo straight to their phone, {percent}%', { percent }) : t('Sending the file straight to their phone, {percent}%', { percent }));
         }, !!hiddenKey);
         wentStraight = !!straight;
@@ -6048,7 +6100,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // In hidden chats, owed to their phone should it take it only later.
       // One that went straight is named straight too, where a link carries messages.
       const way = await handOver(e2e, target, identity, sealed, [sealed.packet], 'message', false, !!hiddenKey, false, wentStraight);
-      addMessage(peer, '', true, sealed.tag, sealed.timer, undefined, sent.ref, 0, Date.now(), { ...parts, ...wayParts(way) });
+      addMessage(peer, '', true, sealed.tag, sealed.timer, undefined, sent.ref, 0, Date.now(), { ...parts, ...wayParts(way) }, false, goes);
       waitingGoes(peer, way);
       went(sealed.tag);
       setReplying(null);
@@ -6072,7 +6124,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       going?.('failed', undefined, error);
       if (error instanceof OwedError && kept && offer) {
         const [chats, given] = [e2e, offer];
-        addMessage(peer, '', true, sealedAs, lasts || timerOf(peer), undefined, kept, 0, Date.now(), parts);
+        addMessage(peer, '', true, sealedAs, lasts || timerOf(peer), undefined, kept, 0, Date.now(), parts, false, goes);
         setReplying(null);
         owed.current.add(identity, sealedAs, async () => {
           const sealed = await chats.sealFile(identity, given, ownQueue?.senderHex ?? '', { lasts, at: here(), re: parts.re, forwarded, tag: sealedAs });
@@ -6110,7 +6162,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         });
         const waitsAs = newTag();
         tryFailed(waitsAs, error, step, failedAt);
-        addMessage(peer, '', true, waitsAs, lasts || timerOf(peer), undefined, ref, WAITING, Date.now(), parts);
+        addMessage(peer, '', true, waitsAs, lasts || timerOf(peer), undefined, ref, WAITING, Date.now(), parts, false, goes);
         went(waitsAs);
         setReplying(null);
         const waits = toNostr
@@ -6121,6 +6173,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         setNote(t('Not sent, and it could not wait. {error}', { error: errorText(failed) }));
       }
     } finally {
+      goes.end();
       picked.close?.();
     }
   }
@@ -7231,14 +7284,21 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // list, so the thread and what is sorted out of it (the details' media) are not done again.
   // None while the chat's PIN is asked for: nothing of it lies under the gate (ChatPinGate).
   const visibleWas = useRef<Message[]>([]);
+  // With ours on their way, photos and files, shown from the moment they are sent (lib/file-goes.ts).
   const visible = useMemo(() => {
     const shownBy = Date.now();
-    const list = gated ? [] : messages.filter((message) => message.peer === selected && (message.mine || message.at <= shownBy));
+    const list = gated
+      ? []
+      : withGoing(
+          messages.filter((message) => message.peer === selected && (message.mine || message.at <= shownBy)),
+          goes.flatMap((one) => (one.chat === selected ? [{ tag: one.tag, message: goesMessage(one) }] : [])),
+          shownBy,
+        );
     const was = visibleWas.current;
     if (list.length === was.length && list.every((message, n) => message === was[n])) return was;
     visibleWas.current = list;
     return list;
-  }, [messages, selected, now, gated]);
+  }, [messages, goes, selected, now, gated]);
   // The message each tag names, for the one a message answers.
   const byTag = useMemo(() => {
     const named = new Map<string, Message>();
@@ -7270,9 +7330,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // one object, so one line draws again only when what it shows changes.
   rowDo.current = {
     play: (message) => void play(message),
-    open: openFile,
+    // One on its way is not here to open yet, nor to change.
+    open: (message) => !message.goes && openFile(message),
     // Only to read while the chat opens (shown at once, before its history is in hand).
     menu: (message) => {
+      if (message.goes) return;
       if (!history.current || !e2e) {
         // Not ignored: said, and opened as soon as the look at the relay under way ends.
         menuWaiting.current = { peer: message.peer, tag: message.tag, at: message.at, mine: message.mine };
@@ -7510,7 +7572,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       gatherAlbums(threadRows(imported, lines), (row) => {
         if (row.kind !== 'line' || row.line.kind !== 'chat') return null;
         const m = row.line.message;
-        return { message: m, view: { tag: m.tag, writer: m.mine ? 'me' : '', at: m.at, al: m.file?.al, re: m.re, words: !!m.text && !m.file && !m.voice && !m.sticker && !m.place && !m.poll && !m.pay && !m.card && !m.air } };
+        return { message: m, view: { tag: m.goes ?? m.tag, writer: m.mine ? 'me' : '', at: m.at, al: m.file?.al, re: m.re, words: !!m.text && !m.file && !m.voice && !m.sticker && !m.place && !m.poll && !m.pay && !m.card && !m.air } };
       }),
     [imported, lines],
   );
@@ -7561,7 +7623,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     for (const i of nearRows(from, to, all.length, 15)) {
       const row = all[i];
       if (row.kind === 'line' && row.line.kind === 'chat') {
-        for (const { file } of row.album ?? [row.line.message]) if (file?.kind === 'photo' && !file.from && !file.once) files.push(file);
+        for (const { file } of row.album ?? [row.line.message]) if (file?.kind === 'photo' && !file.from && !file.once && file.key) files.push(file);
       } else if (row.kind === 'imported') for (const file of row.message.files) if (file.kind === 'photo') files.push(file);
       if (files.length >= NEAR_PHOTOS) break;
     }
@@ -7580,13 +7642,15 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   useEffect(() => () => clearTimeout(nearTimer.current ?? undefined), []);
   // The photos shown: the latest photos and stickers in the thread, those near what shows, and the
   // one looked at on its own.
-  const shownPhotos = shownOf(visible.flatMap((m) => (m.file ? [m.file] : [])));
+  const shownPhotos = shownOf(visible.flatMap((m) => (m.file && !m.goes ? [m.file] : [])));
   for (const file of nearShown) if (!shownPhotos.some((shown) => shown.id === file.id)) shownPhotos.push(file);
   if (viewing?.file?.kind === 'photo' && !viewing.file.from) shownPhotos.push(viewing.file);
   if (viewingImported?.kind === 'photo') shownPhotos.push(viewingImported);
   // Each read into memory to show it (components/attachment.tsx), and read again once a file of
   // chats shared came whole (lib/share-rounds.ts).
-  const photos = useShownPhotos(shownPhotos, (error) => setNote(t('Cannot show the photo. {error}', { error: errorText(error) })), filesTick);
+  const readPhotos = useShownPhotos(shownPhotos, (error) => setNote(t('Cannot show the photo. {error}', { error: errorText(error) })), filesTick);
+  // Those on their way show as they were picked, and once they went until they are read from here.
+  const photos = useGoingPhotos(takes, goes, readPhotos);
   // The chat on the screen, or the hidden place open: what comes there only sounds (lib/background.ts).
   const focused = useIsFocused();
   // Where the link says this chat reads on Nostr, so that who adds it with no relay between the two

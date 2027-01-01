@@ -1861,6 +1861,7 @@ MB. Debajo, **Calidad de la foto** fija cómo van las fotos, y Erevos lo recuerd
   archivo HEIC o AVIF, o uno mayor, Erevos pregunta antes, porque no puede quitárselo.
 - **90%** y **75%:** una foto nueva, más pequeña, más rápida de enviar, que no dice nada más que su imagen.
 
+Lo que envías aparece enseguida en el chat, con la parte que ya se ha enviado. Sigue aunque salgas del chat, y al volver a abrirlo muestra cuánto lleva, salvo en los chats ocultos que se cerraron.
 Sus fotos y archivos de hasta 32 MB llegan solos; toca uno más grande para recogerlo.
 Sigue llegando aunque salgas del chat, y al volver a abrirlo muestra cuánto lleva. En los chats ocultos se detiene al cerrarlos, y el siguiente toque continúa desde ahí.
 Hasta que una foto llega, su lugar la muestra pequeña y borrosa: esa imagen pequeña vino dentro del mensaje

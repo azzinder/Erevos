@@ -368,7 +368,8 @@ test('a group\'s thread is the same list: it keeps place, rises, has the arrows,
   // What is written here shows: the thread goes to its end, as ours comes only (FABLE! σ2).
   assert.match(group, /const came = oursCame\(mineWas\.current, now\);\n\s+mineWas\.current = now;\n\s+if \(came\) list\.current\?\.toNewest\(true\);\n\s+\}, \[newestMine, lines\.length\]\);/);
   // The thread shown alone is made once for what it is drawn from, not at each draw (FABLE! σ3).
-  assert.match(group, /const lines = parts\.lines;/);
+  // With ours on their way (#308), made again only as either changes.
+  assert.match(group, /const lines = useMemo\(\(\) => withGoing\(parts\.lines, [^\n]+\), \[parts\.lines, parts\.thread, goesHere\]\);/);
   assert.match(read('components/group-messages.tsx'), /const lines = useMemo\(\(\) => \(thread \? messages\.filter\(\(m\) => !m\.note && roots\.get\(m\.tag\) === thread\) : messages\), \[messages, thread, roots\]\);/);
   // One outside the thread shown alone: the thread closes, then the group's list goes to it (FABLE! σ1).
   assert.match(read('components/group-messages.tsx'), /if \(tag && thread && messages\.some\(\(m\) => m\.tag === tag && \(m\.note \|\| roots\.get\(m\.tag\) !== thread\)\)\) \{\n\s+setThread\(null\);\n\s+clearTimeout\(goalTimer\.current \?\? undefined\);\n\s+goalTimer\.current = setTimeout\(\(\) => goNow\.current\(tag\), THREAD_CLOSE_MS\);\n\s+return;/);

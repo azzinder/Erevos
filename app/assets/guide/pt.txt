@@ -1854,6 +1854,7 @@ até 200 MB. Abaixo deles, **Qualidade da foto** define como as fotos vão, e o 
   arquivo HEIC ou AVIF, ou maior, o Erevos pergunta antes, pois não consegue tirá-los dele.
 - **90%** e **75%:** uma foto nova, menor, mais rápida de enviar, que não diz nada além da imagem.
 
+O que você envia aparece na hora na conversa, com a parte que já foi enviada. Continua mesmo que você saia da conversa, e mostra quanto já foi quando você a abre de novo, exceto nas conversas ocultas que fecharam.
 As fotos e os arquivos da pessoa de até 32 MB chegam sozinhos; toque num maior para baixá-lo.
 Ele continua chegando mesmo que você saia da conversa, e mostra quanto já veio quando você a abre de novo. Nas conversas ocultas ele para quando elas fecham, e o próximo toque continua dali.
 Até a foto chegar, o lugar dela mostra-a pequena e desfocada: essa pequena imagem veio dentro da mensagem

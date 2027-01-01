@@ -45,6 +45,7 @@ import { screenOfGroup, showOnScreen } from '../lib/background';
 import { takeAir } from '../lib/air';
 import { forwardedTo } from '../lib/forward';
 import { gatherAlbums, type Gathered } from '../lib/albums';
+import { withGoing } from '../lib/file-goes';
 import { PHOTO_WIDE } from '../lib/photo-box';
 import { groupKey, groupRows, type GroupRow } from '../lib/group-rows';
 import { oursCame } from '../lib/message-list';
@@ -535,7 +536,12 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   // Before any early return: a hook below «if (!info)» runs only once the group is known, so a
   // group that opens before its record is read (a locked chat after its PIN) crashed (#154).
   // The messages shown: those of the thread shown alone, or all.
-  const lines = parts.lines;
+  // With ours on their way after them, photos and files (lib/file-goes.ts): in a thread, those that answer it.
+  const { goesHere, isGoing } = media;
+  const lines = useMemo(() => withGoing(parts.lines, parts.thread ? goesHere.filter((one) => one.message.re === parts.thread) : goesHere, Date.now()), [parts.lines, parts.thread, goesHere]);
+  // One on its way is not there yet to choose, or to open its menu.
+  const hold = (m: GroupMessage) => !isGoing(m) && parts.hold(m);
+  const choose = (m: GroupMessage) => !isGoing(m) && parts.choose(m);
   // As the group or a thread of it opens, what shows rises as a staircase, as in every chat (#222).
   const opening = `${id}|${parts.thread ?? ''}`;
   const rise = useListRise(opening, lines.length > 0);
@@ -619,7 +625,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
     const first = newDay || !before || before.note || before.from !== m.from;
     const their = drawnOf(m.from);
     const ink = mine ? b.mineText : their.b.theirsText;
-    const caption = parts.caption(last);
+    const caption = [last, ...(album ?? [])].some(isGoing) ? t('sending…') : parts.caption(last);
     // A sticker, built in or made from a photo, shows on its own, with no bubble.
     const stuck = !!m.sticker || !!m.file?.sticker;
     const chosen = parts.chosen(m);
@@ -631,8 +637,8 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           disabled={!parts.choosing || !!album}
           accessible={parts.choosing && !album}
           focusable={parts.choosing}
-          onPress={() => parts.choose(m)}
-          onLongPress={() => parts.choose(m)}
+          onPress={() => choose(m)}
+          onLongPress={() => choose(m)}
           accessibilityRole={parts.choosing ? 'checkbox' : undefined}
           accessibilityState={parts.choosing ? { checked: chosen } : undefined}
           accessibilityLabel={parts.choosing ? `${mine ? t('You') : name(m.from)}: ${m.text}` : undefined}
@@ -650,17 +656,17 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                 ? undefined
                 : () => {
                     press();
-                    parts.hold(m);
+                    hold(m);
                   }
             }
           >
           <View pointerEvents={parts.choosing ? 'none' : 'auto'}>
             <TheirsChosenInks on={!mine && !!colors.bubbleTheirs} colour={mine ? '' : their.filled}>
             <DoubleTapPressable
-              react={parts.quickReact(m)}
+              react={isGoing(m) ? undefined : parts.quickReact(m)}
               onLongPress={() => {
                 press();
-                parts.hold(m);
+                hold(m);
               }}
               accessibilityHint={t('Hold for more')}
               style={[
@@ -680,8 +686,8 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                 </Text>
               ) : null}
               {parts.quote(m, ink)}
-              {(album ? media.album(album, parts.choosing ? parts.chosen : undefined, parts.choosing ? parts.choose : undefined, parts.hold) : null) ??
-                media.content(m, ink, () => parts.hold(m)) ??
+              {(album ? media.album(album, parts.choosing ? parts.chosen : undefined, parts.choosing ? choose : undefined, hold) : null) ??
+                media.content(m, ink, () => hold(m)) ??
                 parts.body(m, ink) ?? (
                   <FoldText text={m.text} style={ink}>
                     <LinkedText text={shownLine(m.text)} />
@@ -691,8 +697,8 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                 // The words photos went with: a message of its own, with its own menu.
                 <Pressable
                   disabled={parts.choosing && !album}
-                  onPress={parts.choosing ? () => parts.choose(said) : undefined}
-                  onLongPress={() => (parts.choosing ? parts.choose(said) : parts.hold(said))}
+                  onPress={parts.choosing ? () => choose(said) : undefined}
+                  onLongPress={() => (parts.choosing ? choose(said) : hold(said))}
                   style={[{ maxWidth: PHOTO_WIDE, paddingHorizontal: space.xs, paddingTop: 4 }, parts.choosing && parts.chosen(said) ? { backgroundColor: withAlpha(colors.primary, 0.16), borderRadius: radius.md } : undefined]}
                 >
                   <FoldText text={said.text} style={ink}>

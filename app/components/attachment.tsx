@@ -19,6 +19,7 @@ import { device } from '../modules/erevos-device';
 import type { FileRef } from '../lock/attachment-files';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useColors, useStyles } from '../theme/context';
+import { GoesFar, GoesWords, SteadyImage } from './going';
 import { Button, Row, Text } from './ui';
 import { ScreenModal } from './behind-lock';
 import { plainError } from '../lib/error-text';
@@ -107,7 +108,21 @@ export function comingText(file: FileRef, state?: string): string | null {
 
 // A photo or file in the thread: the photo itself once it is here and shown, otherwise what it
 // is and how far it has come.
-export function Attachment({ file, uri, state, ink, mine }: { file: FileRef; uri?: string; state?: string; ink: StyleProp<TextStyle>; mine?: boolean }) {
+//
+// `goes`: the tag of one on its way out of here (lib/file-goes.ts): with it, how far it went.
+export function Attachment({ goes, ...shown }: AttachmentShown & { goes?: string }) {
+  if (!goes || shown.file.kind !== 'photo') return <AttachmentShown {...shown} goes={goes} />;
+  return (
+    <View>
+      <AttachmentShown {...shown} goes={goes} />
+      <GoesFar tag={goes} />
+    </View>
+  );
+}
+
+type AttachmentShown = { file: FileRef; uri?: string; state?: string; ink: StyleProp<TextStyle>; mine?: boolean };
+
+function AttachmentShown({ file, uri, state, ink, mine, goes }: AttachmentShown & { goes?: string }) {
   const colors = useColors();
   const missing = usePhotoNotHere(file.kind === 'photo' && !file.from && !uri ? file.id : undefined);
   const beingRead = usePhotoReading(file.kind === 'photo' && !file.from && !uri ? file.id : undefined);
@@ -148,8 +163,10 @@ export function Attachment({ file, uri, state, ink, mine }: { file: FileRef; uri
           ) : null}
         </View>
       );
+    // On its way out of here, with no picture of it at hand.
+    if (!uri && goes) return <View style={{ width, height, borderRadius: radius.md, backgroundColor: quiet }} accessibilityLabel={t('Photo')} />;
     return uri ? (
-      <Image source={{ uri }} style={{ width, height, borderRadius: radius.md, backgroundColor: quiet }} resizeMode={fills ? 'cover' : 'contain'} resizeMethod="resize" accessibilityLabel={t('Photo')} />
+      <SteadyImage uri={uri} style={{ width, height, borderRadius: radius.md, backgroundColor: quiet }} resizeMode={fills ? 'cover' : 'contain'} accessibilityLabel={t('Photo')} />
     ) : (
       <View style={{ width, height, borderRadius: radius.md, backgroundColor: withAlpha(colors.text, 0.08), alignItems: 'center', justifyContent: 'center', padding: space.md }}>
         <Text style={[ink, { textAlign: 'center' }]}>{status ?? (missing ? t('Photo · not on this phone') : t('Photo · tap to see it'))}</Text>
@@ -169,7 +186,7 @@ export function Attachment({ file, uri, state, ink, mine }: { file: FileRef; uri
       <Text style={[ink, { fontWeight: '600' }]} numberOfLines={2}>
         {file.name}
       </Text>
-      <Text style={[ink, { fontSize: 13, opacity: 0.8 }]}>{status ?? t('{size} · tap to save', { size: fileSize(file.size) })}</Text>
+      <Text style={[ink, { fontSize: 13, opacity: 0.8 }]}>{goes ? <GoesWords tag={goes} size={file.size} /> : (status ?? t('{size} · tap to save', { size: fileSize(file.size) }))}</Text>
     </View>
   );
 }

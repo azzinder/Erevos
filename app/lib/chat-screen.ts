@@ -42,6 +42,8 @@ export type Message = {
   heldFor?: string;
   quiet?: boolean;
   sending?: boolean;
+  /** A photo or file on its way, or the words photos went with (lib/file-goes.ts): the tag it goes with. */
+  goes?: string;
 } & Parts;
 
 export const MARKS = ['✓', '✓✓', '✓✓✓'];

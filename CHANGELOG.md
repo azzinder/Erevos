@@ -131,6 +131,10 @@ and 0.1.15 never came out.
   in groups too, and Matrix, XMPP and Nostr chats say the file is still being fetched. In hidden chats a file
   that comes from your server stops as they close, and the next tap goes on from there; one on its way from another
   server (a file server, or hidden chats' Matrix, XMPP and Nostr) ends first, and is not kept (#307).
+- **A photo, video or file you send shows in the chat at once**, with how much of it has gone on it: until now it showed
+  only once all of it had, so of three photos sent together nothing showed at first, and if you left the chat and came back
+  meanwhile, one that went after showed only the next time you opened it. Leave the chat and come back, and it still
+  shows how far it is, except in hidden chats that closed. In groups too (#308).
 
 ### Under the hood
 

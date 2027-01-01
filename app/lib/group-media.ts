@@ -35,7 +35,7 @@ export async function sendGroupFile(
   progress?: Progress,
   parts: GroupParts = {},
   tag?: string,
-): Promise<void> {
+): Promise<FileRef> {
   groups.checkShare(id, meta, ms);
   // Noted in the log for testing, never for the groups of a space that is closed (lib/groups.ts slowNoted).
   const { ref, offer } = await notedFile('group', 'up', source.size, () => sendFile(own, source, meta, progress), groups.slowNoted);
@@ -45,6 +45,7 @@ export async function sendGroupFile(
     await deleteChunks(ref.id, ref.count).catch(() => undefined);
     throw error;
   }
+  return ref;
 }
 
 /**

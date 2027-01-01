@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { memo } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { albumTiles } from '../lib/albums';
 import { PHOTO_WIDE } from '../lib/photo-box';
@@ -13,13 +13,14 @@ import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 
 import { comingText, THUMB_BLUR } from './attachment';
+import { GoesFar, SteadyImage } from './going';
 import { Text } from './ui';
 
-export type AlbumPhoto = { key: string; file?: FileRef; uri?: string; taking?: string; chosen?: boolean };
+export type AlbumPhoto = { key: string; file?: FileRef; uri?: string; taking?: string; chosen?: boolean; goes?: string };
 
 /**
  * Photos sent together, as a grid (lib/albums.ts): each opens with a tap and has its own menu when
- * held; one still coming shows its preview, blurred, and how far it is. While messages are chosen
+ * held; one still coming shows its preview, blurred, and how far it is; one on its way (`goes`), how far it went. While messages are chosen
  * (`onChoose`), a tap adds one or takes it out.
  */
 export const AlbumGrid = memo(function AlbumGrid({ photos, onOpen, onHold }: { photos: AlbumPhoto[]; onOpen: (index: number) => void; onHold: (index: number) => void }) {
@@ -30,7 +31,7 @@ export const AlbumGrid = memo(function AlbumGrid({ photos, onOpen, onHold }: { p
   );
   return (
     <View style={{ width: PHOTO_WIDE, height, borderRadius: radius.md, overflow: 'hidden' }}>
-      {photos.map(({ key, file, uri, taking, chosen }, i) => {
+      {photos.map(({ key, file, uri, taking, chosen, goes }, i) => {
         const { left, top, width, height: tall } = tiles[i];
         const status = file ? comingText(file, taking) : t('Gone');
         const picture = uri ?? (file?.tb ? `data:image/jpeg;base64,${file.tb}` : undefined);
@@ -45,12 +46,13 @@ export const AlbumGrid = memo(function AlbumGrid({ photos, onOpen, onHold }: { p
             accessibilityHint={t('Tap to open, hold for more')}
             style={{ position: 'absolute', left, top, width, height: tall, backgroundColor: withAlpha(colors.text, 0.08), alignItems: 'center', justifyContent: 'center' }}
           >
-            {picture ? <Image source={{ uri: picture }} style={{ position: 'absolute', left: 0, top: 0, width, height: tall }} resizeMode="cover" resizeMethod="resize" blurRadius={uri ? 0 : THUMB_BLUR} accessible={false} /> : null}
+            {picture ? <SteadyImage uri={picture} style={{ position: 'absolute', left: 0, top: 0, width, height: tall }} resizeMode="cover" blurRadius={uri ? 0 : THUMB_BLUR} accessible={false} /> : null}
             {!uri && status ? (
               <Text numberOfLines={2} style={{ color: '#FFFFFF', fontSize: 12, textAlign: 'center', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: radius.md, overflow: 'hidden', paddingHorizontal: space.xs, paddingVertical: 2, maxWidth: width - 8 }}>
                 {status}
               </Text>
             ) : null}
+            {goes ? <GoesFar tag={goes} /> : null}
             {chosen ? <View style={{ position: 'absolute', left: 0, top: 0, width, height: tall, backgroundColor: withAlpha(colors.primary, 0.45), borderWidth: 3, borderColor: colors.primary }} /> : null}
           </Pressable>
         );

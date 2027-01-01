@@ -488,7 +488,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
   const twice = useDoubleTap(canAnswer && !choosing ? (emoji) => acts.react(message, emoji) : undefined);
   // Under photos sent together, the time and the ticks of the one furthest behind.
   const together = [...(album ?? [message]), ...(said ? [said] : [])];
-  const slowest = together.reduce((a, m) => (m.mark < a.mark || (m.mark === a.mark && m.at > a.at) ? m : a));
+  const slowest = together.reduce((a, m) => (!!m.sending !== !!a.sending ? m.sending : m.mark < a.mark || (m.mark === a.mark && m.at > a.at)) ? m : a);
   // A Thread (12-12): no bubble; the time, a line and a dot at the left, who wrote it above.
   const thread = useThreadView();
   // A sticker, built in or made from a photo, shows on its own, with no bubble.
@@ -641,7 +641,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               <Text style={[ink, { fontStyle: 'italic' }]}>{onceLine(message.mine, true, !!message.onceVoice)}</Text>
             ) : album ? (
               <AlbumGrid
-                photos={album.map((m) => ({ key: String(m.id), file: m.file, uri: m.file ? albumPhotos?.[m.file.id] : undefined, taking: stranger && m.file?.from ? 'stranger' : albumTaking?.[`${m.peer}|${m.tag}`], ...(choosing ? { chosen: !!chosenOnes?.has(m.id) } : {}) }))}
+                photos={album.map((m) => ({ key: String(m.id), file: m.file, uri: m.file ? albumPhotos?.[m.file.id] : undefined, taking: stranger && m.file?.from ? 'stranger' : albumTaking?.[`${m.peer}|${m.tag}`], goes: m.goes, ...(choosing ? { chosen: !!chosenOnes?.has(m.id) } : {}) }))}
                 onOpen={(i) => (choosing ? acts.choose(album[i]) : acts.open(album[i]))}
                 onHold={(i) => {
                   press();
@@ -650,7 +650,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
                 }}
               />
             ) : message.file ? (
-              <Attachment file={message.file} uri={photo} state={stranger && message.file.from && !taking ? 'stranger' : taking} ink={ink} mine={message.mine} />
+              <Attachment file={message.file} uri={photo} state={stranger && message.file.from && !taking ? 'stranger' : taking} goes={message.goes} ink={ink} mine={message.mine} />
             ) : message.voice && clear ? (
               // Clear view (Κ7 2): a button with its word and how long it is, in words; no wave to read.
               <View style={{ gap: 4 }}>

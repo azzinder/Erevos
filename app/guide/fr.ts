@@ -1963,6 +1963,7 @@ souvient :
   pour un fichier HEIC ou AVIF, ou plus grand, Erevos demande d’abord, car il ne peut pas les en retirer.
 - **90%** et **75% :** une nouvelle photo, plus petite, plus rapide à envoyer, qui ne dit rien d’autre que son image.
 
+Ce que tu envoies apparaît aussitôt dans la discussion, avec la part déjà envoyée. L’envoi continue même si tu quittes la discussion, et montre où il en est quand tu la rouvres, sauf dans les discussions masquées qui se sont fermées.
 Leurs photos et fichiers jusqu’à 32 Mo arrivent tout seuls ; appuie sur un plus gros pour le récupérer.
 Il continue d’arriver même si tu quittes la discussion, et montre où il en est quand tu la rouvres. Dans les discussions masquées il s’arrête dès qu’elles se ferment, et l’appui suivant reprend de là.
 Tant qu’une photo n’est pas là, sa place la montre petite et floue : cette petite image est venue dans le

@@ -1983,6 +1983,7 @@ Erevos merkt es sich:
   eigenen Namen; bei einer HEIC- oder AVIF-Datei, oder einer größeren, fragt Erevos erst, da es das dort nicht entfernen kann.
 - **90%** und **75%:** ein neues, kleineres Foto, schneller zu senden, das nichts außer seinem Bild sagt.
 
+Was du sendest, erscheint sofort im Chat, mit dem Anteil, der schon gesendet ist. Es geht weiter, auch wenn du den Chat verlässt, und zeigt beim nächsten Öffnen, wie weit es ist, außer in versteckten Chats, die geschlossen wurden.
 Fotos und Dateien des Kontakts bis 32 MB kommen von selbst; tippe auf ein größeres, um es zu holen.
 Die Datei kommt weiter, auch wenn du den Chat verlässt, und zeigt beim nächsten Öffnen, wie weit sie ist. In versteckten Chats hält sie an, sobald diese schließen, und der nächste Tipp macht dort weiter.
 Bis ein Foto da ist, zeigt sein Platz es klein und unscharf: Dieses kleine Bild kam in der verschlüsselten

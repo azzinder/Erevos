@@ -8,6 +8,7 @@ import { Pressable, View, type StyleProp, type TextStyle } from 'react-native';
 import { clearLeftovers, playVoice, useVoiceRecorder } from '../lib/audio';
 import { bytesSource, FileGoneError, OLD_MOST, readFile, type Source } from '../lib/attachments';
 import { fileMostFrom, tooLargeToSend, useFileMost } from '../lib/file-most';
+import { goesFile, startGoing, type GoesHandle } from '../lib/file-goes';
 import { groupTake, isTaking, onTakes, startTake, takesNow, takesPlace } from '../lib/file-takes';
 import { filesToTake, sendGroupFile, takeGroupFile, voiceMime } from '../lib/group-media';
 import { randomBytes, toHex } from '../lib/crypto';
@@ -27,6 +28,7 @@ import { cleanFileName, cleanMime, mimeOf, type FileMeta, type FileRef } from '.
 import type { GroupMessage } from '../lock/group-data';
 import { Attachment, comingText, FileViewer, openRefWith, shownOf, useShownPhotos } from './attachment';
 import { ComposerPanel, type ComposerTile, type VoiceControl } from './composer';
+import { useGoing, useGoingPhotos } from './going';
 import { useGroupsWhere } from './groups-at';
 import { groupIpGate } from './ip-warning';
 import { SketchSheet } from './sketch-sheet';
@@ -84,6 +86,17 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   // Which place's takes they are among, for the whole app (lib/file-takes.ts): they go on once the group
   // is left, and show how far they are when it is opened again; a hidden place's stop as it closes (app/chat.tsx).
   const takes = useMemo(() => takesPlace(placeOf()), [placeOf]);
+  // Ours on their way, sent from here or before this group was left and opened again (lib/file-goes.ts).
+  const goes = useGoing(takes);
+  const goesHere = useMemo(
+    () =>
+      goes.flatMap((one): { tag: string; message: GroupMessage }[] =>
+        one.chat === groupTake(id, '') ? [{ tag: one.tag, message: { at: one.at, from: '', text: one.text ?? '', tag: one.tag, ...(one.file ? { file: one.file } : {}), ...(one.re ? { re: one.re } : {}) } }] : [],
+      ),
+    [goes, id],
+  );
+  /** Whether a message is one on its way: nothing acts on it yet. */
+  const isGoing = (m: GroupMessage) => goesHere.some((one) => one.message === m);
   const inGroup = useRef(true);
   useEffect(() => {
     inGroup.current = true;
@@ -192,14 +205,16 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
 
   // Sends a photo, file or voice message (with `ms`) to the group: its chunks to our relay, then
   // where they are to every member. If any of it cannot go, nothing is kept.
-  async function send(what: 'photo' | 'file' | 'voice', source: Source, meta: Omit<FileMeta, 'size'>, ms?: number, tag?: string): Promise<boolean> {
+  async function send(what: 'photo' | 'file' | 'voice', source: Source, meta: Omit<FileMeta, 'size'>, ms?: number, goes?: GoesHandle): Promise<boolean> {
     let most = fileMost;
+    // A voice message is there in a moment: only photos and files show as they go.
+    const shown = goes ?? (what === 'voice' ? null : goesIn(meta, undefined, source.size));
     try {
       const relay = own ?? (await groupsAt.relay());
       most = await fileMostFrom(relay);
       if (source.size > most) throw new TooLargeError();
       if (what !== 'voice') say(what === 'photo' ? t('Sending the photo…') : t('Sending the file…'), true);
-      await sendGroupFile(
+      const kept = await sendGroupFile(
         await groupsAt.groups(),
         id,
         relay,
@@ -208,20 +223,30 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
         ms,
         groupsAt.transport,
         (done, count) => {
+          shown?.far(done, count);
           if (count < 2 || what === 'voice') return;
           const percent = Math.floor((done / count) * 100);
           say(what === 'photo' ? t('Encrypting and sending the photo, {percent}%', { percent }) : t('Encrypting and sending the file, {percent}%', { percent }), true);
         },
         thread ? { re: thread } : {},
-        tag,
+        shown?.goes.tag,
       );
+      shown?.went({ file: kept });
       say(source.size > OLD_MOST ? t('Sent. A member whose Erevos is older and does not take files over 100 MB sees a line that asks to update it.') : '');
       return true;
     } catch (error) {
       say('');
       onError(error instanceof TooLargeError ? tooLargeToSend(most) : t('Not sent. {reason}', { reason: errorText(error) }));
       return false;
+    } finally {
+      shown?.end();
     }
+  }
+
+  // Shows a photo or file on its way in the group, until its message does. Nothing of it is kept yet.
+  function goesIn(meta: Omit<FileMeta, 'size'>, uri?: string, size = 0): GoesHandle {
+    const tag = newTag();
+    return startGoing(takes, { chat: groupTake(id, ''), tag, file: goesFile(meta, tag, size), ...(uri ? { uri } : {}), ...(thread ? { re: thread } : {}) });
   }
 
   async function sendPicked(kind: 'photo' | 'file', get: (most: number) => Promise<Picked | null>, al?: string) {
@@ -274,21 +299,27 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     const al = plain && (photos.length > 1 || words) ? { al: toHex(randomBytes(8)) } : {};
     let first = '';
     let went = 0;
+    // All of them show at once, with the words, though they go one after the other.
+    const shown = photos.map((photo) => goesIn({ name: '', mime: photo.mime, kind: 'photo', w: photo.w, h: photo.h, ...how, ...al }, photo.uri));
+    const said = words && shown.length > 0 ? startGoing(takes, { chat: groupTake(id, ''), tag: newTag(), text: words, re: shown[0].goes.tag }) : null;
     try {
       if (!(await groupIpGate(id, groupsAt.hidden))) return;
-      for (const photo of photos) {
+      for (const [i, photo] of photos.entries()) {
         const made = await readyChosen(photo, quality);
-        const tag = newTag();
+        const { tag } = shown[i].goes;
         const size = made.w && made.h ? { w: made.w, h: made.h } : {};
-        if (!(await send('photo', bytesSource(made.bytes), { name: made.name, mime: made.mime, kind: 'photo', ...size, ...how, ...al }, undefined, tag))) break;
+        if (!(await send('photo', bytesSource(made.bytes), { name: made.name, mime: made.mime, kind: 'photo', ...size, ...how, ...al }, undefined, shown[i]))) break;
         first ||= tag;
         went++;
         photo.drop();
       }
+      said?.end();
       if (words && first) await (await groupsAt.groups()).send(id, words, groupsAt.transport, { re: first });
     } catch (error) {
       onError(t('Not sent. {reason}', { reason: errorText(error) }));
     } finally {
+      said?.end();
+      for (const one of shown) one.end();
       for (const photo of photos) photo.drop();
     }
     if (went > 0 && went < photos.length) say(plural(photos.length - went, 'One photo was not sent.', '{n} photos were not sent.'));
@@ -464,6 +495,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   // A photo, file or voice message tapped: taken from the relay if it is not here yet, otherwise
   // played, or shown on its own.
   function open(m: GroupMessage) {
+    if (isGoing(m)) return;
     const file = fileOf(m);
     if (!file) return;
     // Ours to see or hear once is the members'.
@@ -504,7 +536,9 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   // The photos shown: the latest photos and stickers in the thread, and the one looked at on its own.
   const photoFiles = shownOf(shown.flatMap((m) => (m.file ? [m.file] : [])));
   if (viewing?.kind === 'photo' && !photoFiles.some((file) => file.id === viewing.id)) photoFiles.push(viewing);
-  const photos = useShownPhotos(photoFiles, (error) => onError(t('Cannot show the photo. {error}', { error: errorText(error) })));
+  const readPhotos = useShownPhotos(photoFiles, (error) => onError(t('Cannot show the photo. {error}', { error: errorText(error) })));
+  // Those on their way show as they were picked, and once they went until they are read from here.
+  const photos = useGoingPhotos(takes, goes, readPhotos);
 
   const voice: VoiceControl = { recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel), pause: recorder.canPause() ? pauseTalking : undefined };
 
@@ -555,7 +589,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
       <AlbumGrid
         photos={list.map((m) => {
           const file = fileOf(m);
-          return { key: m.tag, file, uri: file ? photos[file.id] : undefined, taking: file ? taking[file.id] : undefined, ...(isChosen ? { chosen: isChosen(m) } : {}) };
+          return { key: m.tag, file, uri: file ? photos[file.id] : undefined, taking: file ? taking[file.id] : undefined, goes: isGoing(m) ? m.tag : undefined, ...(isChosen ? { chosen: isChosen(m) } : {}) };
         })}
         onOpen={(i) => (choose ? choose(list[i]) : open(list[i]))}
         onHold={(i) => (choose ? choose(list[i]) : hold(list[i]))}
@@ -589,11 +623,11 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
         ) : file.sticker ? (
           <PhotoSticker uri={photos[file.id]} status={coming} id={file.id} />
         ) : (
-          <Attachment file={file} uri={photos[file.id]} state={taking[file.id]} ink={ink} mine={m.from === ''} />
+          <Attachment file={file} uri={photos[file.id]} state={taking[file.id]} goes={isGoing(m) ? m.tag : undefined} ink={ink} mine={m.from === ''} />
         )}
       </Pressable>
     );
   }
 
-  return { panel, attaching, setAttaching, voice, said, sheets, content, album, sendShared };
+  return { goesHere, isGoing, panel, attaching, setAttaching, voice, said, sheets, content, album, sendShared };
 }
