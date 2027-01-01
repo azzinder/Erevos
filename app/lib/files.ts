@@ -5,6 +5,7 @@
 import { Platform } from 'react-native';
 
 import { busy } from './busy';
+import { namesStarting, namesThere } from './file-list';
 import { SHELL, shellFetch } from './shell';
 import { webDeleteFile, webListFiles, webReadFile, webWriteFile } from './web-store';
 
@@ -151,31 +152,22 @@ export async function writeBytes(name: string, bytes: Uint8Array): Promise<void>
   else blobs.set(name, bytes);
 }
 
+/** The names in the app's own folder on a phone, read away from the thread the screen answers on (lib/file-list.ts). */
+const phoneNames = (folder: string): Promise<string[]> => (require('expo-file-system/legacy') as typeof import('expo-file-system/legacy')).readDirectoryAsync(folder);
+
 /** The names of the files whose names start with `prefix`. */
 export async function listFiles(prefix: string): Promise<string[]> {
   const fs = fileSystem();
-  if (fs) {
-    return new fs.Directory(fs.Paths.document)
-      .list()
-      .filter((entry) => entry instanceof fs.File && entry.name.startsWith(prefix) && !entry.name.endsWith('.new'))
-      .map((entry) => entry.name);
-  }
+  if (fs) return namesStarting(fs, phoneNames, prefix);
   if (SHELL) return (await (await shellFetch(`/__files?prefix=${encodeURIComponent(prefix)}`)).json()) as string[];
   if (Platform.OS === 'web') return webListFiles(prefix);
   return [...new Set([...memory.keys(), ...blobs.keys()])].filter((name) => name.startsWith(prefix));
 }
 
-/**
- * Which of `names` are here. On a phone each is looked for on its own, as listing a folder that
- * holds every chat's and the Collection's chunks takes long; elsewhere from one list of those
- * starting with `prefix`.
- */
+/** Which of `names`, which start with `prefix`, are here. */
 export async function filesThere(names: readonly string[], prefix: string): Promise<Set<string>> {
   const fs = fileSystem();
-  if (fs) {
-    const folder = fs.Paths.document;
-    return busy('store', () => new Set(names.filter((name) => new fs.File(folder, name).exists)));
-  }
+  if (fs) return namesThere(fs, phoneNames, names, prefix);
   const all = new Set(await listFiles(prefix));
   return new Set(names.filter((name) => all.has(name)));
 }

@@ -108,6 +108,9 @@ and 0.1.15 never came out.
   what the JavaScript one gives. Nothing changes in what is sent, nor on the server (#299).
 - **Photos and files in Matrix and Nostr chats** (Android) are encrypted and opened by the phone's own AES too, where JavaScript held
   the app still while it did. What is sent is the same (#299).
+- **No stand-still after the password or fingerprint** (Android): with a large Collection, Erevos stood still for a second
+  and a half at each unlock, and once as it opened, while it looked in its folder for what its camera took while locked.
+  It asked Android about every file there, one by one; now it takes only their names, and the screen answers meanwhile (#299).
 - **Photos and files wait less**: they go to the server and come from it on the connection already open, and one that
   came shows as soon as it is on the phone; the server is told to let go of it after, where the phone waited for that
   first (#292).
