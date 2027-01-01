@@ -106,6 +106,8 @@ and 0.1.15 never came out.
   whole app stood still for about a second. The encryption of the connection to the server, and the writing of each piece
   for Android, ran in JavaScript; they now run in the Erevos core and in native code, each used only once it gives exactly
   what the JavaScript one gives. Nothing changes in what is sent, nor on the server (#299).
+- **Photos and files in Matrix and Nostr chats** (Android) are encrypted and opened by the phone's own AES too, where JavaScript held
+  the app still while it did. What is sent is the same (#299).
 - **Photos and files wait less**: they go to the server and come from it on the connection already open, and one that
   came shows as soon as it is on the phone; the server is told to let go of it after, where the phone waited for that
   first (#292).

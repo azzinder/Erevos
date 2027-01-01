@@ -7,7 +7,7 @@
 // audited @noble libraries), so it runs the same on Android, iOS, web and under plain Node for
 // checks. The app plugs in native randomness, a native PBKDF2 and a native AES-GCM at startup
 // (crypto-setup), and the Erevos core's Argon2id once the core is in (lib/core.ts).
-import { gcm } from '@noble/ciphers/aes.js';
+import { ctr, gcm } from '@noble/ciphers/aes.js';
 import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { argon2idAsync } from '@noble/hashes/argon2.js';
 import { pbkdf2Async } from '@noble/hashes/pbkdf2.js';
@@ -331,6 +331,27 @@ export function aesGcmSeal(key: Uint8Array, nonce: Uint8Array, data: Uint8Array)
 /** Opens what aesGcmSeal sealed; throws when the tag is wrong. */
 export function aesGcmOpen(key: Uint8Array, nonce: Uint8Array, sealed: Uint8Array): Uint8Array {
   return busy('crypto', () => aesGcm.open(key, nonce, sealed));
+}
+
+/** What a GCM's own counting skips of AES-CTR: its blocks 0 and 1, of 16 bytes each. */
+const CTR_HEAD = 32;
+
+/**
+ * AES-256-CTR from the 16-byte `iv` (encrypts and decrypts alike), as Matrix encrypts files. Where
+ * the app has a native AES-GCM it does all but the first two blocks: GCM encrypts with the same
+ * counter, its blocks counted in the last 4 bytes from 2 on, so what it gives for the rest, without
+ * its tag, is what CTR gives. In JavaScript alone each megabyte of a photo held a phone still. An
+ * iv whose last 4 bytes do not start at 0, as Matrix's do, goes through JavaScript as before.
+ */
+export function aesCtr(key: Uint8Array, iv: Uint8Array, data: Uint8Array): Uint8Array {
+  return busy('crypto', () => {
+    const plain = aesGcm === nobleGcm || key.length !== 32 || iv.length !== 16 || data.length <= CTR_HEAD || iv.subarray(12).some((b) => b !== 0);
+    if (plain) return ctr(key, iv).encrypt(data);
+    const out = new Uint8Array(data.length);
+    out.set(ctr(key, iv).encrypt(data.subarray(0, CTR_HEAD)));
+    out.set(aesGcm.seal(key, iv.slice(0, 12), data.subarray(CTR_HEAD)).subarray(0, data.length - CTR_HEAD), CTR_HEAD);
+    return out;
+  });
 }
 
 // AES-GCM in JavaScript takes seconds for each megabyte of a file on a phone, so the app plugs in

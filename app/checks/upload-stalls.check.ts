@@ -19,7 +19,9 @@ import { after, test } from 'node:test';
 import { bytesSource, filesCleared, offerRef, readFile, sendFile, takeFile } from '../lib/attachments';
 import { setCore, type Core } from '../lib/core';
 import { setupCoreCrypto } from '../lib/core-crypto';
-import { channelOpen, channelSeal, countBytes, randomBytes, sameBytes, setChannelCrypt } from '../lib/crypto';
+import { aesCtr, channelOpen, channelSeal, countBytes, nodeStyleGcm, randomBytes, sameBytes, setChannelCrypt, setGcm, type Gcm } from '../lib/crypto';
+import { decryptFile, encryptFile } from '../lib/matrix-media';
+import { openFile, sealFile } from '../lib/nostr-files';
 import { dropKeptLines, relayKey } from '../lib/relay';
 import { nativeSocketBase64, type Base64Js } from '../lib/socket-base64';
 import './files-memory';
@@ -28,8 +30,21 @@ import { ready as relayReady, relayNote, startRelay } from './real-relay';
 const MIB = 1 << 20;
 const used = { sealed: 0, opened: 0 };
 
+function opensAt(key: Uint8Array, nonce: Uint8Array, data: Uint8Array): boolean {
+  const end = data.length - 16;
+  const decipher = createDecipheriv('chacha20-poly1305', key, nonce, { authTagLength: 16 });
+  decipher.setAuthTag(data.subarray(end));
+  decipher.update(data.subarray(0, end));
+  try {
+    decipher.final();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The call as the Android module gives it, made with Node's crypto; `wrong` spoils it. */
-function core(wrong?: 'seal' | 'open' | 'count'): Core {
+function core(wrong?: 'seal' | 'open' | 'count' | 'turn'): Core {
   return {
     channelCrypt(key: Uint8Array, count: Uint8Array, seal: Uint8Array, data: Uint8Array) {
       const nonce = new Uint8Array(12);
@@ -43,8 +58,10 @@ function core(wrong?: 'seal' | 'open' | 'count'): Core {
       }
       used.opened += data.length;
       const end = data.length - 16;
+      // Takes the message before too, as if it were this one's turn.
+      if (wrong === 'turn' && !opensAt(key, nonce, data)) nonce[0] -= 1;
+      if (wrong === 'open') return new Uint8Array(createDecipheriv('chacha20-poly1305', key, nonce, { authTagLength: 16 }).update(data.subarray(0, end)));
       const decipher = createDecipheriv('chacha20-poly1305', key, nonce, { authTagLength: 16 });
-      if (wrong === 'open') return new Uint8Array(decipher.update(data.subarray(0, end)));
       decipher.setAuthTag(data.subarray(end));
       return new Uint8Array(Buffer.concat([decipher.update(data.subarray(0, end)), decipher.final()]));
     },
@@ -77,7 +94,7 @@ test('the core seals the channel to a server as the JavaScript one does, and is 
 });
 
 test('a core that seals, opens or counts otherwise is never used, nor is one without the call', () => {
-  for (const wrong of ['seal', 'open', 'count', 'none'] as const) {
+  for (const wrong of ['seal', 'open', 'count', 'turn', 'none'] as const) {
     reset();
     setupCoreCrypto(wrong === 'none' ? ({} as Core) : core(wrong));
     used.sealed = 0;
@@ -127,6 +144,47 @@ test('React Native’s WebSocket writes and reads base64 natively', () => {
     assert.ok(sameBytes(library.toByteArray(text), bytes));
   }
   assert.deepEqual(asked, { encode: 3, decode: 4 });
+  // What the native one will not read is read as before.
+  const odd = `${'A'.repeat(50)}!A`;
+  assert.deepEqual(library.toByteArray(odd), (own('base64-js') as Base64Js).toByteArray(odd));
+  assert.equal(asked.decode, 5);
+});
+
+test('a photo in a Matrix or Nostr chat is encrypted and opened by the native AES, as the JavaScript one does', async () => {
+  const key = randomBytes(32);
+  const iv = new Uint8Array(16);
+  iv.set(randomBytes(8));
+  // Starting elsewhere than at 0, as no Matrix app does, and where the counter goes over 4 bytes.
+  const ends = Uint8Array.from({ length: 16 }, (_, i) => (i < 8 ? iv[i] : 255));
+  const sizes = [0, 1, 16, 31, 32, 33, 48, 1000, 300_001].map((length) => randomBytes(length));
+  const node = (from: Uint8Array, data: Uint8Array) => new Uint8Array(createCipheriv('aes-256-ctr', key, from).update(data));
+  for (const from of [iv, ends]) for (const data of sizes) assert.ok(sameBytes(aesCtr(key, from, data), node(from, data)), `JavaScript, ${data.length}`);
+
+  const native = nodeStyleGcm({ createCipheriv, createDecipheriv } as unknown as Parameters<typeof nodeStyleGcm>[0]);
+  const went = { seal: 0, open: 0 };
+  const counted: Gcm = {
+    seal: (k, nonce, data) => {
+      went.seal += data.length;
+      return native.seal(k, nonce, data);
+    },
+    open: (k, nonce, sealed) => {
+      went.open += sealed.length;
+      return native.open(k, nonce, sealed);
+    },
+  };
+  assert.ok(setGcm(counted));
+  for (const from of [iv, ends]) for (const data of sizes) assert.ok(sameBytes(aesCtr(key, from, data), node(from, data)), `native, ${data.length}`);
+
+  const photo = randomBytes(200_000);
+  went.seal = went.open = 0;
+  const matrix = encryptFile(photo);
+  assert.ok(sameBytes(decryptFile(matrix.data, matrix.file), photo));
+  assert.deepEqual(went, { seal: 2 * (photo.length - 32), open: 0 });
+  went.seal = went.open = 0;
+  const nostr = await sealFile(photo, 'image/jpeg');
+  assert.ok(sameBytes(openFile({ ...nostr.file, url: 'https://example.org/x' }, nostr.sealed), photo));
+  assert.deepEqual(went, { seal: photo.length, open: photo.length + 16 });
+  assert.throws(() => openFile({ ...nostr.file, url: 'https://example.org/x', nonce: '00'.repeat(12) }, nostr.sealed));
 });
 
 const built = new URL('./.core/erevos_ffi.js', import.meta.url);
