@@ -83,4 +83,6 @@ export const groups: Record<string, string> = {
     "{n} ακόμη ζητούν να μπουν και περιμένουν την απάντησή σου.",
   "The group is not post-quantum yet: it becomes so once every member has an app new enough.":
     "Η ομάδα δεν είναι ακόμη μετακβαντική: θα γίνει μόλις όλα τα μέλη έχουν αρκετά νέα έκδοση της εφαρμογής.",
+  "Colour for {name}": "Χρώμα για {name}",
+  "For this group, on this device. Nobody else sees it.": "Για αυτή την ομάδα, σε αυτή τη συσκευή. Δεν το βλέπει κανείς άλλος.",
 };

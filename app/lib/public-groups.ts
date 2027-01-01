@@ -745,10 +745,11 @@ export class PublicGroups extends Groups {
       readAt: 0,
       keysAt: Date.now(),
       ...(pq ? { pq: true as const } : answer.grown ? { grown: true as const } : {}),
-      // What this phone kept for it, joined before, stays: its own PIN, its notifications and its look.
+      // What this phone kept for it, joined before, stays: its own PIN, its notifications, its look and its members' colours.
       ...(group?.pin ? { pin: group.pin } : {}),
       ...(group?.notify ? { notify: group.notify } : {}),
       ...(group?.look ? { look: group.look } : {}),
+      ...(group?.colours ? { colours: group.colours } : {}),
     };
     await this.save({ ...this.withGroup(now), state: toBase64(joined.state) });
     const old = this.record(answer.group);

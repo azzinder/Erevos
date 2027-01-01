@@ -7,6 +7,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, useColorScheme, View } from 'react-native';
 
+import { ColourDots } from '../components/colour-dots';
 import { BarChoice } from '../components/bar-choice';
 import { IconsFollowLine, LauncherIcons } from '../components/launcher-icons';
 import { KeysCard } from '../components/desk-keys';
@@ -32,7 +33,6 @@ import {
   resolveScheme,
   space,
   STYLES,
-  SWATCHES,
   THEMES,
   type Colors,
   type FrameText,
@@ -807,30 +807,13 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
 
 /** A colour for our bubbles or for theirs (#178): Automatic, as the look makes it, or one of the swatches. */
 function BubbleColour({ title, chosen, choose }: { title: string; chosen: string; choose: (hex: string) => void }) {
-  const { colors } = useTheme();
-  const styles = useStyles(makeStyles);
   return (
     <>
       <SectionTitle title={title} />
       <Row wrap>
         <Chip label={t('Automatic')} selected={!chosen} onPress={() => choose('')} />
       </Row>
-      <View style={styles.dots}>
-        {SWATCHES.map((raw) => {
-          const hex = raw.toUpperCase();
-          const selected = chosen.toUpperCase() === hex;
-          return (
-            <Pressable
-              key={hex}
-              onPress={() => choose(hex)}
-              accessibilityRole="radio"
-              accessibilityLabel={hex}
-              accessibilityState={{ selected, checked: selected }} aria-checked={selected}
-              style={[styles.dot, { backgroundColor: hex, borderWidth: selected ? 3 : 0, borderColor: colors.text }]}
-            />
-          );
-        })}
-      </View>
+      <ColourDots chosen={chosen} choose={choose} />
     </>
   );
 }

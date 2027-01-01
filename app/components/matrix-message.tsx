@@ -20,7 +20,7 @@ import { saveBytes } from '../lib/save-file';
 import { radius, space, withAlpha } from '../theme/colors';
 import { NO_GLOSS, softBubble, textSized } from '../theme/bubbles';
 import { BubbleInks, useColors, useMotion, useTheme } from '../theme/context';
-import { litGlow, personInk } from '../lib/person-colour';
+import { litGlow, personDrawn, pickedEdge } from '../lib/person-colour';
 
 import { OpenPhoto } from './attachment';
 import { LinkedText } from './linked-text';
@@ -61,12 +61,14 @@ export function lineOf(message: MatrixMessage): string {
 /** The message an answer is to, as the answer quotes it. */
 export type Answered = { name: string; line: string; onPress: () => void };
 
-export function MatrixBubble({ message, me, sender, answered, names, onVote, onThread, lit, onReact, onMenu, onLayout, mark, starred, chosen, onChoose, onAskKey }: {
+export function MatrixBubble({ message, me, sender, colour = '', answered, names, onVote, onThread, lit, onReact, onMenu, onLayout, mark, starred, chosen, onChoose, onAskKey }: {
   message: MatrixMessage;
   /** Our Matrix ID, to see which reactions are ours. */
   me: string;
   /** Who wrote it, for a message that is not ours. */
   sender: string;
+  /** The colour chosen for their bubbles here (lib/person-colour.ts), or ''. */
+  colour?: string;
   /** The message it answers, or null when that is older than what is here. */
   answered?: Answered | null;
   /** A member's name by their Matrix ID, for who voted. */
@@ -96,6 +98,8 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
   const { colors, look } = useTheme();
   const moving = useMotion();
   const mine = message.sender === me;
+  // In their colour (#184), or all of it in the one chosen for them, as in Erevos's groups.
+  const their = personDrawn(colors, look, message.sender, mine ? '' : colour);
   // The words in the chat's text size (theme/look.ts).
   const words = textSized(look.textSize, 16);
   const when = new Date(message.ts).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -112,7 +116,7 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
     // Across the thread, to wash it over when chosen.
     <View onLayout={onLayout} style={chosen ? chosenStyle(colors, space.md, THREAD_SIDE) : undefined}>
       {onChoose ? <ChosenMark on={!!chosen} mine={mine} side={chosen ? THREAD_SIDE : 0} /> : null}
-      <InThread on={thread} at={message.ts} mine={mine} who={mine ? t('You') : sender} onLongPress={hold}>
+      <InThread on={thread} at={message.ts} mine={mine} who={mine ? t('You') : sender} whoColor={!mine && colour && !look.clear ? their.ink : undefined} onLongPress={hold}>
       <View style={thread ? { gap: 4 } : { alignSelf: side, maxWidth: '85%', gap: 4 }}>
         <Pressable
           onPress={onChoose ?? twice}
@@ -122,12 +126,11 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
           accessible={!message.file}
           accessibilityHint={onMenu && !onChoose ? t('Hold for more') : undefined}
           accessibilityState={onChoose ? { selected: !!chosen } : undefined}
-          style={[{ alignSelf: side, padding: space.sm + 2, gap: 2 }, message.sticker && !message.deleted ? null : softBubble(look.bubbles, colors, mine, look.chatView), message.locked && !message.deleted ? lockedFrame(colors) : null, lit && litGlow(mine ? colors.primary : personInk(message.sender, colors), moving)]}
+          style={[{ alignSelf: side, padding: space.sm + 2, gap: 2 }, message.sticker && !message.deleted ? null : softBubble(look.bubbles, their.colors, mine, look.chatView), message.sticker ? null : pickedEdge(colors, look, their, mine ? '' : colour), message.locked && !message.deleted ? lockedFrame(colors) : null, lit && (mine ? litGlow(colors.primary, moving) : litGlow(their.ink, moving, their.glow))]}
         >
-          <BubbleInks mine={mine}>
+          <BubbleInks mine={mine} colour={their.filled ? colour : ''}>
             {!mine && !thread ? (
-              // In their colour (#184), as in Erevos's groups.
-              <Text variant="caption" color={personInk(message.sender, colors)} numberOfLines={1} style={{ fontWeight: '700' }}>
+              <Text variant="caption" color={message.sticker && their.filled ? colors.text : their.ink} numberOfLines={1} style={{ fontWeight: '700' }}>
                 {sender}
               </Text>
             ) : null}

@@ -85,6 +85,11 @@ and 0.1.15 never came out.
   and a computer has keys for its chats (#297).
 - **Phones nearby**: looking for them rests for a while when you say so, and **Bluetooth, long range** reaches farther, off at
   first. LoRa settings go from one radio to another as a code (#297).
+- **A colour for each person in a group**: hold a message of theirs and choose **Colour for** and their name, or tap the dot
+  beside them in the members list, and their whole bubble takes it, so it shows at once who said what; **Automatic** takes it
+  back. The words inside are fitted to it. In hidden chats' groups too. Kept with the group,
+  encrypted, on that device only: nobody is told. As a Thread, as lines, or in a style that glows, the name and the edge
+  take it, and Easy-read view draws every message alike (#298).
 
 ### Under the hood
 

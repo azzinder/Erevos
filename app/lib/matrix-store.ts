@@ -8,6 +8,7 @@ import type { StickerPlace } from '../lock/sticker-data';
 import { currentSpace } from '../lock/keys';
 import { lastRestore } from '../lock/restored';
 import type { Holder } from '../lock/sealed-file';
+import { withPersonColour } from './person-colour';
 import { checkedLook, type Look } from '../theme/look';
 import { slowStep } from './debug-log';
 import { changeGuard, type GuardChange } from './chat-protect';
@@ -1083,6 +1084,18 @@ export function matrixSetLook(roomId: string, look: Look | null): Promise<void> 
     if (!room) return;
     if (look) room.look = checkedLook(look);
     else delete room.look;
+  });
+}
+
+/** Gives a member's bubbles in a room a colour here (lib/person-colour.ts), or the look's again with ''. Nobody is told. */
+export function matrixSetColour(roomId: string, who: string, hex: string): Promise<void> {
+  const it = need();
+  return changeAccount(it, async () => {
+    const room = it.state.rooms[roomId];
+    if (!room) return;
+    const colours = withPersonColour(room.colours, who, hex);
+    if (colours) room.colours = colours;
+    else delete room.colours;
   });
 }
 

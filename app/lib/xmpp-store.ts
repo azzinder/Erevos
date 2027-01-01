@@ -8,6 +8,7 @@ import type { Holder } from '../lock/sealed-file';
 import type { StickerPlace } from '../lock/sticker-data';
 import { lastRestore } from '../lock/restored';
 import { loadXmpp, saveXmpp } from '../lock/xmpp-data';
+import { withPersonColour } from './person-colour';
 import { checkedLook, type Look } from '../theme/look';
 import { timedStep } from './debug-log';
 import { changeGuard, type GuardChange } from './chat-protect';
@@ -873,6 +874,18 @@ export function xmppSetLook(jid: string, look: Look | null): Promise<void> {
     const chat = (it.state.chats[jid] ??= { jid, messages: [], unread: 0, lastAt: 0 });
     if (look) chat.look = checkedLook(look);
     else delete chat.look;
+  });
+}
+
+/** Gives a member's bubbles in a group a colour here (lib/person-colour.ts), or the look's again with ''. Nobody is told. */
+export function xmppSetColour(jid: string, who: string, hex: string): Promise<void> {
+  const it = need();
+  return changeAccount(it, async () => {
+    const chat = it.state.chats[jid];
+    if (!chat) return;
+    const colours = withPersonColour(chat.colours, who, hex);
+    if (colours) chat.colours = colours;
+    else delete chat.colours;
   });
 }
 

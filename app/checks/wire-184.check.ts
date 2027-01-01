@@ -61,17 +61,17 @@ test('#184: their name in their colour reads on their tile in every look; Clear 
 test('#185: the lit message takes the writer\'s colour, with a glow only while motion is on', () => {
   assert.deepEqual(litGlow('#2B8A3E', false), { borderWidth: 2, borderColor: '#2B8A3E' });
   assert.match(String(litGlow('#2B8A3E', true).boxShadow), /0px 0px 22px 4px rgba\(43, 138, 62, 0\.55\)/);
-  assert.match(read('components/group-messages.tsx'), /litGlow\(m\.from \? personInk\(m\.from, colors\) : colors\.primary, moving\)/);
+  assert.match(read('components/group-messages.tsx'), /const their = personDrawn\(colors, look, m\.from, pickedColour\(info\?\.colours, m\.from\)\);\s+return litGlow\(their\.ink, moving, their\.glow\);/);
   assert.match(read('components/chat-thread-lines.tsx'), /litGlow\(message\.mine \? colors\.primary : personInk\(message\.peer, colors\), moving\)/);
-  assert.match(read('components/matrix-message.tsx'), /litGlow\(mine \? colors\.primary : personInk\(message\.sender, colors\), moving\)/);
+  assert.match(read('components/matrix-message.tsx'), /lit && \(mine \? litGlow\(colors\.primary, moving\) : litGlow\(their\.ink, moving, their\.glow\)\)/);
 });
 
 test('#184: groups colour the name, the edge and the face ring; Matrix and XMPP the name', () => {
   const group = read('components/group-chat.tsx');
-  assert.match(group, /borderLeftWidth: PERSON_EDGE, borderLeftColor: inkOf\(m\.from\)/);
-  assert.match(group, /borderColor: m\.me \|\| !m\.about \|\| isClearColors\(colors\) \? 'transparent' : personHue\(m\.about\.id, colors\)/);
-  assert.match(read('components/matrix-message.tsx'), /color=\{personInk\(message\.sender, colors\)\}/);
-  assert.match(read('app/xmpp-chat.tsx'), /color=\{personInk\(message\.by, colors\)\}/);
+  assert.match(group, /borderLeftWidth: PERSON_EDGE, borderLeftColor: their\.ink/);
+  assert.match(group, /borderColor: m\.me \|\| !m\.about \|\| isClearColors\(colors\) \? 'transparent' : personHue\(m\.about\.id, colors, pickedColour\(info\.colours, m\.about\.id\)\)/);
+  assert.match(read('components/matrix-message.tsx'), /: their\.ink\} numberOfLines=\{1\} style=\{\{ fontWeight: '700' \}\}/);
+  assert.match(read('app/xmpp-chat.tsx'), /color=\{their\.ink\}/);
 });
 
 test('#186: a Matrix message whose key has not come is calm, dashed, and says why on a tap', () => {

@@ -70,7 +70,7 @@ test('#178: Appearance → Messages offers both, with Automatic, and the menu dr
   assert.match(readFileSync('theme/context.tsx', 'utf8'), /withOwnBubbles\(withLook\(/);
   assert.match(readFileSync('components/message-menu.tsx', 'utf8'), /const own = mineOf\(colors\);/);
   assert.match(readFileSync('components/chat-thread-lines.tsx', 'utf8'), /<TheirsChosenInks on=\{!message\.mine && !!colors\.bubbleTheirs && !thread && !clear\}>/);
-  assert.match(readFileSync('components/group-chat.tsx', 'utf8'), /<TheirsChosenInks on=\{!mine && !!colors\.bubbleTheirs\}>/);
+  assert.match(readFileSync('components/group-chat.tsx', 'utf8'), /<TheirsChosenInks on=\{!mine && !!colors\.bubbleTheirs\} colour=\{mine \? '' : their\.filled\}>/);
   // Matrix: «N answers in the thread» takes the accent's ink from inside the bubble (FABLE! on 7a06cc33).
   const matrix = readFileSync('components/matrix-message.tsx', 'utf8');
   assert.match(matrix, /<InsideAccent>\{plural\(message\.threadCount/);

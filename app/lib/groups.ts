@@ -38,6 +38,7 @@ import {
   type GroupRules,
 } from '../lock/group-data';
 import { newTag, onceSound } from '../lock/history';
+import { withPersonColour, type PersonColours } from './person-colour';
 import { checkedLook, type Look } from '../theme/look';
 import { timedStep } from './debug-log';
 import { fileSaid, offerRef, readFileSaid, type FileFrom, type FileOffer } from './attachments';
@@ -241,6 +242,8 @@ export type GroupInfo = Pick<Group, 'id' | 'name' | 'admin' | 'status'> & {
   notify?: ChatNotify;
   /** Its own look here (theme/look.ts); missing while it takes the space's. */
   look?: Look;
+  /** The colours chosen here for members' bubbles, by identity; missing while none was chosen. */
+  colours?: PersonColours;
   /** What the group is about, as its admin said it: '' while none was. */
   desc: string;
   /** 'admin' while only its admin sends photos and videos (lib/group-rules.ts); missing: everyone. */
@@ -628,7 +631,7 @@ export class Groups {
         given: this.data.given,
         ...(this.data.pieces ? { pieces: this.data.pieces } : {}),
         ...(this.data.welcomes ? { welcomes: this.data.welcomes } : {}),
-        groups: this.data.groups.map(({ messages: _messages, pin: _pin, notify: _notify, look: _look, ...g }) => ({ ...g, messages: [] })),
+        groups: this.data.groups.map(({ messages: _messages, pin: _pin, notify: _notify, look: _look, colours: _colours, ...g }) => ({ ...g, messages: [] })),
       };
       // Where its members write to it till the other device makes its keys new: kept on a while.
       const keep = now - LEFT_SENDERS_LAST;
@@ -692,7 +695,7 @@ export class Groups {
     const groups = held.groups.map((g) => {
       const kept = here.get(g.id);
       const { renewing: _renewing, ...rest } = g;
-      return { ...rest, keysAt: 0, messages: kept?.messages ?? [], ...(kept?.pin ? { pin: kept.pin } : {}), ...(kept?.notify ? { notify: kept.notify } : {}), ...(kept?.look ? { look: kept.look } : {}) };
+      return { ...rest, keysAt: 0, messages: kept?.messages ?? [], ...(kept?.pin ? { pin: kept.pin } : {}), ...(kept?.notify ? { notify: kept.notify } : {}), ...(kept?.look ? { look: kept.look } : {}), ...(kept?.colours ? { colours: kept.colours } : {}) };
     });
     const state = toBase64(await this.intoVault(fromBase64(held.state)));
     await this.save({ ...this.data, state, seal: held.seal, orphans: held.orphans, given: held.given, ...(held.pieces ? { pieces: held.pieces } : {}), ...(held.welcomes ? { welcomes: held.welcomes } : {}), groups });
@@ -801,7 +804,7 @@ export class Groups {
         const readAt = Math.max(g.readAt, this.readHere.get(g.id) ?? 0);
         const unread = g.messages.filter((m) => m.from && !m.note && m.at > readAt).length + asks.filter((a) => a.at > readAt).length;
         const wants = freshWants(g, now).map(({ id, at }) => ({ id, at }));
-        return { id: g.id, name: g.name, admin: g.admin, status: g.status, last, unread, asked: g.asked, wants, asks, quiet: g.quiet ?? [], locked: !!g.pin, desc: g.desc?.text ?? '', ...(g.rules?.photos === 'admin' ? { photos: 'admin' as const } : {}), ...(g.pq ? { pq: true as const } : {}), ...(g.grown ? { grown: true as const } : {}), ...(g.pq && g.growing ? { growing: Object.keys(g.pqKeys ?? {}) } : {}), ...(g.notify ? { notify: g.notify } : {}), ...(g.look ? { look: g.look } : {}) };
+        return { id: g.id, name: g.name, admin: g.admin, status: g.status, last, unread, asked: g.asked, wants, asks, quiet: g.quiet ?? [], locked: !!g.pin, desc: g.desc?.text ?? '', ...(g.rules?.photos === 'admin' ? { photos: 'admin' as const } : {}), ...(g.pq ? { pq: true as const } : {}), ...(g.grown ? { grown: true as const } : {}), ...(g.pq && g.growing ? { growing: Object.keys(g.pqKeys ?? {}) } : {}), ...(g.notify ? { notify: g.notify } : {}), ...(g.look ? { look: g.look } : {}), ...(g.colours ? { colours: g.colours } : {}) };
       })
       .sort((a, b) => (b.last?.at ?? 0) - (a.last?.at ?? 0));
   }
@@ -948,6 +951,18 @@ export class Groups {
       if (!group) throw new Error(t('This group is not here.'));
       const { look: _was, ...rest } = group;
       await this.save(this.withGroup(look ? { ...rest, look: checkedLook(look) } : rest));
+      this.changed();
+    });
+  }
+
+  /** Gives a member's bubbles a colour here (lib/person-colour.ts); '' gives them the look's again. Nobody is told. */
+  setMemberColour(id: string, member: string, hex: string): Promise<void> {
+    return this.run(async () => {
+      const group = this.find(id);
+      if (!group) throw new Error(t('This group is not here.'));
+      const { colours: was, ...rest } = group;
+      const colours = withPersonColour(was, member, hex);
+      await this.save(this.withGroup(colours ? { ...rest, colours } : rest));
       this.changed();
     });
   }

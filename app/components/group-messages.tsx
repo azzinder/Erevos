@@ -42,7 +42,7 @@ import type { GroupMessage, GroupParts } from '../lock/group-data';
 import { openOwnSticker, type OwnSticker } from '../lock/sticker-data';
 import { space } from '../theme/colors';
 import { useColors, useMotion, useTheme } from '../theme/context';
-import { litGlow, personInk } from '../lib/person-colour';
+import { litGlow, personDrawn, pickedColour } from '../lib/person-colour';
 import { groupWord } from '../lib/protection';
 import { firstUp } from '../lib/chat-screen';
 import { threadOn } from './thread-row';
@@ -55,6 +55,7 @@ import { ReactionsSheet } from './reactions-sheet';
 import type { MessageListHandle } from './message-list';
 import { MessageMenu, type MenuAction } from './message-menu';
 import { PlaceCard, Pinned, PreviewCard, Quote, Reactions } from './message-parts';
+import { PersonColourSheet } from './person-colour-sheet';
 import { PlaceSheet } from './place-sheet';
 import { standing, takeAppointment, onHanded, type Draft } from '../lib/appointment';
 import { followSent } from '../lib/calendar-changes';
@@ -136,7 +137,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
 }) {
   const colors = useColors();
   const moving = useMotion();
-  const { liveWhere, chatView, clear } = useTheme().look;
+  const look = useTheme().look;
+  const { liveWhere, chatView, clear } = look;
   // A Thread (12-12): where it is in words alone, in place of the ticks.
   const threadView = threadOn({ chatView, clear });
   const where = useGroupsWhere();
@@ -159,6 +161,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
   const [forwarding, setForwarding] = useState<GroupMessage[] | null>(null);
   // One of ours whose readers are shown.
   const [readers, setReaders] = useState<GroupMessage | null>(null);
+  // The member whose bubbles are being given a colour (components/person-colour-sheet.tsx).
+  const [colouring, setColouring] = useState<string | null>(null);
   // A voice message being written out (components/speech-sheet.tsx): how its sound is read.
   const [hearing, setHearing] = useState<(() => Promise<Uint8Array | null>) | null>(null);
   const [translating, setTranslating] = useState<string | null>(null);
@@ -534,6 +538,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
     if (m.file?.sticker && !m.file.from) actions.push({ title: t('Add to my stickers'), onPress: () => void addToStickers(m.file!) });
     // A photo or file that is here goes into the Collection of the group's place too: the space's, or the hidden place's the group lives in.
     if (m.file && !m.file.sticker && !m.file.once && !m.file.from && CAN_COLLECT && modules.has('collection')) actions.push({ title: t('Save to the Collection'), onPress: () => void saveToCollection(m.file!) });
+    if (m.from && !clear) actions.push({ title: t('Colour for {name}', { name: name(m.from) }), onPress: () => setColouring(m.from) });
     actions.push(selectAction(() => selection.start(m.tag)));
     actions.push({ title: t('Delete'), danger: true, onPress: () => remove(m) });
     return actions;
@@ -669,6 +674,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
     /** How this group's appointments stand, for their cards (components/appointment-card.tsx). */
     appointments,
     albumHome,
+    /** Opens the colour of a member's bubbles. */
+    pickColour: setColouring,
     /** Opens a message's menu. */
     hold: (m: GroupMessage) => {
       if (!m.note && m.tag) setMenuFor(m);
@@ -686,7 +693,12 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
     goTo,
     /** A bubble's look while it is the one gone to. */
     // Gone to from an answer: lit for a moment in the colour of who wrote it (#185).
-    litStyle: (m: GroupMessage): StyleProp<ViewStyle> => (lit && m.tag === lit ? litGlow(m.from ? personInk(m.from, colors) : colors.primary, moving) : null),
+    litStyle: (m: GroupMessage): StyleProp<ViewStyle> => {
+      if (!lit || m.tag !== lit) return null;
+      if (!m.from) return litGlow(colors.primary, moving);
+      const their = personDrawn(colors, look, m.from, pickedColour(info?.colours, m.from));
+      return litGlow(their.ink, moving, their.glow);
+    },
     /** What a message answers, at the top of its bubble. */
     quote: (m: GroupMessage, ink: StyleProp<TextStyle>): ReactNode => {
       if (!m.re) return null;
@@ -857,6 +869,13 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
             </>
           ) : null}
         </Sheet>
+        <PersonColourSheet
+          who={colouring}
+          nameOf={name}
+          colours={info?.colours}
+          choose={(member, hex) => void groupsAt.groups().then((groups) => groups.setMemberColour(id, member, hex)).catch((error) => onNote(errorText(error)))}
+          onClose={() => setColouring(null)}
+        />
         <SpeechSheet sound={hearing} onClose={() => setHearing(null)} />
         <TranslateSheet text={translating} onClose={() => setTranslating(null)} />
         <Sheet visible={!!readers} onClose={() => setReaders(null)} title={t('Who read it')}>

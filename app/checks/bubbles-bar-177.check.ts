@@ -58,7 +58,7 @@ test('their bubbles are tiles like ours, and every ink in them reads on the tile
         if (key !== 'danger' && key !== 'success') assert.ok(contrast(c[key], ground) >= 4.5, `${where}: ${key} ${c[key]} on ${ground} under 4.5`);
       }
       // The time, made from the words, reads where it is hardest.
-      assert.ok(contrast(timeInk(c.text, theirsHardest(t), c.textMuted), ground) >= 4.5, `${where}: time on ${ground}`);
+      assert.ok(contrast(timeInk(c.text, theirsHardest(t, c.text), c.textMuted), ground) >= 4.5, `${where}: time on ${ground}`);
     }
   };
   for (const style of STYLES) {
@@ -84,7 +84,7 @@ test('their bubbles are tiles like ours, and every ink in them reads on the tile
   assert.equal(theirsTile({ text: 'rgba(0, 0, 0, 0.9)', primary: '#7C5CFF', textMuted: '#666666', accentText: '#7C5CFF', danger: '#C00000', success: '#008000' }), null);
   const bubbles = readFileSync(new URL('../theme/bubbles.ts', import.meta.url), 'utf8');
   assert.match(bubbles, /backgroundColor: tile\.tile, borderRadius: corner, \.\.\.theirsGloss\(tile, colors\)/);
-  assert.match(bubbles, /timeInk\(theirsWords, tile && !shape\.glow \? theirsHardest\(tile\)/);
+  assert.match(bubbles, /timeInk\(theirsWords, tile && !shape\.glow \? theirsHardest\(tile, theirsWords\)/);
 });
 
 test('the chats on other networks draw both sides as tiles too, and ours with the words\' ink inside (his card «Ναι, παντού ίδια»)', () => {

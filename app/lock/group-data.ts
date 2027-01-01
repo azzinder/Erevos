@@ -11,6 +11,7 @@ import { checkedChatPin, type ChatPin } from './chat-pin';
 import { cleanName, isRelay, isRelayKey } from './e2e-data';
 import { isReactionEmoji, isTag } from './history';
 import { sealedFile, type Holder } from './sealed-file';
+import { checkedPersonColours, type PersonColours } from '../lib/person-colour';
 import { checkedLook, type Look } from '../theme/look';
 import type { StoreKey } from '../lib/store-key';
 
@@ -131,6 +132,9 @@ export type Group = {
   /** The group's own look here (theme/look.ts, theme/chat-theme.tsx), on this phone only too.
    *  Missing while it takes the space's. */
   look?: Look;
+  /** The colours chosen here for members' bubbles (lib/person-colour.ts), by identity, on this phone
+   *  only too. Missing while none was chosen. */
+  colours?: PersonColours;
   /** What the group is about, as its admin last said it (lib/groups.ts `describe`), and when, by
    *  the admin's clock: an empty text is one taken off. Missing while none was said. */
   desc?: { text: string; at: number };
@@ -409,6 +413,7 @@ export function checkedGroup(value: unknown): Group | null {
     ...(checkedChatPin(v.pin) ? { pin: checkedChatPin(v.pin)! } : {}),
     ...(checkedChatNotify(v.notify) ? { notify: checkedChatNotify(v.notify)! } : {}),
     ...(v.look && typeof v.look === 'object' && !Array.isArray(v.look) ? { look: checkedLook(v.look) } : {}),
+    ...(checkedPersonColours(v.colours) ? { colours: checkedPersonColours(v.colours) } : {}),
     ...checkedDesc(v.desc),
     ...checkedRules(v.rules),
     ...(v.pq === true ? { pq: true as const } : {}),

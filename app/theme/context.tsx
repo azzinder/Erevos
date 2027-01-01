@@ -14,7 +14,7 @@ import { followTheme } from '../lib/launcher-follow';
 
 import { buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
 import { applyLookShape, clearFonts, ensureClearFonts, ensureStyleFonts, chosenFontsMissing, ensureChosenFonts } from './fonts';
-import { oursInks, theirsInks, withOwnBubbles } from './bubbles';
+import { fillsTheirs, oursInks, theirsFor, theirsInks, withOwnBubbles } from './bubbles';
 import { clearColors, clearLook } from './clear';
 import { shownGlassKind, withLook } from './glass';
 import { changeLook, type Look } from './look';
@@ -187,14 +187,19 @@ export function useStyles<T>(make: (colors: Colors) => T): T {
  * Their bubble in an Erevos chat in a colour chosen for it (#178): what is drawn inside takes the inks
  * stepped on that tile (theirsInks), as on other networks; otherwise as it is.
  */
-export function TheirsChosenInks({ on, children }: { on: boolean; children: ReactNode }) {
-  return on ? <BubbleInks mine={false}>{children}</BubbleInks> : <>{children}</>;
+export function TheirsChosenInks({ on, colour, children }: { on: boolean; colour?: string; children: ReactNode }) {
+  return on || colour ? <BubbleInks mine={false} colour={colour}>{children}</BubbleInks> : <>{children}</>;
 }
 
-export function BubbleInks({ mine, children }: { mine: boolean; children: ReactNode }) {
+/** `colour`: the one chosen for who wrote it, in a group (lib/person-colour.ts). */
+export function BubbleInks({ mine, colour, children }: { mine: boolean; colour?: string; children: ReactNode }) {
   const theme = useTheme();
   // In a Thread (12-12) there is no tile: the words lie on the page, in its own inks.
   const flat = theme.look.chatView === 'thread' && !theme.look.clear;
-  const value = useMemo(() => (flat ? theme : { ...theme, colors: mine ? oursInks(theme.colors) : theirsInks(theme.colors) }), [mine, theme, flat]);
+  const value = useMemo(() => {
+    if (flat) return theme;
+    if (mine) return { ...theme, colors: oursInks(theme.colors) };
+    return { ...theme, colors: theirsInks(colour && fillsTheirs(theme.colors, theme.look) ? theirsFor(theme.colors, colour) : theme.colors) };
+  }, [mine, colour, theme, flat]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

@@ -40,6 +40,7 @@ export const NEXT: Changes = {
     mark("**Send later never goes at once**: with a time being chosen, the send arrow, Enter and the microphone send at that time, a time chosen before you write is kept for what you write, and what your phone sends later shows on your computer as scheduled, not as sent."),
     mark("**A code of 8 digits for someone far away**: on a call with them, open **Add a contact** → **They are far away**, show the code and say its digits. They type them, and you are each other's contacts at once. It was only under **They are beside me**."),
     mark("**A station or channel in a chat, played with one tap**: **Send to a chat** in the Collection now sends a radio station or TV channel as a card. The other side taps it and it plays there, a station in the chat and a channel on the whole screen. Nothing plays by itself. An Erevos from before shows its name and link."),
+    mark("**A colour for each person in a group**: hold a message of theirs and choose **Colour for** and their name, or tap the dot beside them in the members list. Their whole bubble takes it, so you see at once who said what. Only you see it."),
   ],
   underTheHood: [
     mark("**Messages go and come faster**: Erevos keeps its connection to the server open for a few minutes, where each message opened a new one. The marks that a message arrived or was read go at once, where they could take a quarter of a minute."),

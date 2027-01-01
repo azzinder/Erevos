@@ -36,6 +36,7 @@
 
 import type { ChatNotify } from '../lock/chat-notify';
 import type { ChatPin } from '../lock/chat-pin';
+import type { PersonColours } from './person-colour';
 import type { Look } from '../theme/look';
 import type { ChatRules } from './chat-rules';
 import { deviceLine } from './call-lines';
@@ -179,6 +180,8 @@ export type MatrixRoom = {
   notify?: ChatNotify;
   /** Its own look (theme/look.ts), kept on this device only; missing while it takes the space's. */
   look?: Look;
+  /** The colours chosen for its members' bubbles (lib/person-colour.ts), by Matrix ID, kept on this device only. */
+  colours?: PersonColours;
   /** A name of our own for it, given here and kept on this device only (shownRoomName): nobody is told. */
   own?: string;
   /** The PIN it opens with, as kept, and its screenshots blocked (lib/chat-protect.ts), on this device only. */

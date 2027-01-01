@@ -139,6 +139,27 @@ export function theirsOf(colors: Pick<Colors, 'text' | 'bubbleTheirs' | 'primary
 }
 
 /**
+ * Whether their bubbles are filled in this look: not in a Thread, as lines, in Clear view or under
+ * Neon and Matrix. There a colour chosen for theirs is no ground to draw inks on.
+ */
+export function fillsTheirs(colors: Colors, look: { bubbles: BubbleShape; chatView?: ChatView }): boolean {
+  return look.bubbles !== 'line' && look.chatView !== 'thread' && !shape.glow && !isClearColors(colors);
+}
+
+/**
+ * The look's colours with their bubble in `hex`, the colour chosen for one person in a group: one
+ * object for each look and colour, as it is asked for at every row drawn and tiles are kept by it.
+ */
+export function theirsFor(colors: Colors, hex: string): Colors {
+  let made = THEIRS_FOR.get(colors);
+  if (!made) THEIRS_FOR.set(colors, (made = new Map()));
+  let own = made.get(hex);
+  if (!own) made.set(hex, (own = { ...colors, bubbleTheirs: hex }));
+  return own;
+}
+const THEIRS_FOR = new WeakMap<Colors, Map<string, Colors>>();
+
+/**
  * Ours as a tile in the chats on other networks (his card «Ναι, παντού ίδια»): there the words in our
  * bubbles keep the page's inks, so ours is a tile of the accent itself, deep in dark and pale in light,
  * stepped like theirs until every ink reads, with the same gloss.
@@ -199,9 +220,9 @@ function inkTile(colors: TheirsInks, keys: readonly TileInk[], step: 'mix' | 'li
   };
 }
 
-/** Where small light words read least on the tile (its lifted top in dark), or dark ones (its foot in light). */
-export function theirsHardest(t: TheirsTile): string {
-  return contrast(t.top, '#000000') < contrast(t.top, '#FFFFFF') ? t.top : t.foot;
+/** Where on the tile an ink reads least: light words on its lifted top, dark ones on its foot, whatever colour was chosen for it. */
+export function theirsHardest(t: TheirsTile, ink: string): string {
+  return [t.top, t.tile, t.foot].reduce((a, ground) => (contrast(ink, ground) < contrast(ink, a) ? ground : a));
 }
 
 /** The tile as a style: its gradient, light top line and dark shadow, and a thin line round a pale tile. */
@@ -296,7 +317,7 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
     mineText: { color: shape.glow ? colors.text : own.ink, ...sized },
     theirsText: { color: theirsWords, ...sized },
     mineTime: { color: shape.glow ? colors.textMuted : timeInk(own.ink, own.fill, colors.textMuted) },
-    theirsTime: { color: timeInk(theirsWords, tile && !shape.glow ? theirsHardest(tile) : theirsGround(colors.surfaceAlt), colors.textMuted) },
+    theirsTime: { color: timeInk(theirsWords, tile && !shape.glow ? theirsHardest(tile, theirsWords) : theirsGround(colors.surfaceAlt), colors.textMuted) },
   };
 }
 

@@ -76,9 +76,9 @@ import { currentSpace } from '../lock/keys';
 import { MAX_NAME } from '../lock/e2e-data';
 import type { GroupMessage } from '../lock/group-data';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
-import { bubbleStyles, NO_GLOSS, THREAD_FLAT } from '../theme/bubbles';
+import { bubbleStyles, NO_GLOSS, THREAD_FLAT, type Bubbles } from '../theme/bubbles';
 import { isClearColors } from '../theme/clear';
-import { PERSON_EDGE, personHue, personInk } from '../lib/person-colour';
+import { PERSON_EDGE, personDrawn, personHue, pickedColour } from '../lib/person-colour';
 import { faceCorners } from '../lib/face-shape';
 import { TheirsChosenInks, useStyles, useTheme } from '../theme/context';
 import type { ChatLook } from '../theme/chat-theme';
@@ -154,18 +154,6 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   // A Thread (12-12): no bubbles; the time, a line and a dot at the left (components/thread-row.tsx).
   const thread = useThreadView();
   // Each person's colour (#184): on their name and at the edge of their messages; not in Clear view,
-  // which keeps its own strong inks. Kept per look, as each is stepped to their bubble.
-  const inkOf = useMemo(() => {
-    const kept = new Map<string, string>();
-    return (key: string) => {
-      let ink = kept.get(key);
-      if (ink === undefined) {
-        ink = personInk(key, colors);
-        kept.set(key, ink);
-      }
-      return ink;
-    };
-  }, [colors]);
   const coloured = !isClearColors(colors);
   const insets = useSafeAreaInsets();
   // A narrow phone (360 wide): the top bar's picture is smaller, and what it is goes without its
@@ -173,6 +161,22 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   const narrow = useWindowDimensions().width < 400;
   const [info, setInfo] = useState<GroupInfo | null>(null);
   const [messages, setMessages] = useState<GroupMessage[]>([]);
+  // How each member's messages are drawn: in the colour chosen for them here, their bubble and every ink
+  // in it, or in their own of the six as above.
+  const colours = info?.colours;
+  const drawnOf = useMemo(() => {
+    const kept = new Map<string, { ink: string; filled: string; b: Bubbles }>();
+    return (key: string) => {
+      let drawn = kept.get(key);
+      if (!drawn) {
+        const picked = pickedColour(colours, key);
+        const made = personDrawn(colors, look, key, picked);
+        drawn = { ink: made.ink, filled: made.filled ? picked : '', b: made.filled ? bubbleStyles(look.bubbles, made.colors, look.textSize, look.chatView) : b };
+        kept.set(key, drawn);
+      }
+      return drawn;
+    };
+  }, [colors, look, colours, b]);
   const [contacts, setContacts] = useState<Contact[]>([]);
   // Words passed on from another app's Share (app/share.tsx, lib/forward.ts) start in the field.
   const { draft } = useDraft(() => forwardedTo(`group:${id}`)?.text ?? '');
@@ -611,7 +615,8 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
     }
     const mine = !m.from;
     const first = newDay || !before || before.note || before.from !== m.from;
-    const ink = mine ? b.mineText : b.theirsText;
+    const their = drawnOf(m.from);
+    const ink = mine ? b.mineText : their.b.theirsText;
     const caption = parts.caption(last);
     // A sticker, built in or made from a photo, shows on its own, with no bubble.
     const stuck = !!m.sticker || !!m.file?.sticker;
@@ -637,7 +642,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
             at={m.at}
             mine={mine}
             who={mine ? t('You') : name(m.from)}
-            whoColor={!mine && coloured ? inkOf(m.from) : undefined}
+            whoColor={!mine && coloured ? their.ink : undefined}
             onLongPress={
               parts.choosing
                 ? undefined
@@ -648,7 +653,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
             }
           >
           <View pointerEvents={parts.choosing ? 'none' : 'auto'}>
-            <TheirsChosenInks on={!mine && !!colors.bubbleTheirs}>
+            <TheirsChosenInks on={!mine && !!colors.bubbleTheirs} colour={mine ? '' : their.filled}>
             <DoubleTapPressable
               react={parts.quickReact(m)}
               onLongPress={() => {
@@ -658,8 +663,9 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
               accessibilityHint={t('Hold for more')}
               style={[
                 styles.bubble,
-                mine ? b.mine : b.theirs,
-                !mine && coloured && !stuck && !thread && { borderLeftWidth: PERSON_EDGE, borderLeftColor: inkOf(m.from) },
+                mine ? b.mine : their.b.theirs,
+                // Filled with the colour chosen for them, it needs no line of it.
+                !mine && coloured && !stuck && !thread && !their.filled && { borderLeftWidth: PERSON_EDGE, borderLeftColor: their.ink },
                 m.file?.kind === 'photo' && !stuck && (mine || !first) && styles.photoBubble,
                 stuck && styles.stickerBubble,
                 thread && THREAD_FLAT,
@@ -667,7 +673,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
               ]}
             >
               {!mine && first && !thread ? (
-                <Text variant="label" color={coloured ? inkOf(m.from) : colors.accentText}>
+                <Text variant="label" color={!coloured ? colors.accentText : stuck && their.filled ? colors.text : their.ink}>
                   {name(m.from)}
                 </Text>
               ) : null}
@@ -694,9 +700,9 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
               ) : null}
               {parts.preview(m, ink)}
               {thread ? (
-                caption ? <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime]}>{caption}</Text> : null
+                caption ? <Text style={[ink, styles.time, mine ? b.mineTime : their.b.theirsTime]}>{caption}</Text> : null
               ) : (
-                <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{caption ? `${clock(last.at)}  ·  ${caption}` : clock(last.at)}</Text>
+                <Text style={[ink, styles.time, mine ? b.mineTime : their.b.theirsTime, stuck && { color: colors.textMuted }]}>{caption ? `${clock(last.at)}  ·  ${caption}` : clock(last.at)}</Text>
               )}
             </DoubleTapPressable>
             </TheirsChosenInks>
@@ -916,6 +922,10 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
               }
             : undefined
         }
+        onColour={(member) => {
+          setSheet(false);
+          setTimeout(() => parts.pickColour(member), Platform.OS === 'web' ? 0 : 300);
+        }}
         onStyle={() => {
           setSheet(false);
           setTimeout(() => setStyling(true), Platform.OS === 'web' ? 0 : 300);
@@ -997,7 +1007,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   );
 }
 
-function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts, onContacts, onNote, onSearch, onMedia, onExport, onVideo, onLevel, onNotify, onStyle, onPin, onGone }: {
+function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts, onContacts, onNote, onSearch, onMedia, onExport, onVideo, onLevel, onNotify, onColour, onStyle, onPin, onGone }: {
   visible: boolean;
   onClose: () => void;
   onOpen: () => void;
@@ -1020,6 +1030,8 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
   onLevel?: (level: NotifyLevel) => void;
   /** The group's own notifications (lock/chat-notify.ts): where chats can have them. */
   onNotify?: () => void;
+  /** Opens the colour of a member's bubbles (components/person-colour-sheet.tsx). */
+  onColour: (member: string) => void;
   /** The group's own look (components/chat-look.tsx). */
   onStyle: () => void;
   /** Locks the group with a PIN of its own, or takes it off (lock/chat-pin.ts): none in hidden chats. */
@@ -1268,7 +1280,7 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
               <View key={m.leaf} style={{ gap: space.sm }}>
                 <Row>
                   {/* Round their face, their colour, as on their name in the chat (#184). */}
-                  <View style={{ padding: 2, borderWidth: 2, borderColor: m.me || !m.about || isClearColors(colors) ? 'transparent' : personHue(m.about.id, colors), ...faceCorners(44, look.personShape) }}>
+                  <View style={{ padding: 2, borderWidth: 2, borderColor: m.me || !m.about || isClearColors(colors) ? 'transparent' : personHue(m.about.id, colors, pickedColour(info.colours, m.about.id)), ...faceCorners(44, look.personShape) }}>
                     <KeyFace identity={m.about?.id ?? ''} name={m.me ? t('You') : faceName(m.about?.id ?? '')} size={36} />
                   </View>
                   <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-start', gap: 2 }}>
@@ -1279,6 +1291,17 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
                     {m.about && presence.get(m.about.id) ? <Presence {...presence.get(m.about.id)!} /> : null}
                     {m.me || !m.about || out ? null : contactControl(m.about.id)}
                   </View>
+                  {/* The colour of their bubbles, to change: Easy-read view draws every message alike. */}
+                  {m.me || !m.about || isClearColors(colors) ? null : (
+                    <Pressable
+                      onPress={() => onColour(m.about!.id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('Colour for {name}', { name: name(m.about.id) })}
+                      style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+                    >
+                      <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.border, backgroundColor: personHue(m.about.id, colors, pickedColour(info.colours, m.about.id)) }} />
+                    </Pressable>
+                  )}
                   {info.admin && !m.me && !out ? (
                     <TextButton
                       title={t('Take out')}

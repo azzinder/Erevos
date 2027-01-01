@@ -83,4 +83,6 @@ export const groups: Record<string, string> = {
     "{n} autres demandent à entrer et attendent votre réponse.",
   "The group is not post-quantum yet: it becomes so once every member has an app new enough.":
     "Le groupe n’est pas encore post-quantique : il le deviendra dès que tous les membres auront une version assez récente de l’app.",
+  "Colour for {name}": "Couleur pour {name}",
+  "For this group, on this device. Nobody else sees it.": "Pour ce groupe, sur cet appareil. Personne d’autre ne la voit.",
 };

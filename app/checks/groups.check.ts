@@ -1224,6 +1224,27 @@ test('a contact deleted before the next look at the relay takes its asks for a c
   assert.equal(carol.groups.all().length, 1);
 });
 
+test('#298: a colour chosen for a member is only this phone\'s, chosen twice is one, and Automatic leaves nothing', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const { alice, bob, carol, id } = await trio(net);
+  const queued = [alice.queue.length, carol.queue.length];
+  await bob.groups.setMemberColour(id, carol.identity, '#e11d48');
+  await bob.groups.setMemberColour(id, carol.identity, '#0EA5E9');
+  await bob.groups.setMemberColour(id, alice.identity, 'not a colour');
+  assert.deepEqual(info(bob, id).colours, { [carol.identity]: '#0EA5E9' });
+  // The others hear nothing, and see nothing of it.
+  await net.settle();
+  assert.deepEqual([alice.queue.length, carol.queue.length], queued);
+  assert.equal(info(carol, id).colours, undefined);
+  // It stays as messages come and go.
+  await carol.groups.send(id, 'hello', carol.transport);
+  await net.settle();
+  assert.deepEqual(info(bob, id).colours, { [carol.identity]: '#0EA5E9' });
+  await bob.groups.setMemberColour(id, carol.identity, '');
+  assert.equal(info(bob, id).colours, undefined);
+  await assert.rejects(bob.groups.setMemberColour('00'.repeat(16), carol.identity, '#E11D48'), /not here/);
+});
+
 test('#213: a member whose chat moved into hidden chats is suggested as a contact in none of the groups, as one turned down by hand', { skip: !existsSync(built) }, async () => {
   const net = network();
   const { alice, bob, carol, id } = await trio(net);

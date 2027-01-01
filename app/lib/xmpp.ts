@@ -6,6 +6,7 @@ import { sha1 } from '@noble/hashes/legacy.js';
 
 import type { ChatNotify } from '../lock/chat-notify';
 import type { ChatPin } from '../lock/chat-pin';
+import type { PersonColours } from './person-colour';
 import type { Look } from '../theme/look';
 import type { ChatRules } from './chat-rules';
 import { randomBytes, toBase64, toHex, utf8Encode } from './crypto';
@@ -167,6 +168,8 @@ export type XmppChat = {
   notify?: ChatNotify;
   /** Its own look (theme/look.ts), kept on this device only; missing while it takes the space's. */
   look?: Look;
+  /** In a group, the colours chosen for its members' bubbles (lib/person-colour.ts), by their name there, kept on this device only. */
+  colours?: PersonColours;
   /** The PIN it opens with, as kept, and its screenshots blocked (lib/chat-protect.ts), on this device only. */
   pin?: ChatPin;
   shots?: true;
