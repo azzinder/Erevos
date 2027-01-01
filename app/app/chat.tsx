@@ -26,6 +26,7 @@ import { pastedLink } from '../lib/open-link';
 import { nearbyOn as nearbyOnNow, nearbySettings, setAwareKept, setCarryingKept, setDirectKept, setLanKept, setNearbyKept } from '../lib/nearby-links';
 import { MAX_SLOW, Nearby, nearby, SMS_LINK, TooLargeForSlowWayError, TooLargeForSmsError, type Delivery, type NearHeard } from '../lib/nearby';
 import { openHeldIn, openPlaceNearby, placeNear, unopenedNearby, type PlaceOpener } from '../lib/place-nearby';
+import { GROUP_TAKE, isTaking, onTakes, startTake, stopTakes, takesNow, takesPlace } from '../lib/file-takes';
 import { fileMostFrom, tooLargeToSend, useFileMost } from '../lib/file-most';
 import { forgetWhy, tryFailed, type Step } from '../lib/waiting-why';
 import { canWait, dropHeld, goAfter, goingNow, handOverHidden, heldAfter, heldFor, keepUnsent, newWay, onTriesDue, Owed, OwedError, sendWaiting, takeBack, waitsBefore, type SendPlace, type Unsent, type Went } from '../lib/waiting';
@@ -52,7 +53,7 @@ import { RemindSheet, remindPlace, type RemindOf } from '../components/chat-writ
 import { IcsSheet, ReminderForSheet } from '../components/ics-sheet';
 import { randomBytes } from '../lib/crypto';
 import { ICS_BYTES, isIcs, readIcs, writeIcs, type IcsEvent } from '../lib/ics';
-import { AUTO_TAKE, FileGoneError, fileSize, keepFile, OLD_MOST, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, uploadFile, bytesSource, refSource, sizeKind, type FileOffer, type Source } from '../lib/attachments';
+import { AUTO_TAKE, FileGoneError, fileSize, keepFile, OLD_MOST, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, TakeStoppedError, uploadFile, bytesSource, refSource, sizeKind, type FileOffer, type Source } from '../lib/attachments';
 import { canRingInBackground, loadMessageNotices, loadRingInBackground, messageCameAt, messageGone, screenOfChat, screenOfHidden, showOnScreen, wantNotices } from '../lib/background';
 import { cleanFileName, cleanMime, deleteChunks, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
 import { CAN_TAKE_PHOTOS, NoCameraError, type PhotoQuality, readyChosen, type ChosenPhoto } from '../lib/pick-photo';
@@ -5589,54 +5590,84 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   const fileMost = useFileMost(ownRelay());
 
-  const takingNow = useRef(new Set<string>());
+  // What is being taken here, for the whole app (lib/file-takes.ts): it goes on once the chat is left,
+  // and shows how far it is when it is opened again. Hidden chats' stops as they close: from
+  // our relay at once; from a file server it ends first, and is not kept.
+  const takes = useMemo(() => takesPlace({ holder: hiddenKey ? hiddenHolder(pocket) : 'space', space: currentSpace().space }), [hiddenKey, pocket]);
+  const inChat = useRef(true);
+  useEffect(() => {
+    inChat.current = true;
+    setTaking((now) => ({ ...now, ...takesNow(takes) }));
+    const off = onTakes(takes, (key, state, file) => {
+      if (key.startsWith(GROUP_TAKE)) return;
+      if (file) setMessages((list) => list.map((m) => (`${m.peer}|${m.tag}` === key ? { ...m, file } : m)));
+      setTaking(({ [key]: _was, ...rest }) => (state === null ? rest : { ...rest, [key]: state }));
+    });
+    return () => {
+      inChat.current = false;
+      off();
+      if (hiddenKey) stopTakes(takes);
+    };
+  }, [takes]);
 
   // Takes a photo or file that came, from the relay it is on through ours, and keeps it here; by
   // itself (`itself`), never straight from where its sender chose (lib/attachments.ts takesItself).
   async function take(given: Relay | null, peer: string, tag: string, ref: FileRef, itself = false) {
     const own = given ? torOwn(given, peer) : given;
     const key = `${peer}|${tag}`;
-    if (takingNow.current.has(key) || !ref.from) return;
+    if (isTaking(takes, key) || !ref.from) return;
     // A file on a server the contact chose, fetched without Tor, shows it this phone's internet
     // address: said once for the chat, before (lib/ip-warning.ts). Taken by itself, it never goes straight.
     const exposed = !itself && !!ref.from.url && !isTorChat(peer) && !nostrOwnTor() && !netThroughTor();
     if (exposed && !(await ipGate({ network: 'Erevos', act: 'file', of: peer.startsWith(CONTACT_PREFIX) ? circuitOf(peer.slice(CONTACT_PREFIX.length)) : peer.slice(0, 64), ...ipKeep() }))) return;
-    takingNow.current.add(key);
-    tried.current.add(key);
-    setTaking((now) => ({ ...now, [key]: '0%' }));
-    // How long it takes to come, for the log for testing (lib/debug-log.ts measured).
-    const comingSince = Date.now();
-    const comingPlace = notePlace();
-    const coming = noteFile('erevos', 'down', ref.size, !hiddenKey);
-    try {
-      // What hidden chats take stays on the relay only while their own devices still take it (lib/devices.ts),
-      // which the space's never hear of; with none, it goes from the relay at once.
-      // A photo that came in pieces through Nostr is taken from those this place keeps (lib/nostr-pieces.ts).
-      const taken = await takeFile(own, ref, (done, count) => setTaking((now) => ({ ...now, [key]: `${Math.floor((done / count) * 100)}%` })), hiddenKey ? (placeLinked() ?? false) : undefined, contactsPlace, itself, isTorChat(peer), true);
-      if (onRelay(ref.from)) measuredLog('file', `down-${sizeKind(ref)}`, Date.now() - comingSince, comingPlace);
-      coming('ok', { itself });
-      setMessages((list) => list.map((m) => (m.peer === peer && m.tag === tag ? { ...m, file: taken } : m)));
-      // Deleted while it came: its chunks go too.
-      if (history.current && !(await history.current.setFile(peer, tag, taken))) await deleteChunks(taken.id, taken.count);
-      setTaking(({ [key]: _done, ...rest }) => rest);
-    } catch (error) {
-      if (error instanceof PiecesMissingError) {
-        // Its pieces are still coming through Nostr: taken as the last one comes.
-        coming('waits', { itself });
-        tried.current.delete(key);
-        setTaking((now) => ({ ...now, [key]: `${Math.floor((error.have / error.count) * 100)}%` }));
-        return;
+    // Hidden chats that closed while that was asked start nothing: no one would stop it.
+    if (hiddenKey && !inChat.current) return;
+    const { from } = ref;
+    const space = currentSpace().space;
+    // The chats of this place, as they are once it came: this one may have been left before it had read them.
+    const keptIn = async () => history.current ?? (await (hiddenKey ? placeChats(space, pocket, hiddenKey) : spaceChats())).history;
+    const started = startTake(takes, key, async (say, stop) => {
+      // How long it takes to come, for the log for testing (lib/debug-log.ts measured).
+      const comingSince = Date.now();
+      const comingPlace = notePlace();
+      const coming = noteFile('erevos', 'down', ref.size, !hiddenKey);
+      try {
+        // What hidden chats take stays on the relay only while their own devices still take it (lib/devices.ts),
+        // which the space's never hear of; with none, it goes from the relay at once.
+        // A photo that came in pieces through Nostr is taken from those this place keeps (lib/nostr-pieces.ts).
+        const taken = await takeFile(own, ref, (done, count) => say(`${Math.floor((done / count) * 100)}%`), hiddenKey ? (placeLinked() ?? false) : undefined, contactsPlace, itself, isTorChat(peer), true, stop);
+        if (onRelay(from)) measuredLog('file', `down-${sizeKind(ref)}`, Date.now() - comingSince, comingPlace);
+        // Its chats closed as it came whole: kept as taken the next time they open.
+        const kept = stop.aborted ? null : await keptIn();
+        if (!kept || stop.aborted) throw new TakeStoppedError();
+        coming('ok', { itself });
+        // Deleted while it came: its chunks go too.
+        if (!(await kept.setFile(peer, tag, taken))) await deleteChunks(taken.id, taken.count);
+        return { file: taken };
+      } catch (error) {
+        if (stop.aborted) {
+          coming('stopped', { itself });
+          return {};
+        }
+        if (error instanceof PiecesMissingError) {
+          // Its pieces are still coming through Nostr: taken as the last one comes.
+          coming('waits', { itself });
+          tried.current.delete(key);
+          return { state: `${Math.floor((error.have / error.count) * 100)}%` };
+        }
+        coming(error instanceof FileGoneError ? 'gone' : 'failed', { itself }, error);
+        // What came stays for the next try only while its message does.
+        const kept = await keptIn().catch(() => null);
+        if (kept && !kept.messages().some((m) => m.file?.id === ref.id)) await deleteChunks(ref.id, ref.count).catch(() => undefined);
+        if (inChat.current) {
+          // Tapped for: felt as well as said.
+          if (!itself) buzzFailed();
+          setNote(ref.kind === 'photo' ? t('A photo did not come. {error}', { error: errorText(error) }) : t('A file did not come. {error}', { error: errorText(error) }));
+        }
+        return { state: error instanceof FileGoneError ? 'gone' : 'failed' };
       }
-      coming(error instanceof FileGoneError ? 'gone' : 'failed', { itself }, error);
-      // What came stays for the next try only while its message does.
-      if (history.current && !history.current.messages().some((m) => m.file?.id === ref.id)) await deleteChunks(ref.id, ref.count).catch(() => undefined);
-      setTaking((now) => ({ ...now, [key]: error instanceof FileGoneError ? 'gone' : 'failed' }));
-      // Tapped for: felt as well as said.
-      if (!itself) buzzFailed();
-      setNote(ref.kind === 'photo' ? t('A photo did not come. {error}', { error: errorText(error) }) : t('A file did not come. {error}', { error: errorText(error) }));
-    } finally {
-      takingNow.current.delete(key);
-    }
+    });
+    if (started) tried.current.add(key);
   }
 
   // Photos and files up to AUTO_TAKE still on the relay are taken as soon as they come, or when the

@@ -14,7 +14,7 @@ import { notedFile, slowStep } from './debug-log';
 import { changeGuard, type GuardChange } from './chat-protect';
 import { canMatrix } from './core';
 import { randomBytes, sha256Bytes, toHex } from './crypto';
-import { pictureCache } from './file-cache';
+import { fileCache, pictureCache } from './file-cache';
 import { t } from './i18n';
 import {
   deleteMessage,
@@ -1144,39 +1144,24 @@ export function matrixSendFile(roomId: string, file: OutgoingFile): Promise<void
 }
 
 // Files fetched while Erevos runs, by their address, so a photo scrolled past is not fetched again:
-// the newest few, up to FETCHED_MOST bytes in all. Never written to the phone.
-const FETCHED_MOST = 40 * 1024 * 1024;
-const fetched = new Map<string, Uint8Array>();
+// the newest few (lib/file-cache.ts). Never written to the phone.
+const fetched = fileCache(40 * 1024 * 1024);
+const fetchedAt = (file: MatrixFile) => file.encrypted?.url ?? file.url ?? '';
 
 /** A message's file, fetched from the homeserver and opened, or kept from before. */
 export async function matrixFile(file: MatrixFile): Promise<Uint8Array> {
   const it = need();
-  const where = file.encrypted?.url ?? file.url ?? '';
-  const kept = fetched.get(where);
-  if (kept) return kept;
-  const bytes = await notedFile('matrix', 'down', null, () => fetchFile(it.state, file), it.holder === 'space');
-  keepFetched(file, bytes);
-  return bytes;
+  return fetched.get(fetchedAt(file), () => notedFile('matrix', 'down', null, () => fetchFile(it.state, file), it.holder === 'space'));
 }
+
+/** Whether a message's file is being fetched now, as when its chat was left while it came. */
+export const matrixFileGoing = (file: MatrixFile): boolean => fetched.going(fetchedAt(file));
 
 /** A message's file as fetched before, while Erevos runs, or null. */
-export function matrixFileKept(file: MatrixFile): Uint8Array | null {
-  return fetched.get(file.encrypted?.url ?? file.url ?? '') ?? null;
-}
+export const matrixFileKept = (file: MatrixFile): Uint8Array | null => fetched.kept(fetchedAt(file));
 
-// Keeps a file's bytes as fetched, the newest few up to FETCHED_MOST.
-function keepFetched(file: MatrixFile, bytes: Uint8Array): void {
-  const where = file.encrypted?.url ?? file.url ?? '';
-  if (!where) return;
-  fetched.delete(where);
-  fetched.set(where, bytes);
-  let total = [...fetched.values()].reduce((sum, b) => sum + b.length, 0);
-  for (const [key, b] of fetched) {
-    if (total <= FETCHED_MOST || key === where) continue;
-    fetched.delete(key);
-    total -= b.length;
-  }
-}
+// Keeps a file's bytes that are here already, as one sent.
+const keepFetched = (file: MatrixFile, bytes: Uint8Array): void => fetched.keep(fetchedAt(file), bytes);
 
 /** The open space's checks by emoji (lib/matrix-verify.ts), or the open hidden place's: asked, going on, or just ended. */
 export function matrixVerifications(where: NetworkWhere = 'space'): Verification[] {

@@ -4,7 +4,7 @@
 
 import { InThread } from './chat-thread-lines';
 import { threadOn } from './thread-row';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, View, type LayoutChangeEvent } from 'react-native';
 
 import { fileSize } from '../lib/attachments';
@@ -14,7 +14,7 @@ import { plural, t } from '../lib/i18n';
 import type { MatrixFile, MatrixMessage } from '../lib/matrix';
 import { pollOver, pollShown } from '../lib/matrix-parts';
 import { isCardFile } from '../lib/message-carry';
-import { matrixFile, matrixFileKept } from '../lib/matrix-store';
+import { matrixFile, matrixFileGoing, matrixFileKept } from '../lib/matrix-store';
 import { CAN_OPEN_FILE, openFileWith } from '../lib/open-with';
 import { saveBytes } from '../lib/save-file';
 import { radius, space, withAlpha } from '../theme/colors';
@@ -261,6 +261,10 @@ function FilePart({ file, onMenu }: { file: MatrixFile; onMenu?: () => void }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const fetchable = !!(file.encrypted || file.url);
+  // Asked for before the chat was left, and still on its way (#307).
+  useEffect(() => {
+    if (matrixFileGoing(file)) void get();
+  }, []);
 
   async function get(): Promise<Uint8Array | null> {
     if (bytes) return bytes;

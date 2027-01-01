@@ -65,6 +65,7 @@ import {
   nostrDmAct,
   nostrDmDelete,
   nostrDmFile,
+  nostrDmFileGoing,
   nostrDmForgetChat,
   nostrDmForward,
   nostrDmFreshen,
@@ -914,7 +915,7 @@ function Bubble({ state, message, group, people, name = '', answered, onRetry, o
             isVoice(file) ? (
               <VoiceClip type={file.type} duration={file.duration} fetch={() => nostrDmFile(file)} />
             ) : (
-              <NetworkFile name={file.name ?? (file.type.startsWith('image/') ? t('Photo') : t('File'))} type={file.type} size={file.size} dim={file.dim} fetch={() => nostrDmFile(file)} onMenu={onChoose ?? onMenu} />
+              <NetworkFile name={file.name ?? (file.type.startsWith('image/') ? t('Photo') : t('File'))} type={file.type} size={file.size} dim={file.dim} fetch={() => nostrDmFile(file)} going={() => nostrDmFileGoing(file)} onMenu={onChoose ?? onMenu} />
             )
           ) : message.file ? (
             <Text tone="muted">{t('A file: Erevos cannot open files sent this way yet.')}</Text>

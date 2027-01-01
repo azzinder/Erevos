@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { clearLeftovers, playVoice, useVoiceRecorder } from '../lib/audio';
 import { bytesSource, FileGoneError, OLD_MOST, readFile, type Source } from '../lib/attachments';
 import { fileMostFrom, tooLargeToSend, useFileMost } from '../lib/file-most';
+import { groupTake, isTaking, onTakes, startTake, takesNow, takesPlace } from '../lib/file-takes';
 import { filesToTake, sendGroupFile, takeGroupFile, voiceMime } from '../lib/group-media';
 import { randomBytes, toHex } from '../lib/crypto';
 import { plural, t } from '../lib/i18n';
@@ -66,7 +67,7 @@ type Picked = { name: string; mime: string; source: Source; w?: number; h?: numb
  * plays on once the group is left.
  */
 export function useGroupMedia(id: string, messages: GroupMessage[], onError: (text: string) => void, more?: (afterPanel: (then: () => void) => void) => ComposerTile[], thread?: string | null, groupName = '') {
-  const { at: groupsAt } = useGroupsWhere();
+  const { at: groupsAt, stickers: placeOf } = useGroupsWhere();
   const [own, setOwn] = useState<Relay | null>(null);
   const [quality, setQuality] = useState<PhotoQuality>('original');
   const [sketching, setSketching] = useState(false);
@@ -80,7 +81,25 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   const [taking, setTaking] = useState<Record<string, string>>({});
   // Files taken while the group is open, by id: shown at once, before its messages are read again.
   const [taken, setTaken] = useState<Record<string, FileRef>>({});
-  const takingNow = useRef(new Set<string>());
+  // Which place's takes they are among, for the whole app (lib/file-takes.ts): they go on once the group
+  // is left, and show how far they are when it is opened again; a hidden place's stop as it closes (app/chat.tsx).
+  const takes = useMemo(() => takesPlace(placeOf()), [placeOf]);
+  const inGroup = useRef(true);
+  useEffect(() => {
+    inGroup.current = true;
+    const mine = groupTake(id, '');
+    setTaking(Object.fromEntries(Object.entries(takesNow(takes)).flatMap(([key, state]) => (key.startsWith(mine) ? [[key.slice(mine.length), state]] : []))));
+    const off = onTakes(takes, (key, state, file) => {
+      if (!key.startsWith(mine)) return;
+      const one = key.slice(mine.length);
+      if (file) setTaken((now) => ({ ...now, [one]: file }));
+      setTaking(({ [one]: _was, ...rest }) => (state === null ? rest : { ...rest, [one]: state }));
+    });
+    return () => {
+      inGroup.current = false;
+      off();
+    };
+  }, [takes, id]);
   // Files already tried, so one that failed is taken again only when tapped.
   const tried = useRef(new Set<string>());
   const photosSheet = usePhotosSheet();
@@ -134,33 +153,27 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
 
   // Takes a photo, file or voice message that came, from the relay it is on through ours, and keeps it here.
   async function take(ref: FileRef, voice: boolean, itself = false) {
-    if (takingNow.current.has(ref.id) || !ref.from) return;
-    takingNow.current.add(ref.id);
+    const key = groupTake(id, ref.id);
+    if (isTaking(takes, key) || !ref.from) return;
     tried.current.add(ref.id);
-    try {
-      const relay = own ?? (await groupsAt.relay().catch(() => null));
-      if (!relay) {
-        onError(t('Type the server address in Server first.'));
-        return;
-      }
-      setTaking((now) => ({ ...now, [ref.id]: '0%' }));
-      const kept = await takeGroupFile(
-        await groupsAt.groups(),
-        id,
-        relay,
-        ref,
-        (done, count) => setTaking((now) => ({ ...now, [ref.id]: `${Math.floor((done / count) * 100)}%` })),
-        itself,
-      );
-      if (kept) setTaken((now) => ({ ...now, [ref.id]: kept }));
-      setTaking(({ [ref.id]: _done, ...rest }) => rest);
-    } catch (error) {
-      setTaking((now) => ({ ...now, [ref.id]: error instanceof FileGoneError ? 'gone' : 'failed' }));
-      const reason = { error: errorText(error) };
-      onError(voice ? t('A voice message did not come. {error}', reason) : ref.kind === 'photo' ? t('A photo did not come. {error}', reason) : t('A file did not come. {error}', reason));
-    } finally {
-      takingNow.current.delete(ref.id);
+    const relay = own ?? (await groupsAt.relay().catch(() => null));
+    if (!relay) {
+      onError(t('Type the server address in Server first.'));
+      return;
     }
+    // A hidden place's group left meanwhile: its chats may have closed, and no one would stop it.
+    if (groupsAt.hidden && !inGroup.current) return;
+    startTake(takes, key, async (say, stop) => {
+      try {
+        const kept = await takeGroupFile(await groupsAt.groups(), id, relay, ref, (done, count) => say(`${Math.floor((done / count) * 100)}%`), itself, stop);
+        return kept ? { file: kept } : {};
+      } catch (error) {
+        if (stop.aborted) return {};
+        const reason = { error: errorText(error) };
+        if (inGroup.current) onError(voice ? t('A voice message did not come. {error}', reason) : ref.kind === 'photo' ? t('A photo did not come. {error}', reason) : t('A file did not come. {error}', reason));
+        return { state: error instanceof FileGoneError ? 'gone' : 'failed' };
+      }
+    });
   }
 
   // Others' up to AUTO_TAKE are taken as soon as they come, or when the group opens.

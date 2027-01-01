@@ -1979,6 +1979,7 @@ Erevos merkt es sich:
 - **90%** und **75%:** ein neues, kleineres Foto, schneller zu senden, das nichts außer seinem Bild sagt.
 
 Fotos und Dateien des Kontakts bis 32 MB kommen von selbst; tippe auf ein größeres, um es zu holen.
+Die Datei kommt weiter, auch wenn du den Chat verlässt, und zeigt beim nächsten Öffnen, wie weit sie ist. In versteckten Chats hält sie an, sobald diese schließen, und der nächste Tipp macht dort weiter.
 Bis ein Foto da ist, zeigt sein Platz es klein und unscharf: Dieses kleine Bild kam in der verschlüsselten
 Nachricht. Ein verstecktes Foto und ein Foto zum einmaligen Ansehen haben keines, ebenso eines von einem älteren Erevos.
 Tippe auf ein

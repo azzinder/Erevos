@@ -1741,6 +1741,9 @@ export function nostrDmSetFileServers(servers: string[]): Promise<void> {
 // Files fetched while Erevos runs, so one looked at again is not fetched again (lib/file-cache.ts).
 const fetched = fileCache(40 * 1024 * 1024);
 
+/** Whether a message's photo or file is being fetched now, as when its chat was left while it came. */
+export const nostrDmFileGoing = (file: NostrDmFile): boolean => fetched.going(file.url);
+
 /** A message's photo or file, fetched from its server and opened, or kept from before. */
 export function nostrDmFile(file: NostrDmFile): Promise<Uint8Array> {
   return fetched.get(file.url, () => notedFile('nostr', 'down', null, async () => openFile(file, await downloadBlob(file.url))));

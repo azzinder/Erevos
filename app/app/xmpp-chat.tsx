@@ -105,6 +105,7 @@ import {
   xmppDescribeGroup,
   xmppDropUnsent,
   xmppFile,
+  xmppFileGoing,
   xmppForward,
   xmppHeard,
   xmppAcceptDevice,
@@ -1566,7 +1567,7 @@ function Bubble({ message, group, colour = '', me, name = '', answered, chosen, 
               <Text tone="muted">{t('Locked: this message could not be opened on this device.')}</Text>
             ) : file ? (
               // A sound shows as a voice message, as the other apps send one.
-              <NetworkFile name={file.name} type={shownType(file)} size={file.size} duration={file.duration} fetch={() => xmppFile(file)} onMenu={onMenu} onDuration={onDuration} />
+              <NetworkFile name={file.name} type={shownType(file)} size={file.size} duration={file.duration} fetch={() => xmppFile(file)} going={() => xmppFileGoing(file)} onMenu={onMenu} onDuration={onDuration} />
             ) : (
               // Not selectable when it has a menu: holding the words opens it, which can copy them.
               <>

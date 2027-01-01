@@ -1861,6 +1861,7 @@ Erevos se lo ricorda:
 - **90%** e **75%:** una foto nuova, più piccola, più veloce da inviare, che non dice nient’altro che la sua immagine.
 
 Le sue foto e i suoi file fino a 32 MB arrivano da soli; tocca uno più grande per prenderlo.
+Continua ad arrivare anche se esci dalla chat, e quando la riapri mostra a che punto è. Nelle chat nascoste si ferma quando si chiudono, e il tocco successivo riprende da lì.
 Finché una foto non è arrivata, il suo posto la mostra piccola e sfocata: quella piccola immagine è arrivata
 dentro il messaggio cifrato. Una foto nascosta e una foto da vedere una volta non ce l'hanno, né quella di un Erevos più vecchio.
 Tocca una foto per

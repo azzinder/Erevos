@@ -4,7 +4,7 @@
 
 import { deleteChunks, type FileMeta, type FileRef } from '../lock/attachment-files';
 import type { GroupMessage, GroupParts } from '../lock/group-data';
-import { AUTO_TAKE, sendFile, takeFile, type Source, takesItself } from './attachments';
+import { AUTO_TAKE, sendFile, takeFile, type Source, takesItself, TakeStoppedError } from './attachments';
 import { notedFile } from './debug-log';
 import type { GroupTransport, Groups } from './groups';
 import type { Relay } from './relay';
@@ -52,15 +52,17 @@ export async function sendGroupFile(
  * keeps it here, leaving it on the relay for the other members. Returns where it is kept, or null
  * if its message went meanwhile, and then nothing is kept.
  */
-export async function takeGroupFile(groups: Groups, id: string, own: Relay, ref: FileRef, progress?: Progress, itself = false): Promise<FileRef | null> {
+export async function takeGroupFile(groups: Groups, id: string, own: Relay, ref: FileRef, progress?: Progress, itself = false, stop?: AbortSignal): Promise<FileRef | null> {
   let taken: FileRef;
   try {
-    taken = await notedFile('group', 'down', ref.size, () => takeFile(own, ref, progress, true, null, itself, undefined, true), groups.slowNoted);
+    taken = await notedFile('group', 'down', ref.size, () => takeFile(own, ref, progress, true, null, itself, undefined, true, stop), groups.slowNoted);
   } catch (error) {
     // What came stays for the next try only while its message does.
     if (!groups.hasFile(id, ref.id)) await deleteChunks(ref.id, ref.count).catch(() => undefined);
     throw error;
   }
+  // Its chats closed as it came whole: kept as taken the next time they open.
+  if (stop?.aborted) throw new TakeStoppedError();
   if (await groups.setFile(id, taken)) return taken;
   await deleteChunks(taken.id, taken.count).catch(() => undefined);
   return null;

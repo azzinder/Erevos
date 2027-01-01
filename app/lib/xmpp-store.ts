@@ -838,6 +838,9 @@ export function xmppWritings(): WritingAccount[] {
 // Files fetched while Erevos runs, so one looked at again is not fetched again (lib/file-cache.ts).
 const fetched = fileCache(40 * 1024 * 1024);
 
+/** Whether a message's photo or file is being fetched now, as when its chat was left while it came. */
+export const xmppFileGoing = (file: XmppFile): boolean => fetched.going(file.url);
+
 /** A message's photo or file, fetched from the server and opened, or kept from before. */
 export function xmppFile(file: XmppFile): Promise<Uint8Array> {
   return fetched.get(file.url, () => notedFile('xmpp', 'down', null, () => downloadXmppFile(file)));

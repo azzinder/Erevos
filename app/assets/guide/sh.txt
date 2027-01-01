@@ -1785,6 +1785,7 @@ Erevos to pamti:
 - **90%** i **75%:** nova, manja fotografija, brža za slanje, koja ne govori ništa osim same slike.
 
 Fotografije i datoteke te osobe do 32 MB stižu same; dodirnite veću da je preuzmete.
+Nastavlja da stiže i kad izađete iz razgovora, a kad ga ponovo otvorite vidi se dokle je stigla. U skrivenim razgovorima staje čim se zatvore, a sljedeći dodir nastavlja odatle.
 Dok fotografija ne stigne, na njenom mjestu vidi se mala i mutna: ta mala slika stigla je u šifriranoj
 poruci. Skrivena fotografija i fotografija za jedno gledanje je nemaju, kao ni ona iz starijeg Erevosa.
 Dodirnite fotografiju da je

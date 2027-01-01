@@ -1855,6 +1855,7 @@ até 200 MB. Abaixo deles, **Qualidade da foto** define como as fotos vão, e o 
 - **90%** e **75%:** uma foto nova, menor, mais rápida de enviar, que não diz nada além da imagem.
 
 As fotos e os arquivos da pessoa de até 32 MB chegam sozinhos; toque num maior para baixá-lo.
+Ele continua chegando mesmo que você saia da conversa, e mostra quanto já veio quando você a abre de novo. Nas conversas ocultas ele para quando elas fecham, e o próximo toque continua dali.
 Até a foto chegar, o lugar dela mostra-a pequena e desfocada: essa pequena imagem veio dentro da mensagem
 criptografada. Uma foto escondida e uma foto de visualização única não a têm, nem a de um Erevos mais antigo.
 Toque numa foto para

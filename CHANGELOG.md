@@ -126,6 +126,11 @@ and 0.1.15 never came out.
   and else writes an invite by SMS for you to send, or takes one of your chats as theirs. The number is looked for on the
   phone alone, never at a server, and never in hidden chats. **Invite by SMS** gives an invite that still waits again, where
   each tap used up another of the few the server keeps (#302).
+- **A large file goes on coming once you leave the chat**: it came on before too, but the chat had forgotten it: opened
+  again it asked for a tap as if nothing had come, and the tap started a second download beside the first. Now it shows how far it is,
+  in groups too, and Matrix, XMPP and Nostr chats say the file is still being fetched. In hidden chats a file
+  that comes from your server stops as they close, and the next tap goes on from there; one on its way from another
+  server (a file server, or hidden chats' Matrix, XMPP and Nostr) ends first, and is not kept (#307).
 
 ### Under the hood
 

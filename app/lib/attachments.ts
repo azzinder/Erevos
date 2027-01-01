@@ -417,15 +417,16 @@ export function takesItself(own: Relay | null, from: FileFrom): boolean {
  * that came in pieces through Nostr is taken from those `place` keeps, the chat's own. With `goOn`,
  * for a file whose message is kept here with its id, a take cut on the way, or stopped by the
  * server's limits, leaves what came: the next goes on from there, and deleting the message deletes it.
+ * `stop` ends it, as the chats it is for close (lib/file-takes.ts): at once, with nothing said to the relay.
  */
-export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progress, leave?: boolean | TakenFiles, place: PiecePlace | null = null, itself = false, torChat = !!own?.torChat, goOn = false): Promise<FileRef> {
+export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progress, leave?: boolean | TakenFiles, place: PiecePlace | null = null, itself = false, torChat = !!own?.torChat, goOn = false, stop?: AbortSignal): Promise<FileRef> {
   // Its small preview has done its part once the photo is here.
   const { from, tb: _tb, ...taken } = ref;
   if (!from) return ref;
   // Taken by itself (`itself`), never from where its sender chose straight: see takesItself.
   if (itself && !takesItself(own, from)) throw new FileMissingError();
   // From a file server, through Tor alone for a chat that goes only through it (`torChat`).
-  if (!onRelay(from)) return takeSent(ref, from, progress, place, itself, torChat);
+  if (!onRelay(from)) return takeSent(ref, from, progress, place, itself, torChat, stop);
   if (!own) throw new FileMissingError();
   const watch = leave === undefined ? takenFiles : typeof leave === 'object' ? leave : null;
   const left = (typeof leave === 'boolean' ? leave : watch?.leave(from)) ?? false;
@@ -436,11 +437,16 @@ export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progr
   // ended: nothing to fetch, and nothing to throw away when the relay no longer has them.
   const whole = await keptPieces(ref, key);
   const kept = whole.count === ref.count && whole.size === ref.size;
+  notStopped(stop);
   const session = await RelaySession.open(at, true);
   let clearing = false;
+  // Closed with a request on its way, it answers that one at once, as cut.
+  const end = () => session.close();
+  stop?.addEventListener('abort', end, { once: true });
   try {
     let size = whole.size;
     for (let n = whole.count; n < ref.count; n++) {
+      notStopped(stop);
       const sealed = await getChunk(session, ids[n], via);
       if (!sealed) throw new FileGoneError();
       size += openChunk(key, n, sealed, ref.chunk).length;
@@ -448,6 +454,8 @@ export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progr
       progress?.(n + 1, ref.count);
     }
     if (!kept && size !== ref.size) throw new FileDamagedError();
+    // Stopped as the last piece came: still on the relay, and whole here for the next try.
+    notStopped(stop);
     // Taken: the relay need not keep it. One it cannot delete expires there. The file is here, so
     // it shows now; the relay is told on the same connection after, which closes then (filesCleared).
     if (!left) {
@@ -455,13 +463,25 @@ export async function takeFile(own: Relay | null, ref: FileRef, progress?: Progr
       clearAway(session, ids, via);
     }
   } catch (error) {
-    if (!kept && !(goOn && (isCut(error) || canTryLater(error)))) await deleteChunks(ref.id, ref.count).catch(() => undefined);
+    if (!kept && !(goOn && (stop?.aborted || isCut(error) || canTryLater(error)))) await deleteChunks(ref.id, ref.count).catch(() => undefined);
     throw error;
   } finally {
+    stop?.removeEventListener('abort', end);
     if (!clearing) session.close();
   }
   watch?.taken(from, left);
   return taken;
+}
+
+/** The chats a file was being taken for closed. */
+export class TakeStoppedError extends Error {
+  constructor() {
+    super('stopped');
+  }
+}
+
+function notStopped(stop?: AbortSignal): void {
+  if (stop?.aborted) throw new TakeStoppedError();
 }
 
 // The files taken whose chunks are being deleted from their relay now.
@@ -524,7 +544,7 @@ export function sealBlob(key: Uint8Array, bytes: Uint8Array): { blob: Uint8Array
 
 // Takes a file that came in Nostr wraps (pieces kept by lib/nostr-pieces.ts, in `place`, the chat's
 // own storage) or from a file server, and keeps it here as a file that went through the relay would be.
-async function takeSent(ref: FileRef, from: FileFrom, progress: Progress | undefined, place: PiecePlace | null, itself: boolean, torChat: boolean): Promise<FileRef> {
+async function takeSent(ref: FileRef, from: FileFrom, progress: Progress | undefined, place: PiecePlace | null, itself: boolean, torChat: boolean, stop?: AbortSignal): Promise<FileRef> {
   const key = fromHex(ref.key);
   const { name, mime, kind, w, h, sticker, hidden, once } = ref;
   const meta = { name, mime, kind, ...(w !== undefined ? { w } : {}), ...(h !== undefined ? { h } : {}), ...(sticker ? { sticker } : {}), ...(hidden ? { hidden, ...(once ? { once } : {}) } : once ? { once } : {}) };
@@ -561,6 +581,7 @@ async function takeSent(ref: FileRef, from: FileFrom, progress: Progress | undef
   // Taken by itself, through Tor alone: never straight should Tor fail on the way. Through Tor
   // whatever the space's way by Nostr's own switch, and for a chat that goes only through Tor.
   const blob = await downloadBlob(from.url, itself, torChat || nostrOwnTor());
+  notStopped(stop);
   if (toHex(sha256Bytes(blob)) !== from.x) throw new FileDamagedError();
   let bytes: Uint8Array;
   try {
