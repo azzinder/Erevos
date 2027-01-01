@@ -1070,6 +1070,12 @@ ikakvog upisivanja, a vi ste odmah kontakti jedno drugom, bez zahtjeva za razgov
   svaki SMS: zato je pozivnica za jednu osobu, na dva dana, a kad ta dva dana isteknu, a nijedan telefon je nije
   iskoristio, vaš telefon povlači svoju pozivnicu za server. Potreban je server koji vašem telefonu dozvoljava da
   poziva, kao iznad.
+- [~] **Razgovaraj u {=Erevos}u, iz broja ili kontakta:** na Androidu, meni broja u **Telefonu** (na tastaturi, u **Nedavnima**,
+  **Favoritima** i **Govornoj pošti**), SMS razgovor držan pritisnut na listi ili njegov **⋮**, i kartica kontakta imaju
+  **Razgovaraj u {=Erevos}u**. Kad jedan od tvojih {=Erevos} kontakata ima taj broj, otvori se njegov razgovor; kad ih ima
+  više, pita ko. Inače nudi **Pozovi putem SMS-a**, kao iznad, ili **Izaberi iz mojih {=Erevos} razgovora** ako je već tamo, i
+  tada je broj njegov. Broj traži samo tvoj telefon, u tvojim kontaktima i razgovorima: nijedan server se ne pita. U
+  skrivenim razgovorima nikad ne traži. Poziv napisan za isti broj u zadnjih dan, a još neiskorišten, daje se ponovo.
 
 ### Bez vlastitog servera
 
@@ -3671,7 +3677,7 @@ upišete, osim ako se Telefon otvara bez nje (pogledajte Lozinka Erevosa, ispod)
   su samo sakriveni.
 - **Favoriti:** kontakti označeni zvjezdicom u kontaktima vašeg telefona, s njihovim fotografijama. Dodir poziva
   zadani broj kontakta, ili pita koji, kad ih ima više, a nijedan nije zadani; kad zadržite prst, prikazuje sve.
-- **Više za broj:** čim se na tastaturi otkuca broj, **⋯** pored njega nudi **Dodaj u kontakte**, **Dodaj postojećem kontaktu** (otvore se tvoji kontakti: dodirni onaj kome ćeš dodati broj, ili napravi novi), **Pošalji SMS** i **Kopiraj broj**. U **Nedavnima** pozivi reda nude isto, te **Otvori kontakt** za broj koji je jedan od tvojih kontakata. U **Favoritima** drži pritisnut kontakt da vidiš njegove brojeve, svaki sa **Pošalji SMS** i **Kopiraj broj**, te **Otvori kontakt**. Dok je Erevos zaključan, Telefon samo zove i kopira broj: bez SMS-a, bez promjena u tvojim kontaktima. Svaka tipka, **Pozovi** i Enter na tastaturi kratko vibriraju; u **Postavke** → **Izgled** → **Vibracija na dodir** to isključuješ. Pogledajte [Izgled](#appearance).
+- **Više za broj:** čim se na tastaturi otkuca broj, **⋯** pored njega nudi **Dodaj u kontakte**, **Dodaj postojećem kontaktu** (otvore se tvoji kontakti: dodirni onaj kome ćeš dodati broj, ili napravi novi), **Pošalji SMS** i **Kopiraj broj**. U **Nedavnima** pozivi reda nude isto, te **Otvori kontakt** za broj koji je jedan od tvojih kontakata. U **Favoritima** drži pritisnut kontakt da vidiš njegove brojeve, svaki sa **Pošalji SMS** i **Kopiraj broj**, te **Otvori kontakt**. Svi oni imaju i **Razgovaraj u {=Erevos}u**: otvara razgovor onoga ko ima taj broj, ili nudi da ga pozoveš. Dok je Erevos zaključan, Telefon samo zove i kopira broj: bez SMS-a, bez promjena u tvojim kontaktima. Svaka tipka, **Pozovi** i Enter na tastaturi kratko vibriraju; u **Postavke** → **Izgled** → **Vibracija na dodir** to isključuješ. Pogledajte [Izgled](#appearance).
 - **Wi-Fi pozivanje i HD glas:** ekran za pozive to kaže ispod imena kad poziv ide preko Wi-Fi mreže ili s HD glasom,
   a **Nedavni** to kaže za svaki poziv.
 - **Blokiranje:** pod **Telefon** → **Postavke**, **Blokiraj telemarketing** blokira pozive s brojeva koje neke zemlje
@@ -3747,7 +3753,7 @@ upišete.
   Androidovim kontaktima, pa ga i aplikacija za telefon navodi među favoritima.
 - [~] **Na vrhu kontakta:** da li si uživo provjerio da su to oni, i na koliko načina razgovarate: Erevos, razgovori s njima
   spojeni na drugim mrežama i SMS. **Poruka** piše najsigurnijim od njih, šifrirano gdje takav postoji; **Pozovi** i
-  **Video** idu preko Erevosa kad su u njemu.
+  **Video** idu preko Erevosa kad su u njemu. Kad je najsigurniji njihov razgovor u {=Erevos}u, **Poruka** glasi **Razgovaraj u {=Erevos}u**.
 - **Dijelovi kontakta:** pored zvjezdice, **✎ Uredi**; ispod **Gdje razgovarate** dolaze njegovi **Detalji**
   (brojevi, e-pošte, adrese, rođendan, bilješka, grupe), **Obavještenja i izgled** (njegov ton zvona), **Čuvanje i
   premještanje** (njegov QR kod, .vcf datoteka, gdje se čuva) i **Opasno** (**Obriši**). **Podešavanja razgovora u Erevosu**, u njegovom dijelu za Erevos, otvara podešavanja tog razgovora: poruke koje nestaju, kako stižu, šta vide, njegov sigurnosni broj. Njegova fotografija može biti i **Fotografija njegovog razgovora u Erevosu**, ona koju si dao tom razgovoru.
@@ -3839,8 +3845,8 @@ upišete.
   ako nema vlastito. Kontakt koji je Erevos kontakt prikazuje početak njegovog ključa kao **{=Erevos} ID**.
 - **Erevos kontakti:** kontakt koji je ista osoba kao jedan od Erevos kontakata vaših razgovora prikazuje se s njim
   kao jedna kartica: preko broja povezanog s njim u Erevosu, preko njegovog {=Erevos} ID-a, ili sa **Izaberi iz mojih
-  Erevos razgovora** na njegovoj kartici, veza zapečaćena u prostoru, nikad u Androidovim kontaktima (**Nije ovaj
-  Erevos kontakt** to poništava). Kartica tada ima **Poruka**, **Pozovi** i **Video**, šifrirano s kraja na kraj
+  {=Erevos} razgovora** na njegovoj kartici, veza zapečaćena u prostoru, nikad u Androidovim kontaktima (**Nije ovaj
+  Erevos kontakt** to poništava). Kartica tada ima **Razgovaraj u {=Erevos}u**, **Pozovi** i **Video**, šifrirano s kraja na kraj
   preko Erevosa umjesto preko telefonske kompanije. Kontakt iz razgovora koji nije nijedan kontakt ima vlastitu
   karticu, gdje **Dodaj u kontakte** pravi kontakt, a **Poveži s jednim od mojih kontakata** ga povezuje s
   onim koji imate, čija ga kartica tada prikazuje; dugme **Erevos kontakti** navodi ih sve. Na popisu, zeleni štit pored kontakta znači da ste ga proverili uživo [sigurnosnim brojem](#safety), pa je to sigurno ta osoba; kontakt samo s Erevos razgovorom umesto toga pokazuje mali znak razgovora, a njegova kartica kaže kako da ga proverite. Erevos kontakt bez

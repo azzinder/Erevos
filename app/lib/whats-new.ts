@@ -43,6 +43,7 @@ export const NEXT: Changes = {
     mark("**A station or channel in a chat, played with one tap**: **Send to a chat** in the Collection now sends a radio station or TV channel as a card. The other side taps it and it plays there, a station in the chat and a channel on the whole screen. Nothing plays by itself. An Erevos from before shows its name and link."),
     mark("**A colour for each person in a group**: hold a message of theirs and choose **Colour for** and their name, or tap the dot beside them in the members list. Their whole bubble takes it, so you see at once who said what. Only you see it."),
     mark("**Your name shows at the first start**: the first screen after installing asks how your contacts will see you, in a card of its own under the welcome. It was last, where a small phone hid it. It is still optional."),
+    mark("**Talk in Erevos, from a number or a contact** (Android): in the Phone, in your SMS and on a contact's card, **Talk in Erevos** opens the chat of whoever has the number. If nobody in your chats has it, it writes them an invite by SMS, for you to send or not. Only your phone looks for the number."),
   ],
   underTheHood: [
     mark("**Erevos answers while a file goes or comes** (Android): with each megabyte of a photo or file sent to the server, or taken from it, the whole app stood still for about a second. The encryption of the connection to the server now runs in native code, many times faster."),

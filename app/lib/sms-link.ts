@@ -459,6 +459,13 @@ export class SmsLink {
     return waiting.length > 0 ? waiting.reduce((a, b) => (b.at > a.at ? b : a)) : null;
   }
 
+  /** The newest invite by plain SMS written for `number` that still waits, with its invite to the
+   *  relay, made after `since`; null when there is none. */
+  waitingTextInvite(number: string, since: number): SentInvite | null {
+    const waiting = this.data.sent.filter((s) => s.number && s.code && s.at > since && sameNumber(s.number, number));
+    return waiting.length > 0 ? waiting.reduce((a, b) => (b.at > a.at ? b : a)) : null;
+  }
+
   /** Whether the invite sent here whose secret is `secret` still waits for its answer. */
   textInviteWaits(secret: string): boolean {
     return this.data.sent.some((s) => s.secret === secret);

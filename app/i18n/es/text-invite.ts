@@ -19,4 +19,8 @@ export const textInvite: Record<string, string> = {
   "Messages are protected with end-to-end encryption. They are your contact as soon as their phone hears of it, and Erevos sets itself up to reach them, typing nothing. Take the invite only if it came from them.": "Los mensajes están protegidos con cifrado de extremo a extremo. Es tu contacto en cuanto su teléfono lo sepa, y Erevos se prepara solo para llegar a esa persona, sin escribir nada. Acepta la invitación solo si viene de ella.",
   'An invite by SMS needs a server: your phone has none yet.': 'Una invitación por SMS necesita un servidor: tu teléfono aún no tiene ninguno.',
   'Your server does not let this phone invite anyone, so an invite by SMS could not let them in. Invite them with a QR code instead, from Add a contact.': 'Tu servidor no deja que este teléfono invite a nadie, así que una invitación por SMS no podría dejarle entrar. Invítale mejor con un código QR, desde Añadir un contacto.',
+  "Talk in Erevos": "Hablar en Erevos",
+  "Not in your Erevos chats yet.": "Aún no está en tus chats de Erevos.",
+  "More than one of your Erevos contacts has this number. Who do you want to talk to?": "Más de uno de tus contactos de Erevos tiene este número. ¿Con quién quieres hablar?",
+  "Only this phone looked, in your contacts and chats. You see the SMS before it goes.": "Solo ha buscado este teléfono, en tus contactos y chats. Ves el SMS antes de que salga.",
 };

@@ -1440,7 +1440,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
       </Sheet>
       <PlaceSheet visible={placing} onClose={() => setPlacing(false)} onSend={sendPlace} said={t('Plain SMS: not encrypted. The phone company can read these messages.')} />
       <ContactsSheet<CardRow> visible={choosingCard} onClose={() => setChoosingCard(false)} rows={contactRows} onPick={(row) => void pickCard(row.card)} phoneOnly />
-      <SmsActions target={menu} onClose={() => setMenu(null)} onTrashed={back} more={historyRows(history)} />
+      <SmsActions target={menu} onClose={() => setMenu(null)} onTrashed={back} more={historyRows(history)} onWrite={(text) => setDraft((typed) => (typed.trim() ? `${typed}\n${text}` : text))} />
     </KeyboardPaddedView>
   );
 }

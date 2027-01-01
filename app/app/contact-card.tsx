@@ -54,13 +54,16 @@ import {
   type PhoneGroup,
 } from '../modules/erevos-contacts';
 import { callHistory, phoneReady } from '../modules/erevos-phone';
-import { smsMessages, smsReady, smsStatus, smsThreads } from '../modules/erevos-sms';
+import { smsMessages, smsReady, smsThreads } from '../modules/erevos-sms';
 import { radius, space, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
+import { useTalk } from '../components/talk-in-erevos';
 import { OtherNetworksCard, type JoinedWay } from '../components/other-networks';
 import { safestFirst } from '../lib/way-guard';
 import { cardOwner, cardOwners } from '../lib/person-links';
 import { plainError } from '../lib/error-text';
+import { talkable } from '../lib/talk';
+import { canTalk, writeInvite } from '../lib/talk-open';
 
 // One contact, whole: its photo and name, then every number, email and address, its birthday and
 // note, and its groups. A number calls (Linking's tel: goes to the phone app) or writes an SMS in
@@ -141,6 +144,7 @@ export default function ContactCardScreen() {
       active = false;
     };
   }, [hidden, contactsOnly]);
+  const { talk, sheet: talkSheet } = useTalk();
   const photo = useCardPhoto(card, true);
   const ringtone = card?.phone?.ringtone ?? '';
   // The Erevos contact it last gave its name to, as its card opened.
@@ -457,10 +461,7 @@ export default function ContactCardScreen() {
     setIdNote('');
     try {
       const link = await makeTextInvite(number, card.name);
-      const text = t('Join me on Erevos, for messages and calls only we can read: {link}', { link });
-      const to = smsAddress(smsNumbers(number));
-      if (smsReady() && smsStatus()?.isDefault && moduleOn('sms')) router.push(`/sms?to=${encodeURIComponent(to)}&text=${encodeURIComponent(text)}&plain=1`);
-      else await Linking.openURL(`sms:${to}?body=${encodeURIComponent(text)}`);
+      await writeInvite(number, link);
     } catch (error) {
       setIdNote(t('No invite now. {error}', { error: errorText(error) }));
     } finally {
@@ -518,6 +519,10 @@ export default function ContactCardScreen() {
   // Its Erevos chat's photo, offered for the card's own (not among the hidden chats).
   const erevosPhoto = !hidden && chats?.e2e.contacts().find((c) => c.identity === card.erevos)?.avatar?.kind === 'photo';
   const message = safestFirst(ways.filter((way) => way.open))[0]?.open ?? null;
+  const inErevos = !!message && ways.find((way) => way.network === 'erevos')?.open === message;
+  // Not in Erevos yet, as far as the card knows: Talk in Erevos looks by its numbers, a mobile one first, and else invites them.
+  const mobiles = card.phones.filter((p) => p.kind === 'mobile');
+  const talkNumbers = card.erevos || hidden || contactsOnly || !canTalk() ? [] : [...mobiles, ...card.phones.filter((p) => p.kind !== 'mobile')].map((p) => p.value).filter(talkable);
   const byHand = card.sealed ? card.sealed.erevos !== '' && card.sealed.erevos === card.erevos : links.some((l) => l.lookup === card.phone?.lookup && l.identity === card.erevos);
 
   return (
@@ -552,9 +557,10 @@ export default function ContactCardScreen() {
             </Text>
           </Row>
         ) : null}
-        {message || erevosWay || first ? (
+        {message || erevosWay || first || talkNumbers.length > 0 ? (
           <Row wrap style={styles.says}>
-            {message ? <Button title={t('Message')} compact onPress={message} /> : null}
+            {message ? <Button title={inErevos ? t('Talk in Erevos') : t('Message')} compact onPress={message} /> : null}
+            {talkNumbers.length > 0 ? <Button title={t('Talk in Erevos')} kind="secondary" compact onPress={() => talk(talkNumbers, card.name)} /> : null}
             {erevosWay ? <Button title={t('Call')} kind="secondary" compact onPress={() => erevos('voice')} /> : first ? <Button title={t('Call')} kind="secondary" compact onPress={() => call(first)} /> : null}
             {erevosWay ? <Button title={t('Video')} kind="secondary" compact onPress={() => erevos('video')} /> : null}
             {chats ? <Button title={muted ? t('Unmute chat') : t('Mute chat')} kind="secondary" compact onPress={mute} /> : null}
@@ -756,6 +762,7 @@ export default function ContactCardScreen() {
       )}
       {note ? <Text tone="muted">{note}</Text> : null}
 
+      {talkSheet}
       <Sheet visible={linking} onClose={() => setLinking(false)} title={t('Link to an Erevos contact')}>
         <Text tone="muted">{t("The same person in your Erevos chats: this card then shows their chat and calls. The link is encrypted in Erevos, never in the phone's contacts.")}</Text>
         <Text variant="caption" tone="muted">

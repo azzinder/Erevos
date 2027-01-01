@@ -13,6 +13,7 @@ import { GradientWords } from '../components/home-top';
 import { Segments } from '../components/segments';
 import { SpeedDialPick } from '../components/speed-dial';
 import { SwipeTabs } from '../components/swipe-tabs';
+import { useTalk } from '../components/talk-in-erevos';
 import { Button, Card, Chip, fontStyle, Page, Row, Sheet, Text, TextButton } from '../components/ui';
 import { offerUndo, UNDO_SHOWS, UndoBar } from '../components/undo-bar';
 import { ask } from '../lib/alert';
@@ -52,6 +53,8 @@ import { lockedSpeedDials } from '../lib/phone-open';
 import { blockedUntil, liftGroup, liveGroups, rulesFrom, rulesJson, type PhoneRules } from '../lib/phone-rules';
 import { accountLabel, callAccount, PhoneSims } from '../lib/phone-sims';
 import { refreshSpamList } from '../lib/spam-list';
+import { talkable } from '../lib/talk';
+import { canTalk } from '../lib/talk-open';
 import { currentSpace } from '../lock/keys';
 import { onTapes, takeTapes, tapesOf } from '../lock/phone-tapes';
 import { Recordings } from '../components/phone-tapes';
@@ -122,6 +125,9 @@ const TABS: { tab: Tab; label: string }[] = [
 
 // Voicemail shows only where the phone company sends voicemails as recordings, and only with Erevos open.
 const VOICEMAIL_TAB: { tab: Tab; label: string } = { tab: 'voicemail', label: mark('Voicemail') };
+
+/** Opens a number's chat in Erevos, or offers an invite by SMS. */
+type OnTalk = (number: string, name?: string) => void;
 
 // The calls recorded (lock/phone-tapes.ts) show once there are any, and only with Erevos open.
 const TAPES_TAB: { tab: Tab; label: string } = { tab: 'recordings', label: mark('Recordings') };
@@ -311,6 +317,10 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
       calls?.remove();
     };
   }, []);
+
+  // Talk in Erevos, from a number's sheet: with Erevos locked there is none, as its chats are behind the password.
+  const { talk, sheet: talkSheet } = useTalk();
+  const onTalk = !locked && canTalk() ? (to: string, name = '') => talk([to], name) : undefined;
 
   // A number with a SIM kept for it shows that SIM chosen.
   useEffect(() => {
@@ -622,6 +632,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
               accounts={accounts}
               onCall={(to) => void call(to)}
               onCallVoicemail={() => void callTheVoicemail()}
+              onTalk={onTalk}
               onNone={() => {
                 setHasVoicemails(false);
                 setTab('recents');
@@ -634,6 +645,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
               accounts={accounts}
               locked={!!locked}
               onCall={(to, account) => void call(to, account)}
+              onTalk={onTalk}
               onEdit={(to) => {
                 setNumber(dialNumber(to));
                 setTab('keypad');
@@ -641,7 +653,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
               onFavourites={() => setTab('favourites')}
             />
           ) : tab === 'favourites' ? (
-            <Favourites locked={!!locked} onCall={(to) => void call(to)} />
+            <Favourites locked={!!locked} onCall={(to) => void call(to)} onTalk={onTalk} />
           ) : (
             <View style={styles.keypad} onLayout={measured(setRoom)}>
               {listHits ? (
@@ -874,6 +886,15 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
             }}
           />
         ) : null}
+        {onTalk && talkable(number) ? (
+          <Button
+            title={t('Talk in Erevos')}
+            onPress={() => {
+              setMore(false);
+              onTalk(number);
+            }}
+          />
+        ) : null}
         {locked || !textable(number) ? null : (
           <>
             <Button
@@ -914,6 +935,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
         ) : null}
       </Sheet>
 
+      {talkSheet}
       <UndoBar bottom={insets.bottom + space.md + (locked ? 0 : barRoom)} />
       {/* The bar at the foot (#139), under the phone's own keys; not over the password screen. */}
       {locked ? null : <BottomBar current="calls" flow />}
@@ -987,10 +1009,11 @@ function GroupBlocks() {
 // Android's call history, read again whenever it changes, with filters; a row opens its calls,
 // which can be deleted from there, with Undo for a few seconds, and its number added to the
 // contacts when it is none. With Erevos locked, calls are only looked at and made.
-function Recents({ accounts, locked, onCall, onEdit, onFavourites }: {
+function Recents({ accounts, locked, onCall, onTalk, onEdit, onFavourites }: {
   accounts: PhoneAccount[];
   locked: boolean;
   onCall: (number: string, account?: string) => void;
+  onTalk?: OnTalk;
   onEdit: (number: string) => void;
   /** Opens the Favourites, from their tile. */
   onFavourites: () => void;
@@ -1274,6 +1297,16 @@ function Recents({ accounts, locked, onCall, onEdit, onFavourites }: {
                 }}
               />
             )}
+            {onTalk && talkable(first.number) ? (
+              <Button
+                title={t('Talk in Erevos')}
+                kind="secondary"
+                onPress={() => {
+                  setOpen(null);
+                  onTalk(first.number, first.name);
+                }}
+              />
+            ) : null}
             {locked ? null : (
               <Button
                 title={t('Send an SMS')}
@@ -1537,10 +1570,11 @@ function CallDetails({ row, accounts, onDelete }: { row: CallRow; accounts: Phon
 // The voicemails Android keeps, where the phone company sends them as recordings (visual voicemail):
 // each plays at a tap of ▶, straight from Android's store; a tap on the row offers Call back, Send an
 // SMS and Delete. Never shown with Erevos locked. `onNone` once none is left.
-function Voicemails({ accounts, onCall, onCallVoicemail, onNone }: {
+function Voicemails({ accounts, onCall, onCallVoicemail, onTalk, onNone }: {
   accounts: PhoneAccount[];
   onCall: (number: string) => void;
   onCallVoicemail: () => void;
+  onTalk?: OnTalk;
   onNone: () => void;
 }) {
   const styles = useStyles(makeStyles);
@@ -1673,6 +1707,17 @@ function Voicemails({ accounts, onCall, onCallVoicemail, onNone }: {
                 onCall(to);
               }}
             />
+            {onTalk && talkable(open.number) ? (
+              <Button
+                title={t('Talk in Erevos')}
+                kind="secondary"
+                onPress={() => {
+                  const { number: to, name } = open;
+                  setOpen(null);
+                  onTalk(to, name);
+                }}
+              />
+            ) : null}
             <Button
               title={t('Send an SMS')}
               kind="secondary"
@@ -1691,7 +1736,7 @@ function Voicemails({ accounts, onCall, onCallVoicemail, onNone }: {
 }
 
 // The phone's starred contacts, to call at a tap; one with several numbers and no default asks which.
-function Favourites({ locked, onCall }: { locked: boolean; onCall: (number: string) => void }) {
+function Favourites({ locked, onCall, onTalk }: { locked: boolean; onCall: (number: string) => void; onTalk?: OnTalk }) {
   const styles = useStyles(makeStyles);
   const [found, setFound] = useState<{ allowed: boolean; favourites: Favourite[] } | null>(null);
   const [open, setOpen] = useState<Favourite | null>(null);
@@ -1776,6 +1821,18 @@ function Favourites({ locked, onCall }: { locked: boolean; onCall: (number: stri
             />
             {locked && !CAN_COPY ? null : (
               <Row wrap>
+                {onTalk && open && talkable(n.number) ? (
+                  <Button
+                    title={t('Talk in Erevos')}
+                    kind="ghost"
+                    compact
+                    onPress={() => {
+                      const { name } = open;
+                      setOpen(null);
+                      onTalk(n.number, name);
+                    }}
+                  />
+                ) : null}
                 {locked ? null : (
                   <Button
                     title={t('Send an SMS')}

@@ -1043,6 +1043,12 @@ nothing, and you are each other's contacts at once, with no message request.
   server is sent, but the phone company sees the SMS, as every SMS: so it is for one person, for two days, and when
   the two days end with no phone having used it, your phone takes its invite to the server back. It needs a server
   that lets your phone invite, as above.
+- [~] **Talk in {=Erevos}, from a number or a contact:** on Android, the menu of a number in the **Phone** (on the keypad, in
+  **Recents**, **Favourites** and **Voicemail**), an SMS conversation held down in the list or its **⋮**, and a contact's
+  card have **Talk in {=Erevos}**. When one of your {=Erevos} contacts has the number, their chat opens; when more than one
+  do, it asks who. Else it offers **Invite by SMS**, as above, or **Choose from my {=Erevos} chats** when they are there
+  already, and then the number is theirs. Your phone alone looks for the number, in your contacts and chats: no server
+  is asked. It never looks in hidden chats. An invite written for the same number within a day, and not used yet, is given again.
 
 ### No server of your own
 
@@ -3583,7 +3589,7 @@ that title, and tapping it opens the Phone's **Settings**.
   a few seconds first; until then they only hide.
 - **Favourites:** the contacts starred in your phone's contacts, with their photos. A tap calls the contact's
   default number, or asks which when there are several and none is the default; held down, it shows them all.
-- **More for a number:** once a number is typed on the keypad, **⋯** beside it offers **Add to contacts**, **Add to an existing contact** (your contacts open: tap the one to add the number to, or make a new one), **Send an SMS** and **Copy the number**. In **Recents**, the row's calls offer the same, and **Open the contact** for a number that is one of your contacts. In **Favourites**, hold a contact down to see its numbers, each with **Send an SMS** and **Copy the number**, and **Open the contact**. With Erevos locked, the Phone only calls, and copies a number: no SMS, no changes to your contacts. Every key, **Call** and the keyboard's Enter give a short buzz; **Settings** → **Appearance** → **Vibrate on touch** turns it off. See [Appearance](#appearance).
+- **More for a number:** once a number is typed on the keypad, **⋯** beside it offers **Add to contacts**, **Add to an existing contact** (your contacts open: tap the one to add the number to, or make a new one), **Send an SMS** and **Copy the number**. In **Recents**, the row's calls offer the same, and **Open the contact** for a number that is one of your contacts. In **Favourites**, hold a contact down to see its numbers, each with **Send an SMS** and **Copy the number**, and **Open the contact**. All of these have **Talk in {=Erevos}** too: it opens the chat of whoever has the number, or offers to invite them. With Erevos locked, the Phone only calls, and copies a number: no SMS, no changes to your contacts. Every key, **Call** and the keyboard's Enter give a short buzz; **Settings** → **Appearance** → **Vibrate on touch** turns it off. See [Appearance](#appearance).
 - **Wi-Fi calling and HD voice:** the call screen says so under the name when a call goes over Wi-Fi or with HD
   voice, and **Recents** says it for each call.
 - **Blocking:** under **Phone** → **Settings**, **Block telemarketing** blocks calls from the numbers some countries
@@ -3656,7 +3662,7 @@ password, once you type it.
   so the phone app lists it among the favourites too.
 - [~] **At the top of a contact:** whether you checked in person that it is them, and in how many ways you talk: Erevos, the
   chats joined to them on other networks and SMS. **Message** writes by the safest of them, encrypted where one is;
-  **Call** and **Video** go through Erevos when they are in it.
+  **Call** and **Video** go through Erevos when they are in it. When the safest is their chat in {=Erevos}, **Message** reads **Talk in {=Erevos}**.
 - **The parts of a contact:** beside the star, **✎ Edit**; below **Where you talk** come its **Details** (numbers,
   emails, addresses, birthday, note, groups), **Notifications and look** (its ringtone), **Keeping and moving** (its QR
   code, a .vcf file, where it is kept) and **Dangerous** (**Delete**). **Settings of the Erevos chat**, in its Erevos part, opens that chat's own settings: disappearing messages, how they arrive, what they see, its safety number. Its photo can also be **The photo of their Erevos chat**, the one you gave that chat.
@@ -3740,9 +3746,9 @@ password, once you type it.
   which open with them, and links the contact to them, and the chat takes the contact's name if it has none of its
   own. A contact that is an Erevos contact shows the start of their key as **{=Erevos} ID**.
 - **Erevos contacts:** a contact that is the same person as one of your chats' Erevos contacts shows as one card with
-  it: by a number linked to them in Erevos, by their {=Erevos} ID, or with **Choose from my Erevos chats** on its card, a
+  it: by a number linked to them in Erevos, by their {=Erevos} ID, or with **Choose from my {=Erevos} chats** on its card, a
   link sealed in the space, never in Android's contacts (**Not this Erevos contact** undoes it). The card then has
-  **Message**, **Call** and **Video**, end-to-end encrypted through Erevos instead of the phone company. A chats' contact that no contact is
+  **Talk in {=Erevos}**, **Call** and **Video**, end-to-end encrypted through Erevos instead of the phone company. A chats' contact that no contact is
   has a card of its own, where **Add to contacts** makes one and **Connect to one of my contacts**
   links it to one you have, whose card then shows it; the **Erevos contacts** chip lists them all. In the list, a green shield beside a contact means you verified them in person by the [safety number](#safety), so it is surely them; a contact with only an Erevos chat shows a small chat sign instead, and its card says how to verify them. An Erevos contact without a name of its own takes the name of the contact linked to it, as they are linked or
   as that contact's card opens; a name you gave it in Erevos stays, and one you emptied comes back from the contact

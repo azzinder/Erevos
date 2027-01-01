@@ -1164,6 +1164,12 @@ lui, sans rien taper, et vous êtes aussitôt contacts l’un de l’autre, sans
   SMS, comme tout SMS : elle est donc pour une personne, pour deux jours, et quand les deux jours se terminent sans
   qu’aucun téléphone l’ait utilisée, ton téléphone reprend son invitation au serveur. Il faut un serveur qui permet à ton
   téléphone d’inviter, comme ci-dessus.
+- [~] **Parler dans {=Erevos}, depuis un numéro ou un contact :** sur Android, le menu d’un numéro dans le **Téléphone** (sur
+  le clavier, dans **Récents**, **Favoris** et la **Messagerie vocale**), une conversation SMS gardée appuyée dans la liste ou
+  son **⋮**, et la fiche d’un contact ont **Parler dans {=Erevos}**. Quand un de tes contacts {=Erevos} a ce numéro, sa
+  discussion s’ouvre ; quand plusieurs l’ont, il demande qui. Sinon, il propose **Inviter par SMS**, comme ci-dessus, ou
+  **Choisir dans mes discussions {=Erevos}** s’il y est déjà, et le numéro devient alors le sien. Seul ton téléphone cherche
+  le numéro, dans tes contacts et tes discussions : aucun serveur n’est interrogé. Il ne cherche jamais dans les discussions cachées. Une invitation écrite pour le même numéro depuis moins d’un jour et pas encore utilisée est redonnée.
 
 ### Pas de serveur à toi
 
@@ -4043,7 +4049,7 @@ montre que ce titre, et appuyer dessus ouvre les **Réglages** du Téléphone.
 - **Favoris :** les contacts avec une étoile dans les contacts de ton téléphone, avec leurs photos. Un appui appelle le
   numéro par défaut du contact, ou demande lequel quand il y en a plusieurs et qu’aucun n’est par défaut ; en appui
   long, il les montre tous.
-- **Plus pour un numéro :** dès qu’un numéro est tapé sur le clavier, **⋯** à côté propose **Ajouter aux contacts**, **Ajouter à un contact existant** (tes contacts s’ouvrent : touche celui auquel ajouter le numéro, ou crées-en un nouveau), **Envoyer un SMS** et **Copier le numéro**. Dans **Récents**, les appels de la ligne proposent la même chose, et **Ouvrir le contact** pour un numéro qui est l’un de tes contacts. Dans **Favoris**, un appui long sur un contact montre ses numéros, chacun avec **Envoyer un SMS** et **Copier le numéro**, et **Ouvrir le contact**. Avec Erevos verrouillé, le Téléphone ne fait qu’appeler et copier un numéro : pas de SMS, pas de changement dans tes contacts. Chaque touche, **Appeler** et la touche Entrée du clavier font vibrer brièvement ; **Réglages** → **Apparence** → **Vibrer au toucher** l’éteint. Voir [Apparence](#appearance).
+- **Plus pour un numéro :** dès qu’un numéro est tapé sur le clavier, **⋯** à côté propose **Ajouter aux contacts**, **Ajouter à un contact existant** (tes contacts s’ouvrent : touche celui auquel ajouter le numéro, ou crées-en un nouveau), **Envoyer un SMS** et **Copier le numéro**. Dans **Récents**, les appels de la ligne proposent la même chose, et **Ouvrir le contact** pour un numéro qui est l’un de tes contacts. Dans **Favoris**, un appui long sur un contact montre ses numéros, chacun avec **Envoyer un SMS** et **Copier le numéro**, et **Ouvrir le contact**. Tous ont aussi **Parler dans {=Erevos}** : il ouvre la discussion de qui a ce numéro, ou propose de l’inviter. Avec Erevos verrouillé, le Téléphone ne fait qu’appeler et copier un numéro : pas de SMS, pas de changement dans tes contacts. Chaque touche, **Appeler** et la touche Entrée du clavier font vibrer brièvement ; **Réglages** → **Apparence** → **Vibrer au toucher** l’éteint. Voir [Apparence](#appearance).
 - **Appels Wi-Fi et voix HD :** l’écran d’appel le dit sous le nom quand un appel passe par le Wi-Fi ou en voix HD, et
   **Récents** le dit pour chaque appel.
 - **Blocage :** sous **Téléphone** → **Réglages**, **Bloquer le démarchage** bloque les appels des numéros que certains
@@ -4123,7 +4129,7 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   étoile, dans les contacts d’Android, si bien que l’app de téléphone le liste aussi parmi les favoris.
 - [~] **En haut d’un contact :** si tu as vérifié en personne que c’est bien eux, et de combien de façons vous parlez :
   Erevos, les discussions liées à eux sur d’autres réseaux et les SMS. **Message** écrit par la plus sûre, chiffrée là
-  où il y en a une ; **Appeler** et **Vidéo** passent par Erevos quand ils y sont.
+  où il y en a une ; **Appeler** et **Vidéo** passent par Erevos quand ils y sont. Quand la plus sûre est leur discussion {=Erevos}, **Message** devient **Parler dans {=Erevos}**.
 - **Les parties d’un contact :** à côté de l’étoile, **✎ Modifier** ; sous **Où vous parlez** viennent ses
   **Détails** (numéros, e-mails, adresses, anniversaire, note, groupes), **Notifications et apparence** (sa sonnerie),
   **Conserver et déplacer** (son code QR, un fichier .vcf, où il est gardé) et **Dangereux** (**Supprimer**). **Réglages de la discussion Erevos**, dans sa partie Erevos, ouvre les réglages propres de cette discussion : messages éphémères, comment ils arrivent, ce qu’ils voient, son numéro de sécurité. Sa photo peut aussi être **La photo de sa discussion Erevos**, celle que tu as donnée à cette discussion.
@@ -4223,8 +4229,8 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   sa clé comme **ID {=Erevos}**.
 - **Contacts Erevos :** un contact qui est la même personne que l’un des contacts Erevos de tes discussions s’affiche
   comme une seule fiche avec lui : par un numéro associé à lui dans Erevos, par son ID {=Erevos}, ou avec **Choisir dans
-  mes discussions Erevos** sur sa fiche, une association scellée dans l’espace, jamais dans les contacts d’Android
-  (**Pas ce contact Erevos** l’annule). La fiche a alors **Message**, **Appeler** et **Vidéo**, chiffrés de bout en bout
+  mes discussions {=Erevos}** sur sa fiche, une association scellée dans l’espace, jamais dans les contacts d’Android
+  (**Pas ce contact Erevos** l’annule). La fiche a alors **Parler dans {=Erevos}**, **Appeler** et **Vidéo**, chiffrés de bout en bout
   par Erevos au lieu de passer par l’opérateur téléphonique. Un contact des discussions qui n’est aucun contact a sa
   propre fiche, où **Ajouter aux contacts** en crée un et **Associer à un de mes contacts** l’associe
   à l’un de ceux que tu as, dont la fiche le montre alors ; la puce **Contacts Erevos** les liste tous. Dans la liste, un bouclier vert à côté d’un contact veut dire que tu l’as vérifié en personne avec le [numéro de sécurité](#safety), c’est donc sûrement cette personne ; un contact avec seulement une discussion Erevos montre à la place un petit signe de discussion, et sa fiche dit comment le vérifier. Un contact

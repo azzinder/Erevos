@@ -19,4 +19,8 @@ export const textInvite: Record<string, string> = {
   "Messages are protected with end-to-end encryption. They are your contact as soon as their phone hears of it, and Erevos sets itself up to reach them, typing nothing. Take the invite only if it came from them.": "Poruke su zaštićene šifrovanjem s kraja na kraj. Postaje tvoj kontakt čim njegov telefon sazna, a Erevos se sam podesi da ga dosegne, bez ikakvog kucanja. Prihvati pozivnicu samo ako je došla od njega.",
   'An invite by SMS needs a server: your phone has none yet.': 'Pozivnica putem SMS-a treba server: vaš telefon ga još nema.',
   'Your server does not let this phone invite anyone, so an invite by SMS could not let them in. Invite them with a QR code instead, from Add a contact.': 'Vaš server ne dozvoljava ovom telefonu da ikoga pozove, pa ih pozivnica putem SMS-a ne bi mogla pustiti unutra. Umesto toga pozovite ih QR kodom, iz „Dodaj kontakt“.',
+  "Talk in Erevos": "Razgovaraj u Erevosu",
+  "Not in your Erevos chats yet.": "Još nije u tvojim Erevos razgovorima.",
+  "More than one of your Erevos contacts has this number. Who do you want to talk to?": "Više tvojih Erevos kontakata ima ovaj broj. S kim želiš razgovarati?",
+  "Only this phone looked, in your contacts and chats. You see the SMS before it goes.": "Tražio je samo ovaj telefon, u tvojim kontaktima i razgovorima. SMS vidiš prije nego što ode.",
 };

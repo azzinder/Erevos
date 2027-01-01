@@ -13,12 +13,16 @@ import { t } from '../lib/i18n';
 import { isBlocked, smsOrderChanged, smsTitle, spamMark, type SmsFolder } from '../lib/sms-folders';
 import { groupName, sameConversation, smsNumbers } from '../lib/sms-group';
 import { SmsLink } from '../lib/sms-link';
+import { talkable } from '../lib/talk';
+import { canTalk } from '../lib/talk-open';
+import { useLock } from '../lock/context';
 import { currentSpace } from '../lock/keys';
 import { MAX_PINS, SMS_TITLE, TRASH_DAYS } from '../lock/sms-data';
 import { blockedNumbers, blockNumber, canBlockNumbers, smsMirrored, unblockNumber } from '../modules/erevos-sms';
 import { radius, space, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
 import { OwnName } from './own-name';
+import { useTalk } from './talk-in-erevos';
 import { Sheet, Text } from './ui';
 import { offerUndo } from './undo-bar';
 import { plainError } from '../lib/error-text';
@@ -93,19 +97,24 @@ export function trashConversation(address: string, at: number, link?: SmsLink): 
   );
 }
 
-export function SmsActions({ target, onClose, onTrashed, more }: {
+export function SmsActions({ target, onClose, onTrashed, more, onWrite }: {
   target: SmsTarget | null;
   onClose: () => void;
   /** It was put in the Trash. */
   onTrashed?: () => void;
   /** What the conversation itself offers first (app/sms.tsx: its search, media, days and export). */
   more?: { label: string; run: () => void }[];
+  /** Takes the words of an invite to Erevos into the message bar of the conversation on the screen. */
+  onWrite?: (text: string) => void;
 }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const [state, setState] = useState<State | null>(null);
   // Naming a group's conversation: its field shows in place of the actions.
   const [naming, setNaming] = useState(false);
+  const { talk, sheet } = useTalk(onWrite);
+  // With only the SMS open, the chats are still behind the password.
+  const chats = useLock().only === null && canTalk();
   const numbers = target ? smsNumbers(target.address) : [];
   const one = numbers.length === 1 ? numbers[0] : null;
 
@@ -125,7 +134,7 @@ export function SmsActions({ target, onClose, onTrashed, more }: {
     };
   }, [target?.address]);
 
-  if (!target) return null;
+  if (!target) return sheet;
   const address = target.address;
   const data = state?.link.state;
   const pinned = !!data?.pinned.some((p) => sameConversation(p.address, address));
@@ -175,6 +184,11 @@ export function SmsActions({ target, onClose, onTrashed, more }: {
     onTrashed?.();
   }
 
+  function talkInErevos() {
+    onClose();
+    if (one) talk([one], target!.name);
+  }
+
   function addContact() {
     onClose();
     if (one) router.push(newContactHref(one));
@@ -187,6 +201,7 @@ export function SmsActions({ target, onClose, onTrashed, more }: {
       row.run();
     },
   }));
+  if (one && chats && talkable(one)) rows.push({ label: t('Talk in Erevos'), run: talkInErevos });
   if (one && state?.known === false) rows.push({ label: t('Add to contacts'), run: addContact });
   // A group MMS has no name of its own: one can be given here, for this space's eyes only.
   if (numbers.length > 1) rows.push({ label: t('Name it here'), run: () => setNaming(true) });
@@ -198,36 +213,39 @@ export function SmsActions({ target, onClose, onTrashed, more }: {
   if (!smsMirrored()) rows.push({ label: t('Delete'), run: trash, danger: true });
 
   return (
-    <Sheet visible onClose={onClose} title={target.name}>
-      {naming && state ? (
-        <OwnName
-          open
-          label={t('Name it here')}
-          current={smsTitle(data, address)}
-          placeholder={groupName(numbers)}
-          max={SMS_TITLE}
-          hint={t('Only on this device: nobody is told. Empty, its usual name shows again.')}
-          onSave={async (name) => {
-            await state.link.setTitle(address, name);
-            smsOrderChanged();
-            onClose();
-          }}
-        />
-      ) : null}
-      {naming ? null : rows.map((row) => (
-        <Pressable
-          key={row.label}
-          accessibilityRole="button"
-          disabled={!state}
-          onPress={row.run}
-          style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-        >
-          <Text variant="bodyStrong" color={row.danger ? colors.danger : undefined} tone={state ? undefined : 'faint'}>
-            {row.label}
-          </Text>
-        </Pressable>
-      ))}
-    </Sheet>
+    <>
+      <Sheet visible onClose={onClose} title={target.name}>
+        {naming && state ? (
+          <OwnName
+            open
+            label={t('Name it here')}
+            current={smsTitle(data, address)}
+            placeholder={groupName(numbers)}
+            max={SMS_TITLE}
+            hint={t('Only on this device: nobody is told. Empty, its usual name shows again.')}
+            onSave={async (name) => {
+              await state.link.setTitle(address, name);
+              smsOrderChanged();
+              onClose();
+            }}
+          />
+        ) : null}
+        {naming ? null : rows.map((row) => (
+          <Pressable
+            key={row.label}
+            accessibilityRole="button"
+            disabled={!state}
+            onPress={row.run}
+            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+          >
+            <Text variant="bodyStrong" color={row.danger ? colors.danger : undefined} tone={state ? undefined : 'faint'}>
+              {row.label}
+            </Text>
+          </Pressable>
+        ))}
+      </Sheet>
+      {sheet}
+    </>
   );
 }
 

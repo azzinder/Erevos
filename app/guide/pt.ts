@@ -1109,6 +1109,12 @@ nada, e vocês viram contatos um do outro na hora, sem pedido de mensagem.
   depois do **#** no link, que não é enviado a nenhum servidor web, mas a operadora vê o SMS, como todo SMS: por isso é
   para uma pessoa, por dois dias, e quando os dois dias acabam sem nenhum celular tê-lo usado, o seu celular revoga o
   convite dele para o servidor. Precisa de um servidor que deixe o seu celular convidar, como acima.
+- [~] **Falar no {=Erevos}, a partir de um número ou contato:** no Android, o menu de um número no **Telefone** (no teclado, em
+  **Recentes**, **Favoritos** e no **Correio de voz**), uma conversa de SMS mantida pressionada na lista ou o **⋮** dela, e o
+  cartão de um contato têm **Falar no {=Erevos}**. Se um dos seus contatos do {=Erevos} tem o número, a conversa dele se
+  abre; se vários o têm, pergunta quem. Senão, oferece **Convidar por SMS**, como acima, ou **Escolher nas minhas conversas
+  no {=Erevos}** se ele já está lá, e então o número passa a ser dele. Só o seu celular procura o número, nos seus contatos
+  e conversas: nenhum servidor é consultado. Nunca procura nas conversas ocultas. Um convite escrito para o mesmo número há menos de um dia e ainda não usado é dado de novo.
 
 ### Sem servidor próprio
 
@@ -3837,7 +3843,7 @@ de você digitá-la, a menos que o Telefone abra sem ela (veja A senha do Erevos
   **Desfazer** aparece por alguns segundos antes; até lá elas só ficam escondidas.
 - **Favoritos:** os contatos com estrela nos contatos do seu celular, com as fotos deles. Um toque liga para o número
   padrão do contato, ou pergunta qual quando há vários e nenhum é o padrão; ao segurar, mostra todos.
-- **Mais para um número:** assim que um número é digitado no teclado, **⋯** ao lado oferece **Adicionar aos contatos**, **Adicionar a um contato existente** (os seus contatos se abrem: toque naquele a que juntar o número, ou crie um novo), **Enviar um SMS** e **Copiar o número**. Em **Recentes**, as chamadas da linha oferecem o mesmo, e **Abrir o contato** para um número que é um dos seus contatos. Em **Favoritos**, mantenha pressionado um contato para ver os números dele, cada um com **Enviar um SMS** e **Copiar o número**, e **Abrir o contato**. Com o Erevos bloqueado, o Telefone só liga e copia um número: sem SMS, sem alterações nos seus contatos. Cada tecla, **Ligar** e o Enter do teclado dão uma vibração curta; em **Configurações** → **Aparência** → **Vibrar ao tocar** desliga isso. Veja [Aparência](#appearance).
+- **Mais para um número:** assim que um número é digitado no teclado, **⋯** ao lado oferece **Adicionar aos contatos**, **Adicionar a um contato existente** (os seus contatos se abrem: toque naquele a que juntar o número, ou crie um novo), **Enviar um SMS** e **Copiar o número**. Em **Recentes**, as chamadas da linha oferecem o mesmo, e **Abrir o contato** para um número que é um dos seus contatos. Em **Favoritos**, mantenha pressionado um contato para ver os números dele, cada um com **Enviar um SMS** e **Copiar o número**, e **Abrir o contato**. Todos têm também **Falar no {=Erevos}**: abre a conversa de quem tem o número, ou oferece convidá-lo. Com o Erevos bloqueado, o Telefone só liga e copia um número: sem SMS, sem alterações nos seus contatos. Cada tecla, **Ligar** e o Enter do teclado dão uma vibração curta; em **Configurações** → **Aparência** → **Vibrar ao tocar** desliga isso. Veja [Aparência](#appearance).
 - **Chamadas por Wi-Fi e voz HD:** a tela de chamada diz isso abaixo do nome quando uma chamada passa pelo Wi-Fi ou
   com voz HD, e **Recentes** diz isso para cada chamada.
 - **Bloqueio:** em **Telefone** → **Configurações**, **Bloquear telemarketing** bloqueia chamadas dos números que
@@ -3915,7 +3921,7 @@ Erevos: com uma senha, depois de você digitá-la.
   estrela, nos contatos do Android, para que o app de telefone também o liste entre os favoritos.
 - [~] **No topo de um contato:** se você conferiu pessoalmente que são eles, e de quantas formas vocês falam: Erevos, as
   conversas unidas a eles em outras redes e SMS. **Mensagem** escreve pela mais segura, criptografada onde houver uma;
-  **Ligar** e **Vídeo** vão pelo Erevos quando estão nele.
+  **Ligar** e **Vídeo** vão pelo Erevos quando estão nele. Quando a mais segura é a conversa no {=Erevos}, **Mensagem** passa a ser **Falar no {=Erevos}**.
 - **As partes de um contato:** ao lado da estrela, **✎ Editar**; abaixo de **Onde vocês falam** vêm os seus
   **Detalhes** (números, e-mails, endereços, aniversário, nota, grupos), **Notificações e aparência** (o toque dele),
   **Guardar e mover** (o código QR, um arquivo .vcf, onde ele fica) e **Perigoso** (**Apagar**). **Ajustes da conversa no Erevos**, na parte do Erevos, abre os ajustes daquela conversa: mensagens que somem, como chegam, o que veem, o número de segurança. A foto também pode ser **A foto da conversa no Erevos**, a que você deu àquela conversa.
@@ -4007,8 +4013,8 @@ Erevos: com uma senha, depois de você digitá-la.
   dele como **ID do {=Erevos}**.
 - **Contatos do Erevos:** um contato que é a mesma pessoa que um dos contatos do Erevos das suas conversas aparece
   como um só cartão com ele: por um número vinculado a ele no Erevos, pelo ID do {=Erevos} dele, ou com **Escolher nas
-  minhas conversas no Erevos** no cartão dele, um vínculo selado no espaço, nunca nos contatos do Android (**Não é
-  este contato do Erevos** o desfaz). O cartão tem então **Mensagem**, **Ligar** e **Vídeo**, criptografados de ponta
+  minhas conversas no {=Erevos}** no cartão dele, um vínculo selado no espaço, nunca nos contatos do Android (**Não é
+  este contato do Erevos** o desfaz). O cartão tem então **Falar no {=Erevos}**, **Ligar** e **Vídeo**, criptografados de ponta
   a ponta pelo Erevos em vez da operadora. Um contato das conversas que não corresponde a nenhum contato tem um cartão
   próprio, onde **Adicionar aos contatos** cria um e **Vincular a um dos meus contatos** o vincula a um
   que você tem, cujo cartão passa então a mostrá-lo; o chip **Contatos do Erevos** lista todos eles. Na lista, um escudo verde ao lado de um contato quer dizer que você o verificou pessoalmente pelo [número de segurança](#safety), então é com certeza essa pessoa; um contato só com conversa no Erevos mostra em vez disso um pequeno sinal de conversa, e o cartão dele diz como verificá-lo. Um contato do

@@ -1108,6 +1108,12 @@ nada, y sois contactos el uno del otro al instante, sin solicitud de mensaje.
   invitación va tras la **#** del enlace, que no se envía a ningún servidor web, pero la compañía telefónica ve el SMS,
   como todo SMS: por eso es para una persona, durante dos días, y cuando acaban los dos días sin que ningún teléfono la
   haya usado, tu teléfono retira su invitación al servidor. Necesita un servidor que deje invitar a tu teléfono, como arriba.
+- [~] **Hablar en {=Erevos}, desde un número o un contacto:** en Android, el menú de un número en el **Teléfono** (en el
+  teclado, en **Recientes**, en **Favoritos** y en el **Buzón de voz**), una conversación SMS mantenida pulsada en la lista o su
+  **⋮**, y la ficha de un contacto tienen **Hablar en {=Erevos}**. Si uno de tus contactos de {=Erevos} tiene el número, se
+  abre su chat; si lo tienen varios, pregunta quién. Si no, ofrece **Invitar por SMS**, como arriba, o **Elegir de mis chats
+  de {=Erevos}** si ya está ahí, y entonces el número es suyo. Solo tu teléfono busca el número, en tus contactos y
+  chats: no se pregunta a ningún servidor. Nunca busca en los chats ocultos. Una invitación escrita para el mismo número en el último día y aún sin usar se da otra vez.
 
 ### Sin servidor propio
 
@@ -3856,7 +3862,7 @@ teléfono**; en un teléfono pequeño solo muestra ese título, y al tocarla se 
 - **Favoritos:** los contactos marcados con estrella en los contactos de tu teléfono, con sus fotos. Un toque llama al
   número predeterminado del contacto, o pregunta cuál cuando hay varios y ninguno es el predeterminado; al mantenerlo
   pulsado, los muestra todos.
-- **Más para un número:** en cuanto se escribe un número en el teclado, **⋯** a su lado ofrece **Añadir a contactos**, **Añadir a un contacto existente** (se abren tus contactos: toca aquel al que añadir el número, o crea uno nuevo), **Enviar un SMS** y **Copiar el número**. En **Recientes**, las llamadas de la fila ofrecen lo mismo, y **Abrir el contacto** para un número que es uno de tus contactos. En **Favoritos**, mantén pulsado un contacto para ver sus números, cada uno con **Enviar un SMS** y **Copiar el número**, y **Abrir el contacto**. Con Erevos bloqueado, el Teléfono solo llama y copia un número: sin SMS, sin cambios en tus contactos. Cada tecla, **Llamar** y el Intro del teclado dan una vibración breve; en **Ajustes** → **Apariencia** → **Vibrar al tocar** la desactivas. Ver [Apariencia](#appearance).
+- **Más para un número:** en cuanto se escribe un número en el teclado, **⋯** a su lado ofrece **Añadir a contactos**, **Añadir a un contacto existente** (se abren tus contactos: toca aquel al que añadir el número, o crea uno nuevo), **Enviar un SMS** y **Copiar el número**. En **Recientes**, las llamadas de la fila ofrecen lo mismo, y **Abrir el contacto** para un número que es uno de tus contactos. En **Favoritos**, mantén pulsado un contacto para ver sus números, cada uno con **Enviar un SMS** y **Copiar el número**, y **Abrir el contacto**. Todos ellos tienen también **Hablar en {=Erevos}**: abre el chat de quien tiene el número, u ofrece invitarle. Con Erevos bloqueado, el Teléfono solo llama y copia un número: sin SMS, sin cambios en tus contactos. Cada tecla, **Llamar** y el Intro del teclado dan una vibración breve; en **Ajustes** → **Apariencia** → **Vibrar al tocar** la desactivas. Ver [Apariencia](#appearance).
 - **Llamada por Wi-Fi y voz HD:** la pantalla de llamada lo dice bajo el nombre cuando una llamada va por Wi-Fi o con
   voz HD, y **Recientes** lo dice para cada llamada.
 - **Bloqueo de llamadas:** en **Teléfono** → **Ajustes**, **Bloquear el telemarketing** bloquea las llamadas de los
@@ -3937,7 +3943,7 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
   de Android, para que la app de teléfono también lo liste entre los favoritos.
 - [~] **Arriba en un contacto:** si comprobaste en persona que son ellos, y de cuántas formas habláis: Erevos, los chats
   unidos a ellos en otras redes y SMS. **Mensaje** escribe por la más segura, cifrada donde haya una; **Llamar** y
-  **Vídeo** van por Erevos cuando están en él.
+  **Vídeo** van por Erevos cuando están en él. Cuando la más segura es su chat de {=Erevos}, **Mensaje** pone **Hablar en {=Erevos}**.
 - **Las partes de un contacto:** junto a la estrella, **✎ Editar**; bajo **Dónde habláis** vienen sus **Detalles**
   (números, correos, direcciones, cumpleaños, nota, grupos), **Notificaciones y aspecto** (su tono), **Guardar y
   mover** (su código QR, un archivo .vcf, dónde se guarda) y **Peligroso** (**Eliminar**). **Ajustes del chat de Erevos**, en su parte de Erevos, abre los ajustes propios de ese chat: mensajes que desaparecen, cómo llegan, qué ven, su número de seguridad. Su foto también puede ser **La foto de su chat de Erevos**, la que diste a ese chat.
@@ -4030,8 +4036,8 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
   tiene uno propio. Un contacto que es un contacto de Erevos muestra el principio de su clave como **ID de {=Erevos}**.
 - **Contactos de Erevos:** un contacto que es la misma persona que uno de los contactos de Erevos de tus chats aparece
   como una sola ficha con él: por un número vinculado a él en Erevos, por su ID de {=Erevos}, o con **Elegir de mis chats
-  de Erevos** en su ficha, un vínculo sellado en el espacio, nunca en los contactos de Android (**No es este contacto de
-  Erevos** lo deshace). La ficha tiene entonces **Mensaje**, **Llamar** y **Vídeo**, cifrados de extremo a extremo por
+  de {=Erevos}** en su ficha, un vínculo sellado en el espacio, nunca en los contactos de Android (**No es este contacto de
+  Erevos** lo deshace). La ficha tiene entonces **Hablar en {=Erevos}**, **Llamar** y **Vídeo**, cifrados de extremo a extremo por
   Erevos en lugar de por la compañía telefónica. Un contacto de los chats que no es ningún contacto tiene una ficha
   propia, donde **Añadir a contactos** crea uno y **Vincular a uno de mis contactos** lo vincula a uno
   que tienes, cuya ficha lo muestra entonces; el chip **Contactos de Erevos** los lista todos. En la lista, un escudo verde junto a un contacto significa que lo verificaste en persona con el [número de seguridad](#safety), así que seguro que es esa persona; un contacto con solo un chat de Erevos muestra en su lugar un pequeño signo de chat, y su ficha dice cómo verificarlo. Un contacto de Erevos sin

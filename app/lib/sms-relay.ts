@@ -21,6 +21,7 @@ import { contactTarget, spaceChats } from './space-chats';
 import { spaceLinkSender } from './queue-move';
 import { inviteId, TEXT_INVITE_DAYS, textInviteLink, type TextInvite } from './text-invite';
 import { currentSpace } from '../lock/keys';
+import type { SentInvite } from '../lock/sms-data';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { smsConversations } from './sms-chat';
 import { smsMessages, smsThreads, takeSmsInvites } from '../modules/erevos-sms';
@@ -203,13 +204,32 @@ export function answerTextInvite(invite: TextInvite, name: string): void {
   unanswered.push({ from: '', invite: { sender: invite.sender, key: invite.key, relay: invite.relay, relayKey: invite.relayKey }, name: name.trim() });
 }
 
+// The invites by plain SMS being made now, by space and number: a second tap gets the same one.
+const making = new Map<string, Promise<string>>();
+
 /**
  * An invite by plain SMS to `number`, a contact of the phone's named `name`, for its link: with an
- * invite to this phone's relay, so their phone joins it, and what its answer is sealed to. Throws
- * when this phone has no relay of its own to invite to, or its relay lets it invite no one.
+ * invite to this phone's relay, so their phone joins it, and what its answer is sealed to. One
+ * written for the number before that no phone took yet, with a day more at least, is given again, as
+ * the relay keeps only a few waiting for each phone. Throws when this phone has no relay of its own
+ * to invite to, its relay lets it invite no one, or the relay does not answer.
  */
-export async function makeTextInvite(number: string, name: string): Promise<string> {
-  return textInviteLink((await shortInvite(number, name, TEXT_INVITE_DAYS)).invite);
+export function makeTextInvite(number: string, name: string): Promise<string> {
+  const key = `${currentSpace().space}|${plainNumber(number)}`;
+  const now = making.get(key);
+  if (now) return now;
+  const made = textInviteFor(number, name).finally(() => making.delete(key));
+  making.set(key, made);
+  return made;
+}
+
+async function textInviteFor(number: string, name: string): Promise<string> {
+  const link = await spaceSmsLink();
+  const again = await stillWaiting(link.waitingTextInvite(number, Date.now() - (TEXT_INVITE_DAYS - 1) * DAY), TEXT_INVITE_DAYS);
+  if (!again) return textInviteLink((await shortInvite(number, name, TEXT_INVITE_DAYS)).invite);
+  // The name of the contact it is for, as it is now.
+  if (name.trim()) await link.nameTextInvite(again.secret, name);
+  return textInviteLink(again.invite);
 }
 
 /**
@@ -269,12 +289,15 @@ export function makeShortInvite(name: string): Promise<ShortInvite> {
  * only 5 waiting for each phone and 10 made a day. Null when there is none, or a phone took it.
  */
 export async function waitingShortInvite(now = Date.now()): Promise<ShortInvite | null> {
-  if (!canRelaySeal()) return null;
+  return stillWaiting((await spaceSmsLink()).waitingShortInvite(now - (QR_INVITE_DAYS - 1) * DAY), QR_INVITE_DAYS);
+}
+
+// The invite kept here as `sent`, which lasts `days`, as it was made; null when a phone took it, or
+// this phone's relay does not have it (made at another, or taken back).
+async function stillWaiting(sent: SentInvite | null, days: number): Promise<ShortInvite | null> {
+  if (!sent?.code || !canRelaySeal()) return null;
   const data = await loadCurrentSpaceData();
   if (!data.url || !data.ownQueue) return null;
-  const link = await spaceSmsLink();
-  const sent = link.waitingShortInvite(now - (QR_INVITE_DAYS - 1) * DAY);
-  if (!sent?.code) return null;
   const relay: Relay = { url: data.url, token: data.token || undefined };
   // Taken by a phone already, though not answered yet: another is made.
   if (relay.token) {
@@ -293,7 +316,7 @@ export async function waitingShortInvite(now = Date.now()): Promise<ShortInvite 
       relay: data.url,
       relayKey: bytes ? toBase64Url(bytes) : '',
       name: chats?.e2e.invitedAs() ?? '',
-      expires: sent.at + QR_INVITE_DAYS * DAY,
+      expires: sent.at + days * DAY,
     },
     secret: sent.secret,
     line: '',

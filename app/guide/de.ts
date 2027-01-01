@@ -1175,6 +1175,13 @@ eigenem Zugang, ohne etwas einzutippen, und ihr seid sofort gegenseitig Kontakte
   jede SMS: Deshalb gilt sie für eine Person, zwei Tage lang, und wenn die zwei Tage enden, ohne dass ein Telefon sie
   genutzt hat, nimmt dein Telefon seine Einladung zum Server zurück. Es braucht einen Server, der dein Telefon einladen
   lässt, wie oben.
+- [~] **In {=Erevos} schreiben, von einer Nummer oder einem Kontakt aus:** Auf Android haben das Menü einer Nummer im
+  **Telefon** (auf der Wähltastatur, in der **Anrufliste**, bei den **Favoriten** und der **Mailbox**), ein SMS-Chat, lange
+  gedrückt in der Liste oder unter **⋮**, und die Karte eines Kontakts **In {=Erevos} schreiben**. Hat einer deiner
+  {=Erevos}-Kontakte die Nummer, öffnet sich sein Chat; haben sie mehrere, wirst du gefragt, wer. Sonst bietet es **Per SMS
+  einladen**, wie oben, oder **Aus meinen {=Erevos}-Chats wählen**, wenn sie schon dort sind, und dann gehört die Nummer
+  ihnen. Nur dein Telefon sucht die Nummer, in deinen Kontakten und Chats: Kein Server wird gefragt. In versteckten Chats
+  sucht es nie. Eine Einladung, die innerhalb eines Tages für dieselbe Nummer geschrieben und noch nicht benutzt wurde, wird wieder gegeben.
 
 ### Kein eigener Server
 
@@ -4076,7 +4083,7 @@ auf einem kleinen Telefon zeigt sie nur diesen Titel, und ein Tippen darauf öff
 - **Favoriten:** die in den Kontakten deines Telefons mit Stern markierten Kontakte, mit ihren Fotos. Ein Tippen ruft
   die Standardnummer des Kontakts an, oder fragt, welche, wenn es mehrere gibt und keine Standard ist; gedrückt
   gehalten, zeigt es alle.
-- **Mehr zu einer Nummer:** Sobald auf der Wähltastatur eine Nummer getippt ist, bietet **⋯** daneben **Zu Kontakten hinzufügen**, **Zu bestehendem Kontakt hinzufügen** (deine Kontakte öffnen sich: tippe den, dem die Nummer hinzugefügt wird, oder lege einen neuen an), **SMS senden** und **Nummer kopieren**. In der **Anrufliste** bieten die Anrufe der Zeile dasselbe, dazu **Kontakt öffnen** für eine Nummer, die einer deiner Kontakte ist. Bei den **Favoriten** zeigt ein langes Drücken auf einen Kontakt seine Nummern, jede mit **SMS senden** und **Nummer kopieren**, dazu **Kontakt öffnen**. Bei gesperrtem Erevos ruft das Telefon nur an und kopiert eine Nummer: keine SMS, keine Änderungen an deinen Kontakten. Jede Taste, **Anrufen** und die Enter-Taste der Tastatur vibrieren kurz; unter **Einstellungen** → **Darstellung** → **Vibration bei Berührung** schaltest du das aus. Siehe [Darstellung](#appearance).
+- **Mehr zu einer Nummer:** Sobald auf der Wähltastatur eine Nummer getippt ist, bietet **⋯** daneben **Zu Kontakten hinzufügen**, **Zu bestehendem Kontakt hinzufügen** (deine Kontakte öffnen sich: tippe den, dem die Nummer hinzugefügt wird, oder lege einen neuen an), **SMS senden** und **Nummer kopieren**. In der **Anrufliste** bieten die Anrufe der Zeile dasselbe, dazu **Kontakt öffnen** für eine Nummer, die einer deiner Kontakte ist. Bei den **Favoriten** zeigt ein langes Drücken auf einen Kontakt seine Nummern, jede mit **SMS senden** und **Nummer kopieren**, dazu **Kontakt öffnen**. Überall dort gibt es auch **In {=Erevos} schreiben**: Es öffnet den Chat dessen, der die Nummer hat, oder bietet an, ihn einzuladen. Bei gesperrtem Erevos ruft das Telefon nur an und kopiert eine Nummer: keine SMS, keine Änderungen an deinen Kontakten. Jede Taste, **Anrufen** und die Enter-Taste der Tastatur vibrieren kurz; unter **Einstellungen** → **Darstellung** → **Vibration bei Berührung** schaltest du das aus. Siehe [Darstellung](#appearance).
 - **WLAN-Telefonie und HD Voice:** Der Anrufbildschirm sagt es unter dem Namen, wenn ein Anruf über WLAN oder mit HD
   Voice geht, und die **Anrufliste** sagt es für jeden Anruf.
 - **Anrufe blockieren:** Unter **Telefon** → **Einstellungen** blockiert **Telemarketing blockieren** Anrufe von den
@@ -4159,7 +4166,7 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
   unter den Favoriten aufführt.
 - [~] **Oben bei einem Kontakt:** ob du persönlich geprüft hast, dass sie es sind, und auf wie vielen Wegen ihr sprecht:
   Erevos, die mit ihnen verbundenen Chats in anderen Netzen und SMS. **Nachricht** schreibt auf dem sichersten davon,
-  verschlüsselt, wo einer es ist; **Anrufen** und **Video** gehen über Erevos, wenn sie dort sind.
+  verschlüsselt, wo einer es ist; **Anrufen** und **Video** gehen über Erevos, wenn sie dort sind. Ist der sicherste ihr Chat in {=Erevos}, heißt **Nachricht** hier **In {=Erevos} schreiben**.
 - **Die Teile eines Kontakts:** neben dem Stern **✎ Bearbeiten**; unter **Wo ihr sprecht** kommen seine
   **Details** (Nummern, E-Mails, Adressen, Geburtstag, Notiz, Gruppen), **Benachrichtigungen und Aussehen** (sein
   Klingelton), **Aufbewahren und Verschieben** (sein QR-Code, eine .vcf-Datei, wo er aufbewahrt wird) und
@@ -4262,8 +4269,8 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
   keinen eigenen hat. Ein Kontakt, der ein Erevos-Kontakt ist, zeigt den Anfang seines Schlüssels als **Erevos-ID**.
 - **Erevos-Kontakte:** Ein Kontakt, der dieselbe Person ist wie einer der Erevos-Kontakte deiner Chats, erscheint mit
   ihm als eine Karte: über eine in Erevos mit ihm verknüpfte Nummer, über seine Erevos-ID oder mit
-  **Aus meinen Erevos-Chats wählen** auf seiner Karte, eine im Bereich versiegelte Verknüpfung, nie in den Kontakten
-  von Android (**Nicht dieser Erevos-Kontakt** macht sie rückgängig). Die Karte hat dann **Nachricht**, **Anrufen** und
+  **Aus meinen {=Erevos}-Chats wählen** auf seiner Karte, eine im Bereich versiegelte Verknüpfung, nie in den Kontakten
+  von Android (**Nicht dieser Erevos-Kontakt** macht sie rückgängig). Die Karte hat dann **In {=Erevos} schreiben**, **Anrufen** und
   **Video**, Ende-zu-Ende-verschlüsselt über Erevos statt über die Telefongesellschaft. Ein Kontakt der Chats, der
   kein Kontakt ist, hat eine eigene Karte, wo **Zu Kontakten hinzufügen** einen macht und
   **Mit einem meiner Kontakte verknüpfen** ihn mit einem verknüpft, den du hast, dessen Karte ihn dann zeigt; der Chip

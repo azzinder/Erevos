@@ -100,6 +100,11 @@ and 0.1.15 never came out.
 - **Your name shows at the first start**: the first screen asks **How will your contacts see you?** in a card of its own,
   right under the welcome, where the field stood last and a small phone hid it below the button. It is still optional,
   and says that without a name they see a code (#300).
+- **Talk in Erevos, from a number or a contact** (Android; not in Erevos Lite): the menus of a number in the Phone, an SMS
+  conversation's and a contact's card have it. It opens the chat of whoever has the number, asks who when more than one do,
+  and else writes an invite by SMS for you to send, or takes one of your chats as theirs. The number is looked for on the
+  phone alone, never at a server, and never in hidden chats. **Invite by SMS** gives an invite that still waits again, where
+  each tap used up another of the few the server keeps (#302).
 
 ### Under the hood
 
