@@ -90,6 +90,9 @@ and 0.1.15 never came out.
   back. The words inside are fitted to it. In hidden chats' groups too. Kept with the group,
   encrypted, on that device only: nobody is told. As a Thread, as lines, or in a style that glows, the name and the edge
   take it, and Easy-read view draws every message alike (#298).
+- **Your name shows at the first start**: the first screen asks **How will your contacts see you?** in a card of its own,
+  right under the welcome, where the field stood last and a small phone hid it below the button. It is still optional,
+  and says that without a name they see a code (#300).
 
 ### Under the hood
 

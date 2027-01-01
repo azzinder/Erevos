@@ -109,6 +109,8 @@ export const setupText: Record<string, string> = {
   'You add people by QR code or link': 'Aggiungi persone con un codice QR o un link',
   'No one finds you unless you want.': 'Nessuno ti trova se non vuoi.',
   'Your name (optional)': 'Il tuo nome (facoltativo)',
+  'How will your contacts see you?': 'Come ti vedranno i tuoi contatti?',
+  'Without a name they see a code. You can change it later in Settings.': 'Senza un nome vedono un codice. Puoi cambiarlo più tardi nelle Impostazioni.',
   'Erevos chats': 'Chat di Erevos',
   'What you leave off does not run at all. Change them any time.':
     'Ciò che lasci spento non gira affatto. Puoi cambiarlo quando vuoi.',

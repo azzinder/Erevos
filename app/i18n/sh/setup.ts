@@ -109,6 +109,8 @@ export const setupText: Record<string, string> = {
   'You add people by QR code or link': 'Ljude dodajete QR kodom ili linkom',
   'No one finds you unless you want.': 'Nitko vas ne može pronaći ako to ne želite.',
   'Your name (optional)': 'Vaše ime (neobavezno)',
+  'How will your contacts see you?': 'Kako će vas vidjeti vaši kontakti?',
+  'Without a name they see a code. You can change it later in Settings.': 'Bez imena vide kod. Kasnije ga možete promijeniti u Postavkama.',
   'Erevos chats': 'Erevos razgovori',
   'What you leave off does not run at all. Change them any time.':
     'Ono što ostavite isključeno uopće ne radi. Možete to promijeniti u bilo kojem trenutku.',

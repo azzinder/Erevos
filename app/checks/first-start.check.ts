@@ -53,6 +53,16 @@ test('both halves of the first start count the same steps for their dots', () =>
   assert.equal(shared.split('<Dots n={dots.n} of={dots.of} />').length, 4);
 });
 
+test('the name has a card of its own on the welcome, above what Erevos is, and stays optional', () => {
+  const welcome = between(setup, "if (step === 'welcome') {", 'const row = ');
+  const card = between(welcome, 'const nameCard = (', '</Glass>');
+  inOrder(card, ["t('How will your contacts see you?')", '<TextInput', 'value={draft.name}', "t('Your name (optional)')", "t('Without a name they see a code. You can change it later in Settings.')"]);
+  // Right under the welcome's title; last on a computer, where most link to their phone.
+  inOrder(welcome, ["t('Welcome to {app}'", "{SHELL === 'electron' ? null : nameCard}", "t('No number, email or account')", "{SHELL === 'electron' ? nameCard : null}"]);
+  // No name keeps no one: Get started is never off.
+  assert.ok(welcome.includes("<MainButton title={t('Get started')} onPress={next} />"));
+});
+
 test('the modules step starts the four main ones on and the other networks off, and needs one with chats', () => {
   assert.ok(setup.includes("const MAIN: readonly Module[] = ['erevos', 'phone', 'sms', 'collection'];"));
   assert.ok(setup.includes('newDraft(here.filter((m) => MAIN.includes(m)))'));

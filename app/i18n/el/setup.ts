@@ -110,6 +110,8 @@ export const setupText: Record<string, string> = {
   'You add people by QR code or link': 'Προσθέτεις με QR ή σύνδεσμο',
   'No one finds you unless you want.': 'Κανείς δεν σε βρίσκει αν δεν θέλεις.',
   'Your name (optional)': 'Το όνομά σου (προαιρετικό)',
+  'How will your contacts see you?': 'Πώς θα σε βλέπουν οι επαφές σου;',
+  'Without a name they see a code. You can change it later in Settings.': 'Χωρίς όνομα βλέπουν έναν κωδικό. Το αλλάζεις αργότερα στις Ρυθμίσεις.',
   'Erevos chats': 'Συνομιλίες Erevos',
   'What you leave off does not run at all. Change them any time.':
     'Ό,τι αφήσεις κλειστό δεν τρέχει καθόλου. Τα αλλάζεις όποτε θέλεις.',

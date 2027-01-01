@@ -261,6 +261,35 @@ export function Setup({ onDone }: { onDone: (choice: SetupChoice) => Promise<voi
   }
 
   if (step === 'welcome') {
+    // The name: a card of its own with what it is for, above what Erevos is, so that it shows
+    // without scrolling on a small phone too and is not passed by. Still optional. On a computer
+    // most link to their phone, whose name counts, so it comes last there.
+    const nameCard = (
+      <Glass style={{ padding: 14, gap: 10, backgroundColor: look.glassStrong, borderColor: look.primary }}>
+        <L size={17} weight="800">
+          {t('How will your contacts see you?')}
+        </L>
+        <View
+          style={{ minHeight: 52, borderRadius: 14, backgroundColor: look.ground[1], borderWidth: 1.5, borderColor: look.primary, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 }}
+        >
+          <Icon name="user" size={20} color={look.primary} />
+          <TextInput
+            value={draft.name}
+            onChangeText={(name) => change({ name })}
+            placeholder={t('Your name (optional)')}
+            placeholderTextColor={look.muted}
+            maxLength={MAX_NAME}
+            autoCapitalize="words"
+            returnKeyType="done"
+            accessibilityLabel={`${t('How will your contacts see you?')} ${t('Your name (optional)')}`}
+            style={[{ flex: 1, minWidth: 0, minHeight: 50, fontSize: 17, fontWeight: '600', color: look.text, paddingVertical: 0 }, noOutline]}
+          />
+        </View>
+        <L size={12.5} tone="muted" line={17}>
+          {t('Without a name they see a code. You can change it later in Settings.')}
+        </L>
+      </Glass>
+    );
     return (
       <>
         <StartScreen
@@ -327,14 +356,14 @@ export function Setup({ onDone }: { onDone: (choice: SetupChoice) => Promise<voi
               </L>
             </Glass>
           ) : null}
-          <View style={{ alignItems: 'center', gap: 8, paddingTop: 6 }}>
+          <View style={{ alignItems: 'center', gap: 8 }}>
             <Image
               source={require('../assets/icon/icon.png')}
-              style={{ width: 112, height: 112, borderRadius: 28, marginTop: 18, boxShadow: `0px 18px 50px -8px ${look.glow}` }}
+              style={{ width: 84, height: 84, borderRadius: 21, boxShadow: `0px 18px 50px -8px ${look.glow}` }}
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
             />
-            <View style={{ marginTop: 14, alignSelf: 'stretch' }}>
+            <View style={{ marginTop: 6, alignSelf: 'stretch' }}>
               <Hero title={t('Welcome to {app}', { app: `*${editionName()}*` })} sub={t('You talk with whoever you want. No one else listens.')} />
             </View>
           </View>
@@ -349,6 +378,7 @@ export function Setup({ onDone }: { onDone: (choice: SetupChoice) => Promise<voi
               <MainButton title={t('Bring everything here')} onPress={moveHere} />
             </Glass>
           ) : null}
+          {SHELL === 'electron' ? null : nameCard}
           <Glass style={{ paddingVertical: 4 }}>
             {(
               [
@@ -374,21 +404,7 @@ export function Setup({ onDone }: { onDone: (choice: SetupChoice) => Promise<voi
               </View>
             ))}
           </Glass>
-          <View
-            style={{ height: 50, borderRadius: 16, backgroundColor: look.glass, borderWidth: 1, borderColor: look.line, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }}
-          >
-            <Icon name="user" size={18} color={look.primary} />
-            <TextInput
-              value={draft.name}
-              onChangeText={(name) => change({ name })}
-              placeholder={t('Your name (optional)')}
-              placeholderTextColor={look.faint}
-              maxLength={MAX_NAME}
-              autoCapitalize="words"
-              accessibilityLabel={t('Your name (optional)')}
-              style={[{ flex: 1, height: 50, fontSize: 15, color: look.text, paddingVertical: 0 }, noOutline]}
-            />
-          </View>
+          {SHELL === 'electron' ? nameCard : null}
         </StartScreen>
         <LanguageSheet visible={languages} onClose={() => setLanguages(false)} />
       </>
