@@ -47,6 +47,7 @@ export const NEXT: Changes = {
     mark("**A colour for each person in a group**: hold a message of theirs and choose **Colour for** and their name, or tap the dot beside them in the members list. Their whole bubble takes it, so you see at once who said what. Only you see it."),
     mark("**Your name shows at the first start**: the first screen after installing asks how your contacts will see you, in a card of its own under the welcome. It was last, where a small phone hid it. It is still optional."),
     mark("**Talk in Erevos, from a number or a contact** (Android): in the Phone, in your SMS and on a contact's card, **Talk in Erevos** opens the chat of whoever has the number. If nobody in your chats has it, it writes them an invite by SMS, for you to send or not. Only your phone looks for the number."),
+    mark("**Messages on a USB stick or a memory card**: where there is no internet, **+** → **On a USB stick** in a chat writes all that waits for them, photos, voice messages and files too, into one end-to-end encrypted file. Give it to them by hand: they open it under **Contacts** → **⋯** → **Open messages from a file**. Nobody else can read it, and if it is lost nothing is: the messages still wait and go by themselves later."),
   ],
   underTheHood: [
     mark("**Erevos answers while a file goes or comes** (Android): with each megabyte of a photo or file sent to the server, or taken from it, the whole app stood still for about a second. The encryption of the connection to the server now runs in native code, many times faster."),

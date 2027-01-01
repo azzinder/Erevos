@@ -187,6 +187,7 @@ Of 228 features: Erevos Lite 173, Erevos 211, Erevos+ 228.
 | Voice changer for voice messages | ✓ | ✓ | ✓ |
 | Voice messages heard once <sub>Deleted from their phone as they end</sub> | ✓ | ✓ | ✓ |
 | A message on paper: 1 to 4 QR codes, end-to-end encrypted, carried by hand <sub>Only their Erevos opens it; not from hidden chats</sub> | ✓ | ✓ | ✓ |
+| Messages on a USB stick or memory card: all that waits for a contact in one end-to-end encrypted file, photos and files too <sub>No internet or server needed; not from hidden chats, groups or a linked device</sub> | ✓ | ✓ | ✓ |
 | Voice messages in words, speak to write, translation, all on the phone <sub>No internet needed; on Android you can choose the language spoken, in each space apart</sub> | ✓ | ✓ | ✓ |
 | Location once and contact card | ✓ | ✓ | ✓ |
 | Payment request from Fasouli, with «Paid» <sub>In Lite it shows as words only</sub> |  | ✓ | ✓ |

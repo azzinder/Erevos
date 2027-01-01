@@ -4,7 +4,7 @@
 
 import { FileMissingError, readFile, refSource, type Source } from './attachments';
 import { utf8Encode } from './crypto';
-import { handOver } from './hand-over.web';
+import { handOver, handOverAll } from './hand-over.web';
 import { SHELL, ShellError, shellFetch } from './shell';
 import type { FileRef } from '../lock/attachment-files';
 import { t } from './i18n';
@@ -51,6 +51,19 @@ async function saveInPieces(name: string, source: Source): Promise<string | null
     if (error instanceof FileMissingError) throw new Error(t('This file is not on this computer.'));
     throw error;
   }
+  async function* pieces() {
+    for (let at = 0; at < source.size; at += SAVE_PIECE) yield at === 0 ? first : await piece(at);
+  }
+  try {
+    return await throughShell(name, pieces());
+  } catch (error) {
+    if (error instanceof FileMissingError) throw new Error(t('This file is not on this computer.'));
+    throw error;
+  }
+}
+
+// Gives the shell a file a piece at a time, once it asked where. Null when the owner cancelled.
+async function throughShell(name: string, pieces: AsyncIterable<Uint8Array>): Promise<string | null> {
   const begun = await shellFetch(`/__save?name=${encodeURIComponent(name)}&pieces=1`, { method: 'POST' });
   if (begun.status === 404) return null;
   const saving = `/__saving?id=${encodeURIComponent(((await begun.json()) as { id: string }).id)}`;
@@ -60,17 +73,36 @@ async function saveInPieces(name: string, source: Source): Promise<string | null
     return response;
   };
   try {
-    for (let at = 0; at < source.size; at += SAVE_PIECE) {
-      const bytes = at === 0 ? first : await piece(at);
-      sure(await shellFetch(`${saving}&at=${at}`, { method: 'PUT', body: bytes as BodyInit }));
+    let at = 0;
+    for await (const piece of pieces) {
+      sure(await shellFetch(`${saving}&at=${at}`, { method: 'PUT', body: piece as BodyInit }));
+      at += piece.length;
     }
     const done = sure(await shellFetch(`${saving}&done=1`, { method: 'POST' }));
     return ((await done.json()) as { path: string }).path;
   } catch (error) {
     await shellFetch(saving, { method: 'DELETE' }).catch(() => undefined);
-    if (error instanceof FileMissingError) throw new Error(t('This file is not on this computer.'));
     throw error;
   }
+}
+
+/** The largest file savePieces takes here: a browser holds all of it in memory. */
+export const PIECES_MOST = SHELL ? Infinity : 256 * 1000 * 1000;
+
+/**
+ * Saves a file given a piece at a time, as save-file.ts: through the shell, which asks where first
+ * and gives it its name only once all of it is there; a browser is given it whole. Null when the
+ * owner cancelled.
+ */
+export async function savePieces(name: string, pieces: AsyncIterable<Uint8Array>): Promise<string | null> {
+  if (!SHELL) {
+    const parts: Uint8Array[] = [];
+    for await (const piece of pieces) parts.push(piece);
+    const how = await handOverAll([new File(parts as BlobPart[], name, { type: 'application/octet-stream' })]);
+    if (!how) return null;
+    return how === 'shared' ? t('the place you chose') : t('the downloads folder');
+  }
+  return throughShell(name, pieces);
 }
 
 /** Saves bytes as a file named `name` (a Matrix chat's file, lib/matrix-media.ts). */

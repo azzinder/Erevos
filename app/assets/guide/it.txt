@@ -1686,6 +1686,16 @@ nella riga della schermata principale e in una citazione (lì come ▒▒▒).
   Per una stampante economica o un foglio che può stropicciarsi, **In 2 codici** (fino a 4, secondo la lunghezza) mette
   lo stesso in codici più piccoli che si leggono più sicuramente, in qualsiasi ordine: da una foto di tutti o uno dopo
   l’altro.
+- **Messaggi su una chiavetta USB:** sotto **+**, **Su una chiavetta USB** scrive tutto ciò che aspetta per un
+  contatto, anche foto, messaggi vocali e file, in un file crittografato end-to-end, in una cartella che scegli ogni
+  volta: una chiavetta USB, una scheda di memoria. Consegnalo a mano dove non c’è internet. Solo il suo {=Erevos} lo
+  apre, in **Contatti** → **⋯** → **Apri messaggi da un file**. I messaggi aspettano ancora nella tua chat e partono
+  da soli appena c’è una via, e compaiono una volta sola, qualunque arrivi prima: una chiavetta persa non perde
+  niente. Se una via non c’è mai, un file scritto in risposta dice quali sono arrivati, e quelli non aspettano più.
+  Espelli la chiavetta prima di toglierla: di un file tagliato non si apre niente. Chi lo trova non può leggerlo, ma
+  vede che contiene messaggi crittografati, quanti e quanto grandi. Se non ti ha ancora risposto, chi ha già il tuo
+  codice contatto può anche capire che viene da te. Circa 400 messaggi al massimo in un file, e non dalle chat
+  nascoste, dai gruppi o da un dispositivo collegato.
 
 **Perché:** un segno scritto nelle parole viaggia in esse, dentro la crittografia, senza niente accanto che lo
 distingua.

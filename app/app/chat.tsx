@@ -4558,6 +4558,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (m.route === 'lora') return m.mine ? t('Went over LoRa.') : t('Came over LoRa.');
     if (m.route === 'relay-lora') return t('Went through the server and over LoRa.');
     if (m.route === 'sms') return m.mine ? t('Went by SMS, end-to-end encrypted.') : t('Came by SMS, end-to-end encrypted.');
+    if (m.route === 'stick') return t('Came in a file, not through the server.');
     if (m.route === 'carried') return t('Went to the phones nearby, which carry it to their server.');
     if (m.route === 'spread') return t('Went to the phones nearby, in case theirs is one of them.');
     return undefined;
@@ -7923,6 +7924,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // A message on paper (lib/paper.ts): to an Erevos contact of the space, never from hidden chats, nor
   // from a linked device (what it writes is sealed for the phone).
   if (selectedIdentity && !hiddenKey && !e2e?.throughPhone()) tiles.push({ key: 'paper', title: t('On paper'), icon: 'file', onPress: () => afterSheet(() => router.push(`/paper?contact=${selectedIdentity}`)) });
+  // All that waits for them in a file carried by hand, on a USB stick or a card (lib/stick-chats.ts): the same.
+  if (selectedIdentity && !hiddenKey && !e2e?.throughPhone()) tiles.push({ key: 'stick', title: t('On a USB stick'), icon: 'file', onPress: () => afterSheet(() => router.push(`/stick?contact=${selectedIdentity}`)) });
   // "/" and a word (#145 Π): the same screens as the panel's, by a word in the app's language.
   const commands: SlashCommand[] = selectedContact
     ? [

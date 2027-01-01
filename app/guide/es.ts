@@ -1697,6 +1697,15 @@ pantalla, en la línea de la pantalla de inicio y en una cita (allí como ▒▒
   Para una impresora barata o un papel que puede arrugarse, **En 2 códigos** (hasta 4, según lo largo que sea) pone lo
   mismo en códigos más pequeños que se leen con más seguridad, en cualquier orden: con una foto de todos o uno tras
   otro.
+- **Mensajes en un USB:** bajo **+**, **En un USB** escribe todo lo que espera para un contacto, también fotos,
+  mensajes de voz y archivos, en un archivo cifrado de extremo a extremo, en una carpeta que eliges cada vez: un USB,
+  una tarjeta de memoria. Dáselo en mano donde no hay internet. Solo su {=Erevos} lo abre, en **Contactos** → **⋯** →
+  **Abrir mensajes de un archivo**. Los mensajes siguen esperando en tu chat y salen solos en cuanto haya un camino, y
+  se ven una sola vez, llegue lo que llegue primero: un USB perdido no pierde nada. Si nunca hay un camino, un archivo
+  que te escriba de vuelta dice cuáles llegaron, y esos ya no esperan. Expulsa el USB antes de sacarlo: de un archivo
+  cortado no se abre nada. Quien lo encuentre no puede leerlo, pero ve que contiene mensajes cifrados, cuántos y de
+  qué tamaño. Si aún no te ha respondido, quien ya tenga tu código de contacto también puede saber que viene de ti.
+  Unos 400 mensajes como mucho en un archivo, y no desde chats ocultos, grupos ni un dispositivo vinculado.
 
 **Por qué:** una marca escrita en las palabras viaja en ellas, dentro del cifrado, sin nada al lado que la distinga.
 

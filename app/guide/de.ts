@@ -1799,6 +1799,17 @@ Startbildschirms und in einem Zitat (dort als ▒▒▒).
   Für einen billigen Drucker oder ein Papier, das zerknittern kann, legt **In 2 Codes** (bis zu 4, je nach Länge)
   dasselbe in kleinere Codes, die sich sicherer lesen, in beliebiger Reihenfolge: von einem Foto aller oder einer nach
   dem anderen.
+- **Nachrichten auf einem USB-Stick:** unter **+** schreibt **Auf einen USB-Stick** alles, was auf einen Kontakt
+  wartet, auch Fotos, Sprachnachrichten und Dateien, in eine Ende-zu-Ende-verschlüsselte Datei, in einen Ordner, den
+  du jedes Mal wählst: ein USB-Stick, eine Speicherkarte. Übergib sie von Hand, wo es kein Internet gibt. Nur ihr
+  {=Erevos} öffnet sie, unter **Kontakte** → **⋯** → **Nachrichten aus einer Datei öffnen**. Die Nachrichten warten
+  weiter in deinem Chat und gehen von selbst, sobald es einen Weg gibt, und erscheinen einmal, was auch zuerst kommt:
+  Ein verlorener Stick verliert nichts. Gibt es nie einen Weg, sagt eine Datei, die sie zurückschreiben, welche
+  ankamen, und die warten dann nicht mehr. Wirf den Stick aus, bevor du ihn herausnimmst: Von einer abgeschnittenen
+  Datei öffnet sich nichts. Wer sie findet, kann sie nicht lesen, sieht aber, dass sie verschlüsselte Nachrichten
+  enthält, wie viele und wie groß. Hat dir der Kontakt noch nie geantwortet, kann jemand, der deinen Kontaktcode schon
+  hat, auch erkennen, dass sie von dir kommt. Höchstens etwa 400 Nachrichten in einer Datei, und nicht aus versteckten
+  Chats, Gruppen oder von einem verbundenen Gerät.
 
 **Warum:** Ein in die Worte getipptes Zeichen reist in ihnen, innerhalb der Verschlüsselung, ohne dass daneben etwas
 mitgeschickt wird, das sich unterscheiden ließe.

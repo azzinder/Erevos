@@ -5,8 +5,9 @@
 import { deadWipeLooked } from './dead-switch';
 import type { Spare, Undropped } from '../lock/e2e-data';
 import { newTag, WAITING, type History, type Message, type Parts, type Resend } from '../lock/history';
+import type { FileRef } from '../lock/attachment-files';
 import { loadClip, saveClip } from '../lock/voice-clips';
-import { refSource, uploadFile } from './attachments';
+import { refSource, uploadFile, type FileOffer } from './attachments';
 import { notedFile } from './debug-log';
 import { offerOnNostr } from './nostr-send-files';
 import { contentOf, withoutPreview } from './chat-parts';
@@ -591,31 +592,49 @@ function goingUp(step: Step, { count }: { count: number }): (done: number, of: n
   };
 }
 
+type SealedKept = { sender: string; relay: string; relayKey: string; spare: Spare | null; first: Uint8Array | null; tag: string; timer: number; copies: number; through: boolean } & ForNostr;
+
+/**
+ * Seals one of ours kept in the history, with its tag, and when it was written, as it shows here
+ * (`sent`): sealed only now, it would show on their phone as new, after what came since (#257). A
+ * photo or file is put where their phone gets it by `offerOf`. Used for what waits, and for what
+ * goes in a file carried by hand (lib/stick-chats.ts).
+ */
+export async function sealKept(
+  e2e: E2E,
+  { here, senderHex }: Pick<SendPlace, 'here' | 'senderHex'>,
+  identity: string,
+  message: Message,
+  offerOf: (file: FileRef) => Promise<FileOffer>,
+): Promise<{ sealed: SealedKept; packets: Uint8Array[] }> {
+  const options = { at: here, tag: message.tag, lasts: message.lasts ?? 0, re: message.re, forwarded: message.forwarded, sent: message.at };
+  if (message.voice) {
+    const audio = await loadClip(message.voice);
+    if (!audio) throw new SoundGoneError();
+    const voice = await e2e.sealVoice(identity, audio, message.voice.ms, senderHex, options);
+    return { sealed: voice, packets: voice.packets };
+  }
+  if (message.file) {
+    const named = await e2e.sealFile(identity, await offerOf(message.file), senderHex, options);
+    return { sealed: named, packets: [named.packet] };
+  }
+  // A backup piece waits beside its message, never in it (lib/pieces-kept.ts).
+  const text = await e2e.seal(identity, message.text, senderHex, { ...options, quiet: message.quiet, more: { ...contentOf(message), ...pieceToGo(e2e, message.tag) } });
+  return { sealed: text, packets: [text.packet] };
+}
+
 // Seals the message, with its tag, and hands it on as the chat does: nearby when they are, and
 // through the relay, after the conversation's first packet if the relay has not taken that yet.
 // A text only LoRa could take, but too much for it with its link's preview, is sealed again
 // without the preview, for LoRa. Returns how long it lasts once read, and whether it went so (`bare`).
 async function sendOne(e2e: E2E, place: SendPlace, identity: string, message: Message, step: Step): Promise<{ lasts: number; bare: boolean }> {
-  // It says when it was written, as it shows here (`sent`): sealed only now, it would show on their
-  // phone as new, after what came since (#257).
-  const options = { at: place.here, tag: message.tag, lasts: message.lasts ?? 0, re: message.re, forwarded: message.forwarded, sent: message.at };
-  let sealed: { sender: string; relay: string; relayKey: string; spare: Spare | null; first: Uint8Array | null; tag: string; timer: number; copies: number; through: boolean } & ForNostr;
-  let packets: Uint8Array[];
-  let worthCarrying = true;
-  if (message.voice) {
-    const audio = await loadClip(message.voice);
-    if (!audio) throw new SoundGoneError();
-    const voice = await e2e.sealVoice(identity, audio, message.voice.ms, place.senderHex, options);
-    sealed = voice;
-    packets = voice.packets;
-  } else if (message.file) {
+  const { sealed, packets } = await sealKept(e2e, place, identity, message, async (file) => {
     // On the relay again with each try; what a try left there that did not go expires there. With
     // no relay between the two: in Nostr wraps, or on a file server (lib/nostr-send-files.ts).
     const queue = e2e.queueOf(identity);
     const toNostr = !place.own || !queue?.sender || !place.senderHex || !place.sends ? e2e.nostrPlace(identity) : null;
     // A chat that goes only through Tor sends its files through Tor too, whatever the space's way.
     const tor = e2e.torChat(identity);
-    const file = message.file;
     const offer = await notedFile(
       'erevos',
       'up',
@@ -624,16 +643,9 @@ async function sendOne(e2e: E2E, place: SendPlace, identity: string, message: Me
       !place.hidden,
     );
     delete step.file;
-    const named = await e2e.sealFile(identity, offer, place.senderHex, options);
-    sealed = named;
-    packets = [named.packet];
-    worthCarrying = false;
-  } else {
-    // A backup piece waits beside its message, never in it (lib/pieces-kept.ts).
-    const text = await e2e.seal(identity, message.text, place.senderHex, { ...options, quiet: message.quiet, more: { ...contentOf(message), ...pieceToGo(e2e, message.tag) } });
-    sealed = text;
-    packets = [text.packet];
-  }
+    return offer;
+  });
+  const worthCarrying = !message.file || !!message.voice;
   if (place.hidden) {
     await handOverHidden(e2e, place.sends, identity, { sealed, packets }, 'message', false, place.near ?? null);
     return { lasts: sealed.timer, bare: false };
@@ -650,7 +662,7 @@ async function sendOne(e2e: E2E, place: SendPlace, identity: string, message: Me
     if (way === 'lora' || way === 'relay-lora') loraSent(message.tag, all);
   } catch (error) {
     if (!(error instanceof TooLargeForSlowWayError) || !message.preview || message.voice || message.file) throw error;
-    const bare = await e2e.seal(identity, message.text, place.senderHex, { ...options, quiet: message.quiet, more: withoutPreview(contentOf(message)) });
+    const bare = await e2e.seal(identity, message.text, place.senderHex, { at: place.here, tag: message.tag, lasts: message.lasts ?? 0, re: message.re, sent: message.at, quiet: message.quiet, more: withoutPreview(contentOf(message)) });
     const again = bare.first ? [bare.first, bare.packet] : [bare.packet];
     const way = await e2e.copiesAfter(bare.copies, nearby.deliver(identity, again, null, () => carriedFor(bare, again, { url: place.own?.url ?? '', key: place.ownKey }, sentMark(bare, 'message')), true), true);
     if (way === 'lora') loraSent(message.tag, again);

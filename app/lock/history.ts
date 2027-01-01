@@ -143,8 +143,8 @@ export function isLoraLater(value: unknown): value is LoraLater {
 }
 
 /** The way a message went or came, as the phone knew it (lib/nearby.ts Delivery): this phone only. */
-export type Route = 'straight' | 'relay' | 'relay-lora' | 'nearby' | 'spread' | 'carried' | 'lora' | 'sms';
-const ROUTES: readonly string[] = ['straight', 'relay', 'relay-lora', 'nearby', 'spread', 'carried', 'lora', 'sms'];
+export type Route = 'straight' | 'relay' | 'relay-lora' | 'nearby' | 'spread' | 'carried' | 'lora' | 'sms' | 'stick';
+const ROUTES: readonly string[] = ['straight', 'relay', 'relay-lora', 'nearby', 'spread', 'carried', 'lora', 'sms', 'stick'];
 export const isRoute = (v: unknown): v is Route => typeof v === 'string' && ROUTES.includes(v);
 
 /** Each chat's messages, oldest first. */
@@ -956,6 +956,16 @@ export class History {
   /** Sets what of ours goes over LoRa too (lib/lora-later.ts), or none; with `route`, the way it went now. False if it is gone. */
   setLoraLater(peer: string, tag: string, later: LoraLater | undefined, route?: Route): Promise<boolean> {
     return this.change(peer, tag, { loraLater: later, ...(route ? { route } : {}) });
+  }
+
+  /** Ours that waits was written to a file carried by hand (lib/stick-chats.ts), to last `lasts` seconds once read: kept so, as it may be said to have come before a server ever takes it. False if it is gone. */
+  lastsOnce(peer: string, tag: string, lasts: number): Promise<boolean> {
+    return this.change(peer, tag, { lasts });
+  }
+
+  /** The tags of theirs in a chat that came in a file carried by hand, the newest `most`, oldest first. */
+  cameByStick(peer: string, most: number): string[] {
+    return (this.data.chats[peer] ?? []).filter((m) => m[1] !== 1 && m[9]?.v === 'stick').slice(-most).map((m) => m[3]);
   }
 
   /** Ours that another device sent for later, shown as the place's log says it, is all it is (lib/devices.ts, fillDue): its sound, its file, what it answers. False if it is gone. */

@@ -1779,6 +1779,16 @@ dans la ligne de l’écran d’accueil et dans une citation (là sous la forme 
   Pour une imprimante bon marché ou un papier qui peut se froisser, **En 2 codes** (jusqu’à 4, selon sa longueur) met
   la même chose dans des codes plus petits qui se lisent plus sûrement, dans n’importe quel ordre : sur une photo de
   tous ou l’un après l’autre.
+- **Messages sur une clé USB :** sous **+**, **Sur une clé USB** écrit tout ce qui attend pour un contact, photos,
+  messages vocaux et fichiers compris, dans un fichier chiffré de bout en bout, dans un dossier que tu choisis à
+  chaque fois : une clé USB, une carte mémoire. Donne-le en main propre là où il n’y a pas d’internet. Seul son
+  {=Erevos} l’ouvre, dans **Contacts** → **⋯** → **Ouvrir des messages d’un fichier**. Les messages attendent encore
+  dans ta discussion et partent d’eux-mêmes dès qu’il y a un chemin, et s’affichent une fois, quel que soit le premier
+  arrivé : une clé perdue ne perd rien. S’il n’y a jamais de chemin, un fichier écrit en retour dit lesquels sont
+  arrivés, et ceux-là n’attendent plus. Éjecte la clé avant de la retirer : d’un fichier coupé, rien ne s’ouvre. Qui
+  le trouve ne peut pas le lire, mais voit qu’il contient des messages chiffrés, combien et de quelle taille. Si ce
+  contact ne t’a pas encore répondu, quelqu’un qui a déjà ton code de contact peut aussi savoir qu’il vient de toi.
+  Environ 400 messages au plus dans un fichier, et pas depuis les discussions cachées, les groupes ni un appareil lié.
 
 **Pourquoi :** une marque tapée dans les mots voyage avec eux, à l’intérieur du chiffrement, sans rien à côté qui la
 distingue.

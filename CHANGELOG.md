@@ -38,6 +38,12 @@ and 0.1.15 never came out.
   not take it, the screen tells you to say it. A red line shows the whole time. The recording is encrypted as it is made,
   with Erevos locked too, and is under **Recordings** in the Phone once you unlock it. Not for emergency numbers or calls of several
   people; some phones give only one side, and the list then says so. Not in Erevos Lite, which has no Phone (#301).
+- **Messages on a USB stick or a memory card**: **+** → **On a USB stick** in a contact's chat writes all that waits for
+  them, texts, voice messages, photos and files, into one end-to-end encrypted file, in a folder you choose each time. They
+  open it under **Contacts** → **⋯** → **Open messages from a file**, with no internet and no server. The messages still
+  wait in the chat, so a lost stick loses nothing, and each shows once whichever way it comes first; a file written back
+  says which came. A file cut short or damaged opens nothing. Whoever finds one sees that it holds encrypted messages, how
+  many and how large, never for whom. Not from hidden chats, groups or a linked device. Both sides need this version (#306).
 - **Erevos Help with one tap** (Android): its link in the guide, and a button in **Help from someone you trust**, download
   it in Erevos, with no web page. Erevos checks that it is signed as itself, and Android asks to install it (#285).
 - **Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and **Lock and

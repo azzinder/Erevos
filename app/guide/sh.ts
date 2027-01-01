@@ -1626,6 +1626,15 @@ u citatu (tamo kao ▒▒▒).
   ga pročitati. Najviše nekoliko stotina slova; ne iz skrivenih razgovora, i pravi se na telefonu, ne na povezanom uređaju.
   Za jeftin štampač ili papir koji se može zgužvati, **U 2 koda** (do 4, koliko je dugo) stavlja isto u manje kodove
   koji se sigurnije čitaju, bilo kojim redom: s jedne fotografije svih ili jedan za drugim.
+- **Poruke na USB sticku:** pod **+**, **Na USB stick** zapisuje sve što čeka za kontakt, i fotografije, glasovne
+  poruke i datoteke, u jednu datoteku šifrovanu s kraja na kraj, u folder koji svaki put birate: USB stick, memorijska
+  kartica. Predajte je iz ruke u ruku tamo gdje nema interneta. Otvara je samo njihov {=Erevos}, u **Kontakti** →
+  **⋯** → **Otvori poruke iz datoteke**. Poruke i dalje čekaju u vašem razgovoru i odlaze same čim bude puta, i
+  pojavljuju se jednom, šta god stiglo prvo: izgubljen stick ne gubi ništa. Ako puta nikad ne bude, datoteka koju vam
+  oni zapišu kaže koje su stigle, i te više ne čekaju. Izbacite stick prije nego što ga izvadite: iz prekinute
+  datoteke ne otvara se ništa. Ko je nađe ne može je pročitati, ali vidi da sadrži šifrovane poruke, koliko ih je i
+  koliko su velike. Ako vam još nisu odgovorili, onaj ko već ima vaš kod kontakta može znati i da je od vas. Najviše
+  oko 400 poruka u jednoj datoteci, i ne iz skrivenih razgovora, grupa ili s povezanog uređaja.
 
 **Zašto:** znak upisan u riječi putuje u njima, unutar šifriranja, bez ičega pored njih po čemu bi se razlikovao.
 

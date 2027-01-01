@@ -137,6 +137,11 @@ export async function pickSource(most: number, clean = false, video?: VideoAsk):
   return { name: made ? fileName(file.uri).replace(/\.[^.]*$/, '') + '.mp4' : fileName(file.uri), mime: made ? 'video/mp4' : file.type, source: { size: copy.size, read }, close, uri: file.uri, ...(keepsPlace ? { keepsPlace: true as const } : {}) };
 }
 
+/** A file read a piece at a time, as pick-file.web.ts reads one in the desktop app: here as any other (pickSource). */
+export function pickPieces(most: number): Promise<PickedSource | null> {
+  return pickSource(most);
+}
+
 /** The file's name and bytes, or null if the owner went back. Throws TooLargeError above `most` bytes. */
 export async function pickFile(most: number): Promise<{ name: string; bytes: Uint8Array } | null> {
   const picked = await whilePicking(() => File.pickFileAsync({ mimeTypes: ['*/*'] }));

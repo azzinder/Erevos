@@ -1572,6 +1572,15 @@ quote (there as ▒▒▒).
   the paper cannot read it. A few hundred letters at most; not from hidden chats, and made on the phone, not on a linked device.
   For a cheap printer or a paper that may get creased, **In 2 codes** (up to 4, as long as it is) puts the same in
   smaller codes that read more surely, in any order: from one photo of all of them, or one after the other.
+- **Messages on a USB stick:** under **+**, **On a USB stick** writes everything that waits for a contact, photos,
+  voice messages and files too, into one end-to-end encrypted file, in a folder you choose each time: a USB stick, a
+  memory card. Give it to them by hand where there is no internet. Only their {=Erevos} opens it, under **Contacts** →
+  **⋯** → **Open messages from a file**. The messages still wait in your chat and go by themselves once there is a
+  way, and show once, whichever comes first: a stick that is lost loses nothing. If there is never a way, a file they
+  write back says which came, and those wait no more. Eject the stick before you take it out: of a file cut short
+  nothing opens. Whoever finds it cannot read it, but sees that it holds encrypted messages, how many and how large.
+  If they have not answered you yet, someone who already has your contact code can also tell that it comes from you.
+  About 400 messages at most in one file, and not from hidden chats, groups or a linked device.
 
 **Why:** a mark typed in the words travels in them, inside the encryption, with nothing beside them to tell apart.
 

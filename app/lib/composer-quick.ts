@@ -110,6 +110,7 @@ export const TILE_COLORS: Readonly<Record<string, string>> = {
   'once-camera': '#c2410c',
   'once-voice': '#4338ca',
   paper: '#8b5a2b',
+  stick: '#047857',
   nudge: '#b91c1c',
   card: '#a16207',
 };
@@ -130,6 +131,7 @@ export const PANEL_ORDER: readonly string[] = [
   'file',
   'collection',
   'paper',
+  'stick',
   'sketch',
   'sticker',
   'place',

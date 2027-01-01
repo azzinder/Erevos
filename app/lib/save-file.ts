@@ -77,13 +77,32 @@ export function saveText(name: string, text: string, choose = false): Promise<st
   return save(name, choose, (handle) => handle.writeBytesSync(utf8Encode(text)));
 }
 
-async function save(named: string, choose: boolean, write: (handle: FileHandle) => unknown): Promise<string | null> {
+/** The largest file savePieces takes here. */
+export const PIECES_MOST = Infinity;
+
+/**
+ * Saves a file given a piece at a time (messages carried by hand, lib/stick-chats.ts), in a folder
+ * the owner picks each time, as it goes on a stick: the one photos are saved in stays as it was.
+ * The first piece is asked for only once the folder is picked. Null if the owner went back.
+ */
+export function savePieces(name: string, pieces: AsyncIterable<Uint8Array>): Promise<string | null> {
+  return save(
+    name,
+    true,
+    async (handle) => {
+      for await (const piece of pieces) handle.writeBytesSync(piece);
+    },
+    false,
+  );
+}
+
+async function save(named: string, choose: boolean, write: (handle: FileHandle) => unknown, keep = true): Promise<string | null> {
   let folder = choose ? null : await secureGet(FOLDER);
   let taken = folder ? namesIn(folder) : null;
   if (!folder || !taken) {
     folder = await pickFolder();
     if (!folder) return null;
-    await secureSet(FOLDER, folder);
+    if (keep) await secureSet(FOLDER, folder);
     taken = namesIn(folder) ?? new Set();
   }
   const name = freeName(named, taken);

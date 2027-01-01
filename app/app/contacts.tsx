@@ -515,6 +515,8 @@ export default function Contacts() {
         />
         {/* A message a contact gave on paper (lib/paper.ts): opened in the space's chats, never hidden chats'. */}
         {hidden ? null : <MenuRow title={t('Read a paper message')} detail={t('A message to you as a QR code, on paper or a screen')} onPress={() => go('/paper')} />}
+        {/* Messages a contact gave in a file, on a USB stick or a card (lib/stick-chats.ts): the same. */}
+        {hidden ? null : <MenuRow title={t('Open messages from a file')} detail={t('Messages to you on a USB stick or a memory card')} onPress={() => go('/stick')} />}
         {saveable.length > 0 ? (
           <MenuRow
             title={t('Save as a .vcf file')}

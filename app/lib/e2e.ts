@@ -236,7 +236,7 @@ export type Erase = { all: true } | { tag: string };
 export type Reaction = { tag: string; emoji: string };
 
 // The most tags one message says came, or were read.
-const MAX_TAGS = 200;
+export const MAX_TAGS = 200;
 
 /** Seconds a chat shows open to a contact after writing to them, and after saying it is open. */
 export const ONLINE_AFTER_WRITE = 120;
@@ -1249,8 +1249,8 @@ function readsAs(m: Message): boolean {
 // which is not their phone. Nor of a chat that appears offline, which is shown nothing of them.
 function heardBack(contact: Contact, message: Pick<Message, 'got' | 'read' | 'on'>, phone: boolean, now = Date.now()): Contact {
   if (message.got.length + message.read.length === 0) return contact;
-  const { unheard: _unheard, unheardPut: _put, ...rest } = contact;
-  if (contact.hide || !phone) return contact.unheard === undefined && contact.unheardPut === undefined ? contact : rest;
+  const { unheard: _unheard, unheardPut: _put, filed: _filed, ...rest } = contact;
+  if (contact.hide || !phone) return contact.unheard === undefined && contact.unheardPut === undefined && contact.filed === undefined ? contact : rest;
   return { ...rest, gotAt: now, ...(message.on > 0 ? {} : { gotAway: now }) };
 }
 
@@ -3212,6 +3212,24 @@ export class E2E {
    */
   readDue(): string[] {
     return this.data.contacts.filter((contact) => !contact.hide && !contact.request && contact.heldRead.length > 0).map((contact) => contact.identity);
+  }
+
+  /** What is kept as having come from a contact whose chat appears offline, and not told yet. */
+  heldGot(identity: string): string[] {
+    return [...(this.find(identity)?.heldGot ?? [])];
+  }
+
+  /** How many packets for a contact went to files carried by hand since word last came that one of this chat's reached them (Contact.filed). */
+  filed(identity: string): number {
+    return this.find(identity)?.filed ?? 0;
+  }
+
+  /** `count` more packets for a contact go to a file carried by hand: kept before they are sealed. */
+  addFiled(identity: string, count: number): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (contact && count > 0) await this.save(this.withContact({ ...contact, filed: (contact.filed ?? 0) + count }));
+    });
   }
 
   /** What is kept as read for a contact and not told yet. */

@@ -825,3 +825,33 @@ before. An Erevos from before reads the poll and leaves `w` out. The answers go 
 - **Off the phone:** an agreed appointment is kept among the owner's notes, which go to their linked devices as notes do
   (docs/sync.md). Whether it shows in the open Agenda, from hidden chats, is kept inside them; the open Agenda then holds only
   “Busy” or the name written there, and the time.
+
+## 13. Messages in a file carried by hand (`app/lib/stick.ts`, `app/lib/stick-chats.ts`)
+
+What waits for one contact can be written to a file, to carry on a USB stick or a memory card where no server is
+reached. It holds the packets a server would have carried (§4 to §6), each message sealed anew in the chat's
+conversation, and for a photo or file its chunks as they are kept and as a server would store them, each encrypted with
+the file's own key. That key is only inside the message that names the file. Nothing new is encrypted for the file, and
+it has no key or password of its own.
+
+```
+'E' 'U' | version (1) | records
+record:  kind (1) | length (4, big-endian) | bytes
+  1  a packet, in the order they were sealed
+  2  a chunk: transfer (8) | index (4) | the chunk as encrypted
+  3  the SHA-256 of everything before this record; the last
+```
+
+- **Read whole first.** The hash is compared before any packet is opened, as opening one spends its key. Of a file cut
+  short or damaged nothing is opened. The hash is for damage only: whoever changes a file can make a new one, and then
+  each packet and chunk fails by itself (XChaCha20-Poly1305, §1).
+- **What a finder sees.** That it is such a file, how many packets and chunks it holds and how large. Not for whom it
+  is, nor any words, names or times. Its name says when it was written. Of a chat not answered yet it also holds the
+  first packet, which is not encrypted itself (§3): it shows the writer's identity key, so who already has that key, a
+  contact of theirs or whoever saw their code, can tell by whom it is. Once they answered, no file holds it.
+- **Nothing is marked as sent.** The messages wait as before and may also go by a server. The other phone shows each
+  once, by its tag. A file written back says which of theirs came by file (`got`), which ends the wait.
+- **Lost files.** Each file moves the sending chain on, and the other side passes over at most 1000 messages (§5). One
+  file holds at most 400 packets, and all files since word last came back at most 600.
+- A file's chunks are kept only once its message opened, each opened with the key first; a file not whole is not kept.
+

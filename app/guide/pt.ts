@@ -1688,6 +1688,16 @@ inicial e numa citação (ali como ▒▒▒).
   máximo; não a partir de conversas ocultas, e é feita no celular, não num dispositivo ligado.
   Para uma impressora barata ou um papel que pode amassar, **Em 2 códigos** (até 4, conforme o tamanho) coloca o mesmo
   em códigos menores que são lidos com mais segurança, em qualquer ordem: de uma foto de todos ou um depois do outro.
+- **Mensagens num pendrive:** em **+**, **Num pendrive** escreve tudo o que espera por um contato, também fotos,
+  mensagens de voz e arquivos, num arquivo criptografado de ponta a ponta, numa pasta que você escolhe a cada vez: um
+  pendrive, um cartão de memória. Entregue em mãos onde não há internet. Só o {=Erevos} da pessoa abre, em
+  **Contatos** → **⋯** → **Abrir mensagens de um arquivo**. As mensagens continuam esperando na sua conversa e vão
+  sozinhas assim que houver um caminho, e aparecem uma vez só, chegue o que chegar primeiro: um pendrive perdido não
+  perde nada. Se nunca houver um caminho, um arquivo escrito de volta diz quais chegaram, e essas não esperam mais.
+  Ejete o pendrive antes de tirar: de um arquivo cortado nada abre. Quem encontrar não consegue ler, mas vê que contém
+  mensagens criptografadas, quantas e de que tamanho. Se a pessoa ainda não respondeu, quem já tem o seu código de
+  contato também consegue saber que vem de você. Cerca de 400 mensagens no máximo num arquivo, e não a partir de
+  conversas ocultas, grupos ou um dispositivo ligado.
 
 **Por quê:** uma marca digitada nas palavras viaja nelas, dentro da criptografia, sem nada ao lado que a distinga.
 

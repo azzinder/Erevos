@@ -80,6 +80,7 @@ function phoneOnline(): boolean | undefined {
 import { onShownEnded } from './last-seen';
 import { ownQueueRead } from './own-read';
 import { fitsPaper, PAPER_FIRST_MOST, paperOf } from './paper';
+import { carriedFile } from './stick';
 
 // Messages that come while a space is open, whatever screen shows. The chat screen takes them
 // itself while it is open, and holds this meanwhile (holdReceiver). Otherwise this looks at the
@@ -647,6 +648,32 @@ export async function sealPaper(identity: string, text: string, tag: string): Pr
   return { code, lasts: sealed.timer };
 }
 
+/**
+ * Opens what a file carried by hand holds (lib/stick-chats.ts): `run` opens its packets one by one,
+ * in turn with what comes nearby. That they came is said once after the last, by the ways there
+ * are, without waiting for it: with no internet each try takes a while.
+ */
+export function openCarried<T>(run: (open: (packet: Uint8Array) => Promise<Received | null>) => Promise<T>): Promise<T> {
+  const next = nearbyTurn.catch(() => undefined).then(() => run((packet) => openHere(null, packet, false, true)));
+  nearbyTurn = next.catch(() => undefined);
+  const say = async () => {
+    await sendReceipts(await spaceChats(), lastPlace, nearbyState);
+    if (Object.keys(nearbyState.receipts).length > 0) lookNow();
+  };
+  next.then(say, say).catch(() => undefined);
+  return next;
+}
+
+/** Where this phone's queue is, as the last look found it, for what is sealed to be carried by hand. */
+export function carryPlace(): { here: Where; senderHex: string } {
+  return { here: lastPlace?.here ?? { relay: '', relayKey: '' }, senderHex: lastPlace?.queue.senderHex ?? '' };
+}
+
+/** What came from a contact nearby or on Nostr and could not be said yet to have come. */
+export function unsaidReceipts(identity: string): string[] {
+  return [...(nearbyState.receipts[`${CONTACT_PREFIX}${identity}`] ?? [])];
+}
+
 /** Has the chat screen open what comes nearby itself (`taker`), until the function it gives is called. */
 export function takeNearby(taker: NearbyTaker): () => void {
   nearbyTaker = taker;
@@ -655,7 +682,7 @@ export function takeNearby(taker: NearbyTaker): () => void {
   };
 }
 
-async function openHere(link: string | null, packet: Uint8Array, nostr = false): Promise<Received | null> {
+async function openHere(link: string | null, packet: Uint8Array, nostr = false, stick = false): Promise<Received | null> {
   if (!hasCore()) {
     if (link) nearby.hold(packet);
     return null;
@@ -684,12 +711,14 @@ async function openHere(link: string | null, packet: Uint8Array, nostr = false):
   if (!link) nearby.dropHeld(packet);
   if (received.kind === 'message' && link && link !== SMS_LINK) nearby.heardOn(received.identity, link);
   const came = cameBefore(chats, received);
-  const changed = await keep(chats, received, nearbyState, nostr, Nearby.routeOf(link));
+  const changed = await keep(chats, received, nearbyState, nostr, stick ? 'stick' : Nearby.routeOf(link));
   if (came) {
     messageListeners.forEach((listener) => listener(came));
     if (came.group) await takeGroupSignal(came.identity, came.group, came.request).catch(() => undefined);
   }
   if (changed) listeners.forEach((listener) => listener());
+  // Of a file carried by hand, once for all it holds (openCarried).
+  if (stick) return came ?? received;
   await sendReceipts(chats, lastPlace, nearbyState);
   // What could not be said now goes with the next look (withNearby), which does not wait at the relay first.
   if (Object.keys(nearbyState.receipts).length > 0) lookNow();
@@ -1035,10 +1064,11 @@ async function keep(chats: SpaceChats, received: Received, state: State, nostr =
     if (whole && !twice) await add({ voice: await saveClip(whole.audio, whole.ms) });
   }
   if (received.file) {
-    // Straight from their phone, it may be here already (lib/space-straight.ts); said to be and not,
+    // In the file carried by hand being opened (lib/stick.ts), it is taken from there. Straight
+    // from their phone, it may be here already (lib/space-straight.ts); said to be and not,
     // it is asked for again, and nothing of the message is kept until then. Hidden chats closed
     // meanwhile ask nothing of anyone: a line says a file did not get here.
-    const file = twice ? null : cameRef(identity, received.file, tag, ofPlace);
+    const file = twice ? null : ((await carriedFile(received.file)) ?? cameRef(identity, received.file, tag, ofPlace));
     if (file || twice) await add(file ? { file } : {});
     else if (ofPlace) await add({ text: t('A file of {size} did not get here. Ask them to send it again.', { size: fileSize(received.file.size) }) });
   }
