@@ -245,6 +245,9 @@ phones**; hidden chats ask that from the list too. A chat locked with a PIN show
   who or what.} A button tapped again shows its screen again, also after
   you chose another tab there. Its words follow Erevos's language. **Settings** → **Appearance** → **Widget** sets the
   order of its buttons, and its icon set, colours and layout.
+- **Quick note**, a second widget on Android: one line with a pencil. Tap it and, after your password, an empty note of
+  **Chat with myself** opens, ready to write. You do not write on the home screen itself, and it never shows your notes
+  or how many they are. It takes the icons and colours of the Erevos widget.
 - **The orange lock** at the top locks Erevos at once when a password is set, or opens the lock settings when not.
 - **The three dots** open the rest:
 
@@ -368,6 +371,11 @@ with chats.
   shown, all of them or the folder chosen, as a .jex for Joplin or a .zip of Markdown, with their photos and files, where
   you pick: there the file is outside Erevos, not encrypted. Notes locked with a PIN and voice messages stay in Erevos,
   and the notes of hidden chats are not saved out. Compatible with Joplin, made by no one of it; no network is used. Photos brought in are cleaned of where, when and with what they were taken, as every photo is; a HEIC comes in as a file.
+- **As a web page:** **⤓** → **Save as a web page (.html)** writes the notes shown, all or the folder chosen, in one file with
+  their photos and drawings inside, in the order of the Timeline. Any browser opens it, with no internet, and prints it.
+  First it warns you: the page is not encrypted, and anyone who has the file reads it. Notes locked with a PIN, voice
+  messages, files that are not photos, and events stay in Erevos, and photos of over 50 MB together do not all fit:
+  Erevos says how many stayed. Not for the notes of hidden chats.
 - **Drawing:** **+** → **Drawing** opens a white page to draw or write on with a finger or a pen: six inks, four pens
   (the finest for handwriting), **Eraser** (a touch takes a whole stroke), **Undo**, **Redo** and **Erase all**.
   **Keep** keeps it as a note that stays a drawing: a tap, or **Draw on it** in its menu, opens it to draw on again, and
@@ -385,9 +393,22 @@ carries them only sealed.
 - [~] **From other chats:** a message of {+a Matrix, XMPP, Nostr or }{-an }SMS {+chat}{-conversation} can come here too, with a reminder: **Remind
   me** in its menu.
 
+### The Timeline {#timeline}
+
+**Timeline**, at the top of Chat with myself, shows a year of your notes on one page, month by month, in the order you
+wrote them. Each has its day, its first words and its folder; tap one to go to it in **Notes**.
+
+- **The year:** the arrows go to the other years that have notes. The bars under it are the twelve months, taller where
+  you wrote more: tap one to go there. Coming back from a note, the page is where you left it.
+- **A folder:** choose one in the strip above and only its notes show, in the bars too.
+- **A note is on the day it was written**, also when you change it later or it has a reminder; what is ahead of you is in
+  the [Agenda](#agenda). A note locked with a PIN shows only that it is one.
+
+The Timeline is drawn on your device from the notes you have: it keeps nothing of its own and sends nothing.
+
 ### The Agenda {#agenda}
 
-Chat with myself has two tabs at the top: **Notes**, as above, and **Agenda**, which shows what is ahead of you by day.
+Chat with myself has three tabs at the top: **Notes** and **Timeline**, as above, and **Agenda**, which shows what is ahead of you by day.
 It holds the events you write, the notes that have a reminder, and the appointments you agree in your chats. All of it
 stays encrypted in the space, as your notes do, and goes only to your own linked devices.
 

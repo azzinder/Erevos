@@ -273,6 +273,9 @@ masquées le demandent aussi depuis la liste. Une discussion verrouillée par un
   **Contacts**, après le mot de passe comme tout lien. Au-dessus de **Messages**, il montre combien il y a de nouveaux
   messages, jamais de qui ni quoi.} Un bouton touché de nouveau montre de nouveau son écran, même après que tu as choisi un autre onglet
   là-bas. Ses mots suivent la langue d’Erevos. **Réglages** → **Apparence** → **Widget** définit l’ordre de ses boutons, ainsi que son jeu d’icônes, ses couleurs et sa disposition.
+- **Note rapide**, un second widget sur Android : une ligne avec un crayon. Touche-la et, après ton mot de passe, une note vide de la
+  **Discussion avec moi-même** s’ouvre, prête à écrire. On n’écrit pas sur l’écran d’accueil lui-même, et il ne montre jamais tes notes
+  ni leur nombre. Il prend les icônes et les couleurs du widget d’Erevos.
 - **Le cadenas orange** en haut verrouille Erevos aussitôt quand un mot de passe est défini, ou ouvre les réglages du
   verrou sinon.
 - **Les trois points** ouvrent le reste :
@@ -416,6 +419,11 @@ fichiers et messages vocaux, comme pour les discussions.
   Markdown, avec leurs photos et fichiers, là où tu choisis : là, le fichier est hors d’Erevos, non chiffré. Les notes
   verrouillées par un PIN et les messages vocaux restent dans Erevos, et les notes des discussions cachées ne sont pas
   enregistrées dehors. Compatible avec Joplin, sans que personne de Joplin l’ait fait ; aucun réseau n’est utilisé. Les photos importées sont nettoyées de l’endroit, de l’heure et de l’appareil de la prise, comme toute photo ; un HEIC arrive comme fichier.
+- **En page web :** **⤓** → **Enregistrer en page web (.html)** écrit les notes affichées, toutes ou le dossier choisi, dans un
+  fichier avec leurs photos et dessins dedans, dans l’ordre de la Chronologie. N’importe quel navigateur l’ouvre, sans internet, et l’imprime.
+  Il te prévient d’abord : la page n’est pas chiffrée, et quiconque a le fichier la lit. Les notes verrouillées par un PIN, les messages
+  vocaux, les fichiers qui ne sont pas des photos et les événements restent dans Erevos, et des photos de plus de 50 Mo ensemble ne tiennent pas toutes :
+  Erevos dit combien sont restées. Pas pour les notes des discussions cachées.
 - **Dessin :** **+** → **Dessin** ouvre une page blanche pour dessiner ou écrire du doigt ou au stylet : six encres,
   quatre traits (le plus fin pour écrire à la main), **Gomme** (une touche enlève un trait entier), **Annuler**,
   **Rétablir** et **Tout effacer**. **Garder** le garde comme une note qui reste un dessin : un toucher, ou **Dessiner
@@ -434,9 +442,22 @@ appareils, chiffrées de bout en bout entre eux comme tes discussions : le serve
 - [~] **Depuis d’autres discussions :** un message d’une {+discussion Matrix, XMPP, Nostr ou }{-conversation }SMS peut aussi venir ici, avec
   un rappel : **Me rappeler** dans son menu.
 
+### La Chronologie {#timeline}
+
+**Chronologie**, en haut de la Discussion avec moi-même, montre une année de tes notes sur une page, mois par mois, dans
+l’ordre où tu les as écrites. Chacune a son jour, ses premiers mots et son dossier ; touche-en une pour y aller dans **Notes**.
+
+- **L’année :** les flèches vont aux autres années qui ont des notes. Les barres dessous sont les douze mois, plus hautes là où
+  tu as écrit davantage : touche-en une pour y aller. Au retour d’une note, la page est là où tu l’as laissée.
+- **Un dossier :** choisis-en un dans la bande au-dessus et seules ses notes s’affichent, dans les barres aussi.
+- **Une note est au jour où elle a été écrite**, même si tu la modifies plus tard ou si elle a un rappel ; ce qui t’attend est dans
+  l’[Agenda](#agenda). Une note verrouillée par un PIN montre seulement qu’elle l’est.
+
+La Chronologie est dessinée sur ton appareil à partir des notes que tu as : elle ne garde rien à elle et n’envoie rien.
+
 ### L’Agenda {#agenda}
 
-La Discussion avec moi-même a deux onglets en haut : **Notes**, comme ci-dessus, et **Agenda**, qui montre jour par jour ce qui t’attend.
+La Discussion avec moi-même a trois onglets en haut : **Notes** et **Chronologie**, comme ci-dessus, et **Agenda**, qui montre jour par jour ce qui t’attend.
 Il contient les événements que tu écris, les notes avec un rappel et les rendez-vous convenus dans tes discussions. Tout
 reste chiffré dans l’espace, comme tes notes, et ne va qu’à tes propres appareils liés.
 

@@ -184,6 +184,16 @@ export function linkMove(href: string, top: { path: string; hidden: boolean }): 
   return 'params';
 }
 
+/**
+ * A link that asks for an empty note (the quick note widget's, erevos://myself?write=1) with `opened`,
+ * which changes each time: a second press asks again, and the screen drawn again, as after the
+ * password, does not ask again for the one it took. Any other link as it is.
+ */
+export function linkOnce(href: string, now = Date.now()): string {
+  const { path, params } = linkParts(href);
+  return path === '/myself' && params.write === '1' && !params.opened ? `${href}&opened=${now}` : href;
+}
+
 /** A link's details as its screen is opened again ('back'): with `opened`, which changes each time. */
 export function screenParams(href: string, now = Date.now()): Record<string, string> {
   return { ...linkParts(href).params, opened: String(now) };

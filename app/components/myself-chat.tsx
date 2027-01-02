@@ -64,6 +64,7 @@ import { MyselfFace } from './myself-face';
 import { DrawingSheet, DrawnPage } from './drawing-sheet';
 import { NoteEditor, NoteText, type NoteEdit } from './note-text';
 import { PasswordSheet } from './PasswordSheet';
+import { Timeline, type TimelinePlace } from './timeline';
 import { Button, Chip, Input, Row, Sheet, Text } from './ui';
 import { plainError } from '../lib/error-text';
 
@@ -136,12 +137,16 @@ function goBack() {
 
 type Picked = { name: string; mime: string; source: Source; w?: number; h?: number; close?: () => void };
 
+/** The press of the quick note widget taken last (`write`): drawn again, the chat does not take it again. */
+let written = '';
+
 /**
  * Chat with myself, the open space's (app/myself.tsx), or a hidden place's, `at`, within its chats
  * (app/chat.tsx), which goes back with `onBack` and is already clear of the keyboard. Its own look,
- * and how to keep a new one, goes to `onLook`, for the screen that draws the chat in it.
+ * and how to keep a new one, goes to `onLook`, for the screen that draws the chat in it. With
+ * `write`, a press of the quick note widget, a new note is being written as it opens, once for each.
  */
-export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS }: { at?: NotesAt; onBack?: () => void; onLook: (chat: ChatLook | null) => void; show?: string; chats?: AgendaChats }) {
+export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPEN_CHATS }: { at?: NotesAt; onBack?: () => void; onLook: (chat: ChatLook | null) => void; show?: string; write?: string; chats?: AgendaChats }) {
   const styles = useStyles(makeStyles);
   const where = useRef(at);
   where.current = at;
@@ -157,7 +162,9 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
   const [notes, setNotes] = useState<Note[] | null>(null);
   // The notes, or the Agenda (components/agenda.tsx), where those that are events show; the notes of
   // which it tells as missed: what came unseen before this opened, which marks it as seen.
-  const [part, setPart] = useState<'notes' | 'agenda'>('notes');
+  const [part, setPart] = useState<'notes' | 'timeline' | 'agenda'>('notes');
+  // Where the Timeline (components/timeline.tsx) was left, for as long as this chat is open.
+  const timelineAt = useRef<TimelinePlace | null>(null);
   const [missed, setMissed] = useState<ReadonlySet<string>>(NONE_MISSED);
   const [show, setShow] = useState(asked);
   useEffect(() => setShow(asked), [asked]);
@@ -190,6 +197,16 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
   const [viewing, setViewing] = useState<FileRef | null>(null);
   // A note being written or changed in its sheet (#231).
   const [editing, setEditing] = useState<NoteEdit | null>(null);
+  // Asked for a new note (the widget's, erevos://myself?write=1): an empty one opens, in no folder;
+  // over one being written already, that one stays as it is.
+  useEffect(() => {
+    if (!write || write === written) return;
+    written = write;
+    setFolder(null);
+    setPart('notes');
+    partChosen.current = true;
+    setEditing((was) => was ?? { id: null, text: '' });
+  }, [write]);
   // A drawing being made (`note` null) or drawn on again (#231 phase Δ), and what it opened with.
   const [drawingFor, setDrawingFor] = useState<{ note: Note | null; from: Stroke[] | null } | null>(null);
   // The search in the chat, and what it looks for; a note shown lit for a moment (one the home screen's search found).
@@ -308,7 +325,8 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
   useEffect(() => {
     if (!show || !notes || shownOnce.current === show || !notes.some((note) => note.id === show && !note.ev)) return;
     shownOnce.current = show;
-    setFolder(null);
+    // The folder shown stays when the note is in it, as one tapped in the Timeline may be.
+    setFolder((shown) => (shown !== null && notes.some((note) => note.id === show && note.folder === shown) ? shown : null));
     setSearching(false);
     setLit(show);
     // Once All's list is drawn anew (it is keyed by what it shows); the times run on, whatever else changes meanwhile.
@@ -798,8 +816,9 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
   }
 
   // The notes shown (all, or the folder chosen) saved as a Joplin export or Markdown, outside Erevos.
-  async function saveAs(kind: 'jex' | 'md') {
+  async function saveAs(kind: 'jex' | 'md' | 'page') {
     setFiling(false);
+    if (kind === 'page' && !(await confirm(t('Save as a web page?'), t('The page is not encrypted: anyone who has the file reads your notes and sees their photos, on any computer. Notes locked with a PIN, voice messages, files that are not photos, and events stay in Erevos.'), t('Save the page')))) return;
     setFilingBusy(true);
     try {
       const made = await notesFile(kind, folder, where.current);
@@ -812,7 +831,7 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
         say(
           [
             t('Saved in {where}. There it is outside Erevos, not encrypted.', { where: saved }),
-            made.left > 0 ? plural(made.left, '{n} note stayed in Erevos: locked with a PIN, a voice message, or with a file too large.', '{n} notes stayed in Erevos: locked with a PIN, voice messages, or with files too large.') : '',
+            made.left === 0 ? '' : kind === 'page' ? plural(made.left, '{n} note stayed in Erevos, or went without its file: locked with a PIN, a voice message, or a file that is not a photo or was too large.', '{n} notes stayed in Erevos, or went without their files: locked with a PIN, voice messages, or files that are not photos or were too large.') : plural(made.left, '{n} note stayed in Erevos: locked with a PIN, a voice message, or with a file too large.', '{n} notes stayed in Erevos: locked with a PIN, voice messages, or with files too large.'),
           ]
             .filter(Boolean)
             .join(' '),
@@ -1037,15 +1056,15 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
           >
             {searching ? <CloseIcon color={colors.text} size={22} /> : <SearchIcon color={colors.text} size={22} />}
           </IconButton>
+          {part !== 'agenda' ? (
+            <IconButton label={t('Notes in and out')} onPress={() => !filingBusy && setFiling(true)}>
+              <DownloadIcon color={filingBusy ? colors.textMuted : colors.text} size={22} />
+            </IconButton>
+          ) : null}
           {part === 'notes' ? (
-          <>
-          <IconButton label={t('Joplin and Markdown')} onPress={() => !filingBusy && setFiling(true)}>
-            <DownloadIcon color={filingBusy ? colors.textMuted : colors.text} size={22} />
-          </IconButton>
           <IconButton label={t('New folder')} onPress={() => setNaming({ from: null, name: '' })}>
             <FolderIcon color={colors.text} size={22} />
           </IconButton>
-          </>
           ) : null}
           <IconButton label={t('Chat look')} onPress={() => setStyling(true)}>
             <ContrastIcon color={colors.text} size={22} />
@@ -1053,7 +1072,7 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
         </View>
         {searching ? null : (
           <View style={styles.search}>
-            <Segments items={[{ key: 'notes', label: t('Notes') }, { key: 'agenda', label: t('Agenda'), ...(missed.size > 0 && part === 'notes' && (notes ?? []).some((note) => note.ev && missed.has(note.id)) ? { dot: t('Missed') } : {}) }]} current={part} onPick={setPart} />
+            <Segments items={[{ key: 'notes', label: t('Notes') }, { key: 'timeline', label: t('Timeline') }, { key: 'agenda', label: t('Agenda'), ...(missed.size > 0 && part !== 'agenda' && (notes ?? []).some((note) => note.ev && missed.has(note.id)) ? { dot: t('Missed') } : {}) }]} current={part} onPick={setPart} />
           </View>
         )}
         {searching ? (
@@ -1061,7 +1080,7 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
             <Input value={query} onChangeText={setQuery} placeholder={t('Search notes')} accessibilityLabel={t('Search notes')} autoFocus returnKeyType="search" style={{ minHeight: 44, paddingVertical: 8 }} />
           </View>
         ) : null}
-        {folders.length > 0 && !finding && part === 'notes' ? (
+        {folders.length > 0 && !finding && part !== 'agenda' ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.strip} contentContainerStyle={styles.folders}>
             <Chip label={t('All notes')} selected={folder === null} onPress={() => setFolder(null)} />
             {folders.map((name) => (
@@ -1091,6 +1110,21 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
           chats={chats}
           onSaid={say}
           show={show}
+          onNote={(id) => {
+            shownOnce.current = null;
+            setPart('notes');
+            setShow(id);
+          }}
+        />
+      ) : null}
+      {part === 'timeline' && notes !== null ? (
+        <Timeline
+          notes={notes}
+          folder={folder}
+          place={timelineAt.current}
+          onPlace={(place) => {
+            timelineAt.current = place;
+          }}
           onNote={(id) => {
             shownOnce.current = null;
             setPart('notes');
@@ -1148,7 +1182,7 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
       </View>
       ) : null}
       {said ? (
-        <Text variant="caption" color={failed ? colors.danger : undefined} tone={failed ? undefined : 'muted'} style={[styles.said, part === 'agenda' && { paddingVertical: space.sm }]}>
+        <Text variant="caption" color={failed ? colors.danger : undefined} tone={failed ? undefined : 'muted'} style={[styles.said, part !== 'notes' && { paddingVertical: space.sm }]}>
           {said}
         </Text>
       ) : null}
@@ -1171,7 +1205,7 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
       ) : null}
       <MessageMenu key={`menu-${menuTurn}`} visible={menuFor !== null} onClose={() => setMenuFor(null)} line={menuFor ? noteLine(menuFor) : ''} mine actions={menuFor ? actionsOf(menuFor) : []} />
       <ChatLookSheet visible={styling} onClose={() => setStyling(false)} name={t('Chat with myself')} chat={lookChat} />
-      <Sheet visible={filing} onClose={() => setFiling(false)} title={t('Joplin and Markdown')}>
+      <Sheet visible={filing} onClose={() => setFiling(false)} title={t('Notes in and out')}>
         <Button title={t('Bring in notes')} onPress={() => void bringIn()} />
         <Text variant="caption" tone="muted">
           {t('From a Joplin export (.jex), or Markdown: a .md file, or a .zip of them in folders.')}
@@ -1179,7 +1213,14 @@ export function MyselfChat({ at, onBack, onLook, show: asked, chats = OPEN_CHATS
         {/* Out only from the space's notes: a file of a hidden place's would show it is there. */}
         {(where.current?.place.holder ?? 'space') === 'space' ? (
           <>
+            <View style={{ height: space.xs }} />
+            <Button title={t('Save as a web page (.html)')} kind="secondary" onPress={() => void saveAs('page')} />
+            <Text variant="caption" tone="muted">
+              {t('In the order they were written, with their photos, to read or print on any computer.')}
+            </Text>
+            <View style={{ height: space.xs }} />
             <Button title={t('Save as Joplin (.jex)')} kind="secondary" onPress={() => void saveAs('jex')} />
+            <View style={{ height: space.xs }} />
             <Button title={t('Save as Markdown (.zip)')} kind="secondary" onPress={() => void saveAs('md')} />
             <Text variant="caption" tone="muted">
               {t('The notes shown: all of them, or the folder chosen. The file is outside Erevos, not encrypted: anyone who has it reads them.')}

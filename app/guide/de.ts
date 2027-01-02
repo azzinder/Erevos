@@ -275,6 +275,9 @@ fragen das auch aus der Liste. Ein Chat mit PIN zeigt es erst, wenn er offen ist
   erneut angetippte Taste zeigt ihren Bildschirm wieder, auch nachdem du dort einen anderen Tab gewählt hast. Seine
   Wörter folgen der Sprache von Erevos. **Einstellungen** → **Darstellung** → **Widget** legt die Reihenfolge seiner
   Tasten fest, dazu seinen Symbolsatz, seine Farben und seine Anordnung.
+- **Schnelle Notiz**, ein zweites Widget auf Android: eine Zeile mit einem Stift. Tippe darauf, und nach deinem Passwort
+  öffnet sich eine leere Notiz im **Chat mit mir selbst**, bereit zum Schreiben. Auf dem Startbildschirm selbst schreibst du nicht, und es zeigt
+  nie deine Notizen oder wie viele es sind. Es nimmt die Symbole und Farben des Erevos-Widgets.
 - **Das orange Schloss** oben sperrt Erevos sofort, wenn ein Passwort festgelegt ist, oder öffnet sonst die
   Sperreinstellungen.
 - **Die drei Punkte** öffnen den Rest:
@@ -418,6 +421,11 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   oder als .zip mit Markdown, mit ihren Fotos und Dateien, wo du willst: dort ist die Datei außerhalb von Erevos, nicht
   verschlüsselt. Mit PIN gesperrte Notizen und Sprachnachrichten bleiben in Erevos, und die Notizen versteckter Chats
   werden nicht gespeichert. Kompatibel mit Joplin, von niemandem von Joplin gemacht; kein Netz wird benutzt. Geholte Fotos werden wie jedes Foto von Ort, Zeit und Gerät der Aufnahme befreit; ein HEIC kommt als Datei.
+- **Als Webseite:** **⤓** → **Als Webseite speichern (.html)** schreibt die gezeigten Notizen, alle oder den gewählten Ordner, in
+  eine Datei, mit ihren Fotos und Zeichnungen darin, in der Reihenfolge der Zeitleiste. Jeder Browser öffnet sie ohne Internet und druckt sie.
+  Zuerst warnt es dich: Die Seite ist nicht verschlüsselt, und wer die Datei hat, liest sie. Mit PIN gesperrte Notizen,
+  Sprachnachrichten, Dateien, die keine Fotos sind, und Ereignisse bleiben in Erevos, und Fotos von zusammen über 50 MB passen nicht alle hinein:
+  Erevos sagt, wie viele geblieben sind. Nicht für die Notizen versteckter Chats.
 - **Zeichnung:** **+** → **Zeichnung** öffnet eine weiße Seite zum Zeichnen oder Schreiben mit dem Finger oder einem
   Stift: sechs Farben, vier Stifte (der feinste für Handschrift), **Radierer** (eine Berührung nimmt einen ganzen
   Strich), **Rückgängig**, **Wiederholen** und **Alles löschen**. **Behalten** behält sie als Notiz, die eine Zeichnung
@@ -437,9 +445,22 @@ Der Server trägt sie nur verschlüsselt.
 - [~] **Aus anderen Chats:** Eine Nachricht aus {+einem Matrix-, XMPP-, Nostr- oder }{-einer }SMS-{+Chat}{-Unterhaltung} kann auch hierher kommen, mit
   einer Erinnerung: **Erinnern** in ihrem Menü.
 
+### Die Zeitleiste {#timeline}
+
+**Zeitleiste**, oben im Chat mit mir selbst, zeigt ein Jahr deiner Notizen auf einer Seite, Monat für Monat, in der
+Reihenfolge, in der du sie geschrieben hast. Jede hat ihren Tag, ihre ersten Wörter und ihren Ordner; tippe auf eine, um in **Notizen** zu ihr zu gehen.
+
+- **Das Jahr:** Die Pfeile führen zu den anderen Jahren mit Notizen. Die Balken darunter sind die zwölf Monate, höher, wo
+  du mehr geschrieben hast: Tippe auf einen, um hinzugehen. Kommst du von einer Notiz zurück, ist die Seite, wo du sie verlassen hast.
+- **Ein Ordner:** Wähle einen in der Leiste darüber, und nur seine Notizen erscheinen, auch in den Balken.
+- **Eine Notiz steht am Tag, an dem sie geschrieben wurde**, auch wenn du sie später änderst oder sie eine Erinnerung hat; was vor dir
+  liegt, steht in der [Agenda](#agenda). Eine mit PIN gesperrte Notiz zeigt nur, dass sie eine ist.
+
+Die Zeitleiste wird auf deinem Gerät aus den Notizen gezeichnet, die du hast: Sie behält nichts Eigenes und sendet nichts.
+
 ### Die Agenda {#agenda}
 
-Der Chat mit mir selbst hat oben zwei Reiter: **Notizen**, wie oben beschrieben, und **Agenda**, die nach Tagen zeigt, was vor dir liegt.
+Der Chat mit mir selbst hat oben drei Reiter: **Notizen** und **Zeitleiste**, wie oben beschrieben, und **Agenda**, die nach Tagen zeigt, was vor dir liegt.
 Sie enthält die Ereignisse, die du schreibst, die Notizen mit Erinnerung und die Termine, die du in deinen Chats vereinbarst. Alles
 bleibt verschlüsselt im Space, wie deine Notizen, und geht nur an deine eigenen verknüpften Geräte.
 

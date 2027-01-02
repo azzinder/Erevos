@@ -31,5 +31,15 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/erevos_widget_info" />
     </receiver>
+    <!-- The quick note widget (NoteWidget.kt): a line that opens an empty note, behind the password. -->
+    <receiver
+      android:name="expo.modules.erevoswidget.NoteWidget"
+      android:exported="true"
+      android:label="@string/erevos_note_widget_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/erevos_note_widget_info" />
+    </receiver>
   </application>
 </manifest>

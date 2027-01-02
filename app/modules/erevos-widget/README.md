@@ -31,6 +31,10 @@ Expo native module for Erevos's widget on the phone's home screen. Android only.
   background.
 - **In the app's language.** Its words follow Erevos's language (the `erevos-lang` preferences); the widget's name
   in the phone's list of widgets follows the phone's.
+- **A second widget, Quick note** (`NoteWidget.kt`): one line, as a field to write in, that opens an empty note for
+  Chat with myself (erevos://myself?write=1), behind the password like any link. Nothing is typed on the home screen,
+  and nothing of the notes, nor how many there are, shows there. It takes the icon set and colour above, always as a
+  capsule, is drawn again with the first widget, and is never woken by the clock.
 - **A number on each launcher icon** (`IconNumbers.kt`), where the launcher takes one for each icon: Huawei's and
   Honor's (`change_badge` on their `…launcher.settings/badge/` provider, with the alias's class name; their
   `CHANGE_BADGE` permission). Each time the widget counts, with or without a widget on the home screen, the icon of

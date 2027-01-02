@@ -263,6 +263,9 @@ com um PIN só mostra isso quando está aberta.
   quem nem o quê.} Um botão tocado de novo mostra a tela dele
   de novo, também depois de você ter escolhido outra aba ali. As palavras dele seguem o idioma do Erevos.
   **Configurações** → **Aparência** → **Widget** define a ordem dos botões dele, e o conjunto de ícones, as cores e a disposição.
+- **Nota rápida**, um segundo widget no Android: uma linha com um lápis. Toque nela e, depois da sua senha, abre uma nota vazia da
+  **Conversa comigo**, pronta para escrever. Na própria tela inicial não se escreve, e ele nunca mostra as suas notas
+  nem quantas são. Ele usa os ícones e as cores do widget do Erevos.
 - **O cadeado laranja** no topo bloqueia o Erevos na hora quando há uma senha definida, ou abre as configurações de
   bloqueio quando não há.
 - **Os três pontos** abrem o resto:
@@ -401,6 +404,11 @@ conversas.
   arquivos, onde você escolher: lá o arquivo fica fora do Erevos, sem criptografia. Notas bloqueadas com PIN e mensagens
   de voz ficam no Erevos, e as notas das conversas ocultas não são salvas fora. Compatível com o Joplin, sem que ninguém
   do Joplin o tenha feito; nenhuma rede é usada. As fotos trazidas são limpas de onde, quando e com o que foram tiradas, como toda foto; um HEIC entra como arquivo.
+- **Como página web:** **⤓** → **Salvar como página web (.html)** escreve as notas mostradas, todas ou a pasta escolhida, em um
+  arquivo com as fotos e os desenhos delas dentro, na ordem da Linha do tempo. Qualquer navegador abre, sem internet, e imprime.
+  Antes avisa você: a página não tem criptografia e quem tiver o arquivo a lê. Notas bloqueadas com PIN, mensagens de
+  voz, arquivos que não são fotos e eventos ficam no Erevos, e fotos de mais de 50 MB no total não cabem todas:
+  o Erevos diz quantas ficaram. Não para as notas das conversas ocultas.
 - **Desenho:** **+** → **Desenho** abre uma página branca para desenhar ou escrever com o dedo ou uma caneta: seis
   cores, quatro traços (o mais fino para escrever à mão), **Borracha** (um toque tira um traço inteiro), **Desfazer**,
   **Refazer** e **Apagar tudo**. **Guardar** guarda como uma nota que continua sendo desenho: um toque, ou **Desenhar
@@ -419,9 +427,22 @@ criptografadas de ponta a ponta entre eles como as suas conversas: o servidor s�
 - [~] **De outras conversas:** uma mensagem de uma conversa {+do Matrix, XMPP, Nostr ou }{-de }SMS também pode vir para cá, com um
   lembrete: **Lembrar-me** no menu dela.
 
+### A Linha do tempo {#timeline}
+
+**Linha do tempo**, no alto da Conversa comigo, mostra um ano das suas notas em uma página, mês a mês, na ordem em que
+você as escreveu. Cada uma tem o seu dia, as primeiras palavras e a pasta; toque em uma para ir até ela em **Notas**.
+
+- **O ano:** as setas vão para os outros anos que têm notas. As barras embaixo são os doze meses, mais altas onde
+  você escreveu mais: toque em uma para ir até lá. Ao voltar de uma nota, a página está onde você a deixou.
+- **Uma pasta:** escolha uma na faixa acima e só aparecem as notas dela, também nas barras.
+- **Uma nota fica no dia em que foi escrita**, mesmo que você a mude depois ou ela tenha lembrete; o que vem pela frente está
+  na [Agenda](#agenda). Uma nota bloqueada com PIN mostra só que está bloqueada.
+
+A Linha do tempo é desenhada no seu aparelho com as notas que você tem: não guarda nada próprio e não envia nada.
+
 ### A Agenda {#agenda}
 
-A Conversa comigo tem duas abas no alto: **Notas**, como acima, e **Agenda**, que mostra dia a dia o que vem pela frente.
+A Conversa comigo tem três abas no alto: **Notas** e **Linha do tempo**, como acima, e **Agenda**, que mostra dia a dia o que vem pela frente.
 Ela guarda os eventos que você escreve, as notas com lembrete e os compromissos combinados nas suas conversas. Tudo
 fica criptografado no espaço, como as suas notas, e vai só para os seus próprios aparelhos vinculados.
 

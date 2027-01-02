@@ -21,11 +21,13 @@ import { plainError } from '../lib/error-text';
 //
 // Another app on the phone, as Fasouli for a payment to come, can open it with a note to add
 // (lib/note-link.ts): Erevos asks first, as nothing tells which app sent the link.
-// The home screen's search opens it at a note it found (`show`, the note's id, #231).
+// The home screen's search opens it at a note it found (`show`, the note's id, #231), and the quick
+// note widget (modules/erevos-widget NoteWidget.kt) with an empty note to write (`write=1`,
+// each press by its `opened`, lib/open-link.ts linkOnce).
 let asked = '';
 
 export default function MyselfScreen() {
-  const params = useLocalSearchParams<{ note?: string; due?: string; every?: string; show?: string }>();
+  const params = useLocalSearchParams<{ note?: string; due?: string; every?: string; show?: string; write?: string; opened?: string }>();
   const note = linkNote(params);
   const key = note ? linkNoteKey(note) : '';
   const [look, setLook] = useState<ChatLook | null>(null);
@@ -38,7 +40,7 @@ export default function MyselfScreen() {
   }, [key]);
   return (
     <ChatScreen chat={look}>
-      <MyselfChat onLook={setLook} show={typeof params.show === 'string' && /^[0-9a-f]{16}$/.test(params.show) ? params.show : undefined} />
+      <MyselfChat onLook={setLook} show={typeof params.show === 'string' && /^[0-9a-f]{16}$/.test(params.show) ? params.show : undefined} write={params.write === '1' ? (params.opened ?? '1') : undefined} />
     </ChatScreen>
   );
 }

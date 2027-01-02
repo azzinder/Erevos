@@ -259,6 +259,9 @@ lista. Un chat bloqueado con un PIN lo muestra solo cuando está abierto.
   mensajes nuevos hay, nunca de quién ni qué.} Un botón tocado otra
   vez vuelve a mostrar su pantalla, también después de haber elegido otra pestaña ahí. Sus palabras siguen el idioma de
   Erevos. **Ajustes** → **Apariencia** → **Widget** fija el orden de sus botones, y su conjunto de iconos, sus colores y su diseño.
+- **Nota rápida**, un segundo widget en Android: una línea con un lápiz. Tócala y, tras tu contraseña, se abre una nota vacía del
+  **Chat conmigo**, lista para escribir. En la propia pantalla de inicio no se escribe, y nunca muestra tus notas
+  ni cuántas son. Toma los iconos y colores del widget de Erevos.
 - **El candado naranja** de arriba bloquea Erevos al instante cuando hay una contraseña puesta, o abre los ajustes del
   bloqueo cuando no.
 - **Los tres puntos** abren lo demás:
@@ -394,6 +397,11 @@ todo, notas, fotos, archivos y mensajes de voz, como con los chats.
   archivos, donde elijas: allí el archivo está fuera de Erevos, sin cifrar. Las notas bloqueadas con un PIN y los
   mensajes de voz se quedan en Erevos, y las notas de los chats ocultos no se guardan fuera. Compatible con Joplin, sin
   que nadie de Joplin lo haya hecho; no se usa la red. Las fotos traídas se limpian de dónde, cuándo y con qué se tomaron, como toda foto; un HEIC entra como archivo.
+- **Como página web:** **⤓** → **Guardar como página web (.html)** escribe las notas que se ven, todas o la carpeta elegida, en un
+  archivo con sus fotos y dibujos dentro, en el orden de la Cronología. Cualquier navegador lo abre, sin internet, y lo imprime.
+  Antes te avisa: la página no está cifrada y quien tenga el archivo la lee. Las notas bloqueadas con un PIN, los mensajes de
+  voz, los archivos que no son fotos y los eventos se quedan en Erevos, y las fotos de más de 50 MB en total no caben todas:
+  Erevos dice cuántas se quedaron. No para las notas de los chats ocultos.
 - **Dibujo:** **+** → **Dibujo** abre una página blanca para dibujar o escribir con el dedo o con un lápiz: seis
   colores, cuatro trazos (el más fino para escribir a mano), **Goma** (un toque quita un trazo entero), **Deshacer**,
   **Rehacer** y **Borrar todo**. **Guardar** lo guarda como una nota que sigue siendo un dibujo: un toque, o **Dibujar
@@ -412,9 +420,22 @@ extremo entre ellos como tus chats: el servidor solo las lleva cifradas.
 - [~] **Desde otros chats:** un mensaje de {+un chat de Matrix, XMPP, Nostr o }{-una conversación }SMS también puede venir aquí, con un
   recordatorio: **Recordarme** en su menú.
 
+### La Cronología {#timeline}
+
+**Cronología**, arriba en el Chat conmigo, muestra un año de tus notas en una página, mes a mes, en el orden en que las
+escribiste. Cada una tiene su día, sus primeras palabras y su carpeta; toca una para ir a ella en **Notas**.
+
+- **El año:** las flechas van a los otros años que tienen notas. Las barras de debajo son los doce meses, más altas donde
+  escribiste más: toca una para ir allí. Al volver de una nota, la página está donde la dejaste.
+- **Una carpeta:** elige una en la tira de arriba y solo se ven sus notas, también en las barras.
+- **Una nota está en el día en que se escribió**, también si la cambias después o tiene un recordatorio; lo que tienes por delante está en
+  la [Agenda](#agenda). Una nota bloqueada con un PIN solo muestra que lo está.
+
+La Cronología se dibuja en tu dispositivo a partir de las notas que tienes: no guarda nada propio ni envía nada.
+
 ### La Agenda {#agenda}
 
-El Chat conmigo tiene arriba dos pestañas: **Notas**, como se explica arriba, y **Agenda**, que muestra por días lo que tienes por delante.
+El Chat conmigo tiene arriba tres pestañas: **Notas** y **Cronología**, como se explica arriba, y **Agenda**, que muestra por días lo que tienes por delante.
 Contiene los eventos que escribes, las notas con recordatorio y las citas que acuerdas en tus chats. Todo
 queda cifrado en el espacio, como tus notas, y va solo a tus propios dispositivos vinculados.
 

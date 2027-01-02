@@ -250,6 +250,9 @@ telefona**; skriveni razgovori to pitaju i s popisa. Razgovor zaključan PIN-om 
   koga ni šta.} Ponovo dodirnuto dugme ponovo
   prikazuje svoj ekran, i nakon što ste tamo izabrali drugu karticu. Njegove riječi prate jezik Erevosa. **Postavke**
   → **Izgled** → **Widget** određuje redoslijed njegovih dugmadi, i njegov skup ikona, boje i raspored.
+- **Brza bilješka**, drugi widget na Androidu: jedan red s olovkom. Dodirnite ga i, nakon vaše lozinke, otvara se prazna bilješka
+  **Razgovora sa sobom**, spremna za pisanje. Na samom početnom ekranu se ne piše, i nikad ne pokazuje vaše bilješke
+  ni koliko ih je. Uzima ikone i boje Erevos widgeta.
 - **Narandžasti lokot** na vrhu odmah zaključava Erevos kad je postavljena lozinka, a kad nije, otvara postavke
   zaključavanja.
 - **Tri tačke** otvaraju ostalo:
@@ -382,6 +385,11 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
   fotografijama i datotekama, gdje odabereš: tamo je datoteka izvan Erevosa, nešifrovana. Bilješke zaključane PIN-om i
   glasovne poruke ostaju u Erevosu, a bilješke skrivenih razgovora se ne čuvaju vani. Kompatibilno s Joplinom, a da ga
   niko iz Joplina nije napravio; mreža se ne koristi. Unesene fotografije se čiste od toga gdje, kad i čime su snimljene, kao svaka fotografija; HEIC ulazi kao datoteka.
+- **Kao web stranica:** **⤓** → **Sačuvaj kao web stranicu (.html)** piše prikazane bilješke, sve ili odabranu mapu, u jednu
+  datoteku s njihovim fotografijama i crtežima unutra, redom Vremenske linije. Otvara je svaki preglednik, bez interneta, i štampa je.
+  Prvo vas upozori: stranica nije šifrovana i ko god ima datoteku čita je. Bilješke zaključane PIN-om, glasovne
+  poruke, datoteke koje nisu fotografije i događaji ostaju u Erevosu, a fotografije od preko 50 MB zajedno ne stanu sve:
+  Erevos kaže koliko ih je ostalo. Ne za bilješke skrivenih razgovora.
 - **Crtež:** **+** → **Crtež** otvara bijelu stranicu za crtanje ili pisanje prstom ili olovkom: šest boja, četiri pera
   (najtanje za rukopis), **Gumica** (dodir briše cijeli potez), **Poništi**, **Ponovi** i **Obriši sve**. **Zadrži** ga
   čuva kao bilješku koja ostaje crtež: dodir, ili **Crtaj po njemu** u njegovom meniju, otvara ga da crtaš dalje, a
@@ -399,9 +407,22 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
 - [~] **Iz drugih razgovora:** poruka iz {+razgovora na Matrixu, XMPP-u, Nostru ili SMS-a}{-SMS razgovora} može doći i ovdje, s podsjetnikom:
   **Podsjeti me** u njenom meniju.
 
+### Vremenska linija {#timeline}
+
+**Vremenska linija**, gore u Razgovoru sa sobom, pokazuje godinu vaših bilješki na jednoj stranici, mjesec po mjesec, redom
+kojim ste ih pisali. Svaka ima svoj dan, prve riječi i mapu; dodirnite jednu da odete na nju u **Bilješkama**.
+
+- **Godina:** strelice vode na druge godine koje imaju bilješke. Stupci ispod su dvanaest mjeseci, viši gdje
+  ste više pisali: dodirnite jedan da odete tamo. Kad se vratite s bilješke, stranica je gdje ste je ostavili.
+- **Mapa:** odaberite jednu u traci iznad i vide se samo njene bilješke, i u stupcima.
+- **Bilješka je na danu kad je napisana**, i kad je kasnije promijenite ili ima podsjetnik; ono što vas čeka je u
+  [Agendi](#agenda). Bilješka zaključana PIN-om pokazuje samo da je zaključana.
+
+Vremenska linija se crta na vašem uređaju iz bilješki koje imate: ne čuva ništa svoje i ne šalje ništa.
+
 ### Agenda {#agenda}
 
-Razgovor sa sobom ima gore dvije kartice: **Bilješke**, kao iznad, i **Agenda**, koja po danima pokazuje šta te čeka.
+Razgovor sa sobom ima gore tri kartice: **Bilješke** i **Vremenska linija**, kao iznad, i **Agenda**, koja po danima pokazuje šta te čeka.
 U njoj su događaji koje upišeš, bilješke s podsjetnikom i dogovori iz tvojih razgovora. Sve
 ostaje šifrovano u prostoru, kao i bilješke, i ide samo na tvoje povezane uređaje.
 

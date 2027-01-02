@@ -90,6 +90,15 @@ and 0.1.15 never came out.
   alone. **Copy to another day**, a grid of three days, and the birthdays of your contacts, which turn off in **Other
   calendars**. A time proposed in a chat shows faint until it is answered. It opens as you left it.
 - **Fixed: a reminder every month on the 31st** keeps its day after a shorter month; it stayed on the 28th.
+- **The Timeline in Chat with myself**, beside Notes and Agenda: a year of notes on one page, by month, each on the day it
+  was written, of one folder or all. Twelve bars show where you wrote most, a tap goes there, and a tap on a note opens it
+  in Notes; back from it, the page is where you left it. Drawn from the notes on the device, with nothing new kept or sent (#311).
+- **Quick note, a second widget** (Android): one line on the home screen opens an empty note of Chat with myself, after the
+  password. Nothing is typed on the home screen, and no note, nor how many there are, shows there (#311).
+- **Your notes as a web page**: **⤓** in Chat with myself saves the notes shown in one .html file, photos and drawings inside
+  it, in the order they were written, to read or print on any computer with no internet. It asks first, and says that the
+  file is not encrypted. The page runs no script and loads nothing. Notes with a PIN, voice messages and other files stay
+  in Erevos, and hidden chats' notes are never offered (#311).
 - **Appointments in chats and groups**: **+** → **Appointment** proposes a time, and it goes into both Agendas once the
   other side says yes. A new time goes to them first, and either side can cancel. An Erevos from before shows a poll (#297).
 - **Your other calendars, only read**: on Android those of the phone (Google, Samsung and others), and on every device one by its share

@@ -22,6 +22,7 @@ import { firstLater, laterDay } from '../lib/later';
 import { myNotes, myselfPlace, type Note, type NotesAt } from '../lib/myself';
 import { endedBefore, movedWhole, settle, withoutTime } from '../lib/note-again';
 import { dueOf, startOf } from '../lib/note-event';
+import { noteTitle } from '../lib/note-title';
 import { foundItems, OtherCalendars, watchCalendars, type Found, type Trouble } from '../lib/other-calendars';
 import { everyWords } from '../lib/repeat-words';
 import { sendQuietly } from '../lib/send-quietly';
@@ -55,12 +56,6 @@ const LIST_DAYS = 370;
 const BORN_DAYS = 31;
 /** The grid of a few days. */
 const FEW = 3;
-
-/** What a note without words is called here. */
-function titleOf(note: { text: string; pin?: unknown; voice?: unknown; d?: string; file?: { name?: string } }): string {
-  if (note.pin) return t('Locked note');
-  return note.text.split('\n').find((line) => line.trim())?.replace(/^\s*(#+|[-*]( \[[ x]\])?)\s+/, '').trim() || (note.voice ? t('Voice message') : note.d ? t('Drawing') : (note.file?.name ?? t('No title')));
-}
 
 const partName = (part: AgendaPart): string =>
   part === 'missed' ? t('Missed') : part === 'today' ? t('Today') : part === 'tomorrow' ? t('Tomorrow') : part === 'week' ? t('This week') : t('Later');
@@ -245,8 +240,8 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
     [waiting],
   );
   const others = useMemo(() => [...foundItems(found), ...proposals], [found, proposals]);
-  const parts = useMemo(() => agendaList(inOrder([...agendaOf(shownNotes, dayOf(today, -365), dayOf(today, LIST_DAYS), titleOf, now), ...others, ...birthdayItems(born, today, dayOf(today, BORN_DAYS))]), now), [shownNotes, others, born, now, today]);
-  const inView = useMemo(() => (view === 'list' || view === null ? [] : [...agendaOf(shownNotes, first, end, titleOf, now), ...others, ...birthdayItems(born, first, end)]), [shownNotes, others, born, view, first, end, now]);
+  const parts = useMemo(() => agendaList(inOrder([...agendaOf(shownNotes, dayOf(today, -365), dayOf(today, LIST_DAYS), noteTitle, now), ...others, ...birthdayItems(born, today, dayOf(today, BORN_DAYS))]), now), [shownNotes, others, born, now, today]);
+  const inView = useMemo(() => (view === 'list' || view === null ? [] : [...agendaOf(shownNotes, first, end, noteTitle, now), ...others, ...birthdayItems(born, first, end)]), [shownNotes, others, born, view, first, end, now]);
   const onDay = useMemo(() => (view === 'month' ? inDay(inView, day) : []), [view, inView, day]);
 
   const [open, setOpen] = useState<{ note: Note | null; start: number; copy?: Note } | null>(null);
@@ -377,7 +372,7 @@ export function Agenda({ at, notes, missed, chats, onNote, onSaid, show }: {
       onSaid(t('Its chat is no longer here, so no new time can be proposed.'), true);
       return;
     }
-    const draft: Draft = { t: titleOf(note), at: start, l: l ?? 60, ...(a ? { a: true as const } : {}), ...(p ? { p } : {}), i: m, o: was };
+    const draft: Draft = { t: noteTitle(note), at: start, l: l ?? 60, ...(a ? { a: true as const } : {}), ...(p ? { p } : {}), i: m, o: was };
     chats.propose(c!, draft);
   };
   const remove = (note: Note, was: number) => {

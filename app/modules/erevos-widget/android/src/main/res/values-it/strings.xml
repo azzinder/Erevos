@@ -9,4 +9,7 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 <resources>
   <string name="erevos_widget_name">Erevos</string>
   <string name="erevos_widget_description">Telefono, SMS, messaggi, contatti e fotocamera, con quanti sono nuovi, nei tuoi colori</string>
+  <string name="erevos_note_widget_name">Nota veloce</string>
+  <string name="erevos_note_widget_description">Scrivi subito una nota per te; Erevos chiede prima la tua password</string>
+  <string name="erevos_note_widget_words">Scrivi una nota…</string>
 </resources>

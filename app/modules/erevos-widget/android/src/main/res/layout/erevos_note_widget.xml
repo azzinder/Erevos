@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+
+<!-- The quick note widget (NoteWidget.kt): one line, as a field to write in, with a pencil. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/erevos_note"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <!-- The ground, drawn as a picture (WidgetLook.kt); this until it is. -->
+  <ImageView
+    android:id="@+id/erevos_note_ground"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/erevos_widget_back" />
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/erevos_widget_press"
+    android:duplicateParentState="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingLeft="10dp"
+    android:paddingRight="18dp">
+
+    <ImageView
+      android:id="@+id/erevos_note_icon"
+      android:layout_width="40dp"
+      android:layout_height="40dp"
+      android:importantForAccessibility="no"
+      android:scaleType="fitCenter"
+      android:src="@drawable/erevos_widget_note" />
+
+    <TextView
+      android:id="@+id/erevos_note_words"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:ellipsize="end"
+      android:importantForAccessibility="no"
+      android:maxLines="1"
+      android:paddingLeft="8dp"
+      android:text="@string/erevos_note_widget_words"
+      android:textColor="#E9EAF2"
+      android:textSize="16sp" />
+  </LinearLayout>
+</FrameLayout>

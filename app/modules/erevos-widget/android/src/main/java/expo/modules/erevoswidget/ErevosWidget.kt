@@ -53,6 +53,7 @@ class ErevosWidget : AppWidgetProvider() {
      *  icons that show a number of their own count again (IconNumbers.kt). */
     fun refreshAll(context: Context) {
       runCatching { IconNumbers.update(context) }
+      runCatching { NoteWidget.refreshAll(context) }
       val manager = AppWidgetManager.getInstance(context) ?: return
       val ids = manager.getAppWidgetIds(ComponentName(context, ErevosWidget::class.java))
       if (ids.isNotEmpty()) draw(context, manager, ids)
@@ -234,7 +235,7 @@ class ErevosWidget : AppWidgetProvider() {
       views.setViewVisibility(id, View.VISIBLE)
     }
 
-    private fun opening(context: Context, link: String, code: Int): PendingIntent {
+    internal fun opening(context: Context, link: String, code: Int): PendingIntent {
       val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
         .setPackage(context.packageName)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -5,6 +5,7 @@
 import { keepFile, MAX_FILE, readFile, bytesSource, type Source } from './attachments';
 import { t } from './i18n';
 import { breathe, jexOf, markdownZipOf, MAX_NOTES_FILE, notesFileKind, NotesFileError, readJex, readMarkdown, readMarkdownZipInParts, type NoteIn, type NoteOut, type Reading } from './joplin';
+import { isShownPicture, notesPageOf } from './notes-page';
 import { bringNotes, myNotes, type Note, type NotesAt } from './myself';
 import { MAX_NOTES } from '../lock/myself-data';
 import { utf8Decode, utf8Encode } from './crypto';
@@ -13,7 +14,7 @@ import { CLEAN_MOST, cleanImage, photoSize } from './photo';
 import { deleteChunks } from '../lock/attachment-files';
 
 // Chat with myself's notes out to a file and in from one (#231, lib/joplin.ts): out as a Joplin
-// export (.jex) or a .zip of Markdown, saved where the owner picks (lib/save-file.ts), all notes or
+// export (.jex), a .zip of Markdown, or one web page (lib/notes-page.ts), saved where the owner picks (lib/save-file.ts), all notes or
 // a folder's; in from a .jex, a .zip of Markdown, or one Markdown file. Once out, the file is not
 // encrypted: anyone who has it reads the notes. Photos and files go with their notes, up to
 // MAX_OUT_FILES together; past that, and a note locked with a PIN of its own and a voice message,
@@ -22,15 +23,21 @@ import { deleteChunks } from '../lock/attachment-files';
 
 /** How much the photos and files going out with their notes may be together, as the file is made whole. */
 export const MAX_OUT_FILES = 100 * 1000 * 1000;
+/** The same for a web page, where they are a third larger and a browser opens them all at once. */
+export const MAX_PAGE_PHOTOS = 50 * 1000 * 1000;
 
 /** A file of notes made: its name, type and bytes, how many notes are in it, and how many stayed in Erevos. */
 export type NotesFile = { name: string; mime: string; bytes: Uint8Array; count: number; left: number };
 
 const day = (at: number) => new Date(at).toISOString().slice(0, 10);
 
-/** The notes (a folder's, with `folder`) as a file of `kind`; null when there is none to put in it. */
-export async function notesFile(kind: 'jex' | 'md', folder: string | null, at?: NotesAt, now = Date.now()): Promise<NotesFile | null> {
-  const all = (await myNotes(at)).filter((note) => folder === null || note.folder === folder);
+/**
+ * The notes (a folder's, with `folder`) as a file of `kind`; null when there is none to put in it.
+ * The web page has the photos and drawings, no other files, and not the Agenda's events, as the Timeline.
+ */
+export async function notesFile(kind: 'jex' | 'md' | 'page', folder: string | null, at?: NotesAt, now = Date.now()): Promise<NotesFile | null> {
+  const all = (await myNotes(at)).filter((note) => (folder === null || note.folder === folder) && !(kind === 'page' && note.ev));
+  const most = kind === 'page' ? MAX_PAGE_PHOTOS : MAX_OUT_FILES;
   const out: NoteOut[] = [];
   let left = 0;
   let files = 0;
@@ -40,7 +47,7 @@ export async function notesFile(kind: 'jex' | 'md', folder: string | null, at?: 
       continue;
     }
     let file: NoteOut['file'];
-    if (note.file && !note.file.from && files + note.file.size <= MAX_OUT_FILES) {
+    if (note.file && !note.file.from && files + note.file.size <= most && (kind !== 'page' || isShownPicture(note.file.mime))) {
       const bytes = await readFile(note.file).catch(() => null);
       if (bytes) {
         files += bytes.length;
@@ -51,7 +58,7 @@ export async function notesFile(kind: 'jex' | 'md', folder: string | null, at?: 
     const strokes = note.d ? unpackDrawing(note.d) : null;
     if (strokes) {
       const bytes = utf8Encode(drawingSvg(strokes));
-      if (files + bytes.length <= MAX_OUT_FILES) {
+      if (files + bytes.length <= most) {
         files += bytes.length;
         file = { name: drawingName(note.at, 'svg'), mime: 'image/svg+xml', bytes };
       } else {
@@ -69,6 +76,7 @@ export async function notesFile(kind: 'jex' | 'md', folder: string | null, at?: 
   if (out.length === 0) return null;
   const noFolder = t('Chat with myself');
   const stem = `${folder ?? noFolder} ${day(now)}`.replace(/[\\/:*?"<>|]/g, ' ');
+  if (kind === 'page') return { name: `${stem}.html`, mime: 'text/html', bytes: notesPageOf(out, folder ?? noFolder, now), count: out.length, left };
   return kind === 'jex'
     ? { name: `${stem}.jex`, mime: 'application/x-tar', bytes: jexOf(out, noFolder, now), count: out.length, left }
     : { name: `${stem}.zip`, mime: 'application/zip', bytes: markdownZipOf(out, noFolder), count: out.length, left };
