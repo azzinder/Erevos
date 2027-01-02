@@ -12,4 +12,6 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   <string name="erevos_note_widget_name">Nota rápida</string>
   <string name="erevos_note_widget_description">Escreva na hora uma nota para você; o Erevos pede antes a sua senha</string>
   <string name="erevos_note_widget_words">Escreva uma nota…</string>
+  <string name="erevos_list_widget_name">Nota ou lista</string>
+  <string name="erevos_list_widget_description">A nota que você escolhe no Erevos, com as caixas para marcar aqui. Quem vê sua tela a lê</string>
 </resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+
+<!-- The list widget (NoteListWidget.kt): three cells by three. Nothing in it changes by the clock. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+  android:description="@string/erevos_list_widget_description"
+  android:initialLayout="@layout/erevos_list_widget"
+  android:minHeight="110dp"
+  android:minResizeHeight="70dp"
+  android:minResizeWidth="110dp"
+  android:minWidth="180dp"
+  android:previewLayout="@layout/erevos_list_widget_row"
+  android:resizeMode="horizontal|vertical"
+  android:targetCellHeight="3"
+  android:targetCellWidth="4"
+  android:updatePeriodMillis="0"
+  android:widgetCategory="home_screen" />

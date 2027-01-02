@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { mixHex } from '../theme/colors';
-import { noteLines } from './note-text';
+import { noteLines, type NoteLine } from './note-text';
 
 // A note of Chat with myself as a card (#314, components/note-cards.tsx): its colour, what of its
 // words shows on it, and where each card stands in the columns. The colour and the pin are kept in
@@ -45,24 +45,22 @@ const TITLE = 80;
 /** The marks of a look, and links' brackets, are for the note itself: a card shows its words without them. */
 const plain = (text: string) => text.replace(/(^|[\s(])([*_~`])(\S(?:.*?\S)?)\2(?=$|[\s).,;:!?])/gm, '$1$3');
 
-/** A note's words for its card. A first line with more under it is its title. */
-export function cardWords(text: string): CardWords {
+/** A note's words in parts, its title apart: a first line with more under it, or a heading. The lines keep their place. */
+export function titled(text: string): { title: string; parts: NoteLine[] } {
   const parts = noteLines(text);
-  let title = '';
   const first = parts[0];
-  if (first?.kind === 'heading') {
-    title = first.text;
-    parts.shift();
-  } else if (first?.kind === 'words') {
-    const lines = first.text.split('\n');
-    const at = lines.findIndex((line) => line.trim() !== '');
-    const rest = lines.slice(at + 1).join('\n').trim();
-    if (at >= 0 && lines[at].trim().length <= TITLE && (rest !== '' || parts.length > 1)) {
-      title = lines[at].trim();
-      if (rest) first.text = rest;
-      else parts.shift();
-    }
-  }
+  if (first?.kind === 'heading') return { title: first.text, parts: parts.slice(1) };
+  if (first?.kind !== 'words') return { title: '', parts };
+  const lines = first.text.split('\n');
+  const at = lines.findIndex((line) => line.trim() !== '');
+  const rest = lines.slice(at + 1).join('\n').trim();
+  if (at < 0 || lines[at].trim().length > TITLE || (rest === '' && parts.length === 1)) return { title: '', parts };
+  return { title: lines[at].trim(), parts: rest ? [{ kind: 'words', text: rest }, ...parts.slice(1)] : parts.slice(1) };
+}
+
+/** A note's words for its card. */
+export function cardWords(text: string): CardWords {
+  const { title, parts } = titled(text);
   const boxes = parts.flatMap((part) => (part.kind === 'check' ? [{ text: plain(part.text), done: part.done, line: part.line }] : []));
   const words = parts
     .flatMap((part) => (part.kind === 'check' ? [] : [part.kind === 'item' ? `• ${part.text}` : part.text]))

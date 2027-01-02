@@ -348,8 +348,23 @@ foto, file e messaggi vocali, come per le chat.
   app, o con le notifiche disattivate, è lì che lo vedi. Se **Orari esatti** non è consentito (**Impostazioni** →
   **Generali** → **Autorizzazioni**), Android può mostrarlo con qualche minuto di ritardo.
 - **Tenendo premuta una nota** hai **Copia**, **Apri** (una foto o un file), **Ricordamelo**, oppure **Cambia il
-  promemoria** e **Nessun promemoria**, **Sposta in una cartella** ed **Elimina**.
-- **Cartelle:** il pulsante cartella in alto, accanto a **Aspetto della chat**, ne crea una. Sopra le note compaiono
+  promemoria** e **Nessun promemoria**, **Sposta in una cartella** e **Sposta nel cestino**.
+- **Come schede o come chat:** le tue note si vedono come schede in due colonne, o di più su uno schermo largo: prima quelle
+  fissate, poi le ultime. Tocca una scheda e la sua nota si apre su una pagina tutta sua, nel suo colore, dove spunti le
+  caselle, aggiungi un elemento o cambi colore, cartella e testo; un messaggio vocale si ascolta sulla sua scheda. Il pulsante
+  accanto alla lente trasforma le schede in una chat, una nota sotto l’altra, e viceversa. Ogni dispositivo tiene la sua scelta.
+- **Colore e fissare:** tieni premuta una nota, o aprila, e scegli uno di sette colori. **Fissa** la tiene in alto. Entrambi
+  vanno ai tuoi dispositivi collegati.
+- **Il cestino:** una nota che elimini va nel cestino, con **Annulla** per qualche secondo, e viene eliminata per sempre dopo 30
+  giorni. **⋯** → **Cestino** mostra cosa c’è e quanti giorni restano a ognuna: **Recupera**, **Elimina ora** o **Svuota il
+  cestino**. Ciò che elimini lì è eliminato anche sui tuoi dispositivi collegati. Un dispositivo con un Erevos più vecchio non
+  ha il cestino: lì sparisce subito. Gli eventi dell’Agenda non ci vanno.
+- **Nella schermata Home** (Android): questa scelta nel menu di una nota mette solo quella nota nella schermata Home del telefono,
+  come widget, dove spunti le caselle senza aprire Erevos. Erevos chiede prima: la legge chi vede il tuo schermo, e il suo testo
+  resta sul telefono non cifrato, perché il widget lo mostri. Ciò che spunti lì entra nella nota la prossima volta che il suo
+  spazio è aperto. Bloccata con un PIN, eliminata o tolta dal suo menu, sparisce subito da lì, e anche cancellare tutto la
+  toglie. Le note con PIN e quelle delle chat nascoste non vengono mai offerte.
+- **Cartelle:** **⋯** → **Nuova cartella** ne crea una. Sopra le note compaiono
   allora delle schede: **Tutte**, e una per ogni cartella, che mostra solo ciò che contiene; ciò che scrivi, invii o
   registri mentre una cartella è scelta ci finisce dentro. Una nota sta al massimo in una cartella: **Sposta in una
   cartella** la mette in un’altra, in una nuova o in **Senza cartella**. Tenendo premuta la scheda di una cartella, o
@@ -392,15 +407,15 @@ foto, file e messaggi vocali, come per le chat.
   riga aggiunta sul computer, per esempio. Dove entrambi hanno cambiato le stesse righe, restano le due versioni, una
   dopo l’altra, e la nota dice **Tenute due versioni** finché non la cambi. Le parole di ciascuno sono tra le sue
   versioni precedenti. **Confronta le due versioni**, nel suo menu, le mostra fianco a fianco, evidenziate le righe che mancano all’altra, e **Tieni questa** tiene l’una o l’altra. Con troppe modifiche per unirle, o troppo lunga una volta unita, non si taglia nulla: la versione dell’altro dispositivo resta la nota, e la tua diventa una nota a sé subito dopo. Una nota bloccata su un dispositivo resta bloccata: ciò che un altro vi ha cambiato prima di sapere del blocco va perso.
-- **Joplin e Markdown:** **⤓** in alto porta dentro note da un’esportazione Joplin (.jex) o da Markdown: un file .md,
+- **Joplin e Markdown:** **⋯** → **Importa e salva note** porta dentro note da un’esportazione Joplin (.jex) o da Markdown: un file .md,
   o uno .zip di questi in cartelle, come li salvano Joplin, Obsidian e altre app di note. Ognuna entra nella sua
   cartella, secondo quando è stata scritta, con le sue foto e i suoi file; una nota troppo lunga viene divisa, mai
   tagliata. Una barra mostra a che punto è, con **Annulla**: se si ferma, non resta niente
-  di quel file. **⤓** salva anche le note mostrate, tutte o la cartella scelta, come .jex per Joplin o come .zip di Markdown,
+  di quel file. **⋯** → **Importa e salva note** salva anche le note mostrate, tutte o la cartella scelta, come .jex per Joplin o come .zip di Markdown,
   con le loro foto e i loro file, dove scegli: lì il file è fuori da Erevos, non cifrato. Le note bloccate con un PIN e i
   messaggi vocali restano in Erevos, e le note delle chat nascoste non vengono salvate fuori. Compatibile con Joplin,
   senza che nessuno di Joplin l’abbia fatto; non si usa la rete. Le foto portate dentro vengono ripulite di dove, quando e con cosa sono state scattate, come ogni foto; un HEIC entra come file.
-- **Come pagina web:** **⤓** → **Salva come pagina web (.html)** scrive le note mostrate, tutte o la cartella scelta, in un
+- **Come pagina web:** **⋯** → **Importa e salva note** → **Salva come pagina web (.html)** scrive le note mostrate, tutte o la cartella scelta, in un
   file con dentro le loro foto e i loro disegni, nell’ordine della Cronologia. Lo apre qualsiasi browser, senza internet, e lo stampa.
   Prima ti avvisa: la pagina non è cifrata e chiunque abbia il file la legge. Le note bloccate con un PIN, i messaggi
   vocali, i file che non sono foto e gli eventi restano in Erevos, e foto di oltre 50 MB in tutto non ci stanno tutte:

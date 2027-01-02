@@ -41,5 +41,19 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/erevos_note_widget_info" />
     </receiver>
+    <!-- The list widget (NoteListWidget.kt): the one note of Chat with myself its owner put there. -->
+    <receiver
+      android:name="expo.modules.erevoswidget.NoteListWidget"
+      android:exported="true"
+      android:label="@string/erevos_list_widget_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/erevos_list_widget_info" />
+    </receiver>
+    <!-- A box ticked on it: told only by the widget itself, never by another app. -->
+    <receiver
+      android:name="expo.modules.erevoswidget.NoteListTick"
+      android:exported="false" />
   </application>
 </manifest>

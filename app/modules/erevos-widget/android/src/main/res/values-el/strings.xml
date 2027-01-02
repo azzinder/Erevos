@@ -12,4 +12,6 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   <string name="erevos_note_widget_name">Γρήγορη σημείωση</string>
   <string name="erevos_note_widget_description">Γράψε αμέσως μια σημείωση στον εαυτό σου· το Erevos ζητά πρώτα τον κωδικό σου</string>
   <string name="erevos_note_widget_words">Γράψε μια σημείωση…</string>
+  <string name="erevos_list_widget_name">Σημείωση ή λίστα</string>
+  <string name="erevos_list_widget_description">Η σημείωση που διαλέγεις στο Erevos, με τα κουτάκια της να τσεκάρονται εδώ. Τη διαβάζει όποιος βλέπει την οθόνη σου</string>
 </resources>

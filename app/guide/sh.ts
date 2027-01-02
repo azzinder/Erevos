@@ -339,8 +339,23 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
   web-aplikaciji ili s isključenim obavijestima, tamo ga vidite. Ako **Precizno vrijeme** nije dozvoljeno
   (**Postavke** → **Općenito** → **Dozvole**), Android ga može prikazati nekoliko minuta kasnije.
 - **Zadržavanje prsta na bilješci** nudi **Kopiraj**, **Otvori** (fotografiju ili datoteku), **Podsjeti me**, ili
-  **Promijeni podsjetnik** i **Bez podsjetnika**, **Premjesti u folder** te **Obriši**.
-- **Folderi:** dugme foldera na vrhu, pored **Izgled razgovora**, pravi jedan. Tada se iznad bilješki prikazuju
+  **Promijeni podsjetnik** i **Bez podsjetnika**, **Premjesti u folder** te **Premjesti u otpad**.
+- **Kao kartice ili kao razgovor:** vaše bilješke se prikazuju kao kartice u dvije kolone, ili više na širokom ekranu: prvo
+  prikvačene, zatim najnovije. Dodirnite karticu i njena bilješka se otvara na vlastitoj stranici, u svojoj boji, gdje
+  označavate kućice, dodajete stavku ili mijenjate boju, folder i tekst; glasovna poruka se sluša na svojoj kartici. Dugme
+  pored lupe pretvara kartice u razgovor, jednu bilješku ispod druge, i nazad. Svaki uređaj čuva vlastiti izbor.
+- **Boja i prikvačivanje:** zadržite prst na bilješci, ili je otvorite, i izaberite jednu od sedam boja. **Prikvači** je drži na
+  vrhu. Oboje ide na vaše povezane uređaje.
+- **Otpad:** bilješka koju obrišete ide u otpad, s **Poništi** na nekoliko sekundi, i briše se zauvijek nakon 30 dana. **⋯** →
+  **Otpad** prikazuje šta je u njemu i koliko je kojoj dana ostalo: **Vrati**, **Obriši sada** ili **Isprazni otpad**. Ono što
+  tamo obrišete briše se i na vašim povezanim uređajima. Uređaj sa starijim Erevosom nema otpad: tamo nestaje odmah. Događaji
+  Agende ne idu tamo.
+- **Na početnom ekranu** (Android): ovaj izbor u meniju bilješke stavlja samo tu bilješku na početni ekran telefona, kao widget,
+  gdje označavate njene kućice bez otvaranja Erevosa. Erevos prvo pita: čita je svako ko vidi vaš ekran, a njen tekst ostaje na
+  telefonu nešifrovan, da bi ga widget prikazao. Ono što tamo označite ulazi u bilješku sljedeći put kad je njen prostor
+  otvoren. Zaključana PIN-om, obrisana ili uklonjena iz svog menija, odmah nestaje odatle, a uklanja je i brisanje svega.
+  Bilješke s PIN-om i bilješke skrivenih razgovora se nikad ne nude.
+- **Folderi:** **⋯** → **Novi folder** pravi jedan. Tada se iznad bilješki prikazuju
   kartice: **Sve**, i po jedna za svaki folder, koja prikazuje samo ono što je u njemu; ono što napišete, pošaljete
   ili snimite dok je folder izabran ide u njega. Bilješka je u najviše jednom folderu: **Premjesti u folder** je
   stavlja u drugi, u novi ili **Bez foldera**. Zadržavanje prsta na kartici foldera, ili ponovni dodir, nudi
@@ -382,15 +397,15 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
   čuli jedan za drugog, dvije promjene se spajaju red po red, na oba: na primjer kvadratić označen na telefonu i red
   dodat na računaru. Gdje su oba promijenila iste redove, ostaju obje verzije, jedna za drugom, i bilješka piše
   **Zadržane dvije verzije** dok je ne promijeniš. Riječi koje je svaki imao su među njenim ranijim verzijama. **Uporedi dvije verzije**, u njenom meniju, prikazuje ih jednu pored druge, s označenim redovima koje druga nema, a **Zadrži ovu** zadržava bilo koju. Ako je promjena previše da se spoje, ili bi spojene bile preduge, ništa se ne siječe: verzija s drugog uređaja ostaje bilješka, a tvoja postaje zasebna bilješka odmah iza nje. Bilješka zaključana na jednom uređaju ostaje zaključana: ono što je drugi u njoj promijenio prije nego što je saznao za zaključavanje se gubi.
-- **Joplin i Markdown:** **⤓** gore unosi bilješke iz Joplin izvoza (.jex) ili iz Markdowna: jedna .md datoteka, ili
+- **Joplin i Markdown:** **⋯** → **Unos i čuvanje bilješki** unosi bilješke iz Joplin izvoza (.jex) ili iz Markdowna: jedna .md datoteka, ili
   .zip s njima u mapama, kako ih čuvaju Joplin, Obsidian i druge aplikacije za bilješke. Svaka ulazi u svoju mapu, po
   tome kad je napisana, sa svojim fotografijama i datotekama; predugačka bilješka se dijeli, nikad ne skraćuje. Traka pokazuje dokle je stiglo, s **Otkaži**:
-  kad se zaustavi, ništa iz te datoteke ne ostaje. **⤓**
+  kad se zaustavi, ništa iz te datoteke ne ostaje. **⋯** → **Unos i čuvanje bilješki**
   takođe čuva prikazane bilješke, sve ili odabranu mapu, kao .jex za Joplin ili kao .zip s Markdownom, s njihovim
   fotografijama i datotekama, gdje odabereš: tamo je datoteka izvan Erevosa, nešifrovana. Bilješke zaključane PIN-om i
   glasovne poruke ostaju u Erevosu, a bilješke skrivenih razgovora se ne čuvaju vani. Kompatibilno s Joplinom, a da ga
   niko iz Joplina nije napravio; mreža se ne koristi. Unesene fotografije se čiste od toga gdje, kad i čime su snimljene, kao svaka fotografija; HEIC ulazi kao datoteka.
-- **Kao web stranica:** **⤓** → **Sačuvaj kao web stranicu (.html)** piše prikazane bilješke, sve ili odabranu mapu, u jednu
+- **Kao web stranica:** **⋯** → **Unos i čuvanje bilješki** → **Sačuvaj kao web stranicu (.html)** piše prikazane bilješke, sve ili odabranu mapu, u jednu
   datoteku s njihovim fotografijama i crtežima unutra, redom Vremenske linije. Otvara je svaki preglednik, bez interneta, i štampa je.
   Prvo vas upozori: stranica nije šifrovana i ko god ima datoteku čita je. Bilješke zaključane PIN-om, glasovne
   poruke, datoteke koje nisu fotografije i događaji ostaju u Erevosu, a fotografije od preko 50 MB zajedno ne stanu sve:

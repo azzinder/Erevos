@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+-->
+
+<!-- A box of the list widget, ticked. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="22dp"
+  android:height="22dp"
+  android:viewportWidth="22"
+  android:viewportHeight="22">
+  <path
+    android:pathData="M6.5,1.5h9a5,5 0,0 1,5 5v9a5,5 0,0 1,-5 5h-9a5,5 0,0 1,-5 -5v-9a5,5 0,0 1,5 -5z"
+    android:strokeWidth="1.7"
+    android:strokeColor="#FFFFFF" />
+  <path
+    android:pathData="M6.5,11.3l3,3l6,-6.4"
+    android:strokeWidth="1.9"
+    android:strokeColor="#FFFFFF"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round" />
+</vector>

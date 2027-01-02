@@ -359,8 +359,23 @@ fichiers et messages vocaux, comme pour les discussions.
   c’est là que tu le vois. Si **Heures exactes** n’est pas autorisé (**Réglages** → **Général** → **Autorisations**),
   Android peut l’afficher avec quelques minutes de retard.
 - **Un appui long sur une note** propose **Copier**, **Ouvrir** (une photo ou un fichier), **Me rappeler**, ou
-  **Changer le rappel** et **Sans rappel**, **Déplacer dans un dossier**, et **Supprimer**.
-- **Dossiers :** le bouton de dossier en haut, à côté de **Apparence de la discussion**, en crée un. Des onglets
+  **Changer le rappel** et **Sans rappel**, **Déplacer dans un dossier**, et **Mettre à la corbeille**.
+- **En cartes ou comme une discussion :** tes notes s’affichent en cartes sur deux colonnes, ou plus sur un écran large : d’abord
+  les épinglées, puis les dernières. Touche une carte et sa note s’ouvre sur une page à elle, dans sa couleur, où tu coches ses
+  cases, ajoutes un élément ou changes sa couleur, son dossier et ses mots ; un message vocal se lit sur sa carte. Le bouton à
+  côté de la loupe change les cartes en discussion, une note sous l’autre, et inversement. Chaque appareil garde son choix.
+- **Couleur et épingle :** appuie longuement sur une note, ou ouvre-la, et choisis l’une des sept couleurs. **Épingler** la garde en
+  haut. Les deux vont à tes appareils associés.
+- **La corbeille :** une note que tu supprimes va à la corbeille, avec **Annuler** pendant quelques secondes, et est supprimée pour de
+  bon après 30 jours. **⋯** → **Corbeille** montre ce qui s’y trouve et les jours qui restent à chacune : **Récupérer**,
+  **Supprimer maintenant** ou **Vider la corbeille**. Ce que tu y supprimes l’est aussi sur tes appareils associés. Un
+  appareil avec un Erevos plus ancien n’a pas de corbeille : elle y disparaît aussitôt. Les événements de l’Agenda n’y vont pas.
+- **Sur l’écran d’accueil** (Android) : ce choix du menu d’une note met cette seule note sur l’écran d’accueil du téléphone, en
+  widget, où tu coches ses cases sans ouvrir Erevos. Erevos demande d’abord : qui voit ton écran la lit, et ses mots restent sur
+  le téléphone sans être chiffrés, pour que le widget les montre. Ce que tu y coches entre dans la note la prochaine fois que
+  son espace est ouvert. Verrouillée par un code PIN, supprimée ou retirée depuis son menu, elle en part aussitôt, et tout
+  effacer la retire aussi. Les notes avec un code PIN et celles des discussions masquées ne sont jamais proposées.
+- **Dossiers :** **⋯** → **Nouveau dossier** en crée un. Des onglets
   s’affichent alors au-dessus des notes : **Toutes**, et un par dossier, qui n’affiche que ce qu’il contient ; ce que
   tu écris, envoies ou enregistres pendant qu’un dossier est choisi y va. Une note est dans un dossier au plus :
   **Déplacer dans un dossier** la met dans un autre, dans un nouveau, ou **Sans dossier**. Un appui long sur l’onglet
@@ -406,15 +421,15 @@ fichiers et messages vocaux, comme pour les discussions.
   une ligne ajoutée sur l’ordinateur, par exemple. Là où les deux ont changé les mêmes lignes, les deux versions
   restent, l’une après l’autre, et la note affiche **Deux versions gardées** jusqu’à ce que tu la modifies. Les mots de
   chacune sont parmi ses versions précédentes. **Comparer les deux versions**, dans son menu, les montre côte à côte, les lignes qui manquent à l’autre marquées, et **Garder celle-ci** garde l’une ou l’autre. Avec trop de changements pour les réunir, ou trop longue une fois réunie, rien n’est coupé : la version de l’autre appareil reste la note, et la tienne devient une note à part juste après. Une note verrouillée sur un appareil reste verrouillée : ce qu’un autre y a changé avant d’apprendre le verrou est perdu.
-- **Joplin et Markdown :** **⤓** en haut importe des notes d’un export Joplin (.jex) ou de Markdown : un fichier .md,
+- **Joplin et Markdown :** **⋯** → **Importer et enregistrer des notes** importe des notes d’un export Joplin (.jex) ou de Markdown : un fichier .md,
   ou un .zip de ceux-ci en dossiers, comme Joplin, Obsidian et d’autres apps de notes les enregistrent. Chacune va dans
   son dossier, selon quand elle a été écrite, avec ses photos et fichiers ; une note trop longue est partagée, jamais
   coupée. Une barre montre où il en est, avec **Annuler** : arrêté, rien de ce fichier ne
-  reste. **⤓** enregistre aussi les notes affichées, toutes ou le dossier choisi, en .jex pour Joplin ou en .zip de
+  reste. **⋯** → **Importer et enregistrer des notes** enregistre aussi les notes affichées, toutes ou le dossier choisi, en .jex pour Joplin ou en .zip de
   Markdown, avec leurs photos et fichiers, là où tu choisis : là, le fichier est hors d’Erevos, non chiffré. Les notes
   verrouillées par un PIN et les messages vocaux restent dans Erevos, et les notes des discussions cachées ne sont pas
   enregistrées dehors. Compatible avec Joplin, sans que personne de Joplin l’ait fait ; aucun réseau n’est utilisé. Les photos importées sont nettoyées de l’endroit, de l’heure et de l’appareil de la prise, comme toute photo ; un HEIC arrive comme fichier.
-- **En page web :** **⤓** → **Enregistrer en page web (.html)** écrit les notes affichées, toutes ou le dossier choisi, dans un
+- **En page web :** **⋯** → **Importer et enregistrer des notes** → **Enregistrer en page web (.html)** écrit les notes affichées, toutes ou le dossier choisi, dans un
   fichier avec leurs photos et dessins dedans, dans l’ordre de la Chronologie. N’importe quel navigateur l’ouvre, sans internet, et l’imprime.
   Il te prévient d’abord : la page n’est pas chiffrée, et quiconque a le fichier la lit. Les notes verrouillées par un PIN, les messages
   vocaux, les fichiers qui ne sont pas des photos et les événements restent dans Erevos, et des photos de plus de 50 Mo ensemble ne tiennent pas toutes :

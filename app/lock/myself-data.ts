@@ -115,7 +115,8 @@ type Gone = { v: number; o?: true; x?: true };
 // `bin`: the notes deleted in the last BIN_FOR_MS, here or on another of the account's devices, each
 // with its photo, file or voice message still kept, the latest last. Each device has its own.
 // `form`: how the notes show here, on this device only; cards unless it says so.
-type NotesData = { bin?: Binned[]; form?: 'chat'; notes: Note[]; gone?: Record<string, Gone>; last?: number; look?: Look; folders?: string[]; history?: Record<string, NoteVersion[]>; calendars?: Calendars; agenda?: AgendaView };
+// `widget`: the note put on the phone's home screen (lib/note-widget.ts), on this device only.
+type NotesData = { bin?: Binned[]; form?: 'chat'; widget?: string; notes: Note[]; gone?: Record<string, Gone>; last?: number; look?: Look; folders?: string[]; history?: Record<string, NoteVersion[]>; calendars?: Calendars; agenda?: AgendaView };
 
 /** How the Agenda shows: a list by day, three days or a week in a grid, or a month. */
 export type AgendaView = (typeof AGENDA_VIEWS)[number];
@@ -338,7 +339,7 @@ function checkedBin(value: unknown, notes: readonly Note[]): Binned[] {
 }
 
 function checked(value: unknown): NotesData {
-  const v = value as { bin?: unknown; form?: unknown; notes?: unknown; gone?: unknown; last?: unknown; look?: unknown; folders?: unknown; history?: unknown; calendars?: unknown; agenda?: unknown } | null;
+  const v = value as { bin?: unknown; form?: unknown; widget?: unknown; notes?: unknown; gone?: unknown; last?: unknown; look?: unknown; folders?: unknown; history?: unknown; calendars?: unknown; agenda?: unknown } | null;
   const notes = Array.isArray(v?.notes) ? v.notes.filter(isNote) : [];
   const gone = checkedGone(v?.gone);
   const look = v?.look && typeof v.look === 'object' && !Array.isArray(v.look) ? checkedLook(v.look) : null;
@@ -357,6 +358,7 @@ function checked(value: unknown): NotesData {
     ...(isAgendaView(v?.agenda) ? { agenda: v.agenda } : {}),
     ...(bin.length > 0 ? { bin } : {}),
     ...(v?.form === 'chat' ? { form: 'chat' as const } : {}),
+    ...(typeof v?.widget === 'string' && /^[0-9a-f]{16}$/.test(v.widget) ? { widget: v.widget } : {}),
   };
 }
 
@@ -451,6 +453,20 @@ export function keepNotesForm(place: NotesPlace, form: 'cards' | 'chat'): Promis
     const { holder, space, key } = place;
     const { form: was, ...data } = await store.load(holder, space, key);
     if ((was ?? 'cards') !== form) await store.save(holder, space, key, form === 'chat' ? { ...data, form } : data);
+  });
+}
+
+/** The note of this place that is on the phone's home screen, or null (lib/note-widget.ts). */
+export async function loadNotesWidget({ holder, space, key }: NotesPlace): Promise<string | null> {
+  return (await store.load(holder, space, key)).widget ?? null;
+}
+
+/** Keeps which it is, on this device only; null for none. */
+export function keepNotesWidget(place: NotesPlace, id: string | null): Promise<void> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const { widget: was, ...data } = await store.load(holder, space, key);
+    if ((was ?? null) !== id) await store.save(holder, space, key, id ? { ...data, widget: id } : data);
   });
 }
 
@@ -1236,6 +1252,7 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       ...(versions ? { history: versions } : {}),
       ...(bin.length > 0 ? { bin } : {}),
       ...(data.form ? { form: data.form } : {}),
+      ...(data.widget ? { widget: data.widget } : {}),
     });
     if (joined.size > 0) written(place);
     await dropFiles(purged);

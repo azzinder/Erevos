@@ -361,8 +361,25 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   du sie dort. Sind **Genaue Uhrzeiten** nicht erlaubt (**Einstellungen** → **Allgemein** → **Berechtigungen**), zeigt
   Android sie vielleicht ein paar Minuten zu spät.
 - **Eine Notiz gedrückt halten** bietet **Kopieren**, **Öffnen** (ein Foto oder eine Datei), **Erinnern** oder
-  **Erinnerung ändern** und **Keine Erinnerung**, **In einen Ordner verschieben** sowie **Löschen**.
-- **Ordner:** Die Ordner-Taste oben, neben **Chat-Aussehen**, legt einen an. Dann erscheinen über den Notizen Tabs:
+  **Erinnerung ändern** und **Keine Erinnerung**, **In einen Ordner verschieben** sowie **In den Papierkorb**.
+- **Als Karten oder als Chat:** Deine Notizen erscheinen als Karten in zwei Spalten, auf einem breiten Bildschirm in mehr: zuerst
+  die angehefteten, dann die neuesten. Tippe auf eine Karte, und ihre Notiz öffnet sich auf einer eigenen Seite in ihrer
+  Farbe, wo du Kästchen abhakst, einen Eintrag hinzufügst oder Farbe, Ordner und Text änderst; eine Sprachnachricht spielt
+  auf ihrer Karte. Die Taste neben der Lupe macht aus den Karten einen Chat, eine Notiz unter der anderen, und wieder zurück.
+  Jedes Gerät behält seine eigene Wahl.
+- **Farbe und Anheften:** Halte eine Notiz gedrückt oder öffne sie und wähle eine von sieben Farben. **Anheften** hält sie
+  oben. Beides geht an deine verknüpften Geräte.
+- **Der Papierkorb:** Eine Notiz, die du löschst, kommt in den Papierkorb, mit **Rückgängig** für ein paar Sekunden, und wird nach 30
+  Tagen endgültig gelöscht. **⋯** → **Papierkorb** zeigt, was darin ist und wie viele Tage jeder bleiben: **Zurückholen**, **Jetzt
+  löschen** oder **Papierkorb leeren**. Was du dort löschst, wird auch auf deinen verknüpften Geräten gelöscht. Ein Gerät mit
+  einem älteren Erevos hat keinen Papierkorb: Dort ist sie sofort weg. Termine der Agenda kommen nicht hinein.
+- **Auf dem Home-Bildschirm** (Android): Diese Wahl im Menü einer Notiz legt nur diese Notiz als Widget auf den Home-Bildschirm
+  des Telefons, wo du ihre Kästchen abhakst, ohne Erevos zu öffnen. Erevos fragt vorher: Wer deinen Bildschirm sieht, liest sie,
+  und ihr Text bleibt unverschlüsselt auf dem Telefon, damit das Widget ihn zeigen kann. Was du dort abhakst, kommt in die
+  Notiz, sobald ihr Bereich das nächste Mal offen ist. Mit PIN gesperrt, gelöscht oder über ihr Menü entfernt, verschwindet sie
+  sofort von dort, und auch das Löschen von allem nimmt sie weg. Notizen mit PIN und Notizen versteckter Chats werden nie
+  angeboten.
+- **Ordner:** **⋯** → **Neuer Ordner** legt einen an. Dann erscheinen über den Notizen Tabs:
   **Alle**, und einer für jeden Ordner, der nur zeigt, was darin liegt; was du schreibst, sendest oder aufnimmst,
   während ein Ordner gewählt ist, kommt hinein. Eine Notiz liegt in höchstens einem Ordner: **In einen Ordner
   verschieben** legt sie in einen anderen, in einen neuen oder in **Ohne Ordner**. Wer den Tab eines Ordners gedrückt
@@ -408,15 +425,15 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   Telefon abgehakt und eine Zeile am Computer hinzugefügt. Wo beide dieselben Zeilen änderten, bleiben beide Fassungen,
   eine nach der anderen, und die Notiz zeigt **Zwei Fassungen behalten**, bis du sie änderst. Die Worte, die jede hatte,
   sind unter ihren früheren Fassungen. **Die zwei Fassungen vergleichen** in ihrem Menü zeigt sie nebeneinander, die Zeilen markiert, die der anderen fehlen, und **Diese behalten** behält eine davon. Sind es zu viele Änderungen zum Zusammenführen, oder würde es zu lang, wird nichts abgeschnitten: Die Fassung des anderen Geräts bleibt die Notiz, und deine wird eine eigene Notiz direkt danach. Eine auf einem Gerät gesperrte Notiz bleibt gesperrt: Was ein anderes daran änderte, bevor es von der Sperre wusste, geht verloren.
-- **Joplin und Markdown:** **⤓** oben holt Notizen aus einem Joplin-Export (.jex) oder aus Markdown: eine .md-Datei
+- **Joplin und Markdown:** **⋯** → **Notizen holen und speichern** holt Notizen aus einem Joplin-Export (.jex) oder aus Markdown: eine .md-Datei
   oder eine .zip mit solchen in Ordnern, wie Joplin, Obsidian und andere Notiz-Apps sie speichern. Jede kommt in ihren
   Ordner, in der Reihenfolge, in der sie geschrieben wurde, mit ihren Fotos und Dateien; eine zu lange Notiz wird
   geteilt, nie gekürzt. Ein Balken zeigt, wie weit es ist, mit **Abbrechen**:
-  angehalten, bleibt nichts von dieser Datei. **⤓** speichert auch die gezeigten Notizen, alle oder den gewählten Ordner, als .jex für Joplin
+  angehalten, bleibt nichts von dieser Datei. **⋯** → **Notizen holen und speichern** speichert auch die gezeigten Notizen, alle oder den gewählten Ordner, als .jex für Joplin
   oder als .zip mit Markdown, mit ihren Fotos und Dateien, wo du willst: dort ist die Datei außerhalb von Erevos, nicht
   verschlüsselt. Mit PIN gesperrte Notizen und Sprachnachrichten bleiben in Erevos, und die Notizen versteckter Chats
   werden nicht gespeichert. Kompatibel mit Joplin, von niemandem von Joplin gemacht; kein Netz wird benutzt. Geholte Fotos werden wie jedes Foto von Ort, Zeit und Gerät der Aufnahme befreit; ein HEIC kommt als Datei.
-- **Als Webseite:** **⤓** → **Als Webseite speichern (.html)** schreibt die gezeigten Notizen, alle oder den gewählten Ordner, in
+- **Als Webseite:** **⋯** → **Notizen holen und speichern** → **Als Webseite speichern (.html)** schreibt die gezeigten Notizen, alle oder den gewählten Ordner, in
   eine Datei, mit ihren Fotos und Zeichnungen darin, in der Reihenfolge der Zeitleiste. Jeder Browser öffnet sie ohne Internet und druckt sie.
   Zuerst warnt es dich: Die Seite ist nicht verschlüsselt, und wer die Datei hat, liest sie. Mit PIN gesperrte Notizen,
   Sprachnachrichten, Dateien, die keine Fotos sind, und Ereignisse bleiben in Erevos, und Fotos von zusammen über 50 MB passen nicht alle hinein:

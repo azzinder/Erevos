@@ -12,4 +12,6 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   <string name="erevos_note_widget_name">Schnelle Notiz</string>
   <string name="erevos_note_widget_description">Gleich eine Notiz an dich schreiben; Erevos fragt zuerst nach deinem Passwort</string>
   <string name="erevos_note_widget_words">Notiz schreiben…</string>
+  <string name="erevos_list_widget_name">Notiz oder Liste</string>
+  <string name="erevos_list_widget_description">Die Notiz, die du in Erevos wählst, mit Kästchen zum Abhaken. Wer deinen Bildschirm sieht, liest sie</string>
 </resources>

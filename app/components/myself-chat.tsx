@@ -14,7 +14,7 @@ import { CAN_COPY, copyText } from '../lib/clipboard';
 import { sameDay } from '../lib/day-mark';
 import { plural, t } from '../lib/i18n';
 import { laterLabel } from '../lib/later';
-import { armReminders, changeDrawing, changeWords, deleteNote, lockNote, versionsOf, isDue, isWaiting, makeFolder, moveNote, setApart, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, tickBox, writeNote, type Note, type NotesAt, type NoteVersion } from '../lib/myself';
+import { addBox, armReminders, changeDrawing, changeWords, deleteNote, fromBin, lockNote, versionsOf, isDue, isWaiting, makeFolder, moveNote, setApart, myNotes, noteFolders, notesForm, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setCard, setNotesForm, setNotesLook, tickBox, toBin, writeNote, type Note, type NoteColor, type NotesAt, type NoteVersion } from '../lib/myself';
 import { everyWords } from '../lib/repeat-words';
 import { appShown, onAppShown, onPlaceAppShown, placeAppShown } from '../lib/receiver';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
@@ -27,7 +27,9 @@ import { DRAW_H, drawingName, drawingSvg, unpackDrawing } from '../lib/drawing';
 import type { Stroke } from '../lib/sketch';
 import { svgImage } from '../lib/sticker-image';
 import { lockWords, openWords, sealAgain, type NotePin } from '../lib/note-pin';
+import { canShowHome, homeTaken, noteOnHome, putOnHome, takeOffHome } from '../lib/note-widget';
 import { baseOf } from '../lib/note-merge';
+import { cardWords } from '../lib/note-card';
 import { noteHas, toggleCheck } from '../lib/note-text';
 import { MAX_VOICE_MS, MIN_VOICE_MS, voiceDuration } from '../lib/voice';
 import { cleanFileName, cleanMime, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
@@ -56,16 +58,17 @@ import { Attachment, FileViewer, openRefWith, shownOf, useShownPhotos } from './
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type SendWay, type VoiceControl } from './composer';
 import { useGlassBlur } from './glass';
 import { GlassUnder, useGlassGround } from './glass-blur';
-import { BackIcon, BellIcon, CloseIcon, ContrastIcon, DownloadIcon, FolderIcon, SearchIcon } from './icons';
+import { BackIcon, BellIcon, CloseIcon, ContrastIcon, DownloadIcon, FolderIcon, MoreIcon, PinIcon, SearchIcon, TrashIcon } from './icons';
 import { KeyboardPaddedView } from './keyboard';
 import { LaterPicker } from './later-picker';
-import { MessageMenu, type MenuAction } from './message-menu';
 import { MyselfFace } from './myself-face';
 import { DrawingSheet, DrawnPage } from './drawing-sheet';
+import { CardsIcon, hasPage, HomeAsk, NoteBin, NoteCards, NoteMenu, NotePage, RowsIcon, type CardActs, type NoteAction, type NoteCardsHandle } from './note-cards';
 import { NoteEditor, NoteText, type NoteEdit } from './note-text';
 import { PasswordSheet } from './PasswordSheet';
 import { Timeline, type TimelinePlace } from './timeline';
 import { Button, Chip, Input, Row, Sheet, Text } from './ui';
+import { offerUndo, UndoBar } from './undo-bar';
 import { plainError } from '../lib/error-text';
 
 // Chat with myself: notes, photos, files and voice messages that go to no one, kept encrypted in
@@ -80,6 +83,9 @@ import { plainError } from '../lib/error-text';
 // out with boxes to tick, items and headings (components/note-text.tsx), written in a sheet of its
 // own (+ → List, or Edit in its menu). The magnifier finds notes by their words, in every folder;
 // the home screen's search finds them too, and opens the chat at the one tapped (`show`).
+// The notes show as cards (#314, components/note-cards.tsx) or, as they did before, as a chat: the
+// button beside the magnifier turns one into the other, kept on this device (lib/myself.ts notesForm).
+// A note deleted waits 30 days in the Trash, under ⋯; an event, in the Agenda, is deleted at once.
 
 // A note's id, its row's key, and one just written, for the one message list (components/message-list.tsx).
 // The open space's chats, for an appointment proposed from the Agenda: its chat opens with it.
@@ -109,7 +115,10 @@ const clock = (at: number) => {
 /** A note in one line, for its menu. */
 function noteLine(note: Note): string {
   if (note.pin) return t('Locked note');
-  if (note.text) return note.text.split('\n')[0];
+  if (note.text) {
+    const words = cardWords(note.text);
+    return words.title || words.body.split('\n')[0] || words.checks[0]?.text || note.text.split('\n')[0];
+  }
   if (note.voice) return t('Voice message');
   if (note.d) return t('Drawing');
   return note.file?.name ?? '';
@@ -182,8 +191,24 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
   // A kept note whose reminder is being chosen, in a sheet.
   const [remindFor, setRemindFor] = useState<Note | null>(null);
   const [menuFor, setMenuFor] = useState<Note | null>(null);
-  // Each opening of a note's menu, so each is a menu of its own (components/message-menu.tsx).
-  const [menuTurn, setMenuTurn] = useState(0);
+  // Cards or a chat; null until read, so neither shows in the other's place for a moment.
+  const [form, setForm] = useState<'cards' | 'chat' | null>(null);
+  const cardsRef = useRef<NoteCardsHandle>(null);
+  // The note open on its own page, what ⋯ holds, and the Trash.
+  const [pageFor, setPageFor] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  const [binShown, setBinShown] = useState(false);
+  // The note asked to be put on the phone's home screen, and the one that is there.
+  const [homeFor, setHomeFor] = useState<Note | null>(null);
+  const [onHome, setOnHome] = useState<string | null>(null);
+  useEffect(() => {
+    if (!menuFor || at) return;
+    let live = true;
+    void noteOnHome().then((id) => live && setOnHome(id), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [menuFor]);
   // The folders, and the one shown (null: all the notes); a note written goes into the one shown.
   const [folders, setFolders] = useState<string[]>([]);
   const [folder, setFolder] = useState<string | null>(null);
@@ -275,6 +300,7 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
         },
         () => undefined,
       );
+    void notesForm(where.current).then((kept) => live && setForm(kept), () => live && setForm('cards'));
     void load();
     void loadLook();
     void loadFolders();
@@ -323,16 +349,23 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
   // A note the home screen's search found: All shown, the chat at it, lit for a few seconds.
   const shownOnce = useRef<string | null>(null);
   useEffect(() => {
-    if (!show || !notes || shownOnce.current === show || !notes.some((note) => note.id === show && !note.ev)) return;
+    if (!show || !notes || form === null || shownOnce.current === show) return;
+    const found = notes.find((note) => note.id === show && !note.ev);
+    if (!found) return;
     shownOnce.current = show;
     // The folder shown stays when the note is in it, as one tapped in the Timeline may be.
     setFolder((shown) => (shown !== null && notes.some((note) => note.id === show && note.folder === shown) ? shown : null));
     setSearching(false);
     setLit(show);
     // Once All's list is drawn anew (it is keyed by what it shows); the times run on, whatever else changes meanwhile.
-    setTimeout(() => void listRef.current?.toKey(networkKey(show)), 350);
+    setTimeout(() => {
+      void listRef.current?.toKey(networkKey(show));
+      cardsRef.current?.toNote(show);
+    }, 350);
+    // As cards, one with words or a drawing opens on its page.
+    if (form === 'cards' && hasPage(found)) setPageFor(show);
     setTimeout(() => setLit((was) => (was === show ? null : was)), 4000);
-  }, [show, notes]);
+  }, [show, notes, form]);
 
   // A note written goes into the folder shown; a search open closes, so it shows whatever its words.
   const inFolder = () => {
@@ -586,13 +619,85 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
     }
   }
 
+  // An event is deleted for good, asked first; a note goes to the Trash, and comes back from it or with Undo.
   async function remove(note: Note) {
-    if (!(await confirm(t('Delete this note?'), t('It is deleted from this phone, with what it holds, and cannot be brought back.'), t('Delete')))) return;
+    if (note.ev && !(await confirm(t('Delete this note?'), t('It is deleted from this phone, with what it holds, and cannot be brought back.'), t('Delete')))) return;
     try {
-      await deleteNote(note.id, where.current);
+      if (note.ev) {
+        await deleteNote(note.id, where.current);
+        return;
+      }
+      await toBin(note.id, where.current);
+      setPageFor((was) => (was === note.id ? null : was));
+      const place = where.current;
+      // The bar can show on the next screen too: a hidden place's note says it here only.
+      if (place) say(t('In the Trash'));
+      else offerUndo({ text: t('In the Trash'), undo: () => fromBin(note.id) });
     } catch (error) {
       say(t('Not deleted. {reason}', { reason: errorText(error) }), true);
     }
+  }
+
+  async function setPinned(note: Note, pinned: boolean) {
+    try {
+      await setCard(note.id, { pinned }, where.current);
+      if (pinned) cardsRef.current?.toTop();
+    } catch (error) {
+      say(t('Not saved. {error}', { error: errorText(error) }), true);
+    }
+  }
+
+  async function setColor(note: Note, color: NoteColor | null) {
+    // Shown at once, and as it is kept should it not be.
+    setNotes((was) => was && was.map((n) => (n.id === note.id ? { ...n, c: color ?? undefined } : n)));
+    try {
+      await setCard(note.id, { color }, where.current);
+    } catch (error) {
+      void myNotes(where.current).then(setNotes, () => undefined);
+      say(t('Not saved. {error}', { error: errorText(error) }), true);
+    }
+  }
+
+  async function addItem(note: Note, words: string): Promise<boolean> {
+    try {
+      const kept = await addBox(note.id, words, where.current);
+      if (!kept) say(t('The note is full.'), true);
+      return kept !== null;
+    } catch (error) {
+      say(t('Not saved. {error}', { error: errorText(error) }), true);
+      return false;
+    }
+  }
+
+  // A note on the phone's home screen (lib/note-widget.ts), its owner told first what it means.
+  async function toHome(note: Note) {
+    setHomeFor(null);
+    try {
+      const how = await putOnHome(note);
+      if (how === 'no') say(t("Your home screen does not take it from here. Add Erevos's widget “Note or list” from the phone's widgets first, then try again."), true);
+      else {
+        setOnHome(note.id);
+        say(how === 'shown' ? t('On your home screen now.') : '');
+      }
+    } catch (error) {
+      say(t('Not saved. {error}', { error: errorText(error) }), true);
+    }
+  }
+
+  async function offHome() {
+    try {
+      await takeOffHome();
+      setOnHome(null);
+      say(t('Off your home screen.'));
+    } catch (error) {
+      say(t('Not saved. {error}', { error: errorText(error) }), true);
+    }
+  }
+
+  function turnForm() {
+    const next = form === 'chat' ? 'cards' : 'chat';
+    setForm(next);
+    void setNotesForm(next, where.current).catch((error) => say(t('Not saved. {error}', { error: errorText(error) }), true));
   }
 
   async function moveTo(note: Note, name: string | null) {
@@ -855,43 +960,63 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
     }
   }
 
-  function actionsOf(note: Note): MenuAction[] {
-    const actions: MenuAction[] = [];
+  function actionsOf(note: Note): NoteAction[] {
+    const actions: NoteAction[] = [];
     if (note.pin) {
-      actions.push({ title: t('Open'), onPress: () => setAsking({ note, off: false }) });
-      actions.push({ title: t('Take the PIN off'), onPress: () => setAsking({ note, off: true }) });
+      actions.push({ title: t('Open'), onPress: () => setAsking({ note, off: false }), icon: 'eye' });
+      actions.push({ title: t('Take the PIN off'), onPress: () => setAsking({ note, off: true }), icon: 'lock' });
     }
+    if (note.file && !note.file.from) actions.push({ title: t('Open'), onPress: () => setViewing(note.file!), icon: 'eye' });
+    if (!note.ev) actions.push({ title: note.top ? t('Unpin') : t('Pin'), onPress: () => void setPinned(note, !note.top), icon: 'pin' });
+    if (isWaiting(note, now)) {
+      actions.push({ title: t('Change the reminder'), onPress: () => setRemindFor(note), icon: 'bell' });
+      actions.push({ title: t('No reminder'), onPress: () => void setReminder(note, null), icon: 'bell' });
+    } else {
+      actions.push({ title: t('Remind me'), onPress: () => setRemindFor(note), icon: 'bell' });
+    }
+    actions.push({ title: t('Move to a folder'), onPress: () => setMoving(note), icon: 'folder' });
+    if (!note.pin && note.text && !note.file && !note.voice && !note.d) actions.push({ title: t('Lock with a PIN'), onPress: () => setLocking(note), icon: 'lock' });
+    if (onHome === note.id) actions.push({ title: t('Take it off the home screen'), onPress: () => void offHome(), icon: 'home' });
+    else if (canShowHome(note, at)) actions.push({ title: t('On the home screen'), onPress: () => setHomeFor(note), icon: 'home' });
+    if (!note.pin) actions.push({ title: note.d ? t('Words with the drawing') : t('Edit'), onPress: () => setEditing({ id: note.id, text: note.text, bare: Boolean(note.file || note.voice || note.d) }), icon: 'pencil' });
+    if (note.d) actions.push({ title: t('Draw on it'), onPress: () => drawAgain(note), icon: 'pencil' });
+    // Out of Erevos only from the space, as the notes' files are: never a hidden place's.
+    if (note.d && !at) actions.push({ title: t('Save as a picture'), onPress: () => void saveDrawing(note), icon: 'out' });
     if (CAN_COPY && note.text) {
       actions.push({
         title: t('Copy'),
         onPress: () => void copyText(note.text).then((ok) => say(ok ? t('Copied. Any app that reads the clipboard can read it now.') : t('Not copied.'), !ok)),
+        icon: 'copy',
       });
     }
-    if (note.d) actions.push({ title: t('Draw on it'), onPress: () => drawAgain(note) });
-    // Out of Erevos only from the space, as the notes' files are: never a hidden place's.
-    if (note.d && !at) actions.push({ title: t('Save as a picture'), onPress: () => void saveDrawing(note) });
-    if (!note.pin) actions.push({ title: note.d ? t('Words with the drawing') : t('Edit'), onPress: () => setEditing({ id: note.id, text: note.text, bare: Boolean(note.file || note.voice || note.d) }) });
-    if (!note.pin && note.k && note.kv) actions.push({ title: t('Compare the two versions'), onPress: () => void showCompare(note) });
-    if (!note.pin && note.text) actions.push({ title: t('Earlier versions'), onPress: () => void showVersions(note) });
-    if (!note.pin && note.text && !note.file && !note.voice && !note.d) actions.push({ title: t('Lock with a PIN'), onPress: () => setLocking(note) });
-    if (note.file && !note.file.from) actions.push({ title: t('Open'), onPress: () => setViewing(note.file!) });
-    if (isWaiting(note, now)) {
-      actions.push({ title: t('Change the reminder'), onPress: () => setRemindFor(note) });
-      actions.push({ title: t('No reminder'), onPress: () => void setReminder(note, null) });
-    } else {
-      actions.push({ title: t('Remind me'), onPress: () => setRemindFor(note) });
-    }
-    actions.push({ title: t('Move to a folder'), onPress: () => setMoving(note) });
+    if (!note.pin && note.k && note.kv) actions.push({ title: t('Compare the two versions'), onPress: () => void showCompare(note), icon: 'two' });
+    if (!note.pin && note.text) actions.push({ title: t('Earlier versions'), onPress: () => void showVersions(note), icon: 'past' });
     if (!note.ev) {
       const year = new Date(note.at).getFullYear();
-      actions.push({ title: note.hl ? t('Take off the top of {year}', { year }) : t('Set apart at the top of {year}', { year }), onPress: () => void apart(note, !note.hl) });
+      actions.push({ title: note.hl ? t('Take off the top of {year}', { year }) : t('Set apart at the top of {year}', { year }), onPress: () => void apart(note, !note.hl), icon: 'top' });
     }
-    actions.push({ title: t('Delete'), danger: true, onPress: () => void remove(note) });
+    actions.push({ title: note.ev ? t('Delete') : t('Put in the Trash'), danger: true, onPress: () => void remove(note) });
     return actions;
   }
 
+  // The note open on its page, as it is now; gone once it is deleted or locked.
+  const page = pageFor === null ? null : ((notes ?? []).find((note) => note.id === pageFor && hasPage(note)) ?? null);
+  /** A note tapped: its page, or what it only holds. */
+  const openNote = (note: Note) => {
+    if (note.ev) openEvent(note.id);
+    else if (note.pin) setAsking({ note, off: false });
+    else if (hasPage(note)) {
+      say('');
+      setPageFor(note.id);
+    } else if (note.voice) void play(note);
+    else if (note.file && !note.file.from) setViewing(note.file);
+  };
+  const acts: CardActs = { onOpen: openNote, onHold: setMenuFor, onTick: (note, line) => void toggle(note, line), onPlay: (note) => void play(note) };
+
   // The photos shown: the latest ones, and the one looked at on its own.
-  const photoFiles = shownOf((notes ?? []).flatMap((note) => (note.file ? [note.file] : [])));
+  // As cards, each list of them reads its own (components/note-cards.tsx): here only the one on its page.
+  const photoFiles = form === 'chat' ? shownOf((notes ?? []).flatMap((note) => (note.file ? [note.file] : []))) : [];
+  if (page?.file?.kind === 'photo' && !page.file.from && !page.file.once && !photoFiles.some((file) => file.id === page.file!.id)) photoFiles.push(page.file);
   if (viewing?.kind === 'photo' && !photoFiles.some((file) => file.id === viewing.id)) photoFiles.push(viewing);
   const photos = useShownPhotos(photoFiles, (error) => say(t('Cannot show the photo. {error}', { error: errorText(error) }), true));
 
@@ -972,7 +1097,10 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
     const now = { newest: newestNote, count: list.length };
     const came = oursCame(noteWas.current, now);
     noteWas.current = now;
-    if (came) listRef.current?.toNewest(true);
+    if (came) {
+      listRef.current?.toNewest(true);
+      cardsRef.current?.toTop();
+    }
   }, [newestNote, list.length]);
   // An event found by its words opens in the Agenda.
   const openEvent = (id: string) => {
@@ -996,16 +1124,10 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
           at={note.at}
           mine
           who={t('You')}
-          onLongPress={() => {
-            setMenuTurn((n) => n + 1);
-            setMenuFor(note);
-          }}
+          onLongPress={() => setMenuFor(note)}
         >
         <Pressable
-          onLongPress={() => {
-            setMenuTurn((n) => n + 1);
-            setMenuFor(note);
-          }}
+          onLongPress={() => setMenuFor(note)}
           onPress={() => (note.ev ? openEvent(note.id) : note.pin ? setAsking({ note, off: false }) : note.voice ? void play(note) : note.d ? drawAgain(note) : note.file && !note.file.from ? setViewing(note.file) : undefined)}
           accessibilityHint={t('Hold for more')}
           style={[styles.bubble, b.mine, photo && styles.photoBubble, thread && THREAD_FLAT, (isDue(note, now) || lit === note.id) && styles.lit]}
@@ -1031,6 +1153,11 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
               </Text>
             </View>
           ) : null}
+          {note.top ? (
+            <View style={{ alignSelf: 'flex-end' }} accessible accessibilityLabel={t('Pinned')}>
+              <PinIcon color={(ink.color as string | undefined) ?? colors.text} size={13} />
+            </View>
+          ) : null}
           {thread && !(allShown && note.folder) && note.e === undefined && !note.k ? null : (
             <Text style={[ink, styles.time, b.mineTime]}>
               {[allShown && note.folder ? note.folder : '', thread ? '' : clock(note.at), note.e !== undefined ? t('Edited') : '', note.k ? t('Two versions kept') : ''].filter(Boolean).join(' · ')}
@@ -1041,6 +1168,35 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
       </View>
     );
   };
+  // What shows with no note in the list.
+  const empty = (
+    <>
+        {notes !== null && list.length === 0 && finding ? (
+          <View style={styles.empty}>
+            <SearchIcon color={colors.textMuted} size={48} />
+            <Text tone="muted" style={styles.emptyText}>
+              {t('No note has “{query}” in it.', { query: query.trim() })}
+            </Text>
+          </View>
+        ) : null}
+        {notes !== null && list.length === 0 && folder !== null && !finding ? (
+          <View style={styles.empty}>
+            <FolderIcon color={colors.textMuted} size={48} />
+            <Text tone="muted" style={styles.emptyText}>
+              {t('Nothing in “{folder}” yet. What you write while it is chosen goes into it.', { folder })}
+            </Text>
+          </View>
+        ) : null}
+        {notes !== null && list.length === 0 && folder === null && !finding ? (
+          <View style={styles.empty}>
+            <MyselfFace size={64} />
+            <Text tone="muted" style={styles.emptyText}>
+              {t('Write here what you want to keep: notes, links, photos, files, voice messages. Only you see them. Under "+", or holding the send arrow, a note can remind you at a time.')}
+            </Text>
+          </View>
+        ) : null}
+    </>
+  );
   return (
     <Screen padded={!onBack} bottom={insets.bottom} style={styles.screen}>
       <View style={[styles.topBar, { marginTop: -insets.top, paddingTop: insets.top + 2 }, barBlur, barGround]}>
@@ -1050,7 +1206,8 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
             <BackIcon color={colors.text} size={24} />
           </IconButton>
           <View style={styles.top}>
-            <MyselfFace size={40} />
+            {/* In Easy-read view the buttons have their words under them, and take its room. */}
+            {look.clear ? null : <MyselfFace size={40} />}
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text variant="heading" numberOfLines={1} style={styles.name}>
                 {t('Chat with myself')}
@@ -1062,6 +1219,7 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
           </View>
           <IconButton
             label={searching ? t('Close the search') : t('Search notes')}
+            word={searching ? t('Close') : t('Search')}
             onPress={() => {
               // Looked for from the Agenda too: what is found shows among the notes.
               setSearching((was) => !was);
@@ -1071,18 +1229,13 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
           >
             {searching ? <CloseIcon color={colors.text} size={22} /> : <SearchIcon color={colors.text} size={22} />}
           </IconButton>
-          {part !== 'agenda' ? (
-            <IconButton label={t('Notes in and out')} onPress={() => !filingBusy && setFiling(true)}>
-              <DownloadIcon color={filingBusy ? colors.textMuted : colors.text} size={22} />
+          {part === 'notes' && form !== null && !look.clear ? (
+            <IconButton label={form === 'cards' ? t('Show as a chat') : t('Show as cards')} onPress={turnForm}>
+              {form === 'cards' ? <RowsIcon color={colors.text} size={22} /> : <CardsIcon color={colors.text} size={22} />}
             </IconButton>
           ) : null}
-          {part === 'notes' ? (
-          <IconButton label={t('New folder')} onPress={() => setNaming({ from: null, name: '' })}>
-            <FolderIcon color={colors.text} size={22} />
-          </IconButton>
-          ) : null}
-          <IconButton label={t('Chat look')} onPress={() => setStyling(true)}>
-            <ContrastIcon color={colors.text} size={22} />
+          <IconButton label={t('More')} onPress={() => setMore(true)}>
+            <MoreIcon color={colors.text} size={20} />
           </IconButton>
         </View>
         {searching ? null : (
@@ -1140,18 +1293,25 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
           onPlace={(place) => {
             timelineAt.current = place;
           }}
-          onHold={(note) => {
-            setMenuTurn((n) => n + 1);
-            setMenuFor(note);
-          }}
+          onHold={setMenuFor}
           onNote={(id) => {
+            // As cards, its page opens over the Timeline, and Back comes back to it.
+            const note = form === 'cards' ? notes.find((one) => one.id === id) : undefined;
+            if (note && hasPage(note)) {
+              openNote(note);
+              return;
+            }
             shownOnce.current = null;
             setPart('notes');
             setShow(id);
           }}
         />
       ) : null}
-      {part === 'notes' ? (
+      {part === 'notes' && form === null ? <View style={{ flex: 1 }} /> : null}
+      {part === 'notes' && form === 'cards' && notes !== null ? (
+        <NoteCards key={`cards|${opening}`} ref={cardsRef} notes={list} all={allShown} lit={lit} playing={playing} played={played} now={now} acts={acts} onPhotoError={(error) => say(t('Cannot show the photo. {error}', { error: errorText(error) }), true)} empty={empty} />
+      ) : null}
+      {part === 'notes' && form === 'chat' ? (
       <View style={{ flex: 1 }}>
         {/* The one message list (components/message-list.tsx), as in every chat: only what is near the
             screen drawn, from the newest up; the staircase and the arrows are its own. */}
@@ -1166,34 +1326,7 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
           freshOf={freshRow}
           theirs={0}
           chat={opening}
-          empty={
-            <>
-              {notes !== null && list.length === 0 && finding ? (
-                <View style={styles.empty}>
-                  <SearchIcon color={colors.textMuted} size={48} />
-                  <Text tone="muted" style={styles.emptyText}>
-                    {t('No note has “{query}” in it.', { query: query.trim() })}
-                  </Text>
-                </View>
-              ) : null}
-              {notes !== null && list.length === 0 && folder !== null && !finding ? (
-                <View style={styles.empty}>
-                  <FolderIcon color={colors.textMuted} size={48} />
-                  <Text tone="muted" style={styles.emptyText}>
-                    {t('Nothing in “{folder}” yet. What you write while it is chosen goes into it.', { folder })}
-                  </Text>
-                </View>
-              ) : null}
-              {notes !== null && list.length === 0 && folder === null && !finding ? (
-                <View style={styles.empty}>
-                  <MyselfFace size={64} />
-                  <Text tone="muted" style={styles.emptyText}>
-                    {t('Write here what you want to keep: notes, links, photos, files, voice messages. Only you see them. Under "+", or holding the send arrow, a note can remind you at a time.')}
-                  </Text>
-                </View>
-              ) : null}
-            </>
-          }
+          empty={empty}
           style={{ flex: 1 }}
           // Few notes stay at the top, as they were (the list is drawn from its end up).
           contentStyle={[styles.list, FROM_TOP]}
@@ -1222,7 +1355,69 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
         }}
       />
       ) : null}
-      <MessageMenu key={`menu-${menuTurn}`} visible={menuFor !== null} onClose={() => setMenuFor(null)} line={menuFor ? noteLine(menuFor) : ''} mine actions={menuFor ? actionsOf(menuFor) : []} />
+      <UndoBar bottom={insets.bottom + 84} />
+      {/* The page first: what it opens, as the editor or a sheet, shows over it. */}
+      <NotePage
+        note={page}
+        photo={page?.file ? photos[page.file.id] : undefined}
+        photoState={page?.file?.from ? '…' : undefined}
+        playing={page !== null && playing === page.id}
+        played={played}
+        said={
+          said ? (
+            <Text variant="caption" color={failed ? colors.danger : undefined} tone={failed ? undefined : 'muted'}>
+              {said}
+            </Text>
+          ) : null
+        }
+        onClose={() => setPageFor(null)}
+        onTick={acts.onTick}
+        onAdd={addItem}
+        onPin={(note) => void setPinned(note, !note.top)}
+        onColor={(note, color) => void setColor(note, color)}
+        onRemind={setRemindFor}
+        onEdit={(note) => setEditing({ id: note.id, text: note.text, bare: Boolean(note.file || note.voice || note.d) })}
+        onMore={setMenuFor}
+        onFolder={setMoving}
+        onPicture={(note) => (note.d ? drawAgain(note) : note.file && !note.file.from ? setViewing(note.file) : undefined)}
+        onPlay={acts.onPlay}
+      />
+      <NoteMenu
+        visible={menuFor !== null}
+        onClose={() => setMenuFor(null)}
+        line={menuFor ? noteLine(menuFor) : ''}
+        color={(notes ?? []).find((note) => note.id === menuFor?.id)?.c}
+        onColor={menuFor && !menuFor.ev && form === 'cards' ? (color) => void setColor(menuFor, color) : undefined}
+        actions={menuFor ? actionsOf(menuFor) : []}
+      />
+      <HomeAsk note={homeFor} taken={homeFor !== null && homeTaken(homeFor.id)} onYes={(note) => void toHome(note)} onClose={() => setHomeFor(null)} />
+      <NoteBin visible={binShown} at={at} onClose={() => setBinShown(false)} />
+      <Sheet visible={more} onClose={() => setMore(false)} title={t('Chat with myself')}>
+        <View>
+          {[
+            ...(look.clear && part === 'notes' && form !== null ? [{ label: form === 'cards' ? t('Show as a chat') : t('Show as cards'), Icon: form === 'cards' ? RowsIcon : CardsIcon, run: turnForm }] : []),
+            { label: t('Notes in and out'), Icon: DownloadIcon, run: () => !filingBusy && setFiling(true) },
+            { label: t('New folder'), Icon: FolderIcon, run: () => setNaming({ from: null, name: '' }) },
+            { label: t('Trash'), Icon: TrashIcon, run: () => setBinShown(true) },
+            { label: t('Chat look'), Icon: ContrastIcon, run: () => setStyling(true) },
+          ].map(({ label, Icon, run }) => (
+            <Pressable
+              key={label}
+              onPress={() => {
+                setMore(false);
+                setTimeout(run, 300);
+              }}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.moreRow, pressed && { backgroundColor: colors.surfacePressed }]}
+            >
+              <Icon color={colors.text} size={22} />
+              <Text variant="bodyStrong" style={{ flex: 1 }}>
+                {label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </Sheet>
       <ChatLookSheet visible={styling} onClose={() => setStyling(false)} name={t('Chat with myself')} chat={lookChat} />
       <Sheet visible={filing} onClose={() => setFiling(false)} title={t('Notes in and out')}>
         <Button title={t('Bring in notes')} onPress={() => void bringIn()} />
@@ -1496,6 +1691,15 @@ const makeStyles = (colors: Colors) =>
     },
     said: {
       paddingHorizontal: space.lg,
+    },
+    moreRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 14,
+      minHeight: 50,
+      paddingVertical: 8,
+      paddingHorizontal: space.sm,
+      borderRadius: radius.md,
     },
     search: {
       paddingHorizontal: space.lg,

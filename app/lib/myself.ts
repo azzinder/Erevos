@@ -6,8 +6,8 @@ import { device } from '../modules/erevos-device';
 import { currentSpace } from '../lock/keys';
 import { plural } from './i18n';
 import { type Every } from './note-repeat';
-import { toggleCheck } from './note-text';
-import { addFolder, addNote, addNotes, changeFolder, changeNote, editNote, binNote, emptyBin, isDue, keepNotesForm, loadBin, loadNotesForm, noteHistory, restoreNote, setNoteCard, setNoteApart, setNotePin, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, setDrawing, type Note, type Binned, type NotesPlace, type NoteVersion } from '../lock/myself-data';
+import { addCheck, setCheck, toggleCheck } from './note-text';
+import { MAX_NOTE_TEXT, addFolder, addNote, addNotes, changeFolder, changeNote, editNote, binNote, emptyBin, isDue, keepNotesForm, loadBin, loadNotesForm, noteHistory, restoreNote, setNoteCard, setNoteApart, setNotePin, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, setDrawing, type Note, type Binned, type NotesPlace, type NoteVersion } from '../lock/myself-data';
 import type { Look } from '../theme/look';
 import type { NoteColor } from './note-card';
 import type { NotePin } from './note-pin';
@@ -30,7 +30,7 @@ export const myselfPlace = (): NotesPlace => ({ holder: 'space', ...currentSpace
 /** Whose notes: a space's or a hidden place's, and whether the phone tells their reminders at their time. */
 export type NotesAt = { place: NotesPlace; arm: boolean };
 
-const spaceNotes = (): NotesAt => ({ place: myselfPlace(), arm: true });
+export const spaceNotes = (): NotesAt => ({ place: myselfPlace(), arm: true });
 
 export { isDue, isWaiting, notesSummary } from '../lock/myself-data';
 export type { Binned, Note, NoteColor, NoteVersion };
@@ -128,6 +128,25 @@ export async function tickBox(id: string, line: number, at = spaceNotes()): Prom
   const note = await editNote(at.place, id, (was) => toggleCheck(was, line), false);
   changed();
   return note;
+}
+
+/** Ticks the boxes ticked on the home screen (lib/note-widget.ts), from the words kept: not said to be changed. */
+export async function tickFromHome(id: string, ticks: readonly { text: string; nth: number; done: boolean }[], at = spaceNotes()): Promise<Note | null> {
+  const note = await editNote(at.place, id, (was) => ticks.reduce((text, one) => setCheck(text, one.text, one.nth, one.done), was), false);
+  changed();
+  return note;
+}
+
+/** Adds a box to a note's list, after its last one, to the words kept; null when it is gone, or holds no more. */
+export async function addBox(id: string, words: string, at = spaceNotes()): Promise<Note | null> {
+  let full = false;
+  const note = await editNote(at.place, id, (was) => {
+    const next = addCheck(was, words);
+    full = next.length > MAX_NOTE_TEXT;
+    return full ? was : next;
+  });
+  changed();
+  return full ? null : note;
 }
 
 /** Changes a drawing (#231 phase Δ) to `d`, packed (lib/drawing.ts), only while it is still `from`: else NoteChangedError. */

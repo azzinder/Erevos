@@ -35,6 +35,11 @@ Expo native module for Erevos's widget on the phone's home screen. Android only.
   Chat with myself (erevos://myself?write=1), behind the password like any link. Nothing is typed on the home screen,
   and nothing of the notes, nor how many there are, shows there. It takes the icon set and colour above, always as a
   capsule, is drawn again with the first widget, and is never woken by the clock.
+- **A third widget, Note or list** (`NoteListWidget.kt`, #314): the one note of Chat with myself the owner put there from
+  its menu, after Erevos asked. Its words lie readable in the `erevos-list-widget` preferences, as a widget is drawn
+  with Erevos locked; nothing else of the notes does. A box ticked there (`NoteListTick`, not exported) is kept beside
+  them until the note's space is open, and then goes into the note (`lib/note-widget.ts`: `listNote()`, `setListNote()`,
+  `heardListTicks()`). `clearListNote()` and the panic wipe (erevos-device, `Panic.kt`) take it all away.
 - **A number on each launcher icon** (`IconNumbers.kt`), where the launcher takes one for each icon: Huawei's and
   Honor's (`change_badge` on their `…launcher.settings/badge/` provider, with the alias's class name; their
   `CHANGE_BADGE` permission). Each time the widget counts, with or without a widget on the home screen, the icon of

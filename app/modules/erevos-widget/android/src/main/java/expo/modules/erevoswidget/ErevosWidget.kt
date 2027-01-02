@@ -54,6 +54,7 @@ class ErevosWidget : AppWidgetProvider() {
     fun refreshAll(context: Context) {
       runCatching { IconNumbers.update(context) }
       runCatching { NoteWidget.refreshAll(context) }
+      runCatching { NoteListWidget.refreshAll(context) }
       val manager = AppWidgetManager.getInstance(context) ?: return
       val ids = manager.getAppWidgetIds(ComponentName(context, ErevosWidget::class.java))
       if (ids.isNotEmpty()) draw(context, manager, ids)

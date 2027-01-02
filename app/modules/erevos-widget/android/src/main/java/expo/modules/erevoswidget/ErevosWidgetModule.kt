@@ -14,6 +14,35 @@ class ErevosWidgetModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ErevosWidget")
 
+    // A box of the note on the home screen was ticked there (NoteListWidget.kt).
+    Events("onListTick")
+
+    OnCreate { NoteListWidget.tell = { runCatching { sendEvent("onListTick", mapOf()) } } }
+
+    OnDestroy { NoteListWidget.tell = null }
+
+    // The note on the home screen, as JSON: {id, placed, at, ticks} (lib/note-widget.ts).
+    Function("listNote") {
+      appContext.reactContext?.applicationContext?.let { NoteListWidget.state(it) }
+    }
+
+    Function("setListNote") { note: String ->
+      appContext.reactContext?.applicationContext?.let { NoteListWidget.set(it, note) }
+    }
+
+    Function("heardListTicks") { id: String, n: Int ->
+      appContext.reactContext?.applicationContext?.let { NoteListWidget.heard(it, id, n) }
+    }
+
+    Function("clearListNote") {
+      appContext.reactContext?.applicationContext?.let { NoteListWidget.clear(it) }
+    }
+
+    // "shown" where the widget is there already, "asked" as the phone asks where to put it, "no" where it cannot.
+    Function("addListWidget") { note: String ->
+      appContext.reactContext?.applicationContext?.let { NoteListWidget.add(it, note) } ?: "no"
+    }
+
     Function("refresh") {
       appContext.reactContext?.applicationContext?.let { ErevosWidget.refreshAll(it) }
     }

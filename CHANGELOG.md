@@ -98,6 +98,15 @@ and 0.1.15 never came out.
   alone. **Copy to another day**, a grid of three days, and the birthdays of your contacts, which turn off in **Other
   calendars**. A time proposed in a chat shows faint until it is answered. It opens as you left it.
 - **Fixed: a reminder every month on the 31st** keeps its day after a shorter month; it stayed on the 28th.
+- **Your notes as cards**: Chat with myself shows its notes as cards in two columns, more on a wide screen, the pinned
+  ones first. Each takes one of seven colours, ticks its list on the card, and opens on a page of its own in that colour.
+  The button beside the magnifier shows them as a chat, as before; each device keeps its choice. Colour and pin go to
+  your linked devices (#314).
+- **A Trash for your notes**: a note deleted waits there 30 days, with **Undo** right after, and **⋯** → **Trash** brings
+  it back or deletes it at once. An Erevos from before has no Trash: on a linked device with one it is gone at once (#314).
+- **A note on your home screen** (Android): one note you choose shows in a widget, and its list is ticked there without
+  opening Erevos. It asks first, as whoever sees your screen reads it and its words are kept on the phone not encrypted.
+  Never a note with a PIN or of a hidden chat; locked, deleted or taken off, and when everything is wiped, it goes (#314).
 - **The Timeline in Chat with myself**, beside Notes and Agenda: a year of notes on one page, by month, each on the day it
   was written, of one folder or all. Twelve bars show where you wrote most, a tap goes there, and a tap on a note opens it
   in Notes; back from it, the page is where you left it. Drawn from the notes on the device (#311).
@@ -106,7 +115,7 @@ and 0.1.15 never came out.
   older version leaves it as it is. Over them in the web page too (#311).
 - **Quick note, a second widget** (Android): one line on the home screen opens an empty note of Chat with myself, after the
   password. Nothing is typed on the home screen, and no note, nor how many there are, shows there (#311).
-- **Your notes as a web page**: **⤓** in Chat with myself saves the notes shown in one .html file, photos and drawings inside
+- **Your notes as a web page**: **⋯** → **Notes in and out** in Chat with myself saves the notes shown in one .html file, photos and drawings inside
   it, in the order they were written, to read or print on any computer with no internet. It asks first, and says that the
   file is not encrypted. The page runs no script and loads nothing. Notes with a PIN, voice messages and other files stay
   in Erevos, and hidden chats' notes are never offered (#311).

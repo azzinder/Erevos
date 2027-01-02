@@ -7,6 +7,8 @@ package expo.modules.erevosdevice
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.NotificationManager
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -16,6 +18,7 @@ import android.os.Build
 import android.os.Process
 import android.provider.DocumentsContract
 import android.util.Log
+import android.widget.RemoteViews
 import java.io.File
 import java.security.KeyStore
 import java.security.MessageDigest
@@ -72,6 +75,8 @@ internal object Panic {
   private const val BACKUP_PREFIX = "erevos-backup-"
   // The Collection's player service (modules/erevos-collection), named by its class, so this module does not depend on that one.
   private const val COLLECTION_PLAYER = "expo.modules.erevoscollection.PlayerService"
+  // And the widget that shows a note (modules/erevos-widget).
+  private const val LIST_WIDGET = "expo.modules.erevoswidget.NoteListWidget"
 
   // PanicKit's intents (info.guardianproject.panic.Panic).
   const val ACTION_TRIGGER = "info.guardianproject.panic.action.TRIGGER"
@@ -268,6 +273,7 @@ internal object Panic {
     // here nothing Erevos keeps on the phone can be read, should the phone be taken, turned off or
     // Erevos closed before the rest is done.
     keysGone(app)
+    runCatching { noteOffHome(app) }
     val telling = runCatching { tellAll(app, activity) }.getOrDefault(false)
     Thread {
       Log.i(TAG, "Wiping")
@@ -293,6 +299,16 @@ internal object Panic {
       }
     }.start()
     return telling
+  }
+
+  // The note its owner put on the home screen (modules/erevos-widget, NoteListWidget.kt): the launcher
+  // holds what the widget shows, and would go on showing it after the data went. By name, as that
+  // module is not one of this one's.
+  private fun noteOffHome(context: Context) {
+    context.getSharedPreferences("erevos-list-widget", Context.MODE_PRIVATE).edit().clear().commit()
+    val layout = context.resources.getIdentifier("erevos_list_widget", "layout", context.packageName)
+    if (layout == 0) return
+    AppWidgetManager.getInstance(context)?.updateAppWidget(ComponentName(context.packageName, LIST_WIDGET), RemoteViews(context.packageName, layout))
   }
 
   /**

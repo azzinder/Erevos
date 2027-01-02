@@ -325,8 +325,23 @@ with chats.
   turned off, that is where you see it. If **Exact times** is not allowed (**Settings** → **General** →
   **Permissions**), Android may show it a few minutes late.
 - **Holding a note** offers **Copy**, **Open** (a photo or a file), **Remind me**, or **Change the reminder** and **No
-  reminder**, **Move to a folder**, and **Delete**.
-- **Folders:** the folder button at the top, beside **Chat look**, makes one. Then tabs show above the notes: **All
+  reminder**, **Move to a folder**, and **Put in the Trash**.
+- **As cards or as a chat:** your notes show as cards in two columns, or more on a wide screen: the pinned ones first, then
+  the latest. Tap a card and its note opens on a page of its own, in its colour, where you tick its boxes, add an item, or
+  change its colour, folder and words; a voice message plays on its card. The button beside the magnifier turns the cards
+  into a chat, one note under another, and back. Each device keeps its own choice.
+- **Colour and pin:** hold a note, or open it, and pick one of seven colours. **Pin** keeps it at the top. Both go to your
+  linked devices.
+- **The Trash:** a note you delete goes to the Trash, with **Undo** for a few seconds, and is deleted for good after 30
+  days. **⋯** → **Trash** shows what is there and how many days each has left: **Bring back**, **Delete now**, or
+  **Empty the Trash**. Deleted there, it is deleted on your linked devices too. A device with an older Erevos has no
+  Trash: there it is gone at once. Events of the Agenda do not go there.
+- **On the home screen** (Android): this choice in a note's menu puts that one note on the phone's home screen, as a
+  widget, where you tick its boxes without opening Erevos. Erevos asks first: whoever sees your screen reads it, and its words
+  are kept on the phone not encrypted, for the widget to show them. What you tick there goes into the note the next time its
+  space is open. Locked with a PIN, deleted, or taken off from its menu, it goes from there at once, and **Wipe
+  everything now** takes it off too. Notes with a PIN and notes of hidden chats are never offered.
+- **Folders:** **⋯** → **New folder** makes one. Then tabs show above the notes: **All
   notes**, and one for each folder, which shows only what is in it; what you write, send or record while a folder is
   chosen goes into it. A note is in one folder at most: **Move to a folder** puts it in another, a new one, or **No
   folder**. Holding a folder's tab, or tapping it again, offers **Rename the folder** and **Delete the folder**; its
@@ -364,14 +379,14 @@ with chats.
   other, the two changes are joined line by line, on both: a box ticked on the phone and a line added on the computer,
   say. Where both changed the same lines, both versions stay, one after the other, and the note says **Two versions
   kept** until you change it. The words each had are among its earlier versions. **Compare the two versions**, in its menu, shows them side by side, the lines the other lacks marked, and **Keep this one** keeps either. With too many changes to join, or too long joined, nothing is cut: the other device's version stays the note, and yours becomes a note of its own right after it. A note locked on one device stays locked: what another changed in it before it heard of the lock goes.
-- **Joplin and Markdown:** **⤓** at the top brings in notes from a Joplin export (.jex) or from Markdown: a .md file,
+- **Joplin and Markdown:** **⋯** → **Notes in and out** brings in notes from a Joplin export (.jex) or from Markdown: a .md file,
   or a .zip of them in folders, as Joplin, Obsidian and other notes apps save them. Each comes into its folder, by when
   it was written, with its photos and files; a note too long for one is split, never cut. A bar shows how far it is, with **Cancel**: stopped, nothing of
-  that file stays. **⤓** also saves the notes
+  that file stays. **⋯** → **Notes in and out** also saves the notes
   shown, all of them or the folder chosen, as a .jex for Joplin or a .zip of Markdown, with their photos and files, where
   you pick: there the file is outside Erevos, not encrypted. Notes locked with a PIN and voice messages stay in Erevos,
   and the notes of hidden chats are not saved out. Compatible with Joplin, made by no one of it; no network is used. Photos brought in are cleaned of where, when and with what they were taken, as every photo is; a HEIC comes in as a file.
-- **As a web page:** **⤓** → **Save as a web page (.html)** writes the notes shown, all or the folder chosen, in one file with
+- **As a web page:** **⋯** → **Notes in and out** → **Save as a web page (.html)** writes the notes shown, all or the folder chosen, in one file with
   their photos and drawings inside, in the order of the Timeline. Any browser opens it, with no internet, and prints it.
   First it warns you: the page is not encrypted, and anyone who has the file reads it. Notes locked with a PIN, voice
   messages, files that are not photos, and events stay in Erevos, and photos of over 50 MB together do not all fit:

@@ -63,6 +63,30 @@ export function toggleCheck(text: string, line: number): string {
   return lines.join('\n');
 }
 
+/**
+ * The note with the box that says `words` ticked, or not (`done`): the one that is the `nth` of those
+ * with the same words, or the last of them when there are fewer now. The same text when none says so.
+ */
+export function setCheck(text: string, words: string, nth: number, done: boolean): string {
+  const lines = text.split('\n');
+  const same = lines.flatMap((line, i) => (CHECK.exec(line)?.[2].trim() === words.trim() ? [i] : []));
+  if (same.length === 0) return text;
+  const at = same[Math.min(nth, same.length - 1)];
+  return (CHECK.exec(lines[at])![1] !== ' ') === done ? text : toggleCheck(text, at);
+}
+
+/** The note with one more box, after its last one (or at its end), holding `words`; the same text for none. */
+export function addCheck(text: string, words: string): string {
+  const line = words.replace(/\s+/g, ' ').trim();
+  if (!line) return text;
+  const lines = text.split('\n');
+  const last = lines.findLastIndex((one) => CHECK.test(one));
+  // As far in as the box before it.
+  const indent = last < 0 ? '' : (/^\s*/.exec(lines[last])?.[0] ?? '');
+  lines.splice(last < 0 ? lines.length : last + 1, 0, `${indent}- [ ] ${line}`);
+  return lines.join('\n');
+}
+
 /** How many boxes a note has, and how many are ticked: "2/5" under a list. */
 export function checksOf(text: string): { done: number; all: number } {
   let done = 0;
