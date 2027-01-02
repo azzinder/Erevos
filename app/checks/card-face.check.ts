@@ -171,6 +171,9 @@ test('the space locks while a face is read, or the file never answers: nothing i
   // Opened again, it is read anew.
   readFaces([item], () => told++);
   await until(() => faceOf(item) !== null);
+  // A face read already goes too, and not only the one being read.
+  dropFaces();
+  assert.equal(faceOf(item), null);
   assert.equal(told, 1);
 });
 
