@@ -152,7 +152,7 @@ export type Envelope =
  * waits on the relay, or its voice message's sound, base64. With `keep` on the envelope, the photos
  * and files stay on the relay for the other devices that take them too, until they expire there.
  */
-export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; again?: Again; told?: true; folder?: string; e?: number; pin?: NotePin; a?: string[]; u?: string; file?: FileOffer; voice?: { ms: number; data: string }; d?: string; da?: string[]; h?: { at: number; text: string }[]; ev?: NoteEvent };
+export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; again?: Again; told?: true; folder?: string; e?: number; pin?: NotePin; a?: string[]; u?: string; file?: FileOffer; voice?: { ms: number; data: string }; d?: string; da?: string[]; h?: { at: number; text: string }[]; ev?: NoteEvent; hl?: boolean };
 
 /** The most notes, and deletions, one envelope says. */
 export const MAX_NOTES_SAID = 5000;
@@ -205,6 +205,8 @@ function checkedNoteSaid(value: unknown): NoteSaid | null {
       : {}),
     ...(!pin && !file && !voice && isPacked(v.d) ? { d: v.d, ...(Array.isArray(v.da) && v.da.length > 0 && v.da.length <= NOTE_ANCESTRY && v.da.every((x) => isText(x) && /^[0-9a-f]{16}$/.test(x)) ? { da: v.da as string[] } : {}) } : {}),
     ...(event ? { ev: event } : {}),
+    // Set apart in its year or not (#311); a device from before says nothing, and leaves it as it is.
+    ...(typeof v.hl === 'boolean' ? { hl: v.hl } : {}),
   };
 }
 

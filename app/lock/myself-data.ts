@@ -83,6 +83,8 @@ export type Note = {
   da?: string[];
   /** What makes it an event of the Agenda (lib/note-event.ts), only beside `due`; one that came wrong is left out, the note staying. */
   ev?: NoteEvent;
+  /** Set apart at the top of the year it was written (#311, lib/timeline.ts): at most MAX_APART of a year are made so. */
+  hl?: true;
 };
 
 /** An earlier version of a note's words, and until when it was so (#231). */
@@ -120,6 +122,8 @@ export const MAX_GONE = 2000;
 /** The most folders, and the longest a folder's name is. */
 export const MAX_FOLDERS = 50;
 export const MAX_FOLDER_NAME = 40;
+/** The most notes set apart at the top of a year. */
+export const MAX_APART = 3;
 /** The most earlier versions kept of a note, for how long, and of all the notes together. */
 export const MAX_VERSIONS = 20;
 export const VERSIONS_FOR_MS = 30 * 24 * 60 * 60 * 1000;
@@ -187,12 +191,13 @@ function isNote(value: unknown): value is Note {
     (v.k === undefined || v.k === true) &&
     (v.kv === undefined || (Array.isArray(v.kv) && v.kv.length === 2 && v.kv.every((x) => typeof x === 'string' && /^[0-9a-f]{16}$/.test(x)))) &&
     (v.d === undefined || (isPacked(v.d) && !v.file && !v.voice && !v.pin)) &&
-    (v.da === undefined || isAncestry(v.da))
+    (v.da === undefined || isAncestry(v.da)) &&
+    (v.hl === undefined || v.hl === true)
   );
 }
 
 /** Only a note's own fields, those it has. */
-function clean({ id, at, text, file, voice, due, every, again, told, folder, v, o, e, pin, a, u, k, kv, d, da, ev }: Note): Note {
+function clean({ id, at, text, file, voice, due, every, again, told, folder, v, o, e, pin, a, u, k, kv, d, da, ev, hl }: Note): Note {
   const event = due !== undefined && ev !== undefined ? checkedEvent(ev) : null;
   const more = due !== undefined && every && again !== undefined ? checkedAgain(again) : null;
   return {
@@ -216,6 +221,8 @@ function clean({ id, at, text, file, voice, due, every, again, told, folder, v, 
     // A drawing is a note of its own kind: never with a photo, a file, a voice message or a PIN.
     ...(d && !file && !voice && !pin ? { d, ...(da && da.length > 0 ? { da } : {}) } : {}),
     ...(event ? { ev: event } : {}),
+    // Of the notes of the Timeline, which has no events.
+    ...(hl && !event ? { hl } : {}),
   };
 }
 
@@ -680,6 +687,36 @@ export function removeNote(place: NotesPlace, id: string): Promise<Note | null> 
   });
 }
 
+/** A year has MAX_APART notes set apart already: nothing was kept. */
+export class TooManyApartError extends Error {
+  constructor(year: number) {
+    super(t('{year} has {n} notes set apart already. Take one of them off first.', { year, n: MAX_APART }));
+  }
+}
+
+/**
+ * Sets a note apart at the top of the year it was written, or no longer. Two devices that each set
+ * some apart while away from each other can have more than MAX_APART between them: all stay, and no
+ * other is added until there is room. Null when the note is gone, or is an event.
+ */
+export function setNoteApart(place: NotesPlace, id: string, apart: boolean): Promise<Note | null> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    const kept = data.notes.find((note) => note.id === id);
+    if (!kept || kept.ev) return null;
+    if (Boolean(kept.hl) === apart) return kept;
+    const year = new Date(kept.at).getFullYear();
+    if (apart && data.notes.filter((note) => note.hl && new Date(note.at).getFullYear() === year).length >= MAX_APART) throw new TooManyApartError(year);
+    const v = stampNow(data);
+    const { hl: _hl, ...rest } = kept;
+    const note = clean({ ...rest, ...(apart ? { hl: true as const } : {}), v, o: true });
+    await store.save(holder, space, key, { ...data, notes: data.notes.map((one) => (one === kept ? note : one)), last: v });
+    written(place);
+    return note;
+  });
+}
+
 /** A place's folders: those made here, in their order, then those only its notes name. */
 export async function loadFolders({ holder, space, key }: NotesPlace): Promise<string[]> {
   const data = await store.load(holder, space, key);
@@ -780,7 +817,7 @@ export async function notesSince({ holder, space, key }: NotesPlace, since: numb
 }
 
 /** A note as another device says it: its fields, stamped (`v`), and how to make its photo, file or voice message here, asked only for one not kept yet. */
-export type NoteCame = { note: Omit<Note, 'file' | 'voice' | 'o'> & { v: number }; make: () => Promise<Pick<Note, 'file' | 'voice'>>; versions?: NoteVersion[] };
+export type NoteCame = { note: Omit<Note, 'file' | 'voice' | 'o' | 'hl'> & { v: number; hl?: boolean }; make: () => Promise<Pick<Note, 'file' | 'voice'>>; versions?: NoteVersion[] };
 
 /**
  * Takes what another device said of a place's notes: of each note and each deletion, the later
@@ -883,7 +920,9 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       }
       const words = mended({ text: note.text.slice(0, MAX_NOTE_TEXT), due: note.due, every: note.every, again: note.every ? (note.again ?? (kept?.every ? kept.again : undefined)) : undefined, told: note.told, folder, v: note.v, e, pin: note.pin, a: note.a, u: note.u ?? kept?.u, ...drawing,
         // An event's fields: none said, as a device from before the Agenda never does, leaves them as kept while it still has a time.
-        ev: note.ev ?? kept?.ev });
+        ev: note.ev ?? kept?.ev,
+        // Set apart or not, as said; a device from before says nothing, and leaves it as kept.
+        hl: (note.hl ?? kept?.hl) || undefined });
       if (copy) {
         // Right after the one it came from; a change made here, which goes to the other devices.
         notes = [...notes.slice(0, at + 1), copy, ...notes.slice(at + 1)];

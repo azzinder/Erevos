@@ -434,6 +434,9 @@ você as escreveu. Cada uma tem o seu dia, as primeiras palavras e a pasta; toqu
 
 - **O ano:** as setas vão para os outros anos que têm notas. As barras embaixo são os doze meses, mais altas onde
   você escreveu mais: toque em uma para ir até lá. Ao voltar de uma nota, a página está onde você a deixou.
+- **Até três notas no topo do ano:** segure uma nota, aqui ou em **Notas**, e toque em **Destacar no topo de** seu ano. Ela
+  ganha uma ★, aparece também acima dos meses e continua no seu lugar embaixo; **Tirar do topo de** seu ano desfaz isso.
+  Isso fica criptografado com a nota: seus outros aparelhos vinculados mostram as mesmas, e a página da web que você salva também.
 - **Uma pasta:** escolha uma na faixa acima e só aparecem as notas dela, também nas barras.
 - **Uma nota fica no dia em que foi escrita**, mesmo que você a mude depois ou ela tenha lembrete; o que vem pela frente está
   na [Agenda](#agenda). Uma nota bloqueada com PIN mostra só que está bloqueada.

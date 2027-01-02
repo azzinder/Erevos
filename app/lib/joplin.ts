@@ -25,7 +25,7 @@ import { styleText } from './text-style';
 // names comes in as a note of its own after it.
 
 /** A note going out: its words, when, its folder, a reminder, and its photo or file read. */
-export type NoteOut = { id: string; at: number; text: string; e?: number; due?: number; folder?: string; file?: { name: string; mime: string; bytes: Uint8Array } };
+export type NoteOut = { id: string; at: number; text: string; e?: number; due?: number; folder?: string; hl?: true; file?: { name: string; mime: string; bytes: Uint8Array } };
 
 /** A note coming in: its words in Erevos's marks, when, its folder, a reminder, and a photo or file. */
 export type NoteIn = { at: number; text: string; folder?: string; due?: number; file?: { name: string; mime: string; bytes: Uint8Array } };

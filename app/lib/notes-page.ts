@@ -7,7 +7,9 @@ import { locale, plural, t } from './i18n';
 import type { NoteOut } from './joplin';
 import { splitLinks } from './links';
 import { monthName } from './month-name';
+import { noteTitle } from './note-title';
 import { noteLines } from './note-text';
+import { apartOf } from './timeline';
 import { styleText } from './text-style';
 
 // Chat with myself's notes as one web page (lib/notes-files.ts): in the order they were written, by
@@ -42,6 +44,8 @@ a{color:inherit;text-decoration-color:var(--line)}
 article{margin:0 0 0 .3rem;padding:.1rem 0 1rem 1.1rem;border-left:2px solid var(--line)}
 article h4,article h5,article h6{margin:.3rem 0;font-size:1.1rem;line-height:1.3}
 article h5,article h6{font-size:1rem}
+.apart{margin:.75rem 0;padding:0;list-style:none}
+.apart li::before{content:'★';display:inline-block;width:1.5rem;color:var(--line)}
 .li{padding-left:1.5rem;text-indent:-1.5rem}
 .li>span:first-child{display:inline-block;width:1.5rem;text-indent:0}
 .done{opacity:.65}
@@ -92,6 +96,12 @@ function said(at: number, options: Intl.DateTimeFormatOptions): string {
 const PART = 3 * 64 * 1024;
 
 /** The page of `notes`, called `title`, as UTF-8. */
+/** What a note is called among those set apart; a photo by what it is, not by its file's name. */
+function titleOf({ text, file }: NoteOut): string {
+  const shown = file && isShownPicture(file.mime);
+  return noteTitle({ text, ...(shown && file.mime === 'image/svg+xml' ? { d: 'svg' } : {}), ...(file ? { file: { name: file.name, ...(shown ? { kind: 'photo' } : {}) } } : {}) });
+}
+
 export function notesPageOf(notes: readonly NoteOut[], title: string, now = Date.now()): Uint8Array {
   const parts: Uint8Array[] = [];
   const put = (text: string) => void parts.push(utf8Encode(text));
@@ -117,19 +127,22 @@ export function notesPageOf(notes: readonly NoteOut[], title: string, now = Date
   if (years.length > 1) put(`<nav>${years.map((year) => `<a href="#y${year}">${year}</a>`).join('')}</nav>\n`);
   let year = NaN;
   let month = NaN;
-  for (const note of sorted) {
+  for (const [n, note] of sorted.entries()) {
     const d = new Date(note.at);
     if (d.getFullYear() !== year) {
       year = d.getFullYear();
       month = NaN;
       put(`<h2 id="y${year}">${year}</h2>\n`);
+      // Those set apart at its top, each a link to where it is.
+      const apart = apartOf(sorted, year, null);
+      if (apart.length > 0) put(`<ul class="apart">${apart.map((one) => `<li><a href="#n${sorted.indexOf(one)}">${escapeHtml(titleOf(one))}</a></li>`).join('')}</ul>\n`);
     }
     if (d.getMonth() !== month) {
       month = d.getMonth();
       put(`<h3>${escapeHtml(monthName(month))}</h3>\n`);
     }
     const when = said(note.at, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false });
-    put(`<article>\n<time datetime="${new Date(note.at).toISOString()}">${escapeHtml([when, note.folder ?? ''].filter(Boolean).join(' · '))}</time>\n`);
+    put(`<article id="n${n}">\n<time datetime="${new Date(note.at).toISOString()}">${escapeHtml([note.hl ? '★' : '', when, note.folder ?? ''].filter(Boolean).join(' · '))}</time>\n`);
     if (note.file && isShownPicture(note.file.mime)) {
       const { bytes, mime } = note.file;
       const drawn = mime === 'image/svg+xml';

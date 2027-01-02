@@ -201,7 +201,7 @@ Of 228 features: Erevos Lite 173, Erevos 211, Erevos+ 228.
 | Drawings and handwriting as notes, with a finger or a pen | ✓ | ✓ | ✓ |
 | Notes to and from Joplin and Markdown (.jex, .md, .zip) <sub>No network; what is saved out is not encrypted</sub> | ✓ | ✓ | ✓ |
 | Notes as one web page (.html), to read or print on any computer <sub>It says first that the page is not encrypted</sub> | ✓ | ✓ | ✓ |
-| Timeline: a year of notes on one page, by month and folder | ✓ | ✓ | ✓ |
+| Timeline: a year of notes on one page, by month and folder, up to three set apart at its top | ✓ | ✓ | ✓ |
 | Reminders from outside: any message, a calendar file (.ics), words shared from another app <sub>And a reminder sent to a contact as a calendar file</sub> | ✓ | ✓ | ✓ |
 | Media, links and files by month, with a calendar | ✓ | ✓ | ✓ |
 | Export a chat as a text file <sub>Hidden and imported ones too</sub> | ✓ | ✓ | ✓ |

@@ -425,6 +425,9 @@ cui le hai scritte. Ognuna ha il suo giorno, le sue prime parole e la sua cartel
 
 - **L’anno:** le frecce vanno agli altri anni che hanno note. Le barre sotto sono i dodici mesi, più alte dove
   hai scritto di più: toccane una per andarci. Tornando da una nota, la pagina è dove l’hai lasciata.
+- **Fino a tre note in cima all’anno:** tieni premuta una nota, qui o in **Note**, e tocca **Metti in evidenza in cima al**
+  suo anno. Riceve una ★, si vede anche sopra i mesi e resta al suo posto sotto; **Togli dalla cima del** suo anno lo annulla.
+  È conservato cifrato con la nota: gli altri tuoi dispositivi collegati mostrano le stesse, e così la pagina web che salvi.
 - **Una cartella:** scegline una nella striscia sopra e si vedono solo le sue note, anche nelle barre.
 - **Una nota è nel giorno in cui è stata scritta**, anche se la cambi dopo o ha un promemoria; ciò che ti aspetta è
   nell’[Agenda](#agenda). Una nota bloccata con un PIN mostra solo che lo è.

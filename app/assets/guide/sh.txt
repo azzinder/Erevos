@@ -414,6 +414,9 @@ kojim ste ih pisali. Svaka ima svoj dan, prve riječi i mapu; dodirnite jednu da
 
 - **Godina:** strelice vode na druge godine koje imaju bilješke. Stupci ispod su dvanaest mjeseci, viši gdje
   ste više pisali: dodirnite jedan da odete tamo. Kad se vratite s bilješke, stranica je gdje ste je ostavili.
+- **Do tri bilješke na vrhu godine:** držite bilješku, ovdje ili u **Bilješkama**, i dodirnite **Izdvoji na vrh** njene
+  godine. Dobija ★, vidi se i iznad mjeseci, a ostaje i na svom mjestu ispod; **Ukloni s vrha** godine to poništava.
+  To se čuva šifrovano uz bilješku: vaši drugi povezani uređaji pokazuju iste, a i web-stranica koju sačuvate.
 - **Mapa:** odaberite jednu u traci iznad i vide se samo njene bilješke, i u stupcima.
 - **Bilješka je na danu kad je napisana**, i kad je kasnije promijenite ili ima podsjetnik; ono što vas čeka je u
   [Agendi](#agenda). Bilješka zaključana PIN-om pokazuje samo da je zaključana.

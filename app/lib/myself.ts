@@ -7,7 +7,7 @@ import { currentSpace } from '../lock/keys';
 import { plural } from './i18n';
 import { type Every } from './note-repeat';
 import { toggleCheck } from './note-text';
-import { addFolder, addNote, addNotes, changeFolder, changeNote, editNote, isDue, noteHistory, setNotePin, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, setDrawing, type Note, type NotesPlace, type NoteVersion } from '../lock/myself-data';
+import { addFolder, addNote, addNotes, changeFolder, changeNote, editNote, isDue, noteHistory, setNoteApart, setNotePin, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, setDrawing, type Note, type NotesPlace, type NoteVersion } from '../lock/myself-data';
 import type { Look } from '../theme/look';
 import type { NotePin } from './note-pin';
 
@@ -175,6 +175,12 @@ export async function makeFolder(name: string, at = spaceNotes()): Promise<strin
 /** Puts a note in a folder, or with null in none. */
 export async function moveNote(id: string, folder: string | null, at = spaceNotes()): Promise<void> {
   await changeNote(at.place, id, { folder });
+  changed();
+}
+
+/** Sets a note apart at the top of its year (lib/timeline.ts), or no longer. */
+export async function setApart(id: string, apart: boolean, at = spaceNotes()): Promise<void> {
+  await setNoteApart(at.place, id, apart);
   changed();
 }
 

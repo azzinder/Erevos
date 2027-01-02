@@ -447,6 +447,9 @@ Reihenfolge, in der du sie geschrieben hast. Jede hat ihren Tag, ihre ersten Wö
 
 - **Das Jahr:** Die Pfeile führen zu den anderen Jahren mit Notizen. Die Balken darunter sind die zwölf Monate, höher, wo
   du mehr geschrieben hast: Tippe auf einen, um hinzugehen. Kommst du von einer Notiz zurück, ist die Seite, wo du sie verlassen hast.
+- **Bis zu drei Notizen oben im Jahr:** Halte eine Notiz gedrückt, hier oder in **Notizen**, und tippe auf **Oben im Jahr …
+  hervorheben**. Sie bekommt einen ★, steht auch über den Monaten und bleibt unten an ihrem Platz; **Nicht mehr oben im Jahr …** macht es rückgängig.
+  Das wird verschlüsselt mit der Notiz behalten: Deine anderen gekoppelten Geräte zeigen dieselben, und die Webseite, die du speicherst, auch.
 - **Ein Ordner:** Wähle einen in der Leiste darüber, und nur seine Notizen erscheinen, auch in den Balken.
 - **Eine Notiz steht am Tag, an dem sie geschrieben wurde**, auch wenn du sie später änderst oder sie eine Erinnerung hat; was vor dir
   liegt, steht in der [Agenda](#agenda). Eine mit PIN gesperrte Notiz zeigt nur, dass sie eine ist.

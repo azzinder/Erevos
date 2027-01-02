@@ -9,7 +9,7 @@ import { locale, plural, t } from '../lib/i18n';
 import type { Note } from '../lib/myself';
 import { monthName } from '../lib/month-name';
 import { noteTitle } from '../lib/note-title';
-import { opensAt, rowHeights, rowOfMonth, rowStarts, timelineOf, yearsOf, type TimelineRow } from '../lib/timeline';
+import { apartOf, opensAt, rowHeights, rowOfMonth, rowStarts, timelineOf, yearsOf, type TimelineRow } from '../lib/timeline';
 import { CLEAR_TEXT_SCALES } from '../theme/clear';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
@@ -21,7 +21,7 @@ import { Text } from './ui';
 // The Timeline of Chat with myself: a year of notes on one page, in the order
 // they were written, along a line with a dot for each month; of all the notes, or of the folder
 // chosen above. Over it the year's twelve months as bars, so the full ones and the empty ones are
-// seen at once; a month tapped is gone to. Each note is its first words, and opens among the notes.
+// seen at once; a month tapped is gone to. The few notes set apart stay at the year's top. Each note is its first words, and opens among the notes.
 
 /** Where it was left: the year, and the note gone to from it. */
 export type TimelinePlace = { year: number; note?: string };
@@ -36,6 +36,24 @@ function dayName(at: number): string {
   }
 }
 
+function shortDate(at: number): string {
+  try {
+    return new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+  } catch {
+    return dayName(at);
+  }
+}
+
+/** What marks a note set apart; a screen reader has it in words from what it is in. */
+function Star() {
+  const { colors } = useTheme();
+  return (
+    <Text variant="caption" style={{ color: colors.primary }}>
+      ★
+    </Text>
+  );
+}
+
 /** What a note holds besides words, as a small sign. */
 function Sign({ note, color }: { note: Note; color: string }) {
   if (note.pin) return <LockIcon color={color} size={15} />;
@@ -45,13 +63,15 @@ function Sign({ note, color }: { note: Note; color: string }) {
   return null;
 }
 
-export function Timeline({ notes, folder, place, onPlace, onNote }: {
+export function Timeline({ notes, folder, place, onPlace, onNote, onHold }: {
   notes: readonly Note[];
   /** The folder chosen, or null for all the notes. */
   folder: string | null;
   place: TimelinePlace | null;
   onPlace: (place: TimelinePlace) => void;
   onNote: (id: string) => void;
+  /** A note held: its menu, as in Notes. */
+  onHold: (note: Note) => void;
 }) {
   const { colors, look } = useTheme();
   const { width, fontScale } = useWindowDimensions();
@@ -61,6 +81,13 @@ export function Timeline({ notes, folder, place, onPlace, onNote }: {
   const [year, setYear] = useState(place?.year ?? thisYear);
   const years = useMemo(() => yearsOf(notes, now), [notes, now]);
   const { rows, counts, total } = useMemo(() => timelineOf(notes, year, folder, now), [notes, year, folder, now]);
+  const apart = useMemo(() => apartOf(notes, year, folder), [notes, year, folder]);
+  // Side by side as cards; one alone, or with large letters on a narrow screen, as lines.
+  const cards = apart.length > 1 && width / scale >= 300;
+  const open = (note: Note) => {
+    onPlace({ year, note: note.id });
+    onNote(note.id);
+  };
   const heights = useMemo(() => rowHeights(scale), [scale]);
   const starts = useMemo(() => rowStarts(rows, heights), [rows, heights]);
   const most = Math.max(1, ...counts);
@@ -119,18 +146,18 @@ export function Timeline({ notes, folder, place, onPlace, onNote }: {
     const day = dayName(note.at);
     return (
       <Pressable
-        onPress={() => {
-          onPlace({ year, note: note.id });
-          onNote(note.id);
-        }}
+        onPress={() => open(note)}
+        onLongPress={() => onHold(note)}
         accessibilityRole="button"
-        accessibilityLabel={[day, title, folder === null ? note.folder : ''].filter(Boolean).join(', ')}
+        accessibilityHint={t('Hold for more')}
+        accessibilityLabel={[note.hl ? t('Set apart') : '', day, title, folder === null ? note.folder : ''].filter(Boolean).join(', ')}
         style={({ pressed }) => [frame, { borderRadius: radius.md, backgroundColor: pressed ? colors.surfacePressed : undefined }]}
       >
         <Text variant="caption" tone="muted" numberOfLines={1} style={{ width: days, textAlign: 'right' }}>
           {row.day ? day : ''}
         </Text>
         {rail}
+        {note.hl ? <Star /> : null}
         <Sign note={note} color={colors.textMuted} />
         <Text numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>
           {title}
@@ -180,6 +207,44 @@ export function Timeline({ notes, folder, place, onPlace, onNote }: {
           </Pressable>
         ))}
       </View>
+      {apart.length > 0 ? (
+        <View style={{ flexDirection: cards ? 'row' : 'column', flexWrap: cards ? 'wrap' : 'nowrap', gap: cards ? space.sm : 0, paddingHorizontal: space.md, paddingVertical: space.sm, borderBottomWidth: 1, borderColor: withAlpha(colors.border, 0.6) }}>
+          {apart.map((note) => {
+            const title = noteTitle(note);
+            const day = shortDate(note.at);
+            return (
+              <Pressable
+                key={note.id}
+                onPress={() => open(note)}
+                onLongPress={() => onHold(note)}
+                accessibilityRole="button"
+                accessibilityHint={t('Hold for more')}
+                accessibilityLabel={[t('Set apart'), day, title].join(', ')}
+                style={({ pressed }) => ({
+                  minWidth: 0,
+                  minHeight: 44,
+                  borderRadius: radius.md,
+                  backgroundColor: pressed ? colors.surfacePressed : cards ? withAlpha(colors.primary, 0.08) : undefined,
+                  ...(cards
+                    ? { flexGrow: 1, flexShrink: 1, flexBasis: '28%', gap: 2, padding: space.sm, borderWidth: 1, borderColor: line }
+                    : { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm, paddingHorizontal: space.xs }),
+                })}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Star />
+                  <Sign note={note} color={colors.textMuted} />
+                  <Text variant="caption" tone="muted" numberOfLines={1} style={{ flexShrink: 1 }}>
+                    {day}
+                  </Text>
+                </View>
+                <Text variant={cards ? 'caption' : 'body'} numberOfLines={cards ? 3 : 1} style={cards ? undefined : { flex: 1, minWidth: 0 }}>
+                  {title}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
       {total === 0 ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, padding: space.xl }}>
           {folder === null ? <MyselfFace size={64} /> : <FolderIcon color={colors.textMuted} size={48} />}

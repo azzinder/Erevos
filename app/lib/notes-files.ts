@@ -71,7 +71,7 @@ export async function notesFile(kind: 'jex' | 'md' | 'page', folder: string | nu
       left++;
       if (!note.text) continue;
     }
-    out.push({ id: note.id, at: note.at, text: note.text, ...(note.e !== undefined ? { e: note.e } : {}), ...(note.due !== undefined && !note.told ? { due: note.due } : {}), ...(note.folder ? { folder: note.folder } : {}), ...(file ? { file } : {}) });
+    out.push({ id: note.id, at: note.at, text: note.text, ...(note.e !== undefined ? { e: note.e } : {}), ...(note.due !== undefined && !note.told ? { due: note.due } : {}), ...(note.folder ? { folder: note.folder } : {}), ...(note.hl ? { hl: note.hl } : {}), ...(file ? { file } : {}) });
   }
   if (out.length === 0) return null;
   const noFolder = t('Chat with myself');

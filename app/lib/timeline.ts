@@ -7,7 +7,7 @@
 // it was changed or reminds. Events are the Agenda's, and not here. Self-contained on purpose, so it
 // can run under plain Node for checks.
 
-export type TimelineNote = { id: string; at: number; folder?: string; ev?: unknown };
+export type TimelineNote = { id: string; at: number; folder?: string; ev?: unknown; hl?: true };
 
 export type TimelineRow<T extends TimelineNote> =
   | { kind: 'month'; key: string; month: number; count: number }
@@ -57,6 +57,11 @@ export function timelineOf<T extends TimelineNote>(notes: readonly T[], year: nu
     }
   }
   return { rows, counts, total };
+}
+
+/** The notes set apart at the top of `year`, of `folder` or, with null, of all, in the order they were written. */
+export function apartOf<T extends TimelineNote>(notes: readonly T[], year: number, folder: string | null): T[] {
+  return notes.filter((note) => note.hl && !note.ev && (folder === null || note.folder === folder) && new Date(note.at).getFullYear() === year).sort((a, b) => a.at - b.at);
 }
 
 /** The row a month is at: its own, or the line of empty ones it is in; -1 when it is not there. */

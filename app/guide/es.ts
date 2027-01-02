@@ -432,6 +432,9 @@ escribiste. Cada una tiene su día, sus primeras palabras y su carpeta; toca una
 
 - **El año:** las flechas van a los otros años que tienen notas. Las barras de debajo son los doce meses, más altas donde
   escribiste más: toca una para ir allí. Al volver de una nota, la página está donde la dejaste.
+- **Hasta tres notas al principio del año:** mantén pulsada una nota, aquí o en **Notas**, y toca **Destacar al principio de**
+  su año. Recibe una ★, se ve también encima de los meses y sigue en su sitio debajo; **Quitar del principio de** su año lo deshace.
+  Se guarda cifrado con la nota: tus otros dispositivos vinculados muestran las mismas, y también la página web que guardas.
 - **Una carpeta:** elige una en la tira de arriba y solo se ven sus notas, también en las barras.
 - **Una nota está en el día en que se escribió**, también si la cambias después o tiene un recordatorio; lo que tienes por delante está en
   la [Agenda](#agenda). Una nota bloqueada con un PIN solo muestra que lo está.

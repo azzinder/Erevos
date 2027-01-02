@@ -400,6 +400,9 @@ wrote them. Each has its day, its first words and its folder; tap one to go to i
 
 - **The year:** the arrows go to the other years that have notes. The bars under it are the twelve months, taller where
   you wrote more: tap one to go there. Coming back from a note, the page is where you left it.
+- **Up to three notes at the top of the year:** hold a note, here or in **Notes**, and tap **Set apart at the top of** its
+  year. It gets a ★, shows above the months too, and stays in its place below; **Take off the top of** the year undoes it.
+  The mark is kept encrypted with the note: your other linked devices show the same ones, and so does the web page you save.
 - **A folder:** choose one in the strip above and only its notes show, in the bars too.
 - **A note is on the day it was written**, also when you change it later or it has a reminder; what is ahead of you is in
   the [Agenda](#agenda). A note locked with a PIN shows only that it is one.

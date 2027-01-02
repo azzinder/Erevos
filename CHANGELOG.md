@@ -92,7 +92,10 @@ and 0.1.15 never came out.
 - **Fixed: a reminder every month on the 31st** keeps its day after a shorter month; it stayed on the 28th.
 - **The Timeline in Chat with myself**, beside Notes and Agenda: a year of notes on one page, by month, each on the day it
   was written, of one folder or all. Twelve bars show where you wrote most, a tap goes there, and a tap on a note opens it
-  in Notes; back from it, the page is where you left it. Drawn from the notes on the device, with nothing new kept or sent (#311).
+  in Notes; back from it, the page is where you left it. Drawn from the notes on the device (#311).
+- **Up to three notes at the top of each year** of the Timeline: hold a note and set it apart; it shows over the months,
+  with a ★, and stays in its place too. Kept encrypted with the note, so it goes to your other linked devices; one on an
+  older version leaves it as it is. Over them in the web page too (#311).
 - **Quick note, a second widget** (Android): one line on the home screen opens an empty note of Chat with myself, after the
   password. Nothing is typed on the home screen, and no note, nor how many there are, shows there (#311).
 - **Your notes as a web page**: **⤓** in Chat with myself saves the notes shown in one .html file, photos and drawings inside

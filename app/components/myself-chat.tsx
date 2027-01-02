@@ -14,7 +14,7 @@ import { CAN_COPY, copyText } from '../lib/clipboard';
 import { sameDay } from '../lib/day-mark';
 import { plural, t } from '../lib/i18n';
 import { laterLabel } from '../lib/later';
-import { armReminders, changeDrawing, changeWords, deleteNote, lockNote, versionsOf, isDue, isWaiting, makeFolder, moveNote, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, tickBox, writeNote, type Note, type NotesAt, type NoteVersion } from '../lib/myself';
+import { armReminders, changeDrawing, changeWords, deleteNote, lockNote, versionsOf, isDue, isWaiting, makeFolder, moveNote, setApart, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, tickBox, writeNote, type Note, type NotesAt, type NoteVersion } from '../lib/myself';
 import { everyWords } from '../lib/repeat-words';
 import { appShown, onAppShown, onPlaceAppShown, placeAppShown } from '../lib/receiver';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
@@ -31,7 +31,7 @@ import { baseOf } from '../lib/note-merge';
 import { noteHas, toggleCheck } from '../lib/note-text';
 import { MAX_VOICE_MS, MIN_VOICE_MS, voiceDuration } from '../lib/voice';
 import { cleanFileName, cleanMime, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
-import { folderName, MAX_FOLDER_NAME, MAX_NOTE_TEXT, MAX_NOTES, NoteChangedError } from '../lock/myself-data';
+import { folderName, MAX_FOLDER_NAME, MAX_NOTE_TEXT, MAX_NOTES, NoteChangedError, TooManyApartError } from '../lock/myself-data';
 import { loadClip, saveClip } from '../lock/voice-clips';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { bubbleStyles, THREAD_FLAT } from '../theme/bubbles';
@@ -606,6 +606,17 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
     }
   }
 
+  /** Sets a note apart at the top of its year in the Timeline, or no longer; a year with its most says so. */
+  async function apart(note: Note, on: boolean) {
+    const year = new Date(note.at).getFullYear();
+    try {
+      await setApart(note.id, on, where.current);
+      say(on ? t('At the top of {year} in the Timeline.', { year }) : t('No longer at the top of {year}.', { year }));
+    } catch (error) {
+      say(error instanceof TooManyApartError ? error.message : t('Not saved. {error}', { error: errorText(error) }), true);
+    }
+  }
+
   // A new folder, shown at once, or with the note it was made for in it; or a folder renamed.
   async function saveFolder() {
     const what = naming;
@@ -871,6 +882,10 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
       actions.push({ title: t('Remind me'), onPress: () => setRemindFor(note) });
     }
     actions.push({ title: t('Move to a folder'), onPress: () => setMoving(note) });
+    if (!note.ev) {
+      const year = new Date(note.at).getFullYear();
+      actions.push({ title: note.hl ? t('Take off the top of {year}', { year }) : t('Set apart at the top of {year}', { year }), onPress: () => void apart(note, !note.hl) });
+    }
     actions.push({ title: t('Delete'), danger: true, onPress: () => void remove(note) });
     return actions;
   }
@@ -1124,6 +1139,10 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
           place={timelineAt.current}
           onPlace={(place) => {
             timelineAt.current = place;
+          }}
+          onHold={(note) => {
+            setMenuTurn((n) => n + 1);
+            setMenuFor(note);
           }}
           onNote={(id) => {
             shownOnce.current = null;

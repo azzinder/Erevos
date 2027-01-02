@@ -31,9 +31,9 @@ const toHex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padSta
 
 test('whatever a note, a folder or a file says is only words on the page', () => {
   const bad = `<script>alert(1)</script><img src=x onerror="a()"> ' " & </style></article>`;
-  const html = page([note(`# ${bad}\n- [ ] ${bad}\n- ${bad}\n*${bad}*`, undefined, { folder: bad }), note('', undefined, { file: { name: bad, mime: 'image/png', bytes: new Uint8Array([1]) } })], bad);
+  const html = page([note(`# ${bad}\n- [ ] ${bad}\n- ${bad}\n*${bad}*`, undefined, { folder: bad, hl: true }), note('', undefined, { hl: true, file: { name: bad, mime: 'image/png', bytes: new Uint8Array([1]) } })], bad);
   const tags = [...html.matchAll(/<\/?([a-z][a-z0-9]*)/gi)].map((m) => m[1].toLowerCase());
-  const allowed = new Set('html head meta title style body h1 h2 h3 h4 h5 h6 p nav a article time span br img strong em s code'.split(' '));
+  const allowed = new Set('html head meta title style body h1 h2 h3 h4 h5 h6 p nav ul li a article time span br img strong em s code'.split(' '));
   assert.deepEqual([...new Set(tags)].filter((tag) => !allowed.has(tag)), []);
   assert.equal(tags.filter((tag) => tag === 'img').length, 1);
   assert.equal(/<[^>]*\son\w+=/i.test(html), false);
@@ -120,4 +120,12 @@ test('the warning is first: with no yes, nothing is read or saved; and hidden ch
   // In the same part of the sheet as the other two, which only the space has.
   const gate = chat.lastIndexOf('? (', button);
   assert.ok(chat.slice(gate, button).length < 400 && !chat.slice(gate, button).includes(') : null}'));
+});
+
+test('the notes set apart are links at the top of their own year, each to its own place', () => {
+  const html = page([note('walnut', at(2026, 5, 1), { hl: true }), note('almond', at(2026, 2, 3)), note('cashew', at(2025, 2, 3), { hl: true })]);
+  const links = [...html.matchAll(/<li><a href="#(n\d+)">([^<]*)<\/a>/g)].map((m) => [m[2], new RegExp(`id="${m[1]}">[^]*?<p>([^<]*)`).exec(html)?.[1].trim()]);
+  assert.deepEqual(links, [['cashew', 'cashew'], ['walnut', 'walnut']]);
+  assert.ok(html.indexOf('id="y2026"') < html.indexOf('>walnut</a>') && html.indexOf('>walnut</a>') < html.indexOf('>almond<'));
+  assert.equal(page([note('x')]).includes('<ul class="apart">'), false);
 });
