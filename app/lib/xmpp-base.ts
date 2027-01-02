@@ -38,6 +38,10 @@ export const NS = {
   pubsubEvent: 'http://jabber.org/protocol/pubsub#event',
   bookmarks: 'urn:xmpp:bookmarks:1',
   blocking: 'urn:xmpp:blocking',
+  /** Stream Management (XEP-0198): what reached the other side, and going on with a session after its connection was lost. */
+  sm: 'urn:xmpp:sm:3',
+  /** What of TLS the server can tie a sign-in to (XEP-0440). */
+  saslBinding: 'urn:xmpp:sasl-cb:0',
 } as const;
 
 export class XmppError extends Error {

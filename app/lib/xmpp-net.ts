@@ -3,10 +3,11 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { canNet, canTorHttp, net, torHttp } from './core';
-import { utf8Decode, utf8Encode } from './crypto';
+import { fromHex, utf8Decode, utf8Encode } from './crypto';
 import { t } from './i18n';
 import { fetchCapped, HttpTooLargeError } from './net-http';
 import { throughTor, torFor } from './relay';
+import { BINDINGS, type Bindings } from './xmpp-sasl';
 import { el, parseXml, render, textOf, XmlStream, type StreamEvent } from './xmpp-xml';
 
 // How Erevos reaches an XMPP server (lib/xmpp.ts, docs/xmpp.md): on Android a TCP connection of
@@ -21,12 +22,17 @@ export type XmppLink = {
   secure: boolean;
   /** Whether it goes through Tor. */
   tor: boolean;
+  /** What a sign-in can be tied to on this connection (lib/xmpp-sasl.ts); missing where nothing can be known of its TLS, as in a browser. */
+  bindings?: Bindings;
   /** Opens the stream to `domain`, again after signing in. */
   open(domain: string): Promise<void>;
   send(stanza: string): Promise<void>;
   /** What came, waiting up to `wait` ms for something: [] when nothing came. Throws once closed. */
   read(wait: number): Promise<StreamEvent[]>;
+  /** Ends the stream and the connection: the session is over. */
   close(): void;
+  /** Ends the connection alone, as a network that went does: the server keeps the session a while, to go on with (XEP-0198). */
+  drop(): void;
 };
 
 export type XmppServer = { host: string; port: number; tls: 'direct' | 'starttls' } | { websocket: string };
@@ -42,16 +48,27 @@ function waitBytes(ms: number): Uint8Array {
   return out;
 }
 
+/** The handle the core gave, and what its TLS can tie a sign-in to, which follows the handle's 8 bytes; a core from before says nothing of it. */
+function opened(answer: Uint8Array): { id: Uint8Array; bindings?: Bindings } {
+  const id = answer.slice(0, 8);
+  if (answer.length <= 8) return { id };
+  const said = JSON.parse(utf8Decode(answer.subarray(8))) as Record<string, unknown>;
+  const bindings: Bindings = {};
+  for (const kind of BINDINGS) if (typeof said[kind] === 'string' && said[kind]) bindings[kind] = fromHex(said[kind]);
+  return { id, bindings };
+}
+
 /** A connection the core made (Android): `tor` through Tor. */
 async function socketLink(server: { host: string; port: number; tls: 'direct' | 'starttls' }, domain: string, tor: boolean): Promise<XmppLink> {
   const core = net();
-  const id = await core.netOpen(JSON.stringify({ host: server.host, port: server.port, domain, tls: server.tls, tor }));
+  const { id, bindings } = opened(await core.netOpen(JSON.stringify({ host: server.host, port: server.port, domain, tls: server.tls, tor, binding: true })));
   const reader = new XmlStream();
   let closed = false;
   return {
     kind: 'socket',
     secure: true,
     tor,
+    bindings,
     async open(to) {
       reader.reset();
       await core.netWrite(id, utf8Encode(STREAM_OPEN(to)));
@@ -68,6 +85,11 @@ async function socketLink(server: { host: string; port: number; tls: 'direct' | 
       if (closed) return;
       closed = true;
       core.netWrite(id, utf8Encode('</stream:stream>')).catch(() => undefined).finally(() => void core.netClose(id).catch(() => undefined));
+    },
+    drop() {
+      if (closed) return;
+      closed = true;
+      void core.netClose(id).catch(() => undefined);
     },
   };
 }
@@ -132,6 +154,11 @@ export function websocketLink(url: string, make: (url: string, protocols: string
           } catch {
             // Already gone.
           }
+        },
+        drop() {
+          if (closed) return;
+          closed = true;
+          socket.close();
         },
       });
   });

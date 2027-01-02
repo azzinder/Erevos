@@ -143,4 +143,22 @@ export const xmpp: Record<string, string> = {
     "Ton serveur n’accepte pas encore les notifications XMPP : il doit être mis à jour.",
   "Your XMPP server does not send notices to apps that are away.":
     "Ton serveur XMPP n’envoie pas de notifications aux applis qui ne sont pas actives.",
+  "Someone may be between you and the XMPP server: the sign-in could not be tied to this connection. Nothing was signed in.":
+    "Quelqu’un est peut-être entre toi et le serveur XMPP : la connexion au compte n’a pas pu être liée à cette liaison. Aucune connexion n’a été faite.",
+  "The XMPP server says the name or the password is wrong. If you did not change it, someone may be between you and the server: try from another network.":
+    "Le serveur XMPP dit que le nom ou le mot de passe est faux. Si tu ne l’as pas changé, quelqu’un est peut-être entre toi et le serveur : essaie depuis un autre réseau.",
+  "Was {name} before":
+    "S’appelait {name} avant",
+  "Not the one who had this name before":
+    "Pas la personne qui avait ce nom avant",
+  "Try from another network first, such as mobile data instead of Wi-Fi.":
+    "Essaie d’abord depuis un autre réseau, comme les données mobiles au lieu du Wi-Fi.",
+  "Sign in anyway":
+    "Se connecter quand même",
+  "Sign in anyway?":
+    "Se connecter quand même ?",
+  "If someone is in between, they can see who you talk with, read what is not encrypted, and act as you on the XMPP server. Choose this only if it says so on every network and you know why, such as a server behind a service that opens its connections.":
+    "Si quelqu’un est entre les deux, il peut voir avec qui tu parles, lire ce qui n’est pas chiffré et agir à ta place sur le serveur XMPP. Ne choisis cela que si c’est dit sur tous les réseaux et que tu sais pourquoi, comme un serveur derrière un service qui ouvre ses connexions.",
+  "You chose to sign in without checking that no one is between you and the XMPP server.":
+    "Tu as choisi de te connecter sans vérifier que personne n’est entre toi et le serveur XMPP.",
 };

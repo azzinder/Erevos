@@ -72,20 +72,21 @@ test('the stream is read in pieces cut anywhere, entities and namespaces kept', 
 });
 
 test('SCRAM signs in as RFC 5802 and RFC 7677 show, and checks the server', () => {
-  const sha1 = startSasl('SCRAM-SHA-1', 'user', 'pencil', 'fyko+d2lbbFgONRv9qkxdawL');
+  const untied = (mechanism: 'SCRAM-SHA-1' | 'SCRAM-SHA-256') => ({ mechanism, name: mechanism, flag: 'n' });
+  const sha1 = startSasl(untied('SCRAM-SHA-1'), 'user', 'pencil', { nonce: 'fyko+d2lbbFgONRv9qkxdawL' });
   assert.equal(utf8Decode(fromBase64(sha1.first)), 'n,,n=user,r=fyko+d2lbbFgONRv9qkxdawL');
   const final1 = sha1.answer(btoa('r=fyko+d2lbbFgONRv9qkxdawL3rfcNHYJY1ZVvWVs7j,s=QSXCR+Q6sek8bf92,i=4096'));
   assert.equal(utf8Decode(fromBase64(final1)), 'c=biws,r=fyko+d2lbbFgONRv9qkxdawL3rfcNHYJY1ZVvWVs7j,p=v0X8v3Bz2T0CJGbJQyF0X+HI4Ts=');
   sha1.finish(btoa('v=rmF9pqV8S7suAoZWja4dJRkFsKQ='));
   assert.throws(() => sha1.finish(btoa('v=AAAApqV8S7suAoZWja4dJRkFsKQ=')));
 
-  const sha256 = startSasl('SCRAM-SHA-256', 'user', 'pencil', 'rOprNGfwEbeRWgbNEkqO');
+  const sha256 = startSasl(untied('SCRAM-SHA-256'), 'user', 'pencil', { nonce: 'rOprNGfwEbeRWgbNEkqO' });
   const final256 = sha256.answer(btoa('r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096'));
   assert.equal(utf8Decode(fromBase64(final256)), 'c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=dHzbZapWIk4jUhN+Ute9ytag9zjfMHgsqmmiz7AndVQ=');
   sha256.finish(btoa('v=6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4='));
   // A server that changes our nonce, or asks for too few rounds, is refused.
-  assert.throws(() => startSasl('SCRAM-SHA-1', 'user', 'pencil', 'abc').answer(btoa('r=xyz123,s=QSXCR+Q6sek8bf92,i=4096')));
-  assert.throws(() => startSasl('SCRAM-SHA-1', 'user', 'pencil', 'abc').answer(btoa('r=abc123,s=QSXCR+Q6sek8bf92,i=100')));
+  assert.throws(() => startSasl(untied('SCRAM-SHA-1'), 'user', 'pencil', { nonce: 'abc' }).answer(btoa('r=xyz123,s=QSXCR+Q6sek8bf92,i=4096')));
+  assert.throws(() => startSasl(untied('SCRAM-SHA-1'), 'user', 'pencil', { nonce: 'abc' }).answer(btoa('r=abc123,s=QSXCR+Q6sek8bf92,i=100')));
 });
 
 test('addresses and servers are read as people write them', () => {

@@ -3018,6 +3018,12 @@ aplikacije: nikakav most nije između.
   treba samo kad ga ne nađe (ime, ime:port ili wss:// adresa). Erevos postaje novi uređaj računa. Prijava i ključevi
   uređaja čuvaju se šifrovani u ovom prostoru, i nalaze se u rezervnim kopijama: nakon vraćanja račun nastavlja kao novi
   uređaj. Njegovi skriveni razgovori mogu imati vlastiti XMPP račun, pogledajte [Skriveni razgovori](#hidden).
+- **Niko između:** na Androidu, gdje server to može, prijava se veže za samu vezu kojom ide. Tako onaj ko se ubacio
+  između, čak i s certifikatom koji izgleda ispravno, ne može je proslijediti kao svoju: Erevos to kaže i ne prijavljuje
+  se. Kad se račun jednom tako prijavi, Erevos od njegovog servera ne prihvata ništa manje. **Ipak se prijavi**, na XMPP
+  ekranu, prvo pita i služi za server za koji znate da to ne može; **Provjeri ponovo** to poništava. Ne mijenja ono što
+  vidi sam server. Prvi put je manje sigurno: na starijoj vrsti veze (TLS 1.2), neko između može učiniti da izgleda kao
+  da se ne može vezati, i ništa to ne pokazuje. Zato se prvi put prijavite na mreži kojoj vjerujete.
 - **Razgovori:** **Novi razgovor** dodaje adresu u vaše kontakte, traži od osobe da vam dopusti da vidite kada je na
   mreži, kao što rade druge XMPP aplikacije, i otvara razgovor. Ko traži da vas doda, stoji na vrhu liste i na XMPP
   ekranu, s **Prihvati** i **Odbij**. Kontakti koje račun već ima su pod **Kontakti**.
@@ -3061,6 +3067,9 @@ aplikacije: nikakav most nije između.
 - **Poruke od prije:** ono što je stiglo dok je Erevos bio zatvoren preuzima se iz arhive servera pri povezivanju, ako
   je server čuva. Poruka poslana prije nego što se ovaj uređaj prijavio, ili nije bila za njega, prikazuje se
   zaključana.
+- **Kad veza padne:** ako server neko vrijeme čuva sesiju, kao većina, Erevos je nastavlja čim opet ima veze, bez
+  ponovnog preuzimanja svega. Poruka dobija kvačicu tek kad server kaže da je ima; ona koju nije dobio ide ponovo sama,
+  i stiže jednom.
 - **Fotografije i datoteke:** **Fotografija** i **Datoteka**, pod **+**, šalju jednu do 50 MB, ili manje ako vaš XMPP
   server prima manje, preko slanja datoteka servera. U šifrovanom razgovoru prvo se šifruje na ovom telefonu, ključem
   napravljenim samo za nju, a ključ ide u poruci, šifrovan OMEMO-om, pa server čuva samo ono što ne može pročitati;
@@ -3088,7 +3097,9 @@ aplikacije: nikakav most nije između.
   grupe**, s **Pridruži se** i **Odbij**; poziv bilo koga drugog se ne prikazuje. Vaše grupe prate ostale XMPP
   aplikacije vašeg računa preko njegovih zabilješki: grupa kojoj se tamo pridružite pridružena je i ovdje, a **Napusti
   grupu** je napušta i tamo. Kanal javlja samo za poruke koje vas spominju. U grupi se **vlasnik** i **admin** prikazuju
-  pored članova koji to jesu, a **Opis** grupe prikazuje se ispod njene teme.
+  pored članova koji to jesu, a **Opis** grupe prikazuje se ispod njene teme. Gdje server grupe svakoj osobi daje oznaku
+  koja ostaje njena, Erevos razlikuje ljude po njoj, a ne po imenu: **Nije osoba koja je prije imala ovo ime** se
+  prikazuje kad je neko drugi uzeo ime, a **Prije se zvao/la Ana** kad je osoba promijenila svoje.
 - **Upravljanje grupom:** admini grupe vide **Upravljanje grupom** na njenom ekranu. Oni postavljaju **Temu**; vlasnik
   je može i **preimenovati**. U privatnoj grupi svaki član ima **Ukloni** (poruke grupe više ne idu toj osobi, a admin
   je može ponovo dodati) i **Zabrani** (ne može ući dok admin ne dopusti); vlasnik može člana **postaviti za admina**

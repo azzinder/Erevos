@@ -3,17 +3,24 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 // A small XMPP server for the checks (checks/xmpp.check.ts, checks/xmpp-calls.check.ts,
-// checks/xmpp-muc.check.ts): signing in with PLAIN, binding, rosters and presence subscriptions,
+// checks/xmpp-muc.check.ts): signing in with PLAIN, or with SCRAM tied to the connection or not
+// (XEP-0440, XEP-0474), Stream Management (XEP-0198) with connections that die in every way, binding, rosters and presence subscriptions,
 // PEP with bookmarks (XEP-0402), archives (MAM), carbons, an HTTP upload service (XEP-0363) and the
 // files on it, a group service (MUC, XEP-0045) with rooms made, set up, joined and archived as
 // Prosody does, and what goes between people as a server passes it on: messages, and questions
 // (iq) to a device.
 /// <reference types="node" />
-import { fromBase64, utf8Decode } from '../lib/crypto';
+import { hmac } from '@noble/hashes/hmac.js';
+import { sha1 } from '@noble/hashes/legacy.js';
+import { pbkdf2 } from '@noble/hashes/pbkdf2.js';
+import { sha256 } from '@noble/hashes/sha2.js';
+
+import { fromBase64, toBase64, utf8Decode, utf8Encode } from '../lib/crypto';
 import { signInXmpp, startSession, takeStanza, type Taken, type XmppConnection, type XmppState } from '../lib/xmpp';
 import type { HttpAnswer, HttpMethod } from '../lib/net-http';
 import { NS_UPLOAD } from '../lib/xmpp-files';
 import type { XmppLink } from '../lib/xmpp-net';
+import { offerText, type Bindings } from '../lib/xmpp-sasl';
 import { child, children, el, parseXml, render, textOf, type StreamEvent, type XmlElement } from '../lib/xmpp-xml';
 
 export type Item = { jid: string; subscription: 'none' | 'to' | 'from' | 'both'; name?: string; ask?: boolean };
@@ -36,7 +43,13 @@ export type Room = {
   /** Set up as not kept: it goes away once the last one leaves it. */
   passing?: boolean;
   archive: Archived[];
+  /** It gives each account an id of its own in it (XEP-0421). */
+  ids?: boolean;
 };
+
+/** The id a room with them gives an account: the same under any name. */
+export const occupantId = (room: Room, full: string) => `${bareOf(full).split('@')[0]}-in-${room.jid.split('@')[0]}`;
+const NS_OCCUPANT = 'urn:xmpp:occupant-id:0';
 
 export const DOMAIN = 'example.org';
 export const PASSWORD = 'correct horse';
@@ -89,7 +102,30 @@ export class Server {
   pushes = true;
   readonly pushTo = new Map<string, { jid: string; node: string }[]>();
 
-  connect = async (): Promise<XmppLink> => new Link(this);
+  /** How it signs in: PLAIN alone when null, else the kinds it has, what it says it can tie a sign-in to, and whether it proves the list (XEP-0474). */
+  sasl: { mechanisms: string[]; bindings: string[] | null; proves?: boolean; /** What it answers to a sign-in tied to another connection (Prosody: malformed-request). */ other?: string } | null = null;
+  /** What the phone finds its connection can be tied to, and what the server does: others when someone is in between. */
+  tls: { phone?: Bindings; server?: Bindings } = {};
+  /** What someone in between makes of the features on their way to the phone. */
+  meddle: ((features: XmlElement) => XmlElement) | null = null;
+  /** The first of each sign-in, as it came. */
+  readonly signedIn: string[] = [];
+  /** Whether it has Stream Management (XEP-0198), and the sessions it keeps, by their name. */
+  manages = false;
+  /** Whether it keeps a session whose connection was lost. */
+  keeps = true;
+  readonly sessions = new Map<string, Session>();
+  /** Every connection made to it, the latest last. */
+  readonly links: Link[] = [];
+  /** No connection can be made, as with no network. */
+  unreachable = false;
+
+  connect = async (): Promise<XmppLink> => {
+    if (this.unreachable) throw new Error('unreachable');
+    const link = new Link(this);
+    this.links.push(link);
+    return link;
+  };
 
   /** The upload service's HTTPS, for setXmppHttp: a PUT to a place given, once, with its header and size; a GET of what was put. */
   http = async (method: HttpMethod, url: string, headers: Record<string, string>, body?: Uint8Array): Promise<HttpAnswer> => {
@@ -151,6 +187,7 @@ export class Server {
       { from: `${room.jid}/${nick}`, to, type, xmlns: 'jabber:client' },
       el('x', { xmlns: NS_MUC_USER }, el('item', { affiliation, role, jid: room.nonAnonymous ? full : undefined }), ...codes.map((code) => el('status', { code }))),
       ...(type === 'unavailable' ? [] : (room.said?.get(full) ?? [])),
+      room.ids ? el('occupant-id', { xmlns: NS_OCCUPANT, id: occupantId(room, full) }) : null,
     );
   }
 
@@ -196,6 +233,18 @@ export class Server {
     if (room.membersOnly && !affiliation) return this.roomError(link, stanza, 'registration-required');
     const holders = this.occupantsByNick(room).get(nick) ?? [];
     if (holders.some((full) => bareOf(full) !== real)) return this.roomError(link, stanza, 'conflict');
+    // In it under another name: a change of it (303), not one more in the room.
+    const was = room.occupants.get(link.full);
+    if (was) {
+      room.occupants.set(link.full, nick);
+      for (const other of room.occupants.keys()) {
+        const gone = this.occupantPresence(room, was, link.full, other, other === link.full ? ['303', '110'] : ['303'], 'unavailable');
+        child(child(gone, 'x'), 'item')!.attrs.nick = nick;
+        this.deliver(other, gone);
+        this.deliver(other, this.occupantPresence(room, nick, link.full, other, other === link.full ? ['110'] : []));
+      }
+      return;
+    }
     for (const [otherNick, fulls] of this.occupantsByNick(room)) if (otherNick !== nick) link.push(this.occupantPresence(room, otherNick, fulls[0], link.full, []));
     room.occupants.set(link.full, nick);
     (room.said ??= new Map()).set(link.full, this.saidIn(stanza));
@@ -233,7 +282,7 @@ export class Server {
     const nick = room.occupants.get(link.full);
     if (stanza.attrs.type !== 'groupchat' || !nick) return this.roomError(link, stanza, 'not-acceptable');
     const id = this.id();
-    const said = parseXml(render({ ...stanza, attrs: { ...stanza.attrs, from: `${room.jid}/${nick}` }, children: [...stanza.children, el('stanza-id', { xmlns: 'urn:xmpp:sid:0', by: room.jid, id })] }));
+    const said = parseXml(render({ ...stanza, attrs: { ...stanza.attrs, from: `${room.jid}/${nick}` }, children: [...stanza.children.filter((c) => typeof c === 'string' || !room.ids || c.ns !== NS_OCCUPANT), ...(room.ids ? [el('occupant-id', { xmlns: NS_OCCUPANT, id: occupantId(room, link.full) })] : []), el('stanza-id', { xmlns: 'urn:xmpp:sid:0', by: room.jid, id })] }));
     room.archive.push({ id, at: Date.now(), message: said });
     for (const full of room.occupants.keys()) this.deliver(full, { ...said, attrs: { ...said.attrs, to: full } });
   }
@@ -261,7 +310,7 @@ export class Server {
           'query',
           { xmlns: NS_INFO },
           el('identity', { category: 'conference', type: 'text', name: room.name || undefined }),
-          ...[NS_MUC, room.membersOnly ? 'muc_membersonly' : 'muc_open', room.nonAnonymous ? 'muc_nonanonymous' : 'muc_semianonymous', 'muc_persistent', room.mam ? 'urn:xmpp:mam:2' : ''].filter(Boolean).map((f) => el('feature', { var: f })),
+          ...[NS_MUC, room.membersOnly ? 'muc_membersonly' : 'muc_open', room.nonAnonymous ? 'muc_nonanonymous' : 'muc_semianonymous', 'muc_persistent', room.mam ? 'urn:xmpp:mam:2' : '', room.ids ? NS_OCCUPANT : ''].filter(Boolean).map((f) => el('feature', { var: f })),
           room.description
             ? el(
                 'x',
@@ -353,6 +402,12 @@ function itemElement(item: Item): XmlElement {
 
 export const bareOf = (jid: string) => jid.split('/')[0];
 
+/** A session with Stream Management: what came from the phone, what went to it, and what of that it did not say it has. */
+export type Session = { id: string; jid: string; full: string; came: number; sent: number; kept: XmlElement[]; link: Link };
+
+const NS_SM = 'urn:xmpp:sm:3';
+const NS_SASL = 'urn:ietf:params:xml:ns:xmpp-sasl';
+
 export class Link implements XmppLink {
   kind = 'websocket' as const;
   secure = true;
@@ -362,21 +417,138 @@ export class Link implements XmppLink {
   private jid = '';
   full = '';
   private readonly server: Server;
+  readonly bindings?: Bindings;
+  session: Session | null = null;
+  private scram: { user: string; clientFirst: string; serverFirst: string; nonce: string; sha: typeof sha1 | typeof sha256 } | null = null;
+  /** Nothing said on it arrives, either way, and nobody is told: a network that went without a word. */
+  dead = false;
+  /** What the server says on it does not arrive; what the phone says does. */
+  deaf = false;
+  /** What the phone said on it, stanza by stanza. */
+  readonly heard: XmlElement[] = [];
 
   constructor(server: Server) {
     this.server = server;
+    this.bindings = server.tls.phone;
   }
 
   push(stanza: XmlElement): void {
-    this.queue.push({ kind: 'stanza', element: parseXml(render(stanza)) });
+    const element = parseXml(render(stanza));
+    if (this.session && ['message', 'presence', 'iq'].includes(element.name)) {
+      this.session.sent += 1;
+      this.session.kept.push(element);
+      // The session may be on another connection by now, or on none.
+      if (this.session.link !== this) return this.session.link.put(element);
+    }
+    this.put(element);
+  }
+
+  private put(element: XmlElement): void {
+    if (!this.dead && !this.deaf && !this.closed) this.queue.push({ kind: 'stanza', element });
+  }
+
+  /** Cut off: both sides find out at once. */
+  cut(): void {
+    this.drop();
+  }
+
+  /** The server ends the stream itself. */
+  end(condition?: string): void {
+    if (condition) this.put(el('error', { xmlns: 'http://etherx.jabber.org/streams' }, el(condition, { xmlns: 'urn:ietf:params:xml:ns:xmpp-streams' })));
+    this.queue.push({ kind: 'close' });
+    if (this.session) this.server.sessions.delete(this.session.id);
+  }
+
+  drop(): void {
+    this.closed = true;
+    if (this.session && this.server.keeps) return;
+    if (this.session) this.server.sessions.delete(this.session.id);
+    if (this.full && this.server.bound.get(this.full) === this) this.server.bound.delete(this.full);
   }
 
   async open(): Promise<void> {
     this.queue.push({ kind: 'open', attrs: { from: DOMAIN } });
     const features = this.jid
-      ? el('features', { xmlns: 'http://etherx.jabber.org/streams' }, el('bind', { xmlns: 'urn:ietf:params:xml:ns:xmpp-bind' }))
-      : el('features', { xmlns: 'http://etherx.jabber.org/streams' }, el('mechanisms', { xmlns: 'urn:ietf:params:xml:ns:xmpp-sasl' }, el('mechanism', {}, 'PLAIN')));
-    this.push(features);
+      ? el('features', { xmlns: 'http://etherx.jabber.org/streams' }, el('bind', { xmlns: 'urn:ietf:params:xml:ns:xmpp-bind' }), this.server.manages ? el('sm', { xmlns: NS_SM }) : null)
+      : this.offered();
+    this.push(!this.jid && this.server.meddle ? this.server.meddle(features) : features);
+  }
+
+  private offered(): XmlElement {
+    const sasl = this.server.sasl;
+    return el(
+      'features',
+      { xmlns: 'http://etherx.jabber.org/streams' },
+      el('mechanisms', { xmlns: NS_SASL }, ...(sasl?.mechanisms ?? ['PLAIN']).map((name) => el('mechanism', {}, name))),
+      sasl?.bindings ? el('sasl-channel-binding', { xmlns: 'urn:xmpp:sasl-cb:0' }, ...sasl.bindings.map((type) => el('channel-binding', { type }))) : null,
+    );
+  }
+
+  private refuse(condition = 'not-authorized'): void {
+    this.push(el('failure', { xmlns: NS_SASL }, el(condition)));
+  }
+
+  /** SCRAM's two steps as a server takes them (RFC 5802 §5), tied to its own side of the connection. */
+  private scramFirst(mechanism: string, text: string): void {
+    const sasl = this.server.sasl!;
+    const plus = mechanism.endsWith('-PLUS');
+    const [flag, , ...bare] = text.split(',');
+    const has = sasl.mechanisms.some((name) => name.endsWith('-PLUS'));
+    if (!sasl.mechanisms.includes(mechanism) || plus !== flag.startsWith('p=')) return this.refuse('invalid-mechanism');
+    // The phone says it saw no -PLUS, and there is: someone took it out of the list.
+    if (flag === 'y' && has) return this.refuse('malformed-request');
+    const sha = mechanism.startsWith('SCRAM-SHA-256') ? sha256 : sha1;
+    const clientFirst = bare.join(',');
+    const nonce = `${/r=([^,]*)/.exec(clientFirst)![1]}server${this.server.id()}`;
+    const h = sasl.proves ? `,h=${toBase64(sha(utf8Encode(offerText({ mechanisms: sasl.mechanisms, bindings: sasl.bindings }))))}` : '';
+    const serverFirst = `r=${nonce},s=${toBase64(utf8Encode('salt'))},i=4096${h}`;
+    this.scram = { user: /n=([^,]*)/.exec(clientFirst)![1], clientFirst, serverFirst, nonce, sha };
+    this.push(el('challenge', { xmlns: NS_SASL }, toBase64(utf8Encode(serverFirst))));
+  }
+
+  private scramLast(text: string): void {
+    const { user, clientFirst, serverFirst, nonce, sha } = this.scram!;
+    const fields = Object.fromEntries(text.split(',').map((p) => [p[0], p.slice(2)]));
+    const tied = fromBase64(fields.c);
+    const jid = `${user}@${DOMAIN}`;
+    const head = utf8Decode(tied.subarray(0, Math.max(...[...tied.keys()].filter((i) => tied[i] === 44).slice(0, 2)) + 1));
+    const kind = head.startsWith('p=') ? (head.slice(2).split(',')[0] as keyof Bindings) : null;
+    const value = kind ? this.server.tls.server?.[kind] : new Uint8Array(0);
+    const wanted = value && toBase64(new Uint8Array([...utf8Encode(head), ...value]));
+    const salted = pbkdf2(sha, utf8Encode(this.server.accounts.get(jid) ?? PASSWORD), utf8Encode('salt'), { c: 4096, dkLen: sha.outputLen });
+    const without = text.slice(0, text.lastIndexOf(',p='));
+    const auth = utf8Encode(`${clientFirst},${serverFirst},${without}`);
+    const key = hmac(sha, salted, utf8Encode('Client Key'));
+    const proof = key.map((b, i) => b ^ hmac(sha, sha(key), auth)[i]);
+    if (wanted !== fields.c && this.server.sasl!.other) return this.refuse(this.server.sasl!.other);
+    if (fields.r !== nonce || wanted !== fields.c || toBase64(proof) !== fields.p) return this.refuse();
+    this.jid = jid;
+    this.push(el('success', { xmlns: NS_SASL }, toBase64(utf8Encode(`v=${toBase64(hmac(sha, hmac(sha, salted, utf8Encode('Server Key')), auth))}`))));
+  }
+
+  /** Stream Management's own words (XEP-0198). */
+  private manage(stanza: XmlElement): void {
+    const server = this.server;
+    const session = this.session;
+    if (stanza.name === 'enable') {
+      const id = `sm${server.id()}`;
+      this.push(el('enabled', { xmlns: NS_SM, id, resume: 'true' }));
+      this.session = { id, jid: this.jid, full: this.full, came: 0, sent: 0, kept: [], link: this };
+      server.sessions.set(id, this.session);
+    } else if (stanza.name === 'r' && session) this.push(el('a', { xmlns: NS_SM, h: session.came }));
+    else if (stanza.name === 'a' && session) session.kept = session.kept.slice(session.kept.length - (session.sent - Number(stanza.attrs.h)));
+    else if (stanza.name === 'resume') {
+      const was = server.sessions.get(stanza.attrs.previd);
+      if (!was || was.jid !== this.jid) return this.push(el('failed', { xmlns: NS_SM }, el('item-not-found', { xmlns: STANZAS })));
+      const missed = was.sent - Number(stanza.attrs.h);
+      was.kept = missed ? was.kept.slice(-missed) : [];
+      was.link = this;
+      this.session = was;
+      this.full = was.full;
+      server.bound.set(was.full, this);
+      this.push(el('resumed', { xmlns: NS_SM, h: was.came, previd: was.id }));
+      for (const one of was.kept) this.put(one);
+    }
   }
 
   async read(wait: number): Promise<StreamEvent[]> {
@@ -387,14 +559,22 @@ export class Link implements XmppLink {
 
   close(): void {
     this.closed = true;
+    if (this.session) this.server.sessions.delete(this.session.id);
     if (this.full && this.server.bound.get(this.full) === this) this.server.bound.delete(this.full);
   }
 
   async send(text: string): Promise<void> {
     if (this.closed) throw new Error('closed');
+    if (this.dead) return;
     const stanza = parseXml(text);
     const server = this.server;
+    this.heard.push(stanza);
+    if (stanza.ns === NS_SM) return this.manage(stanza);
+    if (this.session && ['message', 'presence', 'iq'].includes(stanza.name)) this.session.came += 1;
+    if (stanza.name === 'response') return this.scramLast(utf8Decode(fromBase64(textOf(stanza))));
     if (stanza.name === 'auth') {
+      server.signedIn.push(`${stanza.attrs.mechanism} ${utf8Decode(fromBase64(textOf(stanza))).split(',')[0].split('\0')[0]}`.trim());
+      if (stanza.attrs.mechanism !== 'PLAIN') return this.scramFirst(stanza.attrs.mechanism, utf8Decode(fromBase64(textOf(stanza))));
       const [, user, password] = utf8Decode(fromBase64(textOf(stanza))).split('\0');
       const jid = `${user}@${DOMAIN}`;
       if (server.deleted.has(jid) || password !== (server.accounts.get(jid) ?? PASSWORD)) return this.push(el('failure', { xmlns: 'urn:ietf:params:xml:ns:xmpp-sasl' }, el('not-authorized')));

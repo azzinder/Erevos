@@ -143,4 +143,22 @@ export const xmpp: Record<string, string> = {
     "Vaš server još ne prima XMPP obavijesti: treba ga ažurirati.",
   "Your XMPP server does not send notices to apps that are away.":
     "Vaš XMPP server ne šalje obavijesti aplikacijama koje nisu uključene.",
+  "Someone may be between you and the XMPP server: the sign-in could not be tied to this connection. Nothing was signed in.":
+    "Neko je možda između vas i XMPP servera: prijava se nije mogla vezati za ovu vezu. Prijava nije obavljena.",
+  "The XMPP server says the name or the password is wrong. If you did not change it, someone may be between you and the server: try from another network.":
+    "XMPP server kaže da je ime ili lozinka pogrešna. Ako je niste mijenjali, neko je možda između vas i servera: pokušajte s druge mreže.",
+  "Was {name} before":
+    "Prije se zvao/la {name}",
+  "Not the one who had this name before":
+    "Nije osoba koja je prije imala ovo ime",
+  "Try from another network first, such as mobile data instead of Wi-Fi.":
+    "Prvo pokušajte s druge mreže, npr. mobilnim podacima umjesto Wi-Fi-ja.",
+  "Sign in anyway":
+    "Ipak se prijavi",
+  "Sign in anyway?":
+    "Ipak se prijaviti?",
+  "If someone is in between, they can see who you talk with, read what is not encrypted, and act as you on the XMPP server. Choose this only if it says so on every network and you know why, such as a server behind a service that opens its connections.":
+    "Ako je neko između, može vidjeti s kim razgovarate, čitati ono što nije šifrovano i raditi kao vi na XMPP serveru. Izaberite ovo samo ako to piše na svakoj mreži i znate zašto, npr. kod servera iza usluge koja otvara njegove veze.",
+  "You chose to sign in without checking that no one is between you and the XMPP server.":
+    "Izabrali ste prijavu bez provjere da niko nije između vas i XMPP servera.",
 };

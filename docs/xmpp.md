@@ -39,7 +39,8 @@ is what is written, once OMEMO encrypts it.
   With the Tor way Messages, a server Tor cannot reach is tried straight; with Everything, never.
 - `app/lib/xmpp-xml.ts` reads the stream in pieces cut anywhere; `app/lib/xmpp-sasl.ts` signs in
   with SCRAM-SHA-256 or SCRAM-SHA-1 (RFC 5802, RFC 7677), which also proves the server knows the
-  password, or with PLAIN only inside TLS.
+  password, or with PLAIN only inside TLS. Where it can, the sign-in is tied to its connection (Who is at
+  the other end, below).
 - `app/lib/xmpp.ts` is the account: resource binding, the roster and presence subscriptions,
   Message Carbons (XEP-0280) so other apps of the same account read along, the Message Archive
   (XEP-0313, since the last message read, so nothing comes twice), delivery receipts (XEP-0184),
@@ -49,7 +50,8 @@ is what is written, once OMEMO encrypts it.
   other devices; when the person has none with OMEMO, nothing is sent unless the chat chooses to
   write without encryption. Used one-time pre-keys are replaced and published again; the used
   one is kept three days (50 at most), so someone who took it from the bundle before the new one
-  was out, as another did, still begins a session that opens (both versions).
+  was out, as another did, still begins a session that opens (both versions). It also keeps the
+  session over a cut (A connection that drops, below).
 - `app/lib/xmpp-files.ts`: photos and files, below.
 - `app/lib/xmpp-muc.ts`: groups, below.
 - `app/lib/xmpp-store.ts` keeps the open space's account connected while the space is open
@@ -66,6 +68,53 @@ python3 -m venv /tmp/omemo && /tmp/omemo/bin/pip install oldmemo xmlschema
 cargo build -p erevos-xmpp --example omemo-call
 /tmp/omemo/bin/python docs/xmpp-checks/oldmemo-cross.py target/debug/examples/omemo-call
 ```
+
+## Who is at the other end
+
+TLS proves the server by a certificate. Whoever got a certificate for the domain, as has happened to a large
+XMPP server, can stand in between and pass SCRAM on. Channel binding stops that: the sign-in's proof covers a value
+that only the two ends of one TLS connection share, so passed on over another connection it is wrong.
+
+- **The value** (`crates/erevos-tor/src/binding.rs`): `tls-exporter` (RFC 9266), in TLS 1.3 only, and
+  `tls-server-end-point` (RFC 5929), the hash of the server's certificate. `net_open` with `binding: true` gives both
+  with the connection's id. A WebSocket, in the web app and on a computer, gives none, and there the sign-in is as
+  before.
+- **The choice** (`chooseSasl`): `SCRAM-SHA-256-PLUS`, then `SCRAM-SHA-1-PLUS`, with a kind the server lists (XEP-0440),
+  or `tls-exporter` where it lists none. Without a `-PLUS` kind we say `y`, that we could have: a server that has one
+  then refuses, as its list was changed on the way.
+- **The server's own word of its list** (XEP-0474, the `h` in its challenge), where it gives it, is held against the list
+  we saw. ejabberd gives it, Prosody 13 does not.
+- **Once tied, always tied:** after the first tied sign-in the account (`state.binding` is `on`) takes from its server
+  either a tied one or a proof by XEP-0474 that it has given tying up; over a WebSocket, which cannot be tied, SCRAM as
+  before. PLAIN never, there either.
+- **When it does not hold,** or the server refuses a tied sign-in for a reason that is not the account's, the error has
+  the condition `in-between`, and the XMPP screen says so, with **Sign in anyway** after a question
+  (`components/xmpp-between.tsx`). That sets `state.binding` to `off`: SCRAM without tying, still never PLAIN, until **Check
+  again**. A password refused on an account that was tied says that someone in between may be why, as ejabberd answers
+  a sign-in tied to another connection that way, but offers nothing less safe; it is tried again when the network
+  changes, twice at most until it connects.
+- **What it does not protect:** the first tied sign-in has to succeed once. Before it, a connection in TLS 1.2 gives only
+  `tls-server-end-point`, and a server that lists `-PLUS` kinds but none we have gets a sign-in that is not tied (`n`),
+  which it takes. Prosody in TLS 1.2 is such a server, so it is not told as an alarm; but someone in between with a
+  certificate that counts can speak TLS 1.2 to the phone and show such a list, and nothing is noticed. The same where
+  there is no value at all (a WebSocket), and nothing helps against the server itself.
+
+## A connection that drops
+
+Stream Management (XEP-0198), in `XmppConnection` (`app/lib/xmpp.ts`).
+
+- Each side counts the stanzas it took. A one-to-one message stays as being sent until the server's count covers it, and
+  only then shows its tick. We ask after what we send, and a question with no answer in 30 seconds is a lost connection;
+  while stanzas still come, a busy server is given longer. When the phone's network changes it is asked at once.
+- **The session goes on** (`<resume>`): what the server had not counted is sent again, and nothing is fetched again: no
+  roster, presence, archive or joining of groups. The server must have said it keeps the session.
+- **When the server let go of it,** a new session begins as before. What the server had not counted goes again with the
+  same id, and the archive, read first, says which of them had arrived, so each comes once. What was for that moment
+  alone (writing now, a call's ringing) is dropped.
+- A server that counts more than we sent, or a count that goes back, is not believed, and the session ends.
+- Only in memory: after Erevos closes, a new session begins.
+- **Not used:** SASL2 (XEP-0388), Bind 2 (XEP-0386) and FAST (XEP-0484). They save a few round trips when a session
+  begins anew; FAST also keeps a token that signs in without the password.
 
 ## Checks it makes
 
@@ -87,13 +136,21 @@ sent, a changed file not opened, one too large not sent, a server without the se
 against Prosody 0.12 over its WebSocket: sign-in, roster both ways, OMEMO
 both ways, receipts and the archive.
 
+`app/checks/xmpp-stream.check.ts` plays what goes wrong around the connection: someone in between who changes the list or
+passes the sign-in on, a server that goes silent, cuts in the middle of messages both ways, a session kept and one let
+go of, an answer that makes no sense, and the open account going on by itself. The same was run by hand, over TLS,
+against Prosody 13.0 and ejabberd, in TLS 1.3 and 1.2: the tied sign-in, one passed on by someone in between (refused), a
+session gone on with and one let go of with each message once, and occupant ids.
+
 `app/checks/xmpp-muc.check.ts` plays groups on the same server, which also has a group service and bookmarks: a private
 group made and set up members only and not anonymous, its people invited and joining, all writing with OMEMO to every
 member's devices and reading each other with the server keeping only ciphertext, a second device of the account joining
 by the bookmarks and reading along, what came while a device was away read from the group's archive once, a member
 without OMEMO, a channel written as it is whose history counts as read and that tells only of what names the account,
 groups joined and left in another app of the account, invitations only from contacts (and one said no to), and photos in
-a private group opened by every member. Not run against a real server yet.
+a private group opened by every member. `app/checks/xmpp-people.check.ts` plays names taken over and changed, with and
+without occupant ids. Of groups, a real server (Prosody 13, ejabberd) has seen joining, writing in a channel, names
+changed and taken over, and a second device; not private groups with OMEMO.
 
 ## OMEMO 2
 
@@ -152,7 +209,8 @@ phone.
   `name@conference.example.org`, and a password if it asks; it says a group that is not private, a channel, is not
   encrypted), the chats and groups (a group is marked as a private group or a channel, and its last message says who
   wrote it), the contacts the account has without a chat, this device's OMEMO fingerprint, and signing out. It says the
-  chats are not anonymous, and on Android whether the connection goes through Tor.
+  chats are not anonymous, and on Android whether the connection goes through Tor. Where someone may be between the
+  phone and the server it says so (Who is at the other end, above).
 - `app/xmpp-chat.tsx`: two tiles at the top that call the person (video, voice; see Calls), the messages,
   with delivery and read marks, each call's line, a locked message that could not be opened here, a photo or
   file with **Show photo**, **Play** (a sound) and **Save** (`components/network-file.tsx`, as Nostr chats have it),
@@ -224,6 +282,12 @@ service (MUC, XEP-0045), which each device of the account joins by itself.
   invite anyone, with its reason (up to 300 characters) and the password it carries; it is shown with the room's
   address and who invited. **Join** joins with that password; **Decline** answers through the room (`<decline>`) and
   drops it.
+- **Who is who (XEP-0421).** A name in a room belongs to whoever has it now. Where the room gives occupant ids, each
+  message keeps the id of its writer (`oid`, taken only from the room itself and only when disco#info says it gives them),
+  and it decides who may change or take back a message, whose reaction it is, and the colour of a person
+  (`app/lib/xmpp-people.ts`). The chat says it when a name was another person's before, and when a person had another
+  name. The account's own id is learnt as it joins, so its messages from another device are known as its own. Where the
+  members' real addresses are seen, those come first.
 - **What came before.** A room with an archive (MAM, XEP-0313, on the room's own address) is read after the last message
   seen, 50 at a time, its newest page the first time; the presence then asks for no history. A room without one gives, in
   the join presence, what came since the last message (`history since`), or its last 20 the first time. What was there
@@ -566,5 +630,6 @@ honoured too.
 - Photos and files against a real upload service: so far only the one played in the checks.
 - Replies, changes, reactions and deleting against Conversations, Dino and Gajim on a phone: so far only against
   the server played in the checks (`checks/xmpp-actions.check.ts`).
+- Channel binding for the web app and computers: their WebSocket is the browser's, which gives no value to tie to.
 - Moderators deleting others' messages in a group (XEP-0425).
 - Notices while the space is closed against a real XMPP server (Prosody, ejabberd) and a relay on the internet.

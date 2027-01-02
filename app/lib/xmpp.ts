@@ -27,6 +27,7 @@ import {
   pinned,
   react,
   reactionsOf,
+  reactor,
   replaceOf,
   replyOf,
   replyParts,
@@ -43,6 +44,7 @@ import {
 import { avatarOf, NS_AVATAR_META, publishXmppAvatar, removeXmppAvatar, type XmppAvatar } from './xmpp-avatar';
 import { fileOfText, findUpload, NS_OOB, oobOf, textOfFile, type XmppFile, type XmppUpload } from './xmpp-files';
 import { enterRooms, groupPeople, mentions, NS_DATA, NS_MUC_USER, refreshRoom, roomOf, takeBookmarks, takeInvite, takeRoomPresence, type XmppInvite, type XmppMuc, type XmppRoom } from './xmpp-muc';
+import { occupantOf } from './xmpp-people';
 import type { XmppPushTo } from './xmpp-push';
 import {
   bundleElement,
@@ -88,8 +90,8 @@ import {
   type OwnOmemo2,
 } from './xmpp-omemo2';
 import { previewElement, previewOf } from './xmpp-links';
-import { pickMechanism, startSasl } from './xmpp-sasl';
-import { child, children, el, find, render, textOf, type XmlElement } from './xmpp-xml';
+import { chooseSasl, inBetween, startSasl, type Offer, type Salted } from './xmpp-sasl';
+import { child, children, el, find, render, textOf, type StreamEvent, type XmlElement } from './xmpp-xml';
 import { editionName } from './edition';
 
 // An XMPP (Jabber) account in Erevos (docs/xmpp.md): signing in, the contacts (roster), and chats
@@ -134,6 +136,8 @@ export type XmppMessage = {
   by?: string;
   /** In a group: the address of whoever wrote it, when the room says it. */
   who?: string;
+  /** In a group: the id the room gave whoever wrote it, the same under any name (lib/xmpp-people.ts). */
+  oid?: string;
   /** In a group: the id the room gave it (XEP-0359), which reactions, answers and takings back there name. */
   sid?: string;
   /** The message it answers (XEP-0461), by its id here, or as it was named when that is not here. */
@@ -142,7 +146,7 @@ export type XmppMessage = {
   edited?: number;
   /** Taken back by its writer (XEP-0424): its words are gone. */
   deleted?: true;
-  /** Reactions to it (XEP-0444): each one's emoji, by their address (ours by the account's), or by `/name` in a group that does not say it. */
+  /** Reactions to it (XEP-0444): each one's emoji, by their address (ours by the account's), or in a group that does not say it by `#` and the id the room gave them, or `/name`. */
   reacted?: Record<string, string[]>;
   /** The preview of a link in its words, as its sender's phone made it (lib/xmpp-links.ts); only beside words not encrypted. */
   preview?: Preview;
@@ -168,7 +172,7 @@ export type XmppChat = {
   notify?: ChatNotify;
   /** Its own look (theme/look.ts), kept on this device only; missing while it takes the space's. */
   look?: Look;
-  /** In a group, the colours chosen for its members' bubbles (lib/person-colour.ts), by their name there, kept on this device only. */
+  /** In a group, the colours chosen for its members' bubbles (lib/person-colour.ts), by who they are there (lib/xmpp-people.ts personKey), kept on this device only. */
   colours?: PersonColours;
   /** The PIN it opens with, as kept, and its screenshots blocked (lib/chat-protect.ts), on this device only. */
   pin?: ChatPin;
@@ -196,6 +200,8 @@ export type XmppState = {
   resource: string;
   /** A server given by hand, when the domain's own DNS does not say. */
   server?: XmppServer;
+  /** Its sign-in was tied to the TLS connection once, so nothing less is taken where it can be (lib/xmpp-sasl.ts); `off` when the person chose to sign in without it. */
+  binding?: 'on' | 'off';
   omemo: OwnOmemo;
   people: OmemoPeople;
   /** This device's OMEMO 2, made as it first signs in with it, and the devices of OMEMO 2 we know. */
@@ -244,75 +250,109 @@ export function nameOf(state: XmppState, jid: string): string {
 
 type Pending = { resolve: (answer: XmlElement) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> };
 
-/** A signed-in connection: IQ answers are matched to their questions as they come; everything
- *  else waits in `inbox` for the store to take. */
+/** What a sign-in needs of the account. */
+type Account = Pick<XmppState, 'jid' | 'password' | 'resource' | 'server' | 'binding'>;
+
+/** A stanza sent that the server has not said it has (XEP-0198), and whether it was written to a connection. */
+type Kept = { stanza: XmlElement; text: string; written: boolean };
+
+/** Stream Management of a session (XEP-0198). */
+type Managed = {
+  /** The server said yes: it counts what it gets, and we count what it sends from then on. */
+  on: boolean;
+  /** The session's name, to go on with it on another connection; missing where the server keeps none. */
+  id?: string;
+  /** How many stanzas came since, and how many of ours the server said it has. */
+  came: number;
+  acked: number;
+  /** Ours it has not said it has, in the order they went. */
+  kept: Kept[];
+};
+
+/** How long a server may say nothing after it was asked what it has: then the connection is dead. */
+const ANSWER_MS = 30_000;
+/** How many stanzas go before the server is asked what it has (a message asks at once). */
+const ASK_EVERY = 5;
+/** The most kept for a server that has not said yet whether it counts. */
+const MOST_UNSAID = 200;
+const COUNT = 2 ** 32;
+
+/**
+ * A signed-in session: IQ answers are matched to their questions as they come; everything else
+ * waits in `inbox` for the store to take.
+ *
+ * Where the server has Stream Management (XEP-0198), each side says how much of the other's it has,
+ * so a connection that died without a word is known soon, and a message counts as sent once the
+ * server has it. When the connection is lost the session only waits (`waiting`): `open` with it as
+ * `was` goes on with it on a new connection, with nothing fetched again, and what each side had
+ * not got goes once more. Where the server let go of it, the messages it never said it had pass to
+ * the session that takes its place (`carried`).
+ */
 export class XmppConnection {
-  readonly link: XmppLink;
+  private link: XmppLink;
   readonly fullJid: string;
+  /** Whether its sign-in was tied to its TLS connection (lib/xmpp-sasl.ts). */
+  readonly bound: boolean;
+  /** When it began. */
+  readonly since = Date.now();
   private pending = new Map<string, Pending>();
   private inbox: XmlElement[] = [];
   private closed = false;
+  private lost = false;
+  private ready = false;
   private onStanza: (() => void) | null = null;
+  private onDown: (() => void) | null = null;
+  private managed: Managed | null = null;
+  private writing: Promise<void> = Promise.resolve();
+  private asked: { timer: ReturnType<typeof setTimeout>; again: boolean } | null = null;
+  // The ids of messages the server said it has, until the store takes them.
+  private acked: string[] = [];
+  // Messages of the session before that its server never said it had, by id, and those of them that turned out to have gone.
+  private carried = new Map<string, XmlElement>();
+  private arrived = new Set<string>();
   lastHeard = Date.now();
 
-  private constructor(link: XmppLink, fullJid: string) {
+  private constructor(link: XmppLink, fullJid: string, bound: boolean) {
     this.link = link;
     this.fullJid = fullJid;
+    this.bound = bound;
   }
 
-  /** Connects, signs in and binds a resource. */
-  static async open(state: Pick<XmppState, 'jid' | 'password' | 'resource' | 'server'>, connect: typeof connectXmpp = connectXmpp): Promise<XmppConnection> {
+  /**
+   * Connects, signs in, and goes on with the session `was`, lost with its connection, where the
+   * server still has it: then it answers `was` itself. Otherwise it begins a new one, which has the
+   * messages that `was` could not say went.
+   */
+  static async open(state: Account, connect: typeof connectXmpp = connectXmpp, was?: XmppConnection | null): Promise<XmppConnection> {
     const domain = domainOf(state.jid);
-    const local = state.jid.slice(0, state.jid.indexOf('@'));
     const link = await connect(domain, state.server);
     try {
-      await link.open(domain);
-      let features = await expect(link, 'features');
-      const offered = children(child(features, 'mechanisms', NS.sasl), 'mechanism').map((m) => textOf(m).trim());
-      const mechanism = pickMechanism(offered, link.secure);
-      if (!mechanism) throw new XmppError(t('The XMPP server offers no safe way to sign in.'));
-      const sasl = startSasl(mechanism, local, state.password);
-      await link.send(render(el('auth', { xmlns: NS.sasl, mechanism }, sasl.first || '=')));
-      let answered = false;
-      // Whether the server proved it knows the password (SCRAM's last step): a success without it
-      // is refused, as whoever took the server's place could send one.
-      let proved = false;
-      for (;;) {
-        const step = await expect(link, 'challenge', 'success', 'failure');
-        if (step.name === 'failure') {
-          const condition = step.children.find((c): c is XmlElement => typeof c !== 'string' && c.name !== 'text')?.name ?? '';
-          throw new XmppError(condition === 'not-authorized' ? t('The XMPP server says the name or the password is wrong.') : t('The XMPP server refused the sign-in ({reason}).', { reason: condition || '?' }), condition);
-        }
-        if (step.name === 'challenge') {
-          // A last challenge carries the server's proof, before an empty success.
-          if (answered) {
-            sasl.finish(textOf(step).trim());
-            proved = true;
-            await link.send(render(el('response', { xmlns: NS.sasl })));
-            continue;
+      const reader = new Reader(link);
+      const { features, bound } = await signInOn(link, reader, state);
+      const manages = !!child(features, 'sm', NS.sm);
+      if (was) {
+        if (manages && was.waiting && was.managed?.id) {
+          await link.send(render(el('resume', { xmlns: NS.sm, h: String(was.managed.came), previd: was.managed.id })));
+          const answer = await reader.next('resumed', 'failed');
+          if (answer.name === 'resumed') {
+            if (!was.goOn(link, answer, reader.rest())) throw new XmppError(t('The XMPP server closed the connection.'));
+            return was;
           }
-          answered = true;
-          await link.send(render(el('response', { xmlns: NS.sasl }, sasl.answer(textOf(step).trim()))));
-          continue;
+          // It may still say how much it had of ours before it let go.
+          was.takeAck(answer);
         }
-        const last = textOf(step).trim();
-        if (mechanism !== 'PLAIN' && !proved && last && last !== '=') {
-          sasl.finish(last);
-          proved = true;
-        }
-        if (mechanism !== 'PLAIN' && !proved) throw new XmppError(t('The XMPP server did not prove it knows the password: it may not be the real one.'));
-        break;
+        was.end(new XmppError(t('The XMPP server closed the connection.')));
       }
-      await link.open(domain);
-      features = await expect(link, 'features');
       if (!child(features, 'bind', NS.bind)) throw new XmppError(t('The XMPP server did not let Erevos in.'));
-      const connection = new XmppConnection(link, state.jid);
-      connection.pump();
-      const bound = await connection.iq('set', undefined, el('bind', { xmlns: NS.bind }, el('resource', {}, state.resource)));
-      const fullJid = textOf(find(bound, `bind|${NS.bind}`, 'jid')).trim();
+      const connection = new XmppConnection(link, state.jid, bound);
+      if (was) connection.carry(was);
+      void connection.pump(link, reader.rest());
+      const answer = await connection.iq('set', undefined, el('bind', { xmlns: NS.bind }, el('resource', {}, state.resource)));
+      const fullJid = textOf(find(answer, `bind|${NS.bind}`, 'jid')).trim();
       (connection as { fullJid: string }).fullJid = fullJid || `${state.jid}/${state.resource}`;
       const session = child(features, 'session', NS.session);
       if (session && !child(session, 'optional')) await connection.iq('set', undefined, el('session', { xmlns: NS.session }));
+      if (manages) await connection.manage();
       return connection;
     } catch (error) {
       link.close();
@@ -320,59 +360,243 @@ export class XmppConnection {
     }
   }
 
-  /** Reads what comes, until the connection closes: answers go to their questions, the rest waits. */
-  private pump(): void {
-    void (async () => {
-      try {
-        while (!this.closed) {
-          const events = await this.link.read(30_000);
-          if (events.length) this.lastHeard = Date.now();
-          for (const event of events) {
-            if (event.kind === 'close') throw new XmppError(t('The XMPP server closed the connection.'));
-            if (event.kind !== 'stanza') continue;
-            const stanza = event.element;
-            if (stanza.name === 'error' && stanza.ns === NS.streams) {
-              const condition = stanza.children.find((c): c is XmlElement => typeof c !== 'string' && c.name !== 'text')?.name ?? '';
-              throw new XmppError(condition === 'conflict' ? t('This XMPP account signed in elsewhere as this device.') : t('The XMPP server ended the connection ({reason}).', { reason: condition || '?' }), condition);
-            }
-            const waiting = stanza.name === 'iq' && (stanza.attrs.type === 'result' || stanza.attrs.type === 'error') ? this.pending.get(stanza.attrs.id ?? '') : undefined;
-            if (waiting) {
-              this.pending.delete(stanza.attrs.id);
-              clearTimeout(waiting.timer);
-              if (stanza.attrs.type === 'result') waiting.resolve(stanza);
-              else waiting.reject(stanzaError(stanza));
-              continue;
-            }
-            this.inbox.push(stanza);
-          }
-          if (this.inbox.length) this.onStanza?.();
-        }
-      } catch (error) {
-        this.fail(error instanceof Error ? error : new Error(String(error)));
+  /** Reads what comes on `link`, until it ends or another takes its place: answers go to their questions, the rest waits. */
+  private async pump(link: XmppLink, first: StreamEvent[]): Promise<void> {
+    try {
+      let events = first;
+      while (!this.closed && this.link === link && !this.lost) {
+        if (events.length) this.lastHeard = Date.now();
+        for (const event of events) this.take1(event);
+        if (this.inbox.length || this.acked.length) this.onStanza?.();
+        events = await link.read(30_000);
       }
-    })();
+    } catch (error) {
+      const why = error instanceof Error ? error : new Error(String(error));
+      // What the server ended itself is over; only what was cut off can go on.
+      if (error instanceof Ended) this.fail(why);
+      else this.drop(link, why);
+    }
+  }
+
+  private take1(event: StreamEvent): void {
+    if (event.kind === 'close') throw new Ended(t('The XMPP server closed the connection.'));
+    if (event.kind !== 'stanza') return;
+    const stanza = event.element;
+    if (stanza.name === 'error' && stanza.ns === NS.streams) {
+      const condition = conditionOf(stanza);
+      throw new Ended(condition === 'conflict' ? t('This XMPP account signed in elsewhere as this device.') : t('The XMPP server ended the connection ({reason}).', { reason: condition || '?' }), condition);
+    }
+    if (stanza.ns === NS.sm) return this.takeManaged(stanza);
+    if (this.managed?.on && ['message', 'presence', 'iq'].includes(stanza.name)) this.managed.came = (this.managed.came + 1) % COUNT;
+    if (this.carried.size) this.lookFor(stanza);
+    const waiting = stanza.name === 'iq' && (stanza.attrs.type === 'result' || stanza.attrs.type === 'error') ? this.pending.get(stanza.attrs.id ?? '') : undefined;
+    if (waiting) {
+      this.pending.delete(stanza.attrs.id);
+      clearTimeout(waiting.timer);
+      if (stanza.attrs.type === 'result') waiting.resolve(stanza);
+      else waiting.reject(stanzaError(stanza));
+      return;
+    }
+    this.inbox.push(stanza);
+  }
+
+  // ---- what reached the server, and going on after a connection was lost (XEP-0198) ----
+
+  /** Asks the server to count, and to keep the session for a while if the connection is lost. What goes from here on is counted. */
+  private async manage(): Promise<void> {
+    this.managed = { on: false, came: 0, acked: 0, kept: [] };
+    await this.write(this.link, render(el('enable', { xmlns: NS.sm, resume: 'true' })));
+  }
+
+  private takeManaged(stanza: XmlElement): void {
+    const managed = this.managed;
+    if (!managed) return;
+    if (stanza.name === 'enabled' && !managed.on) {
+      managed.on = true;
+      if (['true', '1'].includes(stanza.attrs.resume ?? '') && stanza.attrs.id) managed.id = stanza.attrs.id;
+      if (managed.kept.length) this.ask();
+    } else if (stanza.name === 'failed') {
+      this.managed = null;
+    } else if (stanza.name === 'r' && managed.on) {
+      void this.write(this.link, render(el('a', { xmlns: NS.sm, h: String(managed.came) }))).catch(() => undefined);
+    } else if (stanza.name === 'a' && managed.on) {
+      const again = this.asked?.again;
+      this.stopAsking();
+      if (!this.takeAck(stanza)) throw new Ended(t('The XMPP server closed the connection.'));
+      if (again && managed.kept.length) this.ask();
+    }
+  }
+
+  /** What the server says it has of ours goes off what is kept. False when it says more than went. */
+  private takeAck(stanza: XmlElement): boolean {
+    const managed = this.managed;
+    if (!managed || stanza.attrs.h === undefined) return true;
+    const said = Number(stanza.attrs.h);
+    if (!Number.isInteger(said) || said < 0 || said >= COUNT) return false;
+    const more = (said - managed.acked + COUNT) % COUNT;
+    if (more > managed.kept.filter((one) => one.written).length) return false;
+    managed.acked = said;
+    for (const { stanza: sent } of managed.kept.splice(0, more)) if (sent.name === 'message' && sent.attrs.id) this.acked.push(sent.attrs.id);
+    return true;
+  }
+
+  /** Asks the server what it has, `within` which something must come. */
+  private ask(within = ANSWER_MS): void {
+    if (this.asked) {
+      this.asked.again = true;
+      return;
+    }
+    const link = this.link;
+    const at = Date.now();
+    const look = () => {
+      if (this.link !== link || this.closed || this.lost) return;
+      // Busy with something else, it is there all the same: its answer is waited for on.
+      if (this.lastHeard > at && Date.now() - this.lastHeard < within) {
+        if (this.asked) this.asked.timer = setTimeout(look, within);
+        return;
+      }
+      this.drop(link, new XmppError(t('The XMPP server did not answer in time.'), 'timeout'));
+    };
+    this.asked = { timer: setTimeout(look, within), again: false };
+    void this.write(link, render(el('r', { xmlns: NS.sm }))).catch(() => undefined);
+  }
+
+  private stopAsking(): void {
+    if (this.asked) clearTimeout(this.asked.timer);
+    this.asked = null;
+  }
+
+  /** Looks whether the server is still there, as after the phone's network changed: with nothing from it `within` that time, the connection is lost. */
+  check(within = ANSWER_MS): void {
+    if (!this.isOpen) return;
+    if (this.managed?.on) {
+      // One asked before the network changed may never be answered: asked anew, with its own time.
+      this.stopAsking();
+      this.ask(within);
+      return;
+    }
+    const link = this.link;
+    const at = Date.now();
+    void this.iq('get', undefined, el('ping', { xmlns: NS.ping }), within).catch((error: unknown) => {
+      // An answer that it knows no ping is one.
+      if (this.lastHeard <= at) this.drop(link, error instanceof Error ? error : new Error(String(error)));
+    });
+  }
+
+  /** The connection is gone: the session waits for another, or ends where the server keeps none or it had not fully begun. */
+  private drop(link: XmppLink, error: Error): void {
+    if (this.closed || this.lost || this.link !== link) return;
+    if (!this.managed?.id || !this.ready) return this.fail(error);
+    this.lost = true;
+    this.stopAsking();
+    link.drop();
+    this.onStanza?.();
+    this.onDown?.();
+  }
+
+  /** Goes on, on `link`, with what came on it after the server's yes: what the server did not get goes again. */
+  private goOn(link: XmppLink, resumed: XmlElement, rest: StreamEvent[]): boolean {
+    // The space closed meanwhile.
+    if (this.closed) return false;
+    if (!this.takeAck(resumed)) {
+      this.end(new XmppError(t('The XMPP server closed the connection.')));
+      return false;
+    }
+    this.link = link;
+    this.lost = false;
+    this.lastHeard = Date.now();
+    this.writing = Promise.resolve();
+    for (const one of this.managed?.kept ?? []) {
+      one.written = true;
+      void this.write(link, one.text).catch((error: unknown) => this.drop(link, error instanceof Error ? error : new Error(String(error))));
+    }
+    if (this.managed?.kept.length) this.ask();
+    void this.pump(link, rest);
+    return true;
+  }
+
+  /** Takes over from a session that is over: what it had not taken in yet, and its messages the server never said it had. */
+  private carry(was: XmppConnection): void {
+    this.inbox.push(...was.inbox.splice(0));
+    this.acked.push(...was.acked.splice(0));
+    this.arrived = new Set(was.arrived);
+    for (const [id, stanza] of was.carried) this.carried.set(id, stanza);
+    for (const { stanza } of was.managed?.kept.splice(0) ?? []) if (carries(stanza)) this.carried.set(stanza.attrs.id, stanza);
+    was.carried.clear();
+  }
+
+  // A message carried over that shows in what comes, in the archive, a group's history or a receipt for it, had gone.
+  private lookFor(element: XmlElement): void {
+    const id = element.attrs.id;
+    if (id && this.carried.delete(id)) this.arrived.add(id);
+    for (const one of element.children) if (typeof one !== 'string') this.lookFor(one);
+  }
+
+  /** The messages of the session before that must go again, taken once. */
+  takeCarried(): XmlElement[] {
+    const all = [...this.carried.values()];
+    this.carried.clear();
+    return all;
+  }
+
+  /** Whether a message carried over turned out to have gone. */
+  hasArrived(id: string): boolean {
+    return this.arrived.has(id);
+  }
+
+  /** The ids of messages the server said it has, since last taken. */
+  takeAcked(): string[] {
+    return this.acked.splice(0);
+  }
+
+  /** Whether the server says what it has of ours, so a message is not sent before it does. */
+  get says(): boolean {
+    return !!this.managed?.on;
+  }
+
+  /** Whether a message of ours is here still, on its way, or the server has it and the store does not know yet. */
+  holds(id: string): boolean {
+    return this.acked.includes(id) || this.carried.has(id) || !!this.managed?.kept.some(({ stanza }) => stanza.name === 'message' && stanza.attrs.id === id);
+  }
+
+  /** The session has fully begun (startSession), so it can go on after a lost connection. */
+  begun(): void {
+    this.ready = true;
   }
 
   private failure: Error | null = null;
 
   private fail(error: Error): void {
     if (this.closed) return;
-    this.closed = true;
     this.failure = error;
+    this.end(error);
+  }
+
+  // Over: what waits for an answer hears so.
+  private end(error: Error): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.stopAsking();
     for (const waiting of this.pending.values()) {
       clearTimeout(waiting.timer);
       waiting.reject(error);
     }
     this.pending.clear();
-    this.link.close();
+    if (!this.lost) this.link.close();
     this.onStanza?.();
+    this.onDown?.();
   }
 
   get isOpen(): boolean {
-    return !this.closed;
+    return !this.closed && !this.lost;
   }
 
-  /** Why it closed, once it has. */
+  /** Lost its connection, and can go on with another. */
+  get waiting(): boolean {
+    return !this.closed && this.lost;
+  }
+
+  /** Why it ended, once it has by itself. */
   get error(): Error | null {
     return this.failure;
   }
@@ -380,17 +604,52 @@ export class XmppConnection {
   /** Called when stanzas wait in the inbox, or the connection closed. */
   listen(onStanza: () => void): void {
     this.onStanza = onStanza;
-    if (this.inbox.length || this.closed) onStanza();
+    if (this.inbox.length || this.acked.length || this.closed) onStanza();
+  }
+
+  /** Called as the connection is lost or the session ends. */
+  whenDown(onDown: () => void): void {
+    this.onDown = onDown;
+    if (!this.isOpen) onDown();
   }
 
   take(): XmlElement[] {
     return this.inbox.splice(0);
   }
 
+  // One after another, so what is kept is in the order it went.
+  private write(link: XmppLink, text: string): Promise<void> {
+    const done = this.writing.then(() => link.send(text));
+    this.writing = done.catch(() => undefined);
+    return done;
+  }
+
+  /**
+   * Sends a stanza. Where the server says what it has, it is kept until then: written to a
+   * connection that is lost, or while the session waits for another, it goes with the next.
+   */
   async send(stanza: XmlElement): Promise<void> {
     if (this.closed) throw this.failure ?? new XmppError(t('The connection to the XMPP server is closed.'));
     // Each stanza says its namespace, as XMPP over WebSocket needs (RFC 7395).
-    await this.link.send(render(stanza.ns ? stanza : { ...stanza, ns: NS.client }));
+    const whole = stanza.ns ? stanza : { ...stanza, ns: NS.client };
+    const text = render(whole);
+    const { managed, link } = this;
+    const kept: Kept = { stanza: whole, text, written: !this.lost };
+    managed?.kept.push(kept);
+    // A server that never said whether it counts: nothing is kept for it.
+    if (managed && !managed.on && managed.kept.length > MOST_UNSAID) this.managed = null;
+    if (this.lost) return;
+    const written = this.write(link, text);
+    if (managed?.on && (stanza.name === 'message' || managed.kept.length % ASK_EVERY === 0)) this.ask();
+    try {
+      await written;
+    } catch (error) {
+      this.drop(link, error instanceof Error ? error : new Error(String(error)));
+      if (!this.closed) return;
+      // Who sent it hears it did not go, so it does not go by itself later.
+      if (managed) managed.kept = managed.kept.filter((one) => one !== kept);
+      throw error;
+    }
   }
 
   /** An IQ and its answer; an error answer throws, with its condition. */
@@ -399,6 +658,10 @@ export class XmppConnection {
     return new Promise<XmlElement>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
+        // Not asked yet, as there was no connection: nor later, when nobody waits for it.
+        const kept = this.managed?.kept;
+        const at = kept?.findIndex((one) => !one.written && one.stanza.attrs.id === id) ?? -1;
+        if (kept && at >= 0) kept.splice(at, 1);
         reject(new XmppError(t('The XMPP server did not answer in time.'), 'timeout'));
       }, wait);
       this.pending.set(id, { resolve, reject, timer });
@@ -413,28 +676,129 @@ export class XmppConnection {
   close(): void {
     if (this.closed) return;
     this.closed = true;
+    this.stopAsking();
     for (const waiting of this.pending.values()) clearTimeout(waiting.timer);
     this.pending.clear();
-    this.link.close();
+    if (!this.lost) this.link.close();
+    this.onDown?.();
   }
 }
 
-/** The next stanza named one of `names` (anything else before it is an error). */
-async function expect(link: XmppLink, ...names: string[]): Promise<XmlElement> {
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    const events = await link.read(Math.max(1, deadline - Date.now()));
-    for (const event of events) {
-      if (event.kind === 'close') throw new XmppError(t('The XMPP server closed the connection.'));
-      if (event.kind !== 'stanza') continue;
-      if (event.element.name === 'error' && event.element.ns === NS.streams) {
-        const condition = event.element.children.find((c): c is XmlElement => typeof c !== 'string' && c.name !== 'text')?.name ?? '';
-        throw new XmppError(t('The XMPP server ended the connection ({reason}).', { reason: condition || '?' }), condition);
+/** The server ended the session itself, so there is nothing to go on with. */
+class Ended extends XmppError {}
+
+/** Whether a message goes again in the next session: not what was for that moment alone (writing now, a call's ringing and answers). */
+function carries(stanza: XmlElement): boolean {
+  if (stanza.name !== 'message' || !stanza.attrs.id) return false;
+  const inside = stanza.children.filter((c): c is XmlElement => typeof c !== 'string');
+  return !inside.some((c) => c.ns === NS.jmi || c.ns === NS.callInvites || c.ns === NS.callMessage || (c.ns === NS.hints && c.name === 'no-store'));
+}
+
+/** The condition an error names. */
+function conditionOf(error: XmlElement | undefined): string {
+  return error?.children.find((c): c is XmlElement => typeof c !== 'string' && c.name !== 'text')?.name ?? '';
+}
+
+/** Reads what a link gives one stanza at a time, keeping what came after the one asked for. */
+class Reader {
+  private readonly link: XmppLink;
+  private left: StreamEvent[] = [];
+
+  constructor(link: XmppLink) {
+    this.link = link;
+  }
+
+  /** The next stanza named one of `names` (anything else before it is passed over). */
+  async next(...names: string[]): Promise<XmlElement> {
+    const deadline = Date.now() + 30_000;
+    for (;;) {
+      for (let event = this.left.shift(); event; event = this.left.shift()) {
+        if (event.kind === 'close') throw new XmppError(t('The XMPP server closed the connection.'));
+        if (event.kind !== 'stanza') continue;
+        if (event.element.name === 'error' && event.element.ns === NS.streams) {
+          const condition = conditionOf(event.element);
+          throw new XmppError(t('The XMPP server ended the connection ({reason}).', { reason: condition || '?' }), condition);
+        }
+        if (names.includes(event.element.name)) return event.element;
       }
-      if (names.includes(event.element.name)) return event.element;
+      const left = deadline - Date.now();
+      if (left <= 0) throw new XmppError(t('The XMPP server did not answer in time.'), 'timeout');
+      this.left = await this.link.read(left);
     }
   }
-  throw new XmppError(t('The XMPP server did not answer in time.'), 'timeout');
+
+  /** What came after the last one asked for. */
+  rest(): StreamEvent[] {
+    return this.left.splice(0);
+  }
+}
+
+/** Why a server refuses a sign-in for other reasons than what it was tied to (RFC 6120 §6.5). */
+const OTHERWISE = ['not-authorized', 'account-disabled', 'credentials-expired', 'encryption-required', 'temporary-auth-failure', 'aborted', 'invalid-mechanism', 'mechanism-too-weak', 'invalid-authzid'];
+
+// What an account's password came to, while the account is here (lib/xmpp-sasl.ts Salted).
+const salted = new WeakMap<object, Salted>();
+
+/** Opens the stream and signs in (lib/xmpp-sasl.ts): what the server offers after, and whether the sign-in was tied to the connection. */
+async function signInOn(link: XmppLink, reader: Reader, state: Account): Promise<{ features: XmlElement; bound: boolean }> {
+  const domain = domainOf(state.jid);
+  const local = state.jid.slice(0, state.jid.indexOf('@'));
+  await link.open(domain);
+  const features = await reader.next('features');
+  const binds = child(features, 'sasl-channel-binding', NS.saslBinding);
+  const offer: Offer = {
+    mechanisms: children(child(features, 'mechanisms', NS.sasl), 'mechanism').map((m) => textOf(m).trim()),
+    bindings: binds ? children(binds, 'channel-binding').map((b) => b.attrs.type ?? '') : null,
+  };
+  const off = state.binding === 'off';
+  const choice = chooseSasl(offer, link.secure, off ? undefined : link.bindings, state.binding === 'on');
+  // Not tied, as the person chose: never the password itself to whoever may be in between.
+  if (!choice || (off && choice.mechanism === 'PLAIN')) throw new XmppError(t('The XMPP server offers no safe way to sign in.'));
+  let known = salted.get(state);
+  if (!known) salted.set(state, (known = new Map()));
+  const sasl = startSasl(choice, local, state.password, { offer: off ? undefined : offer, salted: known });
+  await link.send(render(el('auth', { xmlns: NS.sasl, mechanism: choice.name }, sasl.first || '=')));
+  let answered = false;
+  // Whether the server proved it knows the password (SCRAM's last step): a success without it
+  // is refused, as whoever took the server's place could send one.
+  let proved = false;
+  for (;;) {
+    const step = await reader.next('challenge', 'success', 'failure');
+    if (step.name === 'failure') {
+      const condition = conditionOf(step);
+      // Told that we saw no way to tie it, a server that has one refuses: the list was changed on its
+      // way (RFC 5802 §6). Tied to another connection than its own, Prosody says so the same way.
+      if (choice.flag !== 'n' && !OTHERWISE.includes(condition)) throw inBetween();
+      if (condition !== 'not-authorized') throw new XmppError(t('The XMPP server refused the sign-in ({reason}).', { reason: condition || '?' }), condition);
+      throw new XmppError(
+        state.binding === 'on' && link.bindings
+          ? t('The XMPP server says the name or the password is wrong. If you did not change it, someone may be between you and the server: try from another network.')
+          : t('The XMPP server says the name or the password is wrong.'),
+        condition,
+      );
+    }
+    if (step.name === 'challenge') {
+      // A last challenge carries the server's proof, before an empty success.
+      if (answered) {
+        sasl.finish(textOf(step).trim());
+        proved = true;
+        await link.send(render(el('response', { xmlns: NS.sasl })));
+        continue;
+      }
+      answered = true;
+      await link.send(render(el('response', { xmlns: NS.sasl }, sasl.answer(textOf(step).trim()))));
+      continue;
+    }
+    const last = textOf(step).trim();
+    if (choice.mechanism !== 'PLAIN' && !proved && last && last !== '=') {
+      sasl.finish(last);
+      proved = true;
+    }
+    if (choice.mechanism !== 'PLAIN' && !proved) throw new XmppError(t('The XMPP server did not prove it knows the password: it may not be the real one.'));
+    break;
+  }
+  await link.open(domain);
+  return { features: await reader.next('features'), bound: !!choice.bound };
 }
 
 function stanzaError(stanza: XmlElement): XmppError {
@@ -446,14 +810,14 @@ function stanzaError(stanza: XmlElement): XmppError {
 
 // ---- signing in ----
 
-/** Signs in for the first time: answers the account, with this device's new OMEMO keys. */
-export async function signInXmpp(jid: string, password: string, server?: XmppServer, connect?: typeof connectXmpp): Promise<{ state: XmppState; connection: XmppConnection }> {
+/** Signs in for the first time: answers the account, with this device's new OMEMO keys. `anyway`: without tying the sign-in to its connection (lib/xmpp-sasl.ts). */
+export async function signInXmpp(jid: string, password: string, server?: XmppServer, connect?: typeof connectXmpp, anyway = false): Promise<{ state: XmppState; connection: XmppConnection }> {
   const account = bare(jid.trim());
   if (!isXmppId(account)) throw new XmppError(t('Write an XMPP address, such as name@example.org.'));
   const resource = `Erevos.${toHex(randomBytes(3))}`;
-  const connection = await XmppConnection.open({ jid: account, password, resource, server }, connect);
+  const connection = await XmppConnection.open({ jid: account, password, resource, server, ...(anyway ? { binding: 'off' as const } : {}) }, connect);
   try {
-    const state: XmppState = { jid: account, password, resource, server, omemo: await newOwnOmemo(), people: {}, chats: {}, roster: {}, requests: [], seen: [] };
+    const state: XmppState = { jid: account, password, resource, server, omemo: await newOwnOmemo(), people: {}, chats: {}, roster: {}, requests: [], seen: [], ...(anyway ? { binding: 'off' as const } : connection.bound ? { binding: 'on' as const } : {}) };
     return { state, connection };
   } catch (error) {
     connection.close();
@@ -488,13 +852,14 @@ export async function registerXmpp(jid: string, password: string, server?: XmppS
   const link = await connect(domain, server);
   try {
     if (!link.secure) throw new XmppError(t('The XMPP server offers no safe way to sign in.'));
+    const reader = new Reader(link);
     await link.open(domain);
-    await expect(link, 'features');
+    await reader.next('features');
     const ask = async (type: 'get' | 'set', ...payload: XmlElement[]): Promise<XmlElement> => {
       const id = newId();
       await link.send(render(el('iq', { xmlns: NS.client, type, id, to: domain }, el('query', { xmlns: NS_REGISTER }, ...payload))));
       for (;;) {
-        const answer = await expect(link, 'iq');
+        const answer = await reader.next('iq');
         if (answer.attrs.id !== id) continue;
         if (answer.attrs.type === 'result') return answer;
         const failed = stanzaError(answer);
@@ -576,6 +941,8 @@ export function capsVer(): string {
 /** What comes after signing in: the contacts, carbons, this device's OMEMO keys on the server,
  *  presence, what the archive holds that this device has not seen, and the groups. */
 export async function startSession(state: XmppState, connection: XmppConnection): Promise<void> {
+  // From now on nothing less is taken (lib/xmpp-sasl.ts).
+  if (connection.bound && state.binding !== 'off') state.binding = 'on';
   const roster = await connection.iq('get', undefined, el('query', { xmlns: NS.roster }));
   takeRoster(state, child(roster, 'query', NS.roster), true);
   forgetPresence(state);
@@ -589,6 +956,40 @@ export async function startSession(state: XmppState, connection: XmppConnection)
   for (const jid of state.unseenBy ?? []) await connection.send(el('presence', { to: jid, type: 'unavailable' })).catch(() => undefined);
   await fetchArchive(state, connection);
   await enterRooms(state, connection);
+  connection.begun();
+}
+
+/** What the server said it has of ours since (XEP-0198) is sent. */
+export function takeSent(state: XmppState, connection: XmppConnection): void {
+  const ids = new Set(connection.takeAcked());
+  if (!ids.size) return;
+  for (const chat of Object.values(state.chats)) {
+    // A group's is sent once the room passes it back.
+    if (chat.room) continue;
+    for (const m of chat.messages) if (m.mine && m.state === 'sending' && ids.has(m.id)) m.state = 'sent';
+  }
+}
+
+/**
+ * After a new session began and what came with it was taken in: the messages the session before
+ * could not say went go again, but for those the archive, a group or a receipt shows went; and one
+ * that was going as Erevos closed, and shows nowhere, is not sent. Each goes under the id it had,
+ * so an app that has it already shows it once.
+ */
+export async function settleUnsent(state: XmppState, connection: XmppConnection): Promise<void> {
+  const again = new Set<string>();
+  for (const stanza of connection.takeCarried()) {
+    await connection.send(stanza);
+    again.add(stanza.attrs.id);
+  }
+  for (const chat of Object.values(state.chats)) {
+    for (const m of chat.messages) {
+      if (!m.mine || m.state !== 'sending' || m.call || m.at >= connection.since) continue;
+      if (connection.hasArrived(m.id)) m.state = 'sent';
+      else if (again.has(m.id)) m.state = connection.says || chat.room ? 'sending' : 'sent';
+      else if (!connection.holds(m.id)) m.state = 'failed';
+    }
+  }
 }
 
 /** Makes sure this device is in the account's OMEMO device lists, and its bundles are on the server:
@@ -873,7 +1274,7 @@ function takeAction(state: XmppState, message: XmlElement, jid: string, group: b
   const reactions = reactionsOf(message);
   if (reactions) {
     const target = chat ? targetOf(chat.messages, reactions.id, group) : undefined;
-    if (target && react(target, by, reactions.emojis)) taken.chats.push(jid);
+    if (target && react(target, by, reactions.emojis, group && !writer.mine && writer.nick ? `/${writer.nick}` : undefined)) taken.chats.push(jid);
     return true;
   }
   const gone = retractOf(message);
@@ -1027,6 +1428,11 @@ async function takeMessage(state: XmppState, connection: XmppConnection, message
   const typing = mine ? null : typingOf(message);
   if (typing !== null) setTyping(peer, typing);
 
+  // One of ours from this device, in the archive: it went.
+  if (mine && how.archiveId) {
+    const sent = state.chats[peer]?.messages.find((m) => m.mine && m.id === (originId || id));
+    if (sent?.state === 'sending') sent.state = 'sent';
+  }
   const encrypted = encryptedOf(state, message);
   const body = textOf(child(message, 'body')).trim();
   // A file sent as it is names its link out of band too (XEP-0066); an encrypted one only in its text.
@@ -1140,7 +1546,7 @@ async function takeGroupMessage(state: XmppState, connection: XmppConnection, me
   const seen = keys.some((key) => state.seen.includes(key));
   for (const key of keys) remember(state, key);
   if (sentHere) {
-    if (sentHere.state === 'sending') sentHere.state = 'sent';
+    if (sentHere.state === 'sending' || sentHere.state === 'failed') sentHere.state = 'sent';
     // The room's id for it, which reactions and answers to it name.
     if (stanzaId && !sentHere.sid) {
       sentHere.sid = stanzaId;
@@ -1152,9 +1558,11 @@ async function takeGroupMessage(state: XmppState, connection: XmppConnection, me
   const item = child(child(message, 'x', 'http://jabber.org/protocol/muc#user'), 'item');
   const real = room.occupants[nick] || bare(item?.attrs.jid ?? '');
   const writer = real.includes('@') ? real : '';
-  const mine = writer ? writer === state.jid : nick === room.nick;
-  const said: Writer = { mine, ...(writer ? { who: writer } : {}), nick };
-  if (takeAction(state, message, jid, true, said, mine ? state.jid : writer || `/${nick}`, taken)) return;
+  const oid = occupantOf(message, room.ids);
+  // By our own id where the room gives them: our name may have been another's before, or be by now.
+  const mine = writer ? writer === state.jid : oid && room.me ? oid === room.me : nick === room.nick;
+  const said: Writer = { mine, ...(writer ? { who: writer } : {}), nick, ...(oid ? { oid } : {}) };
+  if (takeAction(state, message, jid, true, said, mine ? state.jid : reactor(said), taken)) return;
   if (!encrypted && !body) return;
   if (encrypted && !child(encrypted, 'payload', encrypted.ns)) {
     const sender = mine ? state.jid : writer || (await senderOf(state, connection, room, encrypted));
@@ -1190,6 +1598,7 @@ async function takeGroupMessage(state: XmppState, connection: XmppConnection, me
     state: mine ? 'sent' : undefined,
     by: nick.slice(0, 100),
     ...(writer ? { who: writer } : {}),
+    ...(oid ? { oid } : {}),
     ...(stanzaId ? { sid: stanzaId } : {}),
     ...(file ? { file } : {}),
     ...(answers ? { replyTo: targetOf(chat.messages, answers, true)?.id ?? answers } : {}),
@@ -1825,7 +2234,8 @@ async function sendBody(state: XmppState, connection: XmppConnection, peer: stri
   chat.readAt = Math.max(chat.readAt ?? 0, chat.lastAt);
   try {
     await connection.send(stanza);
-    if (!room) message.state = 'sent';
+    // Where the server says what it has, once it does (takeSent).
+    if (!room && !connection.says && message.state === 'sending') message.state = 'sent';
   } catch (error) {
     message.state = 'failed';
     throw error;
@@ -1910,7 +2320,7 @@ export async function retractXmpp(state: XmppState, connection: XmppConnection, 
   const chat = state.chats[peer];
   const target = messageIn(state, peer, id);
   if (!target.mine) throw new XmppError(t('Only your own messages can be deleted for everyone.'));
-  if (target.state === 'sending' || target.state === 'failed') {
+  if (target.state === 'failed' || (target.state === 'sending' && !connection.holds(target.id))) {
     // It never went: it only leaves this chat.
     if (chat) chat.messages = chat.messages.filter((m) => m !== target);
     return;
@@ -2066,8 +2476,4 @@ export function xmppDevices(state: XmppState, jid: string): { id: string; identi
     ...Object.entries(state.people[jid]?.devices ?? {}).map(([id, d]) => shown(id, d)),
     ...Object.entries(state.people2?.[jid]?.devices ?? {}).map(([id, d]) => ({ ...shown(id, d), two: true as const })),
   ];
-}
-
-export function sendKeepAlive(connection: XmppConnection): Promise<XmlElement> {
-  return connection.iq('get', undefined, el('ping', { xmlns: NS.ping }), 60_000);
 }

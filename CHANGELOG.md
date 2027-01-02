@@ -145,6 +145,13 @@ and 0.1.15 never came out.
 - **Add a voice** (Android): when the phone has no voice for a message's language, **Read aloud** says so with a button that
   opens the phone's own screen where voices are downloaded. Still only a voice kept on the phone is used. A voice whose app
   names its language with three letters, as «ell» for Greek, is found too (#310).
+- **XMPP connects more safely and comes back sooner**: on Android, where the server can do it, the sign-in is tied to
+  the very connection it goes over, so someone in between, even with a certificate that looks right, cannot use it;
+  Erevos says so and does not sign in, and an account that signed in this way once takes nothing less. The first
+  sign-in is the weak one: in TLS 1.2, someone in between can make it look as if it cannot be tied. After a cut it
+  goes on with the same session, and each message comes once. A message shows its tick only once the server has it. In
+  a group, people are told apart by the mark the group's server gives each, where it does, so it says when someone
+  took a name another had (#312).
 
 ### Under the hood
 
@@ -192,6 +199,11 @@ and 0.1.15 never came out.
 - **A question asked from a chat's details in the browser** showed behind them; it now shows on top (#297).
 - **The verified label in a chat's top bar** ran under the call buttons in longer languages; it now says the part that
   matters and stays clear of them (#297).
+- XMPP: SCRAM-SHA-256-PLUS and SCRAM-SHA-1-PLUS with `tls-exporter` (RFC 9266) or `tls-server-end-point` (RFC 5929),
+  the server's list of what it takes (XEP-0440) and its proof of that list (XEP-0474), Stream Management with
+  resumption (XEP-0198), and occupant ids (XEP-0421). Tried against Prosody 13 and ejabberd. SASL2, Bind 2 and FAST
+  are left out: the session goes on without them. The web app's WebSocket cannot be tied, and the password's result is
+  kept in memory, so connecting again does not work it out anew (#312).
 
 ## 3.2.4 (2026-12-29)
 

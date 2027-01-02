@@ -3342,6 +3342,14 @@ dem XMPP-Server, wie diese Apps: Keine Brücke sitzt dazwischen.
   wird ein neues Gerät des Kontos. Anmeldung und Schlüssel des Geräts bleiben verschlüsselt in diesem Bereich, und sind
   in den Backups: Nach einer Wiederherstellung geht das Konto als neues Gerät weiter. Seine versteckten Chats können ein
   eigenes XMPP-Konto haben, siehe [Versteckte Chats](#hidden).
+- **Niemand dazwischen:** Auf Android wird die Anmeldung, wo der Server es kann, an genau die Verbindung gebunden, über
+  die sie geht. Wer sich dazwischengeschoben hat, auch mit einem Zertifikat, das richtig aussieht, kann sie so nicht als
+  eigene weitergeben: Erevos sagt es und meldet sich nicht an. Hat sich ein Konto einmal so angemeldet, nimmt Erevos von
+  seinem Server nichts Geringeres. **Trotzdem anmelden** auf dem XMPP-Bildschirm fragt zuerst und ist für einen Server,
+  von dem du weißt, dass er es nicht kann; **Erneut prüfen** nimmt es zurück. Was der Server selbst sieht, ändert das
+  nicht. Beim ersten Mal ist es weniger sicher: Bei einer älteren Art von Verbindung (TLS 1.2) kann jemand dazwischen es
+  so aussehen lassen, als ließe sie sich nicht binden, und nichts zeigt es an. Melde dich also das erste Mal in einem
+  Netz an, dem du vertraust.
 - **Chats:** **Neuer Chat** nimmt die Adresse in deine Kontakte auf, bittet die Person, dich sehen zu lassen, wann sie
   online ist, wie andere XMPP-Apps es tun, und öffnet den Chat. Wer dich hinzufügen möchte, steht oben in der Liste und
   auf dem XMPP-Bildschirm, mit **Annehmen** und **Ablehnen**. Die Kontakte, die das Konto schon hat, stehen unter
@@ -3391,6 +3399,9 @@ dem XMPP-Server, wie diese Apps: Keine Brücke sitzt dazwischen.
 - **Nachrichten von vorher:** Was kam, während Erevos geschlossen war, wird beim Verbinden aus dem Archiv des Servers
   geholt, wenn er eines führt. Eine Nachricht von vor der Anmeldung dieses Geräts oder nicht für es bestimmt erscheint
   gesperrt.
+- **Wenn die Verbindung abbricht:** Hält der Server die Sitzung eine Weile, wie die meisten, macht Erevos mit ihr
+  weiter, sobald es wieder eine Verbindung gibt, ohne alles neu zu holen. Eine Nachricht bekommt ihren Haken erst, wenn
+  der Server sagt, dass er sie hat; eine, die er nicht bekam, geht von selbst noch einmal und kommt einmal an.
 - **Fotos und Dateien:** **Foto** und **Datei** unter **+** senden eine Datei bis 50 MB, oder weniger, wenn dein
   XMPP-Server weniger annimmt, über den Datei-Upload des Servers. In einem verschlüsselten Chat wird sie zuerst auf
   diesem Telefon verschlüsselt, mit einem Schlüssel nur für sie, und der Schlüssel geht in der Nachricht mit, mit
@@ -3421,7 +3432,10 @@ dem XMPP-Server, wie diese Apps: Keine Brücke sitzt dazwischen.
   von jemand anderem wird nicht gezeigt. Deine Gruppen folgen den anderen XMPP-Apps deines Kontos über seine
   Lesezeichen: Eine Gruppe, der du dort beitrittst, erscheint auch hier, und **Gruppe verlassen** verlässt sie dort
   ebenfalls. Ein Kanal meldet nur Nachrichten, die deinen Namen nennen. In einer Gruppe stehen **Inhaber** und **Admin**
-  bei den Mitgliedern, die es sind, und die **Beschreibung** der Gruppe steht unter ihrem Betreff.
+  bei den Mitgliedern, die es sind, und die **Beschreibung** der Gruppe steht unter ihrem Betreff. Wo der Server der
+  Gruppe jeder Person ein Kennzeichen gibt, das ihres bleibt, unterscheidet Erevos die Leute daran und nicht am Namen:
+  **Nicht die Person, die diesen Namen vorher hatte** steht da, wenn jemand anders einen Namen übernommen hat, und
+  **Hieß vorher Anna**, wenn eine Person ihren geändert hat.
 - **Eine Gruppe leiten:** Die Admins einer Gruppe sehen auf ihrem Bildschirm **Die Gruppe leiten**. Sie setzen den
   **Betreff**; der Besitzer kann sie auch **umbenennen**. In einer privaten Gruppe hat jedes Mitglied **Entfernen**
   (die Nachrichten der Gruppe gehen nicht mehr an die Person, ein Admin kann sie wieder hinzufügen) und **Sperren**

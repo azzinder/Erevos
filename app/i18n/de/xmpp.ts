@@ -143,4 +143,22 @@ export const xmpp: Record<string, string> = {
     "Dein Server nimmt noch keine XMPP-Meldungen an: Er braucht ein Update.",
   "Your XMPP server does not send notices to apps that are away.":
     "Dein XMPP-Server schickt keine Meldungen an Apps, die gerade nicht laufen.",
+  "Someone may be between you and the XMPP server: the sign-in could not be tied to this connection. Nothing was signed in.":
+    "Jemand könnte zwischen dir und dem XMPP-Server sein: Die Anmeldung ließ sich nicht an diese Verbindung binden. Es wurde nichts angemeldet.",
+  "The XMPP server says the name or the password is wrong. If you did not change it, someone may be between you and the server: try from another network.":
+    "Der XMPP-Server sagt, dass Name oder Passwort falsch sind. Wenn du es nicht geändert hast, könnte jemand zwischen dir und dem Server sein: Versuche es aus einem anderen Netz.",
+  "Was {name} before":
+    "Hieß vorher {name}",
+  "Not the one who had this name before":
+    "Nicht die Person, die diesen Namen vorher hatte",
+  "Try from another network first, such as mobile data instead of Wi-Fi.":
+    "Versuche es zuerst aus einem anderen Netz, etwa mit mobilen Daten statt WLAN.",
+  "Sign in anyway":
+    "Trotzdem anmelden",
+  "Sign in anyway?":
+    "Trotzdem anmelden?",
+  "If someone is in between, they can see who you talk with, read what is not encrypted, and act as you on the XMPP server. Choose this only if it says so on every network and you know why, such as a server behind a service that opens its connections.":
+    "Ist jemand dazwischen, kann er sehen, mit wem du sprichst, lesen, was nicht verschlüsselt ist, und auf dem XMPP-Server als du handeln. Wähle das nur, wenn es in jedem Netz so steht und du weißt, warum, etwa bei einem Server hinter einem Dienst, der seine Verbindungen öffnet.",
+  "You chose to sign in without checking that no one is between you and the XMPP server.":
+    "Du hast gewählt, dich anzumelden, ohne zu prüfen, dass niemand zwischen dir und dem XMPP-Server ist.",
 };

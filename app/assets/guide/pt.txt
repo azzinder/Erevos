@@ -3145,6 +3145,13 @@ esses apps: nenhuma ponte fica no meio.
   dispositivo da conta. A sessão e as chaves do dispositivo ficam criptografadas neste espaço, e estão nos backups:
   depois de restaurar, a conta segue como um novo dispositivo. As conversas ocultas dele podem ter uma conta XMPP
   própria, veja [Conversas ocultas](#hidden).
+- **Ninguém no meio:** no Android, quando o servidor pode, a entrada é amarrada à própria conexão por onde passa. Assim,
+  quem se meteu no meio, mesmo com um certificado que parece certo, não pode passá-la como sua: o Erevos avisa e não
+  entra. Depois que uma conta entrou assim uma vez, o Erevos não aceita menos do servidor dela. **Entrar mesmo assim**,
+  na tela do XMPP, pergunta antes e é para um servidor que você sabe que não pode; **Verificar de novo** desfaz isso.
+  Não muda o que o próprio servidor vê. A primeira vez é menos segura: num tipo de conexão mais antigo (TLS 1.2), quem
+  estiver no meio pode fazer parecer que não dá para amarrar, e nada mostra isso. Por isso, entre pela primeira vez numa
+  rede em que você confia.
 - **Conversas:** **Nova conversa** adiciona o endereço aos seus contatos, pede à pessoa que deixe você ver quando ela
   está online, como fazem os outros apps XMPP, e abre a conversa. Quem pede para adicionar você aparece no topo da lista
   e na tela do XMPP, com **Aceitar** e **Recusar**. Os contatos que a conta já tem estão em **Contatos**.
@@ -3191,6 +3198,9 @@ esses apps: nenhuma ponte fica no meio.
 - **Mensagens de antes:** o que chegou enquanto o Erevos estava fechado é buscado no arquivo do servidor ao conectar,
   se o servidor guarda um. Uma mensagem enviada antes de este dispositivo entrar, ou que não era para ele, aparece
   bloqueada.
+- **Quando a conexão cai:** se o servidor guarda a sessão por um tempo, como faz a maioria, o Erevos continua com ela
+  assim que houver conexão de novo, sem buscar tudo outra vez. Uma mensagem só ganha sua marca quando o servidor diz que
+  a tem; a que ele não recebeu sai de novo sozinha, e chega uma vez.
 - **Fotos e arquivos:** **Foto** e **Arquivo**, em **+**, enviam um de até 50 MB, ou menos se o seu servidor XMPP
   aceitar menos, pelo envio de arquivos do servidor. Numa conversa criptografada ele é criptografado antes neste
   celular, com uma chave feita só para ele, e a chave vai na mensagem, criptografada com OMEMO, então o servidor
@@ -3219,7 +3229,9 @@ esses apps: nenhuma ponte fica no meio.
   qualquer outra pessoa não é mostrado. Seus grupos acompanham os outros apps XMPP da sua conta pelos favoritos dela: um
   grupo em que você entra lá aparece aqui também, e **Sair do grupo** sai dele lá também. Um canal avisa só das
   mensagens que citam você. Num grupo, **dono** e **admin** aparecem ao lado dos membros que são, e a **Descrição** do
-  grupo aparece abaixo do assunto dele.
+  grupo aparece abaixo do assunto dele. Quando o servidor do grupo dá a cada pessoa uma marca que continua sendo dela, o
+  Erevos distingue as pessoas por ela e não pelo nome: **Não é quem tinha este nome antes** aparece quando outra pessoa
+  pegou um nome, e **Antes se chamava Ana** quando alguém mudou o seu.
 - **Gerenciar um grupo:** os admins de um grupo veem **Gerenciar o grupo** na tela dele. Eles definem o **Assunto**; o
   dono também pode **renomeá-lo**. Num grupo privado, cada membro tem **Remover** (as mensagens do grupo não chegam
   mais a essa pessoa, e um admin pode adicioná-la de novo) e **Banir** (ela não pode voltar até que um admin permita);

@@ -3182,6 +3182,13 @@ app: nessun ponte sta nel mezzo.
   dell’account. L’accesso e le chiavi del dispositivo restano cifrati in questo spazio, e sono nei backup: dopo un
   ripristino, l’account prosegue come nuovo dispositivo. Le sue chat nascoste possono avere un account XMPP proprio,
   vedi [Chat nascoste](#hidden).
+- **Nessuno in mezzo:** su Android, dove il server può farlo, l’accesso è legato alla stessa connessione su cui passa.
+  Così chi si è messo in mezzo, anche con un certificato che sembra giusto, non può farlo passare per suo: Erevos lo
+  dice e non accede. Quando un account ha fatto l’accesso così una volta, Erevos non accetta di meno dal suo server.
+  **Accedi comunque**, nella schermata XMPP, chiede prima ed è per un server che sai non poterlo fare; **Controlla di
+  nuovo** lo annulla. Non cambia ciò che vede il server stesso. La prima volta è meno sicura: su un tipo di connessione
+  più vecchio (TLS 1.2), chi è in mezzo può far sembrare che non si possa legare, e nulla lo mostra. Perciò fai il primo
+  accesso su una rete di cui ti fidi.
 - **Chat:** **Nuova chat** aggiunge l’indirizzo ai tuoi contatti, chiede alla persona di farti vedere quando è online,
   come fanno le altre app XMPP, e apre la chat. Chi chiede di aggiungerti compare in cima all’elenco e nella schermata
   XMPP, con **Accetta** e **Rifiuta**. I contatti che l’account ha già sono in **Contatti**.
@@ -3228,6 +3235,9 @@ app: nessun ponte sta nel mezzo.
 - **Messaggi di prima:** ciò che è arrivato mentre Erevos era chiuso si scarica dall’archivio del server alla
   connessione, se il server ne tiene uno. Un messaggio inviato prima che questo dispositivo accedesse, o non destinato a
   lui, appare bloccato.
+- **Quando cade la connessione:** se il server tiene la sessione per un po’, come fanno quasi tutti, Erevos la continua
+  appena c’è di nuovo una connessione, senza scaricare tutto da capo. Un messaggio ha il suo segno solo quando il server
+  dice di averlo; quello che non ha ricevuto riparte da solo, e arriva una volta.
 - **Foto e file:** **Foto** e **File**, sotto **+**, inviano un file fino a 50 MB, o meno se il tuo server XMPP ne
   accetta meno, tramite il caricamento di file del server. In una chat cifrata viene prima cifrato su questo telefono,
   con una chiave fatta solo per lui, e la chiave va nel messaggio, cifrata con OMEMO, così il server tiene solo ciò
@@ -3255,7 +3265,9 @@ app: nessun ponte sta nel mezzo.
   l’invito di chiunque altro non viene mostrato. I tuoi gruppi seguono le altre app XMPP del tuo account tramite i suoi
   segnalibri: un gruppo in cui entri là lo trovi anche qui, e **Lascia il gruppo** lo lascia anche là. Un canale
   avvisa solo dei messaggi che ti nominano. In un gruppo, **proprietario** e **admin** compaiono accanto ai membri che
-  lo sono, e la **Descrizione** del gruppo compare sotto il suo oggetto.
+  lo sono, e la **Descrizione** del gruppo compare sotto il suo oggetto. Dove il server del gruppo dà a ogni persona un
+  segno che resta suo, Erevos distingue le persone da quello e non dal nome: **Non è chi aveva questo nome prima**
+  compare quando un nome l’ha preso qualcun altro, e **Prima si chiamava Anna** quando una persona ha cambiato il suo.
 - **Gestire un gruppo:** gli admin di un gruppo vedono **Gestisci il gruppo** nella sua schermata. Impostano
   l’**Oggetto**; il proprietario può anche **rinominarlo**. In un gruppo privato, ogni membro ha **Rimuovi** (i
   messaggi del gruppo non gli arrivano più, e un admin può riaggiungerlo) ed **Escludi** (non può rientrare finché un

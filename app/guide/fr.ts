@@ -3320,6 +3320,14 @@ XMPP, comme ces apps : aucun pont ne se met entre les deux.
   un nouvel appareil du compte. La connexion et les clés de l’appareil sont gardées chiffrées dans cet espace, et sont
   dans les sauvegardes : après une restauration, le compte continue comme un nouvel appareil. Ses discussions masquées
   peuvent avoir un compte XMPP à elles, voir [Discussions masquées](#hidden).
+- **Personne entre les deux :** sur Android, quand le serveur le peut, la connexion au compte est liée à la liaison même
+  par laquelle elle passe. Ainsi, qui s’est glissé entre les deux, même avec un certificat qui semble bon, ne peut pas
+  la faire passer pour la sienne : Erevos le dit et ne se connecte pas. Une fois qu’un compte s’est connecté ainsi,
+  Erevos n’accepte rien de moins de son serveur. **Se connecter quand même**, sur l’écran XMPP, demande d’abord et sert
+  pour un serveur dont tu sais qu’il ne le peut pas ; **Vérifier à nouveau** l’annule. Cela ne change pas ce que voit le
+  serveur lui-même. La première fois est moins sûre : sur un type de liaison plus ancien (TLS 1.2), quelqu’un entre les
+  deux peut faire croire qu’elle ne peut pas être liée, et rien ne le montre. Connecte-toi donc la première fois sur un
+  réseau de confiance.
 - **Discussions :** **Nouvelle discussion** ajoute l’adresse à tes contacts, demande à la personne de te laisser voir
   quand elle est en ligne, comme le font les autres apps XMPP, et ouvre la discussion. Qui demande à t’ajouter s’affiche
   en haut de la liste et sur l’écran XMPP, avec **Accepter** et **Refuser**. Les contacts que le compte a déjà sont sous
@@ -3369,6 +3377,9 @@ XMPP, comme ces apps : aucun pont ne se met entre les deux.
 - **Messages d’avant :** ce qui est arrivé pendant qu’Erevos était fermé est récupéré dans l’archive du serveur à la
   connexion, si le serveur en tient une. Un message envoyé avant la connexion de cet appareil, ou qui ne lui était pas
   destiné, s’affiche verrouillé.
+- **Quand la connexion tombe :** si le serveur garde la session un moment, comme la plupart, Erevos la continue dès
+  qu’il y a de nouveau une connexion, sans tout récupérer encore. Un message n’a son trait que lorsque le serveur a dit
+  qu’il l’a ; celui qu’il n’a pas reçu repart tout seul, et arrive une fois.
 - **Photos et fichiers :** **Photo** et **Fichier**, sous **+**, envoient un fichier jusqu’à 50 Mo, ou moins si ton
   serveur XMPP accepte moins, par l’envoi de fichiers du serveur. Dans une discussion chiffrée, il est d’abord chiffré
   sur ce téléphone, avec une clé faite pour lui seul, et la clé part dans le message, chiffrée avec OMEMO : le serveur
@@ -3399,7 +3410,9 @@ XMPP, comme ces apps : aucun pont ne se met entre les deux.
   suivent les autres apps XMPP de ton compte par ses marque-pages : un groupe rejoint là-bas l’est ici aussi, et
   **Quitter le groupe** le quitte là-bas aussi. Un canal ne signale que les messages qui te nomment. Dans un groupe,
   **propriétaire** et **admin** s’affichent à côté des membres qui le sont, et la **Description** du groupe s’affiche
-  sous son sujet.
+  sous son sujet. Quand le serveur du groupe donne à chacun une marque qui reste la sienne, Erevos distingue les gens
+  par elle et non par leur nom : **Pas la personne qui avait ce nom avant** s’affiche quand quelqu’un d’autre a pris un
+  nom, et **S’appelait Anne avant** quand une personne a changé le sien.
 - **Gérer un groupe :** les admins d’un groupe voient **Gérer le groupe** sur son écran. Ils mettent le **Sujet** ; le
   propriétaire peut aussi le **renommer**. Dans un groupe privé, chaque membre a **Retirer** (les messages du groupe
   ne lui arrivent plus, et un admin peut le rajouter) et **Bannir** (il ne peut plus revenir tant qu’un admin ne

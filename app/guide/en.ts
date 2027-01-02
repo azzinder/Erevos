@@ -2954,6 +2954,13 @@ bridge sits in between.
   device of the account. The sign-in and the device's keys are kept encrypted in this space, and are in backups: after a
   restore, the account goes on as a new device. Its hidden chats can have an XMPP account of their own, see [Hidden
   chats](#hidden).
+- **Nobody in between:** on Android, where the server can do it, the sign-in is tied to the very connection it goes
+  over. So someone who slipped in between, even with a certificate that looks right, cannot pass it on as their own:
+  Erevos says so and does not sign in. Once an account has signed in this way, Erevos takes nothing less from its
+  server. **Sign in anyway**, on the XMPP screen, asks first and is for a server you know cannot do it; **Check again**
+  takes it back. It says nothing of what the server itself sees. The first sign-in is less sure: on an older kind of
+  connection (TLS 1.2), someone in between can make it look as if it cannot be tied, and nothing shows it. So sign in
+  the first time on a network you trust.
 - **Chats:** **New chat** adds the address to your contacts, asks the person to let you see when they are online, as
   other XMPP apps do, and opens the chat. Someone who asks to add you shows at the top of the home list and on the XMPP
   screen, with **Accept** and **Decline**. The contacts the account already has are under **Contacts**.
@@ -2997,6 +3004,9 @@ bridge sits in between.
   through again. Someone blocked in another app of the account is blocked here too.
 - **Messages from before:** what came while Erevos was closed is fetched from the server's archive when it connects, if
   the server keeps one. A message sent before this device signed in, or not meant for it, shows as locked.
+- **When the connection drops:** if the server keeps the session for a while, as most do, Erevos goes on with it once
+  there is a connection again, without fetching everything anew. A message shows its tick only once the server has said
+  it has it; one it did not get goes again by itself, and comes once.
 - **Photos and files:** **Photo** and **File**, under **+**, send one of up to 50 MB, or less if your XMPP server
   takes less, through the server's file upload. In an encrypted chat it is encrypted on this phone first, with a key
   made for it alone, and the key goes in the message, encrypted with OMEMO, so the server keeps only what it cannot
@@ -3023,7 +3033,9 @@ bridge sits in between.
   to groups**, with **Join** and **Decline**; an invitation from anyone else is not shown. Your groups follow your
   account's other XMPP apps through its bookmarks: a group joined there is joined here, and **Leave the group** leaves it
   there too. A channel tells only of messages that name you. In a group, **owner** and **admin** show beside the members
-  who are, and the group's **Description** shows under its subject.
+  who are, and the group's **Description** shows under its subject. Where the group's server gives each person a mark
+  that stays theirs, Erevos tells people apart by it, not by their name: **Not the one who had this name before** shows
+  when someone else took a name, and **Was Ann before** when a person changed theirs.
 - **Running a group:** the admins of a group see **Run the group** in its screen. They set its **Subject**; its owner
   can also **Rename** it. In a private group, each member has **Take out** (the group's messages no longer go to them,
   and an admin can add them again) and **Bar** (they cannot join again until an admin lets them); the owner can **Make

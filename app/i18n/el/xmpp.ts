@@ -143,4 +143,22 @@ export const xmpp: Record<string, string> = {
     "Ο server σου δεν δέχεται ακόμα ειδοποιήσεις του XMPP: χρειάζεται ενημέρωση.",
   "Your XMPP server does not send notices to apps that are away.":
     "Ο server του XMPP δεν στέλνει ειδοποιήσεις σε εφαρμογές που λείπουν.",
+  "Someone may be between you and the XMPP server: the sign-in could not be tied to this connection. Nothing was signed in.":
+    "Ίσως κάποιος είναι ανάμεσα σε σένα και τον server XMPP: η σύνδεση του λογαριασμού δεν μπόρεσε να δεθεί με αυτό το κανάλι. Δεν έγινε σύνδεση.",
+  "The XMPP server says the name or the password is wrong. If you did not change it, someone may be between you and the server: try from another network.":
+    "Ο server XMPP λέει ότι το όνομα ή ο κωδικός είναι λάθος. Αν δεν τον άλλαξες, ίσως κάποιος είναι ανάμεσα σε σένα και τον server: δοκίμασε από άλλο δίκτυο.",
+  "Was {name} before":
+    "Πριν λεγόταν {name}",
+  "Not the one who had this name before":
+    "Δεν είναι όποιος είχε αυτό το όνομα πριν",
+  "Try from another network first, such as mobile data instead of Wi-Fi.":
+    "Δοκίμασε πρώτα από άλλο δίκτυο, όπως με δεδομένα κινητής αντί για Wi-Fi.",
+  "Sign in anyway":
+    "Σύνδεση παρ’ όλα αυτά",
+  "Sign in anyway?":
+    "Σύνδεση παρ’ όλα αυτά;",
+  "If someone is in between, they can see who you talk with, read what is not encrypted, and act as you on the XMPP server. Choose this only if it says so on every network and you know why, such as a server behind a service that opens its connections.":
+    "Αν κάποιος είναι ανάμεσα, μπορεί να βλέπει με ποιους μιλάς, να διαβάζει ό,τι δεν είναι κρυπτογραφημένο και να κάνει πράγματα ως εσύ στον server XMPP. Διάλεξέ το μόνο αν το λέει σε κάθε δίκτυο και ξέρεις γιατί, όπως με server πίσω από υπηρεσία που ανοίγει τις συνδέσεις του.",
+  "You chose to sign in without checking that no one is between you and the XMPP server.":
+    "Διάλεξες να συνδέεσαι χωρίς έλεγχο ότι δεν είναι κανείς ανάμεσα σε σένα και τον server XMPP.",
 };

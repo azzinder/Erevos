@@ -37,7 +37,7 @@ const REACTION_LONGEST = 32;
 export const RETRACT_BODY = "This person attempted to retract a previous message, but it's unsupported by your client.";
 
 /** Who wrote something in a chat, to tell whether they may change or take back a message there. */
-export type Writer = { mine: boolean; who?: string; nick?: string };
+export type Writer = { mine: boolean; who?: string; nick?: string; /** The id the room gave them (lib/xmpp-people.ts). */ oid?: string };
 
 /** A message as this needs it (lib/xmpp.ts XmppMessage). */
 export type Acted = {
@@ -47,6 +47,7 @@ export type Acted = {
   sid?: string;
   who?: string;
   by?: string;
+  oid?: string;
   call?: true;
   file?: unknown;
   locked?: boolean;
@@ -71,8 +72,11 @@ export function nameFor(message: Acted, group: boolean): string | undefined {
 export function wroteIt(message: Acted, writer: Writer, group: boolean): boolean {
   if (message.call || message.mine !== writer.mine) return false;
   if (!group || writer.mine) return true;
-  // In a group, by their address when the room says both, else by their name there.
+  // In a group, by their address when the room says both, else by the id it gave them: whoever has
+  // their name now may be someone else. By the name alone only where the message has no id, as in a
+  // room that gives none.
   if (message.who && writer.who) return message.who === writer.who;
+  if (message.oid) return message.oid === writer.oid;
   return !!writer.nick && message.by === writer.nick;
 }
 
@@ -146,9 +150,16 @@ export function replyParts(to: string, id: string, line: string): { quote: strin
   };
 }
 
-/** Puts `by`'s reactions on a message, replacing theirs from before. Says whether anything changed. */
-export function react(message: Acted, by: string, emojis: string[]): boolean {
+/** Who reacts in a group, as reactions keep them: their address, the id the room gave them, or `/name`. */
+export const reactor = (writer: Writer): string => writer.who || (writer.oid ? `#${writer.oid}` : `/${writer.nick ?? ''}`);
+
+/** Puts `by`'s reactions on a message, replacing theirs from before, and those under `once`, as they were kept before the room said who they are. Says whether anything changed. */
+export function react(message: Acted, by: string, emojis: string[], once?: string): boolean {
   if (message.deleted || message.call) return false;
+  if (once && once !== by && message.reacted?.[once]) {
+    const { [once]: gone, ...rest } = message.reacted;
+    message.reacted = { ...rest, [by]: rest[by] ?? gone };
+  }
   const before = message.reacted?.[by] ?? [];
   if (before.length === emojis.length && before.every((e, i) => e === emojis[i])) return false;
   const reacted = { ...(message.reacted ?? {}) };

@@ -83,6 +83,7 @@ import { rtc } from '../lib/webrtc';
 import { forwardable, isBlocked, isXmppId, nameOf, onXmppTyping, plainIn, TYPING_SHOWS, XMPP_CONTACT_NAME, xmppChatList, xmppDevices, xmppPresence, xmppTyping, type XmppMessage, type XmppState } from '../lib/xmpp';
 import { presenceText } from '../lib/net-presence';
 import { pinsShown, reactionsShown } from '../lib/xmpp-actions';
+import { nameNotes, personKey, type NameNote } from '../lib/xmpp-people';
 import { startXmppCall } from '../lib/xmpp-calls';
 import { isSound, shownType, XMPP_FILE_MOST } from '../lib/xmpp-files';
 import { DESCRIPTION_LONGEST, groupPeople, rankOf, type XmppRoom } from '../lib/xmpp-muc';
@@ -352,6 +353,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const count = chat?.messages.length ?? 0;
   // What is gone by the chat's rules leaves the screen at its time (lib/xmpp-rules.ts).
   const shownList = shownIn(chat);
+  const notes = chat?.room ? nameNotes(shownList) : undefined;
   useSlowOpen('chat', 'open', jid ?? '', 'xmpp');
   // As the chat opens, what shows rises as a staircase, as in every chat (#222).
   const opening = jid ?? '';
@@ -658,7 +660,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
       }),
     );
     const by = chat?.room && !message.mine ? message.by : undefined;
-    if (by && !look.clear) actions.push({ title: t('Colour for {name}', { name: by }), onPress: () => setColouring(by) });
+    if (by && !look.clear) actions.push({ title: t('Colour for {name}', { name: by }), onPress: () => setColouring(personKey(message)) });
     actions.push(selectAction(() => selection.start(message.id)));
     actions.push({ title: t('Delete'), danger: true, onPress: () => remove([message]) });
     return actions;
@@ -814,7 +816,8 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         <Bubble
           message={message}
           group={!!room}
-          colour={room && message.by ? pickedColour(chat?.colours, message.by) : ''}
+          colour={room && message.by ? pickedColour(chat?.colours, personKey(message)) : ''}
+          note={notes?.get(message.id)}
           me={me}
           name={name}
           answered={answeredBy(message)}
@@ -1203,7 +1206,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
       </Sheet>
       <PersonColourSheet
         who={shown ? colouring : null}
-        nameOf={(who) => who}
+        nameOf={(who) => chat?.messages.findLast((m) => personKey(m) === who)?.by ?? who}
         colours={chat?.colours}
         choose={(who, hex) => void xmppSetColour(jid, who, hex).catch(fail)}
         onClose={() => setColouring(null)}
@@ -1479,11 +1482,13 @@ function Members({ state, jid, room, fail }: { state: XmppState; jid: string; ro
 /** The message an answer is to, as the answer quotes it, and going to it. */
 type Answer = { name: string; line: string; onPress: () => void };
 
-function Bubble({ message, group, colour = '', me, name = '', answered, chosen, onPress, onReact, onMenu, onDuration, onLayout, starred }: {
+function Bubble({ message, group, colour = '', note, me, name = '', answered, chosen, onPress, onReact, onMenu, onDuration, onLayout, starred }: {
   message: XmppMessage;
   group: boolean;
   /** In a group, the colour chosen for their bubbles here (lib/person-colour.ts), or ''. */
   colour?: string;
+  /** What to say under their name, when it changed (lib/xmpp-people.ts). */
+  note?: NameNote;
   /** The person's name, over theirs in a Thread. */
   name?: string;
   /** The account's address, to see which reactions are ours. */
@@ -1508,7 +1513,7 @@ function Bubble({ message, group, colour = '', me, name = '', answered, chosen, 
   const { colors, look } = useTheme();
   const mine = message.mine;
   // In their colour (#184), or all of it in the one chosen for them, as in Erevos's groups.
-  const their = personDrawn(colors, look, message.by ?? '', mine ? '' : colour);
+  const their = personDrawn(colors, look, personKey(message), mine ? '' : colour);
   // A Thread (12-12): the time in the column at the left, the marks in words.
   const thread = threadOn(look);
   const when = new Date(message.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -1551,6 +1556,11 @@ function Bubble({ message, group, colour = '', me, name = '', answered, chosen, 
             {group && !mine && message.by && !thread ? (
               <Text variant="caption" color={their.ink} numberOfLines={1} style={{ fontWeight: '700' }}>
                 {message.by}
+              </Text>
+            ) : null}
+            {note && !mine ? (
+              <Text variant="caption" tone="muted" style={{ fontStyle: 'italic' }}>
+                {note === 'other' ? t('Not the one who had this name before') : t('Was {name} before', { name: note.before })}
               </Text>
             ) : null}
             {message.forwarded && !message.deleted ? (

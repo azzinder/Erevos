@@ -143,4 +143,22 @@ export const xmpp: Record<string, string> = {
     "Tu servidor aún no acepta avisos de XMPP: necesita una actualización.",
   "Your XMPP server does not send notices to apps that are away.":
     "Tu servidor XMPP no envía avisos a las apps que no están activas.",
+  "Someone may be between you and the XMPP server: the sign-in could not be tied to this connection. Nothing was signed in.":
+    "Puede que haya alguien entre tú y el servidor XMPP: el inicio de sesión no se pudo atar a esta conexión. No se inició sesión.",
+  "The XMPP server says the name or the password is wrong. If you did not change it, someone may be between you and the server: try from another network.":
+    "El servidor XMPP dice que el nombre o la contraseña no son correctos. Si no la cambiaste, puede que haya alguien entre tú y el servidor: prueba desde otra red.",
+  "Was {name} before":
+    "Antes se llamaba {name}",
+  "Not the one who had this name before":
+    "No es quien tenía este nombre antes",
+  "Try from another network first, such as mobile data instead of Wi-Fi.":
+    "Prueba primero desde otra red, como datos móviles en lugar de Wi-Fi.",
+  "Sign in anyway":
+    "Iniciar sesión de todos modos",
+  "Sign in anyway?":
+    "¿Iniciar sesión de todos modos?",
+  "If someone is in between, they can see who you talk with, read what is not encrypted, and act as you on the XMPP server. Choose this only if it says so on every network and you know why, such as a server behind a service that opens its connections.":
+    "Si hay alguien en medio, puede ver con quién hablas, leer lo que no está cifrado y actuar como tú en el servidor XMPP. Elígelo solo si sale en todas las redes y sabes por qué, como un servidor detrás de un servicio que abre sus conexiones.",
+  "You chose to sign in without checking that no one is between you and the XMPP server.":
+    "Elegiste iniciar sesión sin comprobar que no haya nadie entre tú y el servidor XMPP.",
 };

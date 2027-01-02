@@ -10,6 +10,7 @@ import { OwnPicture } from '../components/network-picture';
 import { BlockedList } from '../components/chat-rules';
 import { XmppAccount } from '../components/xmpp-account';
 import { XmppFind } from '../components/xmpp-find';
+import { XmppBetween, XmppNotTied } from '../components/xmpp-between';
 import { XmppRegister } from '../components/xmpp-register';
 import { SayTypingSwitch } from '../components/say-typing';
 import { pickAvatar } from '../lib/pick-avatar';
@@ -24,11 +25,12 @@ import { xmppInboxRows } from '../lib/inbox';
 import { useNetworkWhere, whereParams } from '../lib/network-place';
 import { askReadAll, toRead } from '../lib/read-all';
 import { onTorReady } from '../lib/relay';
-import { isXmppId, nameOf, xmppChatList, type XmppChat, type XmppState } from '../lib/xmpp';
+import { isXmppId, nameOf, xmppChatList, XmppError, type XmppChat, type XmppState } from '../lib/xmpp';
 import { isSound } from '../lib/xmpp-files';
 import { xmppThroughTor } from '../lib/xmpp-net';
 import { fingerprint } from '../lib/xmpp-omemo';
-import { onXmppChange, runXmpp, xmppAddContact, xmppBlock, xmppCreateGroup, xmppDecline, xmppDeclineInvite, xmppJoinGroup, xmppNow, xmppPushOn, xmppSetAvatar, xmppSetPush, xmppSetSayTyping, xmppSignIn, xmppSignOut } from '../lib/xmpp-store';
+import { IN_BETWEEN } from '../lib/xmpp-sasl';
+import { onXmppChange, runXmpp, xmppAddContact, xmppBlock, xmppCreateGroup, xmppDecline, xmppDeclineInvite, xmppJoinGroup, xmppNow, xmppPushOn, xmppSetAvatar, xmppSetPush, xmppSetSayTyping, xmppSignIn, xmppSignInAnyway, xmppSignOut, xmppTieAgain } from '../lib/xmpp-store';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { plainError } from '../lib/error-text';
@@ -37,7 +39,8 @@ import { plainError } from '../lib/error-text';
 // → XMPP: signing in, then the people who asked to add the account and the groups that invited it,
 // a new chat with an address, a new private group of its contacts, joining a group by its address
 // (a channel is not encrypted, and says so), its chats and groups and its contacts, the key of this
-// device, and signing out. Each chat and group opens in app/xmpp-chat.tsx. Every view says these
+// device, and signing out. Where someone may be between the phone and the server it says so
+// (components/xmpp-between.tsx). Each chat and group opens in app/xmpp-chat.tsx. Every view says these
 // chats are not anonymous. Opened from a hidden place's hidden chats (`hidden=1`) it is that
 // place's own account (lib/network-place.ts), and says so.
 
@@ -51,6 +54,8 @@ export default function XmppScreen() {
   const [server, setServer] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  // The sign-in found someone may be in between: what it said, until the next try.
+  const [between, setBetween] = useState('');
   const [newId, setNewId] = useState('');
   const [groupName, setGroupName] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
@@ -80,14 +85,22 @@ export default function XmppScreen() {
   async function run(work: () => Promise<unknown>) {
     setBusy(true);
     setNote('');
+    setBetween('');
     try {
       await work();
     } catch (error) {
-      setNote(plainError(error));
+      if (error instanceof XmppError && error.condition === IN_BETWEEN) setBetween(error.message);
+      else setNote(plainError(error));
     } finally {
       setBusy(false);
     }
   }
+
+  const signIn = (anyway: boolean) =>
+    void run(async () => {
+      await xmppSignIn(who.trim(), password, server, anyway);
+      setPassword('');
+    });
 
   // A hidden place's own account says so under the title: it is not the space's.
   const own = where === 'place' ? (
@@ -142,12 +155,7 @@ export default function XmppScreen() {
             title={busy ? t('Signing in…') : t('Sign in')}
             loading={busy}
             disabled={busy || !isXmppId(who) || !password}
-            onPress={() =>
-              void run(async () => {
-                await xmppSignIn(who.trim(), password, server);
-                setPassword('');
-              })
-            }
+            onPress={() => signIn(false)}
           />
           <Text variant="caption" tone="faint">
             {where === 'place'
@@ -155,6 +163,7 @@ export default function XmppScreen() {
               : t('Erevos signs in as a new device of the account, and keeps the sign-in encrypted in this space only.')}
           </Text>
         </Card>
+        {between ? <XmppBetween problem={between} busy={busy || !isXmppId(who) || !password} anyway={() => signIn(true)} /> : null}
         <XmppRegister />
         {tor}
         {note || problem ? <Text tone="muted">{note || problem}</Text> : null}
@@ -181,9 +190,14 @@ export default function XmppScreen() {
           <Text variant="title">XMPP</Text>
           {own}
           <Text tone="muted">{t('Signed in as {id}', { id: state.jid })}</Text>
-          <Text variant="caption" tone="muted">
-            {online ? t('Connected.') : problem ? problem : t('Connecting…')}
-          </Text>
+          {now.between ? (
+            <XmppBetween problem={problem} busy={busy} anyway={() => void run(xmppSignInAnyway)} />
+          ) : (
+            <Text variant="caption" tone="muted">
+              {online ? t('Connected.') : problem ? problem : t('Connecting…')}
+            </Text>
+          )}
+          {state.binding === 'off' ? <XmppNotTied busy={busy} again={() => void run(xmppTieAgain)} /> : null}
           <Text variant="caption" tone="muted">
             {t('Not anonymous: the XMPP server sees who talks with whom, and when.')}
           </Text>

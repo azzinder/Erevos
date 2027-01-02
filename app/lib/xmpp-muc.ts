@@ -6,6 +6,7 @@ import { randomBytes, toHex } from './crypto';
 import { t } from './i18n';
 import type { Taken, XmppChat, XmppConnection, XmppState } from './xmpp';
 import { bare, domainOf, isXmppId, newXmppId, NS, XmppError } from './xmpp-base';
+import { NS_OCCUPANT, occupantOf } from './xmpp-people';
 import { child, children, el, textOf, type XmlElement } from './xmpp-xml';
 
 // Group chats on XMPP (docs/xmpp.md), as Conversations, Monal, Gajim and Dino have them: rooms of
@@ -44,6 +45,9 @@ export type XmppRoom = {
   name?: string;
   /** Members only, and everyone's address seen by everyone: written with OMEMO to every member. */
   private: boolean;
+  /** It gives each person an id of their own (lib/xmpp-people.ts), as it says, and ours in it. */
+  ids?: boolean;
+  me?: string;
   /** Who is in it now, by name: their address, when the room says it. */
   occupants: Record<string, string>;
   /** Its members, admins and owners, by address: whom OMEMO writes to. */
@@ -205,7 +209,7 @@ export async function searchChannels(state: XmppState, connection: XmppConnectio
     });
 }
 
-export type RoomInfo = { private: boolean; mam: boolean; name?: string; description?: string; password: boolean };
+export type RoomInfo = { private: boolean; mam: boolean; ids: boolean; name?: string; description?: string; password: boolean };
 
 /** What a room says of itself (XEP-0045 §6.4). Throws when there is no room at `jid`. */
 export async function roomInfo(connection: XmppConnection, jid: string): Promise<RoomInfo> {
@@ -231,6 +235,7 @@ export async function roomInfo(connection: XmppConnection, jid: string): Promise
   return {
     private: features.has('muc_membersonly') && features.has('muc_nonanonymous'),
     mam: features.has(NS.mam),
+    ids: features.has(NS_OCCUPANT),
     name: name?.slice(0, 100),
     ...(description ? { description: description.slice(0, DESCRIPTION_LONGEST) } : {}),
     password: features.has('muc_passwordprotected'),
@@ -273,10 +278,17 @@ export async function enterRoom(state: XmppState, connection: XmppConnection, ji
   }
   room.private = info.private;
   room.mam = info.mam;
+  if (info.ids) room.ids = true;
+  else {
+    delete room.ids;
+    delete room.me;
+  }
   if (info.name) room.name = info.name;
   room.description = info.description;
   // With an archive, what came is read from it; without, the room gives what came since the last message.
-  const history = info.mam ? { max: 0 } : chat.lastAt ? { since: chat.lastAt + 1 } : { max: FIRST_HISTORY };
+  // One of ours still on its way is looked for there too, with room for a clock that differs.
+  const going = chat.messages.find((m) => m.mine && m.state === 'sending')?.at;
+  const history = info.mam ? { max: 0 } : chat.lastAt ? { since: going ? going - 60_000 : chat.lastAt + 1 } : { max: FIRST_HISTORY };
   await connection.send(joinElement(jid, room.nick, history, room.password));
   if (room.private) await fetchMembers(connection, room, jid);
   if (room.mam) await fetchRoomArchive(state, connection, jid);
@@ -425,6 +437,17 @@ export async function takeRoomPresence(state: XmppState, connection: XmppConnect
   }
   if (self) {
     room.joined = true;
+    const me = occupantOf(presence, room.ids);
+    if (me && me !== room.me) {
+      room.me = me;
+      // What came before we knew, as the archive when our name was taken, was told by the name.
+      for (const m of state.chats[jid]?.messages ?? []) {
+        if (!m.oid || m.who || m.call || m.mine === (m.oid === me)) continue;
+        m.mine = m.oid === me;
+        if (m.mine) m.state = 'sent';
+        else delete m.state;
+      }
+    }
     delete room.problem;
     room.admin = ['owner', 'admin'].includes(item?.attrs.affiliation ?? '') || undefined;
     room.owner = item?.attrs.affiliation === 'owner' || undefined;
