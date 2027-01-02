@@ -52,6 +52,7 @@ test('an engine that never answers, or answers late, cannot speak over the next 
 test('a voice is found however its app writes the language, and one of another language is not (#310)', () => {
   for (const tag of ['el', 'el-GR', 'el_GR', 'EL-gr', 'ell', 'ell-GRC', 'ell_GRC']) assert.ok(speaksIn(tag, 'el'), tag);
   for (const tag of ['en-GR', 'eng', 'es', '', '-', 'x!']) assert.ok(!speaksIn(tag, 'el'), tag);
+  assert.match(source('lib/read-aloud.ts'), /v\.localService && speaksIn\(v\.lang, language\)/);
   const kotlin = source('modules/erevos-device/android/src/main/java/expo/modules/erevosdevice/ReadAloud.kt');
   assert.match(kotlin, /filter \{ speaks\(it\.locale, wanted\) && !it\.isNetworkConnectionRequired && TextToSpeech\.Engine\.KEY_FEATURE_NOT_INSTALLED !in/);
   assert.match(kotlin, /threeLetters\(voice\) == threeLetters\(wanted\)/);
@@ -66,6 +67,8 @@ test('with no voice, a button opens where one is put in: of the app that reads, 
   // No app that speaks at all is a missing voice too; an app that did not answer is not.
   assert.match(kotlin, /engines\.isEmpty\(\) \}\.getOrDefault\(false\)\) "voice" else "failed"/);
   assert.match(kotlin, /now\.voices \}\.getOrNull\(\) \?: return@post say\("failed"\)/);
+  // With a button under it, the note stays longer; a group's stays until the next thing is done there.
+  assert.match(source('app/chat.tsx'), /wantsVoice\(note\) \? NOTE_WITH_BUTTON : NOTE_SHOWN\)/);
   for (const screen of ['app/chat.tsx', 'components/group-chat.tsx']) assert.match(source(screen), /<AddVoice note=\{note\} onNote=\{setNote\} inset=/, screen);
 });
 
