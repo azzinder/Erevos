@@ -29,7 +29,7 @@ import { CollectionPdf } from './collection-pdf';
 import { NowPlayingScreen } from './collection-now-playing';
 import { PlayerControls, VideoScreen } from './collection-player';
 import { CastSheet } from './cast-sheet';
-import { BackIcon, ChevronIcon, DownloadIcon, FileIcon, InfoIcon, PencilIcon, SendIcon, TrashIcon, TvIcon } from './icons';
+import { BackIcon, ChevronIcon, DownloadIcon, FileIcon, InfoIcon, MoreIcon, PencilIcon, SendIcon, TrashIcon, TvIcon } from './icons';
 import { Button, Sheet, Text } from './ui';
 import { ScreenModal } from './behind-lock';
 import { plainError } from '../lib/error-text';
@@ -75,11 +75,18 @@ type Props = {
   onChanged?: () => void;
   /** The owner asked to change a card shown (components/collection-card.tsx): the screen opens the card maker for it. */
   onChangeCard?: (item: CollectionItem, card: Card) => void;
+  /** The favourites, and a card made one or no longer one. */
+  stars?: string[];
+  onStar?: (item: CollectionItem, on: boolean) => void;
+  /** The rest that can be done with a card or a pass (move, rename): the screen closes this and shows it. */
+  onMenu?: (item: CollectionItem) => void;
 };
 
 /** The day and time a file came, as the phone writes them. */
 export const addedText = (at: number) => new Date(at).toLocaleString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
 
+// A card the owner made, or a pass.
+const isCard = (item: CollectionItem) => tabOf(item) === 'cards';
 const DESK = SHELL === 'electron';
 // A browser, an iPhone's or a computer's: saving goes to this device, whichever it is.
 const BROWSER = Platform.OS === 'web' && !SHELL;
@@ -89,7 +96,7 @@ const WEB = Platform.OS === 'web';
 // How long each photo shows in a slideshow.
 export const SLIDE_MS = 4000;
 
-export function CollectionViewer({ items, start, canSend, onClose, onSend, onSave, onDelete, onOpenWith, onEdit, playOptions, onChanged, onChangeCard }: Props) {
+export function CollectionViewer({ items, start, canSend, onClose, onSend, onSave, onDelete, onOpenWith, onEdit, playOptions, onChanged, onChangeCard, stars, onStar, onMenu }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -106,7 +113,11 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
   // Fetching what is missing of the file before it plays or opens with another app.
   const fetching = useFetching();
   const shown = start !== null;
+  // The card open, by id: its place in the list changes as it is made a favourite or used.
+  const [held, setHeld] = useState<string | null>(null);
   useEffect(() => {
+    const first = start !== null ? items[start] : undefined;
+    setHeld(first && isCard(first) ? first.id : null);
     if (start !== null) {
       setIndex(start);
       setBars(true);
@@ -121,6 +132,7 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
     const to = items.findIndex((i) => i.id === swapped.id);
     if (to < 0) return;
     setIndex(to);
+    setHeld(swapped.id);
     setSwapped(null);
   }, [items, swapped]);
   useEffect(() => {
@@ -128,7 +140,7 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
   }, [shown]);
   // One deleted from here: the next one shows, or the viewer closes when none is left.
   const at = Math.min(index, items.length - 1);
-  const item: CollectionItem | undefined = swapped ?? items[at];
+  const item: CollectionItem | undefined = swapped ?? (held ? items.find((i) => i.id === held) : undefined) ?? items[at];
   useEffect(() => {
     if (shown && items.length === 0) onClose();
   }, [shown, items.length]);
@@ -246,7 +258,7 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
   return (
     <ScreenModal visible={shown && !!item} animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape-left', 'landscape-right']}>
       {item ? (
-        <View style={[styles.screen, { backgroundColor: photo ? '#000000' : colors.ground }]}>
+        <View style={[styles.screen, { backgroundColor: photo ? '#000000' : colors.background }]}>
           {photo && WEB ? (
             // On a computer one photo at a time: a pager's scroll there would move the one in view.
             <PhotoPage key={item.id} item={item} width={width} near onTap={tapped} onOpenWith={() => void openWith(item)} />
@@ -276,6 +288,9 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
               onPlay={() => void play(item)}
               onShowPlayer={() => setNowPlaying(true)}
               onChangeCard={onChangeCard}
+              starred={stars?.includes(item.id) === true}
+              onStar={onStar ? (on) => onStar(item, on) : undefined}
+              onSend={canSend ? () => onSend(item) : undefined}
               onPassUpdated={(made) => {
                 setSwapped(made);
                 onChanged?.();
@@ -305,7 +320,7 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
               </Pressable>
               <View style={styles.titles}>
                 <Text variant="bodyStrong" color={ink} numberOfLines={1}>
-                  {item.file.name}
+                  {isCard(item) ? t('Card') : item.file.name}
                 </Text>
                 <Text variant="caption" color={faint} numberOfLines={1}>
                   {addedText(item.added)} · {fileSize(item.file.size)}
@@ -319,6 +334,11 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
                   </Text>
                 </Pressable>
               ) : null}
+              {isCard(item) && onMenu ? (
+                <Pressable onPress={() => onMenu(item)} accessibilityRole="button" accessibilityLabel={t('More')} hitSlop={8} style={styles.back}>
+                  <MoreIcon color={ink} size={22} />
+                </Pressable>
+              ) : null}
             </View>
           ) : null}
           {bars || !photo ? (
@@ -328,7 +348,7 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
                 { paddingBottom: Math.max(space.md, insets.bottom), backgroundColor: photo ? withAlpha('#000000', 0.7) : colors.sheet, borderTopColor: withAlpha(ink, 0.12) },
               ]}
             >
-              {canSend ? act(<SendIcon color={ink} cut={photo ? '#000000' : colors.sheet} size={22} />, t('Send to a chat'), () => onSend(item)) : null}
+              {canSend && fileLook(item) !== 'card' ? act(<SendIcon color={ink} cut={photo ? '#000000' : colors.sheet} size={22} />, t('Send to a chat'), () => onSend(item)) : null}
               {act(<DownloadIcon color={ink} size={22} />, DESK ? t('Save to the computer') : BROWSER ? t('Save to this device') : t('Save to phone'), () => onSave(item))}
               {photo && onEdit ? act(<PencilIcon color={ink} size={22} />, t('Edit'), () => onEdit(item)) : null}
               {!DESK && canCast() && castType(item) ? act(<TvIcon color={ink} size={22} />, t('On a TV'), () => setCasting(item)) : null}
@@ -460,6 +480,9 @@ function FilePage({
   onShowPlayer,
   onPassUpdated,
   onChangeCard,
+  starred,
+  onStar,
+  onSend,
   note,
   fetching,
 }: {
@@ -476,6 +499,9 @@ function FilePage({
   onPassUpdated: (made: CollectionItem) => void;
   /** The owner asked to change a card shown. */
   onChangeCard?: (item: CollectionItem, card: Card) => void;
+  starred: boolean;
+  onStar?: (on: boolean) => void;
+  onSend?: () => void;
   note: string;
   /** The fetch before it plays or opens with another app. */
   fetching: Fetching;
@@ -514,7 +540,7 @@ function FilePage({
     return <CollectionPass item={item} place={place} width={width} top={pad.paddingTop} bottom={pad.paddingBottom} ink={ink} muted={muted} onUpdated={onPassUpdated} onOpenWith={onOpenWith} fetching={fetching} />;
   }
   if (look === 'card') {
-    return <CollectionCard item={item} place={place} width={width} top={pad.paddingTop} bottom={pad.paddingBottom} ink={ink} muted={muted} onChange={(one, card) => onChangeCard?.(one, card)} onOpenWith={onOpenWith} fetching={fetching} />;
+    return <CollectionCard item={item} place={place} width={width} top={pad.paddingTop} bottom={pad.paddingBottom} ink={ink} muted={muted} onChange={(one, card) => onChangeCard?.(one, card)} starred={starred} onStar={onStar} onSend={onSend} onOpenWith={onOpenWith} fetching={fetching} />;
   }
   // The music playing now is this file: its controls.
   const playingThis = !!player?.active && !player.video && playingFile(player.index)?.id === item.id;

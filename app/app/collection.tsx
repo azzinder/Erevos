@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { AppState, BackHandler, FlatList, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CardFilters, CardRow, filtered, useCardFaces, type CardFilter } from '../components/card-list';
 import { CardMaker } from '../components/card-maker';
 import { CollectionGate } from '../components/collection-gate';
 import { NowPlayingScreen } from '../components/collection-now-playing';
@@ -27,6 +28,7 @@ import { choose, confirm } from '../lib/alert';
 import { readCard, type Card } from '../lib/collection-card';
 import { CAN_SAVE_TO_GALLERY } from '../lib/collection-gallery';
 import { CAN_COLLECT, CAN_PICK_GALLERY, CAN_TAKE_PHOTO, importFromFiles } from '../lib/collection-import';
+import { faceOf } from '../lib/card-faces';
 import { TooLargeToSaveError, memoryUri, mostSavedOut, onCollectionMemoryDropped, releaseMemoryUri } from '../lib/collection-memory';
 import { CAN_EDIT, editPhoto, type Cut, type Turn } from '../lib/collection-edit';
 import { cleanedPhoto, itemPlace } from '../lib/collection-export';
@@ -395,10 +397,14 @@ function OpenCollection() {
   const files = useMemo(() => shownItems.filter((i) => tabOf(i) === 'files'), [shownItems]);
   // Cards and passes: the favourites first, then the most opened, then the newest.
   const cards = useMemo(() => cardOrder(shownItems.filter((i) => tabOf(i) === 'cards'), there), [shownItems, data]);
+  const [cardFilter, setCardFilter] = useState<CardFilter>('all');
+  const cardFaceOf = useCardFaces(cards, tab === 'cards', fresh);
+  // A search looks among them all.
+  const cardsShown = filtered(cards, searching ? 'all' : cardFilter);
   const videos = useMemo(() => shownItems.filter((i) => tabOf(i) === 'videos'), [shownItems]);
   const music = useMemo(() => shownItems.filter((i) => tabOf(i) === 'music'), [shownItems]);
   // The files of the tab shown, which a tap opens among.
-  const listed = tab === 'photos' ? photos : tab === 'videos' ? videos : tab === 'music' ? music : tab === 'cards' ? cards : tab === 'files' ? files : [];
+  const listed = tab === 'photos' ? photos : tab === 'videos' ? videos : tab === 'music' ? music : tab === 'cards' ? cardsShown : tab === 'files' ? files : [];
   const entries = useMemo(() => gridEntries(photos), [photos]);
   const tiles = useMemo(() => (tab === 'radio' || tab === 'tv' || tab === 'immich' ? [] : folderTilesFor(there, tab)), [data, tab]);
   // The Immich tab shows while the settings say so, and is left once they no longer do.
@@ -772,6 +778,12 @@ function OpenCollection() {
         <Chip label={t('Files')} count={files.length} selected={tab === 'files'} onPress={() => setTab('files')} />
         {immichShown ? <Chip label="Immich" selected={tab === 'immich'} onPress={() => setTab('immich')} /> : null}
       </ScrollView>
+      {tab === 'cards' && !searching ? <CardFilters filter={cardFilter} onFilter={setCardFilter} onAdd={choosing || pickFor ? undefined : () => setMaker({ item: null, card: null })} /> : null}
+      {tab === 'cards' && !searching && cardFilter !== 'all' && cards.some((i) => fileLook(i) === 'card' && !faceOf(i)) ? (
+        <Text variant="caption" tone="muted" style={styles.note}>
+          {t('A card not on this device shows under All only.')}
+        </Text>
+      ) : null}
       {note ? (
         <Pressable onPress={() => setNote('')} accessibilityRole="button" accessibilityLabel={t('Close')}>
           <Text variant="caption" color={colors.warning} style={styles.note}>
@@ -876,6 +888,33 @@ function OpenCollection() {
           onChanged={() => void reload()}
           bottom={bottomRoom}
         />
+      ) : tab === 'cards' ? (
+        <FlatList
+          data={cardsShown}
+          keyExtractor={(i) => i.id}
+          ListHeaderComponent={top}
+          ListEmptyComponent={empty(cards.length > 0 ? t('None of these yet.') : t('No cards yet. Add one with +.'))}
+          contentContainerStyle={{ paddingBottom: bottomRoom }}
+          keyboardShouldPersistTaps="handled"
+          // In the stack a card lies over the room of the one before it.
+          removeClippedSubviews={false}
+          extraData={cardFaceOf}
+          renderItem={({ item, index }) => (
+            <CardRow
+              face={cardFaceOf(item)}
+              large={there.cardsLarge === true}
+              first={index === 0}
+              last={index === cardsShown.length - 1}
+              width={width}
+              starred={there.stars?.includes(item.id) === true}
+              on={chosen.has(item.id)}
+              choosing={choosing}
+              onPress={() => open(item)}
+              onLongPress={() => toggle(item.id)}
+              onMenu={() => (choosing || pickFor ? toggle(item.id) : setMenu({ item }))}
+            />
+          )}
+        />
       ) : (
         <FlatList
           data={listed}
@@ -886,13 +925,11 @@ function OpenCollection() {
               ? t('No videos yet. Add one with +.')
               : tab === 'music'
                 ? t('No music yet. Add some with +.')
-                : tab === 'cards'
-                  ? t('No cards yet. Add one with +.')
-                  : DESK
-                    ? t('No files yet. Click + to add one.')
-                    : BROWSER
-                      ? t('No files yet. Add one with +.')
-                      : t('No files yet. Tap + to add one.'),
+                : DESK
+                  ? t('No files yet. Click + to add one.')
+                  : BROWSER
+                    ? t('No files yet. Add one with +.')
+                    : t('No files yet. Tap + to add one.'),
           )}
           contentContainerStyle={{ paddingBottom: bottomRoom }}
           keyboardShouldPersistTaps="handled"
@@ -904,7 +941,6 @@ function OpenCollection() {
               onPress={() => open(item)}
               onLongPress={() => toggle(item.id)}
               onMenu={() => setMenu({ item })}
-              starred={there.stars?.includes(item.id) === true}
               colors={colors}
             />
           )}
@@ -947,7 +983,7 @@ function OpenCollection() {
             </ActionTile>
           )}
         </View>
-      ) : tab === 'immich' ? null : (
+      ) : tab === 'immich' || (tab === 'cards' && !searching) ? null : (
         <Pressable
           onPress={() => (tab === 'radio' ? setAddingStation(true) : tab === 'tv' ? setAddingChannels(true) : tab === 'cards' ? setMaker({ item: null, card: null }) : setAdding(true))}
           accessibilityRole="button"
@@ -1171,6 +1207,14 @@ function OpenCollection() {
           setViewing(null);
           setMaker({ item, card });
         }}
+        stars={there.stars}
+        onStar={(item, on) => {
+          if (place) void change(() => setStar(place, item.id, on));
+        }}
+        onMenu={(item) => {
+          setViewing(null);
+          setMenu({ item });
+        }}
       />
       <CardMaker visible={maker !== null} place={place} folder={folder} item={maker?.item ?? null} card={maker?.card ?? null} onClose={() => setMaker(null)} onSaved={(item) => void cardKept(item)} />
       <CollectionEdit item={editing} onClose={() => setEditing(null)} onSave={saveEdited} />
@@ -1252,17 +1296,14 @@ function AddRow({ icon, title, text, onPress, colors }: { icon: ReactNode; title
   );
 }
 
-// What colours a file's icon: PDFs, passes and text warm, the others quiet.
+// What colours a file's icon: PDFs and text warm, the others quiet.
 function lookColor(look: FileLook, colors: Colors): string {
-  return look === 'pdf' ? colors.danger : look === 'text' || look === 'pass' || look === 'card' ? colors.primary : look === 'archive' ? colors.success : colors.textMuted;
+  return look === 'pdf' ? colors.danger : look === 'text' ? colors.primary : look === 'archive' ? colors.success : colors.textMuted;
 }
 
-function FileRow({ item, on, choosing, onPress, onLongPress, onMenu, starred = false, colors }: { item: CollectionItem; on: boolean; choosing: boolean; onPress: () => void; onLongPress: () => void; onMenu: () => void; starred?: boolean; colors: Colors }) {
+function FileRow({ item, on, choosing, onPress, onLongPress, onMenu, colors }: { item: CollectionItem; on: boolean; choosing: boolean; onPress: () => void; onLongPress: () => void; onMenu: () => void; colors: Colors }) {
   const look = fileLook(item);
   const tint = lookColor(look, colors);
-  // A card shows its front's small picture when it has one, and its name without the ending.
-  const picture = look === 'card' && !!item.thumb && !on;
-  const name = look === 'card' ? item.file.name.replace(/\.erevoscard$/i, '') : item.file.name;
   return (
     <Pressable
       onPress={onPress}
@@ -1272,21 +1313,16 @@ function FileRow({ item, on, choosing, onPress, onLongPress, onMenu, starred = f
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, backgroundColor: on ? withAlpha(colors.primary, 0.14) : 'transparent' }, pressed && { opacity: 0.7 }]}
     >
       <View style={{ width: 40, height: 40, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(tint, 0.16) }}>
-        {on ? <CheckIcon color={colors.primary} size={20} /> : picture ? <Thumb item={item} size={40} /> : playKind(item) === 'audio' ? <MusicIcon color={tint} size={22} /> : playKind(item) === 'video' ? <VideoIcon color={tint} size={22} /> : look === 'pass' || look === 'card' ? <PassIcon color={tint} size={22} /> : <FileIcon color={tint} size={22} />}
+        {on ? <CheckIcon color={colors.primary} size={20} /> : playKind(item) === 'audio' ? <MusicIcon color={tint} size={22} /> : playKind(item) === 'video' ? <VideoIcon color={tint} size={22} /> : <FileIcon color={tint} size={22} />}
       </View>
       <View style={{ flex: 1 }}>
         <Text variant="bodyStrong" numberOfLines={1}>
-          {name}
+          {item.file.name}
         </Text>
         <Text variant="caption" tone="muted">
           {fileSize(item.file.size)} · {addedText(item.added)}
         </Text>
       </View>
-      {starred ? (
-        <Text color={colors.primary} accessibilityLabel={t('Favourite')}>
-          ★
-        </Text>
-      ) : null}
       {!choosing ? (
         <Pressable onPress={onMenu} accessibilityRole="button" accessibilityLabel={t('More')} hitSlop={8}>
           <MoreIcon color={colors.textMuted} size={20} />

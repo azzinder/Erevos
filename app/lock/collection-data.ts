@@ -136,6 +136,8 @@ export type Collection = {
   immichTor?: boolean;
   /** What the camera took goes to `immich` over a metered network too (mobile data, a hotspot); otherwise it waits for another, such as Wi-Fi (lib/collection-immich.ts). */
   immichMetered?: boolean;
+  /** Cards shows each card large with its barcode; otherwise a stack, the first one open (components/card-list.tsx). */
+  cardsLarge?: boolean;
 };
 
 /**
@@ -164,8 +166,8 @@ export type CollectionUse = { id: string; n: number; at: number };
 export type CollectionPlaylist = { id: string; name: string; items: string[]; at: number };
 
 /** The place's own choices for its Collection, besides backups: each off until turned on. */
-export type CollectionOption = 'deleteOriginals' | 'exportWhole' | 'stopOnLock' | 'showTitle' | 'devices' | 'showLogos' | 'serverTor' | 'listsTor' | 'playTor' | 'cameraGallery' | 'immichTor' | 'immichMetered';
-const OPTIONS: CollectionOption[] = ['deleteOriginals', 'exportWhole', 'stopOnLock', 'showTitle', 'devices', 'showLogos', 'serverTor', 'listsTor', 'playTor', 'cameraGallery', 'immichTor', 'immichMetered'];
+export type CollectionOption = 'deleteOriginals' | 'exportWhole' | 'stopOnLock' | 'showTitle' | 'devices' | 'showLogos' | 'serverTor' | 'listsTor' | 'playTor' | 'cameraGallery' | 'immichTor' | 'immichMetered' | 'cardsLarge';
+const OPTIONS: CollectionOption[] = ['deleteOriginals', 'exportWhole', 'stopOnLock', 'showTitle', 'devices', 'showLogos', 'serverTor', 'listsTor', 'playTor', 'cameraGallery', 'immichTor', 'immichMetered', 'cardsLarge'];
 
 export const FILE = 'erevos-collection';
 const BLOCK = 16 * 1024;

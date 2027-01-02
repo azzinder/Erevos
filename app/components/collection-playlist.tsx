@@ -101,7 +101,7 @@ export function PlaylistScreen({
 
   return (
     <ScreenModal visible={playlist !== null} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top }]}>
+      <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
         <View style={styles.bar}>
           <Tap label={t('Back')} onPress={onClose}>
             <BackIcon color={colors.text} size={24} />

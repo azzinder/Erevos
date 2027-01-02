@@ -126,6 +126,13 @@ and 0.1.15 never came out.
   and else writes an invite by SMS for you to send, or takes one of your chats as theirs. The number is looked for on the
   phone alone, never at a server, and never in hidden chats. **Invite by SMS** gives an invite that still waits again, where
   each tap used up another of the few the server keeps (#302).
+- **Cards that look like cards**: under **Cards** in the Collection each card and pass shows as a card in its own colour,
+  not as a line of a list of files. They lie in a stack, the first one open, and a barcode shows only once you tap its
+  card; or, with **Large cards with their barcode** in the Collection's settings, each large with its barcode, to scan
+  from the list. Above them, membership cards, tickets or identity cards alone, and **+**. Making a card shows it as it
+  will look, with its colour and what it is. An identity card shows only the end of its number, and hides its photos,
+  until you tap them. A boarding pass or a ticket is cut above its barcode, in its issuer's colour. Cards made before keep
+  working, and an older Erevos opens the new ones without their colour (#313).
 - **A large file goes on coming once you leave the chat**: it came on before too, but the chat had forgotten it: opened
   again it asked for a tap as if nothing had come, and the tap started a second download beside the first. Now it shows how far it is,
   in groups too, and Matrix, XMPP and Nostr chats say the file is still being fetched. In hidden chats a file

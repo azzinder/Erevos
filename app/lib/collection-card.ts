@@ -54,6 +54,14 @@ export const FORMAT_NAMES: Record<CardFormat, string> = {
   pdf417: 'PDF417',
 };
 
+/** What a card is, as its owner says: a membership card (a store's, a library's), a ticket, or an identity card, whose number and photos stay hidden until tapped. */
+export type CardKind = 'member' | 'ticket' | 'id';
+export const CARD_KINDS: readonly CardKind[] = ['member', 'ticket', 'id'];
+
+/** The colours a card may have, by name as its file holds them: how each looks is lib/card-face.ts's. */
+export type CardColor = 'wine' | 'pink' | 'violet' | 'navy' | 'petrol' | 'green' | 'ochre' | 'brick' | 'graphite' | 'cream';
+export const CARD_COLORS: readonly CardColor[] = ['wine', 'pink', 'violet', 'navy', 'petrol', 'green', 'ochre', 'brick', 'graphite', 'cream'];
+
 /** A card as the Collection keeps it. `format` null: a card with no barcode (an identity card), its number shown only. */
 export type Card = {
   name: string;
@@ -63,6 +71,9 @@ export type Card = {
   /** Its front and back, each a JPEG (or a PNG), null for none. */
   front: Uint8Array | null;
   back: Uint8Array | null;
+  /** Its kind and colour; neither for a card made before Erevos had them (lib/card-face.ts says what it shows then). An older Erevos reads the card without them. */
+  kind?: CardKind;
+  color?: CardColor;
 };
 
 /** A barcode as the screens draw it (lib/collection-pass.ts barcodePicture): a pass's or a card's. */
@@ -81,6 +92,9 @@ const ending = (name: string) => /\.([a-z0-9]+)$/i.exec(name.trim())?.[1]?.toLow
 export const isCardFile = (name: string, mime: string): boolean => ending(name) === CARD_ENDING || mime.split(';')[0].trim().toLowerCase() === CARD_MIME;
 
 export const isCardFormat = (value: unknown): value is CardFormat => typeof value === 'string' && (CARD_FORMATS as readonly string[]).includes(value);
+
+export const isCardKind = (value: unknown): value is CardKind => typeof value === 'string' && (CARD_KINDS as readonly string[]).includes(value);
+export const isCardColor = (value: unknown): value is CardColor => typeof value === 'string' && (CARD_COLORS as readonly string[]).includes(value);
 
 // No control characters, no line breaks: a name or a number is one line.
 // eslint-disable-next-line no-control-regex
@@ -205,7 +219,7 @@ function checkedCard(card: Card): Card {
   if (card.format && number && !cardNumberFits(card.format, number)) throw new CardError(t('A {kind} barcode cannot carry this number.', { kind: FORMAT_NAMES[card.format] }));
   for (const photo of [card.front, card.back]) if (photo && (photo.length > MOST_CARD_PHOTO || (!isJpeg(photo) && !isPng(photo)))) throw new CardError(t('The photo could not be kept.'));
   if (!number && !card.front && !card.back) throw new CardError(t('Give the card a number, or a photo of it.'));
-  return { name, number, format: number ? card.format : null, note, front: card.front, back: card.back };
+  return { name, number, format: number ? card.format : null, note, front: card.front, back: card.back, ...(isCardKind(card.kind) ? { kind: card.kind } : {}), ...(isCardColor(card.color) ? { color: card.color } : {}) };
 }
 
 /** A card as its file holds it. Throws CardError when it is not one that can be kept: a number its barcode cannot carry, neither a number nor a photo. */
@@ -218,6 +232,8 @@ export function cardBytes(card: Card): Uint8Array {
       name: c.name,
       number: c.number,
       format: c.format,
+      ...(c.kind ? { kind: c.kind } : {}),
+      ...(c.color ? { color: c.color } : {}),
       ...(c.note ? { note: c.note } : {}),
       ...(c.front ? { front: toBase64(c.front) } : {}),
       ...(c.back ? { back: toBase64(c.back) } : {}),
@@ -244,7 +260,8 @@ export function readCard(bytes: Uint8Array): Card {
   const format = value.format === null || value.format === undefined ? null : isCardFormat(value.format) ? value.format : undefined;
   if (name === null || number === null || note === null || format === undefined) throw new CardError();
   try {
-    return checkedCard({ name, number, format, note, front: photoOf(value.front), back: photoOf(value.back) });
+    // A kind or a colour of a later Erevos is left out: the card opens without it.
+    return checkedCard({ name, number, format, note, front: photoOf(value.front), back: photoOf(value.back), kind: value.kind as CardKind, color: value.color as CardColor });
   } catch {
     throw new CardError();
   }

@@ -482,8 +482,10 @@ t('while a barcode shows, Android keeps the screen on and at full brightness, on
   assert.match(read('modules/erevos-collection/index.ts'), /requireNativeViewManager<ViewProps>\('ErevosCollection', 'PassLight'\)/);
   const screen = read('components/collection-pass.tsx');
   assert.match(screen, /function BarcodeView\([^)]*light = true[^)]*\) \{\s*const Light = light \? collectionPassLight\(\) : null;/);
-  assert.match(screen, /<View style=\{styles\.barcode\}>\s*\{Light \? <Light pointerEvents="none"/);
+  assert.match(screen, /<View style=\{\[styles\.barcode, height \? styles\.bare : null\]\}>\s*\{Light \? <Light pointerEvents="none"/);
   // A card the owner made shows its barcode so too; the maker's preview leaves the screen as it is.
-  assert.match(read('components/collection-card.tsx'), /<BarcodeView barcode=\{barcode\} width=\{[^}]+\} \/>/);
+  assert.match(read('components/collection-card.tsx'), /<BarcodeView barcode=\{code\} width=\{[^}]+\} tall \/>/);
   assert.match(read('components/card-maker.tsx'), /<BarcodeView barcode=\{barcode\} width=\{[^}]+\} light=\{false\} \/>/);
+  // Nor does the list of large cards: the screen brightens once a card is tapped.
+  assert.match(read('components/card-list.tsx'), /<BarcodeView [^>]*light=\{false\} \/>/);
 });

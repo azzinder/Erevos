@@ -5,7 +5,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, PixelRatio, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { type Barcode } from '../lib/collection-card';
+import { inkOn, PASS_GROUND } from '../lib/card-face';
+import { LINE_FORMATS, type Barcode } from '../lib/collection-card';
 import { CAN_OPEN_WITH } from '../lib/collection-out';
 import { barcodePicture, fetchPassUpdate, keepEachPass, keepPassUpdate, passStraightAllowed, PassTorError } from '../lib/collection-pass';
 import { toBase64 } from '../lib/crypto';
@@ -13,8 +14,9 @@ import { plural, t } from '../lib/i18n';
 import { isPassesFile, MOST_PASS, passOver, PassError, readPass, readPasses, type Pass, type PassBarcode, type PassField } from '../lib/pkpass';
 import { openItem, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
 import { collectionPassLight } from '../modules/erevos-collection';
-import { space } from '../theme/colors';
+import { space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { CardGround } from './card-look';
 import { FetchNote, useFetching, type Fetching } from './collection-fetch';
 import { Button, Text } from './ui';
 import { plainError } from '../lib/error-text';
@@ -50,13 +52,6 @@ const pictureUri = (png: Uint8Array) => `data:image/png;base64,${toBase64(png)}`
 function pngSize(png: Uint8Array): { w: number; h: number } {
   const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
   return png.length > 24 ? { w: view.getUint32(16), h: view.getUint32(20) } : { w: 1, h: 1 };
-}
-
-// Black or white, whichever reads on `background`.
-function readableOn(background: string): string {
-  const n = parseInt(background.slice(1), 16);
-  const light = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
-  return light > 150 ? '#000000' : '#FFFFFF';
 }
 
 export function CollectionPass({ item, place, width, top, bottom, ink, muted, onUpdated, onOpenWith, fetching }: Props) {
@@ -272,9 +267,13 @@ const withLine = (color: string) => (color.startsWith('#') && color.length === 7
 
 // The front of a pass, in its own colours.
 function PassCard({ pass, width }: { pass: Pass; width: number }) {
-  const background = pass.colors.background ?? '#2B2D31';
-  const ink = pass.colors.foreground ?? readableOn(background);
-  const label = pass.colors.label ?? ink;
+  const colors = useColors();
+  const background = pass.colors.background ?? PASS_GROUND;
+  const ink = inkOn(background, pass.colors.foreground);
+  // Its labels' own colour where it reads, else the ink.
+  const label = pass.colors.label ? inkOn(background, pass.colors.label) : ink;
+  // A ticket is cut above its barcode, as one torn at the door.
+  const cut = pass.barcode !== null && (pass.style === 'boardingPass' || pass.style === 'eventTicket');
   const logo = pass.pictures.logo;
   const strip = pass.pictures.strip;
   const thumbnail = pass.style === 'generic' || pass.style === 'eventTicket' ? pass.pictures.thumbnail : undefined;
@@ -282,7 +281,7 @@ function PassCard({ pass, width }: { pass: Pass; width: number }) {
   const stripSize = strip ? pngSize(strip) : null;
   const boarding = pass.style === 'boardingPass' && pass.primary.length === 2;
   return (
-    <View style={[styles.card, { width, backgroundColor: background }]} accessibilityLabel={pass.description || pass.organization}>
+    <CardGround ground={background} ink={ink} name={pass.description || pass.organization} label={pass.description || pass.organization} style={{ width }}>
       <View style={styles.cardTop}>
         {logo && logoSize ? (
           <Image source={{ uri: pictureUri(logo) }} style={{ height: 36, width: Math.min(140, (36 * logoSize.w) / Math.max(1, logoSize.h)) }} resizeMode="contain" fadeDuration={0} />
@@ -315,9 +314,16 @@ function PassCard({ pass, width }: { pass: Pass; width: number }) {
             </View>
           ) : null,
         )}
+        {cut ? (
+          <View style={styles.cut}>
+            <View style={[styles.notch, { left: -space.lg - 10, backgroundColor: colors.background }]} />
+            <View style={[styles.dash, { borderColor: withAlpha(ink, 0.5) }]} />
+            <View style={[styles.notch, { right: -space.lg - 10, backgroundColor: colors.background }]} />
+          </View>
+        ) : null}
         {pass.barcode ? <BarcodeView barcode={pass.barcode} width={width - space.lg * 2} /> : null}
       </View>
-    </View>
+    </CardGround>
   );
 }
 
@@ -326,7 +332,7 @@ function FieldView({ field, ink, label, big = false, align }: { field: PassField
     <View style={[styles.field, align === 'right' && styles.right]}>
       {field.label ? (
         <Text variant="caption" color={label} style={{ textAlign: align }} numberOfLines={1}>
-          {field.label.toUpperCase()}
+          {field.label}
         </Text>
       ) : null}
       <Text variant={big ? 'title' : 'bodyStrong'} color={ink} style={{ textAlign: align }} selectable>
@@ -341,7 +347,9 @@ function FieldView({ field, ink, label, big = false, align }: { field: PassField
 // goes (PassLight.kt), and back as the phone sets once the pass closes. A card the owner made
 // (components/collection-card.tsx) shows its barcode the same way; the card maker's preview
 // (components/card-maker.tsx) leaves the screen as it is (`light` false), as it is not scanned.
-export function BarcodeView({ barcode, width, light = true }: { barcode: PassBarcode | Barcode; width: number; light?: boolean }) {
+// The list's large cards (components/card-list.tsx) give it a `height` to fit in, without its panel;
+// a card opened draws its bars taller (`tall`), easier to scan, and its number larger.
+export function BarcodeView({ barcode, width, height, tall = false, light = true }: { barcode: PassBarcode | Barcode; width: number; height?: number; tall?: boolean; light?: boolean }) {
   const Light = light ? collectionPassLight() : null;
   const ratio = PixelRatio.get();
   const [picture, setPicture] = useState<{ uri: string; w: number; h: number } | 'none' | null>(null);
@@ -349,28 +357,31 @@ export function BarcodeView({ barcode, width, light = true }: { barcode: PassBar
     let active = true;
     setPicture(null);
     // A QR code or an Aztec, square, at most two thirds of the card; the others its whole width.
-    const wide = barcode.format === 'qr' || barcode.format === 'aztec' ? Math.min(width, 280) : width;
+    const wide = barcode.format === 'qr' || barcode.format === 'aztec' || barcode.format === 'datamatrix' ? Math.min(width, height ?? 280) : width;
     barcodePicture(barcode, Math.floor(wide * ratio))
       .then((made) => active && setPicture(made ? { uri: pictureUri(made.png), w: made.width / ratio, h: made.height / ratio } : 'none'))
       .catch(() => active && setPicture('none'));
     return () => {
       active = false;
     };
-  }, [barcode.format, barcode.message, barcode.encoding, width, ratio]);
+  }, [barcode.format, barcode.message, barcode.encoding, width, height, ratio]);
+  // A row of bars is the same however tall it is drawn; anything else keeps its proportions.
+  const bars = barcode.format !== 'qr' && LINE_FORMATS.has(barcode.format);
+  const fit = picture && picture !== 'none' ? (height ? { width: picture.w, height: bars ? height : Math.min(height, picture.h) } : bars && tall ? { width: picture.w, height: Math.round(picture.w * 0.5) } : null) : null;
   return (
-    <View style={styles.barcode}>
+    <View style={[styles.barcode, height ? styles.bare : null]}>
       {Light ? <Light pointerEvents="none" importantForAccessibility="no-hide-descendants" style={styles.light} /> : null}
       {picture === null ? (
         <ActivityIndicator color="#000000" />
       ) : picture === 'none' ? (
-        <Text color="#000000" style={styles.centered} selectable>
+        <Text variant={height ? 'caption' : 'body'} color="#000000" style={styles.centered} selectable={!height} numberOfLines={height ? 3 : undefined}>
           {t('This barcode shows on the phone. Its text:')} {barcode.message}
         </Text>
       ) : (
-        <Image source={{ uri: picture.uri }} style={{ width: picture.w, height: picture.h }} fadeDuration={0} accessible accessibilityLabel={t('Barcode')} />
+        <Image source={{ uri: picture.uri }} style={fit ?? { width: picture.w, height: picture.h }} resizeMode={bars ? 'stretch' : 'contain'} fadeDuration={0} accessible accessibilityLabel={t('Barcode')} />
       )}
       {barcode.alt ? (
-        <Text variant="caption" color="#000000" style={styles.centered} selectable>
+        <Text variant={tall ? 'bodyStrong' : 'caption'} color="#000000" style={[styles.centered, tall && styles.digits]} selectable>
           {barcode.alt}
         </Text>
       ) : null}
@@ -384,8 +395,9 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, padding: space.xl },
   centered: { textAlign: 'center' },
   grow: { flex: 1 },
-  // A pass's own corners, whatever the look's style.
-  card: { borderRadius: 16, overflow: 'hidden' },
+  cut: { height: 20, justifyContent: 'center' },
+  notch: { position: 'absolute', width: 20, height: 20, borderRadius: 10 },
+  dash: { borderTopWidth: 2, borderStyle: 'dashed', marginHorizontal: 0 },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md },
   cardBody: { gap: space.md, padding: space.lg },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
@@ -396,6 +408,8 @@ const styles = StyleSheet.create({
   field: { gap: 2, flexShrink: 1 },
   right: { alignItems: 'flex-end' },
   barcode: { alignSelf: 'center', alignItems: 'center', gap: space.xs, padding: space.sm, borderRadius: 8, backgroundColor: '#FFFFFF' },
+  digits: { fontSize: 17, letterSpacing: 1, fontVariant: ['tabular-nums'] },
+  bare: { padding: 0, borderRadius: 0 },
   // Nothing to see: it only keeps the screen lit.
   light: { position: 'absolute', top: 0, left: 0, width: 1, height: 1 },
   update: { alignItems: 'center', gap: space.sm },

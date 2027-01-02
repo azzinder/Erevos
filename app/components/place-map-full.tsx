@@ -35,7 +35,7 @@ export function PlaceMapFull({ place, onClose }: { place: Place | null; onClose:
           style={[
             styles.page,
             {
-              backgroundColor: colors.ground,
+              backgroundColor: colors.background,
               paddingTop: Math.max(space.md, insets.top),
               paddingBottom: Math.max(space.md, insets.bottom),
               paddingLeft: Math.max(space.md, insets.left),

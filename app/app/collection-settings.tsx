@@ -114,6 +114,7 @@ export default function CollectionSettingsScreen() {
           cameraGallery: c.cameraGallery === true,
           immichTor: c.immichTor === true,
           immichMetered: c.immichMetered === true,
+          cardsLarge: c.cardsLarge === true,
         });
       })
       .catch(() => {
@@ -186,6 +187,15 @@ export default function CollectionSettingsScreen() {
           on={options?.devices === true}
           disabled={!options}
           onPress={() => void turn('devices')}
+        />
+      </Card>
+      <Card>
+        <Switch
+          title={t('Large cards with their barcode')}
+          text={t('In Cards each card shows large with its barcode, to scan from the list: whoever sees the screen sees the barcodes too. Off: a stack, and a barcode shows only once you tap its card. An identity card never shows its number in the list.')}
+          on={options?.cardsLarge === true}
+          disabled={!options}
+          onPress={() => void turn('cardsLarge')}
         />
       </Card>
       {place && CAN_CLOUD_BACKUP ? <ServerCard place={place} tor={options?.serverTor === true} torReady={options !== null} onTor={(on) => void turnTo('serverTor', on)} /> : null}

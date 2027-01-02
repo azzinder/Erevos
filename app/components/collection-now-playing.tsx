@@ -63,7 +63,7 @@ export function NowPlayingScreen({ visible, onClose }: { visible: boolean; onClo
   const castable = Platform.OS !== 'web' && state?.active && canCast() ? castableAt(state.index) : null;
   return (
     <ScreenModal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top }]}>
+      <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
         <View style={styles.bar}>
           <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Back')} hitSlop={8} style={styles.back}>
             <BackIcon color={colors.text} size={24} />
