@@ -157,7 +157,7 @@ test('Clear view keeps its own bar: its signs, its capsule and its words', () =>
   assert.match(bar, /clear \? <OutlineSign tab=\{tab\} color=\{color\} \/> : <BarSign /);
   assert.match(bar, /clear \|\| wordShown\(look\.barWords, on\)/);
   // The side rail of a wide window takes the set and the colours too.
-  assert.match(bar, /look\.clear \? <OutlineSign [^]*?: <BarSign tab=\{tab\} on=\{tab === current\} icons=\{look\.barIcons\} colours=\{look\.barColours\} \/>/);
+  assert.match(bar, /look\.clear \? <OutlineSign [^]*?: <BarSign tab=\{tab\} on=\{tab === current\} icons=\{look\.barIcons\} colours=\{look\.barColours\} house=\{house\} \/>/);
 });
 
 test('the choice is under Appearance and found from Settings', () => {

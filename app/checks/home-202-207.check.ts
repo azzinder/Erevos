@@ -50,7 +50,7 @@ test('#204: «Your summary for today» stands under the services, not under the 
 test('#205: Archived, Spam and Trash at the end of the faces, a row of their own only without them', () => {
   const home = read('app/index.tsx');
   assert.match(home, /ends=\{clear \? \[\] : folderEnds\}/);
-  assert.match(home, /!clear && !facesShown && \(archivedRows\.length/);
+  assert.match(home, /!clear && !facesShown && !stackHere && \(archivedRows\.length/);
   const top = read('components/home-top.tsx');
   const faces = top.slice(top.indexOf('export function PinnedFaces('));
   // After the last face, inside the strip that scrolls.

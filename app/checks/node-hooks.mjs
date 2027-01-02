@@ -8,8 +8,8 @@
 // that only keeps the reminders asked of it. The calls' module, the folders backups go to
 // (expo-file-system) and the panic button keep in memory what backups give them. The call module
 // has only where a call's sound can go, in memory, and the contacts module draws no barcode, as on
-// a computer. The launcher icons' module keeps each icon's colour in memory,
-// and there are no widgets.
+// a computer. The launcher icons' module keeps each icon's colour in memory, the screens'
+// (expo-router) only what was asked to open, and there are no widgets.
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -25,6 +25,7 @@ const CALL_AUDIO = new URL('./call-audio-memory.ts', import.meta.url).href;
 const CONTACTS = new URL('./contacts-none.ts', import.meta.url).href;
 const ICONS = new URL('./icons-memory.ts', import.meta.url).href;
 const WIDGET = new URL('./widget-none.ts', import.meta.url).href;
+const ROUTER = new URL('./router-none.ts', import.meta.url).href;
 
 const VOICE = new URL('./voice-memory.ts', import.meta.url).href;
 
@@ -45,6 +46,7 @@ export async function resolve(specifier, context, next) {
   if (specifier.endsWith('/modules/erevos-icons')) return { url: ICONS, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-widget')) return { url: WIDGET, shortCircuit: true };
   if (inLib && specifier === './audio') return { url: VOICE, shortCircuit: true };
+  if (specifier === 'expo-router') return { url: ROUTER, shortCircuit: true };
   if (specifier === 'expo-file-system') return { url: FOLDERS, shortCircuit: true };
   if (specifier.endsWith('/lib/panic') || (inLib && specifier === './panic')) return { url: PANIC, shortCircuit: true };
   if ((specifier.startsWith('./') || specifier.startsWith('../')) && context.parentURL?.startsWith('file:')) {

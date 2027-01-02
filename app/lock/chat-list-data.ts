@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { checkedCards, type HomeCard } from '../lib/home-cards';
 import { sealedFile, type Holder } from './sealed-file';
 import type { StoreKey } from '../lib/store-key';
 
@@ -30,6 +31,12 @@ export type ChatListData = {
    *  in the order they were put in. A chat may be in more than one. Only here, never sent. Left out
    *  while there are none. */
   folders?: ChatFolder[];
+  /** The cards of the home screen as a stack (lib/home-cards.ts), once the owner changed them: here, as
+   *  they name chats. The space's own list only. None: those it starts with; empty: all taken away. */
+  home?: HomeCard[];
+  /** Whether the Collection's cards there show what is in them where the Collection asks for a
+   *  password: the owner's choice, off until made. */
+  homeShows?: true;
 };
 
 /** A folder of chats: its name, as typed, and its chats by their row's identity. */
@@ -81,7 +88,8 @@ export function checkedChatList(value: unknown): ChatListData {
   const v = (value ?? {}) as Partial<Record<keyof ChatListData, unknown>>;
   const unread = marks(v.unread, MAX_UNREAD_MARKS);
   const kept = folders(v.folders);
-  return { pinned: marks(v.pinned, MAX_CHAT_PINS), archived: marks(v.archived, MAX_ARCHIVED_CHATS), ...(unread.length > 0 ? { unread } : {}), ...(kept.length > 0 ? { folders: kept } : {}) };
+  const home = checkedCards(v.home);
+  return { pinned: marks(v.pinned, MAX_CHAT_PINS), archived: marks(v.archived, MAX_ARCHIVED_CHATS), ...(unread.length > 0 ? { unread } : {}), ...(kept.length > 0 ? { folders: kept } : {}), ...(home ? { home } : {}), ...(v.homeShows === true ? { homeShows: true as const } : {}) };
 }
 
 const store = sealedFile({ name: FILE, empty: EMPTY_CHAT_LIST, checked: checkedChatList, block: BLOCK });

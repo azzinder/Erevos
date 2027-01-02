@@ -25,6 +25,7 @@ export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
   forYou: [
+    mark("**The home screen as a stack of cards**: under Appearance, choose **Stack of cards**, then which ones: what is not read, in one card or one for each network, a chat, the Agenda, your notes, your photos, a membership card, the missed calls. A tap opens a card in its place, with a field to answer a chat there. Hold one to move it, colour it or hide its text. Hidden chats never show on it, and the list stays as it was until you choose."),
     mark("**The Agenda** in **Chat with myself**: a list by day, a week in a grid, where you drag an event to another hour or day, and a month, with the events of the day you tap under it. It holds your events, the notes with a reminder and what you agree with others: **+** → **Appointment** in a chat proposes a time, and it goes into both Agendas after their yes. Hidden chats have one of their own."),
     mark("**The Agenda does more**: an event can come again on, say, the third Monday of the month, and end when you choose, and you change or delete one day alone. Copy an event to another day, see three days at a time, and see the birthdays of your contacts. A time proposed in a chat shows faint until it is answered."),
     mark("**Your notes as cards** in **Chat with myself**: two columns, each card in a colour you pick, the pinned ones first. Tick a list right on its card, or open it on a page of its own. What you delete waits 30 days in the Trash. The button at the top brings back the old view."),

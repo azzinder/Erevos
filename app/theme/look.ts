@@ -82,7 +82,8 @@ export interface Look {
   /** Under each message of ours, where it is now, in words, changing as it goes (#139); off, the ticks alone. */
   liveWhere: boolean;
   /** The home's chats as a List, or as the People map (lib/people-map.ts), round «You» by how lately
-   *  you spoke (his card 12-12). Clear view keeps its list. */
+   *  you spoke (his card 12-12), or the whole home as a stack of cards (lib/home-cards.ts, his word
+   *  01-02). Clear view keeps its list. */
   homeView: HomeView;
   /** A chat's messages in Bubbles, or as a Thread: the time at the left, a line down with a dot for
    *  each message (his card 12-12). Clear view keeps its own thread. */
@@ -96,8 +97,8 @@ export interface Look {
   viewOnly: boolean;
 }
 
-export type HomeView = 'list' | 'map';
-export const HOME_VIEWS: HomeView[] = ['list', 'map'];
+export type HomeView = 'list' | 'map' | 'stack';
+export const HOME_VIEWS: HomeView[] = ['list', 'map', 'stack'];
 export type ChatView = 'bubbles' | 'thread';
 export const CHAT_VIEWS: ChatView[] = ['bubbles', 'thread'];
 export type ChatViewHere = 'app' | ChatView;

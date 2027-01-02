@@ -57,7 +57,7 @@ const BORN_DAYS = 31;
 /** The grid of a few days. */
 const FEW = 3;
 
-const partName = (part: AgendaPart): string =>
+export const partName = (part: AgendaPart): string =>
   part === 'missed' ? t('Missed') : part === 'today' ? t('Today') : part === 'tomorrow' ? t('Tomorrow') : part === 'week' ? t('This week') : t('Later');
 
 /** A day, short enough to stand beside its events: Thu 31 Dec. */

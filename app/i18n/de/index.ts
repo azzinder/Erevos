@@ -93,6 +93,7 @@ import { ipWarningStrings } from './ip-warning';
 import { torSwitch } from './tor-switch';
 import { pairCodeText } from './pair-code';
 import { agendaText } from './agenda';
+import { homeCardsText } from './home-cards';
 import { voiceChangeText } from './voice-change';
 import { passwordStrengthText } from './password-strength';
 import { burnerGroupsText } from './burner-groups';
@@ -119,4 +120,4 @@ import { safetyIdeasText } from './safety-ideas';
 import { personChatText } from './person-chat';
 
 export const DE: Record<string, string> = { ...app, ...chat, ...screens, ...settings, ...parts, ...phone, ...messages, ...smsTools, ...more, ...groups, ...devices, ...publicGroups, ...contacts, ...linkContact, ...hiddenRing, ...hiddenKeep, ...relayInvites, ...moves, ...settingsMenu, ...myself, ...media, ...importsHere, ...closedSpaces, ...donate, ...edit, ...nostrOnly, ...releaseNotice, ...chatPin, ...chatNotify, ...connect, ...textInvite, ...relayKey, ...whatsNew, ...iconNumber, ...matrix, ...cloudBackup, ...desktop, ...xmpp, ...nostrChats, ...contactTrust, ...smsWay, ...backupPieces, ...panic, ...guard, ...patternLock, ...giveApp, ...matrixMore, ...forgetMe, ...modulesText, ...setupText, ...collectionText, ...collectionMedia, ...collectionTv, ...unreadSigns, ...lastSeen, ...publicFeed, ...payText, ...nextcloudText, ...myselfFolders, ...myselfNotes, ...selectText, ...voiceOpus, ...readAllText, ...callAnswer, ...callCheck, ...namedLinks, ...callSound, ...phoneTapes, ...stickText, ...channelsText, ...smsParts, ...xmppTools, ...nostrMore, ...matrixGroups, ...erevosChats, ...stickerSend, ...servicesText, ...chatShare, ...chatCarry, ...chatList, ...chatWriting, ...chatProtect, ...chatRules, ...torChatText, ...ipWarningStrings, ...torSwitch, ...pairCodeText,
-  ...agendaText, ...voiceChangeText, ...passwordStrengthText, ...burnerGroupsText, ...seeOnceText, ...speechText, ...translateStrings, ...playTor, ...waysText, ...newChatText, ...ownServerText, ...directText, ...loraStateText, ...outingsText, ...unifiedPushText, ...debugLogText, ...onComputerText, ...remindersIn, ...startThemeText, ...wireText, ...nfcTouchText, ...vpnText, ...camera230Text, ...safetyIdeasText, ...personChatText, ...helpText };
+  ...agendaText, ...homeCardsText, ...voiceChangeText, ...passwordStrengthText, ...burnerGroupsText, ...seeOnceText, ...speechText, ...translateStrings, ...playTor, ...waysText, ...newChatText, ...ownServerText, ...directText, ...loraStateText, ...outingsText, ...unifiedPushText, ...debugLogText, ...onComputerText, ...remindersIn, ...startThemeText, ...wireText, ...nfcTouchText, ...vpnText, ...camera230Text, ...safetyIdeasText, ...personChatText, ...helpText };

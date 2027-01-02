@@ -28,7 +28,8 @@ export type Service = { key: string; label: string; count: number; link: 'on' | 
 
 /** The sign of a service: its colour and what is written on it. A Telegram folder (`tg:` and its
  *  id) has Telegram's colour and its own name's first letter. Erevos's is its moon. */
-function signOf(key: string, label: string): { color: string; glyph: string } {
+/** A service's own colour and letters. */
+export function signOf(key: string, label: string): { color: string; glyph: string } {
   if (key.startsWith('tg:')) return { color: '#2AABEE', glyph: (label.trim()[0] ?? 'T').toUpperCase() };
   switch (key) {
     case 'sms':

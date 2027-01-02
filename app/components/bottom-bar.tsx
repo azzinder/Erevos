@@ -33,7 +33,8 @@ export function useBarRoom(): number {
 }
 
 /** `flow`: in the screen's own column, at its foot, where the screen has bars of its own above it. */
-export function BottomBar(props: { current: BarTab; unread?: number; flow?: boolean }) {
+/** `onAgain`: the tab shown tapped again, as from the list behind the home's cards back to them. */
+export function BottomBar(props: { current: BarTab; unread?: number; flow?: boolean; onAgain?: () => void }) {
   // Over the list it floats, with the screen blurred under its glass where the phone blurs (#165).
   return props.flow ? <BarBody {...props} /> : (
     <GlassFloat>
@@ -42,7 +43,7 @@ export function BottomBar(props: { current: BarTab; unread?: number; flow?: bool
   );
 }
 
-function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTab; unread?: number; flow?: boolean }) {
+function BarBody({ current: screen, unread = 0, flow = false, onAgain }: { current: BarTab; unread?: number; flow?: boolean; onAgain?: () => void }) {
   const { colors, look } = useTheme();
   const blurs = useGlassBlurs();
   const insets = useSafeAreaInsets();
@@ -54,8 +55,11 @@ function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTa
   const current = shownTab(screen, clear);
   const tabs = barTabs({ phone: modules.has('phone'), collection: modules.has('collection'), web: Platform.OS === 'web', clear });
   const glass = look.look === 'glass';
+  // With the home screen a stack of cards (components/home-stack.tsx), its tab is Home, with a house.
+  const house = isHouse(look);
+  const word = (tab: BarTab) => (tab === 'messages' && house ? t('Home page') : t(BAR_LABELS[tab]));
   const go = (tab: BarTab) => {
-    if (tab === current) return;
+    if (tab === current) return onAgain?.();
     // Back to a screen already open below, or a new one; Messages is always the first.
     if (tab === 'messages') router.dismissTo('/' as Href);
     else router.navigate(BAR_HREFS[tab] as Href);
@@ -125,7 +129,7 @@ function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTa
               onPress={() => go(tab)}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              accessibilityLabel={tab === 'messages' && unread > 0 ? `${t(BAR_LABELS[tab])}, ${unread}` : t(BAR_LABELS[tab])}
+              accessibilityLabel={tab === 'messages' && unread > 0 ? `${word(tab)}, ${unread}` : word(tab)}
               style={({ pressed }) => ({
                 flex: dock ? undefined : 1,
                 // A small capsule gives way before it is wider than the screen: its words are cut, never its last tab.
@@ -145,7 +149,7 @@ function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTa
               })}
             >
               <View style={[{ paddingHorizontal: dock ? 8 : 14, paddingVertical: boxed ? 0 : 4, borderRadius: radius.chip, backgroundColor: on && wash ? withAlpha(colors.primary, 0.16) : 'transparent' }, on && wash ? litPill(colors.primary) : null]}>
-                {clear ? <OutlineSign tab={tab} color={color} /> : <BarSign tab={tab} on={on} icons={look.barIcons} colours={look.barColours} />}
+                {clear ? <OutlineSign tab={tab} color={color} /> : <BarSign tab={tab} on={on} icons={look.barIcons} colours={look.barColours} house={house} />}
                 {tab === 'messages' && unread > 0 ? (
                   <View style={{ position: 'absolute', top: -3, right: 3, minWidth: 20, height: 20, paddingHorizontal: 4, borderRadius: 10, backgroundColor: colors.primary, borderWidth: 1.5, borderColor: glass ? colors.background : colors.surface, alignItems: 'center', justifyContent: 'center' }}>
                     <Text variant="caption" color={colors.onPrimary} style={{ fontSize: 11, fontWeight: '700' }}>
@@ -164,7 +168,7 @@ function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTa
                   // Clear view scales every text by its size (theme/clear.ts): 17 sp at «Large».
                   style={{ fontSize: clear ? clearTabSize(width) / CLEAR_TEXT_SCALE : 11, fontWeight: on ? '700' : clear ? '600' : '500' }}
                 >
-                  {t(BAR_LABELS[tab])}
+                  {word(tab)}
                 </Text>
               ) : null}
             </Pressable>
@@ -185,14 +189,20 @@ function litPill(accent: string) {
   return { boxShadow: `inset 0px 1px 0px rgba(255, 255, 255, 0.18), 0px 0px 16px ${withAlpha(accent, 0.4)}` };
 }
 
-export function SideRail({ current: screen, unread = 0 }: { current: BarTab; unread?: number }) {
+/** Whether Messages is the home of cards: never in Clear view, which has its own. */
+const isHouse = (look: { clear: boolean; homeView: string }) => !look.clear && look.homeView === 'stack';
+
+export function SideRail({ current: screen, unread = 0, onAgain }: { current: BarTab; unread?: number; onAgain?: () => void }) {
   const { colors, look } = useTheme();
   const modules = useModules();
   const current = shownTab(screen, look.clear);
   const tabs = barTabs({ phone: modules.has('phone'), collection: modules.has('collection'), web: Platform.OS === 'web', clear: look.clear });
   const glass = look.look === 'glass';
+  // With the home screen a stack of cards (components/home-stack.tsx), its tab is Home, with a house.
+  const house = isHouse(look);
+  const word = (tab: BarTab) => (tab === 'messages' && house ? t('Home page') : t(BAR_LABELS[tab]));
   const go = (tab: BarTab) => {
-    if (tab === current) return;
+    if (tab === current) return onAgain?.();
     if (tab === 'messages') router.dismissTo('/' as Href);
     else router.navigate(BAR_HREFS[tab] as Href);
   };
@@ -261,7 +271,7 @@ export function SideRail({ current: screen, unread = 0 }: { current: BarTab; unr
       }}
     >
       {turn}
-      {tabs.map((tab) => item(tab, t(BAR_LABELS[tab]), tab === current, look.clear ? <OutlineSign tab={tab} color={tab === current ? colors.primary : colors.textMuted} /> : <BarSign tab={tab} on={tab === current} icons={look.barIcons} colours={look.barColours} />, () => go(tab), tab === 'messages' ? unread : 0))}
+      {tabs.map((tab) => item(tab, word(tab), tab === current, look.clear ? <OutlineSign tab={tab} color={tab === current ? colors.primary : colors.textMuted} /> : <BarSign tab={tab} on={tab === current} icons={look.barIcons} colours={look.barColours} house={house} />, () => go(tab), tab === 'messages' ? unread : 0))}
       <View style={{ flex: 1 }} />
       {item('settings', t('Settings'), false, <GearIcon color={colors.textMuted} size={22} />, () => router.push('/settings' as Href))}
     </View>

@@ -28,7 +28,7 @@ import { NewSmsSheet } from '../components/new-sms-sheet';
 import { FirstHome, NoPlaceCard } from '../components/first-home';
 import { firstServer, onFirstServer } from '../lib/open-place';
 import { FoundRow } from '../components/found-row';
-import { BellIcon, ChatsIcon, ChevronIcon, CloseIcon, GearIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
+import { BackIcon, BellIcon, ChatsIcon, ChevronIcon, CloseIcon, GearIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
 import { LaterPicker } from '../components/later-picker';
 import { KeyboardPaddedView, KeyboardStickyView } from '../components/keyboard';
 import { usePhoneFlag } from '../lib/phone-flag';
@@ -47,6 +47,7 @@ import XmppChatScreen from './xmpp-chat';
 import { paneChatOf, paneRouteOf, PaneRouteProvider, type PaneRoute } from '../lib/pane-route';
 import { ClearHomeTop, ClearProblemCard, ClearRowButton } from '../components/clear-home';
 import { clearProblem, inTimeBands, type TimeBand } from '../lib/clear-home';
+import { HomeStack } from '../components/home-stack';
 import { GradientWords, LiveIsland, PinnedFaces, SummaryCards, type FacesEnd } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
 import { FABS_NAMED_WIDTH, PANEL_WIDTH, SIDE_FAB_ICON, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
@@ -71,8 +72,10 @@ import { againNote, copyNote, linkedRole } from '../lib/devices';
 import { memberName, noteText } from '../lib/groups';
 import { handOverHidden } from '../lib/hidden-handoff';
 import { press } from '../lib/haptics';
-import { inFolder, markUnread, type ChatListPlace } from '../lib/chat-list';
-import { lang, mark, plural, t, tFor } from '../lib/i18n';
+import { homeCardsOf, inFolder, markUnread, type ChatListPlace } from '../lib/chat-list';
+import { unreadApart } from '../lib/home-cards';
+import { setHomeNow, type HomeNow } from '../lib/home-rows';
+import { lang, locale, mark, plural, t, tFor } from '../lib/i18n';
 import { accentTint } from '../lib/tile-tint';
 import { greetedName } from '../lib/greet-name';
 import { myNameAt } from '../lib/my-name';
@@ -1001,6 +1004,17 @@ function Home() {
     if (!everyRow || serviceOrder.hidden.length === 0) return everyRow;
     return everyRow.filter((row) => !serviceOrder.hidden.includes(servicePart(row)));
   }, [everyRow, serviceOrder]);
+  // The home screen as a stack of cards (components/home-stack.tsx), chosen in Appearance: never in
+  // Clear view. The list of chats lies behind it: one of its cards opens it (`allChats`), as a search,
+  // a folder and a network's part do, and Back, or the tab of home again, comes back to the cards.
+  // Before the first chat, the first home shows, which says what to do then.
+  const stackChosen = !clear && look.homeView === 'stack' && messagesOn;
+  const [allChats, setAllChats] = useState(false);
+  const stackHere = stackChosen && !wallOn && !allChats && show === 'all' && folder === null && !query.trim() && !findFilter.kind && !archiveShown && everyRow?.length !== 0;
+  const allThere = useMemo(() => (ordered ? [...ordered.list, ...ordered.archived, ...buildInbox([], [], [], now, smsArchived)] : []), [ordered, smsArchived, now]);
+  // For choosing the cards (app/home-cards.tsx); filled below, once the networks that are on are known.
+  const thereNow = useRef<HomeNow>({ rows: [], parts: [] });
+  useEffect(() => setHomeNow(() => thereNow.current), []);
   const shown = useMemo(() => {
     if (archiveOn) return filterInbox(archivedRows, query);
     const found = filterInbox((show === 'all' && !query.trim() ? allRows : everyRow) ?? [], query);
@@ -1029,7 +1043,7 @@ function Home() {
   const scrolled = useRef(new Animated.Value(0)).current;
   const onListScroll = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { y: scrolled } } }], { useNativeDriver: false }), [scrolled]);
   const veil = scrolled.interpolate({ inputRange: [0, 240], outputRange: [0, 0.5], extrapolate: 'clamp' });
-  const facesOn = show === 'all' && !query.trim() && !findFilter.kind && !archiveOn;
+  const facesOn = show === 'all' && !query.trim() && !findFilter.kind && !archiveOn && !stackHere;
   const { faces, rest: unpinned } = useMemo(() => splitPinned(shown, facesOn), [shown, facesOn]);
   const listed = useMemo((): (InboxRow | Section)[] => {
     // Looking for a kind of message with no words, only what is found shows, not the chats (#145 Κ).
@@ -1073,6 +1087,8 @@ function Home() {
     nostr: modules.has('nostr'),
     feed: !!nostr || publicRooms,
   });
+  const networks = parts.filter((part) => part !== 'public');
+  thereNow.current = { rows: allThere, parts: networks.map((key) => ({ key, name: SHOW_LABELS[key]() })) };
   // The parts in the order chosen in the Services window, those hidden there left out (lib/service-order.ts):
   // a hidden part's chats still show under All messages. One opened by an icon or the widget shows even so.
   const arranged = arrangeServices(['all', ...parts] as InboxShow[], serviceOrder);
@@ -1087,6 +1103,8 @@ function Home() {
   // New post, on the Public part, for a space with a Nostr key: its public posts are signed with it.
   const newPost = show === 'public' && !!nostr;
   const [writingSms, setWritingSms] = useState(false);
+  // The one + of the stack's home: a contact, an SMS, a reminder.
+  const [adding, setAdding] = useState(false);
   // The services, for the button under the search and its window (components/services.tsx): each
   // part of the list with its messages not read, and whether its network is connected. Erevos's is
   // its relay; Matrix's its account read with no problem; XMPP's its connection open; Nostr's its
@@ -1192,6 +1210,23 @@ function Home() {
   };
   // Android's back closes the search first, only while the home screen is in view: a chat opened
   // from a found row goes back as usual (FABLE! π1), and the search has closed behind it by then (#225).
+  // To the cards from the list behind them; registered before the search's, so that one goes first.
+  const toCards = () => {
+    setWallChosen(false);
+    setAllChats(false);
+    setShow('all');
+    setFolder(null);
+    setArchiveShown(false);
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  };
+  // A card opened low on the screen goes up, so what is in it is in sight.
+  const stackAt = useRef(0);
+  const cardShown = (y: number) => {
+    const top = stackAt.current + y;
+    if (top - listAt.current > listHigh * 0.4) listRef.current?.scrollToOffset({ offset: Math.max(0, top - 8), animated: moving });
+  };
+  const listOpened = stackChosen && (wallOn || (!stackHere && !searchShown && everyRow?.length !== 0));
+  usePanelBack(listOpened, toCards);
   usePanelBack(searchShown, closeSearch);
   const searchLow = usePhoneFlag(searchByThumb) && !clear;
   // Real glass on the phone for the search's button, as the tiles (#173).
@@ -1218,16 +1253,20 @@ function Home() {
   // Clear view's one card (Κ6 4, lib/clear-home.ts): what is wrong, or nothing when all is well.
   const receive = useReceiveReady(clear && receivesAway);
   const problem = clear ? clearProblem({ erevos: erevosOn, relay, ways: waysRead ? waysShown.state : null, waiting: waysWaiting, receive }) : null;
+  // With the cards, the Ways show only when something is wrong: not while messages go out, nor before that is known.
+  const waysQuiet = relay === 'unknown' || (relay === 'ready' && (!waysRead || ((waysShown.state === 'sends' || waysShown.state === 'starts') && waysWaiting === 0)));
   // Until the ways were read once, no dot: one drawn from nothing would say the relay is off.
   const shownWays = waysRead ? waysShown.ways.filter((way) => way.id !== 'tor') : [];
   // The tiles at the top (#139, #145 Η): not before the first chat, nor while searching or in the archive.
-  const tilesOn = !clear && messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !finding && !archiveOn && show !== 'public';
+  const tilesOn = !clear && !stackChosen && messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !finding && !archiveOn && show !== 'public';
   // With the tiles there, the Ways are one of them, and the line under the greeting gives way.
   const waysInTiles = tilesOn && relay === 'ready' && shownWays.length > 0;
   // In a word after it, whether messages go, wait or have no way (lib/ways.ts), once read.
   const waysLabel = waysRead ? `${t('Ways')}, ${waysShown.word}, ${waysShown.lead} ${waysShown.waiting}` : t('Ways');
 
   const servicesShown = mixed || arranged.hidden.length > 0;
+  // With a card for each network, the services' button says nothing more: a search field takes its place.
+  const searchLine = stackHere && !searchLow && !searchShown && unreadApart(homeCardsOf(listData));
   // «Καλημέρα, Νεκτάριε» (#166): the greeting by the hour with the first word of My name, called; the
   // name on a line of its own, so both stay large (#179, his word on APK 133).
   const calledName = greetedName(myName, lang());
@@ -1269,6 +1308,35 @@ function Home() {
     () => (allRows ?? []).filter((row) => row.unread > 0 && !row.muted).sort((a, b) => b.at - a.at).map((row) => shownName(row)),
     [allRows],
   );
+  // The stack's top: the greeting in one line, with the day under it; over the list behind it, what the list is.
+  const stackTop = (
+    <View style={[styles.topBar, styles.stackTop]}>
+      {listOpened ? (
+        <IconButton label={t('Back')} onPress={toCards}>
+          <BackIcon color={colors.text} />
+        </IconButton>
+      ) : null}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        {listOpened ? (
+          <Text variant="title" numberOfLines={1} accessibilityRole="header">
+            {wallOn ? t('Wall') : show !== 'all' ? SHOW_LABELS[show]() : t('All chats')}
+          </Text>
+        ) : (
+          <>
+            <GradientWords words={greetingLine.replace('\n', ' ')} size={wide ? 30 : 26} />
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {dayWords(now)}
+            </Text>
+          </>
+        )}
+      </View>
+      <View style={styles.tools}>
+        {servicesShown || searchLow || searchLine ? null : searchButton}
+        {lockTile}
+        {menuButton}
+      </View>
+    </View>
+  );
   const viewSwitch = (
     <View style={styles.homeView}>
       <Segments<'list' | 'map' | 'wall'>
@@ -1277,7 +1345,7 @@ function Home() {
           ...(messagesOn && !clear ? [{ key: 'map' as const, label: t('Map') }] : []),
           ...(hasWall ? [{ key: 'wall' as const, label: t('Wall'), count: wallOn ? 0 : wallFresh }] : []),
         ]}
-        current={wallOn ? 'wall' : clear ? 'list' : look.homeView}
+        current={wallOn ? 'wall' : clear || look.homeView === 'stack' ? 'list' : look.homeView}
         onPick={(view) => {
           setWallChosen(view === 'wall');
           if (view !== 'wall' && !clear) void setLook({ homeView: view });
@@ -1306,6 +1374,12 @@ function Home() {
       }}
     />
     {hasWall ? viewSwitch : null}
+    </>
+  ) : stackChosen ? (
+    <>
+    {erevosOn ? <LiveIsland /> : null}
+    {stackTop}
+    <ClearOffer />
     </>
   ) : (
     <>
@@ -1404,7 +1478,7 @@ function Home() {
 
   // What the strips under it are (#204, his notes on APK 136): under the services, just over the
   // strips it names (FABLE! ν2), no longer under the greeting.
-  const summaryLine = (
+  const summaryLine = stackChosen ? null : (
     <Text variant="caption" tone="muted" numberOfLines={mapShown ? 2 : 1} style={{ marginBottom: -space.xs }}>
       {mapShown ? t('The nearer someone is, the more lately you spoke') : t('Your summary for today')}
     </Text>
@@ -1534,7 +1608,7 @@ function Home() {
       {searchShown && !searchLow ? searchFrameShown : null}
       {/* The relay is Erevos's own (lib/modules.ts). */}
       {/* Invite went down beside Remind me and Add a contact (#157): with the Ways in the tiles, no line. */}
-      {erevosOn && !clear && !(relay === 'ready' && waysInTiles) ? (
+      {erevosOn && !clear && !(relay === 'ready' && waysInTiles) && !(stackChosen && waysQuiet) ? (
         <View style={styles.statusRow}>
           {/* With a relay, the line is the Ways (app/ways.tsx): a dot for each way out, full when it
               works, faint when it is on but reaches no one, a ring when it is off; in a word, whether
@@ -1664,7 +1738,7 @@ function Home() {
           {t('Chats you archived. One comes back to the list when a new message comes from them. Hold one down for more.')}
         </Text>
       ) : null}
-      {!clear && !facesShown && (archivedRows.length + folders.spam + folders.trash > 0 || archiveOn) ? (
+      {!clear && !facesShown && !stackHere && (archivedRows.length + folders.spam + folders.trash > 0 || archiveOn) ? (
         <Row wrap>
           {/* What is archived, every chat's of the part shown, in place of the list until tapped again. */}
           {archivedRows.length || archiveOn ? <Chip label={t('Archived · {n}', { n: archivedRows.length })} selected={archiveOn} onPress={() => setArchiveShown(!archiveOn)} /> : null}
@@ -1682,10 +1756,40 @@ function Home() {
     </View>
   );
 
+  // What the cards of the stack show from (components/home-card-kinds.tsx).
+  const world =
+    stackHere && everyRow
+      ? {
+          rows: allThere,
+          live: everyRow,
+          list: allRows ?? everyRow,
+          parts: networks,
+          partName: (part: string) => SHOW_LABELS[showOf(part)](),
+          notes,
+          now,
+          online: allOnline,
+          onOpen: (row: InboxRow) => (openMarked(row) ?? (() => router.push(rowHref(row) as Href)))(),
+          onHold: (row: InboxRow) => (row.sms && !row.person ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : row.invited ? undefined : setChatTarget(row)),
+          // Answered from its card, it is read at once; else with the Undo of a swipe.
+          onRead: (row: InboxRow, answered?: boolean) => {
+            if (!answered && toRead([row]).length > 0) swipeRead(row);
+            else if (answered) void readRows(toRead([row]), { sms: smsListed.current, onOwnRead: () => reload.current() }).then(() => reload.current(), () => undefined);
+            if (row.marked) markEach(row, false);
+          },
+          onWall: () => setWallChosen(true),
+          onList: (at: { show?: InboxShow; folder?: number }) => {
+            if (at.show) setShow(at.show);
+            if (at.folder !== undefined) setFolder(at.folder);
+            setAllChats(true);
+            listRef.current?.scrollToOffset({ offset: 0, animated: false });
+          },
+        }
+      : null;
+
   // The list ends above the keyboard while the search is typed in, and New chat floats above it.
   return (
     <View style={styles.split}>
-    {split ? <SideRail current="messages" unread={tabUnread(allRows ?? [], 'all')} /> : null}
+    {split ? <SideRail current="messages" unread={tabUnread(allRows ?? [], 'all')} onAgain={listOpened ? toCards : undefined} /> : null}
     <View style={split ? [styles.splitList, { width: shownListWidth }] : styles.splitWhole}>
     <KeyboardPaddedView inset={insets.bottom} style={styles.container}>
       {walled && moving ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: veil }]} /> : null}
@@ -1710,13 +1814,23 @@ function Home() {
               </View>
             ) : null}
           </>
+        ) : searchLine ? (
+          <View style={styles.fixedServices}>
+            <Pressable onPress={() => setSearchOpen(true)} accessibilityRole="button" accessibilityLabel={t('Search chats')} style={({ pressed }) => [styles.search, pressed && styles.pressed]}>
+              <SearchIcon color={colors.textFaint} />
+              <Text color={colors.textFaint} numberOfLines={1} style={{ flex: 1 }}>
+                {t('Search chats')}
+              </Text>
+              {signs.hidden ? <View accessible accessibilityLabel={t('Unread messages elsewhere')} style={[styles.searchDot, { backgroundColor: colors.primary, borderColor: colors.surfaceAlt }]} /> : null}
+            </Pressable>
+          </View>
         ) : servicesBar ? (
           <View style={[styles.fixedServices, styles.servicesRow]}>
             <View style={{ flex: 1, minWidth: 0 }}>{servicesBar}</View>
             {searchLow ? null : searchButton}
           </View>
         ) : null}
-        {chipsOn ? <FolderChips data={listData} current={folderOn} unreadIn={folderUnread} onPick={setFolder} onEdit={setFolderEdit} /> : null}
+        {stackHere ? null : <>{chipsOn ? <FolderChips data={listData} current={folderOn} unreadIn={folderUnread} onPick={setFolder} onEdit={setFolderEdit} /> : null}</>}
         {pinned}
         {/* The outings going on and the invites, always in sight above the chats while they last (#125). */}
         {erevosOn && !query.trim() && !archiveOn ? <OutingRows {...outingsShown} /> : null}
@@ -1724,11 +1838,11 @@ function Home() {
       {wallOn ? (
         <Wall style={{ flex: 1 }} contentStyle={[styles.list, { paddingBottom: insets.bottom + barRoom + 40 }]} onScroll={moving && walled ? onListScroll : undefined} />
       ) : (
-      <SwipeTabs tabs={mixed ? tabs : []} current={show} onChange={setShow}>
+      <SwipeTabs tabs={mixed && !stackHere ? tabs : []} current={show} onChange={setShow}>
         <FlatList<InboxRow | PublicItem | Section>
           ref={listRef}
           // The Public tab's posts are rows of the same list, so the search above them stays as it is.
-          data={feedShown ? feed.items : mapShown && mapPeople.length > 0 ? [] : listed}
+          data={feedShown ? feed.items : stackHere || (mapShown && mapPeople.length > 0) ? [] : listed}
           // Android's clipping of rows off the screen closed Erevos on Fabric (a row added twice).
           removeClippedSubviews={false}
           // Rows are made in small batches as the list moves, so a fast scroll over many chats (all the
@@ -1739,7 +1853,16 @@ function Home() {
           windowSize={11}
           keyExtractor={(item) => (isSection(item) ? `section:${item.section}` : isPublicItem(item) ? item.id : item.identity)}
           ListHeaderComponent={
-            mapShown && mapPeople.length > 0 ? (
+            stackHere ? (
+              <>
+                {header}
+                {world && listData && listPlace ? (
+                  <View onLayout={(event) => void (stackAt.current = event.nativeEvent.layout.y)}>
+                    <HomeStack world={world} data={listData} place={listPlace} onShown={cardShown} />
+                  </View>
+                ) : null}
+              </>
+            ) : mapShown && mapPeople.length > 0 ? (
               <>
                 {header}
                 <PeopleMap rows={mapPeople} now={now} online={allOnline} picked={mapPicked} onPick={setMapPicked} onOpen={openMarked} onLong={(row) => (row.sms && !row.person ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))} onList={() => void setLook({ homeView: 'list' })} />
@@ -1797,7 +1920,7 @@ function Home() {
           onEndReached={feed.more}
           onEndReachedThreshold={0.5}
           ListEmptyComponent={
-            feedShown ? (feed.empty ?? undefined) : mapShown && mapPeople.length > 0 ? undefined : everyRow === null || hits.length > 0 || noteHits.length > 0 || (findFilter.kind && !query.trim()) ? undefined : archiveOn && !query ? (
+            feedShown ? (feed.empty ?? undefined) : stackHere ? undefined : mapShown && mapPeople.length > 0 ? undefined : everyRow === null || hits.length > 0 || noteHits.length > 0 || (findFilter.kind && !query.trim()) ? undefined : archiveOn && !query ? (
               <Text tone="muted" style={styles.emptyText}>
                 {t('Nothing archived.')}
               </Text>
@@ -1934,7 +2057,21 @@ function Home() {
       {/* Remind me, named where there is room for it beside New chat: Remind me only with Erevos, as it
           goes in Chat with myself, and New chat with any part that has chats (lib/modules.ts). */}
       {/* Clear view has Write at its top instead (Κ3). */}
-      {wallOn || (searchLow && searchShown) ? null : (newChat && !clear) || newPost || (searchLow && searchButton) ? (
+      {wallOn ? null : stackChosen && newChat && !newPost && !(searchLow && searchShown) ? (
+        <View style={[styles.fabs, !split && styles.fabsCentred, { bottom: insets.bottom + barRoom + space.sm }, styles.fabsEnd]}>
+          {searchLow ? searchButton : null}
+          <Pressable
+            onPress={() => setAdding(true)}
+            onLongPress={askDoor}
+            delayLongPress={DOOR_HOLD}
+            accessibilityRole="button"
+            accessibilityLabel={t('Add')}
+            style={({ pressed }) => [styles.fab, styles.addRound, shape.glow && { boxShadow: `0px 0px 18px ${withAlpha(colors.primary, 0.6)}` }, pressed && styles.fabPressed]}
+          >
+            <PlusIcon color={colors.onPrimary} size={26} />
+          </Pressable>
+        </View>
+      ) : searchLow && searchShown ? null : (newChat && !clear) || newPost || (searchLow && searchButton) ? (
         <View style={[styles.fabs, !split && styles.fabsCentred, { bottom: insets.bottom + barRoom + space.sm }]}>
           {searchLow ? searchButton : null}
           {erevosOn && ((newChat && !clear) || newPost) ? (
@@ -2009,7 +2146,7 @@ function Home() {
       ) : null}
       <UndoBar bottom={insets.bottom + barRoom + space.xl + 56 + space.md} />
       {/* Messages · Calls · Contacts · Collection · Devices (#139), not while a search is typed. */}
-      {query || split ? null : <BottomBar current="messages" unread={tabUnread(allRows ?? [], 'all')} />}
+      {query || split ? null : <BottomBar current="messages" unread={tabUnread(allRows ?? [], 'all')} onAgain={listOpened ? toCards : undefined} />}
       <SmsActions target={target} onClose={() => setTarget(null)} />
       {folderEdit !== null && listPlace && listData ? (
         <FolderEdit place={listPlace} data={listData} index={folderEdit} onClose={() => setFolderEdit(null)} onDeleted={() => setFolder(null)} />
@@ -2051,6 +2188,25 @@ function Home() {
           }}
         />
         <Button title={t('Open')} onPress={() => void openDoor()} />
+      </Sheet>
+      <Sheet visible={adding} onClose={() => setAdding(false)}>
+        {[
+          ...(newChat && newChat !== 'sms' ? [{ title: t('Add a contact'), run: () => router.push(newChat) }] : []),
+          ...(modules.has('sms') ? [{ title: t('New SMS'), run: () => setWritingSms(true) }] : []),
+          ...(erevosOn ? [{ title: t('Remind me'), run: () => setReminding(true) }] : []),
+        ].map((one) => (
+          <Pressable
+            key={one.title}
+            accessibilityRole="button"
+            onPress={() => {
+              setAdding(false);
+              one.run();
+            }}
+            style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}
+          >
+            <Text variant="bodyStrong">{one.title}</Text>
+          </Pressable>
+        ))}
       </Sheet>
       <Sheet visible={reminding} onClose={closeReminder} title={t('Remind me')}>
         <Input value={reminder} onChangeText={setReminder} placeholder={t('What to remind you of')} multiline maxLength={MAX_NOTE_TEXT} autoFocus />
@@ -2107,6 +2263,53 @@ function Home() {
             </Text>
           </Pressable>
         ))}
+        {/* With the cards as home: which ones, and the way back to the list or the map. */}
+        {stackChosen ? (
+          <>
+            {hasWall && !wallOn ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setMenu(false);
+                  setWallChosen(true);
+                }}
+                style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}
+              >
+                <Text variant="bodyStrong">{t('Wall')}</Text>
+                <Text variant="caption" tone="muted">
+                  {wallFresh > 0 ? `${t('New on the wall')}: ${wallFresh}` : t('The channels you follow, and what your own people write for you')}
+                </Text>
+              </Pressable>
+            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setMenu(false);
+                router.push('/home-cards' as Href);
+              }}
+              style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}
+            >
+              <Text variant="bodyStrong">{t('Cards of the home screen')}</Text>
+              <Text variant="caption" tone="muted">
+                {t('Which ones, in what order, and how each looks')}
+              </Text>
+            </Pressable>
+            <View style={{ paddingVertical: space.sm }}>
+            <Segments
+              items={[
+                { key: 'stack' as const, label: t('Cards') },
+                { key: 'list' as const, label: t('List') },
+                { key: 'map' as const, label: t('Map') },
+              ]}
+              current={look.homeView}
+              onPick={(homeView) => {
+                setMenu(false);
+                void setLook({ homeView });
+              }}
+            />
+            </View>
+          </>
+        ) : null}
         {/* Every chat of the part shown read at once, asked first, as each would be opened. */}
         {readAll ? (
           <Pressable
@@ -2243,6 +2446,16 @@ function IconButton({ label, onPress, children }: { label: string; onPress: () =
   );
 }
 
+// The day, under the stack's greeting.
+function dayWords(at: number): string {
+  try {
+    const words = new Date(at).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
+    return words.slice(0, 1).toLocaleUpperCase(locale()) + words.slice(1);
+  } catch {
+    return '';
+  }
+}
+
 const EREVOS_FACE = require('../assets/icon/favicon.png');
 const APP_VERSION = Constants.expoConfig?.version ?? '0.0.0';
 
@@ -2367,6 +2580,7 @@ const makeStyles = (colors: Colors) =>
       alignItems: 'flex-start',
       justifyContent: 'space-between',
     },
+    stackTop: { alignItems: 'center', gap: space.sm },
     brand: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -2592,6 +2806,8 @@ const makeStyles = (colors: Colors) =>
       paddingHorizontal: 0,
       justifyContent: 'center',
     },
+    fabsEnd: { justifyContent: 'flex-end' },
+    addRound: { width: 56, paddingHorizontal: 0, justifyContent: 'center' },
     menuRow: {
       gap: 2,
       paddingVertical: space.sm + 2,

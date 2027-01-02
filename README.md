@@ -127,7 +127,7 @@ Moving from one to another is done in **Settings → General → Updates**, and 
 
 The three apps share one core. Lite has only the chats and calls; Erevos adds the Phone, SMS, the Collection and its camera; Erevos+ adds the other networks. Open a group to see it line by line.
 
-Of 233 features: Erevos Lite 178, Erevos 216, Erevos+ 233.
+Of 234 features: Erevos Lite 179, Erevos 217, Erevos+ 234.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -204,6 +204,7 @@ Of 233 features: Erevos Lite 178, Erevos 216, Erevos+ 233.
 | Drawings and handwriting as notes, with a finger or a pen | ✓ | ✓ | ✓ |
 | Notes to and from Joplin and Markdown (.jex, .md, .zip) <sub>No network; what is saved out is not encrypted</sub> | ✓ | ✓ | ✓ |
 | Notes as one web page (.html), to read or print on any computer <sub>It says first that the page is not encrypted</sub> | ✓ | ✓ | ✓ |
+| Home as a stack of cards: what is not read, a chat, the wall, the Agenda, notes and more, each opening in its place | ✓ | ✓ | ✓ |
 | Notes as cards: colours, pins, a page of its own for each, a Trash of 30 days | ✓ | ✓ | ✓ |
 | Timeline: a year of notes on one page, by month and folder, up to three set apart at its top | ✓ | ✓ | ✓ |
 | Reminders from outside: any message, a calendar file (.ics), words shared from another app <sub>And a reminder sent to a contact as a calendar file</sub> | ✓ | ✓ | ✓ |

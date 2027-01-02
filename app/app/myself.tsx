@@ -27,7 +27,7 @@ import { plainError } from '../lib/error-text';
 let asked = '';
 
 export default function MyselfScreen() {
-  const params = useLocalSearchParams<{ note?: string; due?: string; every?: string; show?: string; write?: string; opened?: string }>();
+  const params = useLocalSearchParams<{ note?: string; due?: string; every?: string; show?: string; part?: string; write?: string; opened?: string }>();
   const note = linkNote(params);
   const key = note ? linkNoteKey(note) : '';
   const [look, setLook] = useState<ChatLook | null>(null);
@@ -40,7 +40,7 @@ export default function MyselfScreen() {
   }, [key]);
   return (
     <ChatScreen chat={look}>
-      <MyselfChat onLook={setLook} show={typeof params.show === 'string' && /^[0-9a-f]{16}$/.test(params.show) ? params.show : undefined} write={params.write === '1' ? (params.opened ?? '1') : undefined} />
+      <MyselfChat onLook={setLook} agenda={params.part === 'agenda'} show={typeof params.show === 'string' && /^[0-9a-f]{16}$/.test(params.show) ? params.show : undefined} write={params.write === '1' ? (params.opened ?? '1') : undefined} />
     </ChatScreen>
   );
 }

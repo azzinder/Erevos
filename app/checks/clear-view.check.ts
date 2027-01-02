@@ -315,7 +315,7 @@ test('Κ6: the lock in the plate, one row of Services and Trash, one card only w
   assert.match(top, /<Button title=\{t\('Fix it'\)\} onPress=\{\(\) => router\.push\(problemHref\(problem\)\)\}/);
   const home = read('app/index.tsx');
   // The Ways' line and the line about receiving do not show in Clear view; the card does when needed.
-  assert.match(home, /\{erevosOn && !clear && !\(relay === 'ready' && waysInTiles\) \? \(/);
+  assert.match(home, /\{erevosOn && !clear && !\(relay === 'ready' && waysInTiles\) && !\(stackChosen && waysQuiet\) \? \(/);
   assert.match(home, /\{receivesAway && !clear && listed\.length > 0/);
   assert.match(home, /<ClearProblemCard problem=\{problem\} \/>/);
   assert.match(home, /plain=\{clear\}/);

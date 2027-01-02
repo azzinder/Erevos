@@ -112,6 +112,7 @@ const MOST_SAVED_OUT = mostSavedOut();
 // channels (components/collection-tv.tsx); Immich what is on the owner's Immich server
 // (components/collection-immich.tsx).
 type Tab = FileTab | 'radio' | 'tv' | 'immich';
+const TABS: readonly Tab[] = ['photos', 'videos', 'music', 'cards', 'files', 'radio', 'tv', 'immich'];
 // The Immich tab is the phone's: a page could not ask the server (it allows no other site).
 const IMMICH_HERE = Platform.OS !== 'web';
 // A new playlist's `id` is 'add' when it takes the files being added to a playlist (listing).
@@ -259,7 +260,7 @@ function OpenCollection() {
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { hidden, to, camera } = useLocalSearchParams<{ hidden?: string; to?: string; camera?: string }>();
+  const { hidden, to, camera, tab: asked } = useLocalSearchParams<{ hidden?: string; to?: string; camera?: string; tab?: string }>();
   const inHidden = hidden === '1';
   // Opened from a chat's "+" (app/chat.tsx) to pick photos or files for it: a tap chooses, and Send
   // hands them to that chat, which sends them as it shows again (lib/share-in.ts).
@@ -271,7 +272,8 @@ function OpenCollection() {
   // Counted among the screens over the hidden chats, to go back to them from a picker opened here.
   useEffect(() => (inHidden ? enterHiddenScreen() : undefined), [inHidden]);
   const [data, setData] = useState<Collection | null>(null);
-  const [tab, setTab] = useState<Tab>('photos');
+  // A card of the home screen (components/home-stack.tsx) opens it at its own part.
+  const [tab, setTab] = useState<Tab>(() => TABS.find((one) => one === asked) ?? 'photos');
   const [folder, setFolder] = useState<string>('');
   const [query, setQuery] = useState<string | null>(null);
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());

@@ -20,6 +20,13 @@ and 0.1.15 never came out.
   **public**: then anyone finds it under **Find channels**, and the server reads it too, as the app says first. Each public
   post is signed, so no one can change it. Public channels need a server of this version whose operator turned them on, who
   can also take one off. All sides need this version; not on linked devices yet (#315).
+- **The home screen as a stack of cards**: **Appearance** → **Stack of cards**, beside the list and the People map; the list
+  stays the first choice. Each card is closed but for its top, and a tap opens it in its place: what is not read in one
+  card or one for each network, a chat or a group with a field to answer, a folder, the starred messages, the wall or
+  one channel of it, the Agenda, the pinned note or one you choose, your reminders, each part of the Collection, a
+  membership card, a ticket or all of them, and on Android the missed calls and the favourites. Which ones, their order, their colours and whether their text shows are yours to choose, kept
+  encrypted on the phone. Hidden chats are never there, nor in the list to choose from; a chat or a note with a PIN shows
+  only its name, and where the Collection asks for a password its cards show only theirs until you say otherwise (#316).
 - **Messages straight from phone to phone** (Android): in SPEED, with the chat on the screen and Erevos open on both
   phones, what you write, voice messages, photos and files of under 1 MB, reactions and the ✓✓ go straight to your contact's phone, hidden chats' too. The
   server sees only the encrypted copies for linked devices. Where they cannot go so, they go through the server by

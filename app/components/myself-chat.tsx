@@ -155,7 +155,7 @@ let written = '';
  * and how to keep a new one, goes to `onLook`, for the screen that draws the chat in it. With
  * `write`, a press of the quick note widget, a new note is being written as it opens, once for each.
  */
-export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPEN_CHATS }: { at?: NotesAt; onBack?: () => void; onLook: (chat: ChatLook | null) => void; show?: string; write?: string; chats?: AgendaChats }) {
+export function MyselfChat({ at, onBack, onLook, show: asked, agenda = false, write, chats = OPEN_CHATS }: { /** Opens at the Agenda. */ agenda?: boolean; at?: NotesAt; onBack?: () => void; onLook: (chat: ChatLook | null) => void; show?: string; write?: string; chats?: AgendaChats }) {
   const styles = useStyles(makeStyles);
   const where = useRef(at);
   where.current = at;
@@ -171,13 +171,13 @@ export function MyselfChat({ at, onBack, onLook, show: asked, write, chats = OPE
   const [notes, setNotes] = useState<Note[] | null>(null);
   // The notes, or the Agenda (components/agenda.tsx), where those that are events show; the notes of
   // which it tells as missed: what came unseen before this opened, which marks it as seen.
-  const [part, setPart] = useState<'notes' | 'timeline' | 'agenda'>('notes');
+  const [part, setPart] = useState<'notes' | 'timeline' | 'agenda'>(agenda ? 'agenda' : 'notes');
   // Where the Timeline (components/timeline.tsx) was left, for as long as this chat is open.
   const timelineAt = useRef<TimelinePlace | null>(null);
   const [missed, setMissed] = useState<ReadonlySet<string>>(NONE_MISSED);
   const [show, setShow] = useState(asked);
   useEffect(() => setShow(asked), [asked]);
-  const partChosen = useRef(false);
+  const partChosen = useRef(agenda);
   // The chat's own look (theme/look.ts), and whether its choices show.
   const [ownLook, setOwnLook] = useState<Look | null>(null);
   const [styling, setStyling] = useState(false);

@@ -5,6 +5,7 @@
 import { ALWAYS, type ChatNotify } from '../lock/chat-notify';
 import { loadChatList, MAX_ARCHIVED_CHATS, MAX_CHAT_PINS, MAX_FOLDER_CHATS, MAX_FOLDER_NAME, MAX_FOLDERS, MAX_UNREAD_MARKS, saveChatList, type ChatFolder, type ChatListData, type ChatMark } from '../lock/chat-list-data';
 import type { Holder } from '../lock/sealed-file';
+import { cardKey, dropCard, FIRST_CARDS, type HomeCard } from './home-cards';
 import type { InboxRow } from './inbox';
 import type { StoreKey } from './store-key';
 
@@ -147,11 +148,31 @@ export async function forgetArchived(place: ChatListPlace, ids: readonly string[
 
 /** Forgets all a list knows of a chat: one moved to another place leaves nothing of itself here. */
 export async function dropChat(place: ChatListPlace, id: string): Promise<void> {
+  const card = cardKey({ kind: 'chat', of: id });
   await change(place, (data) =>
-    [data.pinned, data.archived, data.unread ?? []].some((list) => list.some((mark) => mark.id === id)) || (data.folders ?? []).some((f) => f.ids.includes(id))
-      ? withFolders(withUnread({ ...data, pinned: without(data.pinned, id), archived: without(data.archived, id) }, without(data.unread ?? [], id)), (data.folders ?? []).map((f) => ({ ...f, ids: f.ids.filter((x) => x !== id) })))
+    [data.pinned, data.archived, data.unread ?? []].some((list) => list.some((mark) => mark.id === id)) || (data.folders ?? []).some((f) => f.ids.includes(id)) || (data.home ?? []).some((c) => cardKey(c) === card)
+      ? withHome(withFolders(withUnread({ ...data, pinned: without(data.pinned, id), archived: without(data.archived, id) }, without(data.unread ?? [], id)), (data.folders ?? []).map((f) => ({ ...f, ids: f.ids.filter((x) => x !== id) }))), (cards) => dropCard(cards, card))
       : null,
   );
+}
+
+// A list with its home's cards changed, where the owner chose any.
+const withHome = (data: ChatListData, edit: (cards: HomeCard[]) => HomeCard[]): ChatListData => (data.home ? { ...data, home: edit(data.home) } : data);
+
+/** The cards of the home screen as a stack (lib/home-cards.ts): those it starts with until the owner changes them. */
+export const homeCardsOf = (data: ChatListData | null): readonly HomeCard[] => data?.home ?? FIRST_CARDS;
+
+/** Changes them, from what is kept as it is done, so two changes at once both hold; `edit` returns null to leave them. */
+export function changeHome(place: ChatListPlace, edit: (cards: readonly HomeCard[]) => HomeCard[] | null): Promise<boolean> {
+  return change(place, (data) => {
+    const home = edit(homeCardsOf(data));
+    return home && { ...data, home };
+  });
+}
+
+/** Whether the Collection's cards on home show what is in them though it asks for a password. */
+export function setHomeShows(place: ChatListPlace, on: boolean): Promise<boolean> {
+  return change(place, ({ homeShows: _was, ...data }) => (on ? { ...data, homeShows: true } : data));
 }
 
 // A list with these marks of chats not read, left out when there are none.
@@ -213,7 +234,8 @@ export function renameFolder(place: ChatListPlace, index: number, name: string):
   return change(place, (data) => {
     const now = data.folders ?? [];
     if (!shown || !now[index] || now.some((f, i) => i !== index && f.name.toLowerCase() === shown.toLowerCase())) return null;
-    return withFolders(data, now.map((f, i) => (i === index ? { ...f, name: shown } : f)));
+    const was = now[index].name;
+    return withHome(withFolders(data, now.map((f, i) => (i === index ? { ...f, name: shown } : f))), (cards) => cards.map((c) => (c.kind === 'folder' && c.of === was ? { ...c, of: shown } : c)));
   });
 }
 
@@ -222,7 +244,7 @@ export function deleteFolder(place: ChatListPlace, index: number): Promise<boole
   return change(place, (data) => {
     const now = data.folders ?? [];
     if (!now[index]) return null;
-    return withFolders(data, now.filter((_f, i) => i !== index));
+    return withHome(withFolders(data, now.filter((_f, i) => i !== index)), (cards) => dropCard(cards, cardKey({ kind: 'folder', of: now[index].name })));
   });
 }
 

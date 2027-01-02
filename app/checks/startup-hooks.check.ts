@@ -27,6 +27,8 @@ const LATER_FINE = new Set([
   'lib/shamir.ts',
   'lib/collection-desk-player.ts',
   'components/collection-immich.tsx',
+  // Small pictures it holds itself, dropped as the space locks: none before it ran.
+  'components/home-card-kinds.tsx',
   'components/collection-tv.tsx',
   'components/sms-message.tsx',
   // Erevos's start itself, and screens that write out, as Erevos goes behind, only what was done on them.

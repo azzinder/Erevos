@@ -70,7 +70,7 @@ const ICONS: Record<CardIcon, string> = {
   id: 'M3 6h18v12H3zM13.5 10.500H18M13.5 13.500H17M5.8 15c.4-2.3 4.6-2.3 5 0',
 };
 
-function Icon({ icon, color, size = 22 }: { icon: CardIcon; color: string; size?: number }) {
+export function CardIconSign({ icon, color, size = 22 }: { icon: CardIcon; color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path d={ICONS[icon]} stroke={color} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" fill="none" />
@@ -88,7 +88,7 @@ export const sideText = (face: CardFace): string => (face.when !== null ? dateAn
 export function CardHead({ face, starred = false, side, mark, height }: { face: CardFace; starred?: boolean; side?: string; mark?: ReactNode; height: number }) {
   return (
     <View style={[styles.head, { height }]}>
-      {mark ?? <Icon icon={face.icon} color={face.ink} />}
+      {mark ?? <CardIconSign icon={face.icon} color={face.ink} />}
       <Text variant="heading" color={face.ink} numberOfLines={1} style={styles.name}>
         {face.name || t('Card')}
       </Text>

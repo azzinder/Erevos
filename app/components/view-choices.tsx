@@ -3,23 +3,25 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 // Appearance's two choices of how things read (his card 12-12 «Ναι, και τα δύο»): the home as a List
-// or as the People map (lib/people-map.ts), and the chats in Bubbles or as a Thread
+// as the People map (lib/people-map.ts) or as a stack of cards (lib/home-cards.ts), and the chats in Bubbles or as a Thread
 // (components/thread-row.tsx). Each is a pair of cards with a small picture of it; one line under
 // each pair says what the other one is. Not shown in Clear view, which keeps its own list and thread.
 // In a chat's own Appearance, ChatViewHere: Bubbles or Thread for that chat alone, or as the whole
 // app (#209: one chat as a Thread, the rest in Bubbles).
 
+import { router, type Href } from 'expo-router';
 import { Platform, Pressable, View } from 'react-native';
 
+import { CARD_PAINT } from '../lib/card-face';
 import { wordLines } from '../lib/clear-word';
 import { tap } from '../lib/haptics';
 import { t } from '../lib/i18n';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { type ChatView, type ChatViewHere as Here, type HomeView, type Look } from '../theme/look';
-import { SectionTitle, Text } from './ui';
+import { Button, SectionTitle, Text } from './ui';
 
-type Mini = 'list' | 'map' | 'bubbles' | 'thread';
+type Mini = 'list' | 'map' | 'stack' | 'bubbles' | 'thread';
 
 /** The small picture on a card: drawn of plain shapes in the look's colours, for the eye only. */
 function MiniPicture({ kind, colors }: { kind: Mini; colors: Colors }) {
@@ -32,6 +34,17 @@ function MiniPicture({ kind, colors }: { kind: Mini; colors: Colors }) {
           <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: i === 0 ? colors.primary : faint }} />
             <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: faint }} />
+          </View>
+        ))}
+      </View>
+    );
+  }
+  if (kind === 'stack') {
+    return (
+      <View style={[box, { padding: 0, paddingTop: 8, paddingHorizontal: 8 }]}>
+        {(['graphite', 'brick', 'petrol', 'wine'] as const).map((colour, i) => (
+          <View key={colour} style={{ height: 30, marginTop: i === 0 ? 0 : -14, borderRadius: 8, backgroundColor: CARD_PAINT[colour].ground, borderTopWidth: 1, borderColor: withAlpha('#FFFFFF', 0.3), paddingHorizontal: 7, paddingTop: 6 }}>
+            <View style={{ width: '45%', height: 4, borderRadius: 2, backgroundColor: withAlpha('#FFFFFF', 0.8) }} />
           </View>
         ))}
       </View>
@@ -139,6 +152,7 @@ export function ViewChoices({ look, setLook }: { look: Look; setLook: (patch: Pa
   const home: { key: HomeView; label: string }[] = [
     { key: 'list', label: t('List') },
     { key: 'map', label: t('People map') },
+    { key: 'stack', label: t('Stack of cards') },
   ];
   const chats: { key: ChatView; label: string }[] = [
     { key: 'bubbles', label: t('Bubbles') },
@@ -155,6 +169,14 @@ export function ViewChoices({ look, setLook }: { look: Look; setLook: (patch: Pa
       <Text variant="caption" tone="faint">
         {t('The People map shows those you spoke with lately nearer the middle. The list is always a tap away, at the top of the home screen.')}
       </Text>
+      {look.homeView === 'stack' ? (
+        <>
+          <Text variant="caption" tone="faint">
+            {t('The stack has what you choose: what is not read, a chat, the Agenda, your photos. A tap opens a card in its place.')}
+          </Text>
+          <Button title={t('Cards of the home screen')} kind="secondary" compact onPress={() => router.push('/home-cards' as Href)} />
+        </>
+      ) : null}
       <SectionTitle title={t('Chats')} />
       <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: space.sm }}>
         {chats.map((one) => (
