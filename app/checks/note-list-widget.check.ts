@@ -271,8 +271,9 @@ test('the phone says no, or is asked and never answered: no copy stays', async (
   } finally {
     mock.timers.reset();
   }
-  await widget.takeOffHome();
+  for (let i = 0; i < 200 && phone.note; i++) await new Promise((resolve) => setTimeout(resolve, 10));
   assert.equal(phone.note, null);
+  await widget.syncNoteWidget();
   assert.equal(await loadNotesWidget(here), null);
 });
 

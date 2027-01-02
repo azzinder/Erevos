@@ -132,6 +132,14 @@ test('after 30 days it goes also with the Trash never looked at: as the space op
   await old(other);
   const each = (blobs.size - before) / 3;
   assert.ok(each > 0);
+  // At once, not when the clock first says so: most open Erevos for less than that.
+  const first = startBinSweep();
+  try {
+    await until(() => blobs.size === before + 2 * each);
+  } finally {
+    first();
+  }
+  await old(space);
   const stop = startBinSweep(50);
   try {
     await until(() => blobs.size === before + 2 * each);
