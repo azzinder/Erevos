@@ -566,9 +566,9 @@ type NotesTarget = { id: string; sibling: boolean };
 // some 11 bytes a millisecond at most), a long voice message alone filling one; never two changes
 // with the same stamp apart, as a device is told up to a stamp.
 const NOTES_BATCH = 400_000;
-function notesBatches({ notes, gone, versions }: NotesChanges): { notes: Note[]; gone: { id: string; v: number }[]; v: number }[] {
+function notesBatches({ notes, gone, versions }: NotesChanges): { notes: Note[]; gone: { id: string; v: number; x?: true }[]; v: number }[] {
   const items = [...notes.map((note) => ({ v: noteStamp(note), note })), ...gone.map((g) => ({ v: g.v, gone: g }))].sort((a, b) => a.v - b.v);
-  const batches: { notes: Note[]; gone: { id: string; v: number }[]; v: number }[] = [];
+  const batches: { notes: Note[]; gone: { id: string; v: number; x?: true }[]; v: number }[] = [];
   let batch: (typeof batches)[number] | null = null;
   let size = 0;
   for (const item of items) {
@@ -3796,7 +3796,7 @@ export class Links implements Link, TakenFiles {
   // for one whose photo, file or voice message is not here (not in a backup) and has no words;
   // 'later' while the relay cannot take it.
   private async noteSaid(note: Note, offers: Map<string, FileOffer | null>, here: () => Promise<Here | null>, versions?: readonly { at: number; text: string }[]): Promise<NoteSaid | null | 'later'> {
-    const said: NoteSaid = { id: note.id, at: note.at, v: noteStamp(note), text: note.text, ...(note.due !== undefined ? { due: note.due } : {}), ...(note.every ? { every: note.every, again: note.again ?? {} } : {}), ...(note.told ? { told: true as const } : {}), ...(note.ev ? { ev: note.ev } : {}), folder: note.folder ?? '', hl: note.hl === true, ...(note.e !== undefined ? { e: note.e } : {}), ...(note.pin ? { pin: note.pin } : {}), ...(note.a ? { a: note.a } : {}), ...(note.u ? { u: note.u } : {}), ...(note.d ? { d: note.d, ...(note.da ? { da: note.da } : {}) } : {}), ...(!note.pin && versions?.length ? { h: versions.map((x) => ({ at: x.at, text: x.text })) } : {}) };
+    const said: NoteSaid = { id: note.id, at: note.at, v: noteStamp(note), text: note.text, ...(note.due !== undefined ? { due: note.due } : {}), ...(note.every ? { every: note.every, again: note.again ?? {} } : {}), ...(note.told ? { told: true as const } : {}), ...(note.ev ? { ev: note.ev } : {}), folder: note.folder ?? '', hl: note.hl === true, c: note.c ?? '', top: note.top ?? 0, ...(note.e !== undefined ? { e: note.e } : {}), ...(note.pin ? { pin: note.pin } : {}), ...(note.a ? { a: note.a } : {}), ...(note.u ? { u: note.u } : {}), ...(note.d ? { d: note.d, ...(note.da ? { da: note.da } : {}) } : {}), ...(!note.pin && versions?.length ? { h: versions.map((x) => ({ at: x.at, text: x.text })) } : {}) };
     if (note.file) {
       let offer = offers.get(note.id);
       if (offer === undefined) {
@@ -3827,7 +3827,7 @@ export class Links implements Link, TakenFiles {
   private async notesFrom(said: Extract<Envelope, { k: 'notes' }>, leave: boolean): Promise<void> {
     const came = said.list.map(
       (n): NoteCame => ({
-        note: { id: n.id, at: n.at, v: n.v, text: n.text, ...(n.due !== undefined ? { due: n.due } : {}), ...(n.every ? { every: n.every } : {}), ...(n.again ? { again: n.again } : {}), ...(n.told ? { told: true as const } : {}), ...(n.ev ? { ev: n.ev } : {}), ...(n.folder !== undefined ? { folder: n.folder } : {}), ...(n.hl !== undefined ? { hl: n.hl } : {}), ...(n.e !== undefined ? { e: n.e } : {}), ...(n.pin ? { pin: n.pin } : {}), ...(n.a ? { a: n.a } : {}), ...(n.u ? { u: n.u } : {}), ...(n.d ? { d: n.d, ...(n.da ? { da: n.da } : {}) } : {}) },
+        note: { id: n.id, at: n.at, v: n.v, text: n.text, ...(n.due !== undefined ? { due: n.due } : {}), ...(n.every ? { every: n.every } : {}), ...(n.again ? { again: n.again } : {}), ...(n.told ? { told: true as const } : {}), ...(n.ev ? { ev: n.ev } : {}), ...(n.folder !== undefined ? { folder: n.folder } : {}), ...(n.hl !== undefined ? { hl: n.hl } : {}), ...(n.c !== undefined ? { c: n.c } : {}), ...(n.top !== undefined ? { top: n.top } : {}), ...(n.e !== undefined ? { e: n.e } : {}), ...(n.pin ? { pin: n.pin } : {}), ...(n.a ? { a: n.a } : {}), ...(n.u ? { u: n.u } : {}), ...(n.d ? { d: n.d, ...(n.da ? { da: n.da } : {}) } : {}) },
         ...(n.h ? { versions: n.h } : {}),
         make: async () => {
           if (n.file) return { file: offerRef(n.file) };

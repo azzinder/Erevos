@@ -10,6 +10,7 @@ import { checkedNotePin, type NotePin } from '../lib/note-pin';
 import { checkedCalendars, type Calendars } from '../lib/calendar-links';
 import { checkedEvent, type NoteEvent } from '../lib/note-event';
 import { checkedAgain, mended, seriesOf, settle, type Again } from '../lib/note-again';
+import { isNoteColor, type NoteColor } from '../lib/note-card';
 import { isEvery, type Every } from '../lib/note-repeat';
 
 import { deleteChunks, isFileRef, type FileRef } from './attachment-files';
@@ -85,7 +86,14 @@ export type Note = {
   ev?: NoteEvent;
   /** Set apart at the top of the year it was written (#311, lib/timeline.ts): at most MAX_APART of a year are made so. */
   hl?: true;
+  /** Its card's colour (lib/note-card.ts), one of its NOTE_COLORS. */
+  c?: NoteColor;
+  /** Pinned: when, so the one pinned last is first (pinnedNotes). Not `pin`, which is its lock. */
+  top?: number;
 };
+
+/** A note in the bin: as it was, when it went there, and the earlier versions of its words. */
+export type Binned = { note: Note; at: number; versions?: NoteVersion[] };
 
 /** An earlier version of a note's words, and until when it was so (#231). */
 export type NoteVersion = { at: number; text: string };
@@ -93,8 +101,8 @@ export type NoteVersion = { at: number; text: string };
 /** Whose notes: a space's or one of its hidden places', as its key opens it. */
 export type NotesPlace = { holder: Holder; space: number; key: StoreKey };
 
-/** A note deleted, when (`v`, as a note's), and whether here (`o`). */
-type Gone = { v: number; o?: true };
+/** A note deleted, when (`v`, as a note's), and whether here (`o`); `x`: out of the bin too, on every device. */
+type Gone = { v: number; o?: true; x?: true };
 
 /** `last`: the latest stamp known here, kept so each change here is stamped after all of them. */
 // `look`: the chat's own look here (theme/look.ts), on this device only; missing while it takes the space's.
@@ -104,7 +112,10 @@ type Gone = { v: number; o?: true };
 // `agenda`: how the Agenda was last looked at here, on this device only.
 // `history`: the earlier versions of the notes' words, by note, on this device only, the latest last;
 // never of a note locked with a PIN.
-type NotesData = { notes: Note[]; gone?: Record<string, Gone>; last?: number; look?: Look; folders?: string[]; history?: Record<string, NoteVersion[]>; calendars?: Calendars; agenda?: AgendaView };
+// `bin`: the notes deleted in the last BIN_FOR_MS, here or on another of the account's devices, each
+// with its photo, file or voice message still kept, the latest last. Each device has its own.
+// `form`: how the notes show here, on this device only; cards unless it says so.
+type NotesData = { bin?: Binned[]; form?: 'chat'; notes: Note[]; gone?: Record<string, Gone>; last?: number; look?: Look; folders?: string[]; history?: Record<string, NoteVersion[]>; calendars?: Calendars; agenda?: AgendaView };
 
 /** How the Agenda shows: a list by day, three days or a week in a grid, or a month. */
 export type AgendaView = (typeof AGENDA_VIEWS)[number];
@@ -129,6 +140,11 @@ export const MAX_VERSIONS = 20;
 export const VERSIONS_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 export const MAX_VERSIONS_ALL = 400;
 export const MAX_VERSIONS_LETTERS = 300_000;
+/** How long a deleted note stays in the bin, and the most there, the latest. */
+export const BIN_FOR_MS = 30 * 24 * 60 * 60 * 1000;
+export const MAX_BIN = 500;
+/** The most the drawings in the bin hold together: past it the oldest go sooner, never the one just deleted. */
+export const MAX_DRAWN_BIN = 2_000_000;
 /** The most a place's drawings hold together, packed (lib/drawing.ts): the notes are read and written whole. */
 export const MAX_DRAWN_ALL = 6_000_000;
 
@@ -192,12 +208,13 @@ function isNote(value: unknown): value is Note {
     (v.kv === undefined || (Array.isArray(v.kv) && v.kv.length === 2 && v.kv.every((x) => typeof x === 'string' && /^[0-9a-f]{16}$/.test(x)))) &&
     (v.d === undefined || (isPacked(v.d) && !v.file && !v.voice && !v.pin)) &&
     (v.da === undefined || isAncestry(v.da)) &&
-    (v.hl === undefined || v.hl === true)
+    (v.hl === undefined || v.hl === true) &&
+    (v.top === undefined || time(v.top))
   );
 }
 
 /** Only a note's own fields, those it has. */
-function clean({ id, at, text, file, voice, due, every, again, told, folder, v, o, e, pin, a, u, k, kv, d, da, ev, hl }: Note): Note {
+function clean({ id, at, text, file, voice, due, every, again, told, folder, v, o, e, pin, a, u, k, kv, d, da, ev, hl, c, top }: Note): Note {
   const event = due !== undefined && ev !== undefined ? checkedEvent(ev) : null;
   const more = due !== undefined && every && again !== undefined ? checkedAgain(again) : null;
   return {
@@ -223,6 +240,9 @@ function clean({ id, at, text, file, voice, due, every, again, told, folder, v, 
     ...(event ? { ev: event } : {}),
     // Of the notes of the Timeline, which has no events.
     ...(hl && !event ? { hl } : {}),
+    // Of the cards, which show no events; a colour this version does not know is left out, the note staying.
+    ...(isNoteColor(c) && !event ? { c } : {}),
+    ...(top !== undefined && !event ? { top } : {}),
   };
 }
 
@@ -293,7 +313,7 @@ function checkedGone(value: unknown): Record<string, Gone> | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const gone = Object.entries(value as Record<string, unknown>).flatMap(([id, g]): [string, Gone][] => {
     const v = g as Partial<Gone> | null;
-    return ID.test(id) && time(v?.v) ? [[id, { v: v.v, ...(v.o === true ? { o: true as const } : {}) }]] : [];
+    return ID.test(id) && time(v?.v) ? [[id, { v: v.v, ...(v.o === true ? { o: true as const } : {}), ...(v.x === true ? { x: true as const } : {}) }]] : [];
   });
   return gone.length > 0 ? latestGone(Object.fromEntries(gone)) : undefined;
 }
@@ -304,13 +324,27 @@ function latestGone(gone: Record<string, Gone>): Record<string, Gone> {
   return all.length <= MAX_GONE ? gone : Object.fromEntries(all.sort((a, b) => b[1].v - a[1].v).slice(0, MAX_GONE));
 }
 
+// The bin as kept; those past their time stay in it until swept (sweepBin), which deletes their files too.
+function checkedBin(value: unknown, notes: readonly Note[]): Binned[] {
+  if (!Array.isArray(value)) return [];
+  const here = new Set(notes.map((note) => note.id));
+  return value.flatMap((one): Binned[] => {
+    const b = one as Partial<Binned> | null;
+    if (!b || !isNote(b.note) || !time(b.at) || here.has(b.note.id)) return [];
+    here.add(b.note.id);
+    const versions = !b.note.pin && Array.isArray(b.versions) ? b.versions.filter(isVersion).slice(-MAX_VERSIONS).map(({ at, text }) => ({ at, text })) : [];
+    return [{ note: clean(b.note), at: b.at, ...(versions.length > 0 ? { versions } : {}) }];
+  });
+}
+
 function checked(value: unknown): NotesData {
-  const v = value as { notes?: unknown; gone?: unknown; last?: unknown; look?: unknown; folders?: unknown; history?: unknown; calendars?: unknown; agenda?: unknown } | null;
+  const v = value as { bin?: unknown; form?: unknown; notes?: unknown; gone?: unknown; last?: unknown; look?: unknown; folders?: unknown; history?: unknown; calendars?: unknown; agenda?: unknown } | null;
   const notes = Array.isArray(v?.notes) ? v.notes.filter(isNote) : [];
   const gone = checkedGone(v?.gone);
   const look = v?.look && typeof v.look === 'object' && !Array.isArray(v.look) ? checkedLook(v.look) : null;
   const folders = Array.isArray(v?.folders) ? [...new Set(v.folders.map(folderName).filter(Boolean))].slice(0, MAX_FOLDERS) : [];
   const kept = notes.slice(-MAX_NOTES).map(clean);
+  const bin = checkedBin(v?.bin, kept);
   const history = v?.history && typeof v.history === 'object' && !Array.isArray(v.history) ? keptHistory(v.history as Record<string, NoteVersion[]>, kept) : undefined;
   return {
     notes: kept,
@@ -321,6 +355,8 @@ function checked(value: unknown): NotesData {
     ...(folders.length > 0 ? { folders } : {}),
     ...(v?.calendars ? { calendars: checkedCalendars(v.calendars) } : {}),
     ...(isAgendaView(v?.agenda) ? { agenda: v.agenda } : {}),
+    ...(bin.length > 0 ? { bin } : {}),
+    ...(v?.form === 'chat' ? { form: 'chat' as const } : {}),
   };
 }
 
@@ -401,6 +437,20 @@ export function keepAgendaView(place: NotesPlace, agenda: AgendaView): Promise<v
     const { holder, space, key } = place;
     const data = await store.load(holder, space, key);
     if ((data.agenda ?? 'list') !== agenda) await store.save(holder, space, key, { ...data, agenda });
+  });
+}
+
+/** Whether a place's notes show as cards here, or as a chat. */
+export async function loadNotesForm({ holder, space, key }: NotesPlace): Promise<'cards' | 'chat'> {
+  return (await store.load(holder, space, key)).form ?? 'cards';
+}
+
+/** Keeps how they show, on this device only. */
+export function keepNotesForm(place: NotesPlace, form: 'cards' | 'chat'): Promise<void> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const { form: was, ...data } = await store.load(holder, space, key);
+    if ((was ?? 'cards') !== form) await store.save(holder, space, key, form === 'chat' ? { ...data, form } : data);
   });
 }
 
@@ -687,6 +737,140 @@ export function removeNote(place: NotesPlace, id: string): Promise<Note | null> 
   });
 }
 
+// ---- The bin ----
+
+/** The files of notes let go of for good. */
+async function dropFiles(notes: readonly Note[]): Promise<void> {
+  for (const note of notes) {
+    if (note.file && !note.file.from) await deleteChunks(note.file.id, note.file.count).catch(() => undefined);
+    if (note.voice) await deleteClip(note.voice.id).catch(() => undefined);
+  }
+}
+
+/** `bin` with `came` last, and those it has no more room or time for. */
+function binWith(bin: readonly Binned[] | undefined, came: readonly Binned[], now: number): { bin: Binned[]; out: Note[] } {
+  const ids = new Set(came.map((one) => one.note.id));
+  const all = [...(bin ?? []).filter((one) => !ids.has(one.note.id)), ...came];
+  const keep: Binned[] = [];
+  const out: Note[] = [];
+  let drawn = 0;
+  for (const one of [...all].reverse()) {
+    const d = one.note.d?.length ?? 0;
+    if (now - one.at > BIN_FOR_MS || keep.length >= MAX_BIN || (d > 0 && drawn > 0 && drawn + d > MAX_DRAWN_BIN)) out.push(one.note);
+    else {
+      keep.push(one);
+      drawn += d;
+    }
+  }
+  return { bin: keep.reverse(), out };
+}
+
+/**
+ * Puts a note in the bin, with its photo, file or voice message and its earlier versions; the
+ * account's other devices hear it is deleted, and put theirs in their own. An event has no bin: it
+ * is deleted (removeNote). The note, or null when it was gone.
+ */
+export function binNote(place: NotesPlace, id: string, now = Date.now()): Promise<Note | null> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    const note = data.notes.find((one) => one.id === id);
+    if (!note || note.ev) return null;
+    const v = stampNow(data);
+    const { [id]: versions, ...history } = data.history ?? {};
+    const { bin, out } = binWith(data.bin, [{ note, at: now, ...(versions?.length ? { versions } : {}) }], now);
+    await store.save(holder, space, key, { ...data, notes: data.notes.filter((one) => one !== note), gone: latestGone({ ...data.gone, [id]: { v, o: true } }), last: v, history, bin });
+    written(place);
+    await dropFiles(out);
+    return note;
+  });
+}
+
+/** The notes in the bin, the one deleted last first; those past their time are deleted for good. */
+export function loadBin(place: NotesPlace, now = Date.now()): Promise<Binned[]> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    if (!data.bin) return [];
+    const { bin, out } = binWith(data.bin, [], now);
+    if (out.length > 0) {
+      await store.save(holder, space, key, { ...data, bin });
+      await dropFiles(out);
+    }
+    return [...bin].reverse();
+  });
+}
+
+/**
+ * Brings a note back from the bin, in its place by when it was written, here and on the account's
+ * other devices. Its reminder, if its time went by in the bin, does not come now: one that comes
+ * again waits for its next time. Null when it is not there; throws when there is no room.
+ */
+export function restoreNote(place: NotesPlace, id: string, now = Date.now()): Promise<Note | null> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    const one = data.bin?.find((b) => b.note.id === id);
+    if (!one) return null;
+    if (data.notes.length >= MAX_NOTES) throw new TooManyNotesError();
+    if (one.note.d && drawnAll(data.notes) + one.note.d.length > MAX_DRAWN_ALL) throw new TooMuchDrawnError();
+    const v = stampNow(data);
+    let back: Note = { ...one.note, v, o: true };
+    if (isDue(back, now)) {
+      const series = seriesOf(back);
+      const next = series ? settle(series, back.ev, now) : null;
+      back = next ? { ...back, due: next.due, again: next.again, ...(next.told ? { told: true as const } : {}) } : { ...back, told: true };
+    }
+    back = clean(back);
+    const after = data.notes.findIndex((n) => n.at > back.at);
+    const notes = after < 0 ? [...data.notes, back] : [...data.notes.slice(0, after), back, ...data.notes.slice(after)];
+    const { [id]: _gone, ...gone } = data.gone ?? {};
+    await store.save(holder, space, key, { ...data, notes, gone, last: v, bin: data.bin!.filter((b) => b !== one), ...(one.versions ? { history: { ...data.history, [id]: one.versions } } : {}) });
+    written(place);
+    return back;
+  });
+}
+
+/** Deletes notes in the bin for good, `ids` or all: here, and from the bins of the account's other devices. */
+export function emptyBin(place: NotesPlace, ids?: readonly string[]): Promise<void> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    const out = (data.bin ?? []).filter((b) => !ids || ids.includes(b.note.id));
+    if (out.length === 0) return;
+    // Each deletion said again, later than the first, so a device that heard that one hears this too.
+    let v = stampNow(data) - 1;
+    const gone = { ...data.gone };
+    for (const { note } of out) gone[note.id] = { v: ++v, o: true, x: true };
+    await store.save(holder, space, key, { ...data, gone: latestGone(gone), last: v, bin: data.bin!.filter((b) => !out.includes(b)) });
+    written(place);
+    await dropFiles(out.map((b) => b.note));
+  });
+}
+
+/** Gives a note's card a colour (null: none), pins it, or takes its pin off. The note, or null when it is gone or is an event. */
+export function setNoteCard(place: NotesPlace, id: string, { color, pinned }: { color?: NoteColor | null; pinned?: boolean }, now = Date.now()): Promise<Note | null> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    const kept = data.notes.find((note) => note.id === id);
+    if (!kept || kept.ev) return null;
+    const c = color === undefined ? kept.c : (color ?? undefined);
+    const top = pinned === undefined || pinned === (kept.top !== undefined) ? kept.top : pinned ? now : undefined;
+    if (c === kept.c && top === kept.top) return kept;
+    const v = stampNow(data);
+    const note = clean({ ...kept, c, top, v, o: true });
+    await store.save(holder, space, key, { ...data, notes: data.notes.map((one) => (one === kept ? note : one)), last: v });
+    written(place);
+    return note;
+  });
+}
+
+/** The pinned notes of `notes`, the one pinned last first. */
+export function pinnedNotes(notes: readonly Note[]): Note[] {
+  return notes.filter((note) => note.top !== undefined && !note.ev).sort((a, b) => b.top! - a.top! || (a.id < b.id ? -1 : 1));
+}
+
 /** A year has MAX_APART notes set apart already: nothing was kept. */
 export class TooManyApartError extends Error {
   constructor(year: number) {
@@ -792,7 +976,7 @@ function tellCame(place: NotesPlace, changed: Note[], gone: string[]): void {
 
 /** What changed of a place's notes, for another device: notes as they are, and those deleted, with when. */
 /** `versions`: of each note told, not locked, its latest earlier versions (MAX_VERSIONS_SAID), by note. */
-export type NotesChanges = { notes: Note[]; gone: { id: string; v: number }[]; versions?: Record<string, NoteVersion[]> };
+export type NotesChanges = { notes: Note[]; gone: { id: string; v: number; x?: true }[]; versions?: Record<string, NoteVersion[]> };
 
 /**
  * What of a place's notes goes to a device told up to the stamp `since`: with `all`, every note and
@@ -805,7 +989,7 @@ export async function notesSince({ holder, space, key }: NotesPlace, since: numb
   const notes = data.notes.filter((note) => newer(stampOf(note), note.o)).sort((a, b) => stampOf(a) - stampOf(b));
   const gone = Object.entries(data.gone ?? {})
     .filter(([, g]) => newer(g.v, g.o))
-    .map(([id, g]) => ({ id, v: g.v }))
+    .map(([id, g]) => ({ id, v: g.v, ...(g.x ? { x: true as const } : {}) }))
     .sort((a, b) => a.v - b.v);
   // Their earlier versions go with them, so every device keeps the same (#231, from 3.x).
   const versions: Record<string, NoteVersion[]> = {};
@@ -817,7 +1001,7 @@ export async function notesSince({ holder, space, key }: NotesPlace, since: numb
 }
 
 /** A note as another device says it: its fields, stamped (`v`), and how to make its photo, file or voice message here, asked only for one not kept yet. */
-export type NoteCame = { note: Omit<Note, 'file' | 'voice' | 'o' | 'hl'> & { v: number; hl?: boolean }; make: () => Promise<Pick<Note, 'file' | 'voice'>>; versions?: NoteVersion[] };
+export type NoteCame = { note: Omit<Note, 'file' | 'voice' | 'o' | 'hl' | 'c'> & { v: number; hl?: boolean; c?: NoteColor | '' }; make: () => Promise<Pick<Note, 'file' | 'voice'>>; versions?: NoteVersion[] };
 
 /**
  * Takes what another device said of a place's notes: of each note and each deletion, the later
@@ -843,7 +1027,7 @@ export function leftFolders(kept: readonly string[], notes: readonly Note[], lef
   return [...new Set(out)];
 }
 
-export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: string; v: number }[]): Promise<{ changed: Note[]; gone: string[] }> {
+export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: string; v: number; x?: true }[], now = Date.now()): Promise<{ changed: Note[]; gone: string[] }> {
   return change(place, async () => {
     const { holder, space, key } = place;
     const data = await store.load(holder, space, key);
@@ -852,21 +1036,35 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
     let last = data.last ?? 0;
     const changed: Note[] = [];
     const removed: Note[] = [];
+    // Deleted there: into this device's bin too. Out of the bin there, out of this one (`purged`).
+    let bin = [...(data.bin ?? [])];
+    const binned: Binned[] = [];
+    const purged: Note[] = [];
     // The folders notes left, by another device's change, and where they went.
     const left = new Map<string, Set<string>>();
     let history = data.history;
     // The notes whose words were joined here from both devices' changes (lib/note-merge.ts): changes made here now, which go back.
     const joined = new Set<string>();
-    for (const { id, v } of deleted) {
+    for (const { id, v, x } of deleted) {
       last = Math.max(last, v);
       if ((gone[id]?.v ?? -1) >= v) continue;
-      gone[id] = { v };
+      gone[id] = { v, ...(x ? { x } : {}) };
       const kept = notes.find((note) => note.id === id);
       if (kept && stampOf(kept) < v) {
         notes = notes.filter((note) => note !== kept);
         removed.push(kept);
+        if (x || kept.ev) purged.push(kept);
+        else binned.push({ note: kept, at: now, ...(!kept.pin && history?.[id]?.length ? { versions: history[id] } : {}) });
+      }
+      const old = x ? bin.find((b) => b.note.id === id) : undefined;
+      if (old) {
+        bin = bin.filter((b) => b !== old);
+        purged.push(old.note);
       }
     }
+    const settled = binWith(bin, binned, now);
+    bin = settled.bin;
+    purged.push(...settled.out);
     for (const { note, make } of came) {
       last = Math.max(last, note.v);
       if ((gone[note.id]?.v ?? -1) >= note.v) continue;
@@ -922,7 +1120,10 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
         // An event's fields: none said, as a device from before the Agenda never does, leaves them as kept while it still has a time.
         ev: note.ev ?? kept?.ev,
         // Set apart or not, as said; a device from before says nothing, and leaves it as kept.
-        hl: (note.hl ?? kept?.hl) || undefined });
+        hl: (note.hl ?? kept?.hl) || undefined,
+        // Its card's colour ('' for none) and its pin (0 for none), the same.
+        c: (note.c ?? kept?.c) || undefined,
+        top: (note.top ?? kept?.top) || undefined });
       if (copy) {
         // Right after the one it came from; a change made here, which goes to the other devices.
         notes = [...notes.slice(0, at + 1), copy, ...notes.slice(at + 1)];
@@ -986,7 +1187,14 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
         continue;
       }
       if (notes.length >= MAX_NOTES) continue;
-      const made = clean({ id: note.id, at: note.at, ...words, ...(await make()) } as Note);
+      // Brought back there from the bin: out of this one too, its photo, file or voice message the one kept here.
+      const old = bin.find((b) => b.note.id === note.id);
+      if (old) {
+        bin = bin.filter((b) => b !== old);
+        if (old.versions && !note.pin) history = { ...history, [note.id]: old.versions };
+      }
+      const held = old?.note.voice ? { voice: old.note.voice } : old?.note.file && !old.note.file.from ? { file: old.note.file } : null;
+      const made = clean({ id: note.id, at: note.at, ...words, ...(held ?? (await make())) } as Note);
       // In its place by when it was written.
       const after = notes.findIndex((n) => n.at > made.at);
       notes = after < 0 ? [...notes, made] : [...notes.slice(0, after), made, ...notes.slice(after)];
@@ -1004,7 +1212,7 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
         versionsCame = true;
       }
     }
-    if (changed.length === 0 && removed.length === 0 && !versionsCame && last === (data.last ?? 0) && JSON.stringify(gone) === JSON.stringify(data.gone ?? {})) return { changed, gone: [] };
+    if (changed.length === 0 && removed.length === 0 && !versionsCame && last === (data.last ?? 0) && purged.length === 0 && JSON.stringify(gone) === JSON.stringify(data.gone ?? {})) return { changed, gone: [] };
     // Each note joined here is a change made here, stamped after all known.
     for (const id of joined) {
       const at = notes.findIndex((n) => n.id === id);
@@ -1026,12 +1234,11 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       ...(data.agenda ? { agenda: data.agenda } : {}),
       ...(folders.length > 0 ? { folders } : {}),
       ...(versions ? { history: versions } : {}),
+      ...(bin.length > 0 ? { bin } : {}),
+      ...(data.form ? { form: data.form } : {}),
     });
     if (joined.size > 0) written(place);
-    for (const note of removed) {
-      if (note.file && !note.file.from) await deleteChunks(note.file.id, note.file.count).catch(() => undefined);
-      if (note.voice) await deleteClip(note.voice.id).catch(() => undefined);
-    }
+    await dropFiles(purged);
     const ids = removed.map((note) => note.id);
     if (changed.length > 0 || ids.length > 0) tellCame(place, changed, ids);
     return { changed, gone: ids };

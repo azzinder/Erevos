@@ -7,8 +7,9 @@ import { currentSpace } from '../lock/keys';
 import { plural } from './i18n';
 import { type Every } from './note-repeat';
 import { toggleCheck } from './note-text';
-import { addFolder, addNote, addNotes, changeFolder, changeNote, editNote, isDue, noteHistory, setNoteApart, setNotePin, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, setDrawing, type Note, type NotesPlace, type NoteVersion } from '../lock/myself-data';
+import { addFolder, addNote, addNotes, changeFolder, changeNote, editNote, binNote, emptyBin, isDue, keepNotesForm, loadBin, loadNotesForm, noteHistory, restoreNote, setNoteCard, setNoteApart, setNotePin, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, setDrawing, type Note, type Binned, type NotesPlace, type NoteVersion } from '../lock/myself-data';
 import type { Look } from '../theme/look';
+import type { NoteColor } from './note-card';
 import type { NotePin } from './note-pin';
 
 // Chat with myself and its reminders (app/myself.tsx, and Remind me on the home screen): the open
@@ -32,7 +33,7 @@ export type NotesAt = { place: NotesPlace; arm: boolean };
 const spaceNotes = (): NotesAt => ({ place: myselfPlace(), arm: true });
 
 export { isDue, isWaiting, notesSummary } from '../lock/myself-data';
-export type { Note, NoteVersion };
+export type { Binned, Note, NoteColor, NoteVersion };
 
 const listeners = new Set<() => void>();
 
@@ -152,11 +153,46 @@ export function versionsOf(id: string, at = spaceNotes()): Promise<NoteVersion[]
   return noteHistory(at.place, id);
 }
 
+/** Deletes a note for good, not by way of the bin: an event, which has none. */
 export async function deleteNote(id: string, at = spaceNotes()): Promise<void> {
   device?.forgetReminder?.(id);
   await removeNote(at.place, id);
   changed();
 }
+
+/** Puts a note in the bin, from where it can be brought back for 30 days (lock/myself-data.ts). */
+export async function toBin(id: string, at = spaceNotes()): Promise<void> {
+  if (await binNote(at.place, id)) device?.forgetReminder?.(id);
+  changed();
+}
+
+/** The notes in the bin, the one deleted last first. */
+export const notesBin = (at = spaceNotes()): Promise<Binned[]> => loadBin(at.place);
+
+/** Brings a note back from the bin, its reminder too if it is still to come; null when it is not there. */
+export async function fromBin(id: string, at = spaceNotes()): Promise<Note | null> {
+  const note = await restoreNote(at.place, id);
+  if (note && at.arm && isWaiting(note)) device?.remind?.(note.id, note.due!);
+  changed();
+  return note;
+}
+
+/** Deletes notes in the bin for good, `ids` or all. */
+export async function dropBin(ids?: readonly string[], at = spaceNotes()): Promise<void> {
+  await emptyBin(at.place, ids);
+  changed();
+}
+
+/** Gives a note's card a colour (null: none), or pins it or not. */
+export async function setCard(id: string, card: { color?: NoteColor | null; pinned?: boolean }, at = spaceNotes()): Promise<Note | null> {
+  const note = await setNoteCard(at.place, id, card);
+  changed();
+  return note;
+}
+
+/** Whether the notes show as cards here, or as a chat. */
+export const notesForm = (at = spaceNotes()): Promise<'cards' | 'chat'> => loadNotesForm(at.place);
+export const setNotesForm = (form: 'cards' | 'chat', at = spaceNotes()): Promise<void> => keepNotesForm(at.place, form);
 
 // Folders (lock/myself-data.ts): each note in one or in none; the chat shows them all, or one folder's.
 

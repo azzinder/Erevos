@@ -12,6 +12,7 @@ import { isPacked } from './drawing';
 import { checkedNotePin, type NotePin } from './note-pin';
 import { checkedAgain, type Again } from './note-again';
 import { checkedEvent, type NoteEvent } from './note-event';
+import { isNoteColor, type NoteColor } from './note-card';
 import { isEvery, type Every } from './note-repeat';
 import { offerRef, readOffer, type FileFrom, type FileOffer } from './attachments';
 import { carriedOf, checkedChoices, editableWords, MAX_EDIT, previewAfterEdit } from './chat-parts';
@@ -109,7 +110,7 @@ export type Envelope =
   | { k: 'way'; c: string; dv?: number; list?: DeviceList; qk?: string; lk?: Record<string, string> }
   | { k: 'came'; c: string; got: string[] }
   | ({ k: 'accounts' } & GivenAccounts)
-  | { k: 'notes'; list: NoteSaid[]; gone: { id: string; v: number }[]; keep?: true }
+  | { k: 'notes'; list: NoteSaid[]; gone: { id: string; v: number; x?: true }[]; keep?: true }
   // `p`: the phone asks a device whether it has everything sealed for it before this (`had`, the
   // same `p` back), so its screen says «the same» only once the device said so (My devices, 12-13).
   | { k: 'here'; p?: number }
@@ -152,7 +153,7 @@ export type Envelope =
  * waits on the relay, or its voice message's sound, base64. With `keep` on the envelope, the photos
  * and files stay on the relay for the other devices that take them too, until they expire there.
  */
-export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; again?: Again; told?: true; folder?: string; e?: number; pin?: NotePin; a?: string[]; u?: string; file?: FileOffer; voice?: { ms: number; data: string }; d?: string; da?: string[]; h?: { at: number; text: string }[]; ev?: NoteEvent; hl?: boolean };
+export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; again?: Again; told?: true; folder?: string; e?: number; pin?: NotePin; a?: string[]; u?: string; file?: FileOffer; voice?: { ms: number; data: string }; d?: string; da?: string[]; h?: { at: number; text: string }[]; ev?: NoteEvent; hl?: boolean; c?: NoteColor | ''; top?: number };
 
 /** The most notes, and deletions, one envelope says. */
 export const MAX_NOTES_SAID = 5000;
@@ -207,6 +208,9 @@ function checkedNoteSaid(value: unknown): NoteSaid | null {
     ...(event ? { ev: event } : {}),
     // Set apart in its year or not (#311); a device from before says nothing, and leaves it as it is.
     ...(typeof v.hl === 'boolean' ? { hl: v.hl } : {}),
+    // Its card's colour, '' for none, and when it was pinned, 0 for not (#314); a device from before says neither, and leaves both.
+    ...(v.c === '' || isNoteColor(v.c) ? { c: v.c } : {}),
+    ...(isTime(v.top) ? { top: v.top } : {}),
   };
 }
 
@@ -604,7 +608,7 @@ function checkedEnvelope(v: Json): Envelope | null {
     case 'notes': {
       const list = Array.isArray(v.list) ? v.list.map(checkedNoteSaid).filter((n): n is NoteSaid => n !== null).slice(0, MAX_NOTES_SAID) : [];
       const gone = Array.isArray(v.gone)
-        ? v.gone.filter((g): g is { id: string; v: number } => isObject(g) && isText(g.id) && NOTE_ID.test(g.id) && isTime(g.v)).map((g) => ({ id: g.id, v: g.v })).slice(0, MAX_NOTES_SAID)
+        ? v.gone.filter((g): g is { id: string; v: number } => isObject(g) && isText(g.id) && NOTE_ID.test(g.id) && isTime(g.v)).map((g) => ({ id: g.id, v: g.v, ...((g as Json).x === true ? { x: true as const } : {}) })).slice(0, MAX_NOTES_SAID)
         : [];
       return { k: 'notes', list, gone, ...(v.keep === true ? { keep: true as const } : {}) };
     }
