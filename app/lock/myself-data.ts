@@ -325,7 +325,7 @@ function latestGone(gone: Record<string, Gone>): Record<string, Gone> {
   return all.length <= MAX_GONE ? gone : Object.fromEntries(all.sort((a, b) => b[1].v - a[1].v).slice(0, MAX_GONE));
 }
 
-// The bin as kept; those past their time stay in it until swept (sweepBin), which deletes their files too.
+// The bin as kept; those past their time stay in it until swept (binWith), which says whose files go too.
 function checkedBin(value: unknown, notes: readonly Note[]): Binned[] {
   if (!Array.isArray(value)) return [];
   const here = new Set(notes.map((note) => note.id));
@@ -802,7 +802,10 @@ export function binNote(place: NotesPlace, id: string, now = Date.now()): Promis
   });
 }
 
-/** The notes in the bin, the one deleted last first; those past their time are deleted for good. */
+/**
+ * The notes in the bin, the one deleted last first; those past their time are deleted for good. Run
+ * also with the bin never looked at, as its space or hidden chats open (lib/note-bin-sweep.ts).
+ */
 export function loadBin(place: NotesPlace, now = Date.now()): Promise<Binned[]> {
   return change(place, async () => {
     const { holder, space, key } = place;

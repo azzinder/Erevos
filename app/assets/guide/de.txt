@@ -376,7 +376,7 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
 - **Auf dem Home-Bildschirm** (Android): Diese Wahl im Menü einer Notiz legt nur diese Notiz als Widget auf den Home-Bildschirm
   des Telefons, wo du ihre Kästchen abhakst, ohne Erevos zu öffnen. Erevos fragt vorher: Wer deinen Bildschirm sieht, liest sie,
   und ihr Text bleibt unverschlüsselt auf dem Telefon, damit das Widget ihn zeigen kann. Was du dort abhakst, kommt in die
-  Notiz, sobald ihr Bereich das nächste Mal offen ist. Mit PIN gesperrt, gelöscht oder über ihr Menü entfernt, verschwindet sie
+  Notiz, sobald ihr Bereich das nächste Mal offen ist. Die Notiz bleibt dort, auch wenn ein anderer Bereich offen ist. Mit PIN gesperrt, gelöscht oder über ihr Menü entfernt, verschwindet sie
   sofort von dort, und auch das Löschen von allem nimmt sie weg. Notizen mit PIN und Notizen versteckter Chats werden nie
   angeboten.
 - **Ordner:** **⋯** → **Neuer Ordner** legt einen an. Dann erscheinen über den Notizen Tabs:

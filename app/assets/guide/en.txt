@@ -339,7 +339,7 @@ with chats.
 - **On the home screen** (Android): this choice in a note's menu puts that one note on the phone's home screen, as a
   widget, where you tick its boxes without opening Erevos. Erevos asks first: whoever sees your screen reads it, and its words
   are kept on the phone not encrypted, for the widget to show them. What you tick there goes into the note the next time its
-  space is open. Locked with a PIN, deleted, or taken off from its menu, it goes from there at once, and **Wipe
+  space is open. The note stays there while another space is open too. Locked with a PIN, deleted, or taken off from its menu, it goes from there at once, and **Wipe
   everything now** takes it off too. Notes with a PIN and notes of hidden chats are never offered.
 - **Folders:** **⋯** → **New folder** makes one. Then tabs show above the notes: **All
   notes**, and one for each folder, which shows only what is in it; what you write, send or record while a folder is

@@ -357,7 +357,7 @@ foto, file e messaggi vocali, come per le chat.
 - **Nella schermata Home** (Android): questa scelta nel menu di una nota mette solo quella nota nella schermata Home del telefono,
   come widget, dove spunti le caselle senza aprire Erevos. Erevos chiede prima: la legge chi vede il tuo schermo, e il suo testo
   resta sul telefono non cifrato, perché il widget lo mostri. Ciò che spunti lì entra nella nota la prossima volta che il suo
-  spazio è aperto. Bloccata con un PIN, eliminata o tolta dal suo menu, sparisce subito da lì, e anche cancellare tutto la
+  spazio è aperto. La nota resta lì anche con un altro spazio aperto. Bloccata con un PIN, eliminata o tolta dal suo menu, sparisce subito da lì, e anche cancellare tutto la
   toglie. Le note con PIN e quelle delle chat nascoste non vengono mai offerte.
 - **Cartelle:** **⋯** → **Nuova cartella** ne crea una. Sopra le note compaiono
   allora delle schede: **Tutte**, e una per ogni cartella, che mostra solo ciò che contiene; ciò che scrivi, invii o

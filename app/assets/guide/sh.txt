@@ -348,7 +348,7 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
 - **Na početnom ekranu** (Android): ovaj izbor u meniju bilješke stavlja samo tu bilješku na početni ekran telefona, kao widget,
   gdje označavate njene kućice bez otvaranja Erevosa. Erevos prvo pita: čita je svako ko vidi vaš ekran, a njen tekst ostaje na
   telefonu nešifrovan, da bi ga widget prikazao. Ono što tamo označite ulazi u bilješku sljedeći put kad je njen prostor
-  otvoren. Zaključana PIN-om, obrisana ili uklonjena iz svog menija, odmah nestaje odatle, a uklanja je i brisanje svega.
+  otvoren. Bilješka ostaje tamo i kad je otvoren drugi prostor. Zaključana PIN-om, obrisana ili uklonjena iz svog menija, odmah nestaje odatle, a uklanja je i brisanje svega.
   Bilješke s PIN-om i bilješke skrivenih razgovora se nikad ne nude.
 - **Folderi:** **⋯** → **Novi folder** pravi jedan. Tada se iznad bilješki prikazuju
   kartice: **Sve**, i po jedna za svaki folder, koja prikazuje samo ono što je u njemu; ono što napišete, pošaljete

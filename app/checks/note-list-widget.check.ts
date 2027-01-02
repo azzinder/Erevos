@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
-import { beforeEach, test } from 'node:test';
+import { beforeEach, mock, test } from 'node:test';
 
 import './device-memory';
 import { blobs, files } from './files-memory';
@@ -171,10 +171,13 @@ test('deleted, locked or emptied, the copy goes, and its ticks are let go of', a
 test('taken off from its menu, twice: gone, and the note as it was', async () => {
   const one = await addNote(here, note(LIST));
   await widget.putOnHome(one);
+  phone.press('milk');
   await Promise.all([widget.takeOffHome(), widget.takeOffHome()]);
+  // What was ticked there and not heard of yet is in the note; none of its words stay behind.
+  assert.deepEqual(phone.ticks, []);
   assert.equal(phone.note, null);
   assert.equal(await widget.noteOnHome(), null);
-  assert.equal(await kept(one.id), LIST);
+  assert.equal(await kept(one.id), 'Shop\n- [x] milk\n- [x] bread\n- [ ] milk');
 });
 
 test('another space open leaves it, and hears none of its ticks; they wait for its own', async () => {
@@ -209,16 +212,66 @@ test("another space's note put in its place: this one's ticks still come in, and
   assert.equal(phone.note?.id, other.id);
 });
 
+test('a space that stops opening: its note and its ticks go, before the password does; the open space keeps its own', async () => {
+  const mine = key;
+  open(1, randomBytes(32));
+  const second = await addNote(here, note(LIST));
+  await widget.putOnHome(second);
+  phone.press('milk');
+  open(0, mine);
+  const one = await addNote(here, note(LIST));
+  // Twice, and with nothing there: no harm.
+  await widget.dropOthersNote();
+  await widget.dropOthersNote();
+  assert.equal(phone.note, null);
+  assert.equal(phone.ticks.length, 0);
+  // The open space's own stays, its ticks too; those of another it took the place of go.
+  await widget.putOnHome(one);
+  phone.press('milk');
+  phone.ticks.push({ n: ++phone.count, id: second.id, text: 'bread', nth: 0, done: false });
+  await widget.dropOthersNote();
+  assert.equal(phone.note!.id, one.id);
+  assert.deepEqual(phone.ticks.map((tick) => tick.id), [one.id]);
+  // It does not go: said, so that the password stays (app/security.tsx).
+  open(1, randomBytes(32));
+  const { ticks } = phone;
+  Object.defineProperty(phone, 'ticks', { configurable: true, get: () => ticks, set: () => { throw new Error('full'); } });
+  try {
+    await assert.rejects(widget.dropOthersNote());
+  } finally {
+    Object.defineProperty(phone, 'ticks', { configurable: true, writable: true, enumerable: true, value: ticks });
+  }
+  const security = read('app/security.tsx');
+  for (const goes of ['removePasswordLock', 'removeSecondPassword']) {
+    const before = security.slice(0, security.indexOf(`await ${goes}(space`));
+    assert.match(before.slice(before.lastIndexOf('async function ')), /try \{\n\s+await dropOthersNote\(\);\n\s+\} catch \{\n\s+return setNote\(t\('Not saved\. Try again\.'\)\);/);
+  }
+  // A new second password in place of one there was: another space with another key, so that one opens no more.
+  const replaced = security.slice(security.indexOf("} else if (editing === 'second') {"), security.indexOf('await setLockPassword(next, password, nextKey)'));
+  assert.match(replaced, /try \{\n\s+await dropOthersNote\(\);\n\s+\} catch \{\n\s+throw new Error\(t\('Not saved\. Try again\.'\)\);/);
+  assert.equal(security.match(/await dropOthersNote\(\)/g)?.length, 3);
+  // A backup restored: the spaces are its own from then on.
+  assert.match(read('lock/backup.ts'), /await discardTapes\(\)[^\n]*\n[^\n]*\n\s+try \{\n\s+dropListNotes\(null\);/);
+});
+
 test('the phone says no, or is asked and never answered: no copy stays', async () => {
   const one = await addNote(here, note(LIST));
   phone.how = 'no';
   assert.equal(await widget.putOnHome(one), 'no');
   assert.equal(await loadNotesWidget(here), null);
   phone.how = 'asked';
-  assert.equal(await widget.putOnHome(one), 'asked');
-  await widget.syncNoteWidget();
-  assert.equal(phone.note?.id, one.id);
-  await widget.syncNoteWidget(() => Date.now() + widget.ASKED_MS + 1000);
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    assert.equal(await widget.putOnHome(one), 'asked');
+    await widget.syncNoteWidget();
+    assert.equal(phone.note?.id, one.id);
+    // It is looked at again by itself once its time is over; here that time went by.
+    phone.at -= widget.ASKED_MS + 1000;
+    mock.timers.tick(widget.ASKED_MS + 1000);
+  } finally {
+    mock.timers.reset();
+  }
+  await widget.takeOffHome();
   assert.equal(phone.note, null);
   assert.equal(await loadNotesWidget(here), null);
 });
@@ -280,7 +333,8 @@ test('wiped with everything else: what is kept of it, and what the launcher stil
   assert.ok(prefs && panic.includes(`getSharedPreferences("${prefs}", Context.MODE_PRIVATE).edit().clear().commit()`));
   assert.match(panic, /LIST_WIDGET = "expo\.modules\.erevoswidget\.NoteListWidget"/);
   assert.ok(existsSync(new URL(`../${MAIN}res/layout/${/getIdentifier\("(\w+)", "layout"/.exec(panic)?.[1]}.xml`, import.meta.url)));
-  assert.match(panic, /keysGone\(app\)\n\s+runCatching \{ noteOffHome\(app\) \}/);
+  // With the keys, so at once, whoever asks for the wipe.
+  assert.match(panic.slice(panic.indexOf('fun keysGone(')), /^[\s\S]*?runCatching \{ noteOffHome\(context\) \}\n\s+return gone/);
 });
 
 test('asked first: the menu opens the question, and only its yes puts it there', () => {

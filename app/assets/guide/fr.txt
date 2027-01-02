@@ -373,7 +373,7 @@ fichiers et messages vocaux, comme pour les discussions.
 - **Sur l’écran d’accueil** (Android) : ce choix du menu d’une note met cette seule note sur l’écran d’accueil du téléphone, en
   widget, où tu coches ses cases sans ouvrir Erevos. Erevos demande d’abord : qui voit ton écran la lit, et ses mots restent sur
   le téléphone sans être chiffrés, pour que le widget les montre. Ce que tu y coches entre dans la note la prochaine fois que
-  son espace est ouvert. Verrouillée par un code PIN, supprimée ou retirée depuis son menu, elle en part aussitôt, et tout
+  son espace est ouvert. La note y reste aussi quand un autre espace est ouvert. Verrouillée par un code PIN, supprimée ou retirée depuis son menu, elle en part aussitôt, et tout
   effacer la retire aussi. Les notes avec un code PIN et celles des discussions masquées ne sont jamais proposées.
 - **Dossiers :** **⋯** → **Nouveau dossier** en crée un. Des onglets
   s’affichent alors au-dessus des notes : **Toutes**, et un par dossier, qui n’affiche que ce qu’il contient ; ce que

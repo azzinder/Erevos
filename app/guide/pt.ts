@@ -366,7 +366,7 @@ conversas.
 - **Na tela de início** (Android): esta opção no menu de uma nota coloca só aquela nota na tela de início do celular, como
   widget, onde você marca as caixas sem abrir o Erevos. O Erevos pergunta antes: quem vê sua tela a lê, e o texto dela fica no
   celular sem criptografia, para o widget mostrá-lo. O que você marca ali entra na nota na próxima vez que o espaço dela estiver
-  aberto. Bloqueada com um PIN, apagada ou tirada pelo menu dela, ela sai de lá na hora, e apagar tudo também a tira. Notas com
+  aberto. A nota continua ali também com outro espaço aberto. Bloqueada com um PIN, apagada ou tirada pelo menu dela, ela sai de lá na hora, e apagar tudo também a tira. Notas com
   PIN e notas de conversas ocultas nunca são oferecidas.
 - **Pastas:** **⋯** → **Nova pasta** cria uma. Aparecem então abas acima das
   notas: **Todas**, e uma para cada pasta, que mostra só o que há nela; o que você escreve, envia ou grava enquanto

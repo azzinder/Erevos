@@ -359,7 +359,7 @@ todo, notas, fotos, archivos y mensajes de voz, como con los chats.
 - **En la pantalla de inicio** (Android): esta opción del menú de una nota pone solo esa nota en la pantalla de inicio del
   teléfono, como widget, donde marcas sus casillas sin abrir Erevos. Erevos pregunta antes: la lee quien vea tu pantalla, y su
   texto queda en el teléfono sin cifrar, para que el widget lo muestre. Lo que marcas ahí entra en la nota la próxima vez que
-  su espacio esté abierto. Si se bloquea con un PIN, se elimina o la quitas desde su menú, desaparece de ahí al momento, y
+  su espacio esté abierto. La nota sigue ahí también con otro espacio abierto. Si se bloquea con un PIN, se elimina o la quitas desde su menú, desaparece de ahí al momento, y
   borrarlo todo también la quita. Las notas con PIN y las de chats ocultos nunca se ofrecen.
 - **Carpetas:** **⋯** → **Nueva carpeta** crea una. Entonces aparecen pestañas
   sobre las notas: **Todas**, y una por cada carpeta, que muestra solo lo que hay en ella; lo que escribes, envías o

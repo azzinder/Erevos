@@ -7,6 +7,7 @@ import { decryptBytes, deriveKey, encryptBytes, fromHex, hardCost, hardKey, isHa
 import { deleteFile, fileStamps, listFiles, readBytes, readFile, writeBytes, writeFile } from '../lib/files';
 import { secureDelete, secureGet, secureSet } from '../lib/secure';
 import { t } from '../lib/i18n';
+import { dropListNotes } from '../lib/list-note';
 
 import { FILE as ARCHIVE } from './archive';
 import { FILE as CHAT_LIST } from './chat-list-data';
@@ -1087,6 +1088,12 @@ async function restoreWhole({ entries, parts }: Backup, read: PartReader | null,
   await discardDrops().catch(() => undefined);
   // So were the phone calls recorded and not taken in yet (lock/phone-tapes.ts).
   await discardTapes().catch(() => undefined);
+  // And the note on the phone's home screen, with what was ticked there (lib/note-widget.ts).
+  try {
+    dropListNotes(null);
+  } catch {
+    // Its owner takes the widget off.
+  }
   // One made before the queues entries were, or that held fewer spaces, has none for some: each is
   // there again, sealed with a random key, before anything opens, so which are used shows nowhere.
   // The restore is done, so one that cannot be made now does not make it one that failed: they are

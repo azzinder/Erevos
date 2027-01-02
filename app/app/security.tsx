@@ -17,6 +17,7 @@ import { Button, Card, Chip, Field, Input, MoreText, Page, Row, SectionTitle, Te
 import { confirm } from '../lib/alert';
 import { loadBatteryMode, saveBatteryMode, type BatteryMode } from '../lib/battery-mode';
 import { dropsOfClosedSpaces } from '../lib/camera-drops';
+import { dropOthersNote } from '../lib/note-widget';
 import { tapesOfClosedSpaces } from '../lock/phone-tapes';
 import { lastExitText } from '../lib/exit-reason';
 import { doorIsOpen, followDoor, setDoorOpen } from '../lib/closed-notices';
@@ -211,6 +212,12 @@ export default function Security() {
   async function turnOff() {
     const ok = await confirm(t('Turn off the lock'), t('Erevos will open without a password. The second password stops working too.'));
     if (!ok) return;
+    // A note of another space on the phone's home screen goes first (lib/note-widget.ts). It does not go, the lock stays on.
+    try {
+      await dropOthersNote();
+    } catch {
+      return setNote(t('Not saved. Try again.'));
+    }
     // Should the lock come back, no pattern from before waits in it. Not taken away, the lock stays on, and says so.
     try {
       await removeWay(space, SPACE_WAY);
@@ -244,6 +251,12 @@ export default function Security() {
       t('The second password will stop working. What was in that space stays on the phone, and nothing opens it.'),
     );
     if (!ok) return;
+    // A note of it on the phone's home screen goes first (lib/note-widget.ts). It does not go, the password stays.
+    try {
+      await dropOthersNote();
+    } catch {
+      return setNote(t('Not saved. Try again.'));
+    }
     await removeSecondPassword(space, currentSpace().key);
     await dropsOfClosedSpaces(space, currentSpace().key).catch(() => undefined);
     await tapesOfClosedSpaces(space, currentSpace().key).catch(() => undefined);
@@ -294,6 +307,12 @@ export default function Security() {
       // A new space with a new key, and no hidden chats. Whatever was there before cannot be opened any more.
       const next = space + 1;
       const nextKey = newSpaceKey();
+      // A note of that space on the phone's home screen goes first. It does not go, the password stays as it was.
+      try {
+        await dropOthersNote();
+      } catch {
+        throw new Error(t('Not saved. Try again.'));
+      }
       // Nor is its speed dial called with Erevos locked any more (lock/config.ts).
       await dropOthersLockedSpeed(space, key);
       await setLockPassword(next, password, nextKey);

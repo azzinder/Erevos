@@ -8,16 +8,20 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { reminders } from './device-memory';
 import { blobs } from './files-memory';
 import { bytesSource, keepFile } from '../lib/attachments';
 import { randomBytes } from '../lib/crypto';
+import { setOpenHiddenPlace, type OpenHiddenPlace } from '../lib/hidden-contacts';
 import { encodeOne, Parts } from '../lib/link-wire';
 import { fromBin, toBin } from '../lib/myself';
 import { cardOrder, cardWords, CARD_CHECKS, columnsIn, guessHeight, NOTE_COLORS, notePaint, placeCards } from '../lib/note-card';
+import { startBinSweep } from '../lib/note-bin-sweep';
 import { lockWords } from '../lib/note-pin';
+import { setCurrentSpace } from '../lock/keys';
 import { addNote, BIN_FOR_MS, binNote, editNote, emptyBin, keepNotesForm, loadBin, loadNotes, loadNotesForm, MAX_BIN, mergeNotes, newNoteId, noteHistory, notesSince, pinnedNotes, restoreNote, setNoteCard, setNotePin, stampOf, type Note, type NoteCame, type NotesPlace } from '../lock/myself-data';
 import { contrast } from '../theme/colors';
 
@@ -104,6 +108,50 @@ test('after 30 days it goes for good, with its photo; emptied, at once', async (
   await emptyBin(here);
   assert.deepEqual(await loadBin(here), []);
   assert.equal(blobs.size, before);
+});
+
+test('after 30 days it goes also with the Trash never looked at: as the space opens, as its hidden chats do, and while open', async () => {
+  const space = place();
+  setCurrentSpace(space.space, space.key);
+  const hidden: NotesPlace = { holder: 'hidden', space: space.space, key: randomBytes(32) };
+  const other = place();
+  const before = blobs.size;
+  const old = async (to: NotesPlace) => {
+    const note = await add(to, { text: 'old', file: await keepFile(bytesSource(randomBytes(3000)), { name: 'p.jpg', mime: 'image/jpeg', kind: 'photo' }) });
+    await binNote(to, note.id, Date.now() - BIN_FOR_MS - 1000);
+    // What is done every day with the notes does not take it: only the sweep does.
+    await add(to, { text: 'new' });
+    await loadNotes(to);
+  };
+  const until = async (done: () => boolean) => {
+    for (let i = 0; i < 300 && !done(); i++) await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.ok(done());
+  };
+  await old(space);
+  await old(hidden);
+  await old(other);
+  const each = (blobs.size - before) / 3;
+  assert.ok(each > 0);
+  const stop = startBinSweep(50);
+  try {
+    await until(() => blobs.size === before + 2 * each);
+    setOpenHiddenPlace({ space: space.space, pocket: 0, key: hidden.key } as OpenHiddenPlace);
+    await until(() => blobs.size === before + each);
+    // Left open for days.
+    await old(space);
+    await until(() => blobs.size === before + each);
+  } finally {
+    stop();
+    setOpenHiddenPlace(null);
+  }
+  // Stopped with its space, it looks no more; another space's waits for its own.
+  await old(space);
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  assert.equal(blobs.size, before + 2 * each);
+  await loadBin(space);
+  await loadBin(other);
+  assert.equal(blobs.size, before);
+  assert.match(readFileSync(new URL('../app/_layout.tsx', import.meta.url), 'utf8'), /\n\s+startLater\(2, startBinSweep\),/);
 });
 
 test('deleted on one device it is in the bin of the other; brought back there, back here; emptied, out of both', async () => {

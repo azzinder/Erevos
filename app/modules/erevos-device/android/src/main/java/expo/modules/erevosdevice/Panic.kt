@@ -273,7 +273,6 @@ internal object Panic {
     // here nothing Erevos keeps on the phone can be read, should the phone be taken, turned off or
     // Erevos closed before the rest is done.
     keysGone(app)
-    runCatching { noteOffHome(app) }
     val telling = runCatching { tellAll(app, activity) }.getOrDefault(false)
     Thread {
       Log.i(TAG, "Wiping")
@@ -327,6 +326,8 @@ internal object Panic {
       true
     }.getOrDefault(false)
     runCatching { Move.clear(context) }
+    // No key holds the note on the home screen either: it goes now, not once the rest was wiped.
+    runCatching { noteOffHome(context) }
     return gone
   }
 

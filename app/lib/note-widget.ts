@@ -8,6 +8,7 @@ import { addListWidget, CAN_LIST_NOTE, clearListNote, heardListTicks, listNote, 
 import { keepNotesWidget, loadNotesWidget } from '../lock/myself-data';
 import { onLangChange, t } from './i18n';
 import { myNotes, onNotesChanged, spaceNotes, tickFromHome, type Note, type NotesAt } from './myself';
+import { dropListNotes } from './list-note';
 import { notePaint, titled } from './note-card';
 
 // A note of Chat with myself on the phone's home screen (#314, modules/erevos-widget
@@ -122,16 +123,31 @@ export const putOnHome = (note: Note): Promise<'shown' | 'asked' | 'no'> =>
     await keepNotesWidget(at.place, note.id);
     const how = addListWidget(JSON.stringify(listFace(note)));
     if (how === 'no') await keepNotesWidget(at.place, was);
+    // The phone's question not answered, the copy goes once its time is over, not only when Erevos is next looked at.
+    if (how === 'asked') setTimeout(() => void syncNoteWidget().catch(() => undefined), ASKED_MS + 1000);
     return how;
   });
 
 /** Takes the note off the home screen; the widget stays, saying how to put one. */
 export const takeOffHome = (): Promise<void> =>
   inTurn(async () => {
+    // What was ticked there and not heard of yet goes into the note first: none of its words stay behind.
+    await sync(Date.now());
     const at = spaceNotes();
     const mine = await loadNotesWidget(at.place);
     if (mine && listNote()?.id === mine) clearListNote();
     await keepNotesWidget(at.place, null);
+  });
+
+/**
+ * Other spaces are about to stop opening (app/security.tsx: the second password or the lock goes):
+ * a note there that is not the open space's goes, with what was ticked on it. The copy does not say
+ * whose it is, so that of a space that still opens goes too, and is put there again from it. Before
+ * the password goes: cut short between the two, no space is left behind with its note in sight.
+ */
+export const dropOthersNote = (): Promise<void> =>
+  inTurn(async () => {
+    if (CAN_LIST_NOTE) dropListNotes(await loadNotesWidget(spaceNotes().place));
   });
 
 /** The note of the open space that is on the home screen, or null. */

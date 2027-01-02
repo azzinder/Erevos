@@ -136,6 +136,7 @@ import { prepareHidden, type HiddenPlace } from '../lock/hidden';
 import { forgetOpenedQueues } from '../lock/queues-data';
 import { currentSpace, loadOpenKey, setCurrentSpace } from '../lock/keys';
 import { publishTapeKey, takeTapes } from '../lock/phone-tapes';
+import { startBinSweep } from '../lib/note-bin-sweep';
 import { startNoteWidget } from '../lib/note-widget';
 import { firstSpaceKey, firstStart, loadSpaceData, prepareSpaces, updateCurrentSpaceData, updateSpaceData } from '../lock/space-data';
 import { ModuleOff } from '../components/module-off';
@@ -1653,6 +1654,8 @@ function Receiver({ space }: { space: number }) {
         ...(erevos || moduleOn('matrix') || moduleOn('xmpp') ? [watchCalls()] : []),
         ...(moduleOn('phone') ? [watchKnownNames()] : []),
         ...(erevos ? [startLater(1, startLinkedAccounts), startLater(1, startChunkChannel), ...(Platform.OS === 'android' ? [startStraight({ rtc, channel: chunkChannel, shown: appShown })] : []), startLater(2, startNearbyLinks), startLater(2, startSmsWay), startLater(3, startLiveRun), startLater(3, watchPlaceNetworks)] : []),
+        // The notes deleted more than 30 days ago go for good, the Trash looked at or not.
+        startLater(2, startBinSweep),
         // The note on the phone's home screen, if one is put there: as it is now, with what was ticked there.
         ...(Platform.OS === 'android' ? [startLater(1, startNoteWidget)] : []),
         ...(moduleOn('sms') ? [startLater(2, startSmsLater), startLater(2, startSmsNotices)] : []),
