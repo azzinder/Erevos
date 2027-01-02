@@ -119,6 +119,8 @@ test('the warning is first: with no yes, nothing is read or saved; and hidden ch
   assert.equal(chat.indexOf("saveAs('page')", button + 1), -1);
   // In the same part of the sheet as the other two, which only the space has.
   const gate = chat.lastIndexOf('? (', button);
+  const line = chat.slice(chat.lastIndexOf('\n', gate) + 1, gate).trim();
+  assert.equal(line, "{(where.current?.place.holder ?? 'space') === 'space'");
   assert.ok(chat.slice(gate, button).length < 400 && !chat.slice(gate, button).includes(') : null}'));
 });
 
