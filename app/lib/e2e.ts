@@ -20,6 +20,7 @@ import { type Healing } from './chat-heal';
 import { accountKeys, vaultAccountKeys, type AccountKeys } from './account-keys';
 import { entryKey, isSealedPacket, keysPacket, openPacket, packetKeys, readKeysPacket, SEALED_OVERHEAD, sealedWith, sealPacket, type PacketKeys } from './sealed-packet';
 import { bodyOf, checkedList, checkedListPq, devicesChanged, firstListIsNew, knownSince, stampKnown, checkedPass, PASS_MARGIN, readPass, verifyList, verifyListPq, verifyPass, type Body as ListBody, type DeviceList, type ListPq, type Pass } from './device-list';
+import { decodeItem, type WallItem } from './wall-items';
 import { blankWay, copiedAs, waysFor, withEarlyFirst, withRoutes, withUnverified } from './endpoints';
 import { keyName, newSmallKey, randomNumber, sealSmall, type Small } from './small-packet';
 import { fromBase64, fromBase64Url, fromBase64UrlStrict, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
@@ -326,6 +327,8 @@ type Message = {
   ask: boolean;
   call: CallSignal | null;
   group: GroupSignal | null;
+  /** A post on the wall, or what is said about one (lib/people-posts.ts): never with words of the chat's own. */
+  wall?: WallItem | null;
   quiet?: boolean;
   due?: number;
   re?: string;
@@ -520,6 +523,8 @@ export type Extra = {
   ask?: boolean;
   call?: CallSignal | null;
   group?: GroupSignal | null;
+  /** A post on the wall, or what is said about one (lib/people-posts.ts), with no words. */
+  wall?: WallItem | null;
   tag?: string;
   quiet?: boolean;
   due?: number;
@@ -581,7 +586,7 @@ function encodeMessage(message: Message, packs = false): Uint8Array {
   return (packs && packed(plain)) || plain;
 }
 
-function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, timerAt, lasts, got, read, voice, file, on, onAt, ask, call, group, quiet, due, re, react, more, pk, ak, rf, dv, cl, dl, acct, to, ab, ap, qa, hi, ns, ls, fa, fq, qk, dq, ag, st, sh, nm, pn, sk, skh, un }: Message): Uint8Array {
+function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, timerAt, lasts, got, read, voice, file, on, onAt, ask, call, group, wall, quiet, due, re, react, more, pk, ak, rf, dv, cl, dl, acct, to, ab, ap, qa, hi, ns, ls, fa, fq, qk, dq, ag, st, sh, nm, pn, sk, skh, un }: Message): Uint8Array {
   // Every message says this Erevos reads post-quantum ones, and packed ones, whatever it carries: one is enough.
   return utf8Encode(
     JSON.stringify({
@@ -602,6 +607,7 @@ function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, t
       ...(ask ? { ask } : {}),
       ...(call ? { call } : {}),
       ...(group ? { group: encodeGroup(group) } : {}),
+      ...(wall ? { wall: { v: 1, ...wall } } : {}),
       ...(quiet ? { quiet } : {}),
       ...(due ? { due } : {}),
       ...(re ? { re } : {}),
@@ -797,6 +803,7 @@ function decodeMessage(bytes: Uint8Array): Message {
       ask: value.ask === true,
       call: decodeCall(value.call),
       group: decodeGroup(value.group),
+      wall: value.wall === undefined ? null : decodeItem(value.wall),
       quiet: value.quiet === true,
       due: isTime(value.due) ? value.due : 0,
       re: isTag(value.re) ? value.re : '',
@@ -950,6 +957,8 @@ export type Received =
       call: CallSignal | null;
       // Bringing a contact into a group (lib/groups.ts).
       group: GroupSignal | null;
+      // A post on the wall, or what is said about one (lib/people-posts.ts).
+      wall?: WallItem | null;
       // Sent without sound: its notice makes none.
       quiet: boolean;
       // When one sent for later should show (milliseconds), or 0.
@@ -3184,6 +3193,27 @@ export class E2E {
       const contact = this.find(identity);
       if (!contact) throw new Error(t('No such contact.'));
       await this.save(this.withContact({ ...contact, hide }));
+      if (contact.hide && !hide) this.marksGo(identity);
+    });
+  }
+
+  // Who hears that what this chat held back from a contact it appears offline to may go: it was
+  // just written in, or shows again (the wall's own marks, lib/people-posts.ts).
+  private readonly marksListeners = new Set<(identity: string) => void>();
+
+  /** Has `listener` called, with the identity, each time what was held back from a contact goes. Returns how to stop. */
+  onMarksGo(listener: (identity: string) => void): () => void {
+    this.marksListeners.add(listener);
+    return () => this.marksListeners.delete(listener);
+  }
+
+  private marksGo(identity: string): void {
+    this.marksListeners.forEach((listener) => {
+      try {
+        listener(identity);
+      } catch {
+        // A listener that fails holds nothing of the chat.
+      }
     });
   }
 
@@ -4117,7 +4147,7 @@ export class E2E {
     identity: string,
     text: string,
     from: string,
-    { erase = null, lasts = 0, got = [], read = [], at = { relay: '', relayKey: '' }, on = 0, ask = false, call = null, group = null, tag: given, quiet = false, due = 0, re = '', react = null, more = {}, keys = false, rf, leaving = false, small = false, firstMost = Infinity, sent = 0 }: Extra = {},
+    { erase = null, lasts = 0, got = [], read = [], at = { relay: '', relayKey: '' }, on = 0, ask = false, call = null, group = null, wall = null, tag: given, quiet = false, due = 0, re = '', react = null, more = {}, keys = false, rf, leaving = false, small = false, firstMost = Infinity, sent = 0 }: Extra = {},
   ): Promise<{ sender: string; relay: string; relayKey: string; spare: Spare | null; first: Uint8Array | null; packet: Uint8Array; tag: string; timer: number; copies: number; through: boolean; nostr: NostrTo | null; torChat?: string }> {
     return this.run(async () => {
       let contact = this.find(identity);
@@ -4155,6 +4185,7 @@ export class E2E {
         ask,
         call: signal,
         group: text ? null : group,
+        ...(wall && !text ? { wall } : {}),
         quiet: !!text && quiet,
         due: text ? due : 0,
         re: text && isTag(re) ? re : '',
@@ -4380,7 +4411,7 @@ export class E2E {
       return {
         ...message,
         spare,
-        ...(contact.apart ? { group: null, more: withoutIntro(message.more) } : {}),
+        ...(contact.apart ? { group: null, wall: null, more: withoutIntro(message.more) } : {}),
         // Where this chat reads now, and when that queue was made: what a linked device wrote says this chat's.
         ...this.fromNow(message.from, contact),
         on,
@@ -4471,6 +4502,7 @@ export class E2E {
     const knows = toldOwn ? { knows: this.ownAge > 0 ? this.ownAge : undefined } : {};
     const sentIn = direct ? { direct: { ...direct, conversations } } : through ? {} : { conversations };
     await this.save(this.withContact({ ...contact, ...held, ...kept, request, ...sentIn, ...knows }));
+    if (contact.hide && release) this.marksGo(contact.identity);
     if (said.some((message) => message.on > 0)) this.told.set(contact.identity, now);
     if (!through) for (const plaintext of plaintexts) this.link?.sealed(contact.identity, plaintext);
     const to = direct ?? contact;
@@ -4576,7 +4608,7 @@ export class E2E {
     // One sent for later too, held for their account and copied to each endpoint (lib/fanout.ts), once
     // they take those; the devices of this account see it as scheduled through the place's log
     // (lib/sync/later.ts).
-    return messages.every((m) => (!m.call || contact.calls === true) && !m.group && (!m.due || contact.calls === true));
+    return messages.every((m) => (!m.call || contact.calls === true) && !m.group && !m.wall && (!m.due || contact.calls === true));
   }
 
   // Keeps what a sealing is to copy until what it sealed for the account went (`copiesAfter`): the
@@ -5905,6 +5937,7 @@ export class E2E {
     const { text, tag, erase, got, read, voice, file, ask, call } = message;
     // In a group, or an introduction, one who came by a named link would learn who this chat is.
     const group = contact.apart ? null : message.group;
+    const wall = contact.apart || request ? null : message.wall;
     const online = this.heard(identity, message);
     const quiet = message.quiet === true;
     const due = message.due ?? 0;
@@ -5915,7 +5948,7 @@ export class E2E {
     const seen = message.ls !== undefined && !!this.seenWay;
     // On a linked device, one erased already (#124) comes as one taken before: it is not kept again.
     const gone = !twice && !!tag && !erase && this.link?.through === true && (this.link.erased?.(identity, tag) ?? false);
-    return { kind: 'message', identity, text, tag, added, request, erase, got, read, voice, file, online, ask, seen, call, group, quiet, due, sent, re, react, more, from, twice: twice || gone, ...timing, ...(message.un ? { unheard: message.un } : {}) };
+    return { kind: 'message', identity, text, tag, added, request, erase, got, read, voice, file, online, ask, seen, call, group, ...(wall ? { wall } : {}), quiet, due, sent, re, react, more, from, twice: twice || gone, ...timing, ...(message.un ? { unheard: message.un } : {}) };
   }
 
   // A contact's ML-DSA key (`qk`, #228), given in their account's conversation, which only that

@@ -451,6 +451,17 @@ A chat moved into hidden chats, or out of them, takes its appointments along: th
 An appointment of a hidden chat shown in the open Agenda tells whoever opens the space that something is on at that time. It
 says “Busy”, or what its owner wrote, and nothing of hidden chats; it is off until chosen for each.
 
+## Channels and the wall
+
+Private channels and posts to one's own people are as a chat of two with each reader, post-quantum too: the relay sees packets
+to queues, and no reader learns of another ([channels.md](channels.md)). A reader makes an identity and a queue for each
+channel alone. The writer sees one with no name, unless it gives one. Whoever has the link can ask to read, and whoever reads can copy.
+
+Public channels are **not encrypted**, and the app says so before one is made: the relay and anyone else read them. Their writer
+is not named, but what they write may tell, and the relay knows by which phone's token one was made, in memory only, until it
+restarts. What is signed cannot be made up or changed by the relay, which can still leave something out. It sees which
+channels a connection asks for; the words looked for stay on the phone.
+
 ## An app that reads the screen
 
 An Android app with the Accessibility permission sees what every other app shows, once decrypted. Erevos lists those that have it and says when a new one does, and can ask

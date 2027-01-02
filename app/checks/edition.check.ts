@@ -141,6 +141,10 @@ test("Erevos+ keeps «Erevos» where it speaks of the other person's app or of w
     assert.equal(bigWords({ size: 150 * 1024 * 1024 }).includes('this version of Erevos.'), true);
     for (const text of older) for (const edition of ['plus', 'lite'] as const) assert.equal(tFor(edition, text), text);
     assert.equal(tFor('plus', 'Open Erevos'), 'Open Erevos+');
+    // The wall (#315) reaches contacts whichever their edition.
+    const wall = [...KEEPS_EREVOS].filter((text) => /contacts in Erevos|as they open Erevos|each opens Erevos/.test(text));
+    assert.equal(wall.length, 4);
+    for (const text of wall) assert.equal(tFor('plus', text), text);
     // A text of both: only this app's «Erevos» says Erevos+, in English and in a translation with as many.
     const both = '{number} has Erevos. Messages to that number now go through Erevos, end-to-end encrypted.';
     assert.deepEqual(KEEPS_SOME.get(both), [true, false]);
@@ -158,6 +162,11 @@ test("Erevos+ keeps «Erevos» where it speaks of the other person's app or of w
   assert.equal(guideNamed('Erevos looks for other {=Erevos} phones.', 'erevos'), 'Erevos looks for other Erevos phones.');
   assert.equal(guideNamed('Erevos looks for other {=Erevos} phones.', 'lite'), 'Erevos Lite looks for other Erevos phones.');
   assert.equal(unmarkKept('a {=Erevos} b'), 'a Erevos b');
+  // A post deleted goes as the other's app opens, and both sides need this version: two of theirs.
+  for (const lang of ['de', 'el', 'en', 'es', 'fr', 'it', 'pt', 'sh'] as const) {
+    const wall = readFileSync(new URL(`../guide/${lang}.ts`, import.meta.url), 'utf8').split('{#channels}')[1].split('{#paths}')[0];
+    assert.equal(wall.split('\n> ').slice(1).join(' ').match(/\{=Erevos\}/g)?.length, 2, lang);
+  }
   for (const lang of ['de', 'el', 'en', 'es', 'fr', 'it', 'pt', 'sh'] as const) {
     for (const section of guideFor(lang, 'plus')!) assert.doesNotMatch(JSON.stringify(section), /\{=/, `${lang} ${section.id}`);
   }

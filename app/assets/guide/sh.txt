@@ -2339,6 +2339,36 @@ promijenite telefon.
   kada, ali ne i od koga. Članovi mogu puniti redove jedni drugima onim što se ne može pročitati, do onoliko koliko
   server prima.
 
+## Kanali i zid {#channels}
+
+**Zid**, pored stavke **Razgovori** na vrhu početnog ekrana, prikazuje dvije stvari i ništa drugo: ono što pišu kanali koje
+pratiš, i ono što tvoji ljudi pišu za tebe. Odvojen je od razgovora, sam broji šta je novo, i ne pušta zvuk, osim ako to
+zatražiš za neki kanal. Sa **Sve**, **Kanali** i **Moji ljudi** biraš šta vidiš.
+
+- **Piši svojim ljudima:** dodirni **Šta ima novo?**, napiši, dodaj fotografije ako želiš, i izaberi **Ko to vidi**: svi tvoji
+  kontakti, jedna od tvojih lista, ili ljudi koje izabereš. Svako to dobije kao svoju šifrovanu poruku, i ne vidi ko je to još
+  dobio. Srca i odgovori stižu samo tebi. Nestaje sa svakog telefona nakon 1, 7 ili 30 dana, kako izabereš, ili nikad. Onaj
+  kome izgledaš van mreže sazna da si vidio/la njegovu objavu tek kad mu pišeš.
+- **Moji ljudi** sadrži tvoje liste, na primjer Porodica. One su samo na ovom telefonu, i niko ne saznaje da je na nekoj. Tu možeš
+  izabrati i da ne vidiš nečije objave; o tome nema obavijesti.
+- **Prati kanal:** otvori njegov link, ili skeniraj njegov QR kod. Prije nego što ga počneš pratiti, Erevos pokaže šta je. U
+  privatnom kanalu drugi čitaoci te ne vide, a vlasnik vidi čitaoca bez imena, osim ako ga navedeš. **Sa zvukom**, na dnu kanala,
+  javlja svaku novu objavu; bez toga kanal ostaje tih.
+- **Napravi svoj:** **Kanali** → **Napravi svoj kanal**. U njemu pišeš samo ti. Izaberi ko ulazi: **Ko god ima link**, **Koga ja
+  prihvatim**, ili **Svi, javno**. Novi link poništava stari, a čitaoca možeš ukloniti.
+- **Privatni kanali** primaju do 100 čitalaca, i svaka objava se šifruje za svakog posebno, postkvantno kao u tvojim
+  razgovorima. Server ništa ne čita i niko mu ne kaže da je to kanal, mada može pogoditi. Oni koji dođu kasnije vide
+  posljednjih 10 objava, ako dopustiš.
+- **Javni kanali** su na popisu na serveru, gdje ih svako nađe pod **Nađi kanale**. **Nisu šifrovani: mogu ih čitati server i svi
+  drugi.** Svaka objava je potpisana, pa niko, ni server, ne može pisati u ime kanala niti promijeniti riječ. Pretraga se radi na
+  tvom telefonu, i server ne saznaje šta si tražio/la. Vidiš otprilike koliko ih čita, nikad ko. Nemaju odgovora ni srca.
+- **Prijavi ga**, u meniju javnog kanala, javlja onome ko vodi server, bez tvog imena. On može ukloniti kanal. Na tvom vlastitom
+  serveru javni kanali su isključeni dok ih ne uključiš.
+
+> Obrisana objava nestaje s telefona na koje je stigla čim se na njima otvori {=Erevos}, ali ko ju je pročitao mogao ju je kopirati.
+> Zid je na telefonu koji drži prostor, još ne na njegovim povezanim uređajima, i nikad ne prikazuje ništa iz skrivenih razgovora.
+> Obje strane trebaju ovu verziju {=Erevos}a.
+
 ## Kako Erevos bira put {#paths}
 
 Kad pošaljete poruku, Erevos sam bira put:

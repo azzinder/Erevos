@@ -160,6 +160,17 @@
 //! places=2000 day=200` checks and writes them, and `erevos-relay
 //! open-settings reset` goes back to the environment's.
 //!
+//! Public channels (see `channels.rs`) are what people write for everyone, in a
+//! catalogue anyone may read, not encrypted. They are kept in the folder
+//! `EREVOS_RELAY_CHANNELS`, or else `<file of tokens>.channels`, or
+//! `<journal>.channels` (`off` for none), and are off until the operator turns
+//! them on: `erevos-relay channels set on=1`, beside the running relay, which
+//! takes it within a minute. `erevos-relay channels` lists them, those
+//! reported most first, `channels posts ID` shows one's last posts, `channels
+//! remove ID` takes one off for good (`allow ID` lets it come back), `channels
+//! drop ID POST` takes one post off, and `channels clear ID` lets go of its
+//! reports. `channels settings` shows how many there may be, and how much.
+//!
 //! Each record of the journal is checked as it is read back: one the disk
 //! changed is reported, and the journal as it was kept beside it. An older
 //! relay does not read a journal written now; to go back to one, stop this
@@ -267,6 +278,7 @@ macro_rules! elog {
     ($($arg:tt)*) => { eprintln!($($arg)*) };
 }
 
+mod channels;
 mod connect;
 mod coupons;
 mod files;
@@ -490,6 +502,98 @@ fn open_settings(args: Vec<String>) -> ExitCode {
         }
         _ => {
             elog!("usage: erevos-relay open-settings [set name=value ... | reset]");
+            ExitCode::from(2)
+        }
+    }
+}
+
+/// The folder public channels are kept in (see `channels.rs`):
+/// `EREVOS_RELAY_CHANNELS`, or beside the file of tokens, or the journal;
+/// `None` when it is `off`, or nothing is kept on disk.
+fn channels_dir() -> Option<PathBuf> {
+    let set = |name: &str| env::var(name).ok().filter(|v| !v.is_empty());
+    match set("EREVOS_RELAY_CHANNELS") {
+        Some(v) if v == "off" => None,
+        Some(path) => Some(PathBuf::from(path)),
+        None => set("EREVOS_RELAY_TOKENS").or_else(|| set("EREVOS_RELAY_JOURNAL")).map(|path| PathBuf::from(format!("{path}.channels"))),
+    }
+}
+
+/// The public channels kept in `dir`, or `None` when it cannot be used: the relay
+/// then runs without them, and says so. A relay updated from before there were
+/// any may keep its tokens where it cannot write, as in `/etc`.
+fn open_channels(dir: &Path) -> Option<channels::Channels> {
+    match channels::Channels::open(dir) {
+        Ok(it) => {
+            elog!("erevos-relay: public channels are {}, kept in {}", if it.on() { "on" } else { "off until the operator turns them on (erevos-relay channels set on=1)" }, dir.display());
+            Some(it)
+        }
+        Err(e) => {
+            elog!("erevos-relay: no public channels: cannot use {} ({e}). EREVOS_RELAY_CHANNELS says another folder, or off for none", dir.display());
+            None
+        }
+    }
+}
+
+/// `erevos-relay channels …`: the operator's side of public channels, beside
+/// the running relay, which takes what it leaves within a minute.
+fn channels_command(args: &[String]) -> ExitCode {
+    let Some(dir) = channels_dir() else {
+        elog!("erevos-relay: channels needs EREVOS_RELAY_CHANNELS, EREVOS_RELAY_TOKENS or EREVOS_RELAY_JOURNAL set as for the relay");
+        return ExitCode::FAILURE;
+    };
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    let file = dir.join("settings");
+    let print = |lines: io::Result<Vec<String>>| match lines {
+        Ok(lines) => {
+            lines.iter().for_each(|line| println!("{line}"));
+            ExitCode::SUCCESS
+        }
+        Err(e) if e.kind() == io::ErrorKind::NotFound => ExitCode::SUCCESS,
+        Err(e) => {
+            elog!("erevos-relay: cannot read {}: {e}", dir.display());
+            ExitCode::FAILURE
+        }
+    };
+    let order = |name: String| match channels::order(&dir, &name) {
+        Ok(()) => {
+            println!("The relay does so within a minute.");
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            elog!("erevos-relay: cannot write in {}: {e}", dir.display());
+            ExitCode::FAILURE
+        }
+    };
+    let id = words.get(1).and_then(|w| channels::channel_id(w));
+    match (words.as_slice(), id) {
+        ([], _) => print(channels::listed(&dir)),
+        (["settings"] | ["set", _, ..], _) => {
+            let now = fs::read_to_string(&file).unwrap_or_default();
+            let text = [&[now.as_str()][..], words.get(1..).unwrap_or_default()].concat().join("\n");
+            let whole = match channels::Settings::read(&text) {
+                Ok(settings) => settings.text(),
+                Err(why) => {
+                    elog!("erevos-relay: nothing written: {why}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            if words[0] == "set" {
+                if let Err(e) = fs::create_dir_all(&dir).and_then(|()| journal::write_whole(&file, whole.as_bytes())) {
+                    elog!("erevos-relay: cannot write {}: {e}", file.display());
+                    return ExitCode::FAILURE;
+                }
+                // Readable by the relay, which runs as a user of its own.
+                let _ = fs::set_permissions(&file, std::os::unix::fs::PermissionsExt::from_mode(0o644));
+            }
+            print!("{whole}");
+            ExitCode::SUCCESS
+        }
+        (["posts", _], Some(id)) => print(channels::posts_of(&dir, &id)),
+        ([what @ ("remove" | "allow" | "clear"), name], Some(_)) => order(format!("{name}.{what}")),
+        (["drop", name, post], Some(_)) if channels::post_id(post).is_some() => order(format!("{name}.{post}.drop")),
+        _ => {
+            elog!("usage: erevos-relay channels [settings | set name=value ... | posts ID | remove ID | allow ID | clear ID | drop ID POST]");
             ExitCode::from(2)
         }
     }
@@ -771,6 +875,9 @@ fn main() -> ExitCode {
     }
     if env::args().nth(1).as_deref() == Some("open-settings") {
         return open_settings(env::args().skip(2).collect());
+    }
+    if env::args().nth(1).as_deref() == Some("channels") {
+        return channels_command(&env::args().skip(2).collect::<Vec<_>>());
     }
     if env::args().nth(1).as_deref() == Some("open-places") {
         return open_places();
@@ -1063,6 +1170,9 @@ fn main() -> ExitCode {
         // Read now, so how many it holds, and a line it cannot read, is said at start.
         tokens.count();
         let _ = store.tokens.set(tokens);
+    }
+    if let Some(channels) = channels_dir().and_then(|dir| open_channels(&dir)) {
+        let _ = store.channels.set(channels);
     }
     let open_setting = env::var("EREVOS_RELAY_OPEN").ok();
     let giving = open::wanted(open_setting.as_deref());
@@ -1427,6 +1537,9 @@ fn main() -> ExitCode {
                 thread::sleep(Duration::from_secs(60));
                 if let Some(open) = settings_store.open.get() {
                     open.reload();
+                }
+                if let Some(channels) = settings_store.channels.get() {
+                    channels.reload();
                 }
             });
         }

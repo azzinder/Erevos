@@ -30,6 +30,11 @@
 //! memory only, as which phone made a queue is: after a restart, a chunk read
 //! back from the folder counts as anyone's.
 //!
+//! A chunk for many to take, as a channel's photo is, is put with an id to
+//! delete it by, which only who put it is told (`put_guarded`): the chunk's
+//! own id is the first 24 bytes of that id's SHA-256, and takes it but does
+//! not delete it. In the folder such a chunk's file has `.g` after its name.
+//!
 //! Not audited.
 
 use std::collections::HashMap;
@@ -38,6 +43,7 @@ use std::io::{self, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 
 use rand::RngCore;
+use sha2::{Digest, Sha256};
 
 use crate::journal;
 use crate::queue::{system_now, DEFAULT_TTL, HOUR};
@@ -53,6 +59,9 @@ pub const DEFAULT_CAP: u64 = 1 << 30;
 pub const DEFAULT_MEMORY_CAP: u64 = 256 << 20;
 
 const PART: &str = ".part";
+/// Ends the name of a chunk deleted by an id of its own.
+const GUARDED: &str = ".g";
+const DELETE_LABEL: &[u8] = b"erevos chunk v1\0";
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum FileError {
@@ -69,6 +78,18 @@ struct Entry {
     size: u64,
     /// Whether an open place put it, in memory only.
     open: bool,
+    /// Whether its own id does not delete it.
+    guarded: bool,
+}
+
+/// The id of the chunk that `delete` deletes.
+fn guarded_id(delete: &ChunkId) -> ChunkId {
+    let mut hash = Sha256::new();
+    hash.update(DELETE_LABEL);
+    hash.update(delete);
+    let mut id = [0u8; 24];
+    id.copy_from_slice(&hash.finalize()[..24]);
+    id
 }
 
 pub struct FileStore {
@@ -146,11 +167,12 @@ impl FileStore {
             let Some(name) = item.file_name().to_str().map(str::to_owned) else {
                 continue;
             };
-            if name.ends_with(PART) && from_hex(name.trim_end_matches(PART)).is_some() {
+            if name.strip_suffix(PART).is_some_and(|n| from_hex(n.strip_suffix(GUARDED).unwrap_or(n)).is_some()) {
                 fs::remove_file(item.path())?;
                 continue;
             }
-            let Some(id) = from_hex(&name) else {
+            let guarded = name.ends_with(GUARDED);
+            let Some(id) = from_hex(name.strip_suffix(GUARDED).unwrap_or(&name)) else {
                 continue;
             };
             let mut at = [0u8; 8];
@@ -171,6 +193,7 @@ impl FileStore {
                     at,
                     size: size - 8,
                     open: false,
+                    guarded,
                 },
             );
         }
@@ -195,8 +218,8 @@ impl FileStore {
         at.saturating_add(self.ttl) <= (self.clock)()
     }
 
-    fn path(&self, id: &ChunkId) -> Option<PathBuf> {
-        self.dir.as_ref().map(|dir| dir.join(hex(id)))
+    fn path(&self, id: &ChunkId, guarded: bool) -> Option<PathBuf> {
+        self.dir.as_ref().map(|dir| dir.join(hex(id) + if guarded { GUARDED } else { "" }))
     }
 
     /// Keeps a chunk and returns its new id, as `put_from` does with its
@@ -210,32 +233,39 @@ impl FileStore {
     /// or now if that is sooner, and returns its new id: a file in a message
     /// sent for later stays until a while after the message goes.
     pub fn put_from(&mut self, chunk: Vec<u8>, from: u64) -> Result<ChunkId, FileError> {
-        self.keep(chunk, from, false)
+        let id = random_id();
+        self.keep(id, chunk, from, false, false)
+    }
+
+    /// Keeps a chunk as `put_from` does, or as `put_open` when `open`, that
+    /// its own id takes but does not delete. Returns that id, and the one
+    /// that deletes it.
+    pub fn put_guarded(&mut self, chunk: Vec<u8>, from: u64, open: bool) -> Result<(ChunkId, ChunkId), FileError> {
+        let delete = random_id();
+        Ok((self.keep(guarded_id(&delete), chunk, from, open, true)?, delete))
     }
 
     /// Keeps a chunk an open place put (see `open.rs`), as `put_from` does,
     /// while the chunks of all open places together take at most half of
     /// `cap`; past that, `Full`.
     pub fn put_open(&mut self, chunk: Vec<u8>, from: u64) -> Result<ChunkId, FileError> {
-        self.keep(chunk, from, true)
+        self.keep(random_id(), chunk, from, true, false)
     }
 
     /// Keeps a chunk as `put_from` says, an open place's if `open`.
-    fn keep(&mut self, chunk: Vec<u8>, from: u64, open: bool) -> Result<ChunkId, FileError> {
+    fn keep(&mut self, id: ChunkId, chunk: Vec<u8>, from: u64, open: bool, guarded: bool) -> Result<ChunkId, FileError> {
         let size = chunk.len() as u64;
         if self.used + size > self.cap || (open && self.open_used + size > self.cap / 2) {
             return Err(FileError::Full);
         }
-        let mut id = [0u8; 24];
-        rand::rngs::OsRng.fill_bytes(&mut id);
         let at = self.hour().max(from / HOUR * HOUR);
-        match self.path(&id) {
+        match self.path(&id, guarded) {
             Some(path) => write_chunk(&path, at, &chunk).map_err(storage)?,
             None => {
                 self.memory.insert(id, chunk);
             }
         }
-        self.entries.insert(id, Entry { at, size, open });
+        self.entries.insert(id, Entry { at, size, open, guarded });
         self.used += size;
         if open {
             self.open_used += size;
@@ -247,10 +277,10 @@ impl FileStore {
     pub fn get(&mut self, id: &ChunkId) -> Result<Vec<u8>, FileError> {
         let entry = self.entries.get(id).ok_or(FileError::NotFound)?;
         if self.expired(entry.at) {
-            self.delete(id)?;
+            self.remove(id)?;
             return Err(FileError::NotFound);
         }
-        let Some(path) = self.path(id) else {
+        let Some(path) = self.path(id, entry.guarded) else {
             return self.memory.get(id).cloned().ok_or(FileError::NotFound);
         };
         match fs::read(&path) {
@@ -265,11 +295,23 @@ impl FileStore {
         }
     }
 
+    /// Deletes the chunk `id`, or the one that `id` was given to delete by.
     pub fn delete(&mut self, id: &ChunkId) -> Result<(), FileError> {
-        if !self.entries.contains_key(id) {
-            return Err(FileError::NotFound);
+        if self.entries.get(id).is_some_and(|entry| !entry.guarded) {
+            return self.remove(id);
         }
-        if let Some(path) = self.path(id) {
+        let guarded = guarded_id(id);
+        if self.entries.get(&guarded).is_some_and(|entry| entry.guarded) {
+            return self.remove(&guarded);
+        }
+        Err(FileError::NotFound)
+    }
+
+    fn remove(&mut self, id: &ChunkId) -> Result<(), FileError> {
+        let Some(entry) = self.entries.get(id) else {
+            return Err(FileError::NotFound);
+        };
+        if let Some(path) = self.path(id, entry.guarded) {
             match fs::remove_file(&path) {
                 // Durable too, so a chunk deleted does not come back with the power.
                 Ok(()) => {
@@ -306,8 +348,14 @@ impl FileStore {
             .filter(|(_, entry)| self.expired(entry.at))
             .map(|(id, _)| *id)
             .collect();
-        old.iter().filter(|id| self.delete(id).is_ok()).count()
+        old.iter().filter(|id| self.remove(id).is_ok()).count()
     }
+}
+
+fn random_id() -> ChunkId {
+    let mut id = [0u8; 24];
+    rand::rngs::OsRng.fill_bytes(&mut id);
+    id
 }
 
 /// Writes `chunk` after its hour to a `.part` file, then puts it in place.
@@ -385,6 +433,33 @@ mod tests {
             assert_eq!(s.delete(&id), Err(FileError::NotFound));
             assert_eq!(s.used(), 0);
         }
+        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn a_guarded_chunk_is_deleted_only_by_the_id_given_for_it() {
+        let dir = TempDir::new();
+        for mut s in both(&dir) {
+            let (id, delete) = s.put_guarded(b"photo".to_vec(), 0, false).unwrap();
+            assert_eq!(s.get(&id).unwrap(), b"photo");
+            assert_eq!(s.get(&delete), Err(FileError::NotFound));
+            // Whoever takes it cannot delete it for the others.
+            assert_eq!(s.delete(&id), Err(FileError::NotFound));
+            assert_eq!(s.get(&id).unwrap(), b"photo");
+            s.delete(&delete).unwrap();
+            assert_eq!(s.get(&id), Err(FileError::NotFound));
+            assert_eq!(s.delete(&delete), Err(FileError::NotFound));
+            assert_eq!(s.used(), 0);
+        }
+        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 0);
+        // After a restart too.
+        let (id, delete) = FileStore::open(&dir.0, DEFAULT_CAP, DEFAULT_TTL).unwrap().put_guarded(b"photo".to_vec(), 0, true).unwrap();
+        fs::write(dir.0.join(format!("{}{GUARDED}{PART}", hex(&[7; 24]))), b"half").unwrap();
+        let mut s = FileStore::open(&dir.0, DEFAULT_CAP, DEFAULT_TTL).unwrap();
+        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+        assert_eq!(s.delete(&id), Err(FileError::NotFound));
+        assert_eq!(s.get(&id).unwrap(), b"photo");
+        s.delete(&delete).unwrap();
         assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 0);
     }
 

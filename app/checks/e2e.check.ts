@@ -1799,6 +1799,9 @@ t('a phone says it is open when it writes or answers, and a chat that appears of
   // Bob's chat with Alice appears offline: no word of being open, no asking, marks held.
   await bob.e2e.setHidden(aliceId, true);
   assert.equal(bob.e2e.contacts()[0].hide, true);
+  // The wall's own marks go when the chat's do (lib/people-posts.ts wrote).
+  const go: string[] = [];
+  bob.e2e.onMarksGo((identity) => go.push(identity));
   const one = await alice.e2e.seal(bobId, 'one', alice.from);
   const two = await alice.e2e.seal(bobId, 'two', alice.from);
   message(await bob.e2e.receive(one.packet));
@@ -1807,6 +1810,8 @@ t('a phone says it is open when it writes or answers, and a chat that appears of
   await bob.e2e.hold(aliceId, 'read', [one.tag]);
   const quiet = message(await alice.e2e.receive((await bob.e2e.seal(aliceId, '', bob.from, { ask: true, on: ONLINE })).packet));
   assert.deepEqual([quiet.ask, quiet.online, quiet.got, quiet.read], [false, 0, [], []]);
+  await bob.e2e.seal(aliceId, '', bob.from, { wall: { t: 'got', ids: ['a'.repeat(32)] } }).then((sealed) => alice.e2e.receive(sealed.packet));
+  assert.deepEqual(go, []);
   // Held across launches, sealed.
   const again = await E2E.open('space', 1, bob.key);
   assert.deepEqual(
@@ -1817,6 +1822,7 @@ t('a phone says it is open when it writes or answers, and a chat that appears of
   // Bob writes: open for a while, and what was held goes with it, read beating came.
   const reply = message(await alice.e2e.receive((await bob.e2e.seal(aliceId, 'here', bob.from)).packet));
   assert.equal(reply.text, 'here');
+  assert.deepEqual(go, [aliceId]);
   assert.ok(reply.online >= Date.now() + ONLINE_AFTER_WRITE * 1000 - 1000);
   assert.deepEqual([reply.got, reply.read], [[two.tag], [one.tag]]);
   // Told once only.
@@ -1827,7 +1833,9 @@ t('a phone says it is open when it writes or answers, and a chat that appears of
   // offline nothing is due of itself (readDue); shown, the next look says it.
   await bob.e2e.hold(aliceId, 'read', [two.tag]);
   assert.deepEqual(bob.e2e.readDue(), []);
+  go.length = 0;
   await bob.e2e.setHidden(aliceId, false);
+  assert.deepEqual(go, [aliceId]);
   assert.deepEqual([bob.e2e.readDue(), bob.e2e.heldRead(aliceId)], [[aliceId], [two.tag]]);
   const shown = message(await alice.e2e.receive((await bob.e2e.seal(aliceId, '', bob.from, { on: ONLINE })).packet));
   assert.deepEqual([shown.read, shown.online > 0], [[two.tag], true]);

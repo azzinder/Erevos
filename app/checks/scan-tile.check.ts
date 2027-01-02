@@ -36,7 +36,7 @@ test('of Erevos’s own links, only the screens that ask first open', () => {
     assert.notEqual(scanWhat(acting).kind, 'erevos', acting);
     assert.ok(!SCAN_OPENS.has(linkHref(acting).split('?')[0]), acting);
   }
-  assert.deepEqual([...SCAN_OPENS].sort(), ['/contact', '/relay-invite', '/text-invite']);
+  assert.deepEqual([...SCAN_OPENS].sort(), ['/channel', '/contact', '/relay-invite', '/text-invite']);
 });
 
 test('what was read goes only into Chat with myself or to an Erevos contact', () => {

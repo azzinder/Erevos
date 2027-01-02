@@ -98,6 +98,8 @@ import { clearKnownNames, forgetKnownNamesAfter, phoneReady } from '../modules/e
 import { refreshWidget, setIconNumbers } from '../modules/erevos-widget';
 import { forgetSpaceGroups } from '../lib/space-groups';
 import { startPublicDoors } from '../lib/space-public-groups';
+import { forgetSpaceChannels } from '../lib/space-channels';
+import { startChannels } from '../lib/space-channels-run';
 import { applyTor, leaveTor, setTorMemory } from '../lib/tor';
 import { startVpn } from '../lib/vpn';
 import { nostrOf, setNostr } from '../lib/nostr';
@@ -1633,7 +1635,7 @@ function Receiver({ space }: { space: number }) {
       const erevos = moduleOn('erevos');
       const chats = erevos || moduleOn('nostr') || moduleOn('matrix') || moduleOn('xmpp');
       // A stopped space (lib/forget-me.ts) waits at no relay: its queues there are gone.
-      const relays = !erevos ? [] : relayStopped() ? [watchStoppedPlaces()] : [startReceiver(), startPlaceReceiver(), startPublicDoors(), startShellWatch()];
+      const relays = !erevos ? [] : relayStopped() ? [watchStoppedPlaces()] : [startReceiver(), startPlaceReceiver(), startPublicDoors(), startChannels(), startShellWatch()];
       // At once what the home screen and calls need: the space's servers, the calls, Erevos shown
       // or not, the log; the rest one after another, LATER_STEP_MS apart (startLater), so that
       // unlocking is not every network starting in the same moment.
@@ -1751,6 +1753,7 @@ function closeSpace(): void {
   forgetOffered();
   forgetLinks();
   forgetSpaceGroups();
+  forgetSpaceChannels();
   forgetSmsLink();
   forgetSpare();
   clearKnownNames();

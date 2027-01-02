@@ -2595,6 +2595,39 @@ herein: Übergib sie, bevor du das Telefon wechselst.
   kommen, wie viele und wann, nicht von wem. Mitglieder können die Warteschlange der anderen mit Unlesbarem füllen,
   bis zu dem, was der Server annimmt.
 
+## Kanäle und die Pinnwand {#channels}
+
+Die **Pinnwand**, neben **Chats** oben auf dem Startbildschirm, zeigt zwei Dinge und sonst nichts: was die Kanäle
+schreiben, denen du folgst, und was deine Leute für dich schreiben. Sie ist von deinen Chats getrennt, zählt Neues für sich
+und macht keinen Ton, außer du willst es bei einem Kanal. Mit **Alles**, **Kanäle** und **Meine Leute** wählst du, was du siehst.
+
+- **Für deine Leute schreiben:** Tippe auf **Was gibt es Neues?**, schreib, füg Fotos hinzu, wenn du magst, und wähle, **Wer
+  es sieht**: alle deine Kontakte, eine deiner Listen oder einzelne Leute. Jeder bekommt es als eigene verschlüsselte
+  Nachricht und sieht nicht, wer es sonst noch bekam. Herzen und Antworten kommen nur zu dir. Es verschwindet nach 1, 7 oder
+  30 Tagen von jedem Telefon, wie du wählst, oder nie. Wem du offline erscheinst, der erfährt erst, dass du seinen Beitrag
+  gesehen hast, wenn du ihm schreibst.
+- **Meine Leute** enthält deine Listen, zum Beispiel Familie. Sie sind nur auf diesem Telefon, und niemand erfährt, dass er auf
+  einer steht. Dort kannst du auch die Beiträge von jemandem ausblenden, ohne dass es jemand erfährt.
+- **Einem Kanal folgen:** Öffne seinen Link oder scanne seinen QR-Code. Vorher zeigt Erevos, was es ist. In einem privaten
+  Kanal sehen dich die anderen Leser nicht, und wer ihn führt, sieht einen Leser ohne Namen, außer du gibst einen an. **Mit
+  Ton**, unten im Kanal, meldet jeden neuen Beitrag; sonst bleibt der Kanal still.
+- **Einen eigenen anlegen:** **Kanäle** → **Leg deinen eigenen Kanal an**. Nur du schreibst darin. Wähle, wer hereinkommt: **Wer
+  den Link hat**, **Wen ich annehme** oder **Alle, öffentlich**. Ein neuer Link beendet den alten, und du kannst einen Leser
+  entfernen.
+- **Private Kanäle** fassen bis zu 100 Leser, und jeder Beitrag wird für jeden einzeln verschlüsselt, post-quantum wie in
+  deinen Chats. Der Server liest nichts und bekommt nicht gesagt, dass es ein Kanal ist, kann es aber erraten. Wer später
+  kommt, sieht die letzten 10 Beiträge, wenn du es erlaubst.
+- **Öffentliche Kanäle** stehen in einem Verzeichnis auf dem Server, wo jeder sie unter **Kanäle finden** findet. **Sie sind
+  nicht verschlüsselt: Der Server und alle anderen können sie lesen.** Jeder Beitrag ist signiert, sodass niemand, auch der Server
+  nicht, im Namen des Kanals schreiben oder ein Wort ändern kann. Gesucht wird auf deinem Telefon, der Server erfährt nicht,
+  wonach. Du siehst ungefähr, wie viele ihn lesen, nie wer. Antworten und Herzen gibt es dort nicht.
+- **Melden**, im Menü eines öffentlichen Kanals, sagt es dem Betreiber des Servers, ohne deinen Namen. Er kann einen Kanal
+  entfernen. Auf deinem eigenen Server sind öffentliche Kanäle aus, bis du sie einschaltest.
+
+> Ein gelöschter Beitrag verschwindet von den Telefonen, die ihn bekamen, sobald dort {=Erevos} geöffnet wird, aber wer ihn las,
+> kann ihn kopiert haben. Die Pinnwand ist auf dem Telefon mit dem Bereich, noch nicht auf den verbundenen Geräten, und zeigt nie
+> etwas aus versteckten Chats. Beide Seiten brauchen diese Version von {=Erevos}.
+
 ## Wie Erevos den Weg wählt {#paths}
 
 Wenn du eine Nachricht sendest, wählt Erevos den Weg von selbst:

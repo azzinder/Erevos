@@ -82,6 +82,13 @@ function everything(): KeptPlace {
     matrix: { push: { url: relay, recipientHex: id(16) } },
     xmpp: { push: { url: relay, recipientHex: id(17) } },
     publicGroups: { groups: [{ door: { relay, recipient: id(18), sender: id(1018), relayKey: '', secret: '', key: '' } } as never], asking: [] },
+    channels: {
+      own: [{ door: { relay, recipient: id(21) }, desk: { relay, recipient: id(22) } } as never],
+      follows: [{ queue: { relay, recipient: id(23) } } as never],
+      lists: [],
+      muted: [],
+      restore: '',
+    },
     watch: [{ url: relay, token: 'tok', recipientHex: id(19) }, null, null, null],
     rings: [{ url: relay, token: 'tok', recipientHex: id(20), senderHex: id(1020) }, null, null, null],
   };
@@ -93,7 +100,7 @@ test('every queue a space keeps is on the list once, with the token for its rela
   for (const source of SOURCES) assert.ok(found.has(source), `${source} is not gathered`);
   // The own queue, as the settings and the last move both say it, once.
   assert.equal(list.filter((q) => q.recipientHex === id(1)).length, 1);
-  assert.equal(list.length, 20);
+  assert.equal(list.length, 23);
   // Each with its relay's token: the backup relay's its own, the contacts' the main relay's.
   assert.equal(list.find((q) => q.source === 'spare')?.token, 'home');
   assert.equal(list.find((q) => q.recipientHex === id(9))?.token, 'home');

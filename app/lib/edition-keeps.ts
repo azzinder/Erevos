@@ -131,6 +131,10 @@ export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
   "Ready for {names}. Their phone needs Erevos as its SMS app too.",
   "Ready for {names}. Their phones need Erevos as their SMS app too.",
   "Erevos is not the SMS app on the phone of {names}, so SMS does not reach them yet.",
+  "It has not reached: {names}. It goes to each as they open Erevos; an older Erevos does not show it.",
+  "Your contacts in Erevos, and the lists you choose from when you write for them.",
+  "You have no contacts in Erevos yet.",
+  "It goes from here, and from every phone it reached as soon as each opens Erevos.",
 ]);
 
 // The app's words that speak both of this app and of the other person's or of what both editions

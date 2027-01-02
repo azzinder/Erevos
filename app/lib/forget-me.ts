@@ -11,6 +11,7 @@ import { currentSpace } from '../lock/keys';
 import { saveDoor } from '../lock/doors';
 import { loadMatrix } from '../lock/matrix-data';
 import { loadNostrDm } from '../lock/nostr-dm-data';
+import { loadChannelsData } from '../lock/channels-data';
 import { loadPublicGroupData } from '../lock/public-group-data';
 import { placeQueues, spaceQueues } from '../lock/queues-data';
 import { hiddenHolder } from '../lock/sealed-file';
@@ -27,6 +28,7 @@ import { nostrDmForget } from './nostr-dm-store';
 import { placeChats } from './place-chats';
 import { deleteQueue, dropLater, fromHex, isQueueNotFound, listInvites, relayStopped, sameRelay, setRelayStopped, takeBackInvite, torOff, whileClearing, type Relay } from './relay';
 import { serverQueues, type KeptPlace, type ServerQueue } from './server-queues';
+import { spaceWall } from './space-channels';
 import { spaceChats } from './space-chats';
 import { restartSpaceRunning } from './space-running';
 import { xmppSignOut } from './xmpp-store';
@@ -47,11 +49,13 @@ import type { StoreKey } from './store-key';
 //    off by those who take them; the others expire on the relay after 14 days: no list of them is
 //    kept here to delete.
 // 4. the invites made here and not used yet. One used is left: taking it back cuts that phone off.
-// 5. through Nostr, the space's way (through Tor while it is ready, straight with Tor off), a
+// 5. the space's public channels (lib/public-channels.ts), with all they wrote, and the photos and files of
+//    its own posts, in channels and for its contacts.
+// 6. through Nostr, the space's way (through Tor while it is ready, straight with Tor off), a
 //    request to vanish (NIP-62, kind 62, every relay) signed by each key the chats read on there,
 //    so a relay that keeps them drops the wraps for those keys.
 //    Relays need not do as asked: the screen says so.
-// 6. only when chosen: the space's Matrix and XMPP accounts signed out (the accounts stay on their
+// 7. only when chosen: the space's Matrix and XMPP accounts signed out (the accounts stay on their
 //    servers, which are theirs), and the space's Nostr account made here asked to vanish too and
 //    forgotten here. One brought from another app is left alone: it is used elsewhere.
 //
@@ -71,6 +75,8 @@ export type ForgetReport = {
   held: Count;
   files: Count;
   invites: Count;
+  /** Its public channels, taken off their relays with all their posts. */
+  channels: Count;
   nostr: Count & { skipped: NostrSkip };
   /** With the accounts chosen: whether each was signed out (true), failed (false), or there was none (missing). */
   matrix?: boolean;
@@ -81,7 +87,7 @@ export type ForgetReport = {
 };
 
 const zero = (): Count => ({ done: 0, gone: 0, failed: 0 });
-const emptyReport = (): ForgetReport => ({ queues: zero(), held: zero(), files: zero(), invites: zero(), nostr: { ...zero(), skipped: null }, unreached: [] });
+const emptyReport = (): ForgetReport => ({ queues: zero(), held: zero(), files: zero(), invites: zero(), channels: zero(), nostr: { ...zero(), skipped: null }, unreached: [] });
 
 type Place = { kept: KeptPlace; history: History | null; undropped: { id: string; relay: string; at: number }[] };
 
@@ -99,18 +105,19 @@ async function placeOf(space: number, pocket: number, key: StoreKey): Promise<Pl
 }
 
 async function spaceOf(space: number, key: StoreKey): Promise<Place> {
-  const [data, queues, e2e, matrix, xmpp, publicGroups, watch, rings, chats] = await Promise.all([
+  const [data, queues, e2e, matrix, xmpp, publicGroups, channels, watch, rings, chats] = await Promise.all([
     loadSpaceData(space, key),
     spaceQueues(space, key).load(),
     loadE2EData('space', space, key).catch(() => null),
     loadMatrix(space, key).catch(() => null),
     loadXmpp(space, key).catch(() => null),
     loadPublicGroupData(space, key).catch(() => null),
+    loadChannelsData(space, key).catch(() => null),
     loadWatched(space, key).catch(() => []),
     loadRinged(space, key).catch(() => []),
     spaceChats().catch(() => null),
   ]);
-  return { kept: { data, queues, e2e, matrix, xmpp, publicGroups, watch, rings }, history: chats?.history ?? null, undropped: chats?.e2e.undropped() ?? [] };
+  return { kept: { data, queues, e2e, matrix, xmpp, publicGroups, channels, watch, rings }, history: chats?.history ?? null, undropped: chats?.e2e.undropped() ?? [] };
 }
 
 // The relay at `url`, with the token kept for it in `data`, when it is one of its own.
@@ -237,7 +244,27 @@ async function vanishKeys(places: Place[], count: Count & { skipped: NostrSkip }
   }
 }
 
-// Clears what the servers keep for one place: steps 1 to 5 above.
+// What the space wrote for others to read: its public channels, and the files of its posts.
+async function takeOffPosts(report: ForgetReport): Promise<void> {
+  const it = await spaceWall().catch(() => null);
+  if (!it) return;
+  const count = await it.open.offRelays().catch(() => null);
+  if (count) report.channels = count;
+  else report.channels.failed += 1;
+  for (const post of it.wall.all()) {
+    if (!post.up?.length) continue;
+    for (const up of post.up) {
+      try {
+        await it.open.lift(up);
+        report.files.done += 1;
+      } catch {
+        report.files.failed += 1;
+      }
+    }
+  }
+}
+
+// Clears what the servers keep for one place: steps 1 to 6 above.
 async function clear(places: Place[], report: ForgetReport, unreached: Set<string>): Promise<void> {
   const now = Date.now();
   await whileClearing(async () => {
@@ -275,6 +302,7 @@ export async function forgetMe(accounts: boolean): Promise<ForgetReport> {
   const open = openHiddenPlace();
   if (open && open.space === space && !pockets.some((p) => p.pocket === open.pocket)) pockets.push({ pocket: open.pocket, key: open.key });
   await clear([await spaceOf(space, key)], report, unreached);
+  await whileClearing(() => takeOffPosts(report));
   // The hidden places' are counted apart and never shown: what the report says, or a relay it
   // names, would tell that the space has hidden chats, and where they read. One that could not be
   // cleared whole is not marked, so it is cleared again as it opens (watchStoppedPlaces).

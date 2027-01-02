@@ -145,6 +145,16 @@ const PAIR = 38;
 const OPEN = 39;
 const PQ_KEY = 40;
 const KEY_VIA = 41;
+const FILE_GUARD = 42;
+const CHANNEL_SET = 43;
+const CHANNEL_POST = 44;
+const CHANNEL_END = 45;
+const CATALOGUE = 46;
+const CHANNEL_HEAD = 47;
+const CHANNEL_POSTS = 48;
+const CHANNEL_LOOK = 49;
+const CHANNEL_REPORT = 50;
+const CHANNEL_VIA = 51;
 
 // The marks' bytes (crates/erevos-relay/src/server.rs).
 const MARKS = { message: 1, quiet: 2, ring: 3 } as const;
@@ -168,6 +178,8 @@ const EXPIRED = 6;
 // it gives a day to phones from this phone's address.
 const DAY_FULL = 7;
 const ADDRESS_FULL = 8;
+// The relay's operator took that public channel off.
+const REMOVED = 9;
 
 // Same limit as the relay's MAX_MESSAGE.
 const MAX_MESSAGE = 64 * 1024;
@@ -600,7 +612,7 @@ export function answerWithin(bytes: Uint8Array): number {
   const op = bytes[0];
   // A wait's seconds: after the queue for WAIT and NEWS, last for WAIT_ANY and NEWS_ANY.
   const waits = (op === WAIT || op === NEWS) && bytes.length > 25 ? bytes[25] : (op === WAIT_ANY || op === NEWS_ANY) && bytes.length > 2 ? bytes[bytes.length - 1] : null;
-  const ms = waits !== null ? waits * 1000 + WAIT_MORE_MS : op === FILE_PUT || op === FILE_GET || op === FILE_VIA || op === FILE_KEEP ? FILE_ANSWER_MS : ANSWER_MS;
+  const ms = waits !== null ? waits * 1000 + WAIT_MORE_MS : op === FILE_PUT || op === FILE_GET || op === FILE_VIA || op === FILE_KEEP || op === FILE_GUARD ? FILE_ANSWER_MS : ANSWER_MS;
   return ms * answerScale;
 }
 
@@ -702,7 +714,7 @@ export async function whileClearing<T>(call: () => Promise<T>): Promise<T> {
 // What a stopped space may still ask: requests that delete. A file's through another relay only to delete it.
 function deletes(bytes: Uint8Array): boolean {
   const op = bytes[0];
-  if (op === DELETE || op === UNLATER || op === FILE_DELETE || op === INVITES || op === UNINVITE) return true;
+  if (op === DELETE || op === UNLATER || op === FILE_DELETE || op === INVITES || op === UNINVITE || op === CHANNEL_END) return true;
   if (op !== FILE_VIA || bytes.length < 3) return false;
   const length = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint16(1);
   return bytes[3 + length] === FILE_DELETE;
@@ -2991,8 +3003,8 @@ export function ticketExpires(ticket: string): number {
 }
 
 /** The path of the relay at `url` that other relays use: `/sealed` for sealed sends, `/files` for files; `/join`, where a
- *  phone takes an invite; and `/read`, where a phone reads its queues (readQueues). No token. */
-export function relayPath(url: string, path: '/sealed' | '/files' | '/join' | '/read'): Relay {
+ *  phone takes an invite; `/read`, where a phone reads its queues (readQueues); and `/channels`, where anyone reads public channels. No token. */
+export function relayPath(url: string, path: '/sealed' | '/files' | '/join' | '/read' | '/channels'): Relay {
   return { url: `${url.trim().replace(/\/+$/, '')}${path}` };
 }
 
@@ -3220,6 +3232,27 @@ export async function putChunk(session: RelaySession, chunk: Uint8Array, from = 
   return reply.slice(1);
 }
 
+/**
+ * As putChunk, for a chunk that many take (a channel's photo): gives its id, and another that
+ * deletes it, which only who put it knows. Only on a relay that
+ * can (canGuard): one from before it ends the connection.
+ */
+export async function putGuarded(session: RelaySession, chunk: Uint8Array, from = Date.now()): Promise<{ id: Uint8Array; drop: Uint8Array }> {
+  if (chunk.length > MAX_CHUNK) throw new RelayError('chunk is too large');
+  const bytes = new Uint8Array(13 + chunk.length);
+  bytes[0] = FILE_GUARD;
+  putSeconds(new DataView(bytes.buffer), 1, from);
+  new DataView(bytes.buffer).setUint32(9, chunk.length);
+  bytes.set(chunk, 13);
+  const reply = await session.call(bytes).catch((error) => {
+    throw cutOnFile(error, session.url);
+  });
+  takeFiles.add(plainUrl(session.url));
+  checkFile(reply, 'send');
+  if (reply.length !== 49) throw new RelayError('send: unexpected reply');
+  return { id: reply.slice(1, 25), drop: reply.slice(25) };
+}
+
 // A file request, through our relay to the relay at `via` when the chunk is there.
 function fileRequest(op: number, id: Uint8Array, via?: string): Uint8Array {
   if (!via) return Uint8Array.of(op, ...id);
@@ -3417,4 +3450,184 @@ function pushSetBytes(recipientId: Uint8Array, endpoint: string, keys?: PushKeys
     bytes.set(keys.auth, 27 + address.length + keys.p256dh.length);
   }
   return { bytes, sent };
+}
+
+// Public channels (docs/channels.md, crates/erevos-relay/src/channels.rs). Anyone may read them, so
+// what reads goes with no token, on a path of its own: the relay is not told which of its phones
+// reads what. What is on another relay is asked through this phone's, as a file is. What writes says
+// the token, as so many may be made with each.
+
+/** The relay has no public channels: its operator did not turn them on, or it is from before them. */
+export class NoChannelsError extends RelayError {
+  constructor() {
+    super(t('This server has no public channels.'), NOT_FOUND);
+  }
+}
+
+// Whether each relay knows these requests, by home address, as it was last found out.
+const NO_CHANNELS_MS = 10 * 60_000;
+const knowsChannels = new Map<string, { is: boolean; at: number }>();
+
+/** Whether the relay knows public channels and files that only who put them deletes, asked again after a while when it did not. */
+export async function canGuard(relay: Relay): Promise<boolean> {
+  const home = relayHome(relay.url);
+  const known = knowsChannels.get(home);
+  if (known && (known.is || Date.now() - known.at < NO_CHANNELS_MS)) return known.is;
+  let is = true;
+  try {
+    // Any reply says that it knows the request: no such channel, most often.
+    await request(channelsOf(relay), lookRequest([{ id: new Uint8Array(32), after: 0, mark: 0n }]));
+  } catch (error) {
+    if (!(await fromBefore(relay, error))) throw error;
+    is = false;
+  }
+  knowsChannels.set(home, { is, at: Date.now() });
+  return is;
+}
+
+function channelsOf(relay: Relay): Relay {
+  return { url: relayPath(relay.url, '/channels').url, ...(relay.key ? { key: relay.key } : {}), ...(relay.torOnly ? { torOnly: true } : {}), ...(relay.tor ? { tor: true } : {}), ...(relay.torChat ? { torChat: relay.torChat } : {}) };
+}
+
+// Asks the relay at `home` for what anyone may read, straight when it is this phone's (`own`), or a
+// place lent on it, which connects nowhere for us; through this phone's otherwise.
+async function readChannels(own: Relay, home: string, bytes: Uint8Array): Promise<Uint8Array> {
+  const mine = sameRelay(own.url, home);
+  const first = mine ? own : isLentToken(own.token) ? { url: home } : null;
+  if (first) {
+    if (!(await canGuard(first))) throw new NoChannelsError();
+    return request(channelsOf(first), bytes);
+  }
+  if (!(await canGuard(own))) throw new RelayError(t('Your server is older than public channels: it has to be updated first.'), NOT_FOUND);
+  const address = utf8Encode(home.trim());
+  const through = new Uint8Array(3 + address.length + 4 + bytes.length);
+  through[0] = CHANNEL_VIA;
+  new DataView(through.buffer).setUint16(1, address.length);
+  through.set(address, 3);
+  new DataView(through.buffer).setUint32(3 + address.length, bytes.length);
+  through.set(bytes, 7 + address.length);
+  return request(own, through);
+}
+
+/** Whether the relay said that its operator took the channel off. */
+export const isRemoved = (error: unknown): boolean => error instanceof RelayError && error.status === REMOVED;
+/** Whether the relay did not take it as the channel's own, or has a later one. */
+export const isWrong = (error: unknown): boolean => error instanceof RelayError && error.status === WRONG;
+
+function checkChannels(reply: Uint8Array): void {
+  if (reply[0] === OK) return;
+  if (reply[0] === NOT_FOUND) throw new RelayError(t('There is no such channel on the server.'), NOT_FOUND);
+  if (reply[0] === REMOVED) throw new RelayError(t('Whoever runs the server took this channel off it.'), REMOVED);
+  if (reply[0] === FULL) throw new RelayError(t('The server takes no more public channels from you now.'), FULL);
+  if (reply[0] === DAY_FULL) throw new RelayError(t('That is all the server takes in public channels today. It goes on tomorrow.'), DAY_FULL);
+  if (reply[0] === WRONG) throw new RelayError(t('The server has something newer of this channel.'), WRONG);
+  check(reply, 'channel');
+}
+
+/** What a channel signed: both signatures, and the bytes they are of. */
+export type SignedPart = { signatures: Uint8Array; body: Uint8Array };
+/** Ed25519 and ML-DSA-65, as crates/erevos-relay/src/channels.rs has them. */
+export const CHANNEL_KEYS = 32 + 1952;
+export const CHANNEL_SIGNATURES = 64 + 3309;
+
+const inOne = (...parts: Uint8Array[]): Uint8Array => {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+};
+const u32 = (n: number): Uint8Array => {
+  const out = new Uint8Array(4);
+  new DataView(out.buffer).setUint32(0, n);
+  return out;
+};
+const u64 = (n: number | bigint): Uint8Array => {
+  const out = new Uint8Array(8);
+  new DataView(out.buffer).setBigUint64(0, BigInt(n));
+  return out;
+};
+const readU64 = (bytes: Uint8Array, at: number): number => Number(new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getBigUint64(at));
+const readU32 = (bytes: Uint8Array, at: number): number => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at);
+const signedBytes = ({ signatures, body }: SignedPart) => [signatures, u32(body.length), body];
+
+/** Makes a public channel on `relay`, or changes what it says of itself. Gives roughly how many read it in a day. */
+export async function setChannel(relay: Relay, keys: Uint8Array, head: SignedPart): Promise<number> {
+  if (!(await canGuard(relay))) throw new NoChannelsError();
+  const reply = await request(relay, inOne(Uint8Array.of(CHANNEL_SET), keys, ...signedBytes(head)));
+  if (reply[0] === NOT_FOUND) throw new NoChannelsError();
+  checkChannels(reply);
+  return reply.length === 9 ? readU64(reply, 1) : 0;
+}
+
+/** Puts a post of the channel `id` on `relay`, a change of one, or that one was deleted. */
+export async function postToChannel(relay: Relay, id: Uint8Array, post: SignedPart): Promise<void> {
+  if (!(await canGuard(relay))) throw new NoChannelsError();
+  checkChannels(await request(relay, inOne(Uint8Array.of(CHANNEL_POST), id, ...signedBytes(post))));
+}
+
+/** Says that the channel `id` is over: all of it goes from `relay`. */
+export async function endChannel(relay: Relay, id: Uint8Array, end: SignedPart): Promise<void> {
+  checkChannels(await request(relay, inOne(Uint8Array.of(CHANNEL_END), id, ...signedBytes(end))));
+}
+
+/** A page of the catalogue on the relay at `home` from place `from` on, as JSON: '' when it is still `version`. */
+export async function channelCatalogue(own: Relay, home: string, version: number, from: number): Promise<{ version: number; count: number; page: string }> {
+  const reply = await readChannels(own, home, inOne(Uint8Array.of(CATALOGUE), u64(version), u32(from)));
+  if (reply[0] === NOT_FOUND) throw new NoChannelsError();
+  checkChannels(reply);
+  if (reply.length < 13) throw new RelayError('channel: unexpected reply');
+  return { version: readU64(reply, 1), count: readU32(reply, 9), page: utf8Decode(reply.slice(13)) };
+}
+
+/** A channel's keys and its head, as it signed it. */
+export async function channelHead(own: Relay, home: string, id: Uint8Array): Promise<{ keys: Uint8Array; head: SignedPart }> {
+  const reply = await readChannels(own, home, inOne(Uint8Array.of(CHANNEL_HEAD), id));
+  checkChannels(reply);
+  const at = 1 + CHANNEL_KEYS;
+  if (reply.length <= at + CHANNEL_SIGNATURES) throw new RelayError('channel: unexpected reply');
+  return { keys: reply.slice(1, at), head: { signatures: reply.slice(at, at + CHANNEL_SIGNATURES), body: reply.slice(at + CHANNEL_SIGNATURES) } };
+}
+
+/** Posts of a channel, oldest first, each with its number: those after `after`, or, when it is 0, the last ones, before `before` unless that is 0. */
+export async function channelPosts(own: Relay, home: string, id: Uint8Array, after: number, before: number, mark: bigint): Promise<{ posts: { number: number; post: SignedPart }[]; more: boolean }> {
+  const reply = await readChannels(own, home, inOne(Uint8Array.of(CHANNEL_POSTS), id, u64(after), u64(before), u64(mark)));
+  checkChannels(reply);
+  const posts: { number: number; post: SignedPart }[] = [];
+  let at = 3;
+  for (let n = 0; n < (reply[2] ?? 0); n++) {
+    if (reply.length < at + 12) throw new RelayError('channel: unexpected reply');
+    const number = readU64(reply, at);
+    const end = at + 12 + readU32(reply, at + 8);
+    if (end > reply.length || end < at + 12 + CHANNEL_SIGNATURES) throw new RelayError('channel: unexpected reply');
+    posts.push({ number, post: { signatures: reply.slice(at + 12, at + 12 + CHANNEL_SIGNATURES), body: reply.slice(at + 12 + CHANNEL_SIGNATURES, end) } });
+    at = end;
+  }
+  return { posts, more: reply[1] === 1 };
+}
+
+/** The most channels one look asks of. */
+export const MAX_LOOK = 64;
+/** A channel looked at: the number of the last post here, and this phone's mark of the day for it, 0 to go uncounted. */
+export type Looked = { id: Uint8Array; after: number; mark: bigint };
+const lookRequest = (asked: Looked[]) => inOne(Uint8Array.of(CHANNEL_LOOK, asked.length), ...asked.flatMap((a) => [a.id, u64(a.after), u64(a.mark)]));
+
+/** What came in each of the channels `asked` (1 to MAX_LOOK) since: nothing, something, or there is no such channel. */
+export async function lookAtPublic(own: Relay, home: string, asked: Looked[]): Promise<('none' | 'new' | 'gone')[]> {
+  const reply = await readChannels(own, home, lookRequest(asked));
+  if (reply[0] === NOT_FOUND) throw new NoChannelsError();
+  checkChannels(reply);
+  if (reply.length !== 1 + asked.length) throw new RelayError('channel: unexpected reply');
+  return [...reply.slice(1)].map((b) => (b === 1 ? 'new' : b === 2 ? 'gone' : 'none'));
+}
+
+/** Says to whoever runs the relay at `home` that a channel, or one of its posts, should not be there. */
+export async function reportChannel(own: Relay, home: string, id: Uint8Array, post: Uint8Array | null, why: number, words: string): Promise<void> {
+  // At most 400 bytes, cut between letters.
+  let said = words.trim();
+  while (utf8Encode(said).length > 400) said = [...said].slice(0, -1).join('');
+  const text = utf8Encode(said);
+  checkChannels(await readChannels(own, home, inOne(Uint8Array.of(CHANNEL_REPORT), id, post ?? new Uint8Array(16), Uint8Array.of(why, text.length >> 8, text.length & 255), text)));
 }

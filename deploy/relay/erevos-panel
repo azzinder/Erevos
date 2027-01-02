@@ -14,6 +14,13 @@
 #   settings unset NAME ...         excepted), restart, and put the old ones
 #                                   back by itself if the relay then fails
 #   open-settings [set ...|reset]   the open places' settings (no restart)
+#   channels                        the public channels, one JSON a line,
+#                                   those reported most first
+#   channels settings|set ...       how many there may be, on or off (no restart)
+#   channels posts ID               one's last posts, to see what was reported
+#   channels remove|allow|clear ID  take one off for good, let it come back,
+#                                   let go of its reports
+#   channels drop ID POST           take one post off
 #   phones                          the names on the lines of the tokens file
 #   phone-add NAME                  a new phone's token, shown this once
 #   phone-remove NAME               take that phone's line out
@@ -89,10 +96,10 @@ env_value() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1 | sed -e "s/^[\"']//" -
 secret() { case $1 in *TOKEN | *SECRET* | *PASSWORD* | *PASS) return 0 ;; *) return 1 ;; esac; }
 fixed() { case $1 in *_KEY | *TOKENS | *JOURNAL | *FILES | *STATUS) return 0 ;; *) return 1 ;; esac; }
 
-# The settings of the tokens and open places, to run the relay's commands
+# The settings of the tokens, open places and public channels, to run the relay's commands
 # as the relay would see them.
 relay_env() {
-    grep -E '^(EREVOS_RELAY_TOKENS|EREVOS_RELAY_OPEN(_[A-Z_]+)?)=' "$ENV_FILE" |
+    grep -E '^(EREVOS_RELAY_TOKENS|EREVOS_RELAY_JOURNAL|EREVOS_RELAY_CHANNELS|EREVOS_RELAY_OPEN(_[A-Z_]+)?)=' "$ENV_FILE" |
         sed -e "s/=[\"']/=/" -e "s/[\"']\$//" | grep -E '^[A-Z_]+=[A-Za-z0-9/._-]*$' || true
 }
 run_relay() {
@@ -223,6 +230,39 @@ open-settings)
         log "open places set by the panel: $*"
         ;;
     *) refuse "open-settings [set name=value ... | reset]" ;;
+    esac
+    ;;
+channels)
+    is_hex() { case $1 in *[!0-9a-f]*) return 1 ;; esac; [ ${#1} -eq "$2" ]; }
+    case ${1:-} in
+    '' | settings) [ $# -le 1 ] || refuse "channels [settings] takes nothing more"; run_relay channels "$@" ;;
+    set)
+        [ $# -ge 2 ] && [ $# -le 9 ] || refuse "set takes 1 to 8 name=value"
+        for pair in "$@"; do
+            case $pair in
+                set | on=on | on=off | on=1 | on=0) ;;
+                channels=[0-9]* | day=[0-9]* | per_phone=[0-9]* | per_open=[0-9]* | posts=[0-9]* | days=[0-9]* | mb=[0-9]*)
+                    case ${pair#*=} in *[!0-9]*) refuse "$pair: a whole number" ;; esac
+                    [ ${#pair} -le 24 ] || refuse "$pair: too long"
+                    ;;
+                *) refuse "$pair: not a setting the panel may change" ;;
+            esac
+        done
+        run_relay channels "$@"
+        shift
+        log "public channels set by the panel: $*"
+        ;;
+    posts | remove | allow | clear)
+        [ $# -eq 2 ] && is_hex "$2" 64 || refuse "channels $1 ID"
+        run_relay channels "$1" "$2"
+        [ "$1" = posts ] || log "public channel $1 by the panel: $2"
+        ;;
+    drop)
+        [ $# -eq 3 ] && is_hex "$2" 64 && is_hex "$3" 32 || refuse "channels drop ID POST"
+        run_relay channels drop "$2" "$3"
+        log "a post of public channel $2 taken off by the panel"
+        ;;
+    *) refuse "channels [settings | set name=value ... | posts|remove|allow|clear ID | drop ID POST]" ;;
     esac
     ;;
 phones)

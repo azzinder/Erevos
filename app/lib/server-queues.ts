@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import type { ChannelsData } from '../lock/channels-data';
 import type { E2EData } from '../lock/e2e-data';
 import type { RingList } from '../lock/hidden-ring';
 import type { WatchList } from '../lock/hidden-watch';
@@ -43,6 +44,8 @@ export const SOURCES = [
   'xmpp-push',
   // The doors of the public groups this phone owns (lib/public-doors.ts).
   'door',
+  // The queues of the channels made here, and one for each channel followed (lib/channel-net.ts).
+  'channel',
   // The space's queue for each pocket of hidden chats, to say a message came while they are closed,
   // and to ring (lock/hidden-watch.ts, lock/hidden-ring.ts): a place's own or one made for nothing.
   'watch',
@@ -64,6 +67,7 @@ export const QUEUE_MAKERS: Record<string, readonly Source[]> = {
   'lib/matrix-push.ts': ['matrix-push'],
   'lib/xmpp-push.ts': ['xmpp-push'],
   'lib/public-doors.ts': ['door'],
+  'lib/channel-net.ts': ['channel'],
   'lock/hidden-watch.ts': ['watch'],
   'lock/hidden-ring.ts': ['ring'],
   'app/chat.tsx': ['own', 'place-ring', 'watch', 'ring'],
@@ -77,7 +81,7 @@ export const QUEUE_MAKERS: Record<string, readonly Source[]> = {
 /** `tor`: on a home relay reached only through Tor (SpareRelay.tor), deleted so too. */
 export type ServerQueue = { source: Source; url: string; token: string; recipientHex: string; tor?: boolean };
 
-/** What a space or a hidden place keeps that names queues. Only a space has public groups, and the pockets' watch and ring queues. */
+/** What a space or a hidden place keeps that names queues. Only a space has public groups, channels, and the pockets' watch and ring queues. */
 export type KeptPlace = {
   data: SpaceData;
   queues: QueuesData;
@@ -85,6 +89,7 @@ export type KeptPlace = {
   matrix: { push?: { url: string; recipientHex: string } } | null;
   xmpp: { push?: { url: string; recipientHex: string } } | null;
   publicGroups?: PublicData | null;
+  channels?: ChannelsData | null;
   watch?: WatchList;
   rings?: RingList;
 };
@@ -140,6 +145,8 @@ export function serverQueues(kept: KeptPlace): ServerQueue[] {
   if (kept.matrix?.push) add('matrix-push', kept.matrix.push.url, kept.matrix.push.recipientHex);
   if (kept.xmpp?.push) add('xmpp-push', kept.xmpp.push.url, kept.xmpp.push.recipientHex);
   for (const group of kept.publicGroups?.groups ?? []) if (group.door) add('door', group.door.relay, group.door.recipient);
+  for (const channel of kept.channels?.own ?? []) for (const door of [channel.door, channel.desk]) add('channel', door.relay, door.recipient);
+  for (const follow of kept.channels?.follows ?? []) add('channel', follow.queue.relay, follow.queue.recipient);
   for (const w of kept.watch ?? []) if (w) add('watch', w.url, w.recipientHex, w.token);
   for (const r of kept.rings ?? []) if (r) add('ring', r.url, r.recipientHex, r.token);
   return out;

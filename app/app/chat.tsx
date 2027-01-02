@@ -251,6 +251,7 @@ import { currentSpace } from '../lock/keys';
 import { changedRelaySettings, loadCurrentSpaceData, loadHiddenData, loadSpaceData, NO_LENDING, relaySettingsOf, updateCurrentSpaceData, updateHiddenData, updateSpaceData, watchHiddenData, watchSpaceData, type Queue, type RelaySettings, type SpaceData } from '../lock/space-data';
 import { appointedInGroup, isGroupPacket, memberName, noteText, type GroupInfo } from '../lib/groups';
 import { groupCallSignal, onGroupCallChange } from '../lib/group-calls';
+import { takeWallItem } from '../lib/space-channels';
 import { spaceGroups, takeGroupPacket, takeGroupSignal } from '../lib/space-groups';
 import {
   askRelayKey,
@@ -3135,6 +3136,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       });
     }
     if (received.group) void (placeGroups ? placeGroups.signal(received.identity, received.group, received.request) : takeGroupSignal(received.identity, received.group, received.request)).catch(() => undefined);
+    // Its posts show on the space's wall, never a hidden place's (lib/space-channels.ts).
+    if (received.wall && !placeGroups) void takeWallItem(received.identity, received.wall).catch(() => undefined);
     if (received.online || received.seen) setNow(Date.now());
     const hidden = e2e.contacts().some((c) => c.identity === received.identity && c.hide);
     if (received.ask && !received.request && !hidden && answersAsk(e2e.toldAt(received.identity), Date.now(), showsNow())) {

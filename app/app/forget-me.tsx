@@ -74,6 +74,7 @@ export default function ForgetMe() {
         line(t('Messages held for later'), report.held),
         line(t('Files waiting'), report.files),
         line(t('Invites not used'), report.invites),
+        line(t('Public channels'), report.channels),
         line(t('Nostr requests'), report.nostr),
       ].filter(Boolean)
     : [];

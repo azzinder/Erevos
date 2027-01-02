@@ -153,10 +153,20 @@ t('with no queue of the link on the server she reads now, whoever came by it is 
   assert.equal(bob.knows().sender, before);
 });
 
-t('no group and no introduction goes either way with who came by a named link', async () => {
+t('no group, no introduction and no post goes either way with who came by a named link', async () => {
   const { e2e: alice } = await alices();
   const bob = await stranger(1, alice, linkOf(alice, await alice.addNamedLink('Advert', queue())));
+  // Nor does what is for the wall (#315): a post would say who each is, and whose contact.
+  const post = { t: 'post' as const, id: 'a'.repeat(32), at: 5, text: 'Mine', files: [] };
+  // One who only asks to chat reaches no wall, by whichever link they came.
+  const asks = await stranger(1, alice, contactLink({ senderHex: OWN, relayUrl: URL_HERE, key: toBase64Url(alice.bundle), d: false }));
+  const wall = async (from: E2E, to: string, queue: string, other: E2E) => message(await other.receive((await from.seal(to, '', queue, { at, wall: post })).packet)).wall;
+  assert.equal(await wall(asks.e2e, asks.identity, asks.from, alice), undefined);
+  await alice.acceptRequest(asks.id);
+  assert.deepEqual(await wall(asks.e2e, asks.identity, asks.from, alice), post);
   await alice.acceptRequest(bob.id);
+  assert.equal(await wall(bob.e2e, bob.identity, bob.from, alice), undefined);
+  assert.equal(await wall(alice, bob.id, OWN, bob.e2e), undefined);
   const group = { group: '0'.repeat(32), kind: 'ask' as const };
   const intro = { intro: { i: '0'.repeat(32), s: 'ask' as const, n: 'Eve' } };
   const came = message(await alice.receive((await bob.e2e.seal(bob.identity, 'join', bob.from, { at, more: intro })).packet));

@@ -237,6 +237,43 @@
 //!   when the address the phone came from took all it may today; `FAILED`
 //!   when the line could not be written, or the file has a line for that
 //!   token already. Older relays close the connection.
+//! - `FILE_GUARD`: as `FILE_KEEP`, for a chunk that many take. Reply: the
+//!   chunk's id, then another 24 bytes that `FILE_DELETE` takes to delete it:
+//!   the chunk's own id does not. Older relays close the connection.
+//! - Public channels (see `channels.rs`). Each is answered `NOT_FOUND` while
+//!   the operator has them off. A signed part is the two signatures
+//!   (`SIGNATURES_LEN` bytes), then a 4-byte length and what they sign.
+//!   `WRONG` is one not signed by that channel, or older than what is here;
+//!   `REMOVED`, a channel the operator took off. Older relays close the
+//!   connection.
+//!   - `CHANNEL_SET`: the channel's keys (`KEYS_LEN` bytes) and its head,
+//!     signed. Makes it, or changes what it says of itself. Reply: `OK` and
+//!     roughly how many read it a day (8 bytes); `FULL`, `DAY_FULL`.
+//!   - `CHANNEL_POST`: a channel's id (32 bytes) and a post, signed: a new
+//!     one, a change of one, or that one was deleted.
+//!   - `CHANNEL_END`: a channel's id and a head, signed, that says it is over.
+//!   - `CATALOGUE`: the version a phone has (8 bytes, 0 for none) and a place
+//!     to start at (4 bytes). Reply: `OK`, the version now, how many channels
+//!     there are (4 bytes), and, unless the phone has that version, a page of
+//!     them as JSON to the end, those that wrote last first.
+//!   - `CHANNEL_HEAD`: a channel's id. Reply: `OK`, its keys, the head's
+//!     signatures, and the head to the end.
+//!   - `CHANNEL_POSTS`: a channel's id, then 8 bytes each: the number of the
+//!     last post the phone has, one to go back from, and the phone's mark of
+//!     the day (see `channels.rs`), 0 for none. Reply: `OK`, whether there are
+//!     more, a 1-byte count, then each post's number and, after a 4-byte
+//!     length, its signatures and what they sign.
+//!   - `CHANNEL_LOOK`: a 1-byte count, then for each channel its id, the
+//!     number of the last post the phone has, and its mark. Reply: `OK`, then
+//!     a byte for each: 1 when something came after it, 2 when there is no
+//!     such channel, 0 otherwise.
+//!   - `CHANNEL_REPORT`: a channel's id, a post's (16 bytes, zeros for the
+//!     channel itself), why (1 byte), and a 2-byte length and words for the
+//!     operator.
+//!   - `CHANNEL_VIA`: a 2-byte length and a relay address, then a 4-byte
+//!     length and one of the five above that read. This relay passes it to
+//!     `<address>/channels` and replies with that relay's reply, or
+//!     `UNREACHABLE`, as for `FORWARD`.
 //! - `REDEEM`, `CLAIM` and `OPEN` may end with how the phone's owner wants the
 //!   relay's operator to see it: a 1-byte length and at most `MAX_LABEL`
 //!   bytes of UTF-8 (a longer one is left out, the request still taken),
@@ -281,6 +318,9 @@
 //! relay, not the contact's phone. The `/files` path needs no token, since
 //! the chunk id is what guards a chunk, and takes only `FILE_GET` and
 //! `FILE_DELETE`.
+//!
+//! Public channels (`/channels`): the path needs no token, as anyone may read
+//! them, and takes only what reads them and `CHANNEL_REPORT`.
 //!
 //! Reading (`/read`): the path needs no token, and takes only `RECEIVE`,
 //! `ACK`, `WAIT`, `NEWS`, `WAIT_ANY` and `NEWS_ANY`, which act only on a queue whose
@@ -414,6 +454,7 @@ use tungstenite::protocol::frame::coding::CloseCode;
 use tungstenite::protocol::CloseFrame;
 use tungstenite::Message;
 
+use crate::channels::{self, ChannelError, ChannelId, Channels, Signed, Writer};
 use crate::connect;
 use crate::coupons::{self, Coupons, SignError};
 use crate::files::{ChunkId, FileError, FileStore, MAX_CHUNK};
@@ -467,6 +508,9 @@ pub struct Shared {
     /// The XMPP push app server, if the operator set one up (set once,
     /// after start).
     pub xmpp_push: std::sync::OnceLock<Arc<XmppPush>>,
+    /// Public channels (`channels.rs`), whenever there is a folder for them,
+    /// whether the operator turned them on or not (set once, after start).
+    pub channels: std::sync::OnceLock<Channels>,
     /// Requests held for later; `held_changed` wakes `run_held` when one
     /// comes or goes.
     pub held: Mutex<Held>,
@@ -676,6 +720,7 @@ impl Shared {
             coupons: std::sync::OnceLock::new(),
             pair: std::sync::OnceLock::new(),
             xmpp_push: std::sync::OnceLock::new(),
+            channels: std::sync::OnceLock::new(),
             held: Mutex::new(Held::default()),
             held_changed: Condvar::new(),
             held_by: Mutex::default(),
@@ -765,6 +810,16 @@ pub const PAIR: u8 = 38;
 pub const OPEN: u8 = 39;
 pub const PQ_KEY: u8 = 40;
 pub const KEY_VIA: u8 = 41;
+pub const FILE_GUARD: u8 = 42;
+pub const CHANNEL_SET: u8 = 43;
+pub const CHANNEL_POST: u8 = 44;
+pub const CHANNEL_END: u8 = 45;
+pub const CATALOGUE: u8 = 46;
+pub const CHANNEL_HEAD: u8 = 47;
+pub const CHANNEL_POSTS: u8 = 48;
+pub const CHANNEL_LOOK: u8 = 49;
+pub const CHANNEL_REPORT: u8 = 50;
+pub const CHANNEL_VIA: u8 = 51;
 
 /// The marks a send may end with (see the module's doc).
 pub const MESSAGE: u8 = 1;
@@ -823,6 +878,8 @@ pub const DAY_FULL: u8 = 7;
 /// The address the phone came from took all the open places it may today
 /// (`OPEN` only).
 pub const ADDRESS_FULL: u8 = 8;
+/// The relay's operator took that public channel off (see `channels.rs`).
+pub const REMOVED: u8 = 9;
 
 /// Largest sealed send: a full message and the sealing, post-quantum (the
 /// larger).
@@ -837,8 +894,12 @@ pub const FILES_PATH: &str = "/files";
 pub const JOIN_PATH: &str = "/join";
 /// The WebSocket path phones read their queues on, with no token.
 pub const READ_PATH: &str = "/read";
+/// The WebSocket path anyone reads public channels on, with no token.
+pub const CHANNELS_PATH: &str = "/channels";
 /// Invites listed at most in one reply, the latest.
 const MAX_LISTED: usize = 500;
+/// Largest request a `CHANNEL_VIA` passes on: a look at as many channels as one takes.
+const MAX_CHANNEL_REQUEST: usize = 2 + channels::MAX_LOOK * 48;
 const FORWARD_TIMEOUT: Duration = Duration::from_secs(15);
 /// A chunk can take longer to come than a message.
 const FILE_TIMEOUT: Duration = Duration::from_secs(60);
@@ -863,6 +924,8 @@ enum Access {
     Sealed,
     /// The `/files` path: `FILE_GET` and `FILE_DELETE` only.
     Files,
+    /// The `/channels` path: what reads public channels, and `CHANNEL_REPORT`.
+    Channels,
     /// The `/join` path: what a phone with no token asks for, a line of its
     /// own (`REDEEM`, `SIGN_IN`, `CLAIM`, `COUPON_KEYS`, `COUPON_REDEEM`,
     /// `OPEN`), with how the address it came from counts for the open places
@@ -1094,6 +1157,8 @@ fn handle_ws(stream: TcpStream, store: &Shared, token: Option<&str>, handshaking
             Some(Access::Sealed)
         } else if path.ends_with(FILES_PATH) {
             Some(Access::Files)
+        } else if path.ends_with(CHANNELS_PATH) {
+            Some(Access::Channels)
         } else if path.ends_with(JOIN_PATH) {
             Some(Access::Join(joining(store, peer, request)))
         } else if path.ends_with(READ_PATH) {
@@ -1395,6 +1460,7 @@ fn respond(
         Access::Shared => !matches!(op[0], BORROW | REDEEM | SIGN_IN | CLAIM | COUPON_KEYS | COUPON_REDEEM | OPEN),
         Access::Sealed => matches!(op[0], KEY | PQ_KEY | SEALED_SEND),
         Access::Files => matches!(op[0], FILE_GET | FILE_DELETE),
+        Access::Channels => reads_channels(op[0]),
         Access::Join(_) => matches!(op[0], REDEEM | SIGN_IN | CLAIM | COUPON_KEYS | COUPON_REDEEM | OPEN),
         Access::Read => matches!(op[0], RECEIVE | ACK | WAIT | NEWS | WAIT_ANY | NEWS_ANY | TIME),
         Access::Ticket(..) => matches!(op[0], KEY | PQ_KEY | BORROW),
@@ -1418,6 +1484,7 @@ fn respond(
                 | FILE_GET
                 | FILE_DELETE
                 | FILE_KEEP
+                | FILE_GUARD
                 | PUSH_KEY
                 | PUSH_SET
         ),
@@ -1458,7 +1525,19 @@ fn respond(
                 | FILE_GET
                 | FILE_DELETE
                 | FILE_KEEP
+                | FILE_GUARD
                 | FILE_VIA
+                // Public channels: a few of its own (see `channels.rs`), and
+                // reading any, through this relay as a forward.
+                | CHANNEL_SET
+                | CHANNEL_POST
+                | CHANNEL_END
+                | CATALOGUE
+                | CHANNEL_HEAD
+                | CHANNEL_POSTS
+                | CHANNEL_LOOK
+                | CHANNEL_REPORT
+                | CHANNEL_VIA
                 // Pushes for its own queues.
                 | PUSH_KEY
                 | PUSH_SET
@@ -1905,7 +1984,7 @@ fn respond(
                 Err(e) => vec![held_code(e)],
             }
         }
-        FILE_KEEP => {
+        FILE_KEEP | FILE_GUARD => {
             let from = read_time(r)?;
             let chunk = read_bytes(r, MAX_CHUNK)?;
             let now = system_now();
@@ -1916,7 +1995,12 @@ fn respond(
             if !open_may_move(shared, access, now, bytes) {
                 return Ok(Some(vec![DAY_FULL]));
             }
-            let put = put_chunk(shared, access, chunk, from);
+            let put = if op[0] == FILE_GUARD {
+                let open = matches!(access, Access::Open(_));
+                shared.files().put_guarded(chunk, from, open).map(|(id, delete)| [id, delete].concat())
+            } else {
+                put_chunk(shared, access, chunk, from).map(|id| id.to_vec())
+            };
             match put {
                 Ok(id) => {
                     let mut out = vec![OK];
@@ -1929,6 +2013,92 @@ fn respond(
                     vec![file_code(e)]
                 }
             }
+        }
+        CHANNEL_SET => {
+            let mut keys = vec![0u8; channels::KEYS_LEN];
+            r.read_exact(&mut keys)?;
+            let head = read_signed(r, channels::MAX_HEAD)?;
+            match channels_of(shared, |it| it.set(writer(access), &keys, &head)) {
+                Ok(readers) => [&[OK][..], &readers.to_be_bytes()].concat(),
+                Err(e) => vec![channel_code(e)],
+            }
+        }
+        CHANNEL_POST => {
+            let id = read_channel(r)?;
+            let post = read_signed(r, channels::MAX_POST)?;
+            vec![channels_of(shared, |it| it.post(&id, &post)).map_or_else(channel_code, |()| OK)]
+        }
+        CHANNEL_END => {
+            let id = read_channel(r)?;
+            let end = read_signed(r, channels::MAX_HEAD)?;
+            vec![channels_of(shared, |it| it.end(&id, &end)).map_or_else(channel_code, |()| OK)]
+        }
+        CATALOGUE => {
+            let version = read_u64(r)?;
+            let mut from = [0u8; 4];
+            r.read_exact(&mut from)?;
+            match channels_of(shared, |it| it.catalogue(version, u32::from_be_bytes(from) as usize)) {
+                Ok((version, count, page)) => [&[OK][..], &version.to_be_bytes(), &(count as u32).to_be_bytes(), &page].concat(),
+                Err(e) => vec![channel_code(e)],
+            }
+        }
+        CHANNEL_HEAD => {
+            let id = read_channel(r)?;
+            match channels_of(shared, |it| it.head(&id)) {
+                Ok(head) => [&[OK][..], &head].concat(),
+                Err(e) => vec![channel_code(e)],
+            }
+        }
+        CHANNEL_POSTS => {
+            let id = read_channel(r)?;
+            let (after, before, mark) = (read_u64(r)?, read_u64(r)?, read_u64(r)?);
+            match channels_of(shared, |it| it.posts(&id, after, before, mark)) {
+                Ok((posts, more)) => {
+                    let mut out = vec![OK, u8::from(more), posts.len() as u8];
+                    for (number, post) in posts {
+                        out.extend_from_slice(&number.to_be_bytes());
+                        out.extend_from_slice(&(post.len() as u32).to_be_bytes());
+                        out.extend_from_slice(&post);
+                    }
+                    out
+                }
+                Err(e) => vec![channel_code(e)],
+            }
+        }
+        CHANNEL_LOOK => {
+            let mut count = [0u8; 1];
+            r.read_exact(&mut count)?;
+            if count[0] == 0 || usize::from(count[0]) > channels::MAX_LOOK {
+                return Err(io::Error::new(ErrorKind::InvalidData, "too many channels at once"));
+            }
+            let mut asked = Vec::with_capacity(count[0].into());
+            for _ in 0..count[0] {
+                asked.push((read_channel(r)?, read_u64(r)?, read_u64(r)?));
+            }
+            match channels_of(shared, |it| it.look(&asked)) {
+                Ok(said) => [&[OK][..], &said].concat(),
+                Err(e) => vec![channel_code(e)],
+            }
+        }
+        CHANNEL_REPORT => {
+            let id = read_channel(r)?;
+            let mut post = [0u8; 16];
+            r.read_exact(&mut post)?;
+            let mut why = [0u8; 1];
+            r.read_exact(&mut why)?;
+            let words = read_short_bytes(r, channels::MAX_WORDS)?;
+            vec![channels_of(shared, |it| it.report(&id, &post, why[0], &String::from_utf8_lossy(&words))).map_or_else(channel_code, |()| OK)]
+        }
+        CHANNEL_VIA => {
+            let address = read_address(r)?;
+            let request = read_bytes(r, MAX_CHANNEL_REQUEST)?;
+            if !request.first().is_some_and(|op| reads_channels(*op)) {
+                return Err(io::Error::new(ErrorKind::InvalidData, "not a request that reads channels"));
+            }
+            if !open_may_forward(shared, access, system_now(), 0) {
+                return Ok(Some(vec![DAY_FULL]));
+            }
+            channel_via(shared, &address, request)
         }
         CALL_RELAY => match &shared.turn {
             Some(_) if !open_may(shared, access, |open, line| open.may_call(line, system_now())) => vec![DAY_FULL],
@@ -2547,6 +2717,54 @@ fn held_code(error: HeldError) -> u8 {
     }
 }
 
+fn channel_code(error: ChannelError) -> u8 {
+    match error {
+        ChannelError::NotFound => NOT_FOUND,
+        ChannelError::Full => FULL,
+        ChannelError::DayFull => DAY_FULL,
+        ChannelError::Wrong => WRONG,
+        ChannelError::Removed => REMOVED,
+        ChannelError::Storage => FAILED,
+    }
+}
+
+/// What anyone may ask of public channels, with no token.
+fn reads_channels(op: u8) -> bool {
+    matches!(op, CATALOGUE | CHANNEL_HEAD | CHANNEL_POSTS | CHANNEL_LOOK | CHANNEL_REPORT)
+}
+
+/// What `ask` says of the relay's public channels: as if off when it keeps none.
+fn channels_of<T>(shared: &Shared, ask: impl FnOnce(&Channels) -> Result<T, ChannelError>) -> Result<T, ChannelError> {
+    shared.channels.get().map_or(Err(ChannelError::NotFound), ask)
+}
+
+fn writer(access: Access) -> Writer {
+    match access {
+        Access::Phone(line) => Writer::Phone(line),
+        Access::Open(line) => Writer::Open(line),
+        _ => Writer::Any,
+    }
+}
+
+fn read_channel(r: &mut impl Read) -> io::Result<ChannelId> {
+    let mut id = [0u8; 32];
+    r.read_exact(&mut id)?;
+    Ok(id)
+}
+
+fn read_u64(r: &mut impl Read) -> io::Result<u64> {
+    let mut bytes = [0u8; 8];
+    r.read_exact(&mut bytes)?;
+    Ok(u64::from_be_bytes(bytes))
+}
+
+/// A head or a post: both signatures, then after a 4-byte length what they sign.
+fn read_signed(r: &mut impl Read, most: usize) -> io::Result<Signed> {
+    let mut signatures = vec![0u8; channels::SIGNATURES_LEN];
+    r.read_exact(&mut signatures)?;
+    Ok(Signed { signatures, body: read_bytes(r, most)? })
+}
+
 fn file_code(error: FileError) -> u8 {
     match error {
         FileError::NotFound => NOT_FOUND,
@@ -2672,6 +2890,9 @@ pub fn sweep(shared: &Shared) {
         }
     }
     shared.files().expire();
+    if let Some(channels) = shared.channels.get() {
+        channels.sweep();
+    }
     if let (Some(open), Some(tokens)) = (shared.open.get(), shared.tokens.get()) {
         open.sweep(tokens, system_now());
     }
@@ -2856,6 +3077,20 @@ fn file_via(shared: &Shared, address: &str, op: u8, id: &ChunkId) -> Vec<u8> {
     vec![UNREACHABLE]
 }
 
+/// Passes a request that reads public channels to the relay at `address` and
+/// returns its reply: the phone checks what is signed in it. A failure is said
+/// in the log as a forward's is.
+fn channel_via(shared: &Shared, address: &str, request: Vec<u8>) -> Vec<u8> {
+    let url = format!("{}{CHANNELS_PATH}", address.trim_end_matches('/'));
+    match call_relay(shared, &url, request, FORWARD_TIMEOUT) {
+        Ok(reply) if !reply.is_empty() => reply,
+        other => {
+            say_failed(&CHANNELS_FAILED, "reading a public channel on another relay", &other.err().unwrap_or(Cow::Borrowed(ODD_REPLY)));
+            vec![UNREACHABLE]
+        }
+    }
+}
+
 const ODD_REPLY: &str = "it gave a reply such a request cannot have";
 
 /// Failures of calls to other relays said lately, of one kind: at most one
@@ -2878,6 +3113,7 @@ impl Failures {
 static FORWARDS_FAILED: Failures = Failures::new();
 static FILES_FAILED: Failures = Failures::new();
 static KEYS_FAILED: Failures = Failures::new();
+static CHANNELS_FAILED: Failures = Failures::new();
 const FAILURES_EVERY: Duration = Duration::from_secs(60);
 
 /// Says in the log that `what` failed and why, as `Failures` allows. `why`
@@ -6200,6 +6436,77 @@ mod tests {
             ))
             .unwrap();
         assert!(!matches!(recipient.read(), Ok(Message::Binary(_))));
+    }
+
+    #[test]
+    fn a_public_channel_is_written_with_a_token_and_read_by_anyone_also_through_ones_own_relay() {
+        use crate::channels::tests::Author;
+        let dir = std::env::temp_dir().join(format!("erevos-ws-channels-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("settings"), "on=1").unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let far = listener.local_addr().unwrap();
+        let store = Shared::new(Store::default(), FileStore::default(), None, None, Limits::default());
+        assert!(store.channels.set(Channels::open(&dir).unwrap()).is_ok());
+        thread::spawn(move || serve_ws(listener, store, Some(Arc::from("far"))));
+        let near = start_ws_lan(Some("near"));
+        let a = Author::new();
+        let now = system_now() * 1000;
+        let signed = |s: &Signed| [&s.signatures[..], &(s.body.len() as u32).to_be_bytes(), &s.body].concat();
+        let set = [&[CHANNEL_SET][..], &a.keys, &signed(&a.head(now, "Bakery"))].concat();
+        let post = [&[CHANNEL_POST][..], &a.id, &signed(&a.post(1, now, "Hello"))].concat();
+
+        // Written only with a token.
+        let (mut open, _) = tungstenite::connect(format!("ws://{far}{CHANNELS_PATH}")).unwrap();
+        open.send(Message::Binary(set.clone().into())).unwrap();
+        assert!(!matches!(open.read(), Ok(Message::Binary(_))));
+        let mut writer = connect_with_token(far, "", "far");
+        assert_eq!(ws_call(&mut writer, set), [&[OK][..], &[0; 8]].concat());
+        assert_eq!(ws_call(&mut writer, post), vec![OK]);
+
+        // Read with none, and through another relay.
+        let (mut open, _) = tungstenite::connect(format!("ws://{far}{CHANNELS_PATH}")).unwrap();
+        let mut reader = connect_with_token(near, "", "near");
+        let posts = [&[CHANNEL_POSTS][..], &a.id, &[0; 24]].concat();
+        let via = |request: &[u8]| {
+            let address = format!("ws://{far}");
+            [&[CHANNEL_VIA][..], &(address.len() as u16).to_be_bytes(), address.as_bytes(), &(request.len() as u32).to_be_bytes(), request].concat()
+        };
+        let got = ws_call(&mut open, posts.clone());
+        assert_eq!(got[..3], [OK, 0, 1]);
+        assert!(got.ends_with(&a.post(1, now, "Hello").body));
+        assert_eq!(ws_call(&mut reader, via(&posts)), got);
+        let list = [&[CATALOGUE][..], &[0; 12]].concat();
+        assert!(String::from_utf8_lossy(&ws_call(&mut reader, via(&list))[13..]).contains("Bakery"));
+        let look = [&[CHANNEL_LOOK, 1][..], &a.id, &[0; 16]].concat();
+        assert_eq!(ws_call(&mut reader, via(&look)), vec![OK, 1]);
+        let head = ws_call(&mut reader, via(&[&[CHANNEL_HEAD][..], &a.id].concat()));
+        assert_eq!(head[1..=channels::KEYS_LEN], a.keys);
+        let report = [&[CHANNEL_REPORT][..], &a.id, &[0; 16], &[1, 0, 2], b"no"].concat();
+        assert_eq!(ws_call(&mut reader, via(&report)), vec![OK]);
+        // A relay that keeps none says so, and nothing is written through another.
+        assert_eq!(ws_call(&mut reader, list), vec![NOT_FOUND]);
+        reader.send(Message::Binary(via(&[CHANNEL_POST, 1]).into())).unwrap();
+        assert!(!matches!(reader.read(), Ok(Message::Binary(_))));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_guarded_chunk_is_not_deleted_by_who_takes_it() {
+        let addr = start_ws(Some("t"));
+        let mut owner = connect_with_token(addr, "", "t");
+        let mut put = vec![FILE_GUARD];
+        put.extend_from_slice(&system_now().to_be_bytes());
+        put.extend_from_slice(&5u32.to_be_bytes());
+        put.extend_from_slice(b"photo");
+        let ids = ws_call(&mut owner, put);
+        assert_eq!((ids[0], ids.len()), (OK, 49));
+        let (mut open, _) = tungstenite::connect(format!("ws://{addr}{FILES_PATH}")).unwrap();
+        assert_eq!(ws_call(&mut open, id_request(FILE_DELETE, &ids[1..25])), vec![NOT_FOUND]);
+        assert_eq!(chunk_of(&ws_call(&mut open, id_request(FILE_GET, &ids[1..25]))), b"photo");
+        assert_eq!(ws_call(&mut owner, id_request(FILE_DELETE, &ids[25..])), vec![OK]);
+        assert_eq!(ws_call(&mut open, id_request(FILE_GET, &ids[1..25])), vec![NOT_FOUND]);
     }
 
     fn later_request(at: u64, id: &HeldId, request: &[u8]) -> Vec<u8> {

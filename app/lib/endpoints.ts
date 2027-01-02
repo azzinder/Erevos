@@ -72,7 +72,7 @@ const isStraight = (file: unknown): boolean => isObject(file) && file.via === 's
  * only the way it came, saying only that (lib/e2e.ts).
  */
 export function copiedAs(m: Said): 'whole' | 'marks' | 'none' {
-  if (m.call || m.group || m.due || m.df) return 'none';
+  if (m.call || m.group || m.wall || m.due || m.df) return 'none';
   // A file that went straight is on the account's phone alone, which gives its devices a copy (lib/devices.ts).
   if (isStraight(m.file) || isStraight(m.big)) return Array.isArray(m.read) && m.read.length > 0 ? 'marks' : 'none';
   if (typeof m.tag === 'string' && m.tag && ((typeof m.text === 'string' && m.text !== '') || isObject(m.voice) || isObject(m.file))) return 'whole';

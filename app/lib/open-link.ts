@@ -56,6 +56,7 @@ export function linkHref(url: string): string {
 export const OUTSIDE_SCREENS: ReadonlySet<string> = new Set([
   '',
   'c',
+  'channel',
   'collection',
   'contact',
   'contact-edit',

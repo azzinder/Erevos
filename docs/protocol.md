@@ -487,6 +487,29 @@ Group messages reuse this seal to a key each member names for itself (`about.sea
 sender id of zeros, so each member's copy looks different on the relay (`app/lib/groups.ts
 sealFor`).
 
+### 7.4 Files only their sender deletes, and public channels (`crates/erevos-relay/src/files.rs`, `channels.rs`)
+
+A chunk of a file is named on the relay by an id, and whoever has the id can take it and delete it: right for a chat of two,
+wrong for many readers. `FILE_GUARD` (42), sent before a chunk is put, gives `SHA-256` of a second id drawn at random. The
+chunk is then deleted only with that second id, which its sender keeps and never sends to a reader.
+
+Public channels go on `/channels`, with no token, but for `CHANNEL_SET` and `CHANNEL_POST`, which need one:
+
+```
+43 CHANNEL_SET      keys, head, signatures            made, or what it says of itself changed; answers how many read it
+44 CHANNEL_POST     id, post, signatures              a post, a change of one, or that one is gone
+45 CHANNEL_END      id, end, signatures               deleted
+46 CATALOGUE        version, from                     the list, a page at a time; nothing when it is still `version`
+47 CHANNEL_HEAD     id                                keys, head, signatures
+48 CHANNEL_POSTS    id, after, before, mark           up to 20 posts, by the order they came
+49 CHANNEL_LOOK     up to 64 of (id, rev, after)      which have something new
+50 CHANNEL_REPORT   id, post, why, words              counted, without who
+51 CHANNEL_VIA      relay, one of the above           asked of another relay by this one
+```
+
+The signatures and what they are over are in [channels.md](channels.md). A channel the operator took off answers
+`REMOVED` (9).
+
 ## 8. Groups (MLS)
 
 `crates/erevos-group/src/lib.rs`, `app/lib/groups.ts`, `app/lib/group-signal.ts`, [public-groups.md](public-groups.md)

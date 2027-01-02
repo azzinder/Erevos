@@ -7,6 +7,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
 import { fitSticker, STICKER_SIDE } from './own-stickers';
+import { fitSmall, SMALL_SIDE } from './small-picture';
 import { NoCameraError } from './pick-photo';
 import { whilePicking } from './picking';
 
@@ -31,10 +32,15 @@ export function pickWallpaper(): Promise<Uint8Array | null> {
 
 /** A sticker's photo, from the phone's photos, or null if the owner went back. Throws NotStickerError if it cannot be one. */
 export function pickSticker(): Promise<Uint8Array | null> {
-  return pick('photos', true, STICKER_SIDE, true);
+  return pick('photos', true, STICKER_SIDE, fitSticker);
 }
 
-async function pick(from: 'photos' | 'camera', square: boolean, side: number, sticker = false): Promise<Uint8Array | null> {
+/** A channel's picture (lib/channels.ts), from the phone's photos: small enough to go in a message, or null if the owner went back. */
+export function pickSmall(): Promise<Uint8Array | null> {
+  return pick('photos', true, SMALL_SIDE, fitSmall);
+}
+
+async function pick(from: 'photos' | 'camera', square: boolean, side: number, fit?: (draw: (quality: number) => Promise<Uint8Array>) => Promise<Uint8Array>): Promise<Uint8Array | null> {
   const options: ImagePicker.ImagePickerOptions = square
     ? { mediaTypes: ['images'], quality: 1, exif: false, allowsEditing: true, aspect: [1, 1] }
     : { mediaTypes: ['images'], quality: 1, exif: false, allowsEditing: false };
@@ -60,7 +66,7 @@ async function pick(from: 'photos' | 'camera', square: boolean, side: number, st
         if (file.exists) file.delete();
       }
     };
-    return sticker ? await fitSticker(draw) : await draw(square ? 0.85 : 0.8);
+    return fit ? await fit(draw) : await draw(square ? 0.85 : 0.8);
   } finally {
     const copy = new File(asset.uri);
     if (asset.uri.startsWith(Paths.cache.uri) && copy.exists) copy.delete();

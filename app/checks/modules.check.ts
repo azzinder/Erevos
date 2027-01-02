@@ -7,6 +7,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { rowOn } from '../lib/inbox';
@@ -31,6 +32,13 @@ import {
   turnedOn,
   type Module,
 } from '../lib/modules';
+
+test('the wall and its channels are of Erevos: with it off, a link opens none of their screens', () => {
+  for (const screen of ['channel', 'channel-new', 'channel-readers', 'channels', 'my-people', 'post', 'post-new']) {
+    assert.ok(existsSync(new URL(`../app/${screen}.tsx`, import.meta.url)), screen);
+    assert.equal(screenModule(screen), 'erevos', screen);
+  }
+});
 
 const ANDROID = modulesHere('android');
 const ELSEWHERE = modulesHere('ios');

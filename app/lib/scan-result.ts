@@ -12,14 +12,14 @@ import { contactFromQr } from './vcard';
 // What a QR code read by the scanner opened on its own holds (app/scan.tsx: the Quick Settings tile,
 // #238, or erevos://scan, #243), and the one screen of Erevos it may open. A code is someone's to
 // make, so of Erevos's own links only those that ask before anything is done are opened: a contact's
-// page, an invite, a server's invite; never a screen that acts (Panic, settings, a send). A web
+// page, an invite, a server's invite, a channel to follow; never a screen that acts (Panic, settings, a send). A web
 // address is offered to open, as any link in a chat. Anything else is words, to keep in Chat with
 // myself or send to an Erevos contact: never to another app, a web address, Bluetooth or the like.
 // A Wi-Fi (WIFI:, #239), a place (geo:, #240) and calendar events (VEVENT, #241) are read too:
 // app/scan.tsx offers to join, shows on the map, and adds as reminders.
 
 /** The screens of Erevos a scanned code may open: each asks before it does anything. */
-export const SCAN_OPENS: ReadonlySet<string> = new Set(['/contact', '/text-invite', '/relay-invite']);
+export const SCAN_OPENS: ReadonlySet<string> = new Set(['/channel', '/contact', '/text-invite', '/relay-invite']);
 
 export type ScanWhat =
   /** A contact card (vCard, MECARD): a new contact filled with it, to look over and keep. */

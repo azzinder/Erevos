@@ -6,7 +6,7 @@ import { useDrawCounted } from '../lib/busy-draw';
 import { cardNumbers, cardSmsLinks, type CardNumbers } from '../lib/card-sms';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Animated, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
+import { Animated, BackHandler, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClearOffer } from '../components/clear-offer';
@@ -14,6 +14,8 @@ import { PeopleMap, PickedCard, useScreenReader } from '../components/people-map
 import { slowStep } from '../lib/debug-log';
 import { TOP_HIDES_AFTER, topHidesRoom } from '../lib/home-top-hides';
 import { Segments } from '../components/segments';
+import { useWallFresh, Wall } from '../components/wall';
+import { canWall } from '../lib/space-channels';
 import { archiveSwiped, ChatActions, muteRow, useArrangedChats, useChatList } from '../components/chat-actions';
 import { FolderChips, FolderEdit } from '../components/chat-folders';
 import { canNotifyChats } from '../components/chat-notify-sheet';
@@ -357,13 +359,30 @@ function Home() {
   const start = startPart(useServiceOrder());
   const linked = typeof params.show === 'string' && params.from !== 'launcher';
   const [chosenShow, setShow] = useState<InboxShow>(showOf(linked ? params.show : start));
+  // The wall (components/wall.tsx) in place of the chats, until the chats are chosen again or Back. A
+  // linked device has none: the phone alone holds the channels' conversations.
+  const hasWall = modules.has('erevos') && canWall() && linkedRole() !== 'linked';
+  const [wallChosen, setWallChosen] = useState(params.show === 'wall');
+  const wallOn = hasWall && wallChosen;
+  const wallFresh = useWallFresh(hasWall);
   // A part whose module is off (an icon or the widget may still name it) shows all.
   // The public feed is of the Nostr and the Matrix parts: with both off it shows all too.
   const show: InboxShow = chosenShow === 'all' || (chosenShow === 'public' ? modules.has('nostr') || modules.has('matrix') : modules.has(chosenShow)) ? chosenShow : 'all';
   useEffect(() => {
     setShow(showOf(linked ? params.show : start));
+    setWallChosen(params.show === 'wall');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a link, or the icon again; the part chosen to open on below
   }, [params.show, params.opened, linked]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!wallOn) return;
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        setWallChosen(false);
+        return true;
+      });
+      return () => back.remove();
+    }, [wallOn]),
+  );
   useEffect(() => {
     if (!linked) setShow(showOf(start));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the part to open on is read or chosen
@@ -960,7 +979,7 @@ function Home() {
   // The folders' chips show on the ordinary home, out of the archive: a folder filters the list only
   // while they do, so turning Clear view on, or opening the archive, never leaves a folder's few chats
   // with no chip to go back by (FABLE! φ2).
-  const chipsOn = !archiveOn && !clear;
+  const chipsOn = !archiveOn && !clear && !wallOn;
   const folderOn = chipsOn && folder !== null && !!listData?.folders?.[folder] ? folder : null;
   // Who shows online: Erevos contacts (lookOnline), and Matrix and XMPP ones as their servers say.
   const xmppConnected = modules.has('xmpp') && xmppNow().online;
@@ -1152,6 +1171,10 @@ function Home() {
   };
   // The frame stays while something is typed or chosen in it; ✕ or Back closes it and clears it.
   const searchShown = messagesOn && (searchOpen || !!query || finding);
+  // The search is the chats': it opens over them.
+  useEffect(() => {
+    if (searchShown) setWallChosen(false);
+  }, [searchShown]);
   const closeSearch = () => {
     Keyboard.dismiss();
     setQuery('');
@@ -1246,6 +1269,22 @@ function Home() {
     () => (allRows ?? []).filter((row) => row.unread > 0 && !row.muted).sort((a, b) => b.at - a.at).map((row) => shownName(row)),
     [allRows],
   );
+  const viewSwitch = (
+    <View style={styles.homeView}>
+      <Segments<'list' | 'map' | 'wall'>
+        items={[
+          { key: 'list' as const, label: hasWall ? t('Chats') : t('List'), count: wallOn ? tabUnread(allRows ?? [], 'all') : 0 },
+          ...(messagesOn && !clear ? [{ key: 'map' as const, label: t('Map') }] : []),
+          ...(hasWall ? [{ key: 'wall' as const, label: t('Wall'), count: wallOn ? 0 : wallFresh }] : []),
+        ]}
+        current={wallOn ? 'wall' : clear ? 'list' : look.homeView}
+        onPick={(view) => {
+          setWallChosen(view === 'wall');
+          if (view !== 'wall' && !clear) void setLook({ homeView: view });
+        }}
+      />
+    </View>
+  );
   const topBar = clear ? (
     <>
     {erevosOn ? <LiveIsland /> : null}
@@ -1266,6 +1305,7 @@ function Home() {
         dot: lock.passwordLock && signs.spaces ? t('Unread messages elsewhere') : null,
       }}
     />
+    {hasWall ? viewSwitch : null}
     </>
   ) : (
     <>
@@ -1285,19 +1325,9 @@ function Home() {
         {menuButton}
       </View>
     </View>
-    {/* List or People map (his card 12-12): starts as Appearance says, and a change here is kept there. */}
-    {messagesOn ? (
-      <View style={styles.homeView}>
-        <Segments
-          items={[
-            { key: 'list' as const, label: t('List') },
-            { key: 'map' as const, label: t('Map') },
-          ]}
-          current={look.homeView}
-          onPick={(homeView) => void setLook({ homeView })}
-        />
-      </View>
-    ) : null}
+    {/* The chats, as a list or the People map (his card 12-12), or the wall (his card 01-02): the chats
+        start as Appearance says, and a change here is kept there. */}
+    {messagesOn || hasWall ? viewSwitch : null}
     <ClearOffer />
     </>
   );
@@ -1663,7 +1693,7 @@ function Home() {
           an SMS conversation is archived or deleted by holding it down. */}
       <View style={[styles.list, styles.fixedBar]}>
         {topBar}
-        {clear ? (
+        {wallOn ? null : clear ? (
           <>
             {/* Clear view (Κ6 3, 4): one card only when something is wrong, then one row: Services and Trash. */}
             {problem && !query.trim() && !archiveOn ? (
@@ -1691,6 +1721,9 @@ function Home() {
         {/* The outings going on and the invites, always in sight above the chats while they last (#125). */}
         {erevosOn && !query.trim() && !archiveOn ? <OutingRows {...outingsShown} /> : null}
       </View>
+      {wallOn ? (
+        <Wall style={{ flex: 1 }} contentStyle={[styles.list, { paddingBottom: insets.bottom + barRoom + 40 }]} onScroll={moving && walled ? onListScroll : undefined} />
+      ) : (
       <SwipeTabs tabs={mixed ? tabs : []} current={show} onChange={setShow}>
         <FlatList<InboxRow | PublicItem | Section>
           ref={listRef}
@@ -1897,10 +1930,11 @@ function Home() {
           }
         />
       </SwipeTabs>
+      )}
       {/* Remind me, named where there is room for it beside New chat: Remind me only with Erevos, as it
           goes in Chat with myself, and New chat with any part that has chats (lib/modules.ts). */}
       {/* Clear view has Write at its top instead (Κ3). */}
-      {searchLow && searchShown ? null : (newChat && !clear) || newPost || (searchLow && searchButton) ? (
+      {wallOn || (searchLow && searchShown) ? null : (newChat && !clear) || newPost || (searchLow && searchButton) ? (
         <View style={[styles.fabs, !split && styles.fabsCentred, { bottom: insets.bottom + barRoom + space.sm }]}>
           {searchLow ? searchButton : null}
           {erevosOn && ((newChat && !clear) || newPost) ? (

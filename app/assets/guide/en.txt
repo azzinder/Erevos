@@ -2269,6 +2269,37 @@ phones.
 - **The servers** read nothing and learn no one in the group. Yours sees requests come to the group's door, how many and
   when, not from whom. Members can fill each other's queue with what cannot be read, up to what the server takes.
 
+## Channels and the wall {#channels}
+
+**Wall**, beside **Chats** at the top of the home screen, shows two things and nothing else: what the channels you
+follow write, and what your own people write for you. It is apart from your chats, has its own count of what is new, and
+makes no sound unless you ask a channel for it. **Everything**, **Channels** and **My people** choose what you see.
+
+- **Write to your own people:** tap **What is new?**, write, add photos if you like, and choose **Who sees it**: all your
+  contacts, one of your lists, or people you pick. Each gets it as an encrypted message of its own, and sees nothing of who
+  else got it. Hearts and answers come to you alone. It goes from every phone after 1, 7 or 30 days, as you choose, or never.
+  Someone you appear offline to hears that you saw a post of theirs once you write to them.
+- **My people** holds your lists, such as Family. They are on this phone only, and nobody learns that they are in one. There
+  too you can choose not to see someone's posts; they are not told.
+- **Follow a channel:** open its link, or scan its QR code. Before you follow, Erevos shows what it is. In a private channel
+  the other readers do not see you, and its owner sees a reader with no name, unless you give one. **With sound**, at the
+  foot of a channel, makes a notice for each new post; without it a channel stays silent.
+- **Make your own:** **Channels** → **Make your own channel**. You alone write in it. Choose who comes in: **Whoever has the
+  link**, **Whoever I accept**, or **Everyone, publicly**. A new link stops the old one, and you can take a reader out.
+- **Private channels** hold up to 100 readers, and each post is encrypted for each of them on their own, post-quantum as in
+  your chats. The server reads nothing and is not told that it is a channel, though it may guess. Those who come later see the
+  last 10 posts, if you let them.
+- **Public channels** are in a list on the server, where anyone finds them under **Find channels**. **They are not
+  encrypted: the server and everyone else can read them.** Each post is signed, so nobody, the server included, can write in
+  the channel's name or change a word. The search runs on your phone, and the server does not learn what you looked for. You
+  see roughly how many read it, never who. Public channels have no answers and no hearts.
+- **Report it**, in a public channel's menu, tells whoever runs the server, without your name. They can take a channel off.
+  On a server of your own, public channels are off until you turn them on.
+
+> A post deleted goes from the phones it reached as soon as each opens {=Erevos}, but whoever read it may have copied it. The
+> wall is on the phone that holds the space, not on its linked devices yet, and never shows anything of hidden chats. It
+> needs this version of {=Erevos} on both sides.
+
 ## How Erevos picks the path {#paths}
 
 When you send a message, Erevos picks the path by itself:

@@ -46,6 +46,7 @@ import { spaceChats } from './space-chats';
 import { onSpaceGroupGone, onSpaceGroupMessage } from './space-groups';
 import { smsSoundOf } from './sms-notices';
 import { spaceUnreadAt } from './unread';
+import { onWallPosts, SCREEN_OF_WALL } from './wall-notices';
 import type { StoreKey } from './store-key';
 
 // Receiving while Erevos is in the background, on Android: while a space is open, Erevos keeps
@@ -781,6 +782,8 @@ export function startBackground(): () => void {
       if (received.erase) void messageGone(screenOfChat(received.identity), 'all' in received.erase ? null : received.erase.tag, true).catch(() => undefined);
     }),
     onSpaceGroupMessage((group, named) => messageCame(false, screenOfGroup(group), screenOfGroup(group), 1, undefined, named)),
+    // The channels one follows that were asked to tell (lib/wall-notices.ts).
+    onWallPosts((times) => messageCame(false, SCREEN_OF_WALL, SCREEN_OF_WALL, times)),
     // The space's chats on other networks: as its own chats, read here or on another device of the account.
     onNetworkMessage((where, times) => messageCame(false, where, where, times)),
     onNetworkRead((where) => void heldToUnread(where).catch(() => undefined)),

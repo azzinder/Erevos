@@ -5,7 +5,8 @@
 // The server panel's phone-add and phone-remove compare a phone's name as text, never as a pattern:
 // with home.pc and homeXpc in the file of tokens, removing home.pc keeps homeXpc, and adding
 // home.pc again is refused only because home.pc itself is there. phones-remove takes out many at once,
-// signed-in and open places' names too, and nothing at all when one of them is not there.
+// signed-in and open places' names too, and nothing at all when one of them is not there. And the
+// words of deploy/relay/README.md for public channels are ones the panel takes.
 // Run with: npm run check
 /// <reference types="node" />
 
@@ -100,4 +101,15 @@ test('phones-remove refuses a name that is no phone name', () => {
   assert.equal(run('phones-remove', 'home.pc', '*').status, 2);
   assert.equal(run('phones-remove').status, 2);
   assert.equal(readFileSync(tokens, 'utf8'), before);
+});
+
+test('the panel turns public channels on with the words its guide gives', () => {
+  const { run } = place();
+  const guide = readFileSync(join(panel, '..', 'README.md'), 'utf8');
+  const words = [...guide.matchAll(/`ssh erevos-panel@<this machine> (channels [^`]+)`/g)].map((m) => m[1].split(' '));
+  assert.ok(words.length > 0);
+  for (const args of words) assert.equal(run(...args).status, 0, `${args.join(' ')}: ${run(...args).stderr}`);
+  // It takes them only so: given as its own arguments, as on a shell, they say nothing to it.
+  assert.ok(!/erevos-panel channels/.test(guide));
+  for (const bad of ['on=2', 'on=yes', 'file=/etc/passwd', 'mb=1;id']) assert.equal(run('channels', 'set', bad).status, 2, bad);
 });

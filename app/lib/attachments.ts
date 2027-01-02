@@ -16,7 +16,7 @@
 // checks.
 
 import { aesGcmOpen, aesGcmSeal, decryptBytes, encryptBytes, fromBase64UrlStrict, fromHex, randomBytes, sha256Bytes, toBase64Url, toHex } from './crypto';
-import { canTryLater, deleteChunk, getChunk, isCut, isLentToken, isRelayAddress as relayAddress, putChunk, RelaySession, relayPath, sameRelay, torFor, type Relay } from './relay';
+import { canGuard, canTryLater, deleteChunk, getChunk, isCut, isLentToken, isRelayAddress as relayAddress, putChunk, putGuarded, RelaySession, relayPath, sameRelay, torFor, type Relay } from './relay';
 import {
   CHUNK_SIZES,
   cleanFileName,
@@ -286,39 +286,56 @@ async function letDraw(): Promise<void> {
 /**
  * Encrypts a file, keeps its chunks here and puts them on our relay (`own`, straight, not through
  * a second relay). Returns where it is kept, and the offer for the contact. If the relay cannot
- * take all of it, nothing is kept, here or there.
+ * take all of it, nothing is kept, here or there. With `guard`, for a file that many take, as a
+ * channel's photo, its chunks' time on the relay starts then (milliseconds), and only this phone can
+ * delete them, by the ids in `drop`, where the relay can (putGuarded).
  */
 export async function sendFile(
   own: Relay,
   source: Source,
   meta: Omit<FileMeta, 'size'>,
   progress?: Progress,
-): Promise<{ ref: FileRef; offer: FileOffer }> {
+  guard?: number,
+): Promise<{ ref: FileRef; offer: FileOffer; drop: string }> {
   const size = source.size;
   if (size > MAX_FILE) throw new FileTooLargeError();
   const { chunk, count } = chunkPlan(size);
   const key = randomBytes(32);
   const id = newFileId();
   const ids: string[] = [];
+  const drops: string[] = [];
+  const guards = guard !== undefined && (await canGuard(own));
   const session = await RelaySession.open({ url: own.url, token: own.token, ...(own.torChat ? { torChat: own.torChat } : {}) }, true);
   try {
     for (let n = 0; n < count; n++) {
       const at = n * room(chunk);
       const sealed = sealChunk(key, n, await source.read(at, Math.min(room(chunk), size - at)), chunk);
       await saveChunk(id, n, sealed);
-      ids.push(toHex(await putChunk(session, sealed)));
+      await putOne(session, sealed, guards ? guard : undefined, 0, ids, drops);
       progress?.(n + 1, count);
     }
   } catch (error) {
     await deleteChunks(id, count).catch(() => undefined);
-    for (const put of ids) await deleteChunk(session, fromHex(put)).catch(() => undefined);
+    for (const put of drops) await deleteChunk(session, fromHex(put)).catch(() => undefined);
     throw error;
   } finally {
     session.close();
   }
   const ref: FileRef = { ...shaped(meta, size), id, key: toHex(key), chunk, count };
   const { id: _id, count: _count, ...shared } = ref;
-  return { ref, offer: { ...shared, relay: own.url, ids: ids.join('') } };
+  return { ref, offer: { ...shared, relay: own.url, ids: ids.join('') }, drop: drops.join('') };
+}
+
+// One chunk put: its id, and the one that deletes it, which is the same unless it is guarded.
+async function putOne(session: RelaySession, sealed: Uint8Array, guard: number | undefined, from: number, ids: string[], drops: string[]): Promise<void> {
+  if (guard === undefined) {
+    ids.push(toHex(await putChunk(session, sealed, from)));
+    drops.push(ids[ids.length - 1]);
+    return;
+  }
+  const put = await putGuarded(session, sealed, guard);
+  ids.push(toHex(put.id));
+  drops.push(toHex(put.drop));
 }
 
 /**
@@ -354,24 +371,34 @@ export async function keepFile(source: Source, meta: Omit<FileMeta, 'size'>, pro
  * (milliseconds), for a message sent for later, the chunks' time on the relay starts then.
  */
 export async function uploadFile(own: Relay, ref: FileRef, progress?: Progress, from = 0): Promise<FileOffer> {
+  return (await upload(own, ref, progress, from)).offer;
+}
+
+/** As uploadFile, for a file that many take: with what deletes it, which only this phone knows (see sendFile's `guard`). */
+export async function uploadGuarded(own: Relay, ref: FileRef, guard = Date.now()): Promise<{ offer: FileOffer; drop: string }> {
+  return upload(own, ref, undefined, 0, (await canGuard(own)) ? guard : undefined);
+}
+
+async function upload(own: Relay, ref: FileRef, progress?: Progress, from = 0, guard?: number): Promise<{ offer: FileOffer; drop: string }> {
   if (ref.from) throw new FileMissingError();
   const ids: string[] = [];
+  const drops: string[] = [];
   const session = await RelaySession.open({ url: own.url, token: own.token, ...(own.torChat ? { torChat: own.torChat } : {}) }, true);
   try {
     for (let n = 0; n < ref.count; n++) {
       const sealed = await readChunk(ref.id, n);
       if (!sealed) throw new FileMissingError();
-      ids.push(toHex(await putChunk(session, sealed, from)));
+      await putOne(session, sealed, guard, from, ids, drops);
       progress?.(n + 1, ref.count);
     }
   } catch (error) {
-    for (const put of ids) await deleteChunk(session, fromHex(put)).catch(() => undefined);
+    for (const put of drops) await deleteChunk(session, fromHex(put)).catch(() => undefined);
     throw error;
   } finally {
     session.close();
   }
   const { id: _id, count: _count, ...shared } = ref;
-  return { ...shared, relay: own.url, ids: ids.join('') };
+  return { offer: { ...shared, relay: own.url, ids: ids.join('') }, drop: drops.join('') };
 }
 
 /**

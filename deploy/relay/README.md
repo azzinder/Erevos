@@ -623,6 +623,7 @@ which. The ones below are all optional.
 | `EREVOS_RELAY_OPEN_UNUSED_DAYS`, `_FIRST_DAYS` | 60, 7 | Days with no connection after which an open place goes; for one that never connected again after the day it was made, days after that day. |
 | `EREVOS_RELAY_OPEN_QUEUES`, `_FILES_MB`, `_CALLS`, `_FORWARDS` | 20, 300, 30, 5000 | What each open place may do a day: new queues, megabytes of files put or fetched, credentials for calls, and connections to other relays. |
 | `EREVOS_RELAY_OPEN_QUEUED_MB`, `_LATER` | 8, 20 | What each open place may keep at once: megabytes of messages waiting in its queues, and messages held for later. |
+| `EREVOS_RELAY_CHANNELS` | `<file of tokens>.channels` | The folder of the public channels (see [Public channels](#public-channels)). |
 | `EREVOS_RELAY_LEND` | `off` | `on` lends places to phones that have no relay. |
 | `EREVOS_RELAY_COUPON_KEY` | none | This relay's key for coupons, from `erevos-relay new-coupon-key` (see [Coupons for a second relay](#coupons-for-a-second-relay)). Needs `EREVOS_RELAY_TOKENS`. |
 | `EREVOS_RELAY_COUPON_ISSUERS` | none | The file of the public keys of the relays whose coupons this one takes, one on each line. Needs `EREVOS_RELAY_TOKENS` in a folder the relay may write in. |
@@ -978,6 +979,42 @@ says, from the file and its `.open` alone, how many open places there are, how
 many were made today and in the last 7 days, and how many were used (their
 token connected, or they were made) today and in the last 7 and 30 days.
 
+## Public channels
+
+People who use the relay can write a channel for everyone and find those of others in a list. **What is written in them is not
+encrypted**: you hold it, can read it, and answer for it as the law where you are says. Off unless you turn it on:
+
+    sudo env EREVOS_RELAY_TOKENS=/var/lib/private/erevos-relay/phones.tokens erevos-relay channels set on=1
+
+taken within a minute, with no restart. The relay keeps them in a folder beside the file of tokens
+(`phones.tokens.channels`), or where `EREVOS_RELAY_CHANNELS` says: give that one to the command instead, if it is set. It
+must be a folder the relay may write in, its own as for [Invites](#invites). Where it cannot, as with the file of tokens in
+`/etc`, the relay runs as before, without public channels, and says so in its log; for them, move the file as there, or set
+`EREVOS_RELAY_CHANNELS=/var/lib/erevos-relay/channels` in `/etc/erevos-relay.env` and restart.
+
+| Setting | Unless set | What it limits |
+| --- | --- | --- |
+| `on` | 0 | Whether there are any. Turned off again, they are not given out, and stay on the disk. |
+| `channels`, `day` | 1000, 30 | Channels in all, and new ones a day. |
+| `per_phone`, `per_open` | 5, 1 | How many one phone may make, and one with an open place. |
+| `posts` | 30 | Posts one channel writes a day, changes counted too. |
+| `days` | 90 | Days a post stays. |
+| `mb` | 512 | Room for all of them. Photos are in the room for files. |
+
+The other words of the command, given the same way:
+
+    erevos-relay channels                    the channels, one a line, those reported first
+    erevos-relay channels settings           what is set now
+    erevos-relay channels posts ID           one's last posts, to see what was reported
+    erevos-relay channels remove ID          takes it off for good; `allow ID` lets it come back
+    erevos-relay channels drop ID POST       takes one post off, and it is not taken again
+    erevos-relay channels clear ID           lets go of its reports
+
+[A panel on another machine](#a-panel-on-another-machine) has them too: `ssh erevos-panel@<this machine> channels set on=1`.
+
+Look at the list now and then: a report only counts, and nothing comes off by itself. The writer and the readers of a channel
+taken off are told that whoever runs the server did it. Who reported is not known, nor who reads.
+
 ## A panel on another machine
 
 `erevos-status --json` gives a panel everything above in one JSON object:
@@ -1203,7 +1240,8 @@ set with **Only through Tor** on and no token typed.
 Whoever runs the server can see the IP addresses that connect, the queue ids,
 when messages arrive and how big they are, and for files the number of chunks
 and their size class. Messages and files are encrypted end to end, so the
-server cannot read them. During a call it sees the IP addresses of the phones
+server cannot read them. Public channels, if you turn them on, are not: the
+server holds them as they were written. During a call it sees the IP addresses of the phones
 in it, when the call starts and ends, and how much passes, but not what is
 said or shown: calls are end-to-end encrypted too. With lending on, it can
 also see how many places each ticket gave and how much each place used today,

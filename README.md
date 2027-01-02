@@ -127,7 +127,7 @@ Moving from one to another is done in **Settings → General → Updates**, and 
 
 The three apps share one core. Lite has only the chats and calls; Erevos adds the Phone, SMS, the Collection and its camera; Erevos+ adds the other networks. Open a group to see it line by line.
 
-Of 228 features: Erevos Lite 173, Erevos 211, Erevos+ 228.
+Of 231 features: Erevos Lite 176, Erevos 214, Erevos+ 231.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -187,6 +187,9 @@ Of 228 features: Erevos Lite 173, Erevos 211, Erevos+ 228.
 | Voice changer for voice messages | ✓ | ✓ | ✓ |
 | Voice messages heard once <sub>Deleted from their phone as they end</sub> | ✓ | ✓ | ✓ |
 | A message on paper: 1 to 4 QR codes, end-to-end encrypted, carried by hand <sub>Only their Erevos opens it; not from hidden chats</sub> | ✓ | ✓ | ✓ |
+| A wall apart from the chats: the channels you follow, and posts for contacts you choose <sub>No sound unless you ask; post-quantum, to each on their own; answers go to the writer alone; gone after 1, 7 or 30 days</sub> | ✓ | ✓ | ✓ |
+| Private channels, by link or QR code, up to 100 readers who do not see each other <sub>Their owner sees readers with no name</sub> | ✓ | ✓ | ✓ |
+| Public channels, found in a list on the server, searched on the phone <sub>Not encrypted, and the app says so; each post signed; only where whoever runs the server turned them on</sub> | ✓ | ✓ | ✓ |
 | Messages on a USB stick or memory card: all that waits for a contact in one end-to-end encrypted file, photos and files too <sub>No internet or server needed; not from hidden chats, groups or a linked device</sub> | ✓ | ✓ | ✓ |
 | Voice messages in words, speak to write, translation, all on the phone <sub>No internet needed; on Android you can choose the language spoken, in each space apart</sub> | ✓ | ✓ | ✓ |
 | Location once and contact card | ✓ | ✓ | ✓ |

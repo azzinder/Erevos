@@ -2446,6 +2446,37 @@ de cambiar de teléfono.
   y cuándo, no de quién. Los miembros pueden llenarse la cola unos a otros con lo que no se puede leer, hasta lo que
   admita el servidor.
 
+## Canales y el muro {#channels}
+
+El **Muro**, junto a **Chats** arriba en la pantalla de inicio, muestra dos cosas y nada más: lo que escriben los canales que
+sigues, y lo que tu gente escribe para ti. Está aparte de tus chats, cuenta por sí solo lo nuevo, y no suena si no lo pides
+para un canal. Con **Todo**, **Canales** y **Mi gente** eliges qué ves.
+
+- **Escribe para tu gente:** toca **¿Qué hay de nuevo?**, escribe, añade fotos si quieres, y elige **Quién lo ve**: todos tus
+  contactos, una de tus listas, o las personas que elijas. Cada uno lo recibe como un mensaje cifrado propio, y no ve quién más
+  lo recibió. Los corazones y las respuestas te llegan solo a ti. Se borra de todos los teléfonos a los 1, 7 o 30 días, como
+  elijas, o nunca. Quien te ve sin conexión se entera de que viste su publicación cuando le escribes.
+- **Mi gente** guarda tus listas, por ejemplo Familia. Están solo en este teléfono, y nadie sabe que está en una. Allí también
+  puedes dejar de ver las publicaciones de alguien; no se le avisa.
+- **Sigue un canal:** abre su enlace, o escanea su código QR. Antes de seguirlo, Erevos muestra qué es. En un canal privado los
+  demás lectores no te ven, y su dueño ve un lector sin nombre, salvo que des uno. **Con sonido**, al pie del canal, avisa de cada
+  publicación nueva; sin eso el canal queda en silencio.
+- **Crea el tuyo:** **Canales** → **Crea tu propio canal**. Solo escribes tú. Elige quién entra: **Quien tenga el enlace**,
+  **Quien yo acepte**, o **Todos, en público**. Un enlace nuevo anula el anterior, y puedes quitar a un lector.
+- **Los canales privados** admiten hasta 100 lectores, y cada publicación se cifra para cada uno por separado, poscuántico
+  como en tus chats. El servidor no lee nada y nadie le dice que es un canal, aunque puede adivinarlo. Quienes llegan más
+  tarde ven las últimas 10 publicaciones, si lo permites.
+- **Los canales públicos** están en una lista en el servidor, donde cualquiera los encuentra con **Buscar canales**. **No están
+  cifrados: el servidor y todos los demás pueden leerlos.** Cada publicación va firmada, así que nadie, ni el servidor, puede
+  escribir en nombre del canal ni cambiar una palabra. La búsqueda se hace en tu teléfono, y el servidor no sabe qué buscaste. Ves
+  más o menos cuántos lo leen, nunca quiénes. No tienen respuestas ni corazones.
+- **Denunciarlo**, en el menú de un canal público, avisa a quien lleva el servidor, sin tu nombre. Puede retirar un canal. En un
+  servidor tuyo, los canales públicos están apagados hasta que los enciendas.
+
+> Una publicación borrada se va de los teléfonos a los que llegó en cuanto abren {=Erevos}, pero quien la leyó puede haberla
+> copiado. El muro está en el teléfono que tiene el espacio, todavía no en sus dispositivos vinculados, y nunca muestra nada
+> de los chats ocultos. Necesita esta versión de {=Erevos} en los dos lados.
+
 ## Cómo elige Erevos el camino {#paths}
 
 Cuando envías un mensaje, Erevos elige el camino por sí solo:

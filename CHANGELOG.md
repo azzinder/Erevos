@@ -12,6 +12,14 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A wall, and channels**: **Wall**, beside **Chats**, shows what the channels you follow write and what your own people
+  write for you, apart from your chats, with its own count and no sound unless you ask a channel for it. **What is new?** writes
+  for all your contacts, a list of them, or those you pick: each gets it encrypted on their own, no one sees who else did,
+  answers and hearts come to you alone, and it goes after 1, 7 or 30 days, or never. **Make your own channel** and give its
+  link or QR code: up to 100 readers, who do not see each other, each post encrypted for each, post-quantum. Or make it
+  **public**: then anyone finds it under **Find channels**, and the server reads it too, as the app says first. Each public
+  post is signed, so no one can change it. Public channels need a server of this version whose operator turned them on, who
+  can also take one off. All sides need this version; not on linked devices yet (#315).
 - **Messages straight from phone to phone** (Android): in SPEED, with the chat on the screen and Erevos open on both
   phones, what you write, voice messages, photos and files of under 1 MB, reactions and the ✓✓ go straight to your contact's phone, hidden chats' too. The
   server sees only the encrypted copies for linked devices. Where they cannot go so, they go through the server by

@@ -382,6 +382,10 @@ pub fn numbers(shared: &Shared) -> Value {
         },
         "open": open,
         "push": push,
+        "channels": shared.channels.get().map(|c| {
+            let (count, reported) = c.totals();
+            json!({ "on": c.on(), "count": count, "reported": reported })
+        }),
         "other_relays_24h": shared.status.others(now),
         "pair": shared.pair.get().map(|p| p.len()),
         "delivery": delivery_json(&delivery),
@@ -489,6 +493,9 @@ pub fn run(shared: crate::server::SharedStore, path: PathBuf) {
         }
         if let Some(open) = shared.open.get() {
             open.reload();
+        }
+        if let Some(channels) = shared.channels.get() {
+            channels.reload();
         }
         match write(&path, &numbers(&shared).to_string()) {
             Ok(()) => failed = false,

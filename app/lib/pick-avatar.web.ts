@@ -5,6 +5,7 @@
 import { bitmapOf } from './bitmap.web';
 import { t } from './i18n';
 import { fitSticker, STICKER_SIDE } from './own-stickers';
+import { fitSmall, SMALL_SIDE } from './small-picture';
 // A photo for a contact's picture, as pick-avatar.ts, on a computer: from the computer's files,
 // cut square from its middle and drawn anew by the browser as a 256-point JPEG; a wallpaper's at
 // most 1080 points wide; a sticker's 512 points, small enough to be one.
@@ -64,4 +65,11 @@ export async function pickSticker(): Promise<Uint8Array | null> {
   if (!file) return null;
   const canvas = await squareOf(file, STICKER_SIDE);
   return fitSticker((quality) => jpeg(canvas, quality));
+}
+
+export async function pickSmall(): Promise<Uint8Array | null> {
+  const file = await choose();
+  if (!file) return null;
+  const canvas = await squareOf(file, SMALL_SIDE);
+  return fitSmall((quality) => jpeg(canvas, quality));
 }

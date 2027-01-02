@@ -2577,6 +2577,38 @@ mais personne de nouveau n’entre : cède-le avant de changer de téléphone.
   porte du groupe, combien et quand, pas de qui. Les membres peuvent remplir la file des uns des autres de ce qui ne
   peut pas être lu, jusqu’à ce que le serveur accepte.
 
+## Les canaux et le mur {#channels}
+
+Le **Mur**, à côté de **Discussions** en haut de l’écran d’accueil, montre deux choses et rien d’autre : ce qu’écrivent les
+canaux que tu suis, et ce que tes proches écrivent pour toi. Il est à part de tes discussions, compte lui-même ses nouveautés,
+et ne sonne pas, sauf si tu le demandes pour un canal. **Tout**, **Canaux** et **Mes proches** choisissent ce que tu vois.
+
+- **Écris à tes proches :** touche **Quoi de neuf ?**, écris, ajoute des photos si tu veux, et choisis **Qui le voit** : tous
+  tes contacts, une de tes listes, ou des personnes de ton choix. Chacun le reçoit comme un message chiffré à lui, et ne voit pas
+  qui d’autre l’a reçu. Les cœurs et les réponses n’arrivent qu’à toi. Il disparaît de chaque téléphone après 1, 7 ou 30 jours,
+  selon ton choix, ou jamais. Une personne pour qui tu parais hors ligne apprend que tu as vu sa publication quand tu lui écris.
+- **Mes proches** contient tes listes, par exemple Famille. Elles ne sont que sur ce téléphone, et personne ne sait qu’il est
+  dans l’une d’elles. Là aussi, tu peux ne plus voir les publications de quelqu’un, sans que rien ne l’en informe.
+- **Suis un canal :** ouvre son lien, ou scanne son code QR. Avant de le suivre, Erevos montre ce que c’est. Dans un canal privé,
+  les autres lecteurs ne te voient pas, et son propriétaire voit un lecteur sans nom, sauf si tu en donnes un. **Avec le son**, en
+  bas du canal, te prévient de chaque nouvelle publication ; sinon le canal reste silencieux.
+- **Crée le tien :** **Canaux** → **Crée ton propre canal**. Toi seul y écris. Choisis qui entre : **Toute personne qui a le
+  lien**, **Les personnes que j’accepte**, ou **Tout le monde, en public**. Un nouveau lien annule l’ancien, et tu peux retirer un
+  lecteur.
+- **Les canaux privés** ont jusqu’à 100 lecteurs, et chaque publication est chiffrée pour chacun séparément, post-quantique
+  comme dans tes discussions. Le serveur ne lit rien et personne ne lui dit que c’est un canal, même s’il peut le deviner.
+  Ceux qui arrivent plus tard voient les 10 dernières publications, si tu le permets.
+- **Les canaux publics** sont dans une liste sur le serveur, où tout le monde les trouve avec **Trouver des canaux**. **Ils ne sont
+  pas chiffrés : le serveur et tout le monde peuvent les lire.** Chaque publication est signée : personne, pas même le serveur, ne
+  peut écrire au nom du canal ni changer un mot. La recherche se fait sur ton téléphone, et le serveur n’apprend pas ce que tu as
+  cherché. Tu vois à peu près combien le lisent, jamais qui. Ils n’ont ni réponses ni cœurs.
+- **Le signaler**, dans le menu d’un canal public, prévient la personne qui gère le serveur, sans ton nom. Elle peut retirer un
+  canal. Sur ton propre serveur, les canaux publics sont coupés jusqu’à ce que tu les ouvres.
+
+> Une publication supprimée quitte les téléphones qui l’ont reçue dès qu’ils ouvrent {=Erevos}, mais qui l’a lue a pu la copier. Le
+> mur est sur le téléphone qui porte l’espace, pas encore sur ses appareils liés, et ne montre jamais rien des discussions cachées.
+> Il faut cette version d’{=Erevos} des deux côtés.
+
 ## Comment Erevos choisit le chemin {#paths}
 
 Quand tu envoies un message, Erevos choisit le chemin tout seul :

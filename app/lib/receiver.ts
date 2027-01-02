@@ -57,6 +57,7 @@ import { relayFor, sealedTarget, sendSealed, spaceChats, type SpaceChats } from 
 import { lookAtSpare, spareBackup, withBackup } from './spare';
 import { lookNow, looksAsked, onLookNow } from './look-now';
 import { briefLook, joinSleepLooks, lightSleep, lookBegan, lookEnded, waitBegan, waitEnded } from './sleep-look';
+import { takeWallItem } from './space-channels';
 import { flushGroups, takeGroupPacket, takeGroupSignal } from './space-groups';
 import { newWay, nextDue, onTriesDue, sendWaiting, type SendPlace } from './waiting';
 import { sosCame, sosSounds } from './sos-alarm';
@@ -460,7 +461,7 @@ export function announceReceived(): void {
  * directly and again through the phone (docs/multi-device.md).
  */
 export function isNews(received: Extract<Received, { kind: 'message' }>): boolean {
-  if (received.twice || received.erase || received.call || received.group) return false;
+  if (received.twice || received.erase || received.call || received.group || received.wall) return false;
   if (received.voice) return received.voice.part === received.voice.parts - 1;
   return received.text.length > 0 || received.file !== null;
 }
@@ -715,6 +716,7 @@ async function openHere(link: string | null, packet: Uint8Array, nostr = false, 
   if (came) {
     messageListeners.forEach((listener) => listener(came));
     if (came.group) await takeGroupSignal(came.identity, came.group, came.request).catch(() => undefined);
+    if (came.wall) await takeWallItem(came.identity, came.wall).catch(() => undefined);
   }
   if (changed) listeners.forEach((listener) => listener());
   // Of a file carried by hand, once for all it holds (openCarried).
@@ -789,6 +791,7 @@ async function lookThrough(state: State, stop: () => boolean): Promise<boolean> 
       changed = (await keep(chats, received, state, false, 'relay')) || changed;
       if (came) messageListeners.forEach((listener) => listener(came));
       if (received.kind === 'message' && received.group) await takeGroupSignal(received.identity, received.group, received.request).catch(() => undefined);
+      if (received.kind === 'message' && received.wall) await takeWallItem(received.identity, received.wall).catch(() => undefined);
       return tookOf(received);
     } catch (error) {
       // This one is lost, as in the chat; the next ones still come.

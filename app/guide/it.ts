@@ -2459,6 +2459,37 @@ nessuno di nuovo: cedilo prima di cambiare telefono.
   gruppo, quante e quando, non da chi. I membri possono riempire la coda l’uno dell’altro con cose illeggibili, fino a
   quanto accetta il server.
 
+## I canali e la bacheca {#channels}
+
+La **Bacheca**, accanto a **Chat** in alto nella schermata iniziale, mostra due cose e nient’altro: quello che scrivono i
+canali che segui, e quello che i tuoi scrivono per te. È separata dalle tue chat, conta da sola le novità, e non suona se non lo
+chiedi per un canale. Con **Tutto**, **Canali** e **I miei** scegli che cosa vedi.
+
+- **Scrivi ai tuoi:** tocca **Che c’è di nuovo?**, scrivi, aggiungi foto se vuoi, e scegli **Chi lo vede**: tutti i tuoi
+  contatti, una delle tue liste, o le persone che scegli. Ciascuno lo riceve come un suo messaggio cifrato, e non vede chi
+  altro l’ha ricevuto. I cuori e le risposte arrivano solo a te. Sparisce da ogni telefono dopo 1, 7 o 30 giorni, come scegli,
+  o mai. Chi ti vede offline viene a sapere che hai visto un suo post quando gli scrivi.
+- **I miei** contiene le tue liste, per esempio Famiglia. Sono solo su questo telefono, e nessuno sa di essere in una. Lì puoi
+  anche non vedere più i post di qualcuno, senza che venga avvisato.
+- **Segui un canale:** apri il suo link, o scansiona il suo codice QR. Prima che tu lo segua, Erevos mostra che cos’è. In un canale
+  privato gli altri lettori non ti vedono, e il proprietario vede un lettore senza nome, a meno che tu ne dia uno. **Con suono**, in
+  fondo al canale, ti avvisa di ogni nuovo post; senza, il canale resta in silenzio.
+- **Crea il tuo:** **Canali** → **Crea il tuo canale**. Ci scrivi solo tu. Scegli chi entra: **Chi ha il link**, **Chi accetto
+  io**, o **Tutti, in pubblico**. Un nuovo link annulla il vecchio, e puoi togliere un lettore.
+- **I canali privati** hanno fino a 100 lettori, e ogni post viene cifrato per ciascuno separatamente, post-quantistico come
+  nelle tue chat. Il server non legge nulla e nessuno gli dice che è un canale, anche se può intuirlo. Chi arriva più tardi
+  vede gli ultimi 10 post, se lo permetti.
+- **I canali pubblici** sono in un elenco sul server, dove chiunque li trova con **Trova canali**. **Non sono cifrati: il server e
+  chiunque altro possono leggerli.** Ogni post è firmato, così nessuno, nemmeno il server, può scrivere a nome del canale o cambiare
+  una parola. La ricerca si fa sul tuo telefono, e il server non viene a sapere che cosa hai cercato. Vedi circa quanti lo leggono,
+  mai chi. Non hanno risposte né cuori.
+- **Segnalalo**, nel menu di un canale pubblico, lo dice a chi gestisce il server, senza il tuo nome. Può rimuovere un canale. Su un
+  server tuo, i canali pubblici sono spenti finché non li accendi.
+
+> Un post eliminato se ne va dai telefoni a cui è arrivato appena aprono {=Erevos}, ma chi l’ha letto può averlo copiato. La
+> bacheca è sul telefono che ha lo spazio, non ancora sui suoi dispositivi collegati, e non mostra mai nulla delle chat
+> nascoste. Serve questa versione di {=Erevos} da entrambe le parti.
+
 ## Come Erevos sceglie la strada {#paths}
 
 Quando invii un messaggio, Erevos sceglie la strada da solo:

@@ -2438,6 +2438,37 @@ trocar de celular.
   e quando, não de quem. Os membros podem encher a fila uns dos outros com o que não pode ser lido, até o que o servidor
   aceita.
 
+## Canais e o mural {#channels}
+
+O **Mural**, ao lado de **Conversas** no alto da tela inicial, mostra duas coisas e nada mais: o que escrevem os canais que você
+segue, e o que a sua gente escreve para você. Fica separado das suas conversas, conta sozinho as novidades, e não faz som, a menos
+que você peça para um canal. Com **Tudo**, **Canais** e **Minha gente** você escolhe o que vê.
+
+- **Escreva para a sua gente:** toque em **O que há de novo?**, escreva, adicione fotos se quiser, e escolha **Quem vê**: todos
+  os seus contatos, uma das suas listas, ou as pessoas que você escolher. Cada um recebe como uma mensagem criptografada própria, e
+  não vê quem mais recebeu. Corações e respostas chegam só a você. Some de todos os telefones depois de 1, 7 ou 30 dias, como você
+  escolher, ou nunca. Quem vê você offline fica sabendo que você viu a publicação dele quando você escreve para ele.
+- **Minha gente** guarda as suas listas, como Família. Elas ficam só neste telefone, e ninguém sabe que está em uma. Ali você
+  também pode deixar de ver as publicações de alguém, sem aviso para a pessoa.
+- **Siga um canal:** abra o link dele, ou escaneie o código QR. Antes de você seguir, o Erevos mostra o que é. Em um canal
+  privado os outros leitores não veem você, e o dono vê um leitor sem nome, a menos que você dê um. **Com som**, no pé do
+  canal, avisa de cada nova publicação; sem isso o canal fica em silêncio.
+- **Crie o seu:** **Canais** → **Crie o seu canal**. Só você escreve nele. Escolha quem entra: **Quem tiver o link**, **Quem eu
+  aceitar**, ou **Todos, em público**. Um novo link anula o antigo, e você pode remover um leitor.
+- **Os canais privados** têm até 100 leitores, e cada publicação é criptografada para cada um separadamente, pós-quântica como
+  nas suas conversas. O servidor não lê nada e ninguém diz a ele que é um canal, embora possa adivinhar. Quem chega mais tarde
+  vê as últimas 10 publicações, se você deixar.
+- **Os canais públicos** ficam em uma lista no servidor, onde qualquer pessoa os encontra em **Encontrar canais**. **Eles não são
+  criptografados: o servidor e qualquer outra pessoa podem ler.** Cada publicação é assinada, então ninguém, nem o servidor, pode
+  escrever em nome do canal nem mudar uma palavra. A busca é feita no seu telefone, e o servidor não fica sabendo o que você
+  procurou. Você vê mais ou menos quantos leem, nunca quem. Não têm respostas nem corações.
+- **Denunciar**, no menu de um canal público, avisa quem cuida do servidor, sem o seu nome. Ele pode retirar um canal. Em um
+  servidor seu, os canais públicos ficam desligados até você ligar.
+
+> Uma publicação apagada some dos telefones a que chegou assim que eles abrem o {=Erevos}, mas quem leu pode ter copiado. O
+> mural fica no telefone que tem o espaço, ainda não nos aparelhos vinculados, e nunca mostra nada das conversas ocultas.
+> Precisa desta versão do {=Erevos} dos dois lados.
+
 ## Como o Erevos escolhe o caminho {#paths}
 
 Quando você envia uma mensagem, o Erevos escolhe o caminho sozinho:
