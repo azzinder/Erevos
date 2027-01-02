@@ -57,6 +57,7 @@ use tokio_tungstenite::WebSocketStream;
 use tor_config::PaddingLevel;
 use tor_rtcompat::PreferredRuntime;
 
+pub mod binding;
 pub mod sftp;
 
 pub type Result<T> = std::result::Result<T, String>;
@@ -759,17 +760,23 @@ const STREAM_BACKLOG: usize = 64;
 /// The most the server may say before TLS begins.
 const MOST_BEFORE_TLS: usize = 64 * 1024;
 
-/// TLS over `io` for the XMPP domain `domain`, whose name the certificate must carry (RFC 7590).
-async fn tls_for<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(io: S, domain: &str, alpn: bool) -> Result<Box<dyn Io>> {
+/// TLS over `io` for the XMPP domain `domain`, whose name the certificate must carry (RFC 7590),
+/// with what ties a sign-in to this connection.
+async fn tls_for<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(io: S, domain: &str, alpn: bool) -> Result<(Box<dyn Io>, binding::Binding)> {
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    tls_with(io, domain, alpn, roots).await
+}
+
+async fn tls_with<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(io: S, domain: &str, alpn: bool, roots: RootCertStore) -> Result<(Box<dyn Io>, binding::Binding)> {
     let mut config = erevos_tls::client_config(roots);
     if alpn {
         config.alpn_protocols = vec![b"xmpp-client".to_vec()];
     }
     let name = ServerName::try_from(domain.to_string()).map_err(|e| e.to_string())?;
     let tls = TlsConnector::from(Arc::new(config)).connect(name, io).await.map_err(|e| format!("TLS with {domain} failed: {e}"))?;
-    Ok(Box::new(tls))
+    let binding = binding::of(tls.get_ref().1);
+    Ok((Box::new(tls), binding))
 }
 
 /// XMPP's STARTTLS on a connection still in the clear: opens the stream, asks for TLS when the
@@ -815,8 +822,8 @@ async fn starttls<S: AsyncRead + AsyncWrite + Unpin>(io: &mut S, domain: &str) -
 /// Opens a connection to the XMPP server `host`:`port` for the XMPP domain `domain`, or with
 /// [`Tls::Https`] to the web server `host`:`port` named `domain`, in TLS as `tls` says, through Tor
 /// when `tor` (on circuits of the domain's own, new ones after a failure). Returns its handle for
-/// [`stream_write`], [`stream_read`] and [`stream_close`].
-pub fn stream_open(host: &str, port: u16, domain: &str, tls: Tls, tor: bool) -> Result<u64> {
+/// [`stream_write`], [`stream_read`] and [`stream_close`], and what ties a sign-in to it.
+pub fn stream_open(host: &str, port: u16, domain: &str, tls: Tls, tor: bool) -> Result<(u64, binding::Binding)> {
     if domain.is_empty() || domain.contains(['\'', '"', '<', '>', '&', ' ']) {
         return Err(format!("not a domain: {domain}"));
     }
@@ -857,8 +864,8 @@ pub fn stream_open(host: &str, port: u16, domain: &str, tls: Tls, tor: bool) -> 
         .await
         .map_err(|_| "the XMPP server took too long to answer".to_string())?
     });
-    let io = match opened {
-        Ok(io) => io,
+    let (io, binding) = match opened {
+        Ok(opened) => opened,
         Err(e) => {
             if let Some((name, token)) = &way {
                 nostr_way_failed(name, *token);
@@ -885,7 +892,7 @@ pub fn stream_open(host: &str, port: u16, domain: &str, tls: Tls, tor: bool) -> 
     let stream = Stream { writer: tokio::sync::Mutex::new(write), chunks: tokio::sync::Mutex::new(chunks), reader, way };
     let id = NEXT.fetch_add(1, Ordering::Relaxed);
     streams().insert(id, Arc::new(stream));
-    Ok(id)
+    Ok((id, binding))
 }
 
 fn stream_of(id: u64) -> Result<Arc<Stream>> {
@@ -1157,6 +1164,45 @@ mod tests {
                 assert_eq!(taken.await.unwrap(), group);
             });
         }
+    }
+
+    #[test]
+    fn each_side_of_a_connection_has_the_same_value_to_tie_a_sign_in_to_and_no_other_has_it() {
+        use rustls::pki_types::pem::PemObject as _;
+        use rustls::pki_types::{CertificateDer, PrivateKeyDer};
+        use tokio_rustls::rustls;
+
+        let keys = concat!(env!("CARGO_MANIFEST_DIR"), "/../erevos-relay/testdata");
+        let pem = |name: &str| CertificateDer::pem_file_iter(format!("{keys}/{name}.pem")).unwrap().map(|cert| cert.unwrap()).collect::<Vec<CertificateDer<'static>>>();
+        let (certs, ca) = (pem("xmpp-test-cert"), pem("xmpp-test-ca"));
+        let connect = |version: &'static rustls::SupportedProtocolVersion| {
+            let config = rustls::ServerConfig::builder_with_provider(Arc::new(erevos_tls::provider()))
+                .with_protocol_versions(&[version])
+                .unwrap()
+                .with_no_client_auth()
+                .with_single_cert(certs.clone(), PrivateKeyDer::from_pem_file(format!("{keys}/xmpp-test-key.pem")).unwrap())
+                .unwrap();
+            let mut roots = RootCertStore::empty();
+            roots.add(ca[0].clone()).unwrap();
+            let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+            runtime.block_on(async {
+                let (ours, theirs) = tokio::io::duplex(64 * 1024);
+                let server = tokio::spawn(async move {
+                    let stream = tokio_rustls::TlsAcceptor::from(Arc::new(config)).accept(theirs).await.unwrap();
+                    stream.get_ref().1.export_keying_material([0u8; 32], b"EXPORTER-Channel-Binding", None).ok()
+                });
+                let (_io, binding) = tls_with(ours, "push.test", false, roots).await.unwrap();
+                (binding, server.await.unwrap())
+            })
+        };
+        let (one, server) = connect(&rustls::version::TLS13);
+        assert_eq!(one.exporter.as_deref(), server.as_ref().map(|key| &key[..]));
+        let (other, _) = connect(&rustls::version::TLS13);
+        assert!(one.exporter.is_some() && one.exporter != other.exporter);
+        assert!(one.end_point.is_some() && one.end_point == other.end_point);
+        // TLS 1.2: the certificate's alone.
+        let (older, _) = connect(&rustls::version::TLS12);
+        assert_eq!((older.exporter, older.end_point), (None, one.end_point));
     }
 
     #[test]

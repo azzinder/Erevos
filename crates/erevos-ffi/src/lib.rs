@@ -760,7 +760,9 @@ pub mod tor {
 
     /// An XMPP server's connection, straight or through Tor: `head` is JSON, `{"host", "port",
     /// "domain", "tls": "direct" or "starttls", "tor": true or false}`; or, with "tls": "https", a
-    /// web server's in TLS with no ALPN, for HTTP/1.1 (a station played through Tor). Its handle.
+    /// web server's in TLS with no ALPN, for HTTP/1.1 (a station played through Tor). Its handle;
+    /// with `"binding": true`, what ties a sign-in to this connection follows the handle's 8 bytes,
+    /// as JSON in hex: `{"tls-exporter", "tls-server-end-point"}`, each only where there is one.
     pub fn net_open(head: &[u8]) -> Result<Vec<u8>> {
         let head: serde_json::Value = serde_json::from_slice(head).map_err(|e| e.to_string())?;
         let field = |name: &str| head.get(name).and_then(serde_json::Value::as_str).ok_or_else(|| format!("no {name}"));
@@ -772,7 +774,21 @@ pub mod tor {
             other => return Err(format!("no TLS called {other}")),
         };
         let tor = head.get("tor").and_then(serde_json::Value::as_bool).unwrap_or(false);
-        Ok(erevos_tor::stream_open(field("host")?, port, field("domain")?, tls, tor)?.to_be_bytes().to_vec())
+        let (id, binding) = erevos_tor::stream_open(field("host")?, port, field("domain")?, tls, tor)?;
+        let mut answer = id.to_be_bytes().to_vec();
+        if head.get("binding").and_then(serde_json::Value::as_bool).unwrap_or(false) {
+            answer.extend(binding_json(&binding).into_bytes());
+        }
+        Ok(answer)
+    }
+
+    pub(crate) fn binding_json(binding: &erevos_tor::binding::Binding) -> String {
+        let values = [("tls-exporter", &binding.exporter), ("tls-server-end-point", &binding.end_point)];
+        let had = values.into_iter().filter_map(|(name, value)| {
+            let hex: String = value.as_ref()?.iter().map(|byte| format!("{byte:02x}")).collect();
+            Some((name.to_string(), serde_json::Value::String(hex)))
+        });
+        serde_json::Value::Object(had.collect()).to_string()
     }
 
     pub fn net_write(id: &[u8], bytes: &[u8]) -> Result<Vec<u8>> {
@@ -1366,6 +1382,15 @@ mod no_panic;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "tor")]
+    #[test]
+    fn what_ties_a_sign_in_to_a_connection_is_told_by_its_name() {
+        use erevos_tor::binding::Binding;
+        assert_eq!(tor::binding_json(&Binding { exporter: Some(vec![0, 255]), end_point: Some(vec![1]) }), r#"{"tls-exporter":"00ff","tls-server-end-point":"01"}"#);
+        assert_eq!(tor::binding_json(&Binding { exporter: None, end_point: Some(vec![1]) }), r#"{"tls-server-end-point":"01"}"#);
+        assert_eq!(tor::binding_json(&Binding::default()), "{}");
+    }
 
     fn split(bytes: &[u8]) -> Vec<Vec<u8>> {
         let mut out = Vec::new();
