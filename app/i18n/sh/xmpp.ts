@@ -161,4 +161,10 @@ export const xmpp: Record<string, string> = {
     "Ako je neko između, može vidjeti s kim razgovarate, čitati ono što nije šifrovano i raditi kao vi na XMPP serveru. Izaberite ovo samo ako to piše na svakoj mreži i znate zašto, npr. kod servera iza usluge koja otvara njegove veze.",
   "You chose to sign in without checking that no one is between you and the XMPP server.":
     "Izabrali ste prijavu bez provjere da niko nije između vas i XMPP servera.",
+  "Tied connection: even someone with a false certificate cannot get in between you and the XMPP server.":
+    "Vezana veza: ni neko s lažnim certifikatom ne može stati između vas i XMPP servera.",
+  "Not a tied connection: the XMPP server did not offer it here. Someone in between with a false certificate would not be noticed.":
+    "Veza nije vezana: XMPP server to ovdje nije ponudio. Neko između s lažnim certifikatom ne bi se primijetio.",
+  "Not a tied connection: only Erevos on Android can tie it.":
+    "Veza nije vezana: samo je Erevos na Androidu može vezati.",
 };

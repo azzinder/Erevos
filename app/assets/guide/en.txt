@@ -3009,8 +3009,9 @@ bridge sits in between.
   Erevos says so and does not sign in. Once an account has signed in this way, Erevos takes nothing less from its
   server. **Sign in anyway**, on the XMPP screen, asks first and is for a server you know cannot do it; **Check again**
   takes it back. It says nothing of what the server itself sees. The first sign-in is less sure: on an older kind of
-  connection (TLS 1.2), someone in between can make it look as if it cannot be tied, and nothing shows it. So sign in
-  the first time on a network you trust.
+  connection (TLS 1.2), someone in between can make it look as if it cannot be tied, and Erevos cannot tell why it is
+  not. While it is connected, the XMPP screen says whether the connection is tied. So sign in the first time on a
+  network you trust.
 - **Chats:** **New chat** adds the address to your contacts, asks the person to let you see when they are online, as
   other XMPP apps do, and opens the chat. Someone who asks to add you shows at the top of the home list and on the XMPP
   screen, with **Accept** and **Decline**. The contacts the account already has are under **Contacts**.

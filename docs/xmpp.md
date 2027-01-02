@@ -93,6 +93,9 @@ that only the two ends of one TLS connection share, so passed on over another co
   again**. A password refused on an account that was tied says that someone in between may be why, as ejabberd answers
   a sign-in tied to another connection that way, but offers nothing less safe; it is tried again when the network
   changes, twice at most until it connects.
+- **What the XMPP screen says while connected** (`tie` of `xmppNow`, `XmppTied`): tied; not tied, as the server did not
+  offer it here; or that only Android can tie it, where the connection knows nothing of its TLS. It is the last sign-in's, also
+  of a session that went on after a cut, and a tied one there counts for **once tied, always tied** too.
 - **What it does not protect:** the first tied sign-in has to succeed once. Before it, a connection in TLS 1.2 gives only
   `tls-server-end-point`, and a server that lists `-PLUS` kinds but none we have gets a sign-in that is not tied (`n`),
   which it takes. Prosody in TLS 1.2 is such a server, so it is not told as an alarm; but someone in between with a

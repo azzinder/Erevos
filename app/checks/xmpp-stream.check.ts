@@ -411,6 +411,53 @@ test('the open account goes on by itself after a cut and as the network changes,
   }
 });
 
+test('the store says whether the connection open now is tied, also after a cut, and keeps to it once it was', { skip: !coreReady }, async () => {
+  const server = tiedServer();
+  server.manages = true;
+  setXmppConnect(server.connect);
+  setCurrentSpace(11, randomBytes(32));
+  try {
+    runXmpp();
+    await until(() => xmppNow().loaded, 'the account to load');
+    assert.equal(xmppNow().tie, null);
+    // A server that offers only a kind this connection does not have.
+    const all = server.tls.phone!;
+    server.tls = { phone: { 'tls-server-end-point': all['tls-server-end-point'] }, server: all };
+    server.sasl!.bindings = ['tls-exporter'];
+    await xmppSignIn(ANN, PASSWORD);
+    await until(() => xmppNow().online, 'the connection');
+    assert.equal(xmppNow().tie, 'no');
+    assert.equal(xmppNow().state?.binding, undefined);
+    // After all it begins with: a cut before that begins a new session.
+    await xmppSetPlain(BEN, true);
+    // Cut, it is not connected, so it says nothing; the same session then goes on with a tied sign-in.
+    server.tls = { phone: all, server: all };
+    linkOf(server, ANN).cut();
+    await until(() => xmppNow().tie === null, 'the cut');
+    networkChanged();
+    await until(() => xmppNow().tie === 'tied', 'the tied sign-in');
+    const now = linkOf(server, ANN);
+    assert.ok(now.heard.some((s) => s.name === 'resume') && !now.heard.some((s) => child(s, 'bind')), 'the same session');
+    await until(() => xmppNow().state?.binding === 'on', 'the account to keep to it');
+    // Not tied any more, as the person chose: not said as tied from the sign-in before.
+    await xmppSignInAnyway();
+    linkOf(server, ANN).cut();
+    await until(() => !xmppNow().online, 'the second cut');
+    networkChanged();
+    await until(() => xmppNow().tie === 'no', 'the sign-in that is not tied');
+    // Nothing known of its TLS, as in a browser.
+    server.tls = {} as Server['tls'];
+    linkOf(server, ANN).cut();
+    await until(() => !xmppNow().online, 'the third cut');
+    networkChanged();
+    await until(() => xmppNow().tie === 'cannot', 'a connection that cannot be tied');
+  } finally {
+    stopXmpp();
+    setXmppConnect(undefined);
+    setCurrentSpace(null);
+  }
+});
+
 test('with someone in between the store says so, and signs in all the same once the person says so', { skip: !coreReady }, async () => {
   const server = tiedServer();
   setXmppConnect(server.connect);

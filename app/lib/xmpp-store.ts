@@ -55,6 +55,7 @@ import {
   changeXmppPassword,
   deleteXmppAccount,
   signOutXmpp,
+  keepTied,
   startSession,
   takeSent,
   takeStanza,
@@ -158,10 +159,14 @@ export function setXmppConnect(next: typeof connectXmpp | undefined): void {
   connect = next;
 }
 
-/** The open space's account as it is now, or the open hidden place's: null while it loads, or when there is none. */
-export function xmppNow(where: NetworkWhere = 'space'): { loaded: boolean; state: XmppState | null; problem: string; online: boolean; between: boolean } {
+/** Whether the sign-in of the connection that is open now is tied to it, was not (`no`), or cannot be on this device (`cannot`). */
+export type XmppTie = 'tied' | 'no' | 'cannot';
+
+/** The open space's account as it is now, or the open hidden place's: null while it loads, or when there is none. `tie` is null while it is not connected. */
+export function xmppNow(where: NetworkWhere = 'space'): { loaded: boolean; state: XmppState | null; problem: string; online: boolean; between: boolean; tie: XmppTie | null } {
   const it = where === 'place' ? places.shown() : live;
-  return { loaded: it?.loaded ?? false, state: it?.state ?? null, problem: it?.problem ?? '', online: Boolean(it?.connection?.isOpen), between: !!it?.problem && it.problem === it.between };
+  const open = it?.connection?.isOpen ? it.connection : null;
+  return { loaded: it?.loaded ?? false, state: it?.state ?? null, problem: it?.problem ?? '', online: !!open, between: !!it?.problem && it.problem === it.between, tie: open ? (open.bound ? 'tied' : open.canTie ? 'no' : 'cannot') : null };
 }
 
 /** The account the screen on top acts on. */
@@ -298,6 +303,8 @@ async function loop(it: Live): Promise<void> {
         it.connection = connection;
         was = { connection, state };
         if (connection !== before) await begin(it, state, connection);
+        // One that went on may be tied now where it was not before: that is kept too.
+        else if (connection.bound && !state.binding) await changeAccount(it, async () => keepTied(state, connection));
         it.problem = '';
         it.again = 0;
         told();

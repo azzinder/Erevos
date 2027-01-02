@@ -161,4 +161,10 @@ export const xmpp: Record<string, string> = {
     "Ist jemand dazwischen, kann er sehen, mit wem du sprichst, lesen, was nicht verschlüsselt ist, und auf dem XMPP-Server als du handeln. Wähle das nur, wenn es in jedem Netz so steht und du weißt, warum, etwa bei einem Server hinter einem Dienst, der seine Verbindungen öffnet.",
   "You chose to sign in without checking that no one is between you and the XMPP server.":
     "Du hast gewählt, dich anzumelden, ohne zu prüfen, dass niemand zwischen dir und dem XMPP-Server ist.",
+  "Tied connection: even someone with a false certificate cannot get in between you and the XMPP server.":
+    "Gebundene Verbindung: Auch jemand mit einem falschen Zertifikat kann nicht zwischen dich und den XMPP-Server kommen.",
+  "Not a tied connection: the XMPP server did not offer it here. Someone in between with a false certificate would not be noticed.":
+    "Keine gebundene Verbindung: Der XMPP-Server hat es hier nicht angeboten. Jemand dazwischen mit einem falschen Zertifikat würde nicht auffallen.",
+  "Not a tied connection: only Erevos on Android can tie it.":
+    "Keine gebundene Verbindung: Nur Erevos auf Android kann sie binden.",
 };

@@ -168,7 +168,8 @@ and 0.1.15 never came out.
 - **XMPP connects more safely and comes back sooner**: on Android, where the server can do it, the sign-in is tied to
   the very connection it goes over, so someone in between, even with a certificate that looks right, cannot use it;
   Erevos says so and does not sign in, and an account that signed in this way once takes nothing less. The first
-  sign-in is the weak one: in TLS 1.2, someone in between can make it look as if it cannot be tied. After a cut it
+  sign-in is the weak one: in TLS 1.2, someone in between can make it look as if it cannot be tied. The XMPP screen
+  says, while connected, whether the connection is tied. After a cut it
   goes on with the same session, and each message comes once. A message shows its tick only once the server has it. In
   a group, people are told apart by the mark the group's server gives each, where it does, so it says when someone
   took a name another had (#312).

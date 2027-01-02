@@ -3225,7 +3225,8 @@ como esas apps: ningún puente se pone en medio.
   servidor. **Iniciar sesión de todos modos**, en la pantalla de XMPP, pregunta antes y es para un servidor que sabes
   que no puede; **Comprobar de nuevo** lo deshace. No cambia lo que ve el propio servidor. La primera vez es menos
   segura: en un tipo de conexión más antiguo (TLS 1.2), quien esté en medio puede hacer que parezca que no se puede
-  atar, y nada lo muestra. Por eso, inicia sesión la primera vez en una red de confianza.
+  atar, y Erevos no puede saber por qué no se ató. Mientras está conectado, la pantalla de XMPP dice si la conexión está
+  atada. Por eso, inicia sesión la primera vez en una red de confianza.
 - **Chats:** **Chat nuevo** añade la dirección a tus contactos, pide a la persona que te deje ver cuándo está en línea,
   como hacen otras apps de XMPP, y abre el chat. Quien pide añadirte sale arriba en la lista y en la pantalla de XMPP,
   con **Aceptar** y **Rechazar**. Los contactos que la cuenta ya tiene están en **Contactos**.

@@ -3210,8 +3210,9 @@ esses apps: nenhuma ponte fica no meio.
   entra. Depois que uma conta entrou assim uma vez, o Erevos não aceita menos do servidor dela. **Entrar mesmo assim**,
   na tela do XMPP, pergunta antes e é para um servidor que você sabe que não pode; **Verificar de novo** desfaz isso.
   Não muda o que o próprio servidor vê. A primeira vez é menos segura: num tipo de conexão mais antigo (TLS 1.2), quem
-  estiver no meio pode fazer parecer que não dá para amarrar, e nada mostra isso. Por isso, entre pela primeira vez numa
-  rede em que você confia.
+  estiver no meio pode fazer parecer que não dá para amarrar, e o Erevos não tem como saber por que não amarrou.
+  Enquanto está conectado, a tela do XMPP diz se a conexão está amarrada. Por isso, entre pela primeira vez numa rede em
+  que você confia.
 - **Conversas:** **Nova conversa** adiciona o endereço aos seus contatos, pede à pessoa que deixe você ver quando ela
   está online, como fazem os outros apps XMPP, e abre a conversa. Quem pede para adicionar você aparece no topo da lista
   e na tela do XMPP, com **Aceitar** e **Recusar**. Os contatos que a conta já tem estão em **Contatos**.

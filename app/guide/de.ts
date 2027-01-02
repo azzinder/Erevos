@@ -3410,8 +3410,9 @@ dem XMPP-Server, wie diese Apps: Keine Brücke sitzt dazwischen.
   seinem Server nichts Geringeres. **Trotzdem anmelden** auf dem XMPP-Bildschirm fragt zuerst und ist für einen Server,
   von dem du weißt, dass er es nicht kann; **Erneut prüfen** nimmt es zurück. Was der Server selbst sieht, ändert das
   nicht. Beim ersten Mal ist es weniger sicher: Bei einer älteren Art von Verbindung (TLS 1.2) kann jemand dazwischen es
-  so aussehen lassen, als ließe sie sich nicht binden, und nichts zeigt es an. Melde dich also das erste Mal in einem
-  Netz an, dem du vertraust.
+  so aussehen lassen, als ließe sie sich nicht binden, und Erevos kann nicht wissen, woran es liegt. Solange die
+  Verbindung steht, sagt der XMPP-Bildschirm, ob sie gebunden ist. Melde dich also das erste Mal in einem Netz an, dem
+  du vertraust.
 - **Chats:** **Neuer Chat** nimmt die Adresse in deine Kontakte auf, bittet die Person, dich sehen zu lassen, wann sie
   online ist, wie andere XMPP-Apps es tun, und öffnet den Chat. Wer dich hinzufügen möchte, steht oben in der Liste und
   auf dem XMPP-Bildschirm, mit **Annehmen** und **Ablehnen**. Die Kontakte, die das Konto schon hat, stehen unter

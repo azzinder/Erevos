@@ -3077,7 +3077,8 @@ aplikacije: nikakav most nije između.
   se. Kad se račun jednom tako prijavi, Erevos od njegovog servera ne prihvata ništa manje. **Ipak se prijavi**, na XMPP
   ekranu, prvo pita i služi za server za koji znate da to ne može; **Provjeri ponovo** to poništava. Ne mijenja ono što
   vidi sam server. Prvi put je manje sigurno: na starijoj vrsti veze (TLS 1.2), neko između može učiniti da izgleda kao
-  da se ne može vezati, i ništa to ne pokazuje. Zato se prvi put prijavite na mreži kojoj vjerujete.
+  da se ne može vezati, i Erevos ne može znati zašto nije vezana. Dok je povezan, XMPP ekran kaže da li je veza vezana.
+  Zato se prvi put prijavite na mreži kojoj vjerujete.
 - **Razgovori:** **Novi razgovor** dodaje adresu u vaše kontakte, traži od osobe da vam dopusti da vidite kada je na
   mreži, kao što rade druge XMPP aplikacije, i otvara razgovor. Ko traži da vas doda, stoji na vrhu liste i na XMPP
   ekranu, s **Prihvati** i **Odbij**. Kontakti koje račun već ima su pod **Kontakti**.

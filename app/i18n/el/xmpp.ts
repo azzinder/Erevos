@@ -161,4 +161,10 @@ export const xmpp: Record<string, string> = {
     "Αν κάποιος είναι ανάμεσα, μπορεί να βλέπει με ποιους μιλάς, να διαβάζει ό,τι δεν είναι κρυπτογραφημένο και να κάνει πράγματα ως εσύ στον server XMPP. Διάλεξέ το μόνο αν το λέει σε κάθε δίκτυο και ξέρεις γιατί, όπως με server πίσω από υπηρεσία που ανοίγει τις συνδέσεις του.",
   "You chose to sign in without checking that no one is between you and the XMPP server.":
     "Διάλεξες να συνδέεσαι χωρίς έλεγχο ότι δεν είναι κανείς ανάμεσα σε σένα και τον server XMPP.",
+  "Tied connection: even someone with a false certificate cannot get in between you and the XMPP server.":
+    "Δεμένη σύνδεση: ούτε κάποιος με πλαστό πιστοποιητικό μπορεί να μπει ανάμεσα σε σένα και τον server XMPP.",
+  "Not a tied connection: the XMPP server did not offer it here. Someone in between with a false certificate would not be noticed.":
+    "Όχι δεμένη σύνδεση: ο server XMPP δεν το πρόσφερε εδώ. Κάποιος ανάμεσα με πλαστό πιστοποιητικό δεν θα φαινόταν.",
+  "Not a tied connection: only Erevos on Android can tie it.":
+    "Όχι δεμένη σύνδεση: μόνο το Erevos σε Android μπορεί να τη δέσει.",
 };

@@ -10,7 +10,7 @@ import { OwnPicture } from '../components/network-picture';
 import { BlockedList } from '../components/chat-rules';
 import { XmppAccount } from '../components/xmpp-account';
 import { XmppFind } from '../components/xmpp-find';
-import { XmppBetween, XmppNotTied } from '../components/xmpp-between';
+import { XmppBetween, XmppNotTied, XmppTied } from '../components/xmpp-between';
 import { XmppRegister } from '../components/xmpp-register';
 import { SayTypingSwitch } from '../components/say-typing';
 import { pickAvatar } from '../lib/pick-avatar';
@@ -197,7 +197,7 @@ export default function XmppScreen() {
               {online ? t('Connected.') : problem ? problem : t('Connecting…')}
             </Text>
           )}
-          {state.binding === 'off' ? <XmppNotTied busy={busy} again={() => void run(xmppTieAgain)} /> : null}
+          {state.binding === 'off' ? <XmppNotTied busy={busy} again={() => void run(xmppTieAgain)} /> : now.tie ? <XmppTied tie={now.tie} /> : null}
           <Text variant="caption" tone="muted">
             {t('Not anonymous: the XMPP server sees who talks with whom, and when.')}
           </Text>

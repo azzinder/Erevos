@@ -3242,8 +3242,9 @@ app: nessun ponte sta nel mezzo.
   dice e non accede. Quando un account ha fatto l’accesso così una volta, Erevos non accetta di meno dal suo server.
   **Accedi comunque**, nella schermata XMPP, chiede prima ed è per un server che sai non poterlo fare; **Controlla di
   nuovo** lo annulla. Non cambia ciò che vede il server stesso. La prima volta è meno sicura: su un tipo di connessione
-  più vecchio (TLS 1.2), chi è in mezzo può far sembrare che non si possa legare, e nulla lo mostra. Perciò fai il primo
-  accesso su una rete di cui ti fidi.
+  più vecchio (TLS 1.2), chi è in mezzo può far sembrare che non si possa legare, ed Erevos non può sapere perché non è
+  legato. Finché è connesso, la schermata XMPP dice se la connessione è legata. Perciò fai il primo accesso su una rete
+  di cui ti fidi.
 - **Chat:** **Nuova chat** aggiunge l’indirizzo ai tuoi contatti, chiede alla persona di farti vedere quando è online,
   come fanno le altre app XMPP, e apre la chat. Chi chiede di aggiungerti compare in cima all’elenco e nella schermata
   XMPP, con **Accetta** e **Rifiuta**. I contatti che l’account ha già sono in **Contatti**.

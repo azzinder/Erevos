@@ -3377,7 +3377,8 @@ XMPP, comme ces apps : aucun pont ne se met entre les deux.
   Erevos n’accepte rien de moins de son serveur. **Se connecter quand même**, sur l’écran XMPP, demande d’abord et sert
   pour un serveur dont tu sais qu’il ne le peut pas ; **Vérifier à nouveau** l’annule. Cela ne change pas ce que voit le
   serveur lui-même. La première fois est moins sûre : sur un type de liaison plus ancien (TLS 1.2), quelqu’un entre les
-  deux peut faire croire qu’elle ne peut pas être liée, et rien ne le montre. Connecte-toi donc la première fois sur un
+  deux peut faire croire qu’elle ne peut pas être liée, et Erevos ne peut pas savoir pourquoi elle ne l’est pas. Tant
+  qu’il est connecté, l’écran XMPP dit si la connexion est liée. Connecte-toi donc la première fois sur un
   réseau de confiance.
 - **Discussions :** **Nouvelle discussion** ajoute l’adresse à tes contacts, demande à la personne de te laisser voir
   quand elle est en ligne, comme le font les autres apps XMPP, et ouvre la discussion. Qui demande à t’ajouter s’affiche

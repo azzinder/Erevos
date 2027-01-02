@@ -4,12 +4,14 @@
 
 import { ask } from '../lib/alert';
 import { t } from '../lib/i18n';
+import type { XmppTie } from '../lib/xmpp-store';
 import { useColors } from '../theme/context';
 
 import { Button, Card, Row, Text } from './ui';
 
 // Someone may be between this phone and the XMPP server (lib/xmpp-sasl.ts): what the XMPP screen
-// (app/xmpp.tsx) shows then, and once the person chose to sign in all the same.
+// (app/xmpp.tsx) shows then, and once the person chose to sign in all the same; and while it is
+// connected, whether the sign-in is tied to its connection.
 
 /** What was found, and «Sign in anyway», which asks first. */
 export function XmppBetween({ problem, busy, anyway }: { problem: string; busy: boolean; anyway: () => void }) {
@@ -53,5 +55,18 @@ export function XmppNotTied({ busy, again }: { busy: boolean; again: () => void 
         <Button title={t('Check again')} kind="secondary" compact disabled={busy} onPress={again} />
       </Row>
     </Card>
+  );
+}
+
+/** Whether the sign-in of the connection open now is tied to it. */
+export function XmppTied({ tie }: { tie: XmppTie }) {
+  return (
+    <Text variant="caption" tone="muted">
+      {tie === 'tied'
+        ? t('Tied connection: even someone with a false certificate cannot get in between you and the XMPP server.')
+        : tie === 'no'
+          ? t('Not a tied connection: the XMPP server did not offer it here. Someone in between with a false certificate would not be noticed.')
+          : t('Not a tied connection: only Erevos on Android can tie it.')}
+    </Text>
   );
 }

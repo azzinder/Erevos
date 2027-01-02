@@ -291,8 +291,12 @@ const COUNT = 2 ** 32;
 export class XmppConnection {
   private link: XmppLink;
   readonly fullJid: string;
-  /** Whether its sign-in was tied to its TLS connection (lib/xmpp-sasl.ts). */
-  readonly bound: boolean;
+  /** Whether its last sign-in was tied to its TLS connection (lib/xmpp-sasl.ts): one that goes on after a cut signs in anew. */
+  bound: boolean;
+  /** Whether its connection could tie one, had the server offered it: not where nothing is known of its TLS, as in a browser. */
+  get canTie(): boolean {
+    return !!this.link.bindings;
+  }
   /** When it began. */
   readonly since = Date.now();
   private pending = new Map<string, Pending>();
@@ -335,7 +339,7 @@ export class XmppConnection {
           await link.send(render(el('resume', { xmlns: NS.sm, h: String(was.managed.came), previd: was.managed.id })));
           const answer = await reader.next('resumed', 'failed');
           if (answer.name === 'resumed') {
-            if (!was.goOn(link, answer, reader.rest())) throw new XmppError(t('The XMPP server closed the connection.'));
+            if (!was.goOn(link, answer, reader.rest(), bound)) throw new XmppError(t('The XMPP server closed the connection.'));
             return was;
           }
           // It may still say how much it had of ours before it let go.
@@ -495,7 +499,7 @@ export class XmppConnection {
   }
 
   /** Goes on, on `link`, with what came on it after the server's yes: what the server did not get goes again. */
-  private goOn(link: XmppLink, resumed: XmlElement, rest: StreamEvent[]): boolean {
+  private goOn(link: XmppLink, resumed: XmlElement, rest: StreamEvent[], bound: boolean): boolean {
     // The space closed meanwhile.
     if (this.closed) return false;
     if (!this.takeAck(resumed)) {
@@ -503,6 +507,7 @@ export class XmppConnection {
       return false;
     }
     this.link = link;
+    this.bound = bound;
     this.lost = false;
     this.lastHeard = Date.now();
     this.writing = Promise.resolve();
@@ -938,11 +943,15 @@ export function capsVer(): string {
   return toBase64(sha1(utf8Encode(text)));
 }
 
+/** Once a sign-in was tied, nothing less is taken (lib/xmpp-sasl.ts), unless the person chose so. */
+export function keepTied(state: XmppState, connection: XmppConnection): void {
+  if (connection.bound && state.binding !== 'off') state.binding = 'on';
+}
+
 /** What comes after signing in: the contacts, carbons, this device's OMEMO keys on the server,
  *  presence, what the archive holds that this device has not seen, and the groups. */
 export async function startSession(state: XmppState, connection: XmppConnection): Promise<void> {
-  // From now on nothing less is taken (lib/xmpp-sasl.ts).
-  if (connection.bound && state.binding !== 'off') state.binding = 'on';
+  keepTied(state, connection);
   const roster = await connection.iq('get', undefined, el('query', { xmlns: NS.roster }));
   takeRoster(state, child(roster, 'query', NS.roster), true);
   forgetPresence(state);

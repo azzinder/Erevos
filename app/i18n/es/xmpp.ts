@@ -161,4 +161,10 @@ export const xmpp: Record<string, string> = {
     "Si hay alguien en medio, puede ver con quién hablas, leer lo que no está cifrado y actuar como tú en el servidor XMPP. Elígelo solo si sale en todas las redes y sabes por qué, como un servidor detrás de un servicio que abre sus conexiones.",
   "You chose to sign in without checking that no one is between you and the XMPP server.":
     "Elegiste iniciar sesión sin comprobar que no haya nadie entre tú y el servidor XMPP.",
+  "Tied connection: even someone with a false certificate cannot get in between you and the XMPP server.":
+    "Conexión atada: ni siquiera alguien con un certificado falso puede ponerse entre tú y el servidor XMPP.",
+  "Not a tied connection: the XMPP server did not offer it here. Someone in between with a false certificate would not be noticed.":
+    "Conexión no atada: el servidor XMPP no lo ofreció aquí. No se notaría a alguien en medio con un certificado falso.",
+  "Not a tied connection: only Erevos on Android can tie it.":
+    "Conexión no atada: solo Erevos en Android puede atarla.",
 };
